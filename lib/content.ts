@@ -449,7 +449,7 @@ export function getServicesByDepartment(dept: string): Service[] {
 }
 
 /* ------------------------------------------------------------------ */
-/* Skills marketplace — "Your one stop shop for artist development"    */
+/* Artist Shop — "Welcome to the Artist Shop"                                  */
 /* ------------------------------------------------------------------ */
 /* Source of truth: workspace/your_files/artispreneur-marketplace/     */
 /* LABEL-SERVICES-MARKETPLACE.md (frozen 2026-09-12). 33 priced skills */

@@ -1,35 +1,33 @@
 /**
  * Artispreneur design tokens.
  *
- * DEFAULT THEME: "editorial" — warm editorial direction from Patrick's
- * academy/directory pages: parchment paper, press red, gold accents,
- * Playfair Display headlines + DM Sans body.
- *
- * ALTERNATIVE THEME: "noir" — dark luxury direction from ARTISPRENEUR_MASTER.md
- * (near-black #09090b, gold #c9a227). Switching themes = swapping the
- * [data-theme] block below. Patrick's call which ships.
+ * THEME: "signal" — modern SaaS white (Patrick's call 2026-09-16:
+ * white background instead of peach; unicorn-grade SaaS polish.
+ * Design is the moat). All-sans type system (DM Sans, tight tracking),
+ * single press-red accent, hairline borders, restrained shadow.
  */
 
 :root,
-[data-theme="editorial"] {
-  --ap-bg: #f9f6ef; /* parchment */
-  --ap-bg-elevated: #fffdf8;
-  --ap-bg-muted: #f1ece0;
-  --ap-ink: #1c1917; /* warm near-black */
-  --ap-ink-soft: #57534e;
-  --ap-ink-faint: #a8a29e;
+[data-theme="signal"] {
+  --ap-bg: #ffffff;
+  --ap-bg-elevated: #ffffff;
+  --ap-bg-muted: #f5f6f8;
+  --ap-ink: #0d0d12; /* neutral near-black */
+  --ap-ink-soft: #53545e;
+  --ap-ink-faint: #9a9ba5;
   --ap-brand: #c0272d; /* press red */
-  --ap-brand-deep: #8f1b20;
-  --ap-gold: #f5c100;
-  --ap-gold-soft: #fbe8a6;
-  --ap-line: #e7e0d0;
+  --ap-brand-deep: #961c21;
+  --ap-gold: #d97706; /* refined amber — stars, callouts, highlights */
+  --ap-gold-soft: #fdf3df;
+  --ap-line: #e8e9ed; /* hairline */
   --ap-card: #ffffff;
   --ap-success: #15803d;
   --ap-warn: #b45309;
-  --ap-danger: #b91c1c;
-  --ap-radius: 14px;
-  --ap-shadow: 0 1px 2px rgb(28 25 23 / 0.06), 0 8px 24px -12px rgb(28 25 23 / 0.18);
-  --ap-font-display: "Playfair Display", Georgia, serif;
+  --ap-danger: #dc2626;
+  --ap-radius: 12px;
+  --ap-shadow: 0 1px 2px rgb(13 13 18 / 0.05),
+    0 12px 32px -16px rgb(13 13 18 / 0.16);
+  --ap-font-display: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --ap-font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -85,8 +83,16 @@ body {
 
 .font-display {
   font-family: var(--ap-font-display);
+  letter-spacing: -0.025em;
 }
 
 ::selection {
-  background: var(--ap-gold-soft);
+  background: #fbd5d7;
+}
+
+/* SaaS hygiene: visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid var(--ap-brand);
+  outline-offset: 2px;
+  border-radius: 4px;
 }

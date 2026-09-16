@@ -1,0 +1,190 @@
+"use client";
+
+import { makeAssistantToolUI } from "@assistant-ui/react";
+import {
+  CheckCircle,
+  Copy,
+  Download,
+  FileText,
+  MagnifyingGlass,
+  SpinnerGap,
+} from "@phosphor-icons/react/dist/ssr";
+import { useState } from "react";
+
+/* ------------------------------------------------------------------ */
+/* search_directory — subtle SaaS status chip                           */
+/* ------------------------------------------------------------------ */
+
+interface DirectoryArgs {
+  query?: string;
+  category?: string;
+  state?: string;
+  limit?: number;
+}
+
+interface DirectoryResult {
+  results?: unknown[];
+  result_count?: number;
+  note?: string;
+}
+
+export const SearchDirectoryToolUI = makeAssistantToolUI<DirectoryArgs, DirectoryResult>({
+  toolName: "search_directory",
+  render: ({ args, result, status }) => {
+    const running = status?.type === "running" || !result;
+    const count =
+      typeof result?.result_count === "number"
+        ? result.result_count
+        : Array.isArray(result?.results)
+          ? result.results.length
+          : null;
+    const label = [args?.query, args?.category, args?.state]
+      .filter(Boolean)
+      .join(" · ");
+
+    return (
+      <div className="my-2 flex w-fit max-w-full items-center gap-2 rounded-full border border-line bg-muted px-3 py-1.5 text-xs text-ink-soft">
+        {running ? (
+          <SpinnerGap className="size-3.5 animate-spin text-brand" weight="bold" />
+        ) : (
+          <CheckCircle className="size-3.5 text-success" weight="fill" />
+        )}
+        <MagnifyingGlass className="size-3.5" weight="bold" />
+        <span className="truncate">
+          {running ? (
+            <>Searching the directory{label ? <> for “{label}”</> : null}…</>
+          ) : (
+            <>
+              Searched the directory
+              {count !== null ? (
+                <>
+                  {" "}· {count} result{count === 1 ? "" : "s"}
+                </>
+              ) : null}
+            </>
+          )}
+        </span>
+      </div>
+    );
+  },
+});
+
+/* ------------------------------------------------------------------ */
+/* create_document — the deliverable card                               */
+/* ------------------------------------------------------------------ */
+
+interface DocumentArgs {
+  title?: string;
+  content?: string;
+}
+
+interface DocumentResult {
+  document_id?: string;
+  title?: string;
+  format?: string;
+  char_count?: number;
+  content?: string;
+}
+
+function slugify(title: string): string {
+  const slug = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return (slug || "document") + ".md";
+}
+
+function DocumentCard({
+  title,
+  content,
+  charCount,
+  running,
+}: {
+  title: string;
+  content: string;
+  charCount: number;
+  running: boolean;
+}) {
+  const [copied, setCopied] = useState(false);
+
+  const download = () => {
+    const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = slugify(title);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+
+  return (
+    <div className="my-3 w-full max-w-md overflow-hidden rounded-ap border border-line bg-card shadow-ap">
+      <div className="flex items-center gap-3 p-4">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-ap bg-brand/10 text-brand">
+          {running ? (
+            <SpinnerGap className="size-5 animate-spin" weight="bold" />
+          ) : (
+            <FileText className="size-5" weight="duotone" />
+          )}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-display text-sm font-bold text-ink">{title}</p>
+          <p className="text-xs text-ink-faint">
+            {running
+              ? "Creating your document…"
+              : `Markdown document · ${charCount.toLocaleString()} characters`}
+          </p>
+        </div>
+      </div>
+      {!running && content && (
+        <div className="flex gap-2 border-t border-line bg-muted px-4 py-3">
+          <button
+            type="button"
+            onClick={download}
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-ap bg-brand px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-deep"
+          >
+            <Download className="size-4" weight="bold" />
+            Download .md
+          </button>
+          <button
+            type="button"
+            onClick={copy}
+            className="inline-flex items-center justify-center gap-2 rounded-ap border border-line bg-card px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-muted"
+          >
+            <Copy className="size-4" weight="bold" />
+            {copied ? "Copied" : "Copy"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export const CreateDocumentToolUI = makeAssistantToolUI<DocumentArgs, DocumentResult>({
+  toolName: "create_document",
+  render: ({ args, result, status }) => {
+    const running = status?.type === "running" || !result?.content;
+    const title = result?.title || args?.title || "Your document";
+    const content = result?.content ?? "";
+    return (
+      <DocumentCard
+        title={title}
+        content={content}
+        charCount={result?.char_count ?? content.length}
+        running={running}
+      />
+    );
+  },
+});

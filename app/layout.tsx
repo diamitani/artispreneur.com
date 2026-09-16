@@ -1,12 +1,6 @@
 import type { Metadata } from "next";
-import { Playfair_Display, DM_Sans } from "next/font/google";
+import { DM_Sans } from "next/font/google";
 import "./globals.css";
-
-const display = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-});
 
 const sans = DM_Sans({
   subsets: ["latin"],
@@ -27,8 +21,8 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-theme="editorial">
-      <body className={`${display.variable} ${sans.variable}`}>{children}</body>
+    <html lang="en" data-theme="signal">
+      <body className={sans.variable}>{children}</body>
     </html>
   );
 }

@@ -1,4 +1,8 @@
-import type { ChatModelAdapter, TextMessagePart } from "@assistant-ui/react";
+import type {
+  ChatModelAdapter,
+  TextMessagePart,
+  ThreadAssistantMessagePart,
+} from "@assistant-ui/react";
 
 interface ApiMessage {
   role: "user" | "assistant" | "system";
@@ -18,10 +22,39 @@ function threadMessagesToApi(messages: readonly { role: string; content: readonl
     .filter((m) => m.content.trim().length > 0);
 }
 
+type ToolBlock = {
+  kind: "tool";
+  toolCallId: string;
+  toolName: string;
+  args: unknown;
+  result?: unknown;
+};
+
+type Block = { kind: "text"; id: string } | ToolBlock;
+
+function blockToPart(block: Block, textById: Map<string, string>): ThreadAssistantMessagePart {
+  if (block.kind === "text") {
+    return { type: "text", text: textById.get(block.id) ?? "" };
+  }
+  return {
+    type: "tool-call",
+    toolCallId: block.toolCallId,
+    toolName: block.toolName,
+    args: block.args ?? {},
+    argsText: typeof block.args === "string" ? block.args : JSON.stringify(block.args ?? null),
+    result: block.result,
+  } as unknown as ThreadAssistantMessagePart;
+}
+
 /**
  * ChatModelAdapter for the Artispreneur artist-development agent.
- * POSTs the thread to /api/chat and streams the plain-text response,
- * yielding cumulative content per assistant-ui's run contract.
+ *
+ * Live mode: /api/chat streams an AI SDK UI message stream (SSE). This
+ * adapter parses it into assistant-ui content parts — text plus tool calls
+ * (directory search, document creation) so tool UIs can render.
+ *
+ * Mock mode (no gateway key): the API returns plain text; the adapter
+ * falls back to cumulative plain-text streaming.
  */
 export const artispreneurAdapter: ChatModelAdapter = {
   async *run({ messages, abortSignal }) {
@@ -66,22 +99,132 @@ export const artispreneurAdapter: ChatModelAdapter = {
       return;
     }
 
+    const contentType = res.headers.get("content-type") ?? "";
+    if (!contentType.includes("text/event-stream")) {
+      // Mock mode: plain text stream, cumulative yields.
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let accumulated = "";
+      try {
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          accumulated += decoder.decode(value, { stream: true });
+          yield {
+            content: [{ type: "text", text: accumulated } satisfies TextMessagePart],
+          };
+        }
+        accumulated += decoder.decode();
+        yield {
+          content: [{ type: "text", text: accumulated } satisfies TextMessagePart],
+        };
+      } finally {
+        reader.releaseLock();
+      }
+      return;
+    }
+
+    // Live mode: parse the UI message SSE stream.
     const reader = res.body.getReader();
     const decoder = new TextDecoder();
-    let accumulated = "";
+    const textById = new Map<string, string>();
+    const blocks: Block[] = [];
+    const toolByCallId = new Map<string, ToolBlock>();
+    let buffer = "";
+    let streamError: string | null = null;
+
+    const snapshot = () => ({
+      content: blocks.map((b) => blockToPart(b, textById)),
+    });
+
+    const handleChunk = (chunk: Record<string, unknown>) => {
+      switch (chunk.type) {
+        case "text-start": {
+          const id = String(chunk.id);
+          if (!textById.has(id)) {
+            textById.set(id, "");
+            blocks.push({ kind: "text", id });
+          }
+          break;
+        }
+        case "text-delta": {
+          const id = String(chunk.id);
+          textById.set(id, (textById.get(id) ?? "") + String(chunk.delta ?? ""));
+          break;
+        }
+        case "tool-input-available": {
+          const toolCallId = String(chunk.toolCallId);
+          const block: ToolBlock = {
+            kind: "tool",
+            toolCallId,
+            toolName: String(chunk.toolName),
+            args: chunk.input,
+          };
+          blocks.push(block);
+          toolByCallId.set(toolCallId, block);
+          break;
+        }
+        case "tool-output-available": {
+          const toolCallId = String(chunk.toolCallId);
+          const block = toolByCallId.get(toolCallId);
+          if (block) block.result = chunk.output;
+          break;
+        }
+        case "error": {
+          streamError = String(chunk.errorText ?? "The stream errored.");
+          break;
+        }
+        default:
+          break;
+      }
+    };
+
     try {
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        accumulated += decoder.decode(value, { stream: true });
-        yield {
-          content: [{ type: "text", text: accumulated } satisfies TextMessagePart],
-        };
+        buffer += decoder.decode(value, { stream: true });
+        let idx: number;
+        while ((idx = buffer.indexOf("\n\n")) !== -1) {
+          const event = buffer.slice(0, idx);
+          buffer = buffer.slice(idx + 2);
+          for (const line of event.split("\n")) {
+            if (!line.startsWith("data:")) continue;
+            const data = line.slice(5).trim();
+            if (!data || data === "[DONE]") continue;
+            try {
+              handleChunk(JSON.parse(data) as Record<string, unknown>);
+            } catch {
+              /* ignore malformed chunks */
+            }
+          }
+          yield snapshot();
+        }
       }
-      accumulated += decoder.decode();
-      yield {
-        content: [{ type: "text", text: accumulated } satisfies TextMessagePart],
-      };
+      // Flush any trailing partial event.
+      const tail = buffer.trim();
+      if (tail.startsWith("data:")) {
+        try {
+          handleChunk(JSON.parse(tail.slice(5).trim()) as Record<string, unknown>);
+        } catch {
+          /* ignore */
+        }
+      }
+      if (streamError) {
+        const text = Array.from(textById.values()).join("");
+        yield {
+          content: [
+            {
+              type: "text",
+              text: text
+                ? `${text}\n\nThe agent hit an error: ${streamError}`
+                : `The agent hit an error: ${streamError}`,
+            } satisfies TextMessagePart,
+          ],
+        };
+      } else {
+        yield snapshot();
+      }
     } finally {
       reader.releaseLock();
     }

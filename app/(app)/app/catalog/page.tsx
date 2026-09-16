@@ -61,7 +61,7 @@ export default async function CatalogPage() {
         </div>
         <Link
           href="/app?seed=Add%20a%20new%20track%20to%20my%20catalog.%20Ask%20me%20for%20the%20title%2C%20ISRC%20if%20I%20have%20one%2C%20and%20its%20release%20status."
-          className="rounded-ap bg-brand px-4 py-2.5 text-sm font-semibold text-[#0a0a0a] transition hover:bg-brand-deep hover:text-white"
+          className="rounded-ap bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep hover:text-white"
         >
           Add a track via agent
         </Link>

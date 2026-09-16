@@ -10,9 +10,9 @@ import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { ServiceCard } from "@/components/marketing/ServiceCard";
 
 export const metadata = {
-  title: "Your one stop shop for artist development",
+  title: "Welcome to the Artist Shop",
   description:
-    "Label-style artist development, AI-powered and on demand — plus the skills marketplace: 33 bot-powered services across studio, contracts, and label ops.",
+    "Your one stop shop for artist development. Label-style services plus the Artist Shop: 33 bot-powered skills across studio, contracts, and label ops — the agent runs them, deliverables land in your workspace.",
 };
 
 function MarketplaceSkillCard({ skill }: { skill: MarketplaceSkill }) {
@@ -44,10 +44,41 @@ export default function ServicesIndex() {
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <SectionHeading
         eyebrow="Services"
-        title="Your one stop shop for artist development."
-        sub="Departments, like a label's services arm — plus the skills marketplace below. Preview anything free; save it to your workspace to run it with the agent."
-        className="mb-12"
+        title="Welcome to the Artist Shop."
+        sub="Your one stop shop for artist development. Departments, like a label's services arm — plus 33 bot-powered skills below. Preview anything free; the agent runs it and the deliverable lands in your workspace."
+        className="mb-10"
       />
+
+      {/* How the shop works */}
+      <div className="mb-14 grid gap-4 rounded-ap border border-line bg-muted p-6 sm:grid-cols-3 sm:p-8">
+        {[
+          {
+            step: "1",
+            title: "Pick a service",
+            body: "Browse departments or the skill catalog. Every card shows exactly what you get and what it costs.",
+          },
+          {
+            step: "2",
+            title: "The agent runs it",
+            body: "Hit Run it and the Artispreneur agent works it with you in chat — asking what it needs, searching the live directory, doing the work.",
+          },
+          {
+            step: "3",
+            title: "Keep the deliverable",
+            body: "EPKs, bios, rollout plans, pitch lists — finished documents land in your workspace, ready to download and use.",
+          },
+        ].map((s) => (
+          <div key={s.step} className="flex gap-4">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">
+              {s.step}
+            </span>
+            <div>
+              <h3 className="font-display text-base font-bold text-ink">{s.title}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-ink-soft">{s.body}</p>
+            </div>
+          </div>
+        ))}
+      </div>
 
       <div className="space-y-14">
         {DEPARTMENTS.map((dept) => {
@@ -71,12 +102,12 @@ export default function ServicesIndex() {
         })}
       </div>
 
-      {/* Skills marketplace */}
-      <section aria-label="Skills marketplace" className="mt-20">
+      {/* Artist Shop — skills catalog */}
+      <section aria-label="Artist Shop" className="mt-20">
         <SectionHeading
-          eyebrow="Skills marketplace"
+          eyebrow="Artist Shop"
           title={`${skillCount} skills. One dashboard.`}
-          sub="Every skill is a bot-powered service. Click one, and the Artispreneur agent team runs it — the artifact lands in your workspace. Pay per service, or subscribe."
+          sub="Every skill is a bot-powered service. Click one, and the Artispreneur agent runs it with you in chat — the finished document lands in your workspace. Pay per service, or subscribe."
           align="center"
           className="mb-10"
         />

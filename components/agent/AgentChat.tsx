@@ -10,6 +10,7 @@ import { useEffect, useRef } from "react";
 import { artispreneurAdapter } from "@/lib/agent/adapter";
 import type { StoredMessage } from "@/lib/agent/projects";
 import ArtispreneurThread from "./ArtispreneurThread";
+import { CreateDocumentToolUI, SearchDirectoryToolUI } from "./ToolWidgets";
 
 interface AgentChatProps {
   initialMessages?: StoredMessage[];
@@ -21,7 +22,8 @@ interface AgentChatProps {
 
 /**
  * Bridges runtime message state out to the host for persistence.
- * Only text parts are stored; tool/result parts don't exist in this agent.
+ * Only text parts are stored; tool calls re-run from history isn't needed
+ * because deliverables download directly from the chat card.
  */
 function PersistenceBridge({ onMessagesChange }: { onMessagesChange: (m: StoredMessage[]) => void }) {
   // Re-runs only when the store's messages array reference changes.
@@ -72,6 +74,8 @@ export default function AgentChat({ initialMessages, onMessagesChange, seed, cla
 
   return (
     <AssistantRuntimeProvider runtime={runtime}>
+      <SearchDirectoryToolUI />
+      <CreateDocumentToolUI />
       {onMessagesChange ? <PersistenceBridge onMessagesChange={onMessagesChange} /> : null}
       {seed ? <SeedBridge seed={seed} /> : null}
       <ArtispreneurThread className={className} />

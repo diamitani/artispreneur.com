@@ -131,7 +131,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
         </p>
         <Link
           href="/app/projects"
-          className="mt-6 inline-block rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-[#0a0a0a] transition hover:bg-brand-deep hover:text-white"
+          className="mt-6 inline-block rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep hover:text-white"
         >
           Back to projects
         </Link>
@@ -166,7 +166,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
           <button
             type="button"
             onClick={handleNewThread}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-ap bg-brand px-3 py-2 text-sm font-semibold text-[#0a0a0a] transition hover:bg-brand-deep hover:text-white"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-ap bg-brand px-3 py-2 text-sm font-semibold text-white transition hover:bg-brand-deep hover:text-white"
           >
             <Plus className="h-4 w-4" aria-hidden />
             New chat
@@ -248,7 +248,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
             <button
               type="button"
               onClick={handleNewThread}
-              className="mt-5 rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-[#0a0a0a] transition hover:bg-brand-deep hover:text-white"
+              className="mt-5 rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep hover:text-white"
             >
               New chat
             </button>

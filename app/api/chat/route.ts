@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createGateway } from "@ai-sdk/gateway";
-import { streamText } from "ai";
+import { streamText, stepCountIs } from "ai";
+import {
+  DIRECTORY_TOOL_NAME,
+  DOCUMENT_TOOL_NAME,
+  createDirectorySearchTool,
+  createDocumentTool,
+  getChatToolContext,
+} from "./tools";
 
 const SYSTEM_PROMPT = `You are the Artispreneur artist-development agent — one conversational agent that runs every artist-development service through chat for independent artists.
 
@@ -19,7 +26,18 @@ Guidelines:
 - Be specific and actionable: real steps, real numbers, platform-aware formats. Ask one clarifying question when it unblocks better work, then keep moving.
 - When relevant, tie work to the artist's catalog (tracks, ISRCs, splits, release status) and offer the natural next service ("want the venue pitch email to match these captions?").
 - Never ask for or store SSN/raw PII. If a workflow needs it (e.g. EIN registration), say it must be reviewed and submitted by the artist and never persisted server-side.
-- Keep responses tight; use formatting (short lists, bold labels) for scannability.`;
+- Keep responses tight; use formatting (short lists, bold labels) for scannability.
+
+Tools (live data — use them, don't guess):
+- You have a directory search tool with 41,810 REAL industry listings (venues, studios, playlist curators, press, radio, industry contacts). Whenever the artist wants to find, book, or pitch anyone — venues in a city, studios nearby, curators for a genre — call the tool FIRST and answer from its results. Never invent venue, studio, curator, or press names from training data.
+- Present directory results as a short scannable list: name — city, state — one line on what it is — URL. If the tool returns contact details (signed-in artists), share them in context when the artist is doing outreach, not as a bulk dump.
+- If the tool finds nothing good, say so plainly and offer the closest alternative or a better search angle — do not hallucinate a match.
+
+Deliverables (how services complete — this is the product, not a demo):
+- When the artist asks for a finished thing — an EPK, a bio, a rollout plan, a pitch list, a budget, a checklist, a press release, a DM sequence — the job is NOT done when you describe it. You must PRODUCE it.
+- Work through the questions first (ask for missing facts — never invent their name, credits, links, or numbers), then call the create_document tool ONCE with the complete document in Markdown. The document appears in chat as a download card.
+- After the tool call, reply in one or two sentences: what you made and how to use it. Do NOT paste the whole document into chat — the card holds it.
+- EPK Builder means: one-sheet + tech rider + focus-track pick, all inside one document. Bio Writer means: tagline + 150-word + 300-word bios in one document. Build the real thing every time.`;
 
 interface IncomingMessage {
   role: "user" | "assistant" | "system";
@@ -84,12 +102,24 @@ export async function POST(req: NextRequest) {
   // --- Live mode: stream via AI Gateway ---
   try {
     const gateway = createGateway({ apiKey });
+    // Directory search tool (tier-enforced server-side). When Supabase isn't
+    // configured the agent still chats, just without live directory data.
+    const toolCtx = await getChatToolContext();
+    const tools = {
+      ...(toolCtx
+        ? { [DIRECTORY_TOOL_NAME]: createDirectorySearchTool(toolCtx) }
+        : {}),
+      // Document creation always available: this is how services deliver.
+      [DOCUMENT_TOOL_NAME]: createDocumentTool(),
+    };
     const result = await streamText({
       model: gateway("openai/gpt-4o-mini"),
       system: SYSTEM_PROMPT,
       messages,
+      tools,
+      stopWhen: stepCountIs(6),
     });
-    return result.toTextStreamResponse();
+    return result.toUIMessageStreamResponse();
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     console.error("[api/chat] gateway error:", message);

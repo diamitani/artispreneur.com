@@ -127,7 +127,7 @@ export default function ProjectsClient() {
                     type="button"
                     onClick={handleCreate}
                     disabled={!name.trim()}
-                    className="rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-[#0a0a0a] transition hover:bg-brand-deep hover:text-white disabled:opacity-40"
+                    className="rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-deep hover:text-white disabled:opacity-40"
                   >
                     Create
                   </button>
