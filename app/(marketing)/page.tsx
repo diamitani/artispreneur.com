@@ -106,6 +106,29 @@ export default function MarketingHome() {
         </div>
       </section>
 
+      {/* Intake band */}
+      <section className="border-b border-line bg-muted">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
+              AI Artist Manager
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">
+              Meet your AI Artist Manager
+            </h2>
+            <p className="mt-2 max-w-2xl text-lg leading-relaxed text-ink-soft">
+              Take the 5-minute intake and get your personalized roadmap.
+            </p>
+          </div>
+          <Link
+            href="/intake"
+            className="shrink-0 rounded-ap bg-brand px-6 py-3 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+          >
+            Start my intake →
+          </Link>
+        </div>
+      </section>
+
       {/* Three paths */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
         <SectionHeading
