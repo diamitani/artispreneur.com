@@ -1,0 +1,73 @@
+import "server-only";
+import { NextRequest, NextResponse } from "next/server";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { cookies } from "next/headers";
+import type { EmailOtpType } from "@supabase/supabase-js";
+
+function env(name: string): string {
+  const v = process.env[name];
+  if (!v) throw new Error(`${name} is not configured`);
+  return v;
+}
+
+/**
+ * Handles Supabase email-link callbacks: signup confirmation, email change,
+ * and recovery links. Accepts both `?code=` (PKCE) and
+ * `?token_hash=&type=` (OTP) link shapes, sets the session cookies
+ * server-side, then redirects into the app.
+ *
+ * Mounted at both /auth/callback (this project's historic path) and
+ * /auth/confirm (Supabase's newer default email-template path).
+ */
+export async function handleAuthCallback(
+  req: NextRequest,
+): Promise<NextResponse> {
+  const url = new URL(req.url);
+  const rawNext = url.searchParams.get("next") ?? "/app";
+  const next = rawNext.startsWith("/") ? rawNext : "/app";
+  const code = url.searchParams.get("code");
+  const tokenHash = url.searchParams.get("token_hash");
+  const type = url.searchParams.get("type");
+
+  const fail = (reason: string) =>
+    NextResponse.redirect(
+      new URL(`/login?error=${encodeURIComponent(reason)}`, url.origin),
+    );
+
+  if (!code && !(tokenHash && type)) {
+    return fail("That link is missing its code — request a new one.");
+  }
+
+  try {
+    const cookieStore = cookies();
+    const supabase = createServerClient(
+      env("SUPABASE_URL").replace(/\/$/, ""),
+      env("SUPABASE_ANON_KEY"),
+      {
+        cookies: {
+          getAll: () => cookieStore.getAll(),
+          setAll: (
+            toSet: { name: string; value: string; options?: CookieOptions }[],
+          ) =>
+            toSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options),
+            ),
+        },
+      },
+    );
+
+    if (code) {
+      const { error } = await supabase.auth.exchangeCodeForSession(code);
+      if (error) return fail(error.message);
+    } else {
+      const { error } = await supabase.auth.verifyOtp({
+        token_hash: tokenHash as string,
+        type: type as EmailOtpType,
+      });
+      if (error) return fail(error.message);
+    }
+    return NextResponse.redirect(new URL(next, url.origin));
+  } catch (err) {
+    return fail(err instanceof Error ? err.message : "Confirmation failed.");
+  }
+}

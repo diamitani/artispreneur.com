@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import { createServerAuthClient } from "@/lib/supabase/server";
+import { SignOutButton } from "@/components/auth/SignOutButton";
+
+export const metadata: Metadata = {
+  title: "Settings",
+  description: "Account settings for the Artispreneur agent console.",
+};
+
+export default async function SettingsPage() {
+  const supabase = createServerAuthClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+      <header className="mb-10">
+        <h1 className="font-display text-3xl sm:text-4xl">Settings</h1>
+      </header>
+
+      <div className="space-y-4">
+        <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
+          <h2 className="font-display text-lg">Account</h2>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-ink-soft">Email</dt>
+              <dd className="font-medium text-ink">{user?.email ?? "Not available"}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-ink-soft">Signed in since</dt>
+              <dd className="font-medium text-ink">
+                {user?.created_at ? new Date(user.created_at).toLocaleDateString() : "Not available"}
+              </dd>
+            </div>
+          </dl>
+          <div className="mt-4 border-t border-line pt-4">
+            <SignOutButton email={user?.email ?? undefined} />
+          </div>
+        </section>
+
+        <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
+          <h2 className="font-display text-lg">Console theme</h2>
+          <p className="mt-2 text-sm text-ink-soft">
+            The console runs the noir theme: ink surfaces, gold accents. One unified identity across chat, projects, services, and catalog. The public site keeps the warm editorial theme.
+          </p>
+        </section>
+
+        <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
+          <h2 className="font-display text-lg">Your data</h2>
+          <p className="mt-2 text-sm text-ink-soft">
+            Projects and project chats are saved in this browser. Your catalog lives in your
+            Artispreneur account. The agent never asks for or stores SSN or other raw
+            identification numbers. Business filings are always reviewed and submitted by you.
+          </p>
+        </section>
+      </div>
+    </div>
+  );
+}

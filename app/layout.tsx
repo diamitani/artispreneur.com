@@ -1,29 +1,34 @@
-import type React from "react"
-import type { Metadata } from "next"
-import { Inter } from "next/font/google"
-import "./globals.css"
-import { Toaster } from "@/components/ui/toaster"
+import type { Metadata } from "next";
+import { Playfair_Display, DM_Sans } from "next/font/google";
+import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] })
+const display = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const sans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "Artispreneur - Your Music Business Platform",
-  description: "The ultimate platform for independent artists and music industry professionals",
-  keywords: "music, artist, EPK, AI tools, music business, independent artist",
-    generator: 'v0.dev'
-}
+  title: {
+    default: "Artispreneur — Art Means Business",
+    template: "%s | Artispreneur",
+  },
+  description:
+    "Learn everything the industry never taught you. Academy, industry directory, and AI-powered artist development services for independent artists who mean business.",
+};
 
 export default function RootLayout({
   children,
-}: {
-  children: React.ReactNode
-}) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className={inter.className}>
-        {children}
-        <Toaster />
-      </body>
+    <html lang="en" data-theme="editorial">
+      <body className={`${display.variable} ${sans.variable}`}>{children}</body>
     </html>
-  )
+  );
 }

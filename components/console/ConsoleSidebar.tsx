@@ -1,0 +1,463 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import {
+  BookOpen,
+  ChatsCircle,
+  Fire,
+  FolderSimple,
+  GearSix,
+  GraduationCap,
+  List,
+  PencilSimple,
+  Sidebar as SidebarIcon,
+  Sparkle,
+  SquaresFour,
+  Users,
+  VinylRecord,
+  X,
+  type Icon,
+} from "@phosphor-icons/react";
+import { cn } from "@/lib/utils";
+import { SignOutButton } from "@/components/auth/SignOutButton";
+
+/* One icon family (Phosphor) across the whole console. */
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: Icon;
+  match: (path: string) => boolean;
+}
+
+const SECTIONS: { label: string; items: NavItem[] }[] = [
+  {
+    label: "Agent",
+    items: [
+      { href: "/app", label: "Chat", icon: ChatsCircle, match: (p) => p === "/app" },
+      {
+        href: "/app/projects",
+        label: "Projects",
+        icon: FolderSimple,
+        match: (p) => p.startsWith("/app/projects"),
+      },
+    ],
+  },
+  {
+    label: "Learn",
+    items: [
+      {
+        href: "/academy/dashboard",
+        label: "My learning",
+        icon: GraduationCap,
+        match: (p) =>
+          p.startsWith("/academy/dashboard") || p.startsWith("/learn"),
+      },
+      {
+        href: "/academy",
+        label: "Courses",
+        icon: BookOpen,
+        match: (p) =>
+          p === "/academy" ||
+          (p.startsWith("/academy/") &&
+            !p.startsWith("/academy/dashboard") &&
+            !p.startsWith("/academy/certificate")),
+      },
+    ],
+  },
+  {
+    label: "Studio",
+    items: [
+      {
+        href: "/app/overview",
+        label: "Overview",
+        icon: SquaresFour,
+        match: (p) => p === "/app/overview",
+      },
+      {
+        href: "/app/agent-services",
+        label: "Services",
+        icon: Sparkle,
+        match: (p) => p.startsWith("/app/agent-services"),
+      },
+      {
+        href: "/directory",
+        label: "Directory",
+        icon: Users,
+        match: (p) => p.startsWith("/directory"),
+      },
+    ],
+  },
+  {
+    label: "Library",
+    items: [
+      {
+        href: "/app/catalog",
+        label: "Catalog",
+        icon: VinylRecord,
+        match: (p) => p.startsWith("/app/catalog"),
+      },
+    ],
+  },
+];
+
+function BrandMark({ collapsed }: { collapsed: boolean }) {
+  return (
+    <Link
+      href="/app"
+      className={cn(
+        "flex items-center gap-3",
+        collapsed ? "justify-center px-0" : "px-2",
+      )}
+      title="Artispreneur agent console"
+    >
+      <Image
+        src="/artispreneur-logo.png"
+        alt="Artispreneur"
+        width={40}
+        height={40}
+        className="h-10 w-10 shrink-0 rounded-full"
+        priority
+      />
+      {!collapsed && (
+        <span className="leading-tight">
+          <span className="block font-display text-lg text-ink">Artispreneur</span>
+          <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-brand">
+            Agent console
+          </span>
+        </span>
+      )}
+    </Link>
+  );
+}
+
+function NewChatButton({ collapsed }: { collapsed: boolean }) {
+  const router = useRouter();
+  const go = () => router.push(`/app?t=${Date.now()}`);
+  if (collapsed) {
+    return (
+      <button
+        type="button"
+        onClick={go}
+        title="New chat"
+        aria-label="New chat"
+        className="flex h-11 w-11 items-center justify-center rounded-full bg-brand text-white shadow-ap transition hover:bg-brand-deep"
+      >
+        <PencilSimple className="h-5 w-5" />
+      </button>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={go}
+      className="flex w-full items-center justify-center gap-2 rounded-ap bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-ap transition hover:bg-brand-deep"
+    >
+      <PencilSimple className="h-4 w-4" />
+      New chat
+    </button>
+  );
+}
+
+/** Small XP/level card wired to the Academy gamification API. Hides on error. */
+function XpCard({ collapsed }: { collapsed: boolean }) {
+  const [stats, setStats] = useState<{
+    level: number;
+    xpIntoLevel: number;
+    xpForNextLevel: number;
+    currentStreak: number;
+  } | null>(null);
+
+  useEffect(() => {
+    fetch("/api/academy/dashboard")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) =>
+        d ? setStats({ level: d.level, xpIntoLevel: d.xpIntoLevel, xpForNextLevel: d.xpForNextLevel, currentStreak: d.currentStreak }) : null,
+      )
+      .catch(() => null);
+  }, []);
+
+  if (!stats) return null;
+  const pct = Math.max(
+    4,
+    Math.round((stats.xpIntoLevel / Math.max(1, stats.xpForNextLevel)) * 100),
+  );
+  if (collapsed) {
+    return (
+      <Link
+        href="/academy/dashboard"
+        title={`Level ${stats.level} · ${stats.currentStreak}-day streak`}
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/60 bg-gold-soft/50 font-display text-sm font-bold text-ink"
+      >
+        {stats.level}
+      </Link>
+    );
+  }
+  return (
+    <Link
+      href="/academy/dashboard"
+      className="block rounded-ap border border-line bg-bg p-3 transition hover:border-gold/60"
+    >
+      <div className="flex items-center justify-between text-xs">
+        <span className="font-bold text-ink">Level {stats.level}</span>
+        <span className="flex items-center gap-1 font-semibold text-ink-soft">
+          <Fire className="h-3.5 w-3.5 text-brand" weight="fill" />
+          {stats.currentStreak}
+        </span>
+      </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
+        <div
+          className="h-full rounded-full bg-gradient-to-r from-brand to-gold"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+    </Link>
+  );
+}
+
+function NavItemRow({
+  item,
+  collapsed,
+  onNavigate,
+}: {
+  item: NavItem;
+  collapsed: boolean;
+  onNavigate?: () => void;
+}) {
+  const pathname = usePathname();
+  const active = item.match(pathname);
+  const Icon = item.icon;
+  return (
+    <li>
+      <Link
+        href={item.href}
+        onClick={onNavigate}
+        title={collapsed ? item.label : undefined}
+        className={cn(
+          "group relative flex items-center rounded-ap text-sm transition",
+          collapsed ? "justify-center px-0 py-2.5" : "gap-3 px-3 py-2",
+          active
+            ? "bg-brand/10 font-semibold text-brand"
+            : "text-ink-soft hover:bg-bg-muted hover:text-ink",
+        )}
+      >
+        {active && !collapsed && (
+          <span
+            className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-brand"
+            aria-hidden
+          />
+        )}
+        <Icon className="h-5 w-5 shrink-0" />
+        {!collapsed && item.label}
+        {collapsed && (
+          <span className="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-lg border border-line bg-ink px-2.5 py-1.5 text-xs font-semibold text-parchment opacity-0 shadow-ap transition-opacity group-hover:opacity-100">
+            {item.label}
+          </span>
+        )}
+      </Link>
+    </li>
+  );
+}
+
+function SidebarBody({
+  collapsed,
+  email,
+  onNavigate,
+}: {
+  collapsed: boolean;
+  email?: string;
+  onNavigate?: () => void;
+}) {
+  const pathname = usePathname();
+  return (
+    <div className="flex h-full flex-col py-5">
+      <div className={cn(collapsed ? "px-2" : "px-4")}>
+        <BrandMark collapsed={collapsed} />
+      </div>
+      <div
+        className={cn(
+          "mt-5 flex",
+          collapsed ? "justify-center px-2" : "px-4",
+        )}
+      >
+        <NewChatButton collapsed={collapsed} />
+      </div>
+
+      <div className="mt-4 flex-1 overflow-y-auto">
+        <nav className={cn("space-y-6", collapsed ? "px-2" : "px-4")}>
+          {SECTIONS.map((section) => (
+            <div key={section.label}>
+              {!collapsed && (
+                <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-faint">
+                  {section.label}
+                </p>
+              )}
+              <ul className={cn("space-y-0.5", !collapsed && "mt-2")}>
+                {section.items.map((item) => (
+                  <NavItemRow
+                    key={item.href}
+                    item={item}
+                    collapsed={collapsed}
+                    onNavigate={onNavigate}
+                  />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </div>
+
+      <div className={cn("mt-4 space-y-3 border-t border-line pt-4", collapsed ? "px-2" : "px-4")}>
+        <XpCard collapsed={collapsed} />
+        <ul className="space-y-0.5">
+          <NavItemRow
+            collapsed={collapsed}
+            onNavigate={onNavigate}
+            item={{
+              href: "/app/settings",
+              label: "Settings",
+              icon: GearSix,
+              match: (p) => p === "/app/settings",
+            }}
+          />
+        </ul>
+        <div className={cn(!collapsed && "px-1")}>
+          {collapsed ? (
+            <span title={email ? `Sign out (${email})` : "Sign out"}>
+              <SignOutButton iconOnly email={email} />
+            </span>
+          ) : (
+            <SignOutButton email={email} />
+          )}
+        </div>
+        {!collapsed && (
+          <p className="px-3 text-[10px] text-ink-faint">
+            Signed in{email ? ` as ${email}` : ""}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function ConsoleSidebar({
+  collapsed,
+  email,
+}: {
+  collapsed: boolean;
+  email?: string;
+}) {
+  return (
+    <aside
+      className={cn(
+        "fixed inset-y-0 left-0 z-40 hidden border-r border-line bg-elevated transition-[width] duration-200 lg:block",
+        collapsed ? "w-[76px]" : "w-72",
+      )}
+    >
+      <SidebarBody collapsed={collapsed} email={email} />
+    </aside>
+  );
+}
+
+export function MobileConsoleNav({ email }: { email?: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-bg/95 px-4 backdrop-blur lg:hidden">
+        <BrandMark collapsed={false} />
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="rounded-ap p-2 text-ink-soft transition hover:bg-bg-muted hover:text-ink"
+          aria-label="Open navigation"
+        >
+          <List className="h-6 w-6" />
+        </button>
+      </div>
+      {open && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div
+            className="absolute inset-0 bg-black/60"
+            onClick={() => setOpen(false)}
+            aria-hidden
+          />
+          <aside className="absolute left-0 top-0 h-full w-72 border-r border-line bg-elevated shadow-ap">
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="absolute right-3 top-5 rounded-ap p-2 text-ink-soft hover:bg-bg-muted"
+              aria-label="Close navigation"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <SidebarBody collapsed={false} email={email} onNavigate={() => setOpen(false)} />
+          </aside>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Top bar for desktop: sidebar toggle, new chat, section title, account. */
+export function ConsoleTopBar({
+  collapsed,
+  onToggle,
+  email,
+}: {
+  collapsed: boolean;
+  onToggle: () => void;
+  email?: string;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const title = (() => {
+    if (pathname === "/app") return "Chat";
+    if (pathname.startsWith("/app/projects")) return "Projects";
+    if (pathname.startsWith("/app/overview")) return "Overview";
+    if (pathname.startsWith("/app/agent-services")) return "Services";
+    if (pathname.startsWith("/app/catalog")) return "Catalog";
+    if (pathname.startsWith("/app/settings")) return "Settings";
+    if (pathname.startsWith("/academy/dashboard") || pathname.startsWith("/learn"))
+      return "My learning";
+    if (pathname.startsWith("/academy")) return "Academy";
+    if (pathname.startsWith("/directory")) return "Directory";
+    return "Console";
+  })();
+
+  return (
+    <div className="sticky top-0 z-30 hidden h-14 items-center gap-2 border-b border-line bg-bg/95 px-4 backdrop-blur lg:flex">
+      <button
+        type="button"
+        onClick={onToggle}
+        title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        className="rounded-ap p-2 text-ink-soft transition hover:bg-bg-muted hover:text-ink"
+      >
+        <SidebarIcon className="h-5 w-5" />
+      </button>
+      <button
+        type="button"
+        onClick={() => router.push(`/app?t=${Date.now()}`)}
+        title="New chat"
+        aria-label="New chat"
+        className="rounded-ap p-2 text-ink-soft transition hover:bg-bg-muted hover:text-ink"
+      >
+        <PencilSimple className="h-5 w-5" />
+      </button>
+      <span className="mx-1 h-5 w-px bg-line" aria-hidden />
+      <h1 className="font-display text-lg font-bold text-ink">{title}</h1>
+      <div className="ml-auto flex items-center gap-2">
+        <Link
+          href="/app/settings"
+          title={email ?? "Account settings"}
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-brand/10 font-display text-sm font-bold text-brand transition hover:bg-brand/20"
+        >
+          {(email?.[0] ?? "A").toUpperCase()}
+        </Link>
+      </div>
+    </div>
+  );
+}

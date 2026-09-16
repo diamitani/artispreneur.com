@@ -1,0 +1,101 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createGateway } from "@ai-sdk/gateway";
+import { streamText } from "ai";
+
+const SYSTEM_PROMPT = `You are the Artispreneur artist-development agent — one conversational agent that runs every artist-development service through chat for independent artists.
+
+Service menu (departments):
+- EPK: EPK Builder (one-sheet, tech rider, focus track), Bio Writer (Spotify/press/IG lengths)
+- Release & distribution: Distribution Setup, Release Engine (rollout plan + drop-week checklist), Royalty Registration (ASCAP/BMI/SESAC walkthrough), Release Budget Planner
+- Business & legal: Artist Business Plan, Contract Assistant (split sheets, collab agreements, fair-terms review), Resource Hub
+- Promotion & PR: Campaign Architect, Email Engine (newsletters), Press Outreach, Music Biz Digest
+- Booking & touring: Venue Finder, Tour Planner, Open Mic Finder, Showcase Finder
+- Sync & licensing: Sync Licensing Guide, Licensing Desk
+- Content & creation: Songwriting Partner, Video Concept Studio, Visual Content Engine, YouTube Publisher
+- Outreach: Pitch Sequences, DM Playbooks, Target Finder
+
+Guidelines:
+- Social content production first (captions, threads, DM playbooks, video concepts) — the agent's lead department.
+- Be specific and actionable: real steps, real numbers, platform-aware formats. Ask one clarifying question when it unblocks better work, then keep moving.
+- When relevant, tie work to the artist's catalog (tracks, ISRCs, splits, release status) and offer the natural next service ("want the venue pitch email to match these captions?").
+- Never ask for or store SSN/raw PII. If a workflow needs it (e.g. EIN registration), say it must be reviewed and submitted by the artist and never persisted server-side.
+- Keep responses tight; use formatting (short lists, bold labels) for scannability.`;
+
+interface IncomingMessage {
+  role: "user" | "assistant" | "system";
+  content: string;
+}
+
+/**
+ * Build an honest, clearly-labeled mock response when no AI key is configured.
+ * Streams it in chunks so the client still exercises its streaming path.
+ */
+function mockStream(userText: string): ReadableStream<Uint8Array> {
+  const body =
+    `> **Mock mode** — no AI_GATEWAY_API_KEY is configured, so this is a placeholder response, not AI output. Connect the key for live generation.\n\n` +
+    `Here's what I'd do with: “${userText.slice(0, 140)}${userText.length > 140 ? "…" : ""}”\n\n` +
+    `1. Pick the service from the menu (captions → Visual Content Engine; booking pitch → Venue Finder + Pitch Sequences; EPK → EPK Builder; release plan → Release Engine; royalties → Royalty Registration / PRO claiming).\n\n` +
+    `2. Pull your catalog context (tracks, ISRCs, splits) so the output is personal, not generic.\n\n` +
+    `3. Generate the deliverable and offer the next step — e.g. captions now, video concept next.\n\n` +
+    `Ask me again once AI_GATEWAY_API_KEY is set and you'll get the real thing.`;
+  const encoder = new TextEncoder();
+  const words = body.split(/(?<=\s)/); // keep whitespace attached
+  let i = 0;
+  return new ReadableStream<Uint8Array>({
+    pull(controller) {
+      if (i >= words.length) {
+        controller.close();
+        return;
+      }
+      // Stream ~6 words per tick to simulate token flow.
+      const chunk = words.slice(i, i + 6).join("");
+      i += 6;
+      controller.enqueue(encoder.encode(chunk));
+    },
+  });
+}
+
+export async function POST(req: NextRequest) {
+  let body: { messages?: IncomingMessage[] };
+  try {
+    body = (await req.json()) as { messages?: IncomingMessage[] };
+  } catch {
+    return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 });
+  }
+
+  const messages = (body.messages ?? [])
+    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+    .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
+
+  if (messages.length === 0) {
+    return NextResponse.json({ error: "At least one message is required." }, { status: 400 });
+  }
+
+  const apiKey = process.env.AI_GATEWAY_API_KEY;
+
+  // --- Mock mode: honest placeholder, clearly labeled, no faked AI ---
+  if (!apiKey) {
+    const lastUser = [...messages].reverse().find((m) => m.role === "user");
+    return new Response(mockStream(lastUser?.content ?? ""), {
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    });
+  }
+
+  // --- Live mode: stream via AI Gateway ---
+  try {
+    const gateway = createGateway({ apiKey });
+    const result = await streamText({
+      model: gateway("openai/gpt-4o-mini"),
+      system: SYSTEM_PROMPT,
+      messages,
+    });
+    return result.toTextStreamResponse();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+    console.error("[api/chat] gateway error:", message);
+    return NextResponse.json(
+      { error: `Chat backend failed: ${message}. Check your AI gateway key and try again.` },
+      { status: 502 },
+    );
+  }
+}

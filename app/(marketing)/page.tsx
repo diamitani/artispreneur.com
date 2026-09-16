@@ -1,0 +1,246 @@
+import Link from "next/link";
+import { SectionHeading } from "@/components/marketing/SectionHeading";
+import {
+  HERO_HEADLINE,
+  HERO_SUBHEAD,
+  FLYWHEEL_LINE,
+  TAGLINE,
+  PROMO_VIDEO_ID,
+  getCourses,
+  getCourse,
+} from "@/lib/content";
+
+const PATHS = [
+  {
+    title: "Academy",
+    href: "/academy",
+    blurb:
+      "Courses that teach the game — video up top, checklist below. Business, publishing, marketing, legal: the stuff labels never teach.",
+    cta: "Start learning",
+  },
+  {
+    title: "Directory",
+    href: "/directory",
+    blurb:
+      "The industry Rolodex: venues, studios, curators, press. Search it like a data platform, save who matters, reach out directly.",
+    cta: "Search the directory",
+  },
+  {
+    title: "Services",
+    href: "/services",
+    blurb:
+      "Label-style artist development, AI-powered and on demand. The busywork done with you — EPKs, bios, releases, royalties.",
+    cta: "Browse services",
+  },
+];
+
+export default function MarketingHome() {
+  const courseCount = getCourses().length;
+  const heroCourse = getCourse("how-to-register-with-a-p-r-o");
+
+  return (
+    <>
+      {/* Hero */}
+      <section className="border-b border-line">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:py-24">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
+                {TAGLINE}
+              </p>
+              <h1 className="mt-4 font-display text-5xl font-bold leading-[1.05] text-ink sm:text-6xl">
+                {HERO_HEADLINE}
+              </h1>
+              <p className="mt-6 max-w-xl text-xl leading-relaxed text-ink-soft">
+                {HERO_SUBHEAD}
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link
+                  href="/academy"
+                  className="rounded-ap bg-brand px-6 py-3 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+                >
+                  Start learning free
+                </Link>
+                <Link
+                  href="/free"
+                  className="rounded-ap border border-brand px-6 py-3 font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
+                >
+                  Get the free business package
+                </Link>
+              </div>
+            </div>
+            {heroCourse?.youtube_id && (
+              <div>
+                <div className="overflow-hidden rounded-ap border border-line bg-card shadow-ap">
+                  <div className="relative aspect-video w-full bg-ink">
+                    <iframe
+                      className="absolute inset-0 h-full w-full"
+                      src={`https://www.youtube.com/embed/${heroCourse.youtube_id}`}
+                      title={`${heroCourse.title} — Artispreneur Academy preview`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                    />
+                  </div>
+                  <div className="p-5">
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
+                      From the Academy · watch a real lesson
+                    </p>
+                    <h2 className="mt-2 font-display text-xl font-bold text-ink">
+                      {heroCourse.title}
+                    </h2>
+                    <p className="mt-1 text-sm text-ink-faint">
+                      {heroCourse.module_count} lessons · {heroCourse.level} ·
+                      free preview
+                    </p>
+                    <Link
+                      href={`/academy/${heroCourse.slug}`}
+                      className="mt-3 inline-block font-semibold text-brand hover:underline"
+                    >
+                      Watch the full course →
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Three paths */}
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+        <SectionHeading
+          eyebrow="Pick your path"
+          title="Three ways in. One career out."
+          sub={FLYWHEEL_LINE}
+          align="center"
+          className="mb-10"
+        />
+        <div className="grid gap-6 md:grid-cols-3">
+          {PATHS.map((p) => (
+            <Link
+              key={p.title}
+              href={p.href}
+              className="group rounded-ap border border-line bg-card p-8 shadow-ap transition-shadow hover:shadow-lg"
+            >
+              <h3 className="font-display text-2xl font-bold text-ink group-hover:text-brand">
+                {p.title}
+              </h3>
+              <p className="mt-3 leading-relaxed text-ink-soft">{p.blurb}</p>
+              <p className="mt-5 font-semibold text-brand">{p.cta} →</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Free package band */}
+      <section className="border-y border-line bg-muted">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-20 md:grid-cols-2">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
+              Free package · the wedge
+            </p>
+            <h2 className="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">
+              Business Registration Setup
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-ink-soft">
+              Every independent artist needs this; nobody wants to do it. We do
+              it <em className="font-semibold">with</em> you — guided and
+              agent-assisted, free: EIN registration, LLC filing, business bank
+              account, P.R.O. setup, and track registration with unclaimed
+              royalty claiming.
+            </p>
+            <Link
+              href="/free"
+              className="mt-6 inline-block rounded-ap bg-ink px-6 py-3 font-semibold text-bg transition-colors hover:bg-brand"
+            >
+              Start my setup — free
+            </Link>
+          </div>
+          <div className="rounded-ap border border-line bg-card p-8 shadow-ap">
+            <p className="font-display text-xl font-bold text-ink">
+              Walk out with:
+            </p>
+            <ul className="mt-4 space-y-3 text-ink-soft">
+              {[
+                "An EIN — the IRS charges nothing",
+                "An LLC filing in motion, state fees only",
+                "A bank-ready checklist for your business account",
+                "ASCAP / BMI / SESAC accounts, set up right",
+                "Works registered + unclaimed royalties claimed",
+              ].map((item) => (
+                <li key={item} className="flex gap-3">
+                  <span className="font-bold text-brand">✓</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 text-xs text-ink-faint">
+              We never store your SSN — encrypted locally, shredded after your
+              session.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Promo video — your one stop shop */}
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <SectionHeading
+          eyebrow="Your one stop shop"
+          title="Your one stop shop."
+          sub="The Artispreneur podcast goes inside the industry — including GaTa, from the hit FX show DAVE, on what it really takes."
+          align="center"
+          className="mb-8"
+        />
+        <div className="mx-auto max-w-4xl">
+          <div className="overflow-hidden rounded-ap border border-line bg-ink shadow-ap">
+            <div className="relative aspect-video w-full">
+              {PROMO_VIDEO_ID ? (
+                <iframe
+                  className="absolute inset-0 h-full w-full"
+                  src={`https://www.youtube.com/embed/${PROMO_VIDEO_ID}`}
+                  title="Artispreneur promo — your one stop shop"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center p-8 text-center">
+                  <p className="max-w-md text-lg text-white/70">
+                    The promo video drops here — check back soon.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+          <p className="mt-4 text-center text-sm text-ink-faint">
+            <Link
+              href="https://www.youtube.com/@artispreneur"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-brand hover:underline"
+            >
+              More on the Artispreneur YouTube channel →
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="border-t border-line bg-brand">
+        <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:px-6 sm:py-20">
+          <h2 className="mx-auto max-w-2xl font-display text-3xl font-bold text-white sm:text-4xl">
+            {courseCount} courses. One directory. Twelve services. Zero excuses.
+          </h2>
+          <p className="mx-auto mt-4 max-w-xl text-lg text-white/90">
+            Open your workspace and run your career like a business.
+          </p>
+          <Link
+            href="/app"
+            className="mt-8 inline-block rounded-ap bg-white px-8 py-3.5 font-semibold text-brand shadow-ap transition-transform hover:-translate-y-0.5"
+          >
+            Open workspace
+          </Link>
+        </div>
+      </section>
+    </>
+  );
+}
