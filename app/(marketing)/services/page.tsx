@@ -80,6 +80,48 @@ export default function ServicesIndex() {
         ))}
       </div>
 
+      {/* EPK content standard */}
+      <section aria-label="EPK content standard" className="mb-14 rounded-ap border border-line bg-card p-6 shadow-ap sm:p-8">
+        <p className="type-overline">Our EPK standard</p>
+        <h2 className="mt-2 font-display text-2xl font-bold text-ink">
+          Nothing in your press kit is invented.
+        </h2>
+        <p className="mt-2 max-w-2xl leading-relaxed text-ink-soft">
+          Bookers and press smell filler instantly. So every EPK we build follows
+          a verification gate — what you get is proof, not puffery.
+        </p>
+        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+          {[
+            "One EPK per audience — press, booking, brands, festivals, release campaigns.",
+            "Material claims (streams, awards, venues, placements) need a source you supply — or they're left out.",
+            "Missing stats are dropped, never estimated.",
+            "You review every draft before it ships.",
+          ].map((item) => (
+            <li key={item} className="flex items-start gap-2 text-sm leading-relaxed text-ink-soft">
+              <svg
+                className="mt-0.5 h-5 w-5 shrink-0 text-brand"
+                viewBox="0 0 256 256"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="16"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="128" cy="128" r="112" opacity="0.25" />
+                <polyline points="88 136 120 168 168 104" />
+              </svg>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 text-sm text-ink-faint">
+          The rotating EPK previews on the homepage are real templates filled
+          with sample artist content — so you can see the structure before you
+          build yours.
+        </p>
+      </section>
+
       <div className="space-y-14">
         {DEPARTMENTS.map((dept) => {
           const services = getServicesByDepartment(dept);

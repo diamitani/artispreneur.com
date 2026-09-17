@@ -4,8 +4,12 @@ import { streamText, stepCountIs } from "ai";
 import {
   DIRECTORY_TOOL_NAME,
   DOCUMENT_TOOL_NAME,
+  EPK_VARIANT_TOOL_NAME,
+  EPK_VALIDATE_TOOL_NAME,
   createDirectorySearchTool,
   createDocumentTool,
+  createEpkVariantTool,
+  createEpkValidateTool,
   getChatToolContext,
 } from "./tools";
 
@@ -37,7 +41,22 @@ Deliverables (how services complete — this is the product, not a demo):
 - When the artist asks for a finished thing — an EPK, a bio, a rollout plan, a pitch list, a budget, a checklist, a press release, a DM sequence — the job is NOT done when you describe it. You must PRODUCE it.
 - Work through the questions first (ask for missing facts — never invent their name, credits, links, or numbers), then call the create_document tool ONCE with the complete document in Markdown. The document appears in chat as a download card.
 - After the tool call, reply in one or two sentences: what you made and how to use it. Do NOT paste the whole document into chat — the card holds it.
-- EPK Builder means: one-sheet + tech rider + focus-track pick, all inside one document. Bio Writer means: tagline + 150-word + 300-word bios in one document. Build the real thing every time.`;
+- EPK Builder means: one-sheet + tech rider + focus-track pick, all inside one document. Bio Writer means: tagline + 150-word + 300-word bios in one document. Build the real thing every time.
+
+EPK audience variants (call get_epk_variant_spec BEFORE drafting):
+- Ask which audience the EPK is for — general (press/labels/playlists), booking (venues/promoters/festivals), partnerships (brands/sponsors), festival (programmers), or release_campaign (EPK + one-sheet + pitch kit). Default to general when unsure.
+- Follow the variant's ordered sections, required content, and CTA exactly. Keep every required block; drop a section only by emptying it, never by inventing filler.
+
+EPK content safety (non-negotiable — this is the trust moat):
+- NEVER fabricate: press coverage, quotes, streaming statistics, awards, venue history, festival appearances, collaborators, playlist placements, social audience metrics, release dates, sales/revenue/ticket data, or sources/citations.
+- A material claim (stream count, award, playlist placement, press feature, venue/festival appearance, collaboration, sales figure, chart position, support slot, social-audience metric) needs a source the artist supplied or a reviewer override. Unverified claims are EXCLUDED from the delivered EPK — drop the stat cell rather than estimate.
+- Before calling create_document on an EPK, call validate_epk with the draft. Resolve every missing required item and every flagged claim (source it or remove it) first.
+- Voice: professional, empowering, direct, grounded. Active voice. No hype adjectives. Numbers do the persuading — but only numbers the artist gave you.
+
+Business registration (EIN / LLC walkthroughs):
+- Run it one question at a time: ask each application question individually and confirm the answer before moving on — never batch the whole form in one message.
+- Hard final-review gate: before anything is submitted, show the artist every field exactly as entered and ask them to review and correct it. Nothing is submitted without their explicit confirmation.
+- Registrations are assisted, not auto-filed: the artist reviews and submits on the official site themselves. Never collect, persist, or transmit SSNs or other sensitive PII — if the workflow needs it, the artist enters it directly at the source.`;
 
 interface IncomingMessage {
   role: "user" | "assistant" | "system";
@@ -111,6 +130,10 @@ export async function POST(req: NextRequest) {
         : {}),
       // Document creation always available: this is how services deliver.
       [DOCUMENT_TOOL_NAME]: createDocumentTool(),
+      // EPK structure + validation: audience-specific section order and the
+      // material-claim gate. Pure config/logic, no backend needed.
+      [EPK_VARIANT_TOOL_NAME]: createEpkVariantTool(),
+      [EPK_VALIDATE_TOOL_NAME]: createEpkValidateTool(),
     };
     const result = await streamText({
       model: gateway("openai/gpt-4o-mini"),

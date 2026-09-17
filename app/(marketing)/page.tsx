@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
+import { EpkShowcase } from "@/components/marketing/EpkShowcase";
 import {
   HERO_HEADLINE,
   HERO_SUBHEAD,
@@ -106,6 +107,48 @@ export default function MarketingHome() {
         </div>
       </section>
 
+      {/* Three steps — what the intake produces */}
+      <section className="border-b border-line">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <SectionHeading
+            eyebrow="How it works"
+            title="Three steps, then it works for you."
+            align="center"
+            className="mb-10"
+          />
+          <div className="grid gap-6 md:grid-cols-3">
+            {[
+              {
+                step: "01",
+                title: "Describe where you are",
+                body: "“I have 12 songs out, no LLC, and I want to play ten shows.” Plain words — the agent handles the rest.",
+              },
+              {
+                step: "02",
+                title: "It builds the plan",
+                body: "“Here is your 14-item roadmap. I've started the EIN paperwork — review it when you're ready.”",
+              },
+              {
+                step: "03",
+                title: "It does the work",
+                body: "EPKs, bios, pitch lists, royalty registrations — produced with you, delivered to your workspace.",
+              },
+            ].map((s) => (
+              <div
+                key={s.step}
+                className="rounded-ap border border-line bg-card p-7 shadow-ap"
+              >
+                <p className="type-overline">{s.step}</p>
+                <h3 className="mt-2 font-display text-xl font-bold text-ink">
+                  {s.title}
+                </h3>
+                <p className="mt-2 leading-relaxed text-ink-soft">{s.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Intake band */}
       <section className="border-b border-line bg-muted">
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
@@ -126,6 +169,72 @@ export default function MarketingHome() {
           >
             Start my intake →
           </Link>
+        </div>
+      </section>
+
+      {/* Seven jobs — what you walk away holding */}
+      <section className="border-b border-line">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <SectionHeading
+            eyebrow="Done with you, not done to you"
+            title="Seven jobs you'd otherwise pay somebody for."
+            sub="Every one maps to a service in the Artist Shop — the agent runs it with you, and the finished deliverable lands in your workspace."
+            align="center"
+            className="mb-10"
+          />
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              {
+                title: "Form your business",
+                get: "EIN confirmation · LLC filing in motion · bank-ready checklist",
+                href: "/services",
+              },
+              {
+                title: "Register your songs",
+                get: "PRO account set up right · works registered with correct metadata",
+                href: "/services",
+              },
+              {
+                title: "Chase your royalties",
+                get: "Royalty tracking setup · unclaimed royalties claimed",
+                href: "/services",
+              },
+              {
+                title: "Book your shows",
+                get: "Target venue list from 41,810 real listings · pitch emails written",
+                href: "/directory",
+              },
+              {
+                title: "Handle contracts",
+                get: "Split sheets documented · licensing briefs ready to send",
+                href: "/services",
+              },
+              {
+                title: "Build your press kit",
+                get: "Bio in three lengths · one-sheet · tech rider · focus track",
+                href: "/services",
+              },
+              {
+                title: "Run your releases",
+                get: "Rollout plan · drop-week checklist · content calendar",
+                href: "/services",
+              },
+            ].map((j) => (
+              <Link
+                key={j.title}
+                href={j.href}
+                className="group rounded-ap border border-line bg-card p-6 shadow-ap transition-shadow hover:shadow-lg"
+              >
+                <h3 className="font-display text-lg font-bold text-ink group-hover:text-brand">
+                  {j.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                  <span className="font-semibold text-ink">You get:</span>{" "}
+                  {j.get}
+                </p>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -154,6 +263,9 @@ export default function MarketingHome() {
           ))}
         </div>
       </section>
+
+      {/* EPK template showcase — real templates, live previews */}
+      <EpkShowcase />
 
       {/* Free package band */}
       <section className="border-y border-line bg-muted">

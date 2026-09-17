@@ -6,12 +6,14 @@ import {
   ArrowCounterClockwise,
   ArrowRight,
   CaretLeft,
+  ChartLineUp,
   CurrencyDollar,
   EnvelopeSimple,
   Newspaper,
   PaperPlaneTilt,
   Play,
   Sparkle,
+  Ticket,
 } from "@phosphor-icons/react";
 
 const STORAGE_KEY = "artispreneur.intake.v1";
@@ -24,6 +26,8 @@ type Stage = "welcome" | "chat" | "roadmap";
 interface IntakeQuestion {
   prompt: string;
   chips?: string[];
+  /** Icon cards instead of chips — used for the high-stakes goal question. */
+  cards?: { label: string; blurb: string; icon: typeof Ticket }[];
   placeholder?: string;
   inputAriaLabel: string;
 }
@@ -65,7 +69,28 @@ const QUESTIONS: IntakeQuestion[] = [
   },
   {
     prompt: "What's your #1 goal right now?",
-    chips: ["Get booked", "Press & playlist coverage", "Collect my royalties", "Grow my audience"],
+    cards: [
+      {
+        label: "Get booked",
+        blurb: "Play more shows — venues and promoters near you.",
+        icon: Ticket,
+      },
+      {
+        label: "Press & playlist coverage",
+        blurb: "Get written about and playlisted.",
+        icon: Newspaper,
+      },
+      {
+        label: "Collect my royalties",
+        blurb: "Register right and claim what's owed.",
+        icon: CurrencyDollar,
+      },
+      {
+        label: "Grow my audience",
+        blurb: "Release strategy and fan growth.",
+        icon: ChartLineUp,
+      },
+    ],
     placeholder: "Your #1 goal",
     inputAriaLabel: "Your number one goal",
   },
@@ -125,6 +150,10 @@ function persist(answers: string[]): void {
 interface RoadmapMove {
   title: string;
   why: string;
+  /** The concrete artifact the artist walks away holding. */
+  deliverable: string;
+  /** What to have ready before running this move ("we'll help with the rest"). */
+  gather?: string;
   brief: string;
 }
 
@@ -150,6 +179,8 @@ function buildMoves(a: string[]): RoadmapMove[] {
         pro === "No"
           ? "You're not registered with a PRO, so performance royalties may be sitting unclaimed right now."
           : "You're not sure about your PRO status — let's verify it so no royalties go unclaimed.",
+      deliverable:
+        "PRO registration in motion, your works registered with correct metadata, and royalty tracking set up.",
       brief: royaltyBrief,
     });
   }
@@ -161,6 +192,10 @@ function buildMoves(a: string[]): RoadmapMove[] {
         epk === "What's an EPK?"
           ? "An EPK is your electronic press kit — bio, photos, music, and contact in one link. Every booker and blog asks for one."
           : "You don't have a current EPK, and bookers, blogs, and playlists all ask for one before they say yes.",
+      deliverable:
+        "A complete EPK document — artist bio, one-sheet, media links, and contact sheet, ready to send.",
+      gather:
+        "Have ready: artist name & genre, a music link, and press photos. We'll help write the bio and pull the rest together.",
       brief:
         `Build a complete EPK for ${name}, a ${genre} artist from ${city}: artist bio, ` +
         `one-sheet, media links, and contact sheet. Ask for any missing facts before calling tools — ` +
@@ -172,6 +207,8 @@ function buildMoves(a: string[]): RoadmapMove[] {
     "Get booked": {
       title: `Pitch venues near ${city}`,
       why: `Your #1 goal is getting booked — let's find venues near ${city} that book ${genre} and draft your pitch.`,
+      deliverable:
+        "A target list of real venues that book your sound, plus a pitch message written and ready to send.",
       brief:
         `Booking outreach for ${name}: search the directory for venues near ${city} that book ` +
         `${genre} artists, then draft a short pitch message. Artist stage: ${stage}. Ask for any ` +
@@ -180,6 +217,8 @@ function buildMoves(a: string[]): RoadmapMove[] {
     "Press & playlist coverage": {
       title: "Pitch playlists, blogs & licensing",
       why: `You want press and playlist coverage — let's find ${genre}-friendly curators and blogs and draft your pitch.`,
+      deliverable:
+        "A curator and blog pitch list with a pitch email sequence drafted for your sound.",
       brief:
         `Press and playlist pitching for ${name} (${genre}, based in ${city}): find relevant ` +
         `playlists, blogs, and licensing opportunities, then draft a pitch email sequence. Ask for ` +
@@ -188,11 +227,15 @@ function buildMoves(a: string[]): RoadmapMove[] {
     "Collect my royalties": {
       title: "Collect every dollar: PRO + royalty setup",
       why: "Your #1 goal is collecting royalties — let's make sure every stream and spin pays you.",
+      deliverable:
+        "PRO registration in motion, your works registered with correct metadata, and royalty tracking set up.",
       brief: royaltyBrief,
     },
     "Grow my audience": {
       title: "Release strategy + content engine",
       why: `You want to grow your audience — let's build a release plan and content cadence around your ${genre} sound.`,
+      deliverable:
+        "A release plan with a content cadence and drop-week checklist built around your next release.",
       brief:
         `Audience growth plan for ${name} (${genre} artist, ${city}, stage: ${stage}): release ` +
         `strategy, content cadence, and rollout checklist. Ask for any missing facts before calling ` +
@@ -421,7 +464,8 @@ export default function IntakeWizard() {
           </p>
           <p className="mt-4 text-lg leading-relaxed text-ink-soft">
             But first, I need to know you. This takes about 5 minutes and unlocks
-            your personalized roadmap, tools, and team.
+            your personalized roadmap, tools, and team. You can always edit and
+            refine later — nothing here is set in stone.
           </p>
 
           {/* Intro video — click-to-play facade */}
@@ -523,6 +567,15 @@ export default function IntakeWizard() {
                   {m.title}
                 </h2>
                 <p className="mt-2 leading-relaxed text-ink-soft">{m.why}</p>
+                <p className="mt-3 rounded border border-line bg-muted/60 px-3 py-2 text-sm leading-relaxed text-ink-soft">
+                  <span className="font-semibold text-ink">You&rsquo;ll walk away with:</span>{" "}
+                  {m.deliverable}
+                </p>
+                {m.gather && (
+                  <p className="mt-2 text-sm leading-relaxed text-ink-faint">
+                    {m.gather}
+                  </p>
+                )}
                 <Link
                   href={`/app?seed=${encodeURIComponent(m.brief)}`}
                   className="mt-4 inline-flex items-center gap-2 rounded-ap border border-brand px-5 py-2.5 font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
@@ -641,7 +694,33 @@ export default function IntakeWizard() {
 
         {!typing && (
           <div className="mt-4">
-            {chips.length > 0 && !otherMode ? (
+            {q.cards && !otherMode ? (
+              <div className="grid gap-3 sm:grid-cols-2" role="group" aria-label={q.inputAriaLabel}>
+                {q.cards.map((c) => (
+                  <button
+                    key={c.label}
+                    type="button"
+                    onClick={() => submitAnswer(c.label)}
+                    className="group rounded-ap border border-line bg-card p-4 text-left shadow-ap transition-colors hover:border-brand"
+                  >
+                    <c.icon className="h-6 w-6 text-brand" aria-hidden="true" />
+                    <span className="mt-2 block font-display text-base font-bold text-ink group-hover:text-brand">
+                      {c.label}
+                    </span>
+                    <span className="mt-1 block text-sm leading-relaxed text-ink-soft">
+                      {c.blurb}
+                    </span>
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setOtherMode(true)}
+                  className="rounded-ap border border-dashed border-line px-4 py-3 text-sm font-semibold text-ink-soft transition-colors hover:border-brand hover:text-brand sm:col-span-2"
+                >
+                  Something else — let me type it
+                </button>
+              </div>
+            ) : chips.length > 0 && !otherMode ? (
               <div className="flex flex-wrap gap-2" role="group" aria-label={q.inputAriaLabel}>
                 {chips.map((c) => (
                   <button

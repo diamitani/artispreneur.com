@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+<style>/* showcase: respect reduced motion inside the preview */@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style></head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="_ds/artispreneur-design-system-06669322-4cb2-4b7e-b028-71d65809fbca/colors_and_type.css" />
+<script src="_ds/artispreneur-design-system-06669322-4cb2-4b7e-b028-71d65809fbca/_ds_bundle.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="./image-slot.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; background: #FFFFFF; }
+  * { box-sizing: border-box; }
+  a { color: #CC0000; text-decoration: none; }
+  a:hover { color: #A30000; }
+  ::selection { background: #FED001; color: #111111; }
+</style>
+</helmet>
+
+<div style="background:#FFFFFF;font-family:'Inter','Helvetica Neue',Arial,sans-serif;color:#111111;overflow-x:hidden">
+
+  <!-- HERO -->
+  <div style="background:#CC0000;padding:0">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 48px;border-bottom:1px solid rgba(255,255,255,0.25)">
+      <span style="font-size:11px;font-weight:600;letter-spacing:0.22em;text-transform:uppercase;color:#FFFFFF">Luh Kel — Brand Partnership Kit 2026</span>
+      <a href="#inquiry" style="padding:11px 20px;background:#FFFFFF;color:#CC0000;border-radius:6px;font-size:11px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase" style-hover="background:#FED001;color:#111111">Partnership Inquiry</a>
+    </div>
+    <div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:0;align-items:stretch">
+      <div style="display:flex;flex-direction:column;justify-content:center;gap:28px;padding:88px 48px;min-width:0">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.24em;text-transform:uppercase;color:#FED001">Gen Z &amp; Millennial Reach • Music, Fashion, Culture</span>
+        <h1 style="margin:0;font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:clamp(40px,5.2vw,72px);line-height:1;letter-spacing:-0.03em;color:#FFFFFF">A platinum artist your audience already trusts.</h1>
+        <p style="margin:0;max-width:560px;font-size:18px;line-height:1.7;color:rgba(255,255,255,0.9);text-wrap:pretty">Luh Kel's story is aspirational, relatable, and real — making him the ideal brand ambassador for companies that need credibility with Gen Z and Millennials who grew up with his music.</p>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <a href="#inquiry" style="padding:16px 28px;background:#111111;color:#FFFFFF;border-radius:6px;font-size:12px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase" style-hover="background:#222222;color:#FED001">Start a Conversation</a>
+          <a href="#audience" style="padding:16px 28px;border:1.5px solid rgba(255,255,255,0.6);color:#FFFFFF;border-radius:6px;font-size:12px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase" style-hover="border-color:#FFFFFF;color:#FED001">See the Audience</a>
+        </div>
+      </div>
+      <div style="position:relative;min-height:620px">
+        <image-slot id="pt-hero" shape="rect" placeholder="Editorial / campaign-style portrait"></image-slot>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADLINE REACH -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);background:#111111">
+    <sc-for list="{{ reach }}" as="r" hint-placeholder-count="4">
+      <div style="display:flex;flex-direction:column;gap:10px;padding:44px 32px;border-right:1px solid rgba(255,255,255,0.12)">
+        <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:46px;line-height:1;color:#FED001">{{ r.value }}</span>
+        <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#AAAAAA">{{ r.label }}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <!-- THE OPPORTUNITY -->
+  <div style="padding:96px 48px;background:#FFFFFF">
+    <div style="max-width:1160px;margin:0 auto;display:grid;grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr);gap:64px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.24em;text-transform:uppercase;color:#CC0000">The Opportunity</span>
+        <h2 style="margin:0;font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:46px;line-height:1.08;letter-spacing:-0.02em;color:#111111">Why brands work with Luh Kel</h2>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <p style="margin:0;font-size:19px;line-height:1.75;color:#222222;text-wrap:pretty">Luh Kel represents an unparalleled opportunity for brands seeking authentic Gen Z and Millennial engagement. With a predominantly 18–24 year-old audience spanning urban and suburban markets, he delivers measurable reach across music, social media, and cultural conversations.</p>
+        <p style="margin:0;font-size:17px;line-height:1.75;color:#444444;text-wrap:pretty">His fanbase demonstrates high engagement rates on Instagram, TikTok, YouTube, and Spotify — ideal for integrated campaigns across digital and experiential platforms. He has previously partnered with leading brands across fashion, sports, and entertainment.</p>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:12px">
+          <sc-for list="{{ pillars }}" as="p" hint-placeholder-count="3">
+            <div style="display:flex;flex-direction:column;gap:10px;padding:26px;background:#F5F5F5;border-radius:8px">
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#CC0000">{{ p.label }}</span>
+              <span style="font-size:16px;font-weight:500;line-height:1.55;color:#111111">{{ p.value }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUDIENCE -->
+  <div id="audience" style="padding:96px 48px;background:#F5F5F5;border-top:1px solid #EEEEEE">
+    <div style="max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:48px">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:40px;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:11px;font-weight:600;letter-spacing:0.24em;text-transform:uppercase;color:#CC0000">Audience</span>
+          <h2 style="margin:0;font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:46px;line-height:1.05;letter-spacing:-0.02em;color:#111111">Who is listening</h2>
+        </div>
+        <span style="font-size:13px;line-height:1.6;color:#777777;max-width:340px">Figures compiled from platform analytics across YouTube, Instagram, TikTok, and Spotify for Artists.</span>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px">
+        <div style="display:flex;flex-direction:column;gap:22px;padding:36px;background:#FFFFFF;border:1px solid #EEEEEE;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.06)">
+          <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Age Distribution</span>
+          <div style="display:flex;flex-direction:column;gap:18px">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between"><span style="font-size:14px;font-weight:600;color:#111111">13–17</span><span style="font-size:14px;color:#777777">14%</span></div>
+              <div style="height:8px;background:#EEEEEE;border-radius:9999px;overflow:hidden"><div style="width:14%;height:100%;background:#FED001"></div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between"><span style="font-size:14px;font-weight:600;color:#111111">18–24</span><span style="font-size:14px;color:#777777">48%</span></div>
+              <div style="height:8px;background:#EEEEEE;border-radius:9999px;overflow:hidden"><div style="width:48%;height:100%;background:#CC0000"></div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between"><span style="font-size:14px;font-weight:600;color:#111111">25–34</span><span style="font-size:14px;color:#777777">27%</span></div>
+              <div style="height:8px;background:#EEEEEE;border-radius:9999px;overflow:hidden"><div style="width:27%;height:100%;background:#CC0000"></div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between"><span style="font-size:14px;font-weight:600;color:#111111">35+</span><span style="font-size:14px;color:#777777">11%</span></div>
+              <div style="height:8px;background:#EEEEEE;border-radius:9999px;overflow:hidden"><div style="width:11%;height:100%;background:#AAAAAA"></div></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1px;background:#EEEEEE;border:1px solid #EEEEEE;border-radius:8px;overflow:hidden">
+          <sc-for list="{{ audience }}" as="a" hint-placeholder-count="5">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;padding:24px 28px;background:#FFFFFF">
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">{{ a.label }}</span>
+              <span style="font-size:17px;font-weight:600;text-align:right;color:#111111">{{ a.value }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px">
+        <sc-for list="{{ platformStats }}" as="p" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;gap:8px;padding:28px;background:#111111;border-radius:8px">
+            <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#FED001">{{ p.name }}</span>
+            <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:32px;line-height:1;color:#FFFFFF">{{ p.figure }}</span>
+            <span style="font-size:12px;line-height:1.5;color:#AAAAAA">{{ p.note }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAST PARTNERS -->
+  <div style="padding:96px 48px;background:#111111">
+    <div style="max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:40px">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:40px;flex-wrap:wrap">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:11px;font-weight:600;letter-spacing:0.24em;text-transform:uppercase;color:#FED001">Previous Partners</span>
+          <h2 style="margin:0;font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:46px;line-height:1.05;letter-spacing:-0.02em;color:#FFFFFF">Fashion, sport, entertainment</h2>
+        </div>
+        <span style="font-size:13px;line-height:1.6;color:#777777;max-width:320px">Campaign assets and performance recaps available under NDA on request.</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.12);border-radius:8px;overflow:hidden">
+        <sc-for list="{{ brands }}" as="b" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:52px 24px;background:#111111">
+            <span style="font-size:16px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;color:#FFFFFF">{{ b.name }}</span>
+            <span style="font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#777777">{{ b.category }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px">
+        <div style="position:relative;aspect-ratio:3/2;border-radius:8px;overflow:hidden">
+          <image-slot id="pt-camp-1" shape="rect" placeholder="Campaign image 1"></image-slot>
+        </div>
+        <div style="position:relative;aspect-ratio:3/2;border-radius:8px;overflow:hidden">
+          <image-slot id="pt-camp-2" shape="rect" placeholder="Campaign image 2"></image-slot>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVATION FORMATS -->
+  <div style="padding:96px 48px;background:#FFFFFF">
+    <div style="max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:40px">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.24em;text-transform:uppercase;color:#CC0000">How We Can Work</span>
+        <h2 style="margin:0;font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:46px;line-height:1.05;letter-spacing:-0.02em;color:#111111">Activation formats</h2>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#EEEEEE;border:1px solid #EEEEEE;border-radius:8px;overflow:hidden">
+        <sc-for list="{{ formats }}" as="f" hint-placeholder-count="6">
+          <div style="display:flex;flex-direction:column;gap:12px;padding:34px 30px;background:#FFFFFF" style-hover="background:#F5F5F5">
+            <span style="font-size:11px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#CC0000">{{ f.tag }}</span>
+            <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:24px;line-height:1.2;color:#111111">{{ f.title }}</span>
+            <span style="font-size:15px;line-height:1.65;color:#444444">{{ f.body }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- BIO + VIDEO -->
+  <div style="padding:96px 48px;background:#F5F5F5;border-top:1px solid #EEEEEE">
+    <div style="max-width:1160px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.24em;text-transform:uppercase;color:#CC0000">About the Artist</span>
+        <h2 style="margin:0;font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:42px;line-height:1.08;letter-spacing:-0.02em;color:#111111">Who is Luh Kel?</h2>
+        <p style="margin:0;font-size:17px;line-height:1.75;color:#222222;text-wrap:pretty">Born Turran Coleman on May 20, 2002, in St. Louis, Missouri, Luh Kel began making music as a teenager, uploading tracks to YouTube and SoundCloud. In April 2019, at just 16 years old, he released <em>"Wrong"</em> — a smooth R&amp;B-infused hip-hop single that exploded online, amassing over 240 million YouTube views and earning RIAA Platinum certification.</p>
+        <p style="margin:0;font-size:16px;line-height:1.75;color:#444444;text-wrap:pretty"><em>"Wrong"</em> debuted at #1 on the Billboard Bubbling Under Hot 100 Singles chart, making him one of the youngest artists to achieve such chart success. He was signed at 17 and has since built a catalog across <em>Mixed Emotions</em> (2019), <em>L.O.V.E.</em> (2020), <em>Head Melodies</em> (2023), and new singles into 2025. He records under FRVR International.</p>
+        <div style="display:flex;flex-direction:column;gap:0;margin-top:12px">
+          <sc-for list="{{ timeline }}" as="t" hint-placeholder-count="5">
+            <div style="display:grid;grid-template-columns:64px 1fr;gap:20px;padding:16px 0;border-top:1px solid #EEEEEE">
+              <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:18px;color:#CC0000">{{ t.year }}</span>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <span style="font-size:15px;font-weight:600;color:#111111">{{ t.title }}</span>
+                <span style="font-size:14px;line-height:1.6;color:#777777">{{ t.body }}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:24px">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:11px;font-weight:600;letter-spacing:0.24em;text-transform:uppercase;color:#CC0000">Featured Video</span>
+          <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:28px;line-height:1.2;color:#111111">"Wrong" — 240M+ views</span>
+          <div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;overflow:hidden;border:1px solid #EEEEEE">
+            <image-slot id="pt-video" shape="rect" placeholder="Video thumbnail (16:9) — replace with YouTube embed"></image-slot>
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none">
+              <span style="display:flex;align-items:center;justify-content:center;width:76px;height:76px;border-radius:9999px;background:rgba(204,0,0,0.92);color:#FFFFFF;font-size:22px;padding-left:5px">▶</span>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Now Streaming</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <sc-for list="{{ platforms }}" as="p" hint-placeholder-count="6">
+              <a href="{{ p.href }}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;background:#111111;border-radius:6px;color:#FFFFFF;font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase" style-hover="background:#222222;color:#FED001">
+                <span>{{ p.name }}</span>
+                <span style="font-size:11px;color:#777777">{{ p.meta }}</span>
+              </a>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Catalog</span>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+            <sc-for list="{{ releases }}" as="r" hint-placeholder-count="8">
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="position:relative;width:100%;aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:#111111">
+                  <image-slot id="pt-rel-{{ r.slug }}" shape="rect" placeholder="Art"></image-slot>
+                </div>
+                <span style="font-size:12px;font-weight:600;line-height:1.25;color:#111111">{{ r.title }}</span>
+                <span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:#777777">{{ r.meta }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLLABORATIONS -->
+  <div style="padding:80px 48px;background:#FFFFFF">
+    <div style="max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:28px">
+      <div style="display:flex;align-items:baseline;gap:24px;flex-wrap:wrap">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.24em;text-transform:uppercase;color:#CC0000">Collaborations</span>
+        <h3 style="margin:0;font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:30px;line-height:1;color:#111111">Artists in the catalog</h3>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <sc-for list="{{ collabs }}" as="c" hint-placeholder-count="9">
+          <span style="display:flex;align-items:baseline;gap:10px;padding:12px 18px;background:#F5F5F5;border-radius:9999px">
+            <span style="font-size:14px;font-weight:600;color:#111111">{{ c.name }}</span>
+            <span style="font-size:11px;color:#777777">{{ c.credit }}</span>
+          </span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOCIALS -->
+  <div style="padding:72px 48px;background:#222222">
+    <div style="max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:24px">
+      <div style="display:flex;align-items:baseline;gap:24px;flex-wrap:wrap">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.24em;text-transform:uppercase;color:#FED001">Connect</span>
+        <h3 style="margin:0;font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:30px;line-height:1;color:#FFFFFF">Follow Luh Kel</h3>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:10px">
+        <sc-for list="{{ socials }}" as="s" hint-placeholder-count="6">
+          <a href="{{ s.href }}" style="display:flex;flex-direction:column;gap:6px;padding:20px;border:1px solid rgba(255,255,255,0.15);border-radius:6px;color:#FFFFFF;font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase" style-hover="border-color:#FED001;color:#FED001">
+            <span>{{ s.name }}</span>
+            <span style="font-size:12px;font-weight:500;letter-spacing:0.04em;text-transform:none;color:#777777">{{ s.count }}</span>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <!-- INQUIRY -->
+  <div id="inquiry" style="padding:112px 48px;background:#CC0000">
+    <div style="max-width:1160px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);gap:56px;align-items:center">
+      <div style="display:flex;flex-direction:column;gap:22px">
+        <span style="font-size:11px;font-weight:600;letter-spacing:0.24em;text-transform:uppercase;color:rgba(255,255,255,0.75)">Partnership Inquiry</span>
+        <h2 style="margin:0;font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:clamp(42px,5.4vw,76px);line-height:0.98;letter-spacing:-0.03em;color:#FFFFFF">Let's build the campaign.</h2>
+        <p style="margin:0;max-width:520px;font-size:17px;line-height:1.7;color:rgba(255,255,255,0.9);text-wrap:pretty">Share your brand, objective, market, and timing. Management will come back with formats, deliverables, and rates within 48 hours.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <sc-for list="{{ contacts }}" as="c" hint-placeholder-count="3">
+          <div style="display:flex;flex-direction:column;gap:6px;padding:26px 30px;background:#111111;border-radius:8px">
+            <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">{{ c.role }}</span>
+            <span style="font-size:17px;font-weight:600;color:#FFFFFF">{{ c.name }}</span>
+            <a href="{{ c.mailto }}" style="font-size:14px;color:#FED001">{{ c.email }}</a>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:30px 48px;background:#111111">
+    <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:15px;color:#FFFFFF">LUH KEL — PARTNERSHIP KIT</span>
+    <span style="font-size:12px;color:#777777">© 2026 Luh Kel / FRVR International. All rights reserved.</span>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+/* EPK — PARTNERSHIPS. For brands, agencies, sponsors, sync.
+   All artist data lives in DATA below; swap values, keep keys. */
+const DATA = {
+  reach: [
+    { value: "2.5M", label: "YouTube Subscribers" },
+    { value: "2.3M", label: "Instagram Followers" },
+    { value: "3B+", label: "TikTok Views" },
+    { value: "1.5M+", label: "Spotify Monthly Listeners" }
+  ],
+  pillars: [
+    { label: "Credibility", value: "RIAA Platinum and Gold records earned independently before age 18." },
+    { label: "Culture", value: "3B+ TikTok views — his music is the soundtrack, not the ad." },
+    { label: "Consistency", value: "Six years of releases and an audience that has grown with him." }
+  ],
+  audience: [
+    { label: "Core Age", value: "18–24 (48%)" },
+    { label: "Gender Split", value: "56% female / 44% male" },
+    { label: "Top Markets", value: "US, Canada, UK, Nigeria" },
+    { label: "Geography", value: "Urban & suburban metros" },
+    { label: "Interests", value: "Fashion, streetwear, sport, gaming" }
+  ],
+  platformStats: [
+    { name: "YouTube", figure: "1B+", note: "Lifetime views • 2.5M subscribers" },
+    { name: "TikTok", figure: "3B+", note: "Views across original and UGC sounds" },
+    { name: "Instagram", figure: "2.3M", note: "Followers • high story engagement" },
+    { name: "Spotify", figure: "1.5M+", note: "Monthly listeners • playlist support" }
+  ],
+  brands: [
+    { name: "Fashion Nova", category: "Fashion" },
+    { name: "Reebok", category: "Footwear" },
+    { name: "Nike", category: "Sport" },
+    { name: "Disney", category: "Entertainment" }
+  ],
+  formats: [
+    { tag: "Digital", title: "Social Campaign", body: "Owned-channel content across Instagram, TikTok, and YouTube — Reels, in-feed, and Stories with swipe-up." },
+    { tag: "Music", title: "Original Sound", body: "Custom track, hook, or sound designed for a campaign and released to his catalog for organic UGC." },
+    { tag: "Experiential", title: "Event & Appearance", body: "Performance, meet-and-greet, or brand-hosted activation attached to a live date." },
+    { tag: "Creative", title: "Ambassadorship", body: "Multi-quarter face-of-brand agreement with content, appearances, and exclusivity terms." },
+    { tag: "Product", title: "Capsule & Co-Design", body: "Co-designed apparel, footwear, or accessory drop with launch content and release moment." },
+    { tag: "Sync", title: "Licensing & Sync", body: "Catalog licensing for advertising, film, television, gaming, and trailer placements." }
+  ],
+  timeline: [
+    { year: "2018", title: "YouTube Beginnings", body: "Starts uploading music at 16 from St. Louis." },
+    { year: "2019", title: "\"Wrong\" Goes Platinum", body: "#1 Bubbling Under Hot 100; \"BRB\" and \"Pull Up\" go Gold; signed at 17." },
+    { year: "2020", title: "L.O.V.E. Album", body: "Sophomore album with Trippie Redd on the deluxe." },
+    { year: "2023", title: "Head Melodies", body: "16-track mixtape featuring A Boogie wit da Hoodie." },
+    { year: "2025", title: "Wrong 2", body: "New single; continued growth under FRVR International." }
+  ],
+  platforms: [
+    { name: "Spotify", meta: "1.5M+", href: "#" },
+    { name: "Apple Music", meta: "Catalog", href: "#" },
+    { name: "YouTube", meta: "1B+", href: "#" },
+    { name: "TikTok", meta: "3B+", href: "#" },
+    { name: "SoundCloud", meta: "Early", href: "#" },
+    { name: "Amazon Music", meta: "Catalog", href: "#" }
+  ],
+  releases: [
+    { slug: "wrong", title: "Wrong", meta: "2019 • Platinum" },
+    { slug: "brb", title: "BRB", meta: "2019 • Gold" },
+    { slug: "pullup", title: "Pull Up", meta: "2019 • Gold" },
+    { slug: "mixed-emotions", title: "Mixed Emotions", meta: "2019 • Mixtape" },
+    { slug: "love", title: "L.O.V.E.", meta: "2020 • Album" },
+    { slug: "head-melodies", title: "Head Melodies", meta: "2023 • Mixtape" },
+    { slug: "wrong-2", title: "Wrong 2", meta: "2025 • Single" },
+    { slug: "next", title: "TBA", meta: "2026 • Upcoming" }
+  ],
+  collabs: [
+    { name: "PnB Rock", credit: "Mixed Emotions" },
+    { name: "Queen Naija", credit: "\"Wishing\"" },
+    { name: "Lil Tjay", credit: "\"Wrong\" Remix" },
+    { name: "A Boogie wit da Hoodie", credit: "Head Melodies" },
+    { name: "Trippie Redd", credit: "L.O.V.E. Deluxe" },
+    { name: "Jay Gwuapo", credit: "Mixed Emotions" },
+    { name: "IV Jay", credit: "Mixed Emotions" },
+    { name: "Seddy Hendrinx", credit: "Featured" },
+    { name: "Jeremih", credit: "Featured" }
+  ],
+  socials: [
+    { name: "YouTube", count: "2.5M", href: "#" },
+    { name: "Instagram", count: "2.3M", href: "#" },
+    { name: "Spotify", count: "1.5M", href: "#" },
+    { name: "TikTok", count: "3B+", href: "#" },
+    { name: "X / Twitter", count: "Follow", href: "#" },
+    { name: "SoundCloud", count: "Follow", href: "#" }
+  ],
+  contacts: [
+    { role: "Partnerships", name: "FRVR International", email: "partnerships@frvrinternational.com", mailto: "#" },
+    { role: "Management", name: "FRVR International", email: "management@frvrinternational.com", mailto: "#" },
+    { role: "Booking", name: "FRVR International", email: "booking@frvrinternational.com", mailto: "#" }
+  ]
+};
+
+class Component extends DCLogic {
+  renderVals() { return { ...DATA }; }
+}
+</script>
+</body>
+</html>
