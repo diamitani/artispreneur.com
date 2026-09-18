@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getStripe, getWebhookSecret } from "@/lib/stripe";
+import { resolveSubscriptionTier } from "@/lib/stripe-tiers";
+import { tierForProductSlug } from "@/lib/tiers";
 import { createServiceClient } from "@/lib/supabase/server";
 
 /**
- * POST /api/billing/webhook — Stripe event receiver (Phase 1).
+ * POST /api/billing/webhook — Stripe event receiver.
  *
  * Contract:
  * - Raw body via req.text(); NO JSON parsing before signature verification.
@@ -15,9 +17,14 @@ import { createServiceClient } from "@/lib/supabase/server";
  *   signature-valid events (even unknown types). Never throw after the
  *   signature check (fail closed).
  *
- * Tables (migration 007, Worker A): stripe_events(event_id PK, type),
- * purchases(...), profiles(stripe_customer_id, stripe_subscription_id,
- * subscription_status, is_pro).
+ * Tables (migrations 007/008): stripe_events(event_id PK, type),
+ * purchases(...), profiles(tier, subscription_status, subscription_seats,
+ * stripe_customer_id, stripe_subscription_id).
+ *
+ * Tier model: checkout metadata carries product_slug -> tier. Portal-driven
+ * changes (upgrade/downgrade, seat changes) arrive as
+ * customer.subscription.updated with no checkout session, so the tier is
+ * re-derived from the subscription's line items every time.
  */
 
 export const runtime = "nodejs";
@@ -109,13 +116,23 @@ export async function POST(req: NextRequest) {
         } else if (session.mode === "subscription") {
           const customerId = asStringId(session.customer);
           const subscriptionId = asStringId(session.subscription);
+          // product_slug was allowlist-validated at checkout time.
+          const tier = tierForProductSlug(productSlug) ?? "all_access";
+          if (!tierForProductSlug(productSlug)) {
+            console.error(
+              `[billing/webhook] subscription checkout for user ${userId} has unknown product_slug "${productSlug}" — defaulting tier to all_access.`,
+            );
+          }
           const { error } = await sb
             .from("profiles")
             .update({
               stripe_customer_id: customerId,
               stripe_subscription_id: subscriptionId,
               subscription_status: "active",
-              is_pro: true,
+              tier,
+              // Label starts at 1 seat; the roster dashboard syncs the
+              // Stripe quantity (and this column) on every add/remove.
+              subscription_seats: 1,
             })
             .eq("user_id", userId);
           if (error) {
@@ -131,9 +148,25 @@ export async function POST(req: NextRequest) {
       case "customer.subscription.updated": {
         const sub = event.data.object as Stripe.Subscription;
         const active = sub.status === "active" || sub.status === "trialing";
+        // Re-derive tier + seats from the live subscription: this covers
+        // portal-driven upgrades/downgrades and Label seat changes, which
+        // arrive with no checkout session.
+        const resolved = await resolveSubscriptionTier(stripe, sub.id);
+        const update: Record<string, unknown> = {
+          subscription_status: sub.status,
+        };
+        if (resolved.tier) {
+          update.tier = active ? resolved.tier : "free";
+          update.subscription_seats = resolved.seats;
+        } else {
+          console.error(
+            `[billing/webhook] could not resolve tier for subscription ${sub.id} — keeping stored tier.`,
+          );
+          if (!active) update.tier = "free";
+        }
         const { error } = await sb
           .from("profiles")
-          .update({ subscription_status: sub.status, is_pro: active })
+          .update(update)
           .eq("stripe_subscription_id", sub.id);
         if (error) {
           console.error(
@@ -148,7 +181,11 @@ export async function POST(req: NextRequest) {
         const sub = event.data.object as Stripe.Subscription;
         const { error } = await sb
           .from("profiles")
-          .update({ subscription_status: "canceled", is_pro: false })
+          .update({
+            subscription_status: "canceled",
+            tier: "free",
+            subscription_seats: 1,
+          })
           .eq("stripe_subscription_id", sub.id);
         if (error) {
           console.error(

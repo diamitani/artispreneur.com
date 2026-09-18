@@ -90,7 +90,7 @@ async function main(): Promise<void> {
     });
 
     // Create the Price. One-time rows -> payment mode; subscription rows
-    // (e.g. label-pass) -> recurring monthly, for Checkout subscription mode.
+    // (all-access, label) -> recurring monthly, for Checkout subscription mode.
     const price = await stripe.prices.create({
       product: product.id,
       unit_amount: p.amount_cents,

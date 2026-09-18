@@ -15,7 +15,7 @@ import { getProduct, resolveProductSlug } from "@/lib/products";
  *
  * Body: { slug } — product slug, resolved through the local allowlist.
  * Auth required (mirrors /api/services/run). Subscription products
- * (label-pass) use mode 'subscription'; everything else uses 'payment'.
+ * (all-access, label) use mode 'subscription'; everything else uses 'payment'.
  * Entitlements are granted by the webhook (/api/billing/webhook), never here.
  */
 

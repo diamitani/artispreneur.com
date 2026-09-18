@@ -1,22 +1,26 @@
 /**
  * Paid-entitlement checks (server-side only).
  *
- * CSV export is a paid feature. The source of truth is `profiles.is_pro`
- * (see supabase/migrations/002_profiles.sql); Stripe customer/price IDs
- * get attached to the profile later. Fail closed: any error or missing
- * row means NOT entitled.
+ * Tier model (Phase 2 — Patrick's locked pricing 2026-09-18):
+ *   free       $0            — previews, directory, Academy previews
+ *   all_access $9.99/mo      — unlimited service runs, CSV export, 5x token budget
+ *   label      $99/mo/seat   — all of All-Access + roster dashboard, team
+ *                              seats, consolidated royalty analytics
+ *
+ * Source of truth is `profiles.tier` (migration 008; written by the Stripe
+ * webhook). Fail closed: any error, missing row, or unknown value means
+ * "free". Nothing here ever throws.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import {
-  DEFAULT_PREVIEW_QUOTA,
-  LABEL_PASS_SLUG,
-  resolveProductSlug,
-} from "./products";
+import { DEFAULT_PREVIEW_QUOTA, resolveProductSlug } from "./products";
+import { asTier, tierAtLeast, type Tier } from "./tiers";
 
 export interface Profile {
   user_id: string;
   email: string | null;
-  is_pro: boolean;
+  tier: Tier;
+  subscription_status: string | null;
+  subscription_seats: number;
   stripe_customer_id: string | null;
   created_at: string;
   updated_at: string;
@@ -29,37 +33,52 @@ export async function getProfile(
   try {
     const { data, error } = await sb
       .from("profiles")
-      .select("user_id,email,is_pro,stripe_customer_id,created_at,updated_at")
+      .select(
+        "user_id,email,tier,subscription_status,subscription_seats,stripe_customer_id,created_at,updated_at",
+      )
       .eq("user_id", userId)
       .maybeSingle();
     if (error || !data) return null;
-    return data as Profile;
+    return {
+      ...(data as Omit<Profile, "tier" | "subscription_seats">),
+      tier: asTier((data as { tier?: unknown }).tier),
+      subscription_seats: Math.max(
+        1,
+        Number((data as { subscription_seats?: unknown }).subscription_seats) || 1,
+      ),
+    } as Profile;
   } catch {
     return null;
   }
 }
 
-/** True when the user may use paid features (CSV export). Fail closed. */
-export async function isProUser(
+/** The user's subscription tier. Fail closed → "free". */
+export async function getTier(
   sb: SupabaseClient,
   userId: string,
-): Promise<boolean> {
+): Promise<Tier> {
   const profile = await getProfile(sb, userId);
-  return profile?.is_pro === true;
+  return profile?.tier ?? "free";
+}
+
+/** True when the user's tier includes everything `required` includes. Fail closed. */
+export async function hasTierAtLeast(
+  sb: SupabaseClient,
+  userId: string,
+  required: Tier,
+): Promise<boolean> {
+  return tierAtLeast(await getTier(sb, userId), required);
 }
 
 /* ------------------------------------------------------------------ */
-/* Phase 1 "Real money" — purchase / preview entitlement gate           */
+/* Purchase / preview entitlement gate                                 */
 /* ------------------------------------------------------------------ */
-/* Backing tables (see migrations; a migration for these must exist     */
-/* before the gate grants anything — fail closed otherwise):           */
-/* - purchases: one row per completed checkout. Columns: user_id,      */
-/*   product_slug, status ('completed' = paid).                        */
-/* - service_previews: free-preview quota usage. Columns: user_id,     */
-/*   product_slug, used_count.                                         */
-/*                                                                     */
-/* Fail closed everywhere: any error, missing row, or missing table    */
-/* means NOT entitled. Nothing here ever throws.                       */
+/* Backing tables:                                                      */
+/* - purchases: one row per completed checkout (status 'completed').    */
+/* - service_previews: free-preview quota usage (user_id, product_slug).*/
+/* - profiles.tier: subscription tier (webhook-written).                */
+/* Fail closed everywhere: any error, missing row, or missing table     */
+/* means NOT entitled. Nothing here ever throws.                        */
 
 /** True when the user has a completed purchase of the given product. */
 export async function hasPurchase(
@@ -106,7 +125,7 @@ export async function getPreviewsLeft(
   }
 }
 
-export type ServiceRunReason = "purchase" | "pro" | "preview" | "none";
+export type ServiceRunReason = "purchase" | "subscription" | "preview" | "none";
 
 export interface ServiceRunAuthorization {
   allowed: boolean;
@@ -125,10 +144,9 @@ const DENIED: ServiceRunAuthorization = {
  *
  * - Resolve the incoming slug to its canonical product slug (marketing
  *   slugs like "epk-builder" become "create-an-epk" — one product, no dupes).
- * - Completed purchase of the product OR of the Label Pass subscription
- *   -> allow, reason "purchase". (Label Pass is all-access; its purchase
- *   record carries product_slug = "label-pass".)
- * - Else pro user (profiles.is_pro) -> allow, reason "pro".
+ * - Completed purchase of the product itself -> allow, reason "purchase".
+ * - Tier all_access or label -> allow, reason "subscription"
+ *   (unlimited runs are the subscription's promise).
  * - Else free previews remain -> atomically increment used_count (upsert)
  *   and allow, reason "preview", with the decremented previewsLeft.
  * - Else deny, reason "none".
@@ -143,12 +161,8 @@ export async function authorizeServiceRun(
   try {
     const productSlug = resolveProductSlug(serviceSlug);
 
-    // Purchase of the product itself, or all-access via Label Pass.
-    const [ownPurchase, passPurchase] = await Promise.all([
-      hasPurchase(sb, userId, productSlug),
-      hasPurchase(sb, userId, LABEL_PASS_SLUG),
-    ]);
-    if (ownPurchase || passPurchase) {
+    // Purchase of the product itself.
+    if (await hasPurchase(sb, userId, productSlug)) {
       return {
         allowed: true,
         reason: "purchase",
@@ -156,11 +170,11 @@ export async function authorizeServiceRun(
       };
     }
 
-    // Pro users get unlimited runs.
-    if (await isProUser(sb, userId)) {
+    // All-Access or Label subscribers get unlimited runs.
+    if (await hasTierAtLeast(sb, userId, "all_access")) {
       return {
         allowed: true,
-        reason: "pro",
+        reason: "subscription",
         previewsLeft: await getPreviewsLeft(sb, userId, productSlug),
       };
     }

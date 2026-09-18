@@ -2,7 +2,8 @@
 --
 -- Tables:
 --   products        — billable catalog: the 33 marketplace skills (one-time)
---                     plus the proposed Label Pass subscription. Publicly readable
+--                     plus the All-Access ($9.99/mo) and Label ($99/mo per
+--                     artist seat) subscriptions. Publicly readable
 --                     so the storefront can render prices; writes are service-role
 --                     only and happen via scripts/sync-stripe-products.ts.
 --   purchases       — one row per completed checkout (Stripe Checkout Session),
@@ -78,8 +79,10 @@ insert into public.products (slug, name, department, group_name, billing_model, 
   ('add-music-to-collaborative-playlist','Playlist Pitching','Promotion & PR',      'Outreach',           'one-time', 1500, 'Get your music onto collaborative playlists.'),
   ('build-an-agent',                'Build an Agent',       'Content & Creation',    'Meta',               'one-time', 2900, 'Build your own AI agent on the platform.'),
   ('build-a-skill',                 'Build a Skill',        'Content & Creation',    'Meta',               'one-time', 1900, 'Turn your workflow into a sellable skill.'),
-  -- PROPOSED price — needs Patrick's confirmation before sync-stripe-products.ts creates the Stripe Price.
-  ('label-pass',                    'Label Pass',           'Subscriptions',         'Subscriptions',        'subscription', 4900, 'Monthly pass covering the label services marketplace.')
+  -- Subscriptions — Patrick's locked pricing (2026-09-18):
+  -- All-Access $9.99/mo, Label $99/mo per artist seat. Token usage billed at cost on top.
+  ('all-access',                'All-Access',           'Subscriptions',         'Subscriptions',        'subscription', 999,  'Unlimited runs of every Artist Shop skill and all 7 AI managers. $9.99/mo. Token usage billed at cost on top.'),
+  ('label',                     'Label',                'Subscriptions',         'Subscriptions',        'subscription', 9900, 'Multi-artist roster dashboard, team seats, consolidated royalty analytics. $99/mo per artist seat. Token usage billed at cost on top.')
 on conflict (slug) do nothing;
 
 -- ---------------------------------------------------------------- purchases

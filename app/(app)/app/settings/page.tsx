@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { createServerAuthClient } from "@/lib/supabase/server";
-import { isProUser } from "@/lib/entitlements";
+import { getTier } from "@/lib/entitlements";
+import { tierDisplayName } from "@/lib/tiers";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { PortalButton } from "@/components/billing/PortalButton";
 
@@ -15,7 +16,7 @@ export default async function SettingsPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const hasLabelPass = user ? await isProUser(supabase, user.id) : false;
+  const tier = user ? await getTier(supabase, user.id) : "free";
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
@@ -47,9 +48,9 @@ export default async function SettingsPage() {
           <h2 className="font-display text-lg">Billing</h2>
           <dl className="mt-3 space-y-2 text-sm">
             <div className="flex justify-between gap-4">
-              <dt className="text-ink-soft">Label Pass</dt>
+              <dt className="text-ink-soft">Subscription</dt>
               <dd className="font-medium text-ink">
-                {user ? (hasLabelPass ? "Active" : "Not active") : "Sign in to view"}
+                {user ? tierDisplayName(tier) : "Sign in to view"}
               </dd>
             </div>
           </dl>

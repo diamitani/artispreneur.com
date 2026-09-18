@@ -3,103 +3,182 @@ import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { CheckoutButton } from "@/components/billing/CheckoutButton";
 import { formatPrice } from "@/components/billing/format";
 import {
-  LABEL_PASS_SLUG,
-  LABEL_PASS_PRICE_CENTS,
+  ALL_ACCESS_SLUG,
+  ALL_ACCESS_PRICE_CENTS,
+  LABEL_SLUG,
+  LABEL_PRICE_CENTS,
   getOneTimeProducts,
 } from "@/lib/products";
 
 export const metadata = {
-  title: "Pricing — Label Pass & Artist Services",
+  title: "Pricing — Free, All-Access & Label",
   description:
-    "Simple pricing: the Label Pass for unlimited runs of every service, one-time services priced per job, and a free tier to start. No hidden fees.",
+    "Simple pricing: start free, go All-Access at $9.99/mo for unlimited everything, or run your roster on Label at $99/mo per artist. Token usage billed at cost on top. No hidden fees.",
 };
 
-const PASS_INCLUDES = [
-  "Unlimited runs of every service — EPKs, bios, releases, royalty tracking, all of it",
+const ALL_ACCESS_INCLUDES = [
+  "Unlimited runs of every service — EPKs, bios, releases, royalty tracking, merch, outreach, all of it",
+  "All 7 AI managers + every Artist Shop skill",
+  "78K-contact industry directory with CSV export",
+  "The full 19-course Academy + unlimited contracts + PRO/royalty setup + EPK builder",
   "Every new service we ship, included automatically",
-  "Priority runs — Label Pass members skip the queue",
   "Cancel anytime — keep access until the end of your billing period",
+];
+
+const LABEL_INCLUDES = [
+  "Everything in All-Access, for every artist on your roster",
+  "Multi-artist roster dashboard — see every artist's business at a glance",
+  "Team seats with roles for managers and staff",
+  "Consolidated royalty analytics across the whole roster",
+  "$99/mo per artist seat — add or remove artists anytime, billing adjusts automatically",
 ];
 
 const FAQS = [
   {
     q: "What happens after I pay?",
-    a: "Checkout is handled by Stripe. The moment payment succeeds you're sent back to your workspace with the service unlocked — one-time purchases unlock that service immediately, and the Label Pass activates unlimited runs on your account. You'll get an email receipt either way.",
+    a: "Checkout is handled by Stripe. The moment payment succeeds you're sent back to your workspace with everything unlocked — one-time purchases unlock that service immediately, subscriptions activate on your account. You'll get an email receipt either way.",
+  },
+  {
+    q: "What are token costs?",
+    a: "Running AI costs us tokens, and we pass that through at our cost — no markup. Your subscription covers the platform; the tokens your runs actually burn are billed on top, itemized on your invoice. Typical artist usage runs a few dollars a month.",
   },
   {
     q: "Can I get a refund?",
-    a: "One-time services are refundable within 7 days of purchase as long as you haven't run the service yet. The Label Pass can be canceled anytime — you keep full access until the end of your billing period, but we don't issue prorated refunds for partial months. See the full refund policy for details.",
+    a: "One-time services are refundable within 7 days of purchase as long as you haven't run the service yet. Subscriptions can be canceled anytime — you keep full access until the end of your billing period, but we don't issue prorated refunds for partial months. See the full refund policy for details.",
   },
   {
-    q: "Can I cancel the Label Pass anytime?",
-    a: "Yes. Cancel from the billing portal in one click — no calls, no retention gauntlet. You keep unlimited runs until the end of the month you've paid for.",
+    q: "How does Label per-artist billing work?",
+    a: "Label is $99/month per artist seat. Invite artists to your roster from the dashboard — each seat added raises your Stripe subscription quantity, each seat removed lowers it, prorated automatically. No contracts, no seat minimums.",
+  },
+  {
+    q: "Can I cancel anytime?",
+    a: "Yes. Cancel from the billing portal in one click — no calls, no retention gauntlet. You keep your tier until the end of the month you've paid for.",
   },
   {
     q: "Do I need an account for the free stuff?",
-    a: "Royalty registration help is free for everyone. Free previews (one per service) need a free account so we can count them — sign up takes a minute and costs nothing.",
+    a: "Artist profiles, the business-registration wizard, directory browsing, and Academy previews are free. Free previews (one per service) need a free account so we can count them — sign up takes a minute and costs nothing.",
   },
 ];
 
 export default function PricingPage() {
   const oneTimeProducts = getOneTimeProducts();
-  const passPrice = formatPrice(LABEL_PASS_PRICE_CENTS);
+  const allAccessPrice = formatPrice(ALL_ACCESS_PRICE_CENTS);
+  const labelPrice = formatPrice(LABEL_PRICE_CENTS);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <SectionHeading
         eyebrow="Pricing"
         title="Pay for outcomes, not hours."
-        sub="The Label Pass for unlimited everything, one-time prices for single jobs, and a free tier to get you moving. No hidden fees, no fine-print traps."
+        sub="Start free. Go All-Access for unlimited everything. Run your roster on Label. Token usage billed at cost on top — never marked up. No hidden fees, no fine-print traps."
         align="center"
         className="mb-12"
       />
 
-      {/* (a) Label Pass — featured */}
-      <section className="relative overflow-hidden rounded-ap border-2 border-brand bg-card p-8 shadow-ap sm:p-10">
-        <p className="inline-block rounded-full bg-brand px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-white">
-          Founding member pricing
-        </p>
-        <div className="mt-6 grid items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
-          <div>
-            <h2 className="font-display text-3xl font-bold text-ink sm:text-4xl">
-              The Label Pass
-            </h2>
-            <p className="mt-3 text-lg leading-relaxed text-ink-soft">
-              Unlimited runs of every service. The whole Artist Shop — EPK
-              builder, bio writer, release engine, royalty tracking, merch,
-              outreach — run as many times as you want, whenever you want.
-              One subscription, the entire label machine.
-            </p>
-            <ul className="mt-6 space-y-3 text-ink-soft">
-              {PASS_INCLUDES.map((item) => (
-                <li key={item} className="flex gap-3">
-                  <span className="font-bold text-brand">✓</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-ap border border-line bg-elevated p-8 text-center shadow-ap">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
-              Monthly · cancel anytime
-            </p>
-            <p className="mt-3 font-display text-6xl font-bold text-ink">
-              {passPrice}
-              <span className="text-2xl font-semibold text-ink-soft">/mo</span>
-            </p>
-            <p className="mt-2 text-sm text-ink-faint">
-              One subscription. Every service. Unlimited runs.
-            </p>
-            <CheckoutButton
-              slug={LABEL_PASS_SLUG}
-              label="Get the Label Pass"
-              className="mt-6 w-full rounded-ap bg-brand px-6 py-3.5 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-            />
-            <p className="mt-4 text-xs text-ink-faint">
-              Secure checkout via Stripe · cancel from your settings anytime
-            </p>
-          </div>
-        </div>
+      {/* Tiers */}
+      <section className="grid gap-6 lg:grid-cols-3">
+        {/* Free */}
+        <article className="flex h-full flex-col rounded-ap border border-line bg-card p-8 shadow-ap">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
+            Free · your artist ID
+          </p>
+          <p className="mt-4 font-display text-5xl font-bold text-ink">
+            $0
+            <span className="text-xl font-semibold text-ink-soft"> forever</span>
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+            Everything you need to legally register your business and get your
+            artist profile live.
+          </p>
+          <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
+            {[
+              "Public artist profile & handle",
+              "Business-registration wizard (EIN, LLC, bank checklist)",
+              "Directory browsing + Academy previews",
+              "One free preview of every service",
+            ].map((item) => (
+              <li key={item} className="flex gap-3">
+                <span className="font-bold text-brand">✓</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/free"
+            className="mt-8 rounded-ap border border-brand px-6 py-3 text-center font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
+          >
+            Create free profile
+          </Link>
+        </article>
+
+        {/* All-Access — featured */}
+        <article className="relative flex h-full flex-col overflow-hidden rounded-ap border-2 border-brand bg-card p-8 shadow-ap">
+          <p className="inline-block self-start rounded-full bg-brand px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-white">
+            Most popular
+          </p>
+          <h2 className="mt-4 font-display text-2xl font-bold text-ink">
+            All-Access
+          </h2>
+          <p className="mt-4 font-display text-5xl font-bold text-ink">
+            {allAccessPrice}
+            <span className="text-xl font-semibold text-ink-soft">/mo</span>
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+            The whole label machine, unlimited. Plus token costs at our cost.
+          </p>
+          <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
+            {ALL_ACCESS_INCLUDES.map((item) => (
+              <li key={item} className="flex gap-3">
+                <span className="font-bold text-brand">✓</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+          <CheckoutButton
+            slug={ALL_ACCESS_SLUG}
+            label="Go All-Access"
+            className="mt-8 w-full rounded-ap bg-brand px-6 py-3.5 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+          />
+          <p className="mt-4 text-xs text-ink-faint">
+            Secure checkout via Stripe · cancel from your settings anytime
+          </p>
+        </article>
+
+        {/* Label */}
+        <article className="flex h-full flex-col rounded-ap border border-line bg-card p-8 shadow-ap">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
+            Label · build your own label
+          </p>
+          <h2 className="mt-4 font-display text-2xl font-bold text-ink">
+            Label
+          </h2>
+          <p className="mt-4 font-display text-5xl font-bold text-ink">
+            {labelPrice}
+            <span className="text-xl font-semibold text-ink-soft">
+              /mo per artist
+            </span>
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+            For indie labels, management companies, and producers running
+            multiple artists.
+          </p>
+          <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
+            {LABEL_INCLUDES.map((item) => (
+              <li key={item} className="flex gap-3">
+                <span className="font-bold text-brand">✓</span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+          <CheckoutButton
+            slug={LABEL_SLUG}
+            label="Start your label"
+            className="mt-8 w-full rounded-ap bg-ink px-6 py-3.5 font-semibold text-bg transition-colors hover:bg-brand"
+          />
+          <p className="mt-4 text-xs text-ink-faint">
+            First seat included · add artists from your roster dashboard
+          </p>
+        </article>
       </section>
 
       {/* (b) One-time services */}
@@ -138,50 +217,6 @@ export default function PricingPage() {
               </div>
             </article>
           ))}
-        </div>
-      </section>
-
-      {/* (c) Free tier */}
-      <section className="mt-16 rounded-ap border border-line bg-muted p-8 sm:p-10">
-        <div className="grid items-center gap-8 md:grid-cols-[1fr_auto]">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
-              Free tier · the wedge
-            </p>
-            <h2 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">
-              Start free. Stay free if you want.
-            </h2>
-            <ul className="mt-4 space-y-3 text-ink-soft">
-              <li className="flex gap-3">
-                <span className="font-bold text-brand">✓</span>
-                <span>
-                  <strong className="text-ink">Royalty registration</strong> —
-                  PRO setup and track registration help, always free.
-                </span>
-              </li>
-              <li className="flex gap-3">
-                <span className="font-bold text-brand">✓</span>
-                <span>
-                  <strong className="text-ink">One free preview per service</strong> —
-                  run anything once with a free account before you spend a dime.
-                </span>
-              </li>
-              <li className="flex gap-3">
-                <span className="font-bold text-brand">✓</span>
-                <span>
-                  <strong className="text-ink">Business Registration Setup</strong> —
-                  EIN, LLC, bank checklist, PRO accounts — guided and
-                  agent-assisted, free.
-                </span>
-              </li>
-            </ul>
-          </div>
-          <Link
-            href="/free"
-            className="shrink-0 rounded-ap bg-ink px-8 py-3.5 text-center font-semibold text-bg transition-colors hover:bg-brand"
-          >
-            Start my free setup
-          </Link>
         </div>
       </section>
 

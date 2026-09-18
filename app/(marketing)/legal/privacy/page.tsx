@@ -12,7 +12,7 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
     body: [
       "Account information: your email address and whatever profile details you choose to add. This is how you sign in and how we know which workspace is yours.",
       "Content you provide: the songs, bios, business details, and other material you give the agent to work with. The service can't build your EPK or register your works without it.",
-      "Usage information: which services you run, when, and how they perform — we use this to keep the platform working, to count your free previews and Label Pass usage, and to decide what to build next.",
+      "Usage information: which services you run, when, and how they perform — we use this to keep the platform working, to count your free previews and subscription usage, and to decide what to build next.",
       "Technical information: standard stuff like device type, browser, and coarse location, collected to keep the site secure and working.",
     ],
   },

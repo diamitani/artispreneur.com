@@ -5,7 +5,7 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { searchDirectory, type DirectorySortKey, type SortDir } from "@/lib/directory";
-import { isProUser } from "@/lib/entitlements";
+import { hasTierAtLeast } from "@/lib/entitlements";
 import { rowsToCsv, DIRECTORY_CSV_COLUMNS } from "@/lib/csv";
 
 /**
@@ -14,9 +14,8 @@ import { rowsToCsv, DIRECTORY_CSV_COLUMNS } from "@/lib/csv";
  * Paid feature, enforced server-side (Patrick's access model):
  *   1. Request must carry a Supabase Auth session (cookie) or Bearer token —
  *      otherwise 401.
- *   2. `profiles.is_pro` must be true for the user — otherwise 402 with an
- *      upgrade path (Stripe customer/price wiring comes later; is_pro is
- *      the entitlement source of truth for v1).
+ *   2. `profiles.tier` must be all_access or higher — otherwise 402 with an
+ *      upgrade path (Stripe webhook is the entitlement source of truth).
  *   3. Entitled: stream a CSV of the same filtered query as /api/directory,
  *      capped at 5,000 rows per export, contacts included.
  */
@@ -39,7 +38,7 @@ export async function GET(req: Request) {
   }
 
   const sb = createServiceClient();
-  if (!(await isProUser(sb, user.id))) {
+  if (!(await hasTierAtLeast(sb, user.id, "all_access"))) {
     return NextResponse.json(
       { error: "CSV export is a paid feature", upgrade: "/pricing" },
       { status: 402 },

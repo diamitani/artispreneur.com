@@ -8,7 +8,7 @@ interface ServiceCardProps {
 
 /**
  * Service card. The action row is entitlement-aware: signed-in users see
- * "Run it" (owned or Label Pass), "Run free preview (N left)" (previews
+ * "Run it" (owned or subscribed), "Run free preview (N left)" (previews
  * left), or "Buy $X"; anonymous visitors see "Buy $X" plus a sign-in
  * nudge for their free preview.
  */

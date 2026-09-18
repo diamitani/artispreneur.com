@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Refund Policy",
   description:
-    "Artispreneur refund policy: one-time services refundable within 7 days if unused; Label Pass subscriptions cancel anytime with no prorated refunds; how to request a refund.",
+    "Artispreneur refund policy: one-time services refundable within 7 days if unused; subscriptions cancel anytime with no prorated refunds; how to request a refund.",
 };
 
 const SECTIONS: Array<{ heading: string; body: string[] }> = [
@@ -15,10 +15,10 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
     ],
   },
   {
-    heading: "Label Pass subscription",
+    heading: "Subscriptions (All-Access & Label)",
     body: [
-      "The Label Pass can be canceled anytime from the billing portal in your settings — one click, no phone calls, no retention maze.",
-      "Cancellation stops future renewals. You keep unlimited runs until the end of the billing period you've already paid for. We don't issue prorated refunds for partial months — the pass is priced for unlimited use, and unlimited is hard to prorate.",
+      "Subscriptions can be canceled anytime from the billing portal in your settings — one click, no phone calls, no retention maze.",
+      "Cancellation stops future renewals. You keep unlimited runs until the end of the billing period you've already paid for. We don't issue prorated refunds for partial months — subscriptions are priced for unlimited use, and unlimited is hard to prorate. Label seats you remove mid-period take effect on your next renewal.",
     ],
   },
   {
@@ -54,7 +54,7 @@ export default function RefundsPage() {
       <p className="mt-3 text-sm text-ink-faint">Last updated: September 2026</p>
       <p className="mt-4 leading-relaxed text-ink-soft">
         Short version: one-time services are refundable within 7 days if you
-        haven&apos;t used them; the Label Pass cancels anytime with access through
+        haven&apos;t used them; subscriptions cancel anytime with access through
         the end of your paid period.
       </p>
       {SECTIONS.map((s) => (

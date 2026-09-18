@@ -47,25 +47,46 @@ export function formatPriceCents(amountCents: number): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* Label Pass subscription                                             */
+/* Subscriptions — Patrick's locked pricing (2026-09-18)               */
 /* ------------------------------------------------------------------ */
+/* Free $0 (artist ID: profile, business-reg wizard, directory,        */
+/* Academy previews) needs no product row. The two paid tiers:         */
+/*   All-Access $9.99/mo — every skill + AI manager, unlimited runs.   */
+/*   Label $99/mo PER ARTIST SEAT — roster dashboard, team seats,      */
+/*   consolidated royalty analytics. Seat count syncs the Stripe       */
+/*   subscription quantity (see Phase 3 workspaces).                   */
+/* "Label Pass" is DEAD — it appears in no official doc and must not  */
+/* reappear in code, copy, or Stripe.                                 */
 
-// ⚠️ PROPOSED PRICE — needs Patrick's confirmation before going live.
-// $49/mo is a placeholder for the Label Pass all-access subscription.
-// Do NOT ship to production until Patrick signs off on this number.
-export const LABEL_PASS_SLUG = "label-pass";
-export const LABEL_PASS_PRICE_CENTS = 4900;
+export const ALL_ACCESS_SLUG = "all-access";
+export const ALL_ACCESS_PRICE_CENTS = 999;
 
-const LABEL_PASS: Product = {
-  slug: LABEL_PASS_SLUG,
-  name: "Label Pass",
+export const LABEL_SLUG = "label";
+/** $99/month per artist seat. */
+export const LABEL_PRICE_CENTS = 9900;
+
+const ALL_ACCESS: Product = {
+  slug: ALL_ACCESS_SLUG,
+  name: "All-Access",
   group: "Subscriptions",
   department: "Subscriptions",
   blurb:
-    "All-access: unlimited runs of every Artist Shop skill, one monthly price. Cancel anytime.",
+    "Unlimited runs of every Artist Shop skill and all 7 AI managers, one monthly price. Token usage billed at cost on top. Cancel anytime.",
   billingModel: "subscription",
-  // ⚠️ PROPOSED PRICE — needs Patrick's confirmation before going live.
-  amountCents: LABEL_PASS_PRICE_CENTS,
+  amountCents: ALL_ACCESS_PRICE_CENTS,
+  currency: "usd",
+  stripePriceId: null,
+};
+
+const LABEL: Product = {
+  slug: LABEL_SLUG,
+  name: "Label",
+  group: "Subscriptions",
+  department: "Subscriptions",
+  blurb:
+    "For indie labels, management companies, and producers: multi-artist roster dashboard, team seats, consolidated royalty analytics. $99/mo per artist seat. Token usage billed at cost on top.",
+  billingModel: "subscription",
+  amountCents: LABEL_PRICE_CENTS,
   currency: "usd",
   stripePriceId: null,
 };
@@ -126,7 +147,8 @@ export const PRODUCTS: Product[] = [
   { slug: "build-an-agent", name: "Build an Agent", group: "Meta", department: "Meta", blurb: "Build your own AI agent on the platform.", billingModel: "one-time", amountCents: 2900, currency: "usd", stripePriceId: null },
   { slug: "build-a-skill", name: "Build a Skill", group: "Meta", department: "Meta", blurb: "Turn your workflow into a sellable skill.", billingModel: "one-time", amountCents: 1900, currency: "usd", stripePriceId: null },
   // Subscription(s) — kept LAST so group order in derived views is stable.
-  LABEL_PASS,
+  ALL_ACCESS,
+  LABEL,
 ];
 
 /** Look up a canonical product by slug. */
@@ -139,7 +161,7 @@ export function getOneTimeProducts(): Product[] {
   return PRODUCTS.filter((p) => p.billingModel === "one-time");
 }
 
-/** Subscription products only (Label Pass) — for the pricing page. */
+/** Subscription products only (All-Access, Label) — for the pricing page. */
 export function getSubscriptionProducts(): Product[] {
   return PRODUCTS.filter((p) => p.billingModel === "subscription");
 }

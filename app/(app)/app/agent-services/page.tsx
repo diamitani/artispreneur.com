@@ -98,8 +98,8 @@ interface DepartmentGroup {
 function groupByDepartment(): DepartmentGroup[] {
   const groups: DepartmentGroup[] = [];
   const byName = new Map<string, DepartmentGroup>();
-  // One-time marketplace skills only — the Label Pass subscription is not a
-  // chat-launchable service. PRODUCTS order defines section order.
+  // One-time marketplace skills only — subscriptions (All-Access, Label)
+  // are not chat-launchable services. PRODUCTS order defines section order.
   for (const p of PRODUCTS) {
     if (p.billingModel !== "one-time") continue;
     let g = byName.get(p.department);

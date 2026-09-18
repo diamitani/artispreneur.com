@@ -174,11 +174,12 @@ export default function ServicesIndex() {
         </div>
         <div className="mt-14 rounded-ap border border-line bg-muted p-8 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
-            Buy the whole label
+            Go unlimited
           </p>
           <p className="mx-auto mt-3 max-w-xl text-lg text-ink-soft">
-            All {skillCount} skills, one bundle. Pay per service — or grab the
-            Label Pass subscription for monthly credit and 20% off flagships.
+            All {skillCount} skills, unlimited. Pay per service — or go
+            All-Access at $9.99/mo for unlimited runs of everything. Running
+            a roster? Label is $99/mo per artist.
           </p>
           <Link
             href="/app"

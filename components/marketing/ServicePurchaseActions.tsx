@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { createServerAuthClient } from "@/lib/supabase/server";
-import { hasPurchase, isProUser, getPreviewsLeft } from "@/lib/entitlements";
+import { hasPurchase, hasTierAtLeast, getPreviewsLeft } from "@/lib/entitlements";
 import {
-  LABEL_PASS_SLUG,
   resolveProductSlug,
   getProduct,
 } from "@/lib/products";
@@ -39,9 +38,9 @@ const STYLES = {
 /**
  * Entitlement-aware call-to-action row for a service.
  *
- * Decision logic mirrors authorizeServiceRun (purchase incl. Label Pass →
- * run; pro → run; previews left → free-preview CTA; else buy), but uses the
- * NON-CONSUMING reads (hasPurchase / isProUser / getPreviewsLeft) because
+ * Decision logic mirrors authorizeServiceRun (purchase → run; All-Access /
+ * Label subscription → run; previews left → free-preview CTA; else buy), but uses the
+ * NON-CONSUMING reads (hasPurchase / hasTierAtLeast / getPreviewsLeft) because
  * calling authorizeServiceRun here would burn a free preview on every page
  * view — consumption must happen at actual run time, not render time.
  *
@@ -97,13 +96,12 @@ export async function ServicePurchaseActions({
       />
     );
   } else {
-    const [ownPurchase, passPurchase, pro] = await Promise.all([
+    const [ownPurchase, subscribed] = await Promise.all([
       hasPurchase(supabase, user.id, product.slug),
-      hasPurchase(supabase, user.id, LABEL_PASS_SLUG),
-      isProUser(supabase, user.id),
+      hasTierAtLeast(supabase, user.id, "all_access"),
     ]);
 
-    if (ownPurchase || passPurchase || pro) {
+    if (ownPurchase || subscribed) {
       primary = (
         <Link href="/app" className={s.primary}>
           Run it

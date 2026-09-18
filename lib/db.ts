@@ -10,14 +10,21 @@
 // No secrets are ever printed or logged. No Supabase key reaches the browser.
 
 export const TABLES = {
+  ACADEMY_CERTIFICATES: "academy_certificates",
+  ACADEMY_GAMIFICATION: "academy_gamification",
+  ACADEMY_PROGRESS: "academy_progress",
   CATALOG_TRACKS: "catalog_tracks",
   COURSES: "courses",
   COURSE_PROGRESS: "course_progress",
   DIRECTORY_LISTINGS: "directory_listings",
   DIRECTORY_LISTINGS_PUBLIC: "directory_listings_public",
   DIRECTORY_LISTS: "directory_lists",
+  PRODUCTS: "products",
   PROFILES: "profiles",
+  PURCHASES: "purchases",
+  SERVICE_PREVIEWS: "service_previews",
   SERVICE_RUNS: "service_runs",
+  STRIPE_EVENTS: "stripe_events",
   TOKEN_BUDGETS: "token_budgets",
   VISITORS: "visitors",
 } as const;

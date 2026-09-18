@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
   }
   const { service, input } = parsed.data;
 
-  // --- Phase 1 entitlement gate: purchase / Label Pass / pro / preview ---
+  // --- Entitlement gate: purchase / subscription / preview ---
   // Placed after body parsing (needs the service slug) and before any work
   // or cost attribution. Phase 0 auth/rate-limit/budget above untouched.
   let gate: Awaited<ReturnType<typeof authorizeServiceRun>>;
@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
   if (!gate.allowed) {
     return NextResponse.json(
       {
-        error: "This service needs a purchase, Label Pass, or a free preview.",
+        error: "This service needs a purchase, an All-Access subscription, or a free preview.",
         upgrade: "/pricing",
         previewsLeft: 0,
       },

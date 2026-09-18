@@ -10,15 +10,15 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
   {
     heading: "What you're buying",
     body: [
-      "Artispreneur sells digital, AI-assisted artist-development services: guided runs of our services (EPKs, bios, release plans, royalty registration help, and similar) and the Label Pass subscription, which unlocks unlimited runs of those services while your subscription is active.",
+      "Artispreneur sells digital, AI-assisted artist-development services: guided runs of our services (EPKs, bios, release plans, royalty registration help, and similar) and subscriptions — All-Access and Label — which unlock unlimited runs of those services while your subscription is active.",
       "What you receive is a digital deliverable produced with you in your workspace — documents, plans, registrations-in-progress, and structured data. Nothing physical is shipped, and no government filing is ever submitted on your behalf: business filings are always reviewed and submitted by you.",
-      "One-time purchases unlock a single run of the named service. The Label Pass is a recurring subscription that renews each billing period until you cancel.",
+      "One-time purchases unlock a single run of the named service. All-Access and Label are recurring subscriptions that renew each billing period until you cancel.",
     ],
   },
   {
     heading: "No guaranteed outcomes",
     body: [
-      "We build the work product; we don't guarantee the result. Buying a service or holding the Label Pass does not guarantee streams, placements, bookings, royalty income, sync deals, or any specific business outcome. The music industry is unpredictable — anyone who promises you a hit is lying.",
+      "We build the work product; we don't guarantee the result. Buying a service or holding a subscription does not guarantee streams, placements, bookings, royalty income, sync deals, or any specific business outcome. The music industry is unpredictable — anyone who promises you a hit is lying.",
       "Royalty estimates, venue lists, and directory data are provided as working tools, not financial or legal advice. Always verify filing details with the relevant agency (IRS, your PRO, your Secretary of State) before you submit anything.",
     ],
   },
@@ -26,7 +26,7 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
     heading: "Your account",
     body: [
       "You need an account to buy anything. You're responsible for keeping your sign-in credentials private and for everything done under your account.",
-      "One account per person. Sharing your Label Pass login so others can run services is a violation of these terms and can get the account suspended.",
+      "One account per person. All-Access is for a single artist — sharing your All-Access login so others can run services is a violation of these terms and can get the account suspended. Label plans include team seats: invite your people through the roster dashboard instead.",
       "You must be at least 18 (or the age of majority where you live) to make a purchase, or have a parent or guardian complete the purchase for you.",
     ],
   },
@@ -41,7 +41,7 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
     heading: "Payments",
     body: [
       "Payments are processed by Stripe. We never see or store your card number. Prices are in US dollars and shown before you pay; taxes may apply depending on where you live.",
-      "The Label Pass renews automatically each billing period. You can cancel anytime from the billing portal in your settings — you keep access until the end of the period you've paid for, and there are no prorated refunds for partial periods.",
+      "Subscriptions renew automatically each billing period. You can cancel anytime from the billing portal in your settings — you keep access until the end of the period you've paid for, and there are no prorated refunds for partial periods. Label is billed per artist seat: adding or removing roster seats adjusts your subscription quantity automatically, prorated by Stripe.",
     ],
   },
   {
@@ -77,7 +77,7 @@ export default function TermsPage() {
       </h1>
       <p className="mt-3 text-sm text-ink-faint">Last updated: September 2026</p>
       <p className="mt-4 leading-relaxed text-ink-soft">
-        Plain-English terms for buying services and the Label Pass from
+        Plain-English terms for buying services and subscriptions from
         Artispreneur. If any part of this conflicts with what a button said at
         checkout, what you saw at checkout wins for that purchase.
       </p>

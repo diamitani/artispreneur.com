@@ -35,14 +35,16 @@ import {
   createServiceClient,
   isSupabaseConfigured,
 } from "./supabase/server";
-import { getProfile } from "./entitlements";
+import { getTier } from "./entitlements";
 
 export const TOKEN_BUDGETS_TABLE = "token_budgets";
 
 /** Daily token allowance for a standard signed-in user. */
 export const DEFAULT_DAILY_TOKEN_BUDGET = 100_000;
-/** Pro users (profiles.is_pro) get a 5x daily allowance. */
-export const PRO_DAILY_TOKEN_BUDGET = 500_000;
+/** All-Access subscribers get a 5x daily allowance. */
+export const ALL_ACCESS_DAILY_TOKEN_BUDGET = 500_000;
+/** Label tier (multi-artist) gets a 10x daily allowance. */
+export const LABEL_DAILY_TOKEN_BUDGET = 1_000_000;
 
 /**
  * Worst-case token reservation taken at the top of each handler, before the
@@ -74,8 +76,9 @@ function warnOnce(message: string): void {
 
 async function dailyLimit(userId: string): Promise<number> {
   try {
-    const profile = await getProfile(createServiceClient(), userId);
-    if (profile?.is_pro) return PRO_DAILY_TOKEN_BUDGET;
+    const tier = await getTier(createServiceClient(), userId);
+    if (tier === "label") return LABEL_DAILY_TOKEN_BUDGET;
+    if (tier === "all_access") return ALL_ACCESS_DAILY_TOKEN_BUDGET;
   } catch {
     // Fail open to the standard budget.
   }
