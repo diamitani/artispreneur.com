@@ -13,7 +13,7 @@ import {
 export const metadata = {
   title: "Pricing — Free, All-Access & Label",
   description:
-    "Simple pricing: start free, go All-Access at $9.99/mo for unlimited everything, or run your roster on Label at $99/mo per artist. Token usage billed at cost on top. No hidden fees.",
+    "Simple pricing: start free, go All-Access at $9.99/mo for unlimited everything, or run your roster on Label at $99/mo per artist. Token usage billed separately on top. No hidden fees.",
 };
 
 const ALL_ACCESS_INCLUDES = [
@@ -40,7 +40,7 @@ const FAQS = [
   },
   {
     q: "What are token costs?",
-    a: "Running AI costs us tokens, and we pass that through at our cost — no markup. Your subscription covers the platform; the tokens your runs actually burn are billed on top, itemized on your invoice. Typical artist usage runs a few dollars a month.",
+    a: "Running AI costs tokens, and that usage is billed on top of your subscription — itemized on your invoice. Your subscription covers the platform; the tokens your runs actually burn are billed separately. Typical artist usage runs a few dollars a month.",
   },
   {
     q: "Can I get a refund?",
@@ -70,7 +70,7 @@ export default function PricingPage() {
       <SectionHeading
         eyebrow="Pricing"
         title="Pay for outcomes, not hours."
-        sub="Start free. Go All-Access for unlimited everything. Run your roster on Label. Token usage billed at cost on top — never marked up. No hidden fees, no fine-print traps."
+        sub="Start free. Go All-Access for unlimited everything. Run your roster on Label. Token usage billed separately on top. No hidden fees, no fine-print traps."
         align="center"
         className="mb-12"
       />

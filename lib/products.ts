@@ -71,7 +71,7 @@ const ALL_ACCESS: Product = {
   group: "Subscriptions",
   department: "Subscriptions",
   blurb:
-    "Unlimited runs of every Artist Shop skill and all 7 AI managers, one monthly price. Token usage billed at cost on top. Cancel anytime.",
+    "Unlimited runs of every Artist Shop skill and all 7 AI managers, one monthly price. Token usage billed separately. Cancel anytime.",
   billingModel: "subscription",
   amountCents: ALL_ACCESS_PRICE_CENTS,
   currency: "usd",
@@ -84,7 +84,7 @@ const LABEL: Product = {
   group: "Subscriptions",
   department: "Subscriptions",
   blurb:
-    "For indie labels, management companies, and producers: multi-artist roster dashboard, team seats, consolidated royalty analytics. $99/mo per artist seat. Token usage billed at cost on top.",
+    "For indie labels, management companies, and producers: multi-artist roster dashboard, team seats, consolidated royalty analytics. $99/mo per artist seat. Token usage billed separately.",
   billingModel: "subscription",
   amountCents: LABEL_PRICE_CENTS,
   currency: "usd",
