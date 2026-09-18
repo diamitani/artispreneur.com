@@ -1,0 +1,329 @@
+/**
+ * Composio integrations client (server-only).
+ *
+ * Lets artists connect the apps their business runs on (Gmail, Drive,
+ * Spotify, …) so agents can act through those connections on their behalf.
+ *
+ * Docs: https://docs.composio.dev/reference/api-reference/connected-accounts
+ * API base (per current Composio docs): https://backend.composio.dev/api/v3.1
+ * Auth: project API key in the `x-api-key` header.
+ *
+ * OAuth flow (Composio-managed, current as of 2026-09-18):
+ *   1. Resolve the toolkit slug -> auth config via
+ *      GET /api/v3.1/auth_configs?toolkit_slug=<slug> (prefer the
+ *      Composio-managed, enabled config).
+ *   2. Create an auth link session via
+ *      POST /api/v3.1/connected_accounts/link { auth_config_id, user_id, callback_url }
+ *      -> { redirect_url }. Send the user's browser there; Composio handles
+ *      consent and token storage/refresh. Credentials never touch our app.
+ *
+ * Fail-safe contract: when COMPOSIO_API_KEY is absent, every function returns
+ * `{ configured: false }` — never throws, never fabricates a success.
+ */
+import "server-only";
+
+/** Current per https://docs.composio.dev/reference (v3.1). */
+const COMPOSIO_BASE = "https://backend.composio.dev/api/v3.1";
+
+const FETCH_TIMEOUT_MS = 20_000;
+
+function apiKey(): string | null {
+  return process.env.COMPOSIO_API_KEY || null;
+}
+
+/** True when the server can talk to Composio. */
+export function isConfigured(): boolean {
+  return Boolean(apiKey());
+}
+
+export interface CuratedToolkit {
+  slug: string;
+  name: string;
+  blurb: string;
+  /** Letter tile fallback. */
+  initial: string;
+  /** Tile background (hex, applied inline so Tailwind safelisting is a non-issue). */
+  accent: string;
+}
+
+/**
+ * Curated, artist-relevant integrations. Slugs are canonical Composio toolkit
+ * slugs (lowercase brand names), verified against Composio's catalog.
+ */
+export const CURATED_TOOLKITS: CuratedToolkit[] = [
+  {
+    slug: "gmail",
+    name: "Gmail",
+    blurb: "Booking inquiries and fan mail — agents draft, label, and send from your inbox.",
+    initial: "G",
+    accent: "#c0392b",
+  },
+  {
+    slug: "googledrive",
+    name: "Google Drive",
+    blurb: "Stems, artwork, and contracts — agents find and organize your files.",
+    initial: "D",
+    accent: "#1a73e8",
+  },
+  {
+    slug: "googlecalendar",
+    name: "Google Calendar",
+    blurb: "Gigs, sessions, and deadlines — keep your schedule in sync.",
+    initial: "C",
+    accent: "#0b8043",
+  },
+  {
+    slug: "googlesheets",
+    name: "Google Sheets",
+    blurb: "Royalty statements and budgets — agents read and update your sheets.",
+    initial: "S",
+    accent: "#137333",
+  },
+  {
+    slug: "spotify",
+    name: "Spotify",
+    blurb: "Your artist profile and playlists — track listeners and pitches.",
+    initial: "S",
+    accent: "#1db954",
+  },
+  {
+    slug: "youtube",
+    name: "YouTube",
+    blurb: "Music videos and uploads — manage your channel and metadata.",
+    initial: "Y",
+    accent: "#ff0000",
+  },
+  {
+    slug: "instagram",
+    name: "Instagram",
+    blurb: "Promo and content — draft posts and track engagement.",
+    initial: "I",
+    accent: "#c13584",
+  },
+  {
+    slug: "tiktok",
+    name: "TikTok",
+    blurb: "Short-form promo — plan clips and track what lands.",
+    initial: "T",
+    accent: "#111111",
+  },
+  {
+    slug: "slack",
+    name: "Slack",
+    blurb: "Team comms — agents post updates to your channels.",
+    initial: "S",
+    accent: "#4a154b",
+  },
+  {
+    slug: "notion",
+    name: "Notion",
+    blurb: "Release plans and press kits — one workspace for the rollout.",
+    initial: "N",
+    accent: "#000000",
+  },
+  {
+    slug: "mailchimp",
+    name: "Mailchimp",
+    blurb: "Fan newsletter — grow your list and email it on release day.",
+    initial: "M",
+    accent: "#ffe01b",
+  },
+  {
+    slug: "dropbox",
+    name: "Dropbox",
+    blurb: "Masters and large files — share and organize without the zip dance.",
+    initial: "D",
+    accent: "#0061ff",
+  },
+];
+
+export const CURATED_SLUGS: ReadonlySet<string> = new Set(
+  CURATED_TOOLKITS.map((t) => t.slug),
+);
+
+export interface ConnectedAccount {
+  id: string;
+  toolkit_slug: string;
+  status: string;
+  alias: string | null;
+}
+
+type FetchOutcome =
+  | { configured: false }
+  | { configured: true; ok: false; status: number }
+  | { configured: true; ok: true; data: any };
+
+async function composioFetch(
+  path: string,
+  init?: Omit<RequestInit, "headers"> & { headers?: Record<string, string> },
+): Promise<FetchOutcome> {
+  const key = apiKey();
+  if (!key) return { configured: false };
+  let res: Response;
+  try {
+    res = await fetch(`${COMPOSIO_BASE}${path}`, {
+      ...init,
+      headers: {
+        "x-api-key": key,
+        "Content-Type": "application/json",
+        ...(init?.headers ?? {}),
+      },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+  } catch (err) {
+    console.error(
+      `[composio] ${init?.method ?? "GET"} ${path} network error:`,
+      err instanceof Error ? err.message : "unknown",
+    );
+    return { configured: true, ok: false, status: 0 };
+  }
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    // Presence and status only — never log the key or full bodies.
+    console.error(
+      `[composio] ${init?.method ?? "GET"} ${path} -> ${res.status} ${body.slice(0, 160)}`,
+    );
+    return { configured: true, ok: false, status: res.status };
+  }
+  const data = await res.json().catch(() => null);
+  return { configured: true, ok: true, data };
+}
+
+/**
+ * Raw Composio toolkit catalog (name/logo per slug). The dashboard shows the
+ * curated list; this is the live passthrough for future use.
+ */
+export async function listToolkits(
+  limit = 50,
+): Promise<
+  | { configured: false }
+  | { configured: true; toolkits: Array<{ slug: string; name: string; logo: string | null }> }
+> {
+  const res = await composioFetch(`/toolkits?limit=${limit}`);
+  if (!res.configured) return { configured: false };
+  if (!res.ok) return { configured: true, toolkits: [] };
+  const items = (res.data?.items ?? []) as any[];
+  return {
+    configured: true,
+    toolkits: items.map((t) => ({
+      slug: String(t.slug ?? ""),
+      name: String(t.name ?? t.slug ?? ""),
+      logo: typeof t.logo === "string" ? t.logo : null,
+    })),
+  };
+}
+
+interface AuthConfigSummary {
+  id: string;
+  is_composio_managed: boolean;
+  status: string;
+  is_disabled: boolean;
+}
+
+async function resolveAuthConfigId(
+  toolkitSlug: string,
+): Promise<{ configured: false } | { configured: true; authConfigId: string | null }> {
+  const res = await composioFetch(
+    `/auth_configs?toolkit_slug=${encodeURIComponent(toolkitSlug)}`,
+  );
+  if (!res.configured) return { configured: false };
+  if (!res.ok) return { configured: true, authConfigId: null };
+  const items = (res.data?.items ?? []) as AuthConfigSummary[];
+  const enabled = items.filter(
+    (c) => c.status !== "DISABLED" && c.is_disabled !== true,
+  );
+  if (enabled.length === 0) return { configured: true, authConfigId: null };
+  const managed = enabled.find((c) => c.is_composio_managed === true);
+  return { configured: true, authConfigId: (managed ?? enabled[0]).id };
+}
+
+export type InitiateResult =
+  | { configured: false }
+  | { configured: true; redirect_url: string }
+  | { configured: true; error: string };
+
+/**
+ * Start an OAuth connection for a user. Resolves the toolkit's auth config,
+ * creates a Composio Connect Link session, and returns the URL to send the
+ * user's browser to. Never throws; failures come back as `{ error }`.
+ */
+export async function initiateConnection(
+  userId: string,
+  toolkitSlug: string,
+  callbackUrl?: string,
+): Promise<InitiateResult> {
+  const resolved = await resolveAuthConfigId(toolkitSlug);
+  if (!resolved.configured) return { configured: false };
+  if (!resolved.authConfigId) {
+    return {
+      configured: true,
+      error:
+        "This integration isn't available yet — its sign-in setup is missing in the Composio dashboard.",
+    };
+  }
+  const res = await composioFetch("/connected_accounts/link", {
+    method: "POST",
+    body: JSON.stringify({
+      auth_config_id: resolved.authConfigId,
+      user_id: userId,
+      ...(callbackUrl ? { callback_url: callbackUrl } : {}),
+    }),
+  });
+  if (!res.configured) return { configured: false };
+  if (!res.ok) {
+    return {
+      configured: true,
+      error: "Could not start the connection. Please try again.",
+    };
+  }
+  const redirectUrl: unknown =
+    res.data?.redirect_url ?? res.data?.redirect_uri ?? null;
+  if (typeof redirectUrl !== "string" || !redirectUrl.startsWith("https://")) {
+    return {
+      configured: true,
+      error: "The connection service returned an invalid sign-in link.",
+    };
+  }
+  return { configured: true, redirect_url: redirectUrl };
+}
+
+export type ListAccountsResult =
+  | { configured: false }
+  | { configured: true; accounts: ConnectedAccount[] };
+
+/** All connected accounts for one of our users (PRIVATE by default). */
+export async function listConnectedAccounts(
+  userId: string,
+): Promise<ListAccountsResult> {
+  const res = await composioFetch(
+    `/connected_accounts?user_ids=${encodeURIComponent(userId)}&limit=50`,
+  );
+  if (!res.configured) return { configured: false };
+  if (!res.ok) return { configured: true, accounts: [] };
+  const items = (res.data?.items ?? []) as any[];
+  return {
+    configured: true,
+    accounts: items.map((a) => ({
+      id: String(a.id ?? ""),
+      toolkit_slug: String(a.toolkit?.slug ?? ""),
+      status: String(a.status ?? ""),
+      alias: typeof a.alias === "string" ? a.alias : null,
+    })),
+  };
+}
+
+export type DisconnectResult =
+  | { configured: false }
+  | { configured: true; ok: boolean };
+
+/** Delete a connected account. Callers must verify ownership first. */
+export async function disconnectAccount(
+  accountId: string,
+): Promise<DisconnectResult> {
+  const res = await composioFetch(
+    `/connected_accounts/${encodeURIComponent(accountId)}`,
+    { method: "DELETE" },
+  );
+  if (!res.configured) return { configured: false };
+  return { configured: true, ok: res.ok };
+}

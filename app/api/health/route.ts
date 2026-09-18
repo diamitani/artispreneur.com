@@ -12,6 +12,7 @@ export async function GET() {
       aiGateway: Boolean(process.env.AI_GATEWAY_API_KEY),
       rostr: Boolean(process.env.ROSTR_API_URL && process.env.ROSTR_API_KEY),
       supabase: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY),
+      integrations: Boolean(process.env.COMPOSIO_API_KEY),
     },
   });
 }

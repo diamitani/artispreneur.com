@@ -28,6 +28,8 @@ const EnvSchema = z.object({
   ROSTR_API_KEY: z.string().min(1).optional(),
   // Transactional email (Phase 3)
   RESEND_API_KEY: z.string().min(1).optional(),
+  // Integrations (Composio)
+  COMPOSIO_API_KEY: z.string().min(1).optional(),
   // Observability (Phase 5)
   SENTRY_DSN: z.string().url().optional(),
 });
@@ -47,6 +49,7 @@ const FEATURE_MAP: Array<{ feature: string; vars: Array<keyof AppEnv> }> = [
   { feature: "ai_gateway", vars: ["AI_GATEWAY_API_KEY"] },
   { feature: "rostr", vars: ["ROSTR_API_URL", "ROSTR_API_KEY"] },
   { feature: "email", vars: ["RESEND_API_KEY"] },
+  { feature: "integrations", vars: ["COMPOSIO_API_KEY"] },
   { feature: "sentry", vars: ["SENTRY_DSN"] },
 ];
 

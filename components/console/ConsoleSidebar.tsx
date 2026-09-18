@@ -13,6 +13,7 @@ import {
   GraduationCap,
   List,
   PencilSimple,
+  PlugsConnected,
   Sidebar as SidebarIcon,
   Sparkle,
   SquaresFour,
@@ -88,6 +89,12 @@ const SECTIONS: { label: string; items: NavItem[] }[] = [
         label: "Directory",
         icon: Users,
         match: (p) => p.startsWith("/directory"),
+      },
+      {
+        href: "/app/connections",
+        label: "Connections",
+        icon: PlugsConnected,
+        match: (p) => p.startsWith("/app/connections"),
       },
     ],
   },
@@ -419,6 +426,7 @@ export function ConsoleTopBar({
     if (pathname.startsWith("/app/overview")) return "Overview";
     if (pathname.startsWith("/app/agent-services")) return "Services";
     if (pathname.startsWith("/app/catalog")) return "Catalog";
+    if (pathname.startsWith("/app/connections")) return "Connections";
     if (pathname.startsWith("/app/settings")) return "Settings";
     if (pathname.startsWith("/academy/dashboard") || pathname.startsWith("/learn"))
       return "My learning";

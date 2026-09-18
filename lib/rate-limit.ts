@@ -109,6 +109,9 @@ const ENDPOINT_LIMITS: Record<string, { minute: number; hour: number }> = {
   chat: { minute: 20, hour: 200 },
   // Service runs are single heavier executions.
   "services-run": { minute: 30, hour: 300 },
+  // Integration status checks and connect/disconnect actions.
+  integrations: { minute: 30, hour: 300 },
+  "integrations-connect": { minute: 10, hour: 100 },
 };
 
 export interface EndpointRateCheck {

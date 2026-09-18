@@ -1,0 +1,90 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { getRequestUser } from "@/lib/supabase/server";
+import { checkEndpointRateLimit } from "@/lib/rate-limit";
+import {
+  CURATED_SLUGS,
+  initiateConnection,
+  isConfigured,
+} from "@/lib/composio";
+
+/**
+ * POST /api/integrations/connect — start an OAuth connection.
+ *
+ * Body: { toolkit_slug } — validated against the curated allowlist.
+ * Returns { redirect_url }: the Composio Connect Link to send the user's
+ * browser to. The user completes consent there; Composio then redirects back
+ * to /app/connections?connected=<slug> (passed as callback_url).
+ *
+ * user_id is the Supabase user id, so the connected account is owned by the
+ * artist who authorized it.
+ */
+
+const ConnectSchema = z.object({
+  toolkit_slug: z.string().min(1, "toolkit_slug is required").max(80),
+});
+
+export async function POST(req: NextRequest) {
+  const user = await getRequestUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "Authentication required. Sign in to connect integrations." },
+      { status: 401 },
+    );
+  }
+  const rate = checkEndpointRateLimit(user.id, "integrations-connect");
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        error: `Rate limit exceeded (${rate.window} window). Try again in ${rate.retryAfterSeconds}s.`,
+      },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
+
+  let parsed;
+  try {
+    parsed = ConnectSchema.safeParse(await req.json());
+  } catch {
+    return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 });
+  }
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Invalid request", details: parsed.error.flatten().fieldErrors },
+      { status: 422 },
+    );
+  }
+
+  const slug = parsed.data.toolkit_slug.toLowerCase();
+  if (!CURATED_SLUGS.has(slug)) {
+    return NextResponse.json(
+      { error: `Unknown integration: ${parsed.data.toolkit_slug}` },
+      { status: 404 },
+    );
+  }
+
+  if (!isConfigured()) {
+    return NextResponse.json(
+      { error: "Integrations aren't set up yet." },
+      { status: 503 },
+    );
+  }
+
+  const origin = req.nextUrl.origin;
+  const result = await initiateConnection(
+    user.id,
+    slug,
+    `${origin}/app/connections?connected=${encodeURIComponent(slug)}`,
+  );
+  if (!result.configured) {
+    return NextResponse.json(
+      { error: "Integrations aren't set up yet." },
+      { status: 503 },
+    );
+  }
+  if ("error" in result) {
+    // Never a fabricated redirect — the failure is reported honestly.
+    return NextResponse.json({ error: result.error }, { status: 502 });
+  }
+  return NextResponse.json({ redirect_url: result.redirect_url });
+}

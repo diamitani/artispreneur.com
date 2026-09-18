@@ -1,0 +1,67 @@
+import { NextResponse } from "next/server";
+import { getRequestUser } from "@/lib/supabase/server";
+import { checkEndpointRateLimit } from "@/lib/rate-limit";
+import {
+  CURATED_TOOLKITS,
+  isConfigured,
+  listConnectedAccounts,
+} from "@/lib/composio";
+
+/**
+ * GET /api/integrations — the current user's integration state.
+ *
+ * Returns `{ configured, toolkits, connected_accounts }` where `toolkits` is
+ * the curated artist-relevant list annotated with each toolkit's connection
+ * state. Honest degraded mode: 503 with `configured: false` when
+ * COMPOSIO_API_KEY is absent (the dashboard renders the not-set-up state).
+ */
+export async function GET() {
+  const user = await getRequestUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "Authentication required. Sign in to manage integrations." },
+      { status: 401 },
+    );
+  }
+  const rate = checkEndpointRateLimit(user.id, "integrations");
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        error: `Rate limit exceeded (${rate.window} window). Try again in ${rate.retryAfterSeconds}s.`,
+      },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
+
+  if (!isConfigured()) {
+    return NextResponse.json(
+      { configured: false, error: "Integrations aren't set up yet." },
+      { status: 503 },
+    );
+  }
+
+  const result = await listConnectedAccounts(user.id);
+  const accounts = result.configured ? result.accounts : [];
+  const bySlug = new Map(accounts.map((a) => [a.toolkit_slug, a]));
+
+  const toolkits = CURATED_TOOLKITS.map((t) => {
+    const account = bySlug.get(t.slug) ?? null;
+    return {
+      ...t,
+      connected: account !== null,
+      account: account
+        ? {
+            id: account.id,
+            status: account.status,
+            alias: account.alias,
+          }
+        : null,
+    };
+  });
+
+  return NextResponse.json({
+    configured: true,
+    toolkits,
+    connected_accounts: accounts,
+  });
+}
