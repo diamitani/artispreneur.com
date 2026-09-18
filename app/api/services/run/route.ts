@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { logRun, extractRostrCost } from "@/lib/cost";
-import { getRequestUser } from "@/lib/supabase/server";
+import { authorizeServiceRun } from "@/lib/entitlements";
+import { createServiceClient, getRequestUser } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import {
   checkAndReserveBudget,
@@ -62,6 +63,28 @@ export async function POST(req: NextRequest) {
     );
   }
   const { service, input } = parsed.data;
+
+  // --- Phase 1 entitlement gate: purchase / Label Pass / pro / preview ---
+  // Placed after body parsing (needs the service slug) and before any work
+  // or cost attribution. Phase 0 auth/rate-limit/budget above untouched.
+  let gate: Awaited<ReturnType<typeof authorizeServiceRun>>;
+  try {
+    gate = await authorizeServiceRun(createServiceClient(), user.id, service);
+  } catch {
+    // createServiceClient throws when Supabase is unconfigured — deny, same
+    // as every other entitlement failure path.
+    gate = { allowed: false, reason: "none", previewsLeft: 0 };
+  }
+  if (!gate.allowed) {
+    return NextResponse.json(
+      {
+        error: "This service needs a purchase, Label Pass, or a free preview.",
+        upgrade: "/pricing",
+        previewsLeft: 0,
+      },
+      { status: 402 },
+    );
+  }
 
   // Resolve the user at the end of the handler, for cost attribution.
   const reqUser = await getRequestUser();

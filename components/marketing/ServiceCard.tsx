@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { Service } from "@/lib/content";
+import { ServicePurchaseActions } from "@/components/marketing/ServicePurchaseActions";
 
 interface ServiceCardProps {
   service: Service;
@@ -7,10 +7,12 @@ interface ServiceCardProps {
 }
 
 /**
- * Every service card carries the same three actions:
- * Preview (see it, no account) · Use now (run it) · Save to workspace (sign up)
+ * Service card. The action row is entitlement-aware: signed-in users see
+ * "Run it" (owned or Label Pass), "Run free preview (N left)" (previews
+ * left), or "Buy $X"; anonymous visitors see "Buy $X" plus a sign-in
+ * nudge for their free preview.
  */
-export function ServiceCard({ service, compact = false }: ServiceCardProps) {
+export async function ServiceCard({ service, compact = false }: ServiceCardProps) {
   return (
     <article className="flex h-full flex-col rounded-ap border border-line bg-card p-6 shadow-ap">
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
@@ -28,26 +30,7 @@ export function ServiceCard({ service, compact = false }: ServiceCardProps) {
           {service.pricingLabel}
         </span>
       </p>
-      <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
-        <Link
-          href={`/services/${service.slug}`}
-          className="rounded-ap border border-line px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-brand hover:text-brand"
-        >
-          Preview
-        </Link>
-        <Link
-          href="/app"
-          className="rounded-ap bg-ink px-3 py-1.5 text-sm font-medium text-bg transition-colors hover:bg-brand"
-        >
-          Use now
-        </Link>
-        <Link
-          href="/app"
-          className="rounded-ap border border-brand px-3 py-1.5 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
-        >
-          Save to workspace
-        </Link>
-      </div>
+      <ServicePurchaseActions serviceSlug={service.slug} variant="card" />
     </article>
   );
 }

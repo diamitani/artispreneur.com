@@ -1,0 +1,111 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { getStripe, STRIPE_CONFIGURED } from "@/lib/stripe";
+import { getRequestUser } from "@/lib/supabase/server";
+import { checkEndpointRateLimit } from "@/lib/rate-limit";
+// Product allowlist (Worker C owns lib/products.ts):
+//   resolveProductSlug(slug) -> canonical slug (marketing slugs map to products)
+//   getProduct(slug) -> Product | undefined
+//   Product: { slug, name, billingModel: "one-time" | "subscription",
+//              stripePriceId: string | null, amountCents, currency }
+import { getProduct, resolveProductSlug } from "@/lib/products";
+
+/**
+ * POST /api/billing/checkout — create a Stripe Checkout Session for a product.
+ *
+ * Body: { slug } — product slug, resolved through the local allowlist.
+ * Auth required (mirrors /api/services/run). Subscription products
+ * (label-pass) use mode 'subscription'; everything else uses 'payment'.
+ * Entitlements are granted by the webhook (/api/billing/webhook), never here.
+ */
+
+const CheckoutSchema = z.object({
+  slug: z.string().min(1, "slug is required").max(80),
+});
+
+export async function POST(req: NextRequest) {
+  // --- Auth (mirrors /api/services/run) ---
+  const user = await getRequestUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "Authentication required. Sign in to check out." },
+      { status: 401 },
+    );
+  }
+  const rate = checkEndpointRateLimit(user.id, "billing-checkout");
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        error: `Rate limit exceeded (${rate.window} window). Try again in ${rate.retryAfterSeconds}s.`,
+      },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
+
+  let parsed;
+  try {
+    parsed = CheckoutSchema.safeParse(await req.json());
+  } catch {
+    return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 });
+  }
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Invalid request", details: parsed.error.flatten().fieldErrors },
+      { status: 422 },
+    );
+  }
+
+  // --- Resolve the product through the allowlist ---
+  const slug = resolveProductSlug(parsed.data.slug);
+  const product = getProduct(slug);
+  if (!product) {
+    return NextResponse.json(
+      { error: `Unknown product: ${parsed.data.slug}` },
+      { status: 404 },
+    );
+  }
+
+  // --- Fail safe when Stripe is not configured ---
+  const stripe = getStripe();
+  if (!stripe) {
+    return NextResponse.json(
+      { error: "Payments not configured yet." },
+      { status: 503 },
+    );
+  }
+
+  const isSubscription = product.billingModel === "subscription";
+  const mode = isSubscription ? "subscription" : "payment";
+
+  const lineItem = product.stripePriceId
+    ? { price: product.stripePriceId, quantity: 1 }
+    : {
+        price_data: {
+          currency: (product.currency ?? "usd").toLowerCase(),
+          product_data: { name: product.name },
+          unit_amount: product.amountCents,
+        },
+        quantity: 1,
+      };
+
+  const origin = req.nextUrl.origin;
+
+  try {
+    const session = await stripe.checkout.sessions.create({
+      mode,
+      line_items: [lineItem],
+      metadata: { user_id: user.id, product_slug: product.slug },
+      ...(user.email ? { customer_email: user.email } : {}),
+      success_url: `${origin}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/billing/cancel`,
+    });
+    return NextResponse.json({ url: session.url });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+    console.error("[billing/checkout] session creation failed:", message);
+    return NextResponse.json(
+      { error: "Could not start checkout. Please try again." },
+      { status: 502 },
+    );
+  }
+}

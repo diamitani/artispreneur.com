@@ -11,6 +11,7 @@ import coursesRaw from "../data/courses.json";
 import directoryRaw from "../data/directory-sample.json";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
+import { PRODUCTS, formatPriceCents } from "./products";
 
 /* ------------------------------------------------------------------ */
 /* Courses                                                             */
@@ -451,10 +452,9 @@ export function getServicesByDepartment(dept: string): Service[] {
 /* ------------------------------------------------------------------ */
 /* Artist Shop — "Welcome to the Artist Shop"                                  */
 /* ------------------------------------------------------------------ */
-/* Source of truth: workspace/your_files/artispreneur-marketplace/     */
-/* LABEL-SERVICES-MARKETPLACE.md (frozen 2026-09-12). 33 priced skills */
-/* (the 34th, music-contract-agent, is TBD). One login, one wallet,    */
-/* one dashboard — every skill is a bot-powered service.               */
+/* Source of truth: lib/products.ts (PRODUCTS). This section only defines   */
+/* the view shape (MarketplaceSkill) and the mechanical transform below;     */
+/* never hand-edit skill slugs, names, prices, or blurbs here.              */
 
 export interface MarketplaceSkill {
   slug: string;
@@ -464,96 +464,49 @@ export interface MarketplaceSkill {
   blurb: string;
 }
 
-export const MARKETPLACE_GROUPS: { name: string; skills: MarketplaceSkill[] }[] = [
-  {
-    name: "Studio",
-    skills: [
-      { slug: "create-an-epk", name: "EPK Builder", group: "Studio", price: "$29", blurb: "Full media kit: bio, focus track + links, photos, tech rider stub, one-sheet." },
-      { slug: "create-an-artist-bio", name: "Artist Bio Writer", group: "Studio", price: "$12", blurb: "50, 150, and 400-word bios — one story, every format." },
-      { slug: "create-brand-logo", name: "Brand Logo", group: "Studio", price: "$19", blurb: "Wordmark and lockup brief for your artist brand." },
-      { slug: "write-brand-guidelines", name: "Brand Guidelines", group: "Studio", price: "$29", blurb: "Voice, palette, type, and merch rules — your brand bible." },
-    ],
-  },
-  {
-    name: "Contracts",
-    skills: [
-      { slug: "create-split-sheet-agreement", name: "Split Sheet Agreement", group: "Contracts", price: "$19", blurb: "Writer and producer splits, documented right." },
-      { slug: "license-music", name: "Music Licensing Brief", group: "Contracts", price: "$19", blurb: "Sync and license brief, ready to send." },
-    ],
-  },
-  {
-    name: "Legal entity",
-    skills: [
-      { slug: "get-ein", name: "EIN Registration", group: "Legal entity", price: "$19", blurb: "Federal employer ID — the IRS charges nothing, we do the paperwork with you." },
-      { slug: "create-llc", name: "LLC Formation", group: "Legal entity", price: "$49", blurb: "Your LLC filing in motion, state fees only." },
-      { slug: "create-c-corp", name: "C-Corp Formation", group: "Legal entity", price: "$79", blurb: "Incorporate as a C-corp, done right." },
-    ],
-  },
-  {
-    name: "Finance",
-    skills: [
-      { slug: "open-business-bank-account", name: "Business Bank Account", group: "Finance", price: "$12", blurb: "Bank-ready checklist and setup walkthrough." },
-      { slug: "manage-business-expenses", name: "Expense Manager", group: "Finance", price: "$15", blurb: "Track every dollar your music business spends." },
-      { slug: "file-business-taxes", name: "Business Tax Filing", group: "Finance", price: "$49", blurb: "File your business taxes without the headache." },
-      { slug: "track-royalties-on-dsps", name: "Royalty Tracker", group: "Finance", price: "$25", blurb: "Track royalties across every streaming platform." },
-      { slug: "write-a-business-plan", name: "Business Plan", group: "Finance", price: "$39", blurb: "A real plan for your music business." },
-    ],
-  },
-  {
-    name: "Publishing & PRO",
-    skills: [
-      { slug: "register-with-pro", name: "PRO Registration", group: "Publishing & PRO", price: "$15", blurb: "ASCAP, BMI, or SESAC — set up right the first time." },
-      { slug: "register-tracks-with-pro", name: "Track Registration", group: "Publishing & PRO", price: "$19", blurb: "Register your works so royalties find you." },
-      { slug: "claim-tracks-with-pro", name: "Unclaimed Royalties", group: "Publishing & PRO", price: "$15", blurb: "Claim the royalties already owed to you." },
-    ],
-  },
-  {
-    name: "Release & DSP",
-    skills: [
-      { slug: "set-up-dsp", name: "DSP Setup", group: "Release & DSP", price: "$15", blurb: "Get your artist profiles live everywhere." },
-      { slug: "release-music-with-dsp", name: "Release Engine", group: "Release & DSP", price: "$29", blurb: "Rollout plan plus a drop-week checklist that actually ships." },
-    ],
-  },
-  {
-    name: "Catalogue",
-    skills: [
-      { slug: "extract-metadata-from-track", name: "Metadata Extractor", group: "Catalogue", price: "$9", blurb: "Pull clean metadata from any track." },
-      { slug: "transcribe-lyrics", name: "Lyric Transcriber", group: "Catalogue", price: "$9", blurb: "Accurate lyric transcription from your audio." },
-      { slug: "upload-track-to-catalogue", name: "Catalog Upload", group: "Catalogue", price: "$9", blurb: "Get your track into your catalog, properly tagged." },
-    ],
-  },
-  {
-    name: "Content & marketing",
-    skills: [
-      { slug: "create-content-calendar", name: "Content Calendar", group: "Content & marketing", price: "$15", blurb: "A posting plan that keeps you consistent." },
-      { slug: "generate-social-media-content", name: "Social Content Pack", group: "Content & marketing", price: "$15", blurb: "Posts written in your voice, ready to publish." },
-      { slug: "create-lyric-video", name: "Lyric Video", group: "Content & marketing", price: "$19", blurb: "A lyric video for your next release." },
-      { slug: "write-music-video-treatment", name: "Video Treatment", group: "Content & marketing", price: "$25", blurb: "A shoot-ready treatment for your music video." },
-      { slug: "upload-music-video-to-youtube", name: "YouTube Upload", group: "Content & marketing", price: "$12", blurb: "Your video live on YouTube, optimized." },
-      { slug: "analyze-social-media-engagement", name: "Engagement Audit", group: "Content & marketing", price: "$19", blurb: "See what's working and what to fix." },
-    ],
-  },
-  {
-    name: "Merch",
-    skills: [
-      { slug: "create-merch-designs", name: "Merch Designs", group: "Merch", price: "$25", blurb: "Merch your fans actually want to wear." },
-      { slug: "set-up-merch-drop-shipping", name: "Merch Fulfillment", group: "Merch", price: "$25", blurb: "Print-on-demand merch with zero inventory." },
-    ],
-  },
-  {
-    name: "Outreach",
-    skills: [
-      { slug: "add-music-to-collaborative-playlist", name: "Playlist Pitching", group: "Outreach", price: "$15", blurb: "Get your music onto collaborative playlists." },
-    ],
-  },
-  {
-    name: "Meta",
-    skills: [
-      { slug: "build-an-agent", name: "Build an Agent", group: "Meta", price: "$29", blurb: "Build your own AI agent on the platform." },
-      { slug: "build-a-skill", name: "Build a Skill", group: "Meta", price: "$19", blurb: "Turn your workflow into a sellable skill." },
-    ],
-  },
-];
+/**
+ * ANTI-DRIFT: this list is DERIVED from lib/products.ts (PRODUCTS), the
+ * single canonical catalog. Edit prices, names, slugs, or blurbs THERE —
+ * this transform stays mechanical. Dev-time assertion below guarantees the
+ * shop still renders exactly the 33 one-time marketplace skills, in group
+ * order, with no duplicate slugs. The Label Pass subscription is a product
+ * too, but it belongs on /pricing, not in this shop grid.
+ */
+export const MARKETPLACE_GROUPS: { name: string; skills: MarketplaceSkill[] }[] =
+  (() => {
+    const groups: { name: string; skills: MarketplaceSkill[] }[] = [];
+    for (const p of PRODUCTS) {
+      if (p.billingModel !== "one-time") continue; // subscriptions -> /pricing
+      let group = groups.find((g) => g.name === p.group);
+      if (!group) {
+        group = { name: p.group, skills: [] };
+        groups.push(group);
+      }
+      group.skills.push({
+        slug: p.slug,
+        name: p.name,
+        group: p.group,
+        price: formatPriceCents(p.amountCents),
+        blurb: p.blurb,
+      });
+    }
+    return groups;
+  })();
+
+if (process.env.NODE_ENV !== "production") {
+  const slugs = MARKETPLACE_GROUPS.flatMap((g) => g.skills.map((s) => s.slug));
+  // Exactly the 33 frozen marketplace skills, no dupes, no marketing-slug
+  // collisions (epk-builder lives only in SERVICES; the product is
+  // create-an-epk — see MARKETING_SLUG_MAP).
+  const marketingSlugs = new Set(SERVICES.map((s) => s.slug));
+  const dupes = slugs.filter((s, i) => slugs.indexOf(s) !== i);
+  const collisions = slugs.filter((s) => marketingSlugs.has(s));
+  if (slugs.length !== 33 || dupes.length > 0 || collisions.length > 0) {
+    throw new Error(
+      `[content] MARKETPLACE_GROUPS drifted from PRODUCTS: count=${slugs.length}, dupes=${dupes.join(",")}, marketingCollisions=${collisions.join(",")}`,
+    );
+  }
+}
 
 export function getMarketplaceSkillCount(): number {
   return MARKETPLACE_GROUPS.reduce((n, g) => n + g.skills.length, 0);

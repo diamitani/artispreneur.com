@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { createServerAuthClient } from "@/lib/supabase/server";
+import { isProUser } from "@/lib/entitlements";
 import { SignOutButton } from "@/components/auth/SignOutButton";
+import { PortalButton } from "@/components/billing/PortalButton";
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -12,6 +14,8 @@ export default async function SettingsPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  const hasLabelPass = user ? await isProUser(supabase, user.id) : false;
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
@@ -36,6 +40,25 @@ export default async function SettingsPage() {
           </dl>
           <div className="mt-4 border-t border-line pt-4">
             <SignOutButton email={user?.email ?? undefined} />
+          </div>
+        </section>
+
+        <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
+          <h2 className="font-display text-lg">Billing</h2>
+          <dl className="mt-3 space-y-2 text-sm">
+            <div className="flex justify-between gap-4">
+              <dt className="text-ink-soft">Label Pass</dt>
+              <dd className="font-medium text-ink">
+                {user ? (hasLabelPass ? "Active" : "Not active") : "Sign in to view"}
+              </dd>
+            </div>
+          </dl>
+          <p className="mt-2 text-sm text-ink-soft">
+            Manage your subscription, update your payment method, or download
+            invoices via the Stripe billing portal.
+          </p>
+          <div className="mt-4 border-t border-line pt-4">
+            <PortalButton className="rounded-ap border border-brand px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white" />
           </div>
         </section>
 

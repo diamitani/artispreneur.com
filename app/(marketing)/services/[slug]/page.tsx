@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getService, getServiceSlugs, getCourse } from "@/lib/content";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { CourseCard } from "@/components/marketing/CourseCard";
+import { ServicePurchaseActions } from "@/components/marketing/ServicePurchaseActions";
 
 export function generateStaticParams() {
   return getServiceSlugs().map((slug) => ({ slug }));
@@ -43,21 +44,8 @@ export default function ServiceDetailPage({
         {service.blurb}
       </p>
 
-      {/* The three actions */}
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Link
-          href="/app"
-          className="rounded-ap bg-ink px-6 py-3 font-semibold text-bg transition-colors hover:bg-brand"
-        >
-          Use now
-        </Link>
-        <Link
-          href="/app"
-          className="rounded-ap border border-brand px-6 py-3 font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
-        >
-          Save to workspace
-        </Link>
-      </div>
+      {/* The entitlement-aware actions: Run it / free preview / Buy */}
+      <ServicePurchaseActions serviceSlug={service.slug} variant="detail" />
 
       <div className="mt-14 grid gap-10 md:grid-cols-2">
         <div className="rounded-ap border border-line bg-card p-8 shadow-ap">
