@@ -47,7 +47,7 @@ export const SearchDirectoryToolUI = makeAssistantToolUI<DirectoryArgs, Director
         {running ? (
           <SpinnerGap className="size-3.5 animate-spin text-brand" weight="bold" />
         ) : (
-          <CheckCircle className="size-3.5 text-success" weight="fill" />
+          <CheckCircle className="size-3.5 text-green-700" weight="fill" />
         )}
         <MagnifyingGlass className="size-3.5" weight="bold" />
         <span className="truncate">

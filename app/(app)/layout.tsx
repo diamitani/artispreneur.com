@@ -8,7 +8,7 @@ import { ConsoleShell } from "@/components/console/ConsoleShell";
  * Auth-gated: no session, no console. Anonymous visitors bounce to /login.
  * Every authenticated surface — chat, projects, services, overview, catalog,
  * settings, My learning, the course player — shares this one shell, one
- * warm-editorial theme, and one collapsible sidebar. No divergent themes.
+ * Signal theme, and one collapsible sidebar. No divergent themes.
  */
 export default async function AppGroupLayout({ children }: { children: React.ReactNode }) {
   const supabase = createServerAuthClient();

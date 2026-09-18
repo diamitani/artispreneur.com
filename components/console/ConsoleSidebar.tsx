@@ -241,7 +241,7 @@ function NavItemRow({
           collapsed ? "justify-center px-0 py-2.5" : "gap-3 px-3 py-2",
           active
             ? "bg-brand/10 font-semibold text-brand"
-            : "text-ink-soft hover:bg-bg-muted hover:text-ink",
+            : "text-ink-soft hover:bg-muted hover:text-ink",
         )}
       >
         {active && !collapsed && (
@@ -253,7 +253,7 @@ function NavItemRow({
         <Icon className="h-5 w-5 shrink-0" />
         {!collapsed && item.label}
         {collapsed && (
-          <span className="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-lg border border-line bg-ink px-2.5 py-1.5 text-xs font-semibold text-parchment opacity-0 shadow-ap transition-opacity group-hover:opacity-100">
+          <span className="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-lg border border-line bg-ink px-2.5 py-1.5 text-xs font-semibold text-gold-soft opacity-0 shadow-ap transition-opacity group-hover:opacity-100">
             {item.label}
           </span>
         )}
@@ -371,7 +371,7 @@ export function MobileConsoleNav({ email }: { email?: string }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="rounded-ap p-2 text-ink-soft transition hover:bg-bg-muted hover:text-ink"
+          className="rounded-ap p-2 text-ink-soft transition hover:bg-muted hover:text-ink"
           aria-label="Open navigation"
         >
           <List className="h-6 w-6" />
@@ -388,7 +388,7 @@ export function MobileConsoleNav({ email }: { email?: string }) {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="absolute right-3 top-5 rounded-ap p-2 text-ink-soft hover:bg-bg-muted"
+              className="absolute right-3 top-5 rounded-ap p-2 text-ink-soft hover:bg-muted"
               aria-label="Close navigation"
             >
               <X className="h-5 w-5" />
@@ -434,7 +434,7 @@ export function ConsoleTopBar({
         onClick={onToggle}
         title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        className="rounded-ap p-2 text-ink-soft transition hover:bg-bg-muted hover:text-ink"
+        className="rounded-ap p-2 text-ink-soft transition hover:bg-muted hover:text-ink"
       >
         <SidebarIcon className="h-5 w-5" />
       </button>
@@ -443,7 +443,7 @@ export function ConsoleTopBar({
         onClick={() => router.push(`/app?t=${Date.now()}`)}
         title="New chat"
         aria-label="New chat"
-        className="rounded-ap p-2 text-ink-soft transition hover:bg-bg-muted hover:text-ink"
+        className="rounded-ap p-2 text-ink-soft transition hover:bg-muted hover:text-ink"
       >
         <PencilSimple className="h-5 w-5" />
       </button>

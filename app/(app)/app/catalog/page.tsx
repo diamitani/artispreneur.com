@@ -17,9 +17,9 @@ interface Track {
 }
 
 const STATUS_STYLES: Record<Track["status"], string> = {
-  draft: "bg-bg-muted text-ink-soft",
+  draft: "bg-muted text-ink-soft",
   unreleased: "bg-brand/10 text-brand",
-  released: "bg-success/10 text-success",
+  released: "bg-green-50 text-green-700",
 };
 
 export default async function CatalogPage() {
@@ -68,7 +68,7 @@ export default async function CatalogPage() {
       </header>
 
       {error ? (
-        <div className="rounded-ap border border-danger/40 bg-danger/10 p-5 text-sm text-ink">
+        <div className="rounded-ap border border-brand/40 bg-brand/10 p-5 text-sm text-ink">
           {error}
         </div>
       ) : tracks.length === 0 ? (
@@ -92,7 +92,7 @@ export default async function CatalogPage() {
             </thead>
             <tbody>
               {tracks.map((t) => (
-                <tr key={t.id} className="border-b border-line/60 transition last:border-0 hover:bg-bg-muted/50">
+                <tr key={t.id} className="border-b border-line/60 transition last:border-0 hover:bg-muted/50">
                   <td className="px-5 py-3.5 font-medium text-ink">{t.title}</td>
                   <td className="px-5 py-3.5 font-mono text-xs text-ink-soft">{t.isrc ?? "No ISRC"}</td>
                   <td className="px-5 py-3.5">

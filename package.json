@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "precommit": "bash scripts/check-dead-tokens.sh"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.81",

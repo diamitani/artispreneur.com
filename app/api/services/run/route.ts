@@ -1,5 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { logRun, extractRostrCost } from "@/lib/cost";
+import { getRequestUser } from "@/lib/supabase/server";
+import { checkEndpointRateLimit } from "@/lib/rate-limit";
+import {
+  checkAndReserveBudget,
+  settleTokenUsage,
+  SERVICE_RUN_RESERVE_TOKENS,
+} from "@/lib/budgets";
 
 /**
  * POST /api/services/run — executes an artist-development service.
@@ -14,6 +22,33 @@ const RunSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  // --- Phase 0 hardening (item 2): auth + rate limits + per-user budget ---
+  // Insertion anchor: top of the handler only. Sibling worker (item 1)
+  // owns cost logging at the end — do not touch below.
+  const user = await getRequestUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "Authentication required. Sign in to run a service." },
+      { status: 401 },
+    );
+  }
+  const rate = checkEndpointRateLimit(user.id, "services-run");
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        error: `Rate limit exceeded (${rate.window} window). Try again in ${rate.retryAfterSeconds}s.`,
+      },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
+  const budget = await checkAndReserveBudget(user.id, SERVICE_RUN_RESERVE_TOKENS);
+  if (!budget.allowed) {
+    return NextResponse.json(
+      { error: "Daily token budget exhausted. Your budget resets tomorrow." },
+      { status: 429 },
+    );
+  }
+
   let parsed;
   try {
     parsed = RunSchema.safeParse(await req.json());
@@ -28,11 +63,28 @@ export async function POST(req: NextRequest) {
   }
   const { service, input } = parsed.data;
 
+  // Resolve the user at the end of the handler, for cost attribution.
+  const reqUser = await getRequestUser();
+
   const rostrUrl = process.env.ROSTR_API_URL;
   const rostrKey = process.env.ROSTR_API_KEY;
 
   // --- Mock mode: honest stub, no fake execution ---
   if (!rostrUrl || !rostrKey) {
+    // Phase 0 cost instrumentation: mock runs write a zero-cost row.
+    await logRun({
+      endpoint: "/api/services/run",
+      service,
+      userId: reqUser?.id ?? null,
+      tokensIn: 0,
+      tokensOut: 0,
+      rostrCostUsd: null,
+      mock: true,
+      status: "complete",
+      inputSummary: { service, inputKeys: Object.keys(input ?? {}) },
+    });
+    // Mock consumed nothing — release the reservation.
+    await settleTokenUsage(user.id, SERVICE_RUN_RESERVE_TOKENS, 0);
     return NextResponse.json({
       mock: true,
       message:
@@ -55,14 +107,54 @@ export async function POST(req: NextRequest) {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
+      // Phase 0 cost instrumentation: failed Rostr runs get a row too.
+      await logRun({
+        endpoint: "/api/services/run",
+        service,
+        userId: reqUser?.id ?? null,
+        tokensIn: 0,
+        tokensOut: 0,
+        rostrCostUsd: extractRostrCost(data),
+        status: "failed",
+        inputSummary: { service, rostrStatus: res.status },
+      });
+      // Rostr runs consume no gateway tokens — release the reservation
+      // (their cost is tracked separately in USD via rostrCostUsd).
+      await settleTokenUsage(user.id, SERVICE_RUN_RESERVE_TOKENS, 0);
       return NextResponse.json(
         { error: `Rostr run failed (${res.status}): ${JSON.stringify(data).slice(0, 300)}` },
         { status: 502 },
       );
     }
+    // Phase 0 cost instrumentation: per-run row with the Rostr call cost.
+    await logRun({
+      endpoint: "/api/services/run",
+      service,
+      userId: reqUser?.id ?? null,
+      tokensIn: 0,
+      tokensOut: 0,
+      rostrCostUsd: extractRostrCost(data),
+      status: "complete",
+      inputSummary: { service, inputKeys: Object.keys(input ?? {}) },
+    });
+    // Rostr runs consume no gateway tokens — release the reservation
+    // (their cost is tracked separately in USD via rostrCostUsd).
+    await settleTokenUsage(user.id, SERVICE_RUN_RESERVE_TOKENS, 0);
     return NextResponse.json({ mock: false, service, result: data });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
+    // Phase 0 cost instrumentation: unreachable-Rostr runs get a row too.
+    await logRun({
+      endpoint: "/api/services/run",
+      service,
+      userId: reqUser?.id ?? null,
+      tokensIn: 0,
+      tokensOut: 0,
+      status: "failed",
+      inputSummary: { service, error: message.slice(0, 200) },
+    });
+    // Failed run consumed nothing — release the reservation.
+    await settleTokenUsage(user.id, SERVICE_RUN_RESERVE_TOKENS, 0);
     return NextResponse.json({ error: `Could not reach Rostr: ${message}` }, { status: 502 });
   }
 }

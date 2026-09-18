@@ -28,7 +28,7 @@ interface DirectoryClientProps {
   tier: "public" | "authed";
 }
 
-type SortKey = "name" | "category" | "city";
+type SortKey = "name" | "category" | "city" | "region";
 type SortDir = "asc" | "desc";
 
 const PAGE_SIZE = 25;
@@ -55,7 +55,9 @@ export function DirectoryClient({
   const [genre, setGenre] = useState("All");
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [vStatus, setVStatus] = useState("All");
-  const [sortKey, setSortKey] = useState<SortKey>("name");
+  // Default sort: region-first — US listings surface before UK/international
+  // press on this US-artist platform (server orders US states first).
+  const [sortKey, setSortKey] = useState<SortKey>("region");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const [page, setPage] = useState(1);
 

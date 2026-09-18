@@ -169,7 +169,7 @@ export function LearnClient({ slug }: { slug: string }) {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
       {toast && (
-        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-parchment shadow-ap">
+        <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-gold-soft shadow-ap">
           {toast}
         </div>
       )}
@@ -221,7 +221,7 @@ export function LearnClient({ slug }: { slug: string }) {
           </p>
           <Link
             href="/academy/dashboard"
-            className="mt-4 inline-flex items-center justify-center rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-parchment"
+            className="mt-4 inline-flex items-center justify-center rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-gold-soft"
           >
             View dashboard & certificate →
           </Link>
@@ -271,7 +271,7 @@ export function LearnClient({ slug }: { slug: string }) {
         )}
 
         {checklistItems.length > 0 && (
-          <div className="mt-6 rounded-ap border border-line bg-parchment p-6">
+          <div className="mt-6 rounded-ap border border-line bg-gold-soft p-6">
             <div className="flex items-center justify-between">
               <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
                 Action checklist
@@ -449,7 +449,7 @@ function QuizSection({
           return (
             <fieldset key={`${section.id}-${qi}`} disabled={result !== null}>
               <legend className="font-semibold text-ink">
-                <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-ink text-xs font-bold text-parchment">
+                <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-ink text-xs font-bold text-gold-soft">
                   {qi + 1}
                 </span>
                 {question.q}
@@ -469,7 +469,7 @@ function QuizSection({
                             ? "border-brand bg-brand/10 text-ink"
                             : selected
                               ? "border-brand bg-brand/5 text-ink"
-                              : "border-line bg-parchment text-ink-soft hover:border-ink-faint"
+                              : "border-line bg-gold-soft text-ink-soft hover:border-ink-faint"
                       }`}
                     >
                       <input
@@ -543,7 +543,7 @@ function QuizResultCard({
       className={`mt-6 rounded-ap border p-6 ${
         result.passed
           ? "border-gold bg-gold-soft/40"
-          : "border-line bg-parchment"
+          : "border-line bg-gold-soft"
       }`}
     >
       <p className="font-display text-2xl font-bold text-ink">
@@ -569,7 +569,7 @@ function QuizResultCard({
         {result.certificateCode && (
           <Link
             href={`/academy/certificate/${result.certificateCode}`}
-            className="inline-flex items-center justify-center rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-parchment transition hover:opacity-90"
+            className="inline-flex items-center justify-center rounded-full bg-ink px-6 py-2.5 text-sm font-semibold text-gold-soft transition hover:opacity-90"
           >
             View your certificate →
           </Link>
@@ -577,7 +577,7 @@ function QuizResultCard({
         {!result.passed && (
           <button
             onClick={onRetake}
-            className="inline-flex items-center justify-center rounded-full border border-ink px-6 py-2.5 text-sm font-semibold text-ink transition hover:bg-ink hover:text-parchment"
+            className="inline-flex items-center justify-center rounded-full border border-ink px-6 py-2.5 text-sm font-semibold text-ink transition hover:bg-ink hover:text-gold-soft"
           >
             Retake the quiz
           </button>

@@ -96,7 +96,7 @@ export default function ProjectsClient() {
               <button
                 type="button"
                 onClick={() => handleDelete(p.id)}
-                className="absolute right-3 top-3 rounded p-1.5 text-ink-faint transition hover:bg-bg-muted hover:text-danger [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+                className="absolute right-3 top-3 rounded p-1.5 text-ink-faint transition hover:bg-muted hover:text-brand [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
                 title="Delete project"
               >
                 <X className="h-4 w-4" aria-hidden />

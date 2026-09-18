@@ -18,6 +18,7 @@ export const TABLES = {
   DIRECTORY_LISTS: "directory_lists",
   PROFILES: "profiles",
   SERVICE_RUNS: "service_runs",
+  TOKEN_BUDGETS: "token_budgets",
   VISITORS: "visitors",
 } as const;
 

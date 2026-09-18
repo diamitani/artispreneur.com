@@ -12,6 +12,10 @@ import {
   createEpkValidateTool,
   getChatToolContext,
 } from "./tools";
+import { logRun, safeTokens } from "@/lib/cost";
+import { getRequestUser } from "@/lib/supabase/server";
+import { checkEndpointRateLimit } from "@/lib/rate-limit";
+import { checkAndReserveBudget, settleTokenUsage, CHAT_RESERVE_TOKENS } from "@/lib/budgets";
 
 const SYSTEM_PROMPT = `You are the Artispreneur artist-development agent — one conversational agent that runs every artist-development service through chat for independent artists.
 
@@ -93,6 +97,33 @@ function mockStream(userText: string): ReadableStream<Uint8Array> {
 }
 
 export async function POST(req: NextRequest) {
+  // --- Phase 0 hardening (item 2): auth + rate limits + per-user budget ---
+  // Insertion anchor: top of the handler only. Sibling worker (item 1)
+  // owns cost logging at the end — do not touch below.
+  const user = await getRequestUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "Authentication required. Sign in to use Artispreneur chat." },
+      { status: 401 },
+    );
+  }
+  const rate = checkEndpointRateLimit(user.id, "chat");
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        error: `Rate limit exceeded (${rate.window} window). Try again in ${rate.retryAfterSeconds}s.`,
+      },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+    );
+  }
+  const budget = await checkAndReserveBudget(user.id, CHAT_RESERVE_TOKENS);
+  if (!budget.allowed) {
+    return NextResponse.json(
+      { error: "Daily token budget exhausted. Your budget resets tomorrow." },
+      { status: 429 },
+    );
+  }
+
   let body: { messages?: IncomingMessage[] };
   try {
     body = (await req.json()) as { messages?: IncomingMessage[] };
@@ -113,10 +144,27 @@ export async function POST(req: NextRequest) {
   // --- Mock mode: honest placeholder, clearly labeled, no faked AI ---
   if (!apiKey) {
     const lastUser = [...messages].reverse().find((m) => m.role === "user");
+    // Phase 0 cost instrumentation: mock runs still write a service_runs row
+    // (zero tokens, mock=true) so cost coverage is truly every execution.
+    await logRun({
+      endpoint: "/api/chat",
+      service: "chat",
+      userId: (await getRequestUser())?.id ?? null,
+      tokensIn: 0,
+      tokensOut: 0,
+      mock: true,
+      status: "complete",
+      inputSummary: { messageCount: messages.length },
+    });
+    // Mock consumed no tokens — release the reservation.
+    await settleTokenUsage(user.id, CHAT_RESERVE_TOKENS, 0);
     return new Response(mockStream(lastUser?.content ?? ""), {
       headers: { "content-type": "text/plain; charset=utf-8" },
     });
   }
+
+  // Resolve the user once, at the end of the handler, for cost attribution.
+  const reqUser = await getRequestUser();
 
   // --- Live mode: stream via AI Gateway ---
   try {
@@ -141,11 +189,49 @@ export async function POST(req: NextRequest) {
       messages,
       tools,
       stopWhen: stepCountIs(6),
+      // Phase 0 cost instrumentation: fired when the stream finishes; the AI
+      // SDK awaits this before closing the response, so the row lands reliably.
+      onEnd: async ({ usage, steps }) => {
+        const tokensIn = safeTokens(usage?.inputTokens);
+        const tokensOut = safeTokens(usage?.outputTokens);
+        await logRun({
+          endpoint: "/api/chat",
+          service: "chat",
+          model: "openai/gpt-4o-mini",
+          userId: reqUser?.id ?? null,
+          tokensIn,
+          tokensOut,
+          status: "complete",
+          inputSummary: {
+            messageCount: messages.length,
+            stepCount: Array.isArray(steps) ? steps.length : 0,
+          },
+        });
+        // True up the budget reservation to measured usage so cheap requests
+        // don't eat a worst-case reserve all day.
+        if (reqUser?.id) {
+          await settleTokenUsage(reqUser.id, CHAT_RESERVE_TOKENS, tokensIn + tokensOut);
+        }
+      },
     });
     return result.toUIMessageStreamResponse();
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     console.error("[api/chat] gateway error:", message);
+    // Phase 0 cost instrumentation: failed executions get a row too.
+    await logRun({
+      endpoint: "/api/chat",
+      service: "chat",
+      userId: reqUser?.id ?? null,
+      tokensIn: 0,
+      tokensOut: 0,
+      status: "failed",
+      inputSummary: { messageCount: messages.length, error: message.slice(0, 200) },
+    });
+    // Failed run consumed no tokens — release the reservation.
+    if (reqUser?.id) {
+      await settleTokenUsage(reqUser.id, CHAT_RESERVE_TOKENS, 0);
+    }
     return NextResponse.json(
       { error: `Chat backend failed: ${message}. Check your AI gateway key and try again.` },
       { status: 502 },

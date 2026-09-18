@@ -4,6 +4,26 @@ import { createServerClient } from "@supabase/ssr";
 /**
  * Root middleware — Supabase session refresh (per Supabase's Next.js docs).
  *
+ * SCOPE (phase0 item 5): the refresh runs ONLY on auth-relevant paths:
+ *   - /app/*      console (its Server Components call getUser(); without a
+ *                 pre-render refresh an expired token would 500 — see below)
+ *   - /api/*      API routes that read the session for tier/auth checks
+ *   - /login, /auth/*  auth pages + magic-link/PKCE callback flow
+ * Static marketing (/, /services, /academy, /directory, /free, /intake,
+ * /pricing, ...) intentionally SKIPS the refresh — no auth state exists there
+ * and avoiding the Supabase round-trip keeps those pages fast and
+ * independent of auth infra.
+ *
+ * Decisions:
+ *   - /intake is a public marketing wizard with no auth usage (no getUser/
+ *     getSession in its tree), so it stays in the marketing bucket.
+ *   - /api/health is a pure-public health check hit by uptime monitors: it
+ *     is matched but early-returns before touching the session so it can
+ *     never depend on auth state or env.
+ *   - Other /api/* routes stay in scope even when some endpoints are
+ *     public today — keeping one rule for the API is safer than a
+ *     per-endpoint allowlist that drifts as routes are added.
+ *
  * Why this exists: the (app) layout calls `supabase.auth.getUser()` inside a
  * Server Component. When the user's access token has expired, Supabase
  * silently refreshes it — and refreshing means *writing* new auth cookies.
@@ -28,6 +48,10 @@ export async function middleware(request: NextRequest) {
   const anonKey = process.env.SUPABASE_ANON_KEY;
   if (!url || !anonKey) return response;
 
+  // Pure-public API endpoints have no session to refresh; skip the Supabase
+  // round-trip entirely. Documented in the SCOPE header above.
+  if (request.nextUrl.pathname === "/api/health") return response;
+
   const supabase = createServerClient(url, anonKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
@@ -51,8 +75,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    // All routes except static assets and images.
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  // Auth-relevant paths only — marketing routes never match, so they skip
+  // the session refresh entirely.
+  matcher: ["/app/:path*", "/api/:path*", "/login", "/login/:path*", "/auth/:path*"],
 };

@@ -95,7 +95,7 @@ const Composer: FC<{ hero?: boolean }> = ({ hero }) => (
     <ThreadPrimitive.If running>
       <ComposerPrimitive.Cancel
         aria-label="Stop generating"
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bg-muted text-ink transition hover:bg-line"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-ink transition hover:bg-line"
       >
         <StopIcon className="h-4 w-4" />
       </ComposerPrimitive.Cancel>
@@ -148,7 +148,7 @@ const ThreadEmpty: FC = () => (
 
 const UserMessage: FC = () => (
   <MessagePrimitive.Root className="animate-message-in flex w-full justify-end py-2">
-    <div className="max-w-[85%] rounded-3xl rounded-br-lg bg-bg-muted px-4 py-2.5 text-[15px] leading-relaxed text-ink sm:max-w-[75%]">
+    <div className="max-w-[85%] rounded-3xl rounded-br-lg bg-muted px-4 py-2.5 text-[15px] leading-relaxed text-ink sm:max-w-[75%]">
       <MessagePrimitive.Content
         components={{
           Text: ({ text }) => <span className="whitespace-pre-wrap">{text}</span>,
@@ -171,13 +171,13 @@ const AssistantMessage: FC = () => (
     >
       <ActionBarPrimitive.Copy
         copiedDuration={2000}
-        className="rounded-lg p-1.5 text-ink-faint transition hover:bg-bg-muted hover:text-ink"
+        className="rounded-lg p-1.5 text-ink-faint transition hover:bg-muted hover:text-ink"
         title="Copy"
       >
         <CopyIcon className="h-4 w-4" />
       </ActionBarPrimitive.Copy>
       <ActionBarPrimitive.Reload
-        className="rounded-lg p-1.5 text-ink-faint transition hover:bg-bg-muted hover:text-ink"
+        className="rounded-lg p-1.5 text-ink-faint transition hover:bg-muted hover:text-ink"
         title="Regenerate"
       >
         <ReloadIcon className="h-4 w-4" />

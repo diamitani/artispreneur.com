@@ -42,7 +42,9 @@ export default async function SettingsPage() {
         <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
           <h2 className="font-display text-lg">Console theme</h2>
           <p className="mt-2 text-sm text-ink-soft">
-            The console runs the noir theme: ink surfaces, gold accents. One unified identity across chat, projects, services, and catalog. The public site keeps the warm editorial theme.
+            The console runs the Signal theme: white surfaces, hairline borders, a
+            single press-red accent, and gold highlights — one unified identity
+            across chat, projects, services, and catalog, matching the public site.
           </p>
         </section>
 

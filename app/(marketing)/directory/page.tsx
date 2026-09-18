@@ -41,7 +41,7 @@ export default async function DirectoryPage() {
 
       const sb = createServiceClient();
       const [page, f] = await Promise.all([
-        searchDirectory(sb, { limit: 25, sort: "name", dir: "asc" }, { authed }),
+        searchDirectory(sb, { limit: 25, sort: "region", dir: "asc" }, { authed }),
         getDirectoryFacets(sb),
       ]);
       initialResults = page.results;

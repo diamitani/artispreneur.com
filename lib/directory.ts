@@ -15,7 +15,7 @@ import type { DirectoryListing, DirectoryListingPublic } from "./db";
 export const PUBLIC_TABLE = "directory_listings_public";
 export const FULL_TABLE = "directory_listings";
 
-export type DirectorySortKey = "name" | "category" | "city" | "created_at";
+export type DirectorySortKey = "name" | "category" | "city" | "created_at" | "region";
 export type SortDir = "asc" | "desc";
 
 export interface DirectoryQuery {
@@ -36,12 +36,54 @@ export interface DirectoryPage<T> {
   total: number;
 }
 
-const SORT_COLUMNS: Record<DirectorySortKey, string> = {
+const SORT_COLUMNS: Record<Exclude<DirectorySortKey, "region">, string> = {
   name: "name",
   category: "category",
   city: "city",
   created_at: "created_at",
 };
+
+/**
+ * US state codes (incl. DC). Artispreneur is a US-artist platform: the default
+ * "region" sort puts listings in these states first, then everything else —
+ * so anonymous visitors see US results instead of UK press. US visitors get
+ * user-region-first automatically; per-visitor non-US region priority would
+ * need a region param plumbed through /api/directory (not wired yet).
+ */
+const US_STATE_CODES = new Set([
+  "AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA",
+  "KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM",
+  "NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA",
+  "WV","WI","WY",
+]);
+
+/** Resolve a raw sort param to a valid key. Default: region-first (US). */
+function resolveSortKey(sort: string | undefined): DirectorySortKey {
+  if (sort === "region") return "region";
+  if (sort && sort in SORT_COLUMNS) return sort as DirectorySortKey;
+  return "region";
+}
+
+/** Shared filter block for every directory query (search, segment counts). */
+function applyDirectoryFilters(qb: any, query: DirectoryQuery): any {
+  if (query.category) qb = qb.eq("category", query.category);
+  if (query.state) qb = qb.eq("state", query.state);
+  if (query.genre) qb = qb.contains("genre", [query.genre]);
+  if (query.verified !== undefined) qb = qb.eq("verified", query.verified);
+  if (query.verification_status)
+    qb = qb.eq("verification_status", query.verification_status);
+
+  const q = query.q ? sanitizeSearch(query.q) : "";
+  if (q) {
+    // PostgREST or=: match across the human-readable fields. The `*` wildcards
+    // make it a contains search; metacharacters were stripped above.
+    const pattern = `*${q}*`;
+    qb = qb.or(
+      `name.ilike.${pattern},city.ilike.${pattern},description.ilike.${pattern},url.ilike.${pattern}`,
+    );
+  }
+  return qb;
+}
 
 /** Strip PostgREST `or=` metacharacters so user search text can't break the query. */
 export function sanitizeSearch(q: string): string {
@@ -65,35 +107,88 @@ export async function searchDirectory(
   const table = opts.authed ? FULL_TABLE : PUBLIC_TABLE;
   const limit = clampLimit(query.limit);
   const offset = Math.max(query.offset ?? 0, 0);
-  const sortKey: DirectorySortKey =
-    query.sort && SORT_COLUMNS[query.sort] ? query.sort : "name";
+  const sortKey = resolveSortKey(query.sort);
   const ascending = (query.dir ?? "asc") !== "desc";
 
-  let qb = sb
-    .from(table)
-    .select("*", { count: "exact" })
-    .order(SORT_COLUMNS[sortKey], { ascending });
-
-  if (query.category) qb = qb.eq("category", query.category);
-  if (query.state) qb = qb.eq("state", query.state);
-  if (query.genre) qb = qb.contains("genre", [query.genre]);
-  if (query.verified !== undefined) qb = qb.eq("verified", query.verified);
-  if (query.verification_status)
-    qb = qb.eq("verification_status", query.verification_status);
-
-  const q = query.q ? sanitizeSearch(query.q) : "";
-  if (q) {
-    // PostgREST or=: match across the human-readable fields. The `*` wildcards
-    // make it a contains search; metacharacters were stripped above.
-    const pattern = `*${q}*`;
-    qb = qb.or(
-      `name.ilike.${pattern},city.ilike.${pattern},description.ilike.${pattern},url.ilike.${pattern}`,
-    );
+  if (sortKey === "region") {
+    return searchRegionFirst(sb, table, query, { limit, offset, ascending });
   }
+
+  const qb = applyDirectoryFilters(
+    sb
+      .from(table)
+      .select("*", { count: "exact" })
+      .order(SORT_COLUMNS[sortKey], { ascending }),
+    query,
+  );
 
   const { data, error, count } = await qb.range(offset, offset + limit - 1);
   if (error) throw new Error(`Directory search failed: ${error.message}`);
   return { results: (data ?? []) as (DirectoryListing | DirectoryListingPublic)[], total: count ?? 0 };
+}
+
+/**
+ * Region-first ordering: US listings (state in US_STATE_CODES) first, then all
+ * other listings, alphabetical by name within each group (dir flips the
+ * within-group order; region priority stays put). PostgREST can't order by a
+ * computed region flag, so the requested page window is mapped across the two
+ * segments explicitly — pagination and totals stay exact.
+ */
+async function searchRegionFirst(
+  sb: SupabaseClient,
+  table: string,
+  query: DirectoryQuery,
+  opts: { limit: number; offset: number; ascending: boolean },
+): Promise<DirectoryPage<DirectoryListing | DirectoryListingPublic>> {
+  const codes = Array.from(US_STATE_CODES);
+  const codesList = codes.join(",");
+  const countBase = () =>
+    applyDirectoryFilters(
+      sb.from(table).select("id", { count: "exact", head: true }),
+      query,
+    );
+
+  const { count: usCount, error: usErr } = await countBase().in("state", codes);
+  if (usErr) throw new Error(`Directory search failed: ${usErr.message}`);
+  const usTotal = usCount ?? 0;
+
+  const { count: total, error: totalErr } = await countBase();
+  if (totalErr) throw new Error(`Directory search failed: ${totalErr.message}`);
+
+  const { limit, offset, ascending } = opts;
+  const end = offset + limit;
+
+  // Page window [offset, end) mapped onto the US segment then the rest segment.
+  const windows: Array<{ us: boolean; from: number; to: number }> = [];
+  if (offset < usTotal)
+    windows.push({ us: true, from: offset, to: Math.min(end, usTotal) });
+  if (end > usTotal)
+    windows.push({
+      us: false,
+      from: Math.max(offset, usTotal) - usTotal,
+      to: end - usTotal,
+    });
+
+  const results: (DirectoryListing | DirectoryListingPublic)[] = [];
+  for (const w of windows) {
+    const qb: any = w.us
+      ? applyDirectoryFilters(sb.from(table).select("*"), query).in(
+          "state",
+          codes,
+        )
+      : applyDirectoryFilters(sb.from(table).select("*"), query).or(
+          `state.is.null,state.not.in.(${codesList})`,
+        );
+    const { data, error } = await qb
+      .order("name", { ascending })
+      .range(w.from, w.to - 1);
+    if (error) throw new Error(`Directory search failed: ${error.message}`);
+    results.push(
+      ...((data ?? []) as (DirectoryListing | DirectoryListingPublic)[]),
+    );
+  }
+
+  return { results, total: total ?? 0 };
 }
 
 export interface FacetValue {

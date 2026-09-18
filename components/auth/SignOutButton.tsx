@@ -28,7 +28,7 @@ export function SignOutButton({ email, iconOnly }: { email?: string; iconOnly?: 
         disabled={busy}
         title={email ? `Sign out (${email})` : "Sign out"}
         aria-label="Sign out"
-        className="flex h-11 w-11 items-center justify-center rounded-ap text-ink-soft transition hover:bg-bg-muted hover:text-brand disabled:opacity-60"
+        className="flex h-11 w-11 items-center justify-center rounded-ap text-ink-soft transition hover:bg-muted hover:text-brand disabled:opacity-60"
       >
         <SignOut className="h-5 w-5" />
       </button>

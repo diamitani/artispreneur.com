@@ -3,7 +3,7 @@
 import ReactMarkdown from "react-markdown";
 
 /**
- * Markdown renderer for agent messages, styled for the noir dashboard theme.
+ * Markdown renderer for agent messages, styled for the Signal dashboard theme.
  */
 export default function Markdown({ text }: { text: string }) {
   return (
@@ -32,10 +32,10 @@ export default function Markdown({ text }: { text: string }) {
             <blockquote className="my-2 border-l-2 border-brand/60 pl-3 text-ink-soft">{children}</blockquote>
           ),
           code: ({ children }) => (
-            <code className="rounded bg-bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-ink">{children}</code>
+            <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-ink">{children}</code>
           ),
           pre: ({ children }) => (
-            <pre className="my-2 overflow-x-auto rounded-ap border border-line bg-bg-muted p-3 text-sm">{children}</pre>
+            <pre className="my-2 overflow-x-auto rounded-ap border border-line bg-muted p-3 text-sm">{children}</pre>
           ),
           hr: () => <hr className="my-4 border-line" />,
         }}

@@ -186,7 +186,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                   onClick={() => switchThread(t.id)}
                   className={cn(
                     "w-full rounded-ap px-3 py-2.5 text-left transition",
-                    t.id === activeId ? "bg-brand/10" : "hover:bg-bg-muted",
+                    t.id === activeId ? "bg-brand/10" : "hover:bg-muted",
                   )}
                 >
                   <span
@@ -204,7 +204,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
                 <button
                   type="button"
                   onClick={() => handleDeleteThread(t.id)}
-                  className="absolute right-2 top-2 rounded p-1 text-ink-faint transition hover:text-danger [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
+                  className="absolute right-2 top-2 rounded p-1 text-ink-faint transition hover:text-brand [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
                   title="Delete chat"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden />
@@ -221,7 +221,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
           <button
             type="button"
             onClick={() => setRailOpen(true)}
-            className="flex items-center gap-2 rounded-ap px-2 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-bg-muted hover:text-ink"
+            className="flex items-center gap-2 rounded-ap px-2 py-1.5 text-sm font-medium text-ink-soft transition hover:bg-muted hover:text-ink"
           >
             <ChatsCircle className="h-5 w-5" aria-hidden />
             Chats

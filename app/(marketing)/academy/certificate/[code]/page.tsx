@@ -33,12 +33,12 @@ export default async function CertificatePage({ params }: { params: { code: stri
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
-      <div className="overflow-hidden rounded-ap border-2 border-gold bg-parchment shadow-ap">
+      <div className="overflow-hidden rounded-ap border-2 border-gold bg-gold-soft shadow-ap">
         <div className="border-b border-gold/40 bg-ink px-8 py-6 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold">
             Artispreneur Academy
           </p>
-          <h1 className="mt-2 font-display text-3xl font-bold text-parchment">
+          <h1 className="mt-2 font-display text-3xl font-bold text-gold-soft">
             Certificate of Completion
           </h1>
         </div>
