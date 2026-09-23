@@ -27,7 +27,7 @@
  *
  * Storage: public.token_budgets (supabase/migrations/006_token_budgets.sql),
  * one row per (user_id, UTC date). Service-role access only — same pattern
- * as the rest of lib/db.ts. Fail open on DB errors: a budget-table outage
+ * as the other server-only lib modules. Fail open on DB errors: a budget-table outage
  * must not brick the product; only a genuinely exhausted budget 429s.
  */
 import "server-only";

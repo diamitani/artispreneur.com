@@ -10,10 +10,36 @@
  * sorting, and pagination included.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { DirectoryListing, DirectoryListingPublic } from "./db";
 
 export const PUBLIC_TABLE = "directory_listings_public";
 export const FULL_TABLE = "directory_listings";
+
+export type VerificationStatus = "valid" | "invalid" | "unchecked" | "bounced";
+
+export interface DirectoryListing {
+  id: string;
+  name: string;
+  category: string;
+  city: string | null;
+  state: string | null;
+  genre: string[];
+  url: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  description: string | null;
+  verified: boolean;
+  source: string | null;
+  verification_status: VerificationStatus;
+  last_verified_at: string | null;
+  bounce_count: number;
+  created_at: string;
+}
+
+/** Public surface — same shape minus contact_email / contact_phone. */
+export type DirectoryListingPublic = Omit<
+  DirectoryListing,
+  "contact_email" | "contact_phone"
+>;
 
 export type DirectorySortKey = "name" | "category" | "city" | "created_at" | "region";
 export type SortDir = "asc" | "desc";

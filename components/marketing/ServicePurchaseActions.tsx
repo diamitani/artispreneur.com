@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { createServerAuthClient } from "@/lib/supabase/server";
+import { createServerAuthClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { hasPurchase, hasTierAtLeast, getPreviewsLeft } from "@/lib/entitlements";
 import {
   resolveProductSlug,
@@ -78,6 +78,29 @@ export async function ServicePurchaseActions({
   }
 
   const priceLabel = formatPrice(product.amountCents, product.currency);
+
+  // Degraded mode: without Supabase configured there is no session and no
+  // entitlement data — render the anonymous CTAs instead of throwing during
+  // SSR (this 500'd /services and every /services/[slug] in production).
+  if (!isSupabaseConfigured()) {
+    return (
+      <div className={s.wrapper}>
+        {variant === "card" && (
+          <Link href={`/services/${serviceSlug}`} className={s.secondary}>
+            Preview
+          </Link>
+        )}
+        <CheckoutButton
+          slug={product.slug}
+          label={`Buy ${priceLabel}`}
+          className={s.primary}
+        />
+        <Link href="/login" className={s.signin}>
+          Sign in for a free preview
+        </Link>
+      </div>
+    );
+  }
 
   const supabase = createServerAuthClient();
   const {
