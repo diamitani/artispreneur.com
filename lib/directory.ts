@@ -16,6 +16,36 @@ export const FULL_TABLE = "directory_listings";
 
 export type VerificationStatus = "valid" | "invalid" | "unchecked" | "bounced";
 
+/**
+ * Canonical category labels. Keys are raw DB values; the value is the display
+ * label they roll up under. The directory data came from several imports, so
+ * near-duplicate labels exist ("Podcasts" vs "Music Podcasts"). Add rows here
+ * as new variants are discovered — anything not listed passes through
+ * unchanged, so unknown categories never break the UI.
+ */
+const CATEGORY_ALIASES: Record<string, string> = {
+  Podcasts: "Music Podcasts",
+};
+
+/** Map a raw DB category to its canonical display label. */
+export function canonicalCategory(raw: string | null | undefined): string {
+  const v = (raw ?? "").trim();
+  return CATEGORY_ALIASES[v] ?? v;
+}
+
+/**
+ * All raw DB values that roll up under a canonical label — used to expand
+ * category filters so "Music Podcasts" matches both DB spellings.
+ */
+export function categoryDbValues(canonical: string): string[] {
+  const label = canonical.trim();
+  const values = Object.entries(CATEGORY_ALIASES)
+    .filter(([, target]) => target === label)
+    .map(([raw]) => raw);
+  if (!values.includes(label)) values.push(label);
+  return values;
+}
+
 export interface DirectoryListing {
   id: string;
   name: string;
@@ -92,7 +122,12 @@ function resolveSortKey(sort: string | undefined): DirectorySortKey {
 
 /** Shared filter block for every directory query (search, segment counts). */
 function applyDirectoryFilters(qb: any, query: DirectoryQuery): any {
-  if (query.category) qb = qb.eq("category", query.category);
+  if (query.category) {
+    // Expand canonical labels to every raw DB spelling they cover
+    // (e.g. "Music Podcasts" matches both "Music Podcasts" and "Podcasts").
+    const values = categoryDbValues(query.category);
+    qb = values.length > 1 ? qb.in("category", values) : qb.eq("category", values[0]);
+  }
   if (query.state) qb = qb.eq("state", query.state);
   if (query.genre) qb = qb.contains("genre", [query.genre]);
   if (query.verified !== undefined) qb = qb.eq("verified", query.verified);
@@ -230,26 +265,38 @@ export interface DirectoryFacets {
 
 /**
  * Facet values + counts for the directory filters. Aggregates over the full
- * dataset server-side (single scan of the lightweight columns); the route
- * caches the response.
+ * dataset server-side (chunked scan of the lightweight columns — the table is
+ * well past PostgREST's default page sizes); the route caches the response.
+ * Category counts roll up under canonical labels (see CATEGORY_ALIASES).
  */
 export async function getDirectoryFacets(
   sb: SupabaseClient,
 ): Promise<DirectoryFacets> {
-  const { data, error } = await sb
-    .from(PUBLIC_TABLE)
-    .select("category,state,genre")
-    .limit(50000);
-  if (error) throw new Error(`Directory facets failed: ${error.message}`);
-
   const cats = new Map<string, number>();
   const states = new Map<string, number>();
   const genres = new Map<string, number>();
-  for (const row of data ?? []) {
-    const r = row as { category: string; state: string | null; genre: string[] | null };
-    if (r.category) cats.set(r.category, (cats.get(r.category) ?? 0) + 1);
-    if (r.state) states.set(r.state, (states.get(r.state) ?? 0) + 1);
-    for (const g of r.genre ?? []) genres.set(g, (genres.get(g) ?? 0) + 1);
+
+  const CHUNK = 10000;
+  let from = 0;
+  for (;;) {
+    const { data, error } = await sb
+      .from(PUBLIC_TABLE)
+      .select("category,state,genre")
+      .range(from, from + CHUNK - 1);
+    if (error) throw new Error(`Directory facets failed: ${error.message}`);
+    const rows = (data ?? []) as {
+      category: string;
+      state: string | null;
+      genre: string[] | null;
+    }[];
+    for (const r of rows) {
+      const label = canonicalCategory(r.category);
+      if (label) cats.set(label, (cats.get(label) ?? 0) + 1);
+      if (r.state) states.set(r.state, (states.get(r.state) ?? 0) + 1);
+      for (const g of r.genre ?? []) genres.set(g, (genres.get(g) ?? 0) + 1);
+    }
+    if (rows.length < CHUNK) break;
+    from += CHUNK;
   }
   const toList = (m: Map<string, number>): FacetValue[] =>
     Array.from(m.entries())

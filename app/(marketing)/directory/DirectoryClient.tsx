@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import type { DirectoryFacets } from "@/lib/directory";
+import { canonicalCategory, type DirectoryFacets } from "@/lib/directory";
 
 /** DB-shaped directory row (flat contacts on the authed tier). */
 export interface DirectoryRow {
@@ -30,9 +30,27 @@ interface DirectoryClientProps {
 
 type SortKey = "name" | "category" | "city" | "region";
 type SortDir = "asc" | "desc";
+type ViewMode = "cards" | "table";
 
-const PAGE_SIZE = 25;
+const PAGE_SIZE = 24;
 const SAVED_KEY = "ap-directory-saved";
+const VIEW_KEY = "ap-directory-view";
+
+/** Subtle per-category pill tints so the grid scans at a glance. */
+const CATEGORY_STYLES: Record<string, string> = {
+  Radio: "bg-amber-100 text-amber-900",
+  Playlists: "bg-emerald-100 text-emerald-900",
+  Venues: "bg-violet-100 text-violet-900",
+  Newspapers: "bg-stone-200 text-stone-800",
+  "Music Blogs": "bg-orange-100 text-orange-900",
+  "Music Podcasts": "bg-rose-100 text-rose-900",
+  "Music Reviewers": "bg-teal-100 text-teal-900",
+  "Music Magazines": "bg-indigo-100 text-indigo-900",
+};
+
+function categoryStyle(raw: string): string {
+  return CATEGORY_STYLES[canonicalCategory(raw)] ?? "bg-brand/10 text-brand";
+}
 
 function useDebounced<T>(value: T, ms: number): T {
   const [debounced, setDebounced] = useState(value);
@@ -41,6 +59,36 @@ function useDebounced<T>(value: T, ms: number): T {
     return () => clearTimeout(t);
   }, [value, ms]);
   return debounced;
+}
+
+/** Numbered pagination items: 1 2 … 5 6 7 … 5545 5546 */
+function pageItems(page: number, pageCount: number): (number | "gap")[] {
+  if (pageCount <= 7)
+    return Array.from({ length: pageCount }, (_, i) => i + 1);
+  const keep = new Set<number>([
+    1,
+    2,
+    page - 1,
+    page,
+    page + 1,
+    pageCount - 1,
+    pageCount,
+  ]);
+  const nums = Array.from(keep)
+    .filter((n) => n >= 1 && n <= pageCount)
+    .sort((a, b) => a - b);
+  const out: (number | "gap")[] = [];
+  let prev = 0;
+  for (const n of nums) {
+    if (n - prev > 1) out.push("gap");
+    out.push(n);
+    prev = n;
+  }
+  return out;
+}
+
+function locationOf(r: DirectoryRow): string {
+  return [r.city, r.state].filter(Boolean).join(", ") || "—";
 }
 
 export function DirectoryClient({
@@ -60,6 +108,7 @@ export function DirectoryClient({
   const [sortKey, setSortKey] = useState<SortKey>("region");
   const [sortDir, setSortDir] = useState<SortDir>("asc");
   const [page, setPage] = useState(1);
+  const [view, setView] = useState<ViewMode>("cards");
 
   const [results, setResults] = useState<DirectoryRow[]>(initialResults);
   const [total, setTotal] = useState(initialTotal);
@@ -77,6 +126,8 @@ export function DirectoryClient({
     try {
       const raw = localStorage.getItem(SAVED_KEY);
       if (raw) setSaved(new Set(JSON.parse(raw) as string[]));
+      const v = localStorage.getItem(VIEW_KEY);
+      if (v === "cards" || v === "table") setView(v);
     } catch {
       /* ignore */
     }
@@ -89,6 +140,14 @@ export function DirectoryClient({
       /* ignore */
     }
   }, [saved]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(VIEW_KEY, view);
+    } catch {
+      /* ignore */
+    }
+  }, [view]);
 
   const fetchResults = useCallback(async () => {
     const params = new URLSearchParams();
@@ -208,6 +267,37 @@ export function DirectoryClient({
 
   const savedList = useMemo(() => results.filter((r) => saved.has(r.id)), [results, saved]);
 
+  // Active filter chips
+  const activeFilters: Array<{ key: string; label: string; onClear: () => void }> = [];
+  if (debouncedQuery)
+    activeFilters.push({ key: "q", label: `“${debouncedQuery}”`, onClear: () => setQuery("") });
+  if (category !== "All")
+    activeFilters.push({ key: "category", label: category, onClear: () => setCategory("All") });
+  if (state !== "All")
+    activeFilters.push({ key: "state", label: state, onClear: () => setState("All") });
+  if (genre !== "All")
+    activeFilters.push({ key: "genre", label: genre, onClear: () => setGenre("All") });
+  if (verifiedOnly)
+    activeFilters.push({ key: "verified", label: "Verified only", onClear: () => setVerifiedOnly(false) });
+  if (vStatus !== "All")
+    activeFilters.push({ key: "vstatus", label: `Status: ${vStatus}`, onClear: () => setVStatus("All") });
+
+  const clearAllFilters = () => {
+    setQuery("");
+    setCategory("All");
+    setState("All");
+    setGenre("All");
+    setVerifiedOnly(false);
+    setVStatus("All");
+  };
+
+  const sortLabel: Record<SortKey, string> = {
+    region: "US first",
+    name: "Name",
+    category: "Category",
+    city: "Location",
+  };
+
   return (
     <div>
       {/* Prominent search */}
@@ -312,7 +402,37 @@ export function DirectoryClient({
         </p>
       </div>
 
-      {/* Result meta + selection */}
+      {/* Active filter chips */}
+      {activeFilters.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-2" aria-live="polite">
+          <span className="text-xs font-semibold uppercase tracking-wider text-ink-faint">
+            Filters
+          </span>
+          {activeFilters.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              onClick={f.onClear}
+              className="group inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/5 py-1 pl-3 pr-2 text-xs font-medium text-ink transition-colors hover:border-brand/60"
+              aria-label={`Remove filter ${f.label}`}
+            >
+              {f.label}
+              <span className="inline-flex size-4 items-center justify-center rounded-full bg-brand/10 text-[10px] text-brand group-hover:bg-brand group-hover:text-white">
+                ✕
+              </span>
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={clearAllFilters}
+            className="text-xs font-semibold text-brand hover:underline"
+          >
+            Clear all
+          </button>
+        </div>
+      )}
+
+      {/* Result meta + view/sort controls */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-faint" aria-live="polite">
           {loading ? "Searching…" : `${total.toLocaleString()} listings`}
@@ -320,19 +440,70 @@ export function DirectoryClient({
             <span className="ml-3 font-semibold text-brand">{selected.size} selected</span>
           )}
         </p>
-        <p className="text-xs text-ink-faint">
-          {tier === "authed" ? (
-            <span className="font-semibold text-brand">Signed in — contacts visible</span>
-          ) : (
-            <>
-              Contact details unlock when you sign in — free.{" "}
-              <Link href="/login" className="font-semibold text-brand hover:underline">
-                Sign in
-              </Link>
-            </>
-          )}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Sort (drives both views) */}
+          <label htmlFor="directory-sort" className="sr-only">
+            Sort listings
+          </label>
+          <select
+            id="directory-sort"
+            value={sortKey}
+            onChange={(e) => setSortKey(e.target.value as SortKey)}
+            className="rounded-ap border border-line bg-card px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none"
+          >
+            {(Object.keys(sortLabel) as SortKey[]).map((k) => (
+              <option key={k} value={k}>
+                Sort: {sortLabel[k]}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
+            aria-label={sortDir === "asc" ? "Sort descending" : "Sort ascending"}
+            className="rounded-ap border border-line bg-card px-3 py-2 text-sm text-ink-soft transition-colors hover:border-brand"
+          >
+            {sortDir === "asc" ? "↑ A–Z" : "↓ Z–A"}
+          </button>
+          {/* View toggle */}
+          <div className="flex rounded-ap border border-line bg-card p-1" role="group" aria-label="Change view">
+            <button
+              type="button"
+              onClick={() => setView("cards")}
+              aria-pressed={view === "cards"}
+              className={cn(
+                "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                view === "cards" ? "bg-ink text-bg" : "text-ink-soft hover:text-ink",
+              )}
+            >
+              ▦ Cards
+            </button>
+            <button
+              type="button"
+              onClick={() => setView("table")}
+              aria-pressed={view === "table"}
+              className={cn(
+                "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                view === "table" ? "bg-ink text-bg" : "text-ink-soft hover:text-ink",
+              )}
+            >
+              ☰ Table
+            </button>
+          </div>
+        </div>
       </div>
+      <p className="mt-2 text-xs text-ink-faint">
+        {tier === "authed" ? (
+          <span className="font-semibold text-brand">Signed in — contacts visible</span>
+        ) : (
+          <>
+            Contact details unlock when you sign in — free.{" "}
+            <Link href="/login" className="font-semibold text-brand hover:underline">
+              Sign in
+            </Link>
+          </>
+        )}
+      </p>
 
       {error && (
         <p className="mt-4 rounded-ap border border-brand/30 bg-brand/5 p-4 text-sm text-brand" role="alert">
@@ -340,146 +511,274 @@ export function DirectoryClient({
         </p>
       )}
 
-      {/* Sortable table */}
-      <div className="mt-4 overflow-x-auto rounded-ap border border-line bg-card shadow-ap">
-        <table className="w-full min-w-[880px] text-left text-sm">
-          <thead>
-            <tr className="border-b border-line bg-elevated text-xs uppercase tracking-wider text-ink-faint">
-              <th className="w-10 px-4 py-3">
-                <input
-                  type="checkbox"
-                  aria-label="Select all visible listings"
-                  checked={results.length > 0 && selected.size === results.length}
-                  onChange={toggleAll}
-                  className="size-4 accent-[#c0272d]"
-                />
-              </th>
-              <th className="px-4 py-3">
-                <button type="button" onClick={() => toggleSort("name")} className="font-semibold hover:text-brand">
-                  Name{sortIndicator("name")}
-                </button>
-              </th>
-              <th className="px-4 py-3">
-                <button type="button" onClick={() => toggleSort("category")} className="font-semibold hover:text-brand">
-                  Category{sortIndicator("category")}
-                </button>
-              </th>
-              <th className="px-4 py-3">
-                <button type="button" onClick={() => toggleSort("city")} className="font-semibold hover:text-brand">
-                  Location{sortIndicator("city")}
-                </button>
-              </th>
-              <th className="px-4 py-3">Contact</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="w-16 px-4 py-3 text-right">Save</th>
-            </tr>
-          </thead>
-          <tbody>
+      {view === "cards" ? (
+        /* Card grid */
+        <div className="mt-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {results.map((r) => (
-              <tr key={r.id} className="border-b border-line last:border-0 hover:bg-muted/50">
-                <td className="px-4 py-3">
-                  <input
-                    type="checkbox"
-                    aria-label={`Select ${r.name}`}
-                    checked={selected.has(r.id)}
-                    onChange={() => toggleSelected(r.id)}
-                    className="size-4 accent-[#c0272d]"
-                  />
-                </td>
-                <td className="px-4 py-3 font-semibold text-ink">
-                  <Link href={`/directory/${r.id}`} className="hover:text-brand hover:underline">
-                    {r.name}
-                  </Link>
-                  {r.verified && (
-                    <span className="ml-2 rounded-full bg-gold-soft px-2 py-0.5 text-xs font-semibold text-ink">
-                      Verified
-                    </span>
-                  )}
-                  {r.description && (
-                    <span className="mt-1 line-clamp-2 block max-w-xs text-xs font-normal text-ink-faint">
-                      {r.description}
-                    </span>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-ink-soft">{r.category}</td>
-                <td className="px-4 py-3 text-ink-soft">
-                  {[r.city, r.state].filter(Boolean).join(", ") || "—"}
-                </td>
-                <td className="px-4 py-3 text-xs">
-                  {tier === "authed" ? (
-                    <span className="block max-w-[220px] break-words text-ink-soft">
-                      {r.contact_email && <span className="block">{r.contact_email}</span>}
-                      {r.contact_phone && <span className="block">{r.contact_phone}</span>}
-                      {!r.contact_email && !r.contact_phone && <span className="text-ink-faint">—</span>}
-                    </span>
-                  ) : (
-                    <Link href="/login" className="font-semibold text-brand hover:underline">
-                      🔒 Sign in to reveal
-                    </Link>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-xs text-ink-faint">
-                  <span className={cn(
-                    "rounded-full px-2 py-0.5 font-medium",
-                    r.verification_status === "valid" && "bg-green-100 text-green-800",
-                    r.verification_status === "bounced" && "bg-red-100 text-red-800",
-                    r.verification_status === "invalid" && "bg-red-100 text-red-800",
-                    r.verification_status === "unchecked" && "bg-elevated text-ink-faint",
-                  )}>
-                    {r.verification_status}
+              <article
+                key={r.id}
+                className="flex flex-col rounded-ap border border-line bg-card p-5 shadow-ap transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span
+                    className={cn(
+                      "rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider",
+                      categoryStyle(r.category),
+                    )}
+                  >
+                    {canonicalCategory(r.category)}
                   </span>
-                </td>
-                <td className="px-4 py-3 text-right">
                   <button
                     type="button"
                     onClick={() => toggleSaved(r.id)}
                     aria-label={saved.has(r.id) ? `Remove ${r.name} from saved` : `Save ${r.name}`}
                     aria-pressed={saved.has(r.id)}
                     className={cn(
-                      "text-xl transition-colors",
+                      "text-xl leading-none transition-colors",
                       saved.has(r.id) ? "text-gold" : "text-ink-faint hover:text-gold",
                     )}
                   >
                     ★
                   </button>
-                </td>
-              </tr>
+                </div>
+
+                <h3 className="mt-3 font-display text-lg font-bold leading-snug text-ink">
+                  <Link href={`/directory/${r.id}`} className="hover:text-brand hover:underline">
+                    {r.name}
+                  </Link>
+                </h3>
+
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                  {r.verified && (
+                    <span className="rounded-full bg-gold-soft px-2 py-0.5 font-semibold text-ink">
+                      ✓ Verified
+                    </span>
+                  )}
+                  <span className="text-ink-faint">{locationOf(r)}</span>
+                </div>
+
+                <div className="flex-1">
+                  {r.description && (
+                    <p className="mt-2 line-clamp-2 text-sm text-ink-soft">{r.description}</p>
+                  )}
+                  {r.genre && r.genre.length > 0 && (
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {r.genre.slice(0, 3).map((g) => (
+                        <span
+                          key={g}
+                          className="rounded-full border border-line bg-bg px-2 py-0.5 text-[11px] font-medium text-ink-soft"
+                        >
+                          {g}
+                        </span>
+                      ))}
+                      {r.genre.length > 3 && (
+                        <span className="px-1 py-0.5 text-[11px] text-ink-faint">
+                          +{r.genre.length - 3}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-4">
+                  {tier === "authed" ? (
+                    <span className="min-w-0 truncate text-xs text-ink-soft">
+                      {r.contact_email ?? r.contact_phone ?? "—"}
+                    </span>
+                  ) : (
+                    <Link href="/login" className="text-xs font-semibold text-brand hover:underline">
+                      🔒 Sign in to reveal contact
+                    </Link>
+                  )}
+                  <Link
+                    href={`/directory/${r.id}`}
+                    className="shrink-0 text-xs font-semibold text-ink-soft hover:text-brand"
+                  >
+                    Details →
+                  </Link>
+                </div>
+              </article>
             ))}
-          </tbody>
-        </table>
-        {!loading && results.length === 0 && (
-          <p className="p-8 text-center text-ink-soft">
-            Nothing matches. Loosen a filter or two — the Rolodex is deep.
-          </p>
-        )}
-        {loading && (
-          <p className="p-8 text-center text-ink-soft">Searching the Rolodex…</p>
-        )}
-      </div>
+          </div>
+          {!loading && results.length === 0 && (
+            <p className="rounded-ap border border-line bg-card p-8 text-center text-ink-soft">
+              Nothing matches. Loosen a filter or two — the Rolodex is deep.
+            </p>
+          )}
+          {loading && (
+            <p className="rounded-ap border border-line bg-card p-8 text-center text-ink-soft">
+              Searching the Rolodex…
+            </p>
+          )}
+        </div>
+      ) : (
+        /* Sortable table */
+        <div className="mt-4 overflow-x-auto rounded-ap border border-line bg-card shadow-ap">
+          <table className="w-full min-w-[880px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-line bg-elevated text-xs uppercase tracking-wider text-ink-faint">
+                <th className="w-10 px-4 py-3">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all visible listings"
+                    checked={results.length > 0 && selected.size === results.length}
+                    onChange={toggleAll}
+                    className="size-4 accent-[#c0272d]"
+                  />
+                </th>
+                <th className="px-4 py-3">
+                  <button type="button" onClick={() => toggleSort("name")} className="font-semibold hover:text-brand">
+                    Name{sortIndicator("name")}
+                  </button>
+                </th>
+                <th className="px-4 py-3">
+                  <button type="button" onClick={() => toggleSort("category")} className="font-semibold hover:text-brand">
+                    Category{sortIndicator("category")}
+                  </button>
+                </th>
+                <th className="px-4 py-3">
+                  <button type="button" onClick={() => toggleSort("city")} className="font-semibold hover:text-brand">
+                    Location{sortIndicator("city")}
+                  </button>
+                </th>
+                <th className="px-4 py-3">Contact</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="w-16 px-4 py-3 text-right">Save</th>
+              </tr>
+            </thead>
+            <tbody>
+              {results.map((r) => (
+                <tr key={r.id} className="border-b border-line last:border-0 hover:bg-muted/50">
+                  <td className="px-4 py-3">
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${r.name}`}
+                      checked={selected.has(r.id)}
+                      onChange={() => toggleSelected(r.id)}
+                      className="size-4 accent-[#c0272d]"
+                    />
+                  </td>
+                  <td className="px-4 py-3 font-semibold text-ink">
+                    <Link href={`/directory/${r.id}`} className="hover:text-brand hover:underline">
+                      {r.name}
+                    </Link>
+                    {r.verified && (
+                      <span className="ml-2 rounded-full bg-gold-soft px-2 py-0.5 text-xs font-semibold text-ink">
+                        Verified
+                      </span>
+                    )}
+                    {r.description && (
+                      <span className="mt-1 line-clamp-2 block max-w-xs text-xs font-normal text-ink-faint">
+                        {r.description}
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-ink-soft">{canonicalCategory(r.category)}</td>
+                  <td className="px-4 py-3 text-ink-soft">{locationOf(r)}</td>
+                  <td className="px-4 py-3 text-xs">
+                    {tier === "authed" ? (
+                      <span className="block max-w-[220px] break-words text-ink-soft">
+                        {r.contact_email && <span className="block">{r.contact_email}</span>}
+                        {r.contact_phone && <span className="block">{r.contact_phone}</span>}
+                        {!r.contact_email && !r.contact_phone && <span className="text-ink-faint">—</span>}
+                      </span>
+                    ) : (
+                      <Link href="/login" className="font-semibold text-brand hover:underline">
+                        🔒 Sign in to reveal
+                      </Link>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-xs text-ink-faint">
+                    <span className={cn(
+                      "rounded-full px-2 py-0.5 font-medium",
+                      r.verification_status === "valid" && "bg-green-100 text-green-800",
+                      r.verification_status === "bounced" && "bg-red-100 text-red-800",
+                      r.verification_status === "invalid" && "bg-red-100 text-red-800",
+                      r.verification_status === "unchecked" && "bg-elevated text-ink-faint",
+                    )}>
+                      {r.verification_status}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      type="button"
+                      onClick={() => toggleSaved(r.id)}
+                      aria-label={saved.has(r.id) ? `Remove ${r.name} from saved` : `Save ${r.name}`}
+                      aria-pressed={saved.has(r.id)}
+                      className={cn(
+                        "text-xl transition-colors",
+                        saved.has(r.id) ? "text-gold" : "text-ink-faint hover:text-gold",
+                      )}
+                    >
+                      ★
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!loading && results.length === 0 && (
+            <p className="p-8 text-center text-ink-soft">
+              Nothing matches. Loosen a filter or two — the Rolodex is deep.
+            </p>
+          )}
+          {loading && (
+            <p className="p-8 text-center text-ink-soft">Searching the Rolodex…</p>
+          )}
+        </div>
+      )}
 
       {/* Pagination */}
-      <div className="mt-4 flex items-center justify-between">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-ink-faint">
-          Page {page} of {pageCount.toLocaleString()} · {(Math.min(page * PAGE_SIZE, total)).toLocaleString()} of {total.toLocaleString()} shown
+          Page {page.toLocaleString()} of {pageCount.toLocaleString()} ·{" "}
+          {(Math.min(page * PAGE_SIZE, total)).toLocaleString()} of {total.toLocaleString()} shown
         </p>
-        <div className="flex gap-2">
+        <nav className="flex flex-wrap items-center gap-1" aria-label="Directory pages">
           <button
             type="button"
             disabled={page <= 1 || loading}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="rounded-ap border border-line px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-brand disabled:opacity-40"
+            className="rounded-ap border border-line px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-brand disabled:opacity-40"
+            aria-label="Previous page"
           >
             ← Prev
           </button>
+          {pageItems(page, pageCount).map((it, i) =>
+            it === "gap" ? (
+              <span key={`gap-${i}`} className="px-1 text-sm text-ink-faint" aria-hidden="true">
+                …
+              </span>
+            ) : (
+              <button
+                key={it}
+                type="button"
+                disabled={loading}
+                onClick={() => setPage(it)}
+                aria-label={`Page ${it}`}
+                aria-current={it === page ? "page" : undefined}
+                className={cn(
+                  "min-w-9 rounded-ap border px-2 py-2 text-sm font-medium transition-colors disabled:opacity-40",
+                  it === page
+                    ? "border-brand bg-brand font-semibold text-white"
+                    : "border-line text-ink-soft hover:border-brand",
+                )}
+              >
+                {it.toLocaleString()}
+              </button>
+            ),
+          )}
           <button
             type="button"
             disabled={page >= pageCount || loading}
             onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-            className="rounded-ap border border-line px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-brand disabled:opacity-40"
+            className="rounded-ap border border-line px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-brand disabled:opacity-40"
+            aria-label="Next page"
           >
             Next →
           </button>
-        </div>
+        </nav>
       </div>
 
       <p className="mt-6 text-xs text-ink-faint">
