@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { PUBLIC_TABLE } from "@/lib/directory";
+import { PUBLIC_TABLE, canonicalCategory } from "@/lib/directory";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 
 export async function generateMetadata({ params }: { params: { id: string } }) {
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
     if (!data) return { title: "Listing not found" };
     return {
       title: `${data.name} | Directory`,
-      description: `${data.name} — ${data.category} in the Artispreneur industry directory.`,
+      description: `${data.name} — ${canonicalCategory(data.category)} in the Artispreneur industry directory.`,
     };
   } catch {
     return { title: "Directory" };
@@ -50,7 +50,7 @@ export default async function DirectoryDetailPage({ params }: { params: { id: st
         <div className="border-b border-line bg-bg px-6 py-8 sm:px-8">
           <div className="flex flex-wrap items-center gap-3">
             <span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand">
-              {listing.category}
+              {canonicalCategory(listing.category)}
             </span>
             {listing.verified && (
               <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
@@ -149,7 +149,7 @@ export default async function DirectoryDetailPage({ params }: { params: { id: st
         <SectionHeading
           eyebrow="Go further"
           title="Unlock full contact details"
-          sub="Sign in to see email and phone for all 41,810 listings. Upgrade to Pro for bulk CSV export."
+          sub="Sign in to see email and phone for every listing in the directory. Upgrade to Pro for bulk CSV export."
           className="mb-4"
         />
         <div className="flex flex-wrap gap-3">

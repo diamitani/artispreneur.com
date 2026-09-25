@@ -108,7 +108,7 @@ alter table public.purchases enable row level security;
 drop policy if exists purchases_read_own on public.purchases;
 create policy purchases_read_own
   on public.purchases for select
-  using (auth.uid() = user_id);
+  using (auth.uid()::text = user_id);
 
 comment on table public.purchases is 'One row per completed Stripe Checkout Session. Users read own rows; writes are service-role only.';
 
@@ -142,7 +142,7 @@ alter table public.service_previews enable row level security;
 drop policy if exists service_previews_read_own on public.service_previews;
 create policy service_previews_read_own
   on public.service_previews for select
-  using (auth.uid() = user_id);
+  using (auth.uid()::text = user_id);
 
 comment on table public.service_previews is 'Per-(user, product) free-preview usage counters. Users read own; writes are service-role only.';
 

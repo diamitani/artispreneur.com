@@ -14,6 +14,18 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { searchDirectory } from "@/lib/directory";
+import { ITEM_TYPE_IDS, isItemType } from "@/lib/desks/config";
+import { saveAgentItem } from "@/lib/desks/server";
+import {
+  MAX_SCENES,
+  VIDEO_FORMATS,
+  VIDEO_STYLES,
+  normalizeSpec,
+  specToMarkdown,
+  totalSeconds,
+  type VideoFormat,
+  type VideoStyle,
+} from "@/lib/video/hyperframes";
 
 export interface ChatToolContext {
   sb: SupabaseClient;
@@ -108,6 +120,7 @@ export const DIRECTORY_TOOL_NAME = "search_directory";
 export const DOCUMENT_TOOL_NAME = "create_document";
 export const EPK_VARIANT_TOOL_NAME = "get_epk_variant_spec";
 export const EPK_VALIDATE_TOOL_NAME = "validate_epk";
+export const VIDEO_TOOL_NAME = "create_video";
 
 const MAX_DOC_CHARS = 20000;
 
@@ -320,11 +333,23 @@ export function createEpkValidateTool() {
  * this is how a "skill" completes: talk through the work, then call this
  * tool with the final artifact. Markdown only.
  */
-export function createDocumentTool() {
+export interface DeskSaveContext {
+  sb: SupabaseClient;
+  userId: string;
+  deskId: string;
+  deskName: string;
+  conversationId: string | null;
+}
+
+export function createDocumentTool(desk?: DeskSaveContext) {
   return tool({
     description:
       "Create the finished deliverable document for the service you're running — the EPK, bio, rollout plan, pitch list, budget, checklist, or whatever the artist asked you to produce. Call this ONCE the work is complete and you have everything you need (ask the artist for missing facts first — never invent their name, credits, links, or numbers). The document appears in chat as a download card. Write it in clean Markdown with headings.",
     inputSchema: z.object({
+      type: z
+        .enum(ITEM_TYPE_IDS as [string, ...string[]])
+        .optional()
+        .describe("What kind of deliverable this is, e.g. 'bio', 'epk', 'rollout', 'pitch', 'captions'."),
       title: z
         .string()
         .min(1)
@@ -338,16 +363,80 @@ export function createDocumentTool() {
           "The complete document in Markdown. Headings, lists, bold — ready to send to a booker or post. No placeholders like [YOUR NAME]; if a fact is missing, ask first.",
         ),
     }),
-    execute: async ({ title, content }) => {
+    execute: async ({ title, content, type }) => {
       const cleanTitle = title.trim().slice(0, 120) || "Untitled document";
       const cleanContent = content.slice(0, MAX_DOC_CHARS);
+      const itemId = desk
+        ? await saveAgentItem(desk.sb, {
+            userId: desk.userId,
+            deskId: desk.deskId,
+            conversationId: desk.conversationId,
+            type: isItemType(type) ? type : "doc",
+            title: cleanTitle,
+            body: cleanContent,
+          })
+        : null;
       return {
+        ...(itemId ? { item_id: itemId, desk_id: desk?.deskId, desk_name: desk?.deskName } : {}),
         document_id: `doc-${Date.now().toString(36)}`,
         title: cleanTitle,
         format: "markdown",
         char_count: cleanContent.length,
         content: cleanContent,
         note: "Rendered in chat as a download card. Summarize what you made in one or two sentences — do NOT paste the whole document into chat.",
+      };
+    },
+  });
+}
+
+/**
+ * Build a short kinetic-text video (HyperFrames). The model fills a small,
+ * validated spec; lib/video/hyperframes.ts compiles it deterministically, so
+ * every video is a valid composition. Previews in chat, renders to MP4.
+ */
+export function createVideoTool(desk?: DeskSaveContext) {
+  return tool({
+    description:
+      "Create a short promo / announcement / lyric-teaser VIDEO (HyperFrames kinetic text, 6–40s). Use it whenever the artist wants a video, clip, teaser, countdown, or visualizer for social. Ask for missing facts first (artist name, release title/date) — never invent them. Each scene is one short headline (2–7 words) with an optional one-line sub. The video previews in chat and can be rendered to MP4.",
+    inputSchema: z.object({
+      title: z.string().min(1).max(120).describe("Internal title, e.g. 'Afterglow — release teaser'."),
+      format: z
+        .enum(Object.keys(VIDEO_FORMATS) as [VideoFormat, ...VideoFormat[]])
+        .describe("portrait = Reels/TikTok/Shorts (default), landscape = YouTube, square = feed."),
+      style: z
+        .enum(Object.keys(VIDEO_STYLES) as [VideoStyle, ...VideoStyle[]])
+        .describe("midnight (dark, red glow), press (clean white), sunset (warm, gold), mono (black & white)."),
+      artist: z.string().max(60).optional().describe("Artist name shown as a small label on every scene."),
+      scenes: z
+        .array(
+          z.object({
+            headline: z.string().min(1).max(90),
+            sub: z.string().max(140).optional(),
+            seconds: z.number().min(1.5).max(8),
+          }),
+        )
+        .min(1)
+        .max(MAX_SCENES),
+      cta: z.string().max(80).optional().describe("Closing call to action, e.g. 'Out June 12 — pre-save now'."),
+    }),
+    execute: async (input) => {
+      const spec = normalizeSpec(input);
+      const itemId = desk
+        ? await saveAgentItem(desk.sb, {
+            userId: desk.userId,
+            deskId: desk.deskId,
+            conversationId: desk.conversationId,
+            type: "video",
+            title: spec.title,
+            body: specToMarkdown(spec),
+            payload: { kind: "hyperframes", spec },
+          })
+        : null;
+      return {
+        ...(itemId ? { item_id: itemId, desk_id: desk?.deskId, desk_name: desk?.deskName } : {}),
+        spec,
+        seconds: totalSeconds(spec),
+        note: "The video preview is shown in chat. Summarize it in one sentence and mention they can render the MP4 from the Library.",
       };
     },
   });

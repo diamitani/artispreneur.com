@@ -1,0 +1,221 @@
+import "server-only";
+import { NextResponse } from "next/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  createServiceClient,
+  getRequestUser,
+  isSupabaseConfigured,
+  type RequestUser,
+} from "@/lib/supabase/server";
+import { DESKS, DESK_KINDS, type ItemType } from "./config";
+
+export interface DeskCtx {
+  user: RequestUser;
+  sb: SupabaseClient;
+}
+
+/** Auth + DB for every desk route. Returns a ready response on failure. */
+export async function deskContext(): Promise<DeskCtx | NextResponse> {
+  const user = await getRequestUser();
+  if (!user) {
+    return NextResponse.json({ error: "Sign in to use your desks." }, { status: 401 });
+  }
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json(
+      { error: "Database isn't configured, so desks can't be saved yet.", setup_required: true },
+      { status: 503 },
+    );
+  }
+  return { user, sb: createServiceClient() };
+}
+
+interface PgError {
+  code?: string;
+  message?: string;
+}
+
+/** True when the desks migration hasn't been run yet. */
+export function isMissingTable(err: PgError | null | undefined): boolean {
+  if (!err) return false;
+  return (
+    err.code === "42P01" ||
+    err.code === "PGRST205" ||
+    err.code === "42703" ||
+    err.code === "PGRST204" ||
+    /does not exist|could not find the (table|'payload' column)/i.test(err.message ?? "")
+  );
+}
+
+export function dbError(err: PgError, context: string): NextResponse {
+  if (isMissingTable(err)) {
+    return NextResponse.json(
+      {
+        error:
+          "Desks need a one-time database setup: run supabase/migrations/009_desks.sql and 010_desk_item_payload.sql in the Supabase SQL editor.",
+        setup_required: true,
+      },
+      { status: 503 },
+    );
+  }
+  console.error(`[desks] ${context}:`, err.message);
+  return NextResponse.json({ error: `Couldn't ${context}. Try again.` }, { status: 500 });
+}
+
+/** Create any missing built-in desks for this artist. */
+export async function ensureDefaultDesks(sb: SupabaseClient, userId: string): Promise<PgError | null> {
+  const { data, error } = await sb.from("desks").select("kind").eq("user_id", userId);
+  if (error) return error;
+  const have = new Set((data ?? []).map((d) => d.kind as string));
+  const missing = DESK_KINDS.filter((k) => !have.has(k));
+  if (missing.length === 0) return null;
+  const rows = missing.map((kind) => ({
+    user_id: userId,
+    kind,
+    base_kind: kind,
+    name: DESKS[kind].name,
+    tagline: DESKS[kind].tagline,
+    position: DESK_KINDS.indexOf(kind),
+  }));
+  const { error: insErr } = await sb.from("desks").insert(rows);
+  // A concurrent first visit may have inserted them already (unique index).
+  if (insErr && insErr.code !== "23505") return insErr;
+  return null;
+}
+
+export async function getOwnedDesk(sb: SupabaseClient, userId: string, deskId: string) {
+  return sb
+    .from("desks")
+    .select("id, kind, base_kind, name, tagline, position, updated_at")
+    .eq("id", deskId)
+    .eq("user_id", userId)
+    .maybeSingle();
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function isUuid(v: unknown): v is string {
+  return typeof v === "string" && UUID_RE.test(v);
+}
+
+/** Next free canvas slot: a 4-wide grid of cards. */
+export function canvasSlot(index: number): { canvas_x: number; canvas_y: number } {
+  return { canvas_x: 32 + (index % 4) * 292, canvas_y: 80 + Math.floor(index / 4) * 212 };
+}
+
+export async function nextCanvasSlot(sb: SupabaseClient, deskId: string) {
+  const { count } = await sb
+    .from("desk_items")
+    .select("id", { count: "exact", head: true })
+    .eq("desk_id", deskId);
+  return canvasSlot(count ?? 0);
+}
+
+function titleFrom(text: string): string {
+  const t = text.trim().replace(/\s+/g, " ");
+  return t.length > 60 ? `${t.slice(0, 60)}…` : t || "New chat";
+}
+
+/**
+ * Resolve (or create) the conversation for a desk chat turn and store the
+ * artist's latest message. Returns the conversation id.
+ */
+export async function recordUserTurn(
+  sb: SupabaseClient,
+  userId: string,
+  deskId: string,
+  conversationId: string | null,
+  userText: string,
+): Promise<string> {
+  let convId = conversationId;
+  if (convId) {
+    const { data } = await sb
+      .from("desk_conversations")
+      .select("id")
+      .eq("id", convId)
+      .eq("user_id", userId)
+      .eq("desk_id", deskId)
+      .maybeSingle();
+    if (!data) convId = null;
+  }
+  if (!convId) {
+    const { data, error } = await sb
+      .from("desk_conversations")
+      .insert({ user_id: userId, desk_id: deskId, title: titleFrom(userText) })
+      .select("id")
+      .single();
+    if (error || !data) throw new Error(error?.message ?? "could not create conversation");
+    convId = data.id as string;
+  }
+  await sb.from("desk_messages").insert({
+    user_id: userId,
+    conversation_id: convId,
+    role: "user",
+    content: userText,
+  });
+  await bumpConversation(sb, convId);
+  return convId;
+}
+
+export async function recordAssistantTurn(
+  sb: SupabaseClient,
+  userId: string,
+  conversationId: string,
+  text: string,
+): Promise<void> {
+  if (!text.trim()) return;
+  await sb.from("desk_messages").insert({
+    user_id: userId,
+    conversation_id: conversationId,
+    role: "assistant",
+    content: text,
+  });
+  await bumpConversation(sb, conversationId);
+}
+
+async function bumpConversation(sb: SupabaseClient, conversationId: string) {
+  const { count } = await sb
+    .from("desk_messages")
+    .select("id", { count: "exact", head: true })
+    .eq("conversation_id", conversationId);
+  await sb
+    .from("desk_conversations")
+    .update({ message_count: count ?? 0, updated_at: new Date().toISOString() })
+    .eq("id", conversationId);
+}
+
+/** Save an agent-produced deliverable into the desk Library + Canvas. */
+export async function saveAgentItem(
+  sb: SupabaseClient,
+  args: {
+    userId: string;
+    deskId: string;
+    conversationId: string | null;
+    type: ItemType;
+    title: string;
+    body: string;
+    payload?: Record<string, unknown>;
+  },
+): Promise<string | null> {
+  const slot = await nextCanvasSlot(sb, args.deskId);
+  const { data, error } = await sb
+    .from("desk_items")
+    .insert({
+      user_id: args.userId,
+      desk_id: args.deskId,
+      conversation_id: args.conversationId,
+      type: args.type,
+      title: args.title,
+      body: args.body,
+      ...(args.payload ? { payload: args.payload } : {}),
+      source: "agent",
+      status: "draft",
+      ...slot,
+    })
+    .select("id")
+    .single();
+  if (error || !data) {
+    console.error("[desks] saveAgentItem:", error?.message);
+    return null;
+  }
+  await sb.from("desks").update({ updated_at: new Date().toISOString() }).eq("id", args.deskId);
+  return data.id as string;
+}
