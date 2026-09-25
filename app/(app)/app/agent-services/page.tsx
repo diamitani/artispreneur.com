@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { PRODUCTS, type Product } from "@/lib/products";
+import { isFlagshipSkill } from "@/lib/skills/flagship";
+import { getSkill } from "@/lib/skills/catalog";
 
 export const metadata: Metadata = {
   title: "Services",
@@ -121,7 +123,7 @@ export default function ServicesPage() {
       <header className="mb-10">
         <h1 className="font-display text-3xl sm:text-4xl">Services</h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-soft">
-          Every service the agent runs. Pick one and it opens in chat, briefed and ready.
+          Flagship skills open in the right desk with the starter queued. Lab skills are listed for awareness but are not runnable yet.
         </p>
       </header>
 
@@ -132,19 +134,36 @@ export default function ServicesPage() {
               {dept.name}
             </h2>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {dept.services.map((s) => (
+              {dept.services.map((s) => {
+                const flagship = isFlagshipSkill(s.slug) && Boolean(getSkill(s.slug));
+                const href = flagship
+                  ? `/app/desks/go?skill=${s.slug}`
+                  : `/services/${s.slug}`;
+                return (
                 <Link
                   key={s.slug}
-                  href={`/app?seed=${encodeURIComponent(seedFor(s))}`}
+                  href={href}
                   className="group rounded-ap border border-line bg-elevated p-5 shadow-ap transition hover:border-brand/60"
                 >
-                  <h3 className="font-semibold text-ink group-hover:text-brand">{s.name}</h3>
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-semibold text-ink group-hover:text-brand">{s.name}</h3>
+                    {!flagship && (
+                      <span className="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-800">
+                        Lab
+                      </span>
+                    )}
+                  </div>
                   <p className="mt-1 text-sm text-ink-soft">{s.blurb}</p>
                   <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-ink-faint transition group-hover:text-brand">
-                    Launch in chat <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                    {flagship ? (
+                      <>Run in desk <ArrowRight className="h-3.5 w-3.5" aria-hidden /></>
+                    ) : (
+                      <>Coming soon</>
+                    )}
                   </span>
                 </Link>
-              ))}
+                );
+              })}
             </div>
           </section>
         ))}

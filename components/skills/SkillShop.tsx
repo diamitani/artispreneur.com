@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Clock, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRight, Clock, Flask, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
 import type { SkillIcon } from "@/lib/skills/catalog";
 import { cn } from "@/lib/utils";
 import { SkillIconTile, categoryAccent } from "./SkillIcon";
@@ -17,11 +17,20 @@ export interface ShopSkill {
   icon: SkillIcon;
   minutes: number;
   deliverableCount: number;
+  /** Lab / coming — hidden from primary marketplace until launch-ready. */
+  lab?: boolean;
 }
 
-export default function SkillShop({ skills }: { skills: ShopSkill[] }) {
+export default function SkillShop({
+  skills,
+  labSkills = [],
+}: {
+  skills: ShopSkill[];
+  labSkills?: ShopSkill[];
+}) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string>("All");
+  const [showLab, setShowLab] = useState(false);
 
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
@@ -42,16 +51,28 @@ export default function SkillShop({ skills }: { skills: ShopSkill[] }) {
     );
   }, [skills, q, cat]);
 
+  const shownLab = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    if (!needle && !showLab) return [];
+    return labSkills.filter(
+      (s) =>
+        !needle ||
+        s.name.toLowerCase().includes(needle) ||
+        s.tagline.toLowerCase().includes(needle) ||
+        s.blurb.toLowerCase().includes(needle) ||
+        s.category.toLowerCase().includes(needle),
+    );
+  }, [labSkills, q, showLab]);
+
   return (
     <div>
-      {/* Search + filters */}
       <div className="z-20 -mx-4 border-b border-line bg-bg/90 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 md:sticky md:top-16">
         <label className="relative block">
           <MagnifyingGlass className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-faint" aria-hidden />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search 33 skills — EIN, EPK, royalties, lyric video…"
+            placeholder={`Search ${skills.length} flagship skills — EIN, EPK, PRO, release…`}
             aria-label="Search skills"
             className="w-full rounded-2xl border border-line bg-card py-3.5 pl-12 pr-11 text-base text-ink shadow-sm outline-none transition placeholder:text-ink-faint focus:border-brand/50 focus:shadow-ap"
           />
@@ -67,21 +88,24 @@ export default function SkillShop({ skills }: { skills: ShopSkill[] }) {
           )}
         </label>
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-          <Chip active={cat === "All"} onClick={() => setCat("All")} label="All skills" count={skills.length} />
+          <Chip active={cat === "All"} onClick={() => setCat("All")} label="Flagship" count={skills.length} />
           {categories.map(([c, n]) => (
             <Chip key={c} active={cat === c} onClick={() => setCat(c)} label={c} count={n} accent={categoryAccent(c)} />
           ))}
         </div>
       </div>
 
-      {/* One grid, every skill */}
       <p className="mt-6 text-sm text-ink-faint" aria-live="polite">
-        {shown.length === skills.length ? `${skills.length} skills` : `${shown.length} of ${skills.length} skills`}
+        {shown.length === skills.length
+          ? `${skills.length} flagship skills for weekend launch`
+          : `${shown.length} of ${skills.length} flagship skills`}
       </p>
       {shown.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-line p-12 text-center">
-          <p className="font-display text-lg font-bold text-ink">No skills match “{q}”.</p>
-          <p className="mt-1 text-sm text-ink-soft">Try “royalties”, “video”, or “LLC” — or ask the agent in your workspace.</p>
+          <p className="font-display text-lg font-bold text-ink">No flagship skills match “{q}”.</p>
+          <p className="mt-1 text-sm text-ink-soft">
+            Try “EIN”, “EPK”, or “PRO” — or browse Lab skills below.
+          </p>
         </div>
       ) : (
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -91,14 +115,12 @@ export default function SkillShop({ skills }: { skills: ShopSkill[] }) {
             </li>
           ))}
           {cat === "All" && !q && (
-            // Fills the last row: 33 skills leave 1 open slot at sm, 0 at lg, 3 at xl.
             <li className="lg:col-span-3 xl:col-span-3">
               <div className="flex h-full flex-col justify-center gap-4 rounded-2xl border border-dashed border-line bg-muted/50 p-6 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="font-display text-lg font-bold text-ink">Don&apos;t see your job?</p>
+                  <p className="font-display text-lg font-bold text-ink">Need a skill we haven&apos;t shipped yet?</p>
                   <p className="mt-1 max-w-md text-sm leading-relaxed text-ink-soft">
-                    Ask your agent anyway — it handles general music-business questions — or turn your own workflow into
-                    a reusable skill.
+                    Ask your agent in Workspace for general help, or request a Lab skill for a later drop.
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
@@ -106,19 +128,58 @@ export default function SkillShop({ skills }: { skills: ShopSkill[] }) {
                     href="/app/desks"
                     className="rounded-ap bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand hover:text-white"
                   >
-                    Ask your agent
+                    Open Workspace
                   </Link>
-                  <Link
-                    href="/services/build-a-skill"
+                  <button
+                    type="button"
+                    onClick={() => setShowLab(true)}
                     className="rounded-ap border border-line bg-card px-4 py-2 text-sm font-semibold text-ink transition hover:border-ink/30"
                   >
-                    Build a Skill
-                  </Link>
+                    Browse Lab
+                  </button>
                 </div>
               </div>
             </li>
           )}
         </ul>
+      )}
+
+      {labSkills.length > 0 && (
+        <section className="mt-14 border-t border-line pt-10" aria-label="Lab skills">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-ink-faint">
+                <Flask className="h-4 w-4" weight="duotone" aria-hidden /> Lab
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-bold text-ink">Coming next</h2>
+              <p className="mt-1 max-w-xl text-sm text-ink-soft">
+                {labSkills.length} more skills stay in Lab for weekend launch — visible here, not in the primary shop,
+                and not runnable yet. Request one and we prioritize.
+              </p>
+            </div>
+            {!showLab && !q && (
+              <button
+                type="button"
+                onClick={() => setShowLab(true)}
+                className="rounded-ap border border-line bg-card px-4 py-2 text-sm font-semibold text-ink transition hover:border-ink/30"
+              >
+                Show Lab ({labSkills.length})
+              </button>
+            )}
+          </div>
+          {(showLab || q) && (
+            <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {(q ? shownLab : labSkills).map((s) => (
+                <li key={s.slug}>
+                  <SkillCard skill={{ ...s, lab: true }} />
+                </li>
+              ))}
+              {q && shownLab.length === 0 && (
+                <li className="col-span-full text-sm text-ink-faint">No Lab skills match “{q}”.</li>
+              )}
+            </ul>
+          )}
+        </section>
       )}
     </div>
   );
@@ -168,7 +229,13 @@ function SkillCard({ skill }: { skill: ShopSkill }) {
       />
       <div className="flex items-start justify-between gap-3">
         <SkillIconTile icon={skill.icon} category={skill.category} />
-        <span className="rounded-full bg-muted px-2.5 py-1 text-sm font-bold tabular-nums text-ink">{skill.price}</span>
+        {skill.lab ? (
+          <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold uppercase tracking-wide text-amber-800">
+            Lab
+          </span>
+        ) : (
+          <span className="rounded-full bg-muted px-2.5 py-1 text-sm font-bold tabular-nums text-ink">{skill.price}</span>
+        )}
       </div>
       <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: accent }}>
         {skill.category}
@@ -177,7 +244,15 @@ function SkillCard({ skill }: { skill: ShopSkill }) {
       <p className="mt-1.5 line-clamp-3 flex-1 text-sm leading-relaxed text-ink-soft">{skill.tagline}</p>
       <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs text-ink-faint">
         <span className="inline-flex items-center gap-1">
-          <Clock className="h-3.5 w-3.5" aria-hidden /> ~{skill.minutes} min · {skill.deliverableCount} deliverables
+          {skill.lab ? (
+            <>
+              <Flask className="h-3.5 w-3.5" aria-hidden /> Coming soon · request it
+            </>
+          ) : (
+            <>
+              <Clock className="h-3.5 w-3.5" aria-hidden /> ~{skill.minutes} min · {skill.deliverableCount} deliverables
+            </>
+          )}
         </span>
         <ArrowUpRight
           className="h-4 w-4 text-ink-faint transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"

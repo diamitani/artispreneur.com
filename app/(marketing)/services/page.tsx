@@ -1,26 +1,27 @@
 import Link from "next/link";
 import { DownloadSimple, Lightning, Robot, Stack } from "@phosphor-icons/react/dist/ssr";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
-import { getSkillCategories, getSkills } from "@/lib/skills/catalog";
+import { getSkillCategories } from "@/lib/skills/catalog";
+import { FLAGSHIP_COUNT, getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
 import { DESKS, DESK_KINDS } from "@/lib/desks/config";
 
 export const metadata = {
-  title: "Artist Shop — every job in your music business, as a skill",
+  title: "Artist Shop — flagship skills for your music business",
   description:
-    "33 AI skills for independent artists: EIN, LLC, PRO registration, EPKs, release plans, royalties, lyric videos, merch and more. Run skills in your Artispreneur Workspace — or download a SKILL.md package you already own for other AI tools.",
+    "Weekend launch flagship skills for independent artists: EIN, LLC, PRO registration, EPKs, bios, release plans, and more. Run them in your Artispreneur Workspace desks. Lab skills coming next.",
 };
 
 const WAYS = [
   {
     icon: Lightning,
     title: "Run it once",
-    body: "Pay per skill. The agent runs it with you in chat and the finished deliverable lands in your Library.",
-    foot: "From $9 · one free preview each",
+    body: "Pay per flagship skill. The agent runs it with you in the right desk and the finished deliverable lands in your Library.",
+    foot: "From $12 · one free preview each",
   },
   {
     icon: Robot,
     title: "Add it to your agent",
-    body: "All-Access unlocks every skill in every desk — one agent that knows your whole career and grows with it.",
+    body: "All-Access unlocks every flagship skill in every desk — one agent that knows your whole career and grows with it.",
     foot: "$9.99/mo · unlimited runs",
   },
   {
@@ -31,9 +32,8 @@ const WAYS = [
   },
 ];
 
-export default function ArtistShop() {
-  const skills = getSkills();
-  const shop: ShopSkill[] = skills.map((s) => ({
+function toShop(s: ReturnType<typeof getFlagshipSkills>[number], lab?: boolean): ShopSkill {
+  return {
     slug: s.slug,
     name: s.name,
     category: s.category,
@@ -43,12 +43,19 @@ export default function ArtistShop() {
     icon: s.icon,
     minutes: s.minutes,
     deliverableCount: s.deliverables.length,
-  }));
-  const lowest = skills.reduce((m, s) => Math.min(m, s.amountCents), Infinity) / 100;
+    lab,
+  };
+}
+
+export default function ArtistShop() {
+  const flagship = getFlagshipSkills();
+  const lab = getLabSkills();
+  const shop = flagship.map((s) => toShop(s));
+  const labShop = lab.map((s) => toShop(s, true));
+  const lowest = flagship.reduce((m, s) => Math.min(m, s.amountCents), Infinity) / 100;
 
   return (
     <div>
-      {/* Hero */}
       <section className="relative overflow-hidden border-b border-line">
         <div
           className="pointer-events-none absolute inset-0"
@@ -61,18 +68,18 @@ export default function ArtistShop() {
         <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-14 sm:px-6 sm:pt-20">
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">Artist Shop</p>
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-6xl">
-            Every job in your music business, as a skill.
+            Start the business. Ship the music.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft sm:text-xl">
-            One agent, {skills.length} skills. Pick the job — the agent asks what it needs, does the work with you, and
-            hands you the finished thing. Nothing about you is invented.
+            {FLAGSHIP_COUNT} flagship skills for weekend launch — EIN, LLC, PRO, EPK, bio, release plan, and more.
+            Each one opens in the right Workspace desk. Lab holds the rest until they&apos;re ready.
           </p>
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
             {[
-              [String(skills.length), "skills"],
-              [String(getSkillCategories().length), "categories"],
+              [String(FLAGSHIP_COUNT), "flagship skills"],
+              [String(getSkillCategories().length), "categories in catalog"],
               [`$${lowest}`, "starting price"],
-              ["1", "free preview each"],
+              [String(lab.length), "in Lab"],
             ].map(([v, l]) => (
               <div key={l}>
                 <dt className="sr-only">{l}</dt>
@@ -86,7 +93,6 @@ export default function ArtistShop() {
         </div>
       </section>
 
-      {/* Three ways */}
       <section className="border-b border-line bg-muted/60">
         <div className="mx-auto grid max-w-6xl gap-4 px-4 py-10 sm:px-6 md:grid-cols-3">
           {WAYS.map((w, i) => (
@@ -105,23 +111,20 @@ export default function ArtistShop() {
         </div>
       </section>
 
-      {/* The grid */}
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6" aria-label="All skills">
-        <SkillShop skills={shop} />
+      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6" aria-label="Flagship skills">
+        <SkillShop skills={shop} labSkills={labShop} />
       </section>
 
-      {/* One agent, many skills */}
       <section className="border-y border-line bg-ink text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold">How it works</p>
             <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
-              One agent. Every skill. A sub-agent for every project.
+              One agent. Flagship skills. The right desk every time.
             </h2>
             <p className="mt-4 max-w-lg leading-relaxed text-white/70">
-              Your general agent routes each request to the right skill. Six desks specialize — Press, Release,
-              Booking, Content, Business, and your Main HQ — and you can spin up a sub-agent for any project: a tour, an
-              album, a brand deal.
+              Your agent routes each flagship skill to the desk that owns it — Press, Release, Booking, Content,
+              Business, or Main. Workspace is desks plus Library: where the business actually runs.
             </p>
             <Link
               href="/app/desks"
@@ -138,33 +141,48 @@ export default function ArtistShop() {
                 <div key={k} className="rounded-lg border border-white/10 bg-white/[0.06] px-2 py-2 text-center text-xs font-semibold">
                   {DESKS[k].name.replace(" Desk", "")}
                   <span className="mt-0.5 block text-[10px] font-normal text-white/50">
-                    {skills.filter((s) => s.desk === k).length} skills
+                    {flagship.filter((s) => s.desk === k).length} flagship
                   </span>
                 </div>
               ))}
             </div>
             <div className="mx-auto h-6 w-px bg-white/20" />
             <div className="flex flex-wrap justify-center gap-1.5">
-              {skills.slice(0, 12).map((s) => (
+              {flagship.map((s) => (
                 <span key={s.slug} className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-white/80">
                   {s.name}
                 </span>
               ))}
-              <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-white/60">
-                +{skills.length - 12} more
-              </span>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Pricing */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <div className="grid gap-4 md:grid-cols-3">
           {[
-            { name: "Pay per skill", price: `From $${lowest}`, note: "One-time, per skill. Keep the deliverable and the package.", cta: "Browse skills", href: "#top" },
-            { name: "All-Access", price: "$9.99/mo", note: `Every one of the ${skills.length} skills, unlimited, in every desk.`, cta: "Go All-Access", href: "/pricing", featured: true },
-            { name: "Label", price: "$99/mo per artist", note: "Run a roster: team seats and consolidated royalty analytics.", cta: "See Label", href: "/pricing" },
+            {
+              name: "Pay per skill",
+              price: `From $${lowest}`,
+              note: "One-time, per flagship skill. Keep the deliverable and the package.",
+              cta: "Browse flagship",
+              href: "/services",
+            },
+            {
+              name: "All-Access",
+              price: "$9.99/mo",
+              note: `Every one of the ${FLAGSHIP_COUNT} flagship skills, unlimited, in every desk. Token usage billed separately.`,
+              cta: "Go All-Access",
+              href: "/pricing",
+              featured: true,
+            },
+            {
+              name: "Label",
+              price: "$99/mo per artist",
+              note: "Run a roster: team seats and consolidated royalty analytics.",
+              cta: "See Label",
+              href: "/pricing",
+            },
           ].map((p) => (
             <div
               key={p.name}
@@ -178,7 +196,7 @@ export default function ArtistShop() {
               <p className="mt-2 font-display text-3xl font-bold text-ink">{p.price}</p>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">{p.note}</p>
               <Link
-                href={p.href === "#top" ? "/services" : p.href}
+                href={p.href}
                 className={
                   p.featured
                     ? "mt-5 inline-block rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep hover:text-white"
