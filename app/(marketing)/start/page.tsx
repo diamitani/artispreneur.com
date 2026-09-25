@@ -2,6 +2,7 @@ import Link from "next/link";
 import { START_PATH_LINE_ITEMS } from "@/lib/content";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { formatPriceCents, ALL_ACCESS_PRICE_CENTS } from "@/lib/products";
+import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 
 export const metadata = {
   title: "Start a music business for $100 or less",
@@ -114,7 +115,7 @@ export default function StartHundredPathPage() {
           {[
             "6 desks with agents: Main, Business, Press, Release, Booking, Content",
             "Free Package guided setup — EIN, LLC, bank checklist, PRO, track claiming",
-            "41,810-contact industry directory (browse free; contacts/CSV with All-Access)",
+            `${DIRECTORY_TOTAL_LABEL}-contact industry directory (browse free; contacts/CSV with All-Access)`,
             "Flagship desk skills on All-Access — paid agent runs labeled; guided setup stays free",
             "First Session: pick EIN, EPK, or Release plan → Library artifact on the right desk",
           ].map((line) => (

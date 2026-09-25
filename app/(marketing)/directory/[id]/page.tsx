@@ -8,6 +8,7 @@ import {
 import { PUBLIC_TABLE, FULL_TABLE, canonicalCategory } from "@/lib/directory";
 import { hasDirectoryUnlock } from "@/lib/entitlements";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
+import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 
 export async function generateMetadata({ params }: { params: { id: string } }) {
   if (!isSupabaseConfigured()) return { title: "Directory" };
@@ -167,7 +168,7 @@ export default async function DirectoryDetailPage({ params }: { params: { id: st
           <SectionHeading
             eyebrow="Go further"
             title="Unlock contacts + CSV"
-            sub="All-Access reveals email and phone across the 41,810+ Rolodex and unlocks bulk CSV export. Browse and search stay free."
+            sub={`All-Access reveals email and phone across the ${DIRECTORY_TOTAL_LABEL}+ Rolodex and unlocks bulk CSV export. Browse and search stay free.`}
             className="mb-4"
           />
           <div className="flex flex-wrap gap-3">

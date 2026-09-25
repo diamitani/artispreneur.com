@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LoginForm } from "../login/LoginForm";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
+import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 
 export const metadata: Metadata = {
   title: "Sign up",
   description:
-    "Create your Artispreneur Workspace — desks, agents, Intake, and access to 41,810 industry listings.",
+    `Create your Artispreneur Workspace — desks, agents, Intake, and access to ${DIRECTORY_TOTAL_LABEL} industry listings.`,
 };
 
 export default function SignupPage() {
