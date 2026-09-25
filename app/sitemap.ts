@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/signup",
     "/login",
     "/intake",
+    "/first-session",
     "/for-managers",
     "/legal/terms",
     "/legal/privacy",

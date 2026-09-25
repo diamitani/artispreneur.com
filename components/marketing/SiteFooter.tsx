@@ -10,6 +10,7 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
     links: [
       { label: "Academy", href: "/academy" },
       { label: "Start ≤$100", href: "/start" },
+      { label: "First Session", href: "/first-session" },
       { label: "Free Package", href: "/free" },
     ],
   },

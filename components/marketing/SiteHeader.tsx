@@ -45,7 +45,7 @@ export function SiteHeader() {
             Log in
           </Link>
           <Link
-            href="/signup"
+            href="/signup?next=/intake"
             className="rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
           >
             Sign up
@@ -66,7 +66,7 @@ export function SiteHeader() {
           </Link>
         ))}
         <Link
-          href="/signup"
+          href="/signup?next=/intake"
           className="whitespace-nowrap text-sm font-semibold text-brand"
         >
           Sign up

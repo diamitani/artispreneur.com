@@ -16,7 +16,7 @@ export default function SignupPage() {
       <SectionHeading
         eyebrow="Create account"
         title="Set up your Workspace."
-        sub="Free to start. After signup, take Intake so your desk agents match your genre, career stage, and goals — then open Main, Business, Press, Release, Booking, or Content."
+        sub="Free to start. After signup: Intake → First Session (EIN guide, EPK, or Release plan) → Library artifact on the right desk. Workspace = desks + Library/Canvas."
         className="mb-8"
       />
       <Suspense fallback={<p className="text-ink-soft">Loading…</p>}>

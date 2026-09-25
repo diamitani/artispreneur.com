@@ -551,7 +551,8 @@ export default function IntakeWizard() {
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-soft">
             Based on what you told me — here are your moves, in order. Foundations
-            first, then your #1 goal.
+            first, then your #1 goal. When you&rsquo;re ready, pick one First Session
+            job so a Library artifact lands on the right desk.
           </p>
 
           <div className="mt-8 space-y-4">
@@ -587,13 +588,34 @@ export default function IntakeWizard() {
             ))}
           </div>
 
-          <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
-            <Link
-              href={workspaceHref}
-              className="rounded-ap bg-brand px-8 py-4 text-center text-lg font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-            >
-              Open your workspace
-            </Link>
+          <div className="mt-10 rounded-ap border border-brand/30 bg-brand/5 p-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
+              First Session
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-bold text-ink">
+              Pick one starter job next
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+              EIN guide, EPK, or Release plan — each opens the right desk skill.
+              When the agent finishes, the deliverable lands in that desk&rsquo;s Library.
+            </p>
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Link
+                href="/first-session"
+                className="rounded-ap bg-brand px-8 py-4 text-center text-lg font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+              >
+                Choose my first job →
+              </Link>
+              <Link
+                href={workspaceHref}
+                className="font-semibold text-brand hover:underline"
+              >
+                Or open workspace with full roadmap
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
             <Link
               href="/services"
               className="font-semibold text-brand hover:underline"
