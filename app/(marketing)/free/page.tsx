@@ -14,9 +14,15 @@ export default function FreePackagePage() {
       <SectionHeading
         eyebrow="Free package · the wedge"
         title="Business Registration Setup"
-        sub="The highest-intent moment in an artist's career: becoming a real business. We do it with you — guided and agent-assisted, free. The account you create here is what your workspace, services, and directory all attach to."
-        className="mb-12"
+        sub="The highest-intent moment in an artist's career: becoming a real business. We do it with you — guided and agent-assisted, free. The account you create here is what your Workspace, services, and directory all attach to."
+        className="mb-6"
       />
+      <p className="mb-12 max-w-2xl text-sm leading-relaxed text-ink-soft">
+        Guided setup on this page is free. Paid agent runs (EIN/LLC filing assist, PRO setup as a billed service) are labeled on{" "}
+        <a href="/services" className="font-semibold text-brand hover:underline">Services</a>
+        {" "}and included with All-Access on{" "}
+        <a href="/pricing" className="font-semibold text-brand hover:underline">Pricing</a>.
+      </p>
 
       <ol className="space-y-6">
         {FREE_PACKAGE_STEPS.map((step) => {
@@ -80,10 +86,10 @@ export default function FreePackagePage() {
           bank checklist, P.R.O., and claimed royalties, all free.
         </p>
         <Link
-          href="/app"
+          href="/signup?next=/app/desks"
           className="mt-6 inline-block rounded-ap bg-white px-8 py-3.5 font-semibold text-brand shadow-ap transition-transform hover:-translate-y-0.5"
         >
-          Start my setup — free
+          Sign up & start setup — free
         </Link>
       </div>
     </div>

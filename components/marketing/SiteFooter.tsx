@@ -1,5 +1,8 @@
 import Link from "next/link";
+import Image from "next/image";
 import { TAGLINE } from "@/lib/content";
+
+const CONTACT_EMAIL = "hello@artispreneur.com";
 
 const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: string }> }> = [
   {
@@ -11,18 +14,21 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
   },
   {
     heading: "Connect",
-    links: [{ label: "Industry Directory", href: "/directory" }],
+    links: [
+      { label: "Industry Directory", href: "/directory" },
+      { label: "Contact", href: `mailto:${CONTACT_EMAIL}` },
+    ],
   },
   {
     heading: "Build",
     links: [
       { label: "Services", href: "/services" },
-      { label: "Open workspace", href: "/app" },
+      { label: "Pricing", href: "/pricing" },
+      { label: "Sign up", href: "/signup" },
+      { label: "For managers & labels", href: "/for-managers" },
     ],
   },
 ];
-
-import Image from "next/image";
 
 export function SiteFooter() {
   return (
@@ -66,7 +72,13 @@ export function SiteFooter() {
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-ink-faint sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>© 2026 Artispreneur. {TAGLINE}</p>
-          <p>Built for independent artists who mean business.</p>
+          <p>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-brand">
+              {CONTACT_EMAIL}
+            </a>
+            {" · "}
+            Built for independent artists who mean business.
+          </p>
         </div>
       </div>
     </footer>

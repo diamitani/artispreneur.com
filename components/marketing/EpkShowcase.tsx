@@ -17,7 +17,10 @@ interface Slide {
   template: string;
   headline: string;
   caption: string;
-  src: string;
+  /** Hydrated static HTML for the in-page iframe preview (zero `{{`). */
+  previewSrc: string;
+  /** Canonical public URL opened by "Open full preview". */
+  href: string;
 }
 
 const SLIDES: Slide[] = [
@@ -27,7 +30,8 @@ const SLIDES: Slide[] = [
     headline: "The story-first EPK",
     caption:
       "For press, labels, and playlists — hero, stats, bio, music, releases, timeline, and contact. Shown with sample artist content.",
-    src: "/epk-showcase/general.html",
+    previewSrc: "/epk-showcase/general.html",
+    href: "/epk/general",
   },
   {
     id: "booking",
@@ -35,7 +39,8 @@ const SLIDES: Slide[] = [
     headline: "The buyer-facing EPK",
     caption:
       "For venues, promoters, and festivals — set lengths, audience stats, dates, packages, and the advance checklist. Shown with sample artist content.",
-    src: "/epk-showcase/booking.html",
+    previewSrc: "/epk-showcase/booking.html",
+    href: "/epk/booking",
   },
   {
     id: "partnerships",
@@ -43,7 +48,8 @@ const SLIDES: Slide[] = [
     headline: "The brand-facing EPK",
     caption:
       "For sponsors and agencies — audience demographics, brand wall, and activation formats. Shown with sample artist content.",
-    src: "/epk-showcase/partnerships.html",
+    previewSrc: "/epk-showcase/partnerships.html",
+    href: "/epk/partnerships",
   },
 ];
 
@@ -90,7 +96,7 @@ function BrowserFrame({ slide, active }: { slide: Slide; active: boolean }) {
         {scale > 0 && (
           <iframe
             title={`${slide.template} EPK template — live preview with sample artist content`}
-            src={active ? slide.src : undefined}
+            src={active ? slide.previewSrc : undefined}
             loading="lazy"
             sandbox="allow-scripts"
             scrolling="no"
@@ -213,7 +219,7 @@ export function EpkShowcase() {
               Build yours →
             </Link>
             <a
-              href={slide.src}
+              href={slide.href}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-5 py-3 font-semibold text-ink transition-colors hover:border-brand hover:text-brand"

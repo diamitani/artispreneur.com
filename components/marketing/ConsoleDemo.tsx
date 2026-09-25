@@ -31,7 +31,7 @@ const STEPS = [
   {
     n: "03",
     title: "Ship it everywhere",
-    body: "Approve it, then send it to Google Slides, Docs, Canva, or PowerPoint — or render the video to MP4.",
+    body: "Approve it, then send it to Google Slides, Docs, Canva, or PowerPoint — video export ships when rendering is enabled.",
   },
 ];
 
@@ -204,7 +204,7 @@ export default function ConsoleDemo() {
             {stage === 2 && (
               <div className="absolute bottom-3 left-3 right-3 flex flex-wrap gap-2">
                 <Toast delay={200} color="#f4b400" text="Sent to Google Slides" />
-                <Toast delay={450} color="#c0272d" text="MP4 rendered · 1080×1920" />
+                <Toast delay={450} color="#c0272d" text="Video preview saved · Library" />
               </div>
             )}
           </div>
@@ -226,7 +226,7 @@ export default function ConsoleDemo() {
                 </>
               )}
               {stage === 2 && (
-                <Bubble delay={300}>All three are in your Library. The deck is in Google Slides and the MP4 is ready to post.</Bubble>
+                <Bubble delay={300}>All three are in your Library. The deck is in Google Slides; video export is on the roadmap.</Bubble>
               )}
             </div>
             <div className="m-3 mt-0 rounded-full border border-line px-3 py-2 text-[11px] text-ink-faint">Ask the Press agent…</div>

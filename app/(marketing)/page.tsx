@@ -1,400 +1,355 @@
 import Link from "next/link";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
-import { EpkShowcase } from "@/components/marketing/EpkShowcase";
-import ConsoleDemo from "@/components/marketing/ConsoleDemo";
+import { DirectoryShowcase } from "@/components/marketing/DirectoryShowcase";
 import {
   HERO_HEADLINE,
   HERO_SUBHEAD,
-  FLYWHEEL_LINE,
   TAGLINE,
-  PROMO_VIDEO_ID,
+  TEAM_SECTION_HEADLINE,
+  TEAM_SECTION_BODY,
   getCourses,
   getCourse,
 } from "@/lib/content";
+import {
+  ALL_ACCESS_PRICE_CENTS,
+  LABEL_PRICE_CENTS,
+} from "@/lib/products";
+import { formatPrice } from "@/components/billing/format";
 
-const SHIPS_TO = [
-  { name: "Google Slides", color: "#f4b400" },
-  { name: "Google Docs", color: "#4285f4" },
-  { name: "Canva", color: "#00c4cc" },
-  { name: "PowerPoint", color: "#c43e1c" },
-  { name: "MP4 video", color: "#c0272d" },
-  { name: "Gmail", color: "#c0392b" },
-  { name: "Spotify", color: "#1db954" },
-  { name: "YouTube", color: "#ff0000" },
-  { name: "Instagram", color: "#c13584" },
-  { name: "TikTok", color: "#111111" },
-  { name: "Notion", color: "#000000" },
-];
+/**
+ * Marketing homepage — founder structure lock (AP-QW-1):
+ * Nav (layout) → Hero → Agents/Workspace → Directory → Academy →
+ * Pricing preview → Onboarding CTA → Footer (layout).
+ */
 
-const PATHS = [
-  {
-    title: "Academy",
-    href: "/academy",
-    blurb:
-      "Courses that teach the game — video up top, checklist below. Business, publishing, marketing, legal: the stuff labels never teach.",
-    cta: "Start learning",
-  },
-  {
-    title: "Directory",
-    href: "/directory",
-    blurb:
-      "The industry Rolodex: venues, studios, curators, press. Search it like a data platform, save who matters, reach out directly.",
-    cta: "Search the directory",
-  },
-  {
-    title: "Services",
-    href: "/services",
-    blurb:
-      "Label-style artist development, AI-powered and on demand. The busywork done with you — EPKs, bios, releases, royalties.",
-    cta: "Browse services",
-  },
-];
+const FEATURED_COURSE_SLUG = "how-to-register-with-a-p-r-o";
 
 export default function MarketingHome() {
   const courseCount = getCourses().length;
-  const heroCourse = getCourse("how-to-register-with-a-p-r-o");
+  const featuredCourse = getCourse(FEATURED_COURSE_SLUG);
+  const allAccessPrice = formatPrice(ALL_ACCESS_PRICE_CENTS);
+  const labelPrice = formatPrice(LABEL_PRICE_CENTS);
 
   return (
     <>
-      {/* Hero */}
+      {/* 2. Hero */}
       <section className="border-b border-line">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:py-24">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
-                {TAGLINE}
-              </p>
-              <h1 className="mt-4 font-display text-5xl font-bold leading-[1.05] text-ink sm:text-6xl">
-                {HERO_HEADLINE}
-              </h1>
-              <p className="mt-6 max-w-xl text-xl leading-relaxed text-ink-soft">
-                {HERO_SUBHEAD}
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link
-                  href="/academy"
-                  className="rounded-ap bg-brand px-6 py-3 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-                >
-                  Start learning free
-                </Link>
-                <Link
-                  href="/free"
-                  className="rounded-ap border border-brand px-6 py-3 font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
-                >
-                  Get the free business package
-                </Link>
-              </div>
-              <a
-                href="#console"
-                className="mt-5 inline-block text-sm font-semibold text-ink-soft transition hover:text-brand"
-              >
-                See the agent console at work ↓
-              </a>
-            </div>
-            {heroCourse?.youtube_id && (
-              <div>
-                <div className="overflow-hidden rounded-ap border border-line bg-card shadow-ap">
-                  <div className="relative aspect-video w-full bg-ink">
-                    <iframe
-                      className="absolute inset-0 h-full w-full"
-                      src={`https://www.youtube.com/embed/${heroCourse.youtube_id}`}
-                      title={`${heroCourse.title} — Artispreneur Academy preview`}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                    />
-                  </div>
-                  <div className="p-5">
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
-                      From the Academy · watch a real lesson
-                    </p>
-                    <h2 className="mt-2 font-display text-xl font-bold text-ink">
-                      {heroCourse.title}
-                    </h2>
-                    <p className="mt-1 text-sm text-ink-faint">
-                      {heroCourse.module_count} lessons · {heroCourse.level} ·
-                      free preview
-                    </p>
-                    <Link
-                      href={`/academy/${heroCourse.slug}`}
-                      className="mt-3 inline-block font-semibold text-brand hover:underline"
-                    >
-                      Watch the full course →
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* Agent console — the product, shown working */}
-      <section id="console" className="scroll-mt-20 border-b border-line bg-muted/60">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
-          <SectionHeading
-            eyebrow="The agent console"
-            title="Your whole music business, run from one screen."
-            sub="Six desks — Main, Business, Press, Release, Booking, and Content. Each has an agent that asks the right questions, builds the finished work, and ships it to the tools you already use."
-            align="center"
-            className="mb-12"
-          />
-          <ConsoleDemo />
-          <div className="mt-12 flex flex-col items-center gap-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-faint">
-              Ships to the tools you already use
-            </p>
-            <ul className="flex max-w-4xl flex-wrap justify-center gap-2">
-              {SHIPS_TO.map((t) => (
-                <li
-                  key={t.name}
-                  className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1.5 text-sm text-ink-soft shadow-sm"
-                >
-                  <span
-                    className="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white"
-                    style={{ background: t.color }}
-                    aria-hidden
-                  >
-                    {t.name[0]}
-                  </span>
-                  {t.name}
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/app/desks"
-              className="mt-4 rounded-ap bg-ink px-6 py-3 font-semibold text-white shadow-ap transition-colors hover:bg-brand hover:text-white"
-            >
-              Open your desks →
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Intake band */}
-      <section className="border-b border-line bg-muted">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
-          <div>
+          <div className="mx-auto max-w-3xl text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
-              AI Artist Manager
+              {TAGLINE}
             </p>
-            <h2 className="mt-2 font-display text-2xl font-bold text-ink sm:text-3xl">
-              Meet your AI Artist Manager
-            </h2>
-            <p className="mt-2 max-w-2xl text-lg leading-relaxed text-ink-soft">
-              Take the 5-minute intake and get your personalized roadmap.
+            <h1 className="mt-4 font-display text-5xl font-bold leading-[1.05] text-ink sm:text-6xl">
+              {HERO_HEADLINE}
+            </h1>
+            <p className="mx-auto mt-6 max-w-2xl text-xl leading-relaxed text-ink-soft">
+              {HERO_SUBHEAD}
             </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link
+                href="/intake"
+                className="rounded-ap bg-brand px-6 py-3 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+              >
+                Start Intake →
+              </Link>
+              <Link
+                href="/signup?next=/app/desks"
+                className="rounded-ap border border-brand px-6 py-3 font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
+              >
+                Set up Workspace
+              </Link>
+            </div>
+            <a
+              href="#agents"
+              className="mt-5 inline-block text-sm font-semibold text-ink-soft transition hover:text-brand"
+            >
+              See how your team of agents works ↓
+            </a>
           </div>
-          <Link
-            href="/intake"
-            className="shrink-0 rounded-ap bg-brand px-6 py-3 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-          >
-            Start my intake →
-          </Link>
         </div>
       </section>
 
-      {/* Seven jobs — what you walk away holding */}
-      <section className="border-b border-line">
+      {/* 3. Agents / Workspace */}
+      <section id="agents" className="scroll-mt-20 border-b border-line bg-muted/50">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           <SectionHeading
-            eyebrow="Done with you, not done to you"
-            title="Seven jobs you'd otherwise pay somebody for."
-            sub="Every one maps to a service in the Artist Shop — the agent runs it with you, and the finished deliverable lands in your workspace."
+            eyebrow="Your Workspace"
+            title={TEAM_SECTION_HEADLINE}
+            sub={TEAM_SECTION_BODY}
             align="center"
             className="mb-10"
           />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
               {
-                title: "Form your business",
-                get: "EIN confirmation · LLC filing in motion · bank-ready checklist",
-                href: "/services",
+                desk: "Main",
+                blurb:
+                  "Home base — priorities, daily plan, and the agent that routes work to the right desk.",
               },
               {
-                title: "Register your songs",
-                get: "PRO account set up right · works registered with correct metadata",
-                href: "/services",
+                desk: "Business",
+                blurb:
+                  "EIN, LLC, banking, PRO setup — guided with you, not done to you.",
               },
               {
-                title: "Chase your royalties",
-                get: "Royalty tracking setup · unclaimed royalties claimed",
-                href: "/services",
+                desk: "Press",
+                blurb: "Bios, EPKs, one-sheets, and pitch copy that sound like you.",
               },
               {
-                title: "Book your shows",
-                get: "Target venue list from 41,810 real listings · pitch emails written",
-                href: "/directory",
+                desk: "Release",
+                blurb:
+                  "Rollout plans, drop-week checklists, and metadata that ships clean.",
               },
               {
-                title: "Handle contracts",
-                get: "Split sheets documented · licensing briefs ready to send",
-                href: "/services",
+                desk: "Booking",
+                blurb:
+                  "Venue lists from 41,810+ directory listings and outreach that lands.",
               },
               {
-                title: "Build your press kit",
-                get: "Bio in three lengths · one-sheet · tech rider · focus track",
-                href: "/services",
+                desk: "Content",
+                blurb:
+                  "Calendars, captions, and assets ready for the platforms you already use.",
               },
-              {
-                title: "Run your releases",
-                get: "Rollout plan · drop-week checklist · content calendar",
-                href: "/services",
-              },
-            ].map((j) => (
-              <Link
-                key={j.title}
-                href={j.href}
-                className="group rounded-ap border border-line bg-card p-6 shadow-ap transition-shadow hover:shadow-lg"
+            ].map((d) => (
+              <li
+                key={d.desk}
+                className="rounded-ap border border-line bg-card p-5 shadow-ap"
               >
-                <h3 className="font-display text-lg font-bold text-ink group-hover:text-brand">
-                  {j.title}
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
+                  Desk
+                </p>
+                <h3 className="mt-1 font-display text-xl font-bold text-ink">
+                  {d.desk}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                  <span className="font-semibold text-ink">You get:</span>{" "}
-                  {j.get}
+                  {d.blurb}
                 </p>
-              </Link>
+              </li>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Three paths */}
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-        <SectionHeading
-          eyebrow="Pick your path"
-          title="Three ways in. One career out."
-          sub={FLYWHEEL_LINE}
-          align="center"
-          className="mb-10"
-        />
-        <div className="grid gap-6 md:grid-cols-3">
-          {PATHS.map((p) => (
+          </ul>
+          <div className="mt-10 text-center">
             <Link
-              key={p.title}
-              href={p.href}
-              className="group rounded-ap border border-line bg-card p-8 shadow-ap transition-shadow hover:shadow-lg"
+              href="/signup?next=/app/desks"
+              className="inline-flex rounded-ap bg-ink px-6 py-3 font-semibold text-white shadow-ap transition-colors hover:bg-brand"
             >
-              <h3 className="font-display text-2xl font-bold text-ink group-hover:text-brand">
-                {p.title}
-              </h3>
-              <p className="mt-3 leading-relaxed text-ink-soft">{p.blurb}</p>
-              <p className="mt-5 font-semibold text-brand">{p.cta} →</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* EPK template showcase — real templates, live previews */}
-      <EpkShowcase />
-
-      {/* Free package band */}
-      <section className="border-y border-line bg-muted">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-20 md:grid-cols-2">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
-              Free package · the wedge
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">
-              Business Registration Setup
-            </h2>
-            <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-              Every independent artist needs this; nobody wants to do it. We do
-              it <em className="font-semibold">with</em> you — guided and
-              agent-assisted, free: EIN registration, LLC filing, business bank
-              account, P.R.O. setup, and track registration with unclaimed
-              royalty claiming.
-            </p>
-            <Link
-              href="/free"
-              className="mt-6 inline-block rounded-ap bg-ink px-6 py-3 font-semibold text-bg transition-colors hover:bg-brand"
-            >
-              Start my setup — free
+              Sign up to open your desks →
             </Link>
           </div>
-          <div className="rounded-ap border border-line bg-card p-8 shadow-ap">
-            <p className="font-display text-xl font-bold text-ink">
-              Walk out with:
-            </p>
-            <ul className="mt-4 space-y-3 text-ink-soft">
-              {[
-                "An EIN — the IRS charges nothing",
-                "An LLC filing in motion, state fees only",
-                "A bank-ready checklist for your business account",
-                "ASCAP / BMI / SESAC accounts, set up right",
-                "Works registered + unclaimed royalties claimed",
-              ].map((item) => (
-                <li key={item} className="flex gap-3">
-                  <span className="font-bold text-brand">✓</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-5 text-xs text-ink-faint">
-              We never store your SSN — encrypted locally, shredded after your
-              session.
-            </p>
-          </div>
         </div>
       </section>
 
-      {/* Promo video — your one stop shop */}
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <SectionHeading
-          eyebrow="Your one stop shop"
-          title="Your one stop shop."
-          sub="The Artispreneur podcast goes inside the industry — including GaTa, from the hit FX show DAVE, on what it really takes."
-          align="center"
-          className="mb-8"
-        />
-        <div className="mx-auto max-w-4xl">
-          <div className="overflow-hidden rounded-ap border border-line bg-ink shadow-ap">
-            <div className="relative aspect-video w-full">
-              {PROMO_VIDEO_ID ? (
-                <iframe
-                  className="absolute inset-0 h-full w-full"
-                  src={`https://www.youtube.com/embed/${PROMO_VIDEO_ID}`}
-                  title="Artispreneur promo — your one stop shop"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              ) : (
-                <div className="absolute inset-0 flex items-center justify-center p-8 text-center">
-                  <p className="max-w-md text-lg text-white/70">
-                    The promo video drops here — check back soon.
-                  </p>
+      {/* 4. Directory */}
+      <DirectoryShowcase />
+
+      {/* 5. Academy — featured course (former hero treatment) */}
+      <section className="border-b border-line">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <SectionHeading
+            eyebrow="Academy"
+            title="Learn the game the industry never taught you."
+            sub={`${courseCount} courses — video up top, checklist below. Business, publishing, marketing, legal. Start with this featured lesson.`}
+            align="center"
+            className="mb-10"
+          />
+          {featuredCourse?.youtube_id ? (
+            <div className="mx-auto grid max-w-5xl items-center gap-8 lg:grid-cols-2">
+              <div className="overflow-hidden rounded-ap border border-line bg-card shadow-ap">
+                <div className="relative aspect-video w-full bg-ink">
+                  <iframe
+                    className="absolute inset-0 h-full w-full"
+                    src={`https://www.youtube.com/embed/${featuredCourse.youtube_id}`}
+                    title={`${featuredCourse.title} — Artispreneur Academy preview`}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                  />
                 </div>
-              )}
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
+                  Featured course
+                </p>
+                <h3 className="mt-2 font-display text-3xl font-bold text-ink">
+                  {featuredCourse.title}
+                </h3>
+                <p className="mt-3 text-ink-soft">
+                  {featuredCourse.module_count} lessons · {featuredCourse.level} ·
+                  free preview
+                </p>
+                <p className="mt-4 leading-relaxed text-ink-soft">
+                  A real Academy lesson — watch free, then keep going inside the
+                  full course.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link
+                    href={`/academy/${featuredCourse.slug}`}
+                    className="rounded-ap bg-brand px-5 py-2.5 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+                  >
+                    Watch this course →
+                  </Link>
+                  <Link
+                    href="/academy"
+                    className="rounded-ap border border-line bg-card px-5 py-2.5 font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
+                  >
+                    Browse all {courseCount} courses
+                  </Link>
+                </div>
+              </div>
             </div>
+          ) : (
+            <div className="text-center">
+              <Link
+                href="/academy"
+                className="rounded-ap bg-brand px-6 py-3 font-semibold text-white shadow-ap"
+              >
+                Browse the Academy →
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* 6. Pricing preview */}
+      <section className="border-b border-line bg-muted/40">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
+          <SectionHeading
+            eyebrow="Pricing"
+            title="Start free. Scale when the work does."
+            sub="Guided business setup on /free is free. Paid agent runs are labeled on Services — or included with All-Access. Token usage billed separately."
+            align="center"
+            className="mb-10"
+          />
+          <div className="grid gap-5 md:grid-cols-3">
+            <article className="flex h-full flex-col rounded-ap border border-line bg-card p-6 shadow-ap">
+              <h3 className="font-display text-2xl font-bold text-ink">Free</h3>
+              <p className="mt-3 font-display text-4xl font-bold text-ink">
+                $0
+                <span className="text-base font-semibold text-ink-soft">
+                  {" "}
+                  forever
+                </span>
+              </p>
+              <ul className="mt-5 flex-1 space-y-2 text-sm text-ink-soft">
+                {[
+                  "Artist profile & handle",
+                  "Business registration wizard",
+                  "Directory browse + Academy previews",
+                  "One free preview per service",
+                ].map((pt) => (
+                  <li key={pt} className="flex gap-2">
+                    <span className="font-bold text-brand">✓</span>
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/signup?next=/free"
+                className="mt-6 rounded-ap border border-line px-4 py-2.5 text-center text-sm font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
+              >
+                Create free account
+              </Link>
+            </article>
+
+            <article className="flex h-full flex-col rounded-ap border-2 border-brand bg-card p-6 shadow-ap">
+              <p className="mb-2 self-start rounded-full bg-brand px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+                Most popular
+              </p>
+              <h3 className="font-display text-2xl font-bold text-ink">
+                All-Access
+              </h3>
+              <p className="mt-3 font-display text-4xl font-bold text-ink">
+                {allAccessPrice}
+                <span className="text-base font-semibold text-ink-soft">/mo</span>
+              </p>
+              <ul className="mt-5 flex-1 space-y-2 text-sm text-ink-soft">
+                {[
+                  "Unlimited service runs",
+                  "All 6 desk agents + Artist Shop skills",
+                  "41,810-contact directory + CSV export",
+                  `${courseCount}-course Academy included`,
+                ].map((pt) => (
+                  <li key={pt} className="flex gap-2">
+                    <span className="font-bold text-brand">✓</span>
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/pricing"
+                className="mt-6 rounded-ap bg-brand px-4 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-brand-deep"
+              >
+                See All-Access
+              </Link>
+            </article>
+
+            <article className="flex h-full flex-col rounded-ap border border-line bg-card p-6 shadow-ap">
+              <h3 className="font-display text-2xl font-bold text-ink">Label</h3>
+              <p className="mt-3 font-display text-4xl font-bold text-ink">
+                {labelPrice}
+                <span className="text-base font-semibold text-ink-soft">
+                  /mo per artist
+                </span>
+              </p>
+              <ul className="mt-5 flex-1 space-y-2 text-sm text-ink-soft">
+                {[
+                  "Everything in All-Access per seat",
+                  "Roster path for managers & labels",
+                  "Kanban-style multi-artist board — coming soon",
+                  "Team seats when roster UI ships",
+                ].map((pt) => (
+                  <li key={pt} className="flex gap-2">
+                    <span className="font-bold text-brand">✓</span>
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link
+                href="/for-managers"
+                className="mt-6 rounded-ap border border-line px-4 py-2.5 text-center text-sm font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
+              >
+                For managers & labels
+              </Link>
+            </article>
           </div>
-          <p className="mt-4 text-center text-sm text-ink-faint">
+          <p className="mt-8 text-center text-sm text-ink-soft">
+            Full plan details, one-time services, and FAQs on{" "}
             <Link
-              href="https://www.youtube.com/@artispreneur"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/pricing"
               className="font-semibold text-brand hover:underline"
             >
-              More on the Artispreneur YouTube channel →
+              /pricing
             </Link>
+            .
           </p>
         </div>
       </section>
 
-      {/* Final CTA */}
+      {/* 7. Onboarding CTA */}
       <section className="border-t border-line bg-brand">
         <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:px-6 sm:py-20">
-          <h2 className="mx-auto max-w-2xl font-display text-3xl font-bold text-white sm:text-4xl">
-            {courseCount} courses. One directory. Twelve services. Zero excuses.
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-white/80">
+            Get started
+          </p>
+          <h2 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-bold text-white sm:text-4xl">
+            Take Intake. Open your Workspace. Run the business.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-white/90">
-            Open your workspace and run your career like a business.
+            {courseCount} courses. 41,810+ directory listings. Six desks with
+            personalized agents. Sign up free — Intake takes about five minutes.
           </p>
-          <Link
-            href="/app"
-            className="mt-8 inline-block rounded-ap bg-white px-8 py-3.5 font-semibold text-brand shadow-ap transition-transform hover:-translate-y-0.5"
-          >
-            Open workspace
-          </Link>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/intake"
+              className="rounded-ap bg-white px-8 py-3.5 font-semibold text-brand shadow-ap transition-transform hover:-translate-y-0.5"
+            >
+              Start Intake →
+            </Link>
+            <Link
+              href="/signup?next=/app/desks"
+              className="rounded-ap border border-white/50 px-8 py-3.5 font-semibold text-white transition-colors hover:bg-white/10"
+            >
+              Create Workspace
+            </Link>
+          </div>
         </div>
       </section>
     </>

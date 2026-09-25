@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LoginForm } from "./LoginForm";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to Artispreneur — unlock contact details, saved lists, and your workspace.",
+  description:
+    "Sign in to your Artispreneur Workspace — desks, agents, Intake, and the industry directory.",
 };
 
 export default function LoginPage() {
@@ -13,13 +15,19 @@ export default function LoginPage() {
     <div className="mx-auto max-w-xl px-4 py-16 sm:px-6">
       <SectionHeading
         eyebrow="Workspace"
-        title="Sign in."
-        sub="Email and password. Free forever — signing in reveals contact details across the directory."
+        title="Sign in to your Workspace."
+        sub="Six desks. Personalized agents. Intake that tunes them to your genre and goals. Directory contacts unlock when you are signed in."
         className="mb-8"
       />
       <Suspense fallback={<p className="text-ink-soft">Loading…</p>}>
-        <LoginForm />
+        <LoginForm defaultMode="signin" />
       </Suspense>
+      <p className="mt-6 text-center text-sm text-ink-soft">
+        New here?{" "}
+        <Link href="/signup" className="font-semibold text-brand hover:underline">
+          Create an account
+        </Link>
+      </p>
     </div>
   );
 }

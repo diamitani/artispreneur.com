@@ -571,8 +571,15 @@ export const FREE_PACKAGE_STEPS: FreePackageStep[] = [
 /* ------------------------------------------------------------------ */
 
 export const TAGLINE = "Art Means Business.";
-export const HERO_HEADLINE = "Learn everything the industry never taught you.";
+/** Founder lock (AP-QW-1) — polish punctuation only. */
+export const HERO_HEADLINE = "Build, start, and operate your independent music business.";
+/** Founder lock (AP-QW-1) — "AI managers" allowed here only. */
 export const HERO_SUBHEAD =
-  "Artispreneur is the academy + toolkit for independent artists who run their career like a business. Watch a course, find your people, then hand the busywork to an AI service that does it with you.";
+  "Artispreneur empowers artists to become entrepreneurs. We provide music industry training, resources and AI managers to help you grow your career.";
 export const FLYWHEEL_LINE =
-  "Learn it in the Academy. Find who in the Directory. Automate it in Services. Run it all from your workspace.";
+  "Learn it in the Academy. Find who in the Directory. Automate it in Services. Run it all from your Workspace.";
+/** Founder lock (AP-QW-1) — second section headline. */
+export const TEAM_SECTION_HEADLINE =
+  "Every artist is an entrepreneur. And every entrepreneur needs a team.";
+export const TEAM_SECTION_BODY =
+  "Agent services give you specialized help for the jobs that move a career — EPK, bio, release, booking, content — while your Workspace is the dashboard that holds it together. Six desks (Main, Business, Press, Release, Booking, Content), each with a personalized agent after intake. The Workspace is the moat: your work, your Library, your agents, in one place.";
