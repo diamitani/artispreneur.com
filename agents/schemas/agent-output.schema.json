@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AgentOutput",
+  "type": "object",
+  "required": [
+    "run_id",
+    "agent_id",
+    "artist_id",
+    "summary",
+    "next_action"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "agent_id": {
+      "type": "string"
+    },
+    "artist_id": {
+      "type": "string"
+    },
+    "skill_id": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "structured_result": {
+      "type": "object"
+    },
+    "next_action": {
+      "type": "string"
+    },
+    "requires_human_review": {
+      "type": "boolean"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

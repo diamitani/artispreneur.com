@@ -1,0 +1,63 @@
+# Agent Registry — machine-readable index consumed by adapters
+version: 1
+agents:
+  - id: orchestrator
+    name: Artist Success Orchestrator
+    path: agents/artist-success-orchestrator/AGENT.md
+    is_master: true
+    skills: [artist-profile, artist-goals, weekly-win-plan, knowledge-ingestion]
+
+  - id: epk-builder
+    name: EPK Builder
+    path: agents/epk-builder/AGENT.md
+    skills: [epk-build]
+
+  - id: brand-strategist
+    name: Brand Strategist
+    path: agents/brand-strategist/AGENT.md
+    skills: [brand-positioning, content-calendar]
+
+  - id: content-producer
+    name: Content Producer
+    path: agents/content-producer/AGENT.md
+    skills: [content-calendar]
+
+  - id: pr-manager
+    name: PR Manager
+    path: agents/pr-manager/AGENT.md
+    skills: [pr-campaign, media-outreach]
+
+  - id: distribution-manager
+    name: Distribution Manager
+    path: agents/distribution-manager/AGENT.md
+    skills: [release-plan, distribution-readiness, royalty-readiness]
+
+  - id: booking-manager
+    name: Booking Manager
+    path: agents/booking-manager/AGENT.md
+    skills: [booking-outreach, directory-search]
+
+  - id: outreach-manager
+    name: Outreach Manager
+    path: agents/outreach-manager/AGENT.md
+    skills: [media-outreach, playlist-outreach, booking-outreach, directory-search]
+
+  - id: finance-manager
+    name: Finance Manager
+    path: agents/finance-manager/AGENT.md
+    skills: [budget-planning]
+
+  - id: contracts-agent
+    name: Contracts Agent
+    path: agents/contracts-agent/AGENT.md
+    skills: [contract-intake]
+
+  - id: legal-business-setup-agent
+    name: Legal & Business Setup Agent
+    path: agents/legal-business-setup-agent/AGENT.md
+    skills: [legal-business-checklist, royalty-readiness]
+
+  - id: career-strategist
+    name: Career Strategist
+    path: agents/career-strategist/AGENT.md
+    skills: [weekly-win-plan, artist-goals]

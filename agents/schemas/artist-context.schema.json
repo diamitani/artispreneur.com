@@ -1,0 +1,110 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ArtistContext",
+  "type": "object",
+  "required": [
+    "artist_id",
+    "name",
+    "stage",
+    "genre",
+    "goals"
+  ],
+  "properties": {
+    "artist_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "new",
+        "developing",
+        "established",
+        "professional"
+      ]
+    },
+    "genre": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hometown": {
+      "type": "string"
+    },
+    "current_location": {
+      "type": "string"
+    },
+    "social_links": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "timeframe": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "blocked",
+              "done"
+            ]
+          }
+        }
+      }
+    },
+    "open_projects": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "description": "project_id refs"
+      }
+    },
+    "last_agreed_next_action": {
+      "type": "string"
+    },
+    "entity_status": {
+      "type": "string",
+      "enum": [
+        "none",
+        "sole_proprietor",
+        "llc",
+        "s_corp",
+        "c_corp",
+        "unknown"
+      ]
+    },
+    "pro_registration": {
+      "type": "string",
+      "enum": [
+        "none",
+        "bmi",
+        "ascap",
+        "sesac",
+        "soundexchange",
+        "multiple",
+        "unknown"
+      ]
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

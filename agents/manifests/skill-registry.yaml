@@ -1,0 +1,56 @@
+version: 1
+skills:
+  - id: artist-profile
+    path: skills/artist-profile/SKILL.md
+    output_schema: schemas/artist-context.schema.json
+  - id: artist-goals
+    path: skills/artist-goals/SKILL.md
+    output_schema: schemas/artist-context.schema.json
+  - id: weekly-win-plan
+    path: skills/weekly-win-plan/SKILL.md
+    output_schema: schemas/agent-output.schema.json
+  - id: epk-build
+    path: skills/epk-build/SKILL.md
+    output_schema: schemas/project.schema.json
+  - id: brand-positioning
+    path: skills/brand-positioning/SKILL.md
+    output_schema: schemas/agent-output.schema.json
+  - id: content-calendar
+    path: skills/content-calendar/SKILL.md
+    output_schema: schemas/campaign.schema.json
+  - id: pr-campaign
+    path: skills/pr-campaign/SKILL.md
+    output_schema: schemas/campaign.schema.json
+  - id: media-outreach
+    path: skills/media-outreach/SKILL.md
+    output_schema: schemas/outreach.schema.json
+  - id: playlist-outreach
+    path: skills/playlist-outreach/SKILL.md
+    output_schema: schemas/outreach.schema.json
+  - id: booking-outreach
+    path: skills/booking-outreach/SKILL.md
+    output_schema: schemas/outreach.schema.json
+  - id: release-plan
+    path: skills/release-plan/SKILL.md
+    output_schema: schemas/campaign.schema.json
+  - id: distribution-readiness
+    path: skills/distribution-readiness/SKILL.md
+    output_schema: schemas/project.schema.json
+  - id: royalty-readiness
+    path: skills/royalty-readiness/SKILL.md
+    output_schema: schemas/project.schema.json
+  - id: budget-planning
+    path: skills/budget-planning/SKILL.md
+    output_schema: schemas/agent-output.schema.json
+  - id: contract-intake
+    path: skills/contract-intake/SKILL.md
+    output_schema: schemas/agent-output.schema.json
+  - id: legal-business-checklist
+    path: skills/legal-business-checklist/SKILL.md
+    output_schema: schemas/agent-output.schema.json
+  - id: directory-search
+    path: skills/directory-search/SKILL.md
+    output_schema: schemas/outreach.schema.json
+  - id: knowledge-ingestion
+    path: skills/knowledge-ingestion/SKILL.md
+    output_schema: schemas/agent-output.schema.json

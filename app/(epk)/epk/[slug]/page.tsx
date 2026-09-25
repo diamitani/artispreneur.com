@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EPK_META, EPK_SLUGS, isEpkSlug, SAMPLE_ARTIST } from "@/lib/epk/sample-artist";
+import ArtistPublicProfile from "@/components/epk/ArtistPublicProfile";
 
 /**
  * Live EPK proof (AP-QW-1).
- * Canonical public URLs: /epk/general · /epk/booking · /epk/partnerships
- *
- * Templates ship as hydrated static HTML under /epk-showcase (zero `{{`
- * tokens). This route is the React entry that homepage + nav link to;
- * it embeds the hydrated document full-bleed and exposes SAMPLE_ARTIST
- * metadata for SEO.
+ * Canonical public URLs: /epk/general · /epk/booking · /epk/partnerships · /epk/profile
  */
 
 type Props = { params: { slug: string } };
@@ -33,10 +29,26 @@ export default function EpkPage({ params }: Props) {
 
   const meta = EPK_META[params.slug];
 
+  if (params.slug === "profile") {
+    return (
+      <ArtistPublicProfile
+        name="Jay Rivers"
+        genre="R&B"
+        city="Chicago"
+        bio="Jay Rivers is a genre-blending R&B artist from Chicago whose music explores love, loss, and growth. With soulful vocals and raw storytelling, he creates songs that speak to the heart and soul."
+        monthlyListeners="24.8K"
+        listenersDelta="+18%"
+        verified={true}
+        featuredTrack={{
+          title: "Late Nights",
+          duration: "3:42",
+        }}
+      />
+    );
+  }
+
   return (
     <>
-      {/* SAMPLE_ARTIST referenced so the data module stays in the bundle
-          and reviewers can see the hydration source of truth. */}
       <span className="sr-only">
         Sample artist: {SAMPLE_ARTIST.name} · template: {params.slug} · {meta.title}
       </span>
@@ -44,8 +56,6 @@ export default function EpkPage({ params }: Props) {
         src={`/epk-showcase/${params.slug}.html`}
         title={meta.title}
         className="fixed inset-0 h-screen w-screen border-0"
-        // Full document; scripts in the showcase power image slots only.
-        // Sandbox allows same-origin scripts used by the template chrome.
         sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
       />
     </>

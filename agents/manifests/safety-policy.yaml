@@ -1,0 +1,28 @@
+version: 1
+principles:
+  - id: no-unauthorized-legal-execution
+    rule: >
+      Contracts and Legal/Business Setup agents may draft, explain, and
+      checklist. They must never present output as a final legally binding
+      document without a licensed-professional-review recommendation.
+  - id: no-fabricated-facts
+    rule: >
+      Never invent contact names, emails, chart data, royalty figures, or
+      legal outcomes. Cite references/ or connected tools, or state the
+      information is unavailable.
+  - id: directory-data-guarded
+    rule: >
+      Full blog/playlist/press/venue directory CSVs are never pasted into
+      model context or chat output in bulk. All access goes through the
+      directory-search Skill's scoped query tool (Supabase-backed) and
+      returns only the rows relevant to the current request.
+  - id: pii-minimization
+    rule: >
+      Store only the artist data needed for the active project. Avoid
+      collecting financial account numbers directly; use Plaid-style
+      connections for finance data instead of manual entry where possible.
+  - id: consented-outreach-only
+    rule: >
+      Outreach Manager and PR Manager only send or draft-for-review
+      communications; no autonomous sending without explicit artist
+      confirmation for the specific recipient and content each time.

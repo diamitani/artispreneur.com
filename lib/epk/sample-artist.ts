@@ -4,7 +4,7 @@
  * Keep in sync with the DATA blocks that originally shipped in
  * public/epk-showcase/*.html — the hydrate script expands those in place.
  */
-export const EPK_SLUGS = ["general", "booking", "partnerships"] as const;
+export const EPK_SLUGS = ["general", "booking", "partnerships", "profile"] as const;
 export type EpkSlug = (typeof EPK_SLUGS)[number];
 
 export function isEpkSlug(value: string): value is EpkSlug {
@@ -942,5 +942,9 @@ export const EPK_META: Record<EpkSlug, { title: string; description: string }> =
   partnerships: {
     title: "Partnerships EPK — sample",
     description: "Brand-facing EPK template with sample artist content (Luh Kel).",
+  },
+  profile: {
+    title: "Artist Public Profile & EPK",
+    description: "Verified artist public profile, bio, streaming statistics, and press kit showcase.",
   },
 };

@@ -5,7 +5,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  Bell,
   BookOpen,
+  CaretDown,
   ChatsCircle,
   Fire,
   FolderSimple,
@@ -14,6 +16,7 @@ import {
   List,
   PencilSimple,
   PlugsConnected,
+  Robot,
   Sidebar as SidebarIcon,
   Sparkle,
   SquaresFour,
@@ -464,8 +467,41 @@ export function ConsoleTopBar({
         <PencilSimple className="h-5 w-5" />
       </button>
       <span className="mx-1 h-5 w-px bg-line" aria-hidden />
-      <h1 className="font-display text-lg font-bold text-ink">{title}</h1>
+      <h1 className="font-display text-lg font-bold text-ink mr-2">{title}</h1>
+
+      {/* Select Agent dropdown (Mockup Screen 2) */}
+      <div className="relative">
+        <select
+          onChange={(e) => {
+            const val = e.target.value;
+            if (val === "main") router.push("/app");
+            else router.push(`/app/desks/${val}`);
+          }}
+          className="appearance-none rounded-ap border border-line bg-card py-1.5 pl-8 pr-7 text-xs font-semibold text-ink shadow-sm hover:border-brand/60 focus:border-brand focus:outline-none cursor-pointer"
+          defaultValue="main"
+        >
+          <option value="main">Select Agent: Main HQ</option>
+          <option value="press">PR & Bio Agent</option>
+          <option value="release">Release & DSP Agent</option>
+          <option value="business">Legal & Split Sheets</option>
+          <option value="booking">Booking & Tour Agent</option>
+          <option value="content">Brand & Content Desk</option>
+        </select>
+        <Robot className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-brand" />
+        <CaretDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3 w-3 text-ink-faint" />
+      </div>
+
       <div className="ml-auto flex items-center gap-2">
+        <button
+          type="button"
+          title="Notifications"
+          aria-label="Notifications"
+          className="relative rounded-ap p-2 text-ink-soft transition hover:bg-muted hover:text-ink"
+        >
+          <Bell className="h-4 w-4" />
+          <span className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-brand" />
+        </button>
+
         <Link
           href="/app/settings"
           title={email ?? "Account settings"}

@@ -1,0 +1,44 @@
+version: 1
+default_agent: orchestrator
+
+# Ordered match rules; first match wins. The orchestrator always retains
+# the plan and re-assembles multi-agent outputs.
+rules:
+  - when_intent: ["press kit", "epk", "one sheet", "media kit"]
+    route_to: epk-builder
+
+  - when_intent: ["brand", "positioning", "story", "who am i as an artist"]
+    route_to: brand-strategist
+
+  - when_intent: ["content calendar", "social posts", "video script", "captions"]
+    route_to: content-producer
+
+  - when_intent: ["press", "blog coverage", "playlist pitch", "media pitch", "pr campaign"]
+    route_to: pr-manager
+
+  - when_intent: ["release", "distribute", "upload to spotify", "metadata", "distrokid", "tunecore"]
+    route_to: distribution-manager
+
+  - when_intent: ["book a show", "venue", "tour", "gig offer"]
+    route_to: booking-manager
+
+  - when_intent: ["outreach list", "crm", "follow up", "who did i contact"]
+    route_to: outreach-manager
+
+  - when_intent: ["budget", "runway", "expenses", "income", "how much did i spend"]
+    route_to: finance-manager
+
+  - when_intent: ["contract", "agreement", "split sheet", "management deal"]
+    route_to: contracts-agent
+
+  - when_intent: ["llc", "incorporate", "copyright", "pro", "bmi", "ascap", "license my music"]
+    route_to: legal-business-setup-agent
+
+  - when_intent: ["30 60 90", "strategy", "goals", "plan my year", "career plan"]
+    route_to: career-strategist
+
+multi_agent_sequences:
+  release_launch:
+    steps: [distribution-manager, pr-manager, outreach-manager, content-producer]
+  new_artist_onboarding:
+    steps: [orchestrator, epk-builder, brand-strategist]

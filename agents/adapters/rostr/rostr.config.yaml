@@ -1,0 +1,33 @@
+# ROSTR framework config — loads SOUL.md as master, agents/ as verticals,
+# skills/ as callable tools. Adjust keys to match your ROSTR project version.
+project: artispreneur-agent-workspace
+master_agent:
+  soul_file: ../../SOUL.md
+  agent_registry: ../../manifests/agent-registry.yaml
+  skill_registry: ../../manifests/skill-registry.yaml
+  routing_policy: ../../manifests/routing-policy.yaml
+  safety_policy: ../../manifests/safety-policy.yaml
+
+runtime:
+  llm_provider: gemini   # free ADK/Gemini LLM for the master day-to-day agent
+  fallback_provider: anthropic
+
+data_plane:
+  supabase:
+    url: ${SUPABASE_URL}
+    anon_key: ${SUPABASE_ANON_KEY}
+    service_role_key: ${SUPABASE_SERVICE_ROLE_KEY}
+    tables: [artist_context, projects, campaigns, outreach_contacts, agent_runs, directory_contacts]
+
+storage:
+  primary: s3
+  s3:
+    bucket: ${S3_BUCKET_BACKUPS}
+    region: ${AWS_REGION}
+  mirror: gcs
+  gcs:
+    bucket: ${GCS_BUCKET_BACKUPS}
+
+agents_dir: ../../agents
+skills_dir: ../../skills
+references_dir: ../../references

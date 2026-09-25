@@ -8,7 +8,7 @@
  * Fail-safe contract: If TYPESAFE_API_KEY is missing, falls back to fast
  * deterministic heuristics — never throws or halts the chat stream.
  */
-import { TypeSafeClient, choice, noul } from "@typesafe-ai/sdk";
+import { TypeSafeClient, choice, noul, score } from "@typesafe-ai/sdk";
 
 export type ArtistDepartment =
   | "epk_builder"
@@ -159,3 +159,184 @@ export async function evaluateArtistIntent(
     return heuristicEvaluation(userMessage, userTier);
   }
 }
+
+export interface TaskPriorityEvaluation {
+  priority: "High" | "Medium" | "Low";
+  priorityScore: number;
+  assignedDesk: "main" | "business" | "press" | "release" | "booking" | "content";
+  isActionBlocked: boolean;
+  isMock: boolean;
+}
+
+/**
+ * TypeSafe AI Task Prioritization & Routing for User Dashboard (Screen 3).
+ * Evaluates urgency, desk assignment, and blocker status in a single System One pass.
+ */
+export async function evaluateTaskPriority(
+  taskTitle: string,
+  context: string = ""
+): Promise<TaskPriorityEvaluation> {
+  const client = getTypeSafeClient();
+
+  if (!client) {
+    const lower = (taskTitle + " " + context).toLowerCase();
+    const isHigh = lower.includes("press") || lower.includes("urgent") || lower.includes("release") || lower.includes("overdue");
+    const isLow = lower.includes("review") || lower.includes("optional") || lower.includes("archive");
+    let desk: TaskPriorityEvaluation["assignedDesk"] = "main";
+    if (lower.includes("press") || lower.includes("bio") || lower.includes("epk")) desk = "press";
+    else if (lower.includes("playlist") || lower.includes("venue") || lower.includes("tour")) desk = "booking";
+    else if (lower.includes("distro") || lower.includes("release") || lower.includes("single")) desk = "release";
+    else if (lower.includes("royalty") || lower.includes("contract") || lower.includes("ein") || lower.includes("split")) desk = "business";
+
+    return {
+      priority: isHigh ? "High" : isLow ? "Low" : "Medium",
+      priorityScore: isHigh ? 3.5 : isLow ? 1.0 : 2.0,
+      assignedDesk: desk,
+      isActionBlocked: lower.includes("blocked") || lower.includes("missing"),
+      isMock: true,
+    };
+  }
+
+  try {
+    const response = await client.systemOne({
+      state: {
+        task_title: taskTitle,
+        task_context: context,
+      },
+      questions: {
+        urgency: score(
+          "Evaluate the business urgency and time sensitivity of this music business task.",
+          [
+            "Low: exploratory, archival, or long-term background work",
+            "Routine: ongoing regular maintenance or weekly cadence",
+            "Medium: upcoming release milestone or active outreach followup",
+            "High: critical release timeline, time-sensitive press, or booking window",
+            "Urgent: overdue deliverable, immediate contract deadline, or blocking milestone",
+          ]
+        ),
+        assigned_desk: choice("Which specialized desk should execute this task?", {
+          press: "EPK builder, artist bios, press releases, media kits",
+          release: "DSP distribution, song release checklists, release rollout",
+          business: "Split sheets, LLC, contracts, royalty tracking, accounting",
+          booking: "Tour booking, venue outreach, playlist pitching",
+          content: "Social media calendar, video treatments, lyrics, merch",
+          main: "General planning, cross-functional tasks, weekly strategy",
+        }),
+        is_blocked: noul(
+          "Does completing this task depend on missing external assets, unverified metadata, or waiting for collaborator signoff?"
+        ),
+      },
+    });
+
+    const answers = response.answers;
+    const scoreVal = answers.urgency.score;
+    const priority: "High" | "Medium" | "Low" =
+      scoreVal >= 3.0 ? "High" : scoreVal >= 1.5 ? "Medium" : "Low";
+
+    return {
+      priority,
+      priorityScore: scoreVal,
+      assignedDesk: (answers.assigned_desk.choice as TaskPriorityEvaluation["assignedDesk"]) || "main",
+      isActionBlocked: answers.is_blocked.noul > 0.6,
+      isMock: false,
+    };
+  } catch (err) {
+    console.warn("[typesafe-ai/task] Fallback to heuristic task priority:", err);
+    return {
+      priority: "Medium",
+      priorityScore: 2.0,
+      assignedDesk: "main",
+      isActionBlocked: false,
+      isMock: true,
+    };
+  }
+}
+
+export interface CraftMaturityEvaluation {
+  maturityLevel: "Emerging" | "Developing" | "Established";
+  maturityScore: number;
+  recommendedFirstDesk: "business" | "press" | "release" | "booking" | "main";
+  needsProRegistration: boolean;
+  isMock: boolean;
+}
+
+/**
+ * TypeSafe AI Onboarding Evaluation (Screen 4).
+ * Evaluates craft inputs (Genre, Role, Stage, Goals) to calibrate starter desks.
+ */
+export async function evaluateCraftMaturity(input: {
+  genre: string;
+  roles: string[];
+  stage: string;
+  goal: string;
+}): Promise<CraftMaturityEvaluation> {
+  const client = getTypeSafeClient();
+
+  if (!client) {
+    const isEmerging = input.stage === "emerging";
+    const isEstablished = input.stage === "established";
+    return {
+      maturityLevel: isEmerging ? "Emerging" : isEstablished ? "Established" : "Developing",
+      maturityScore: isEmerging ? 1 : isEstablished ? 3 : 2,
+      recommendedFirstDesk: isEmerging ? "business" : "press",
+      needsProRegistration: isEmerging || input.goal.includes("royalties"),
+      isMock: true,
+    };
+  }
+
+  try {
+    const response = await client.systemOne({
+      state: {
+        genre: input.genre,
+        roles: input.roles,
+        career_stage: input.stage,
+        primary_goal: input.goal,
+      },
+      questions: {
+        maturity: score(
+          "Evaluate the commercial and business maturity of this artist profile based on their craft and goals.",
+          [
+            "Hobbyist: writing or playing for leisure, no commercial works",
+            "Emerging: preparing first official commercial releases, needs legal foundation",
+            "Developing: releasing music consistently, building fanbase and local shows",
+            "Professional: regular revenue from streaming, touring, and sync licensing",
+            "Established: scaled enterprise catalogue, label operations, and business team",
+          ]
+        ),
+        starter_desk: choice("Which desk should be the primary recommended starting point?", {
+          business: "Business registration, EIN, LLC, split sheets, and PRO registration",
+          press: "EPK builder, artist bio, and press kit for outreach",
+          release: "Single rollout, DSP distribution setup, and release timeline",
+          booking: "Playlist outreach, tour routing, and venue booking",
+          main: "Overview strategy, 90-day artist business plan",
+        }),
+        needs_pro: noul(
+          "Is PRO royalty registration (ASCAP/BMI/SESAC) the most critical uncompleted legal prerequisite for this artist?"
+        ),
+      },
+    });
+
+    const answers = response.answers;
+    const scoreVal = answers.maturity.score;
+    const level: "Emerging" | "Developing" | "Established" =
+      scoreVal >= 3.0 ? "Established" : scoreVal >= 1.5 ? "Developing" : "Emerging";
+
+    return {
+      maturityLevel: level,
+      maturityScore: scoreVal,
+      recommendedFirstDesk: (answers.starter_desk.choice as CraftMaturityEvaluation["recommendedFirstDesk"]) || "business",
+      needsProRegistration: answers.needs_pro.noul > 0.6,
+      isMock: false,
+    };
+  } catch (err) {
+    console.warn("[typesafe-ai/craft] Fallback to heuristic craft evaluation:", err);
+    return {
+      maturityLevel: "Emerging",
+      maturityScore: 1,
+      recommendedFirstDesk: "business",
+      needsProRegistration: true,
+      isMock: true,
+    };
+  }
+}
+
