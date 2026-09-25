@@ -1,20 +1,21 @@
 import { NextResponse } from "next/server";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { searchDirectory, type DirectorySortKey, type SortDir } from "@/lib/directory";
+import { hasDirectoryUnlock } from "@/lib/entitlements";
 
 /**
  * GET /api/directory — the industry Rolodex as a data platform.
  *
  * Query params: q, category, state, genre, verified (true/false),
- * verification_status, sort (name|category|city|created_at),
+ * verification_status, sort (name|category|city|created_at|region),
  * dir (asc|desc), limit (max 100), offset.
  *
- * TIER RULE (Patrick's call), enforced server-side:
- * - Anonymous: `directory_listings_public` — contacts never leave the server.
- * - Signed-in (Supabase Auth session or Bearer token): `directory_listings`
- *   with contact_email / contact_phone visible.
+ * ACCESS (WL-7):
+ * - Everyone: browse/search via `directory_listings_public` (no contacts).
+ * - All-Access / Label (`profiles.tier`): contacts from `directory_listings`.
+ * - CSV export: same paid gate on /api/directory/export.
  *
- * Response: { tier_applied: "public" | "authed", total, limit, offset, results }
+ * Response: { tier_applied: "public" | "free" | "paid", total, limit, offset, results }
  */
 export async function GET(req: Request) {
   if (!isSupabaseConfigured()) {
@@ -28,10 +29,11 @@ export async function GET(req: Request) {
   const verifiedParam = params.get("verified");
 
   const user = await getRequestUser();
-  const authed = user !== null;
+  const sb = createServiceClient();
+  const paid = user ? await hasDirectoryUnlock(sb, user.id) : false;
+  const tier_applied = paid ? "paid" : user ? "free" : "public";
 
   try {
-    const sb = createServiceClient();
     const page = await searchDirectory(
       sb,
       {
@@ -53,11 +55,11 @@ export async function GET(req: Request) {
         limit: params.get("limit") ? parseInt(params.get("limit") as string, 10) : undefined,
         offset: params.get("offset") ? parseInt(params.get("offset") as string, 10) : 0,
       },
-      { authed },
+      { authed: paid },
     );
 
     return NextResponse.json({
-      tier_applied: authed ? "authed" : "public",
+      tier_applied,
       total: page.total,
       limit: Math.min(Math.max(page.results.length, 0), 100),
       offset: Math.max(parseInt(params.get("offset") ?? "0", 10) || 0, 0),

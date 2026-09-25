@@ -6,6 +6,7 @@ import { ArrowUpRight, Clock, Flask, MagnifyingGlass, X } from "@phosphor-icons/
 import type { SkillIcon } from "@/lib/skills/catalog";
 import { cn } from "@/lib/utils";
 import { SkillIconTile, categoryAccent } from "./SkillIcon";
+import RequestSkillForm from "./RequestSkillForm";
 
 export interface ShopSkill {
   slug: string;
@@ -120,16 +121,16 @@ export default function SkillShop({
                 <div>
                   <p className="font-display text-lg font-bold text-ink">Need a skill we haven&apos;t shipped yet?</p>
                   <p className="mt-1 max-w-md text-sm leading-relaxed text-ink-soft">
-                    Ask your agent in Workspace for general help, or request a Lab skill for a later drop.
+                    Soft launch is first-party only — no seller marketplace. Request a skill and we prioritize Lab drops.
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
-                  <Link
-                    href="/app/desks"
+                  <a
+                    href="#request-skill"
                     className="rounded-ap bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand hover:text-white"
                   >
-                    Open Workspace
-                  </Link>
+                    Request a skill
+                  </a>
                   <button
                     type="button"
                     onClick={() => setShowLab(true)}
@@ -143,6 +144,10 @@ export default function SkillShop({
           )}
         </ul>
       )}
+
+      <div className="mt-12">
+        <RequestSkillForm />
+      </div>
 
       {labSkills.length > 0 && (
         <section className="mt-14 border-t border-line pt-10" aria-label="Lab skills">

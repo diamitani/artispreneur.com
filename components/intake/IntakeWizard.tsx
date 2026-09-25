@@ -139,6 +139,19 @@ function emptyAnswers(): string[] {
   return new Array<string>(QUESTIONS.length).fill("");
 }
 
+
+async function syncIntakeToProfile(ordered: string[]): Promise<void> {
+  try {
+    await fetch("/api/intake", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ answers: ordered }),
+    });
+  } catch {
+    /* localStorage already holds answers; agents pick up profile when sync works */
+  }
+}
+
 function persist(answers: string[]): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
@@ -155,6 +168,8 @@ interface RoadmapMove {
   /** What to have ready before running this move ("we'll help with the rest"). */
   gather?: string;
   brief: string;
+  /** Flagship skill deep-link when one maps cleanly. */
+  skillSlug?: string;
 }
 
 /**
@@ -182,6 +197,7 @@ function buildMoves(a: string[]): RoadmapMove[] {
       deliverable:
         "PRO registration in motion, your works registered with correct metadata, and royalty tracking set up.",
       brief: royaltyBrief,
+      skillSlug: "register-with-pro",
     });
   }
 
@@ -200,6 +216,7 @@ function buildMoves(a: string[]): RoadmapMove[] {
         `Build a complete EPK for ${name}, a ${genre} artist from ${city}: artist bio, ` +
         `one-sheet, media links, and contact sheet. Ask for any missing facts before calling tools — ` +
         `never invent names, links, or numbers.`,
+      skillSlug: "create-an-epk",
     });
   }
 
@@ -213,6 +230,7 @@ function buildMoves(a: string[]): RoadmapMove[] {
         `Booking outreach for ${name}: search the directory for venues near ${city} that book ` +
         `${genre} artists, then draft a short pitch message. Artist stage: ${stage}. Ask for any ` +
         `missing facts before calling tools — never invent names, links, or numbers.`,
+      skillSlug: "add-music-to-collaborative-playlist",
     },
     "Press & playlist coverage": {
       title: "Pitch playlists, blogs & licensing",
@@ -223,6 +241,7 @@ function buildMoves(a: string[]): RoadmapMove[] {
         `Press and playlist pitching for ${name} (${genre}, based in ${city}): find relevant ` +
         `playlists, blogs, and licensing opportunities, then draft a pitch email sequence. Ask for ` +
         `any missing facts before calling tools — never invent names, links, or numbers.`,
+      skillSlug: "add-music-to-collaborative-playlist",
     },
     "Collect my royalties": {
       title: "Collect every dollar: PRO + royalty setup",
@@ -230,6 +249,7 @@ function buildMoves(a: string[]): RoadmapMove[] {
       deliverable:
         "PRO registration in motion, your works registered with correct metadata, and royalty tracking set up.",
       brief: royaltyBrief,
+      skillSlug: "register-with-pro",
     },
     "Grow my audience": {
       title: "Release strategy + content engine",
@@ -240,6 +260,7 @@ function buildMoves(a: string[]): RoadmapMove[] {
         `Audience growth plan for ${name} (${genre} artist, ${city}, stage: ${stage}): release ` +
         `strategy, content cadence, and rollout checklist. Ask for any missing facts before calling ` +
         `tools — never invent names, links, or numbers.`,
+      skillSlug: "release-music-with-dsp",
     },
   };
 
@@ -358,6 +379,7 @@ export default function IntakeWizard() {
     setAnswers(saved);
     setMessages(rebuilt);
     if (firstOpen >= QUESTIONS.length) {
+      void syncIntakeToProfile(saved);
       setStage("roadmap");
     } else {
       setStep(firstOpen);
@@ -388,6 +410,7 @@ export default function IntakeWizard() {
       setInput("");
       setOtherMode(false);
       if (step >= QUESTIONS.length - 1) {
+        void syncIntakeToProfile(next);
         setTyping(true);
         timer.current = setTimeout(() => {
           setTyping(false);
@@ -453,19 +476,18 @@ export default function IntakeWizard() {
       <section className="animate-fade-in">
         <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
-            AI Artist Manager
+            Intake · personalize your Workspace
           </p>
           <h1 className="mt-4 font-display text-4xl font-bold leading-[1.08] text-ink sm:text-5xl">
-            Hey — I&rsquo;m your AI Artist Manager.
+            Tell your agents who you are.
           </h1>
           <p className="mt-6 text-xl leading-relaxed text-ink-soft">
-            I research booking opportunities near you, draft your EPK, pitch your
-            music to playlists and blogs, and build a real strategy — not just hype.
+            This short questionnaire personalizes your six Workspace desks —
+            genre, city, career stage, goals — so agents stop asking the same basics.
           </p>
           <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-            But first, I need to know you. This takes about 5 minutes and unlocks
-            your personalized roadmap, tools, and team. You can always edit and
-            refine later — nothing here is set in stone.
+            About 5 minutes. Required answers unlock your roadmap and First Session.
+            You can refine later; nothing here is set in stone.
           </p>
 
           {/* Intro video — click-to-play facade */}
@@ -536,8 +558,7 @@ export default function IntakeWizard() {
   /* ------------------------------- ROADMAP ------------------------------ */
   if (stage === "roadmap") {
     const moves = buildMoves(answers);
-    const brief = buildWorkspaceBrief(answers, moves);
-    const workspaceHref = `/app?seed=${encodeURIComponent(brief)}`;
+    const workspaceHref = `/app/desks`;
     const name = answers[0];
 
     return (
@@ -578,10 +599,14 @@ export default function IntakeWizard() {
                   </p>
                 )}
                 <Link
-                  href={`/app?seed=${encodeURIComponent(m.brief)}`}
+                  href={
+                    m.skillSlug
+                      ? `/app/desks/go?skill=${m.skillSlug}`
+                      : "/first-session"
+                  }
                   className="mt-4 inline-flex items-center gap-2 rounded-ap border border-brand px-5 py-2.5 font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
                 >
-                  Start this in your workspace
+                  {m.skillSlug ? "Run this skill on the right desk" : "Pick a First Session job"}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </article>
@@ -610,7 +635,7 @@ export default function IntakeWizard() {
                 href={workspaceHref}
                 className="font-semibold text-brand hover:underline"
               >
-                Or open workspace with full roadmap
+                Or open Workspace desks
               </Link>
             </div>
           </div>

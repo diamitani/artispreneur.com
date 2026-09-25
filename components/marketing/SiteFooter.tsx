@@ -1,8 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { TAGLINE } from "@/lib/content";
-
-const CONTACT_EMAIL = "hello@artispreneur.com";
+import { CONTACT_EMAIL } from "@/lib/contact";
 
 const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: string }> }> = [
   {

@@ -72,7 +72,7 @@ export default function ArtistShop() {
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft sm:text-xl">
             {FLAGSHIP_COUNT} flagship skills for weekend launch — EIN, LLC, PRO, EPK, bio, release plan, and more.
-            Each one opens in the right Workspace desk. Lab holds the rest until they&apos;re ready.
+            Each one opens in the right Workspace desk agent. Lab holds the rest. Soft marketplace: request a skill — no third-party sellers.
           </p>
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
             {[

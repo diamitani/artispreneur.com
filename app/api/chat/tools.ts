@@ -32,19 +32,24 @@ import {
 
 export interface ChatToolContext {
   sb: SupabaseClient;
-  authed: boolean;
+  /** True when contacts may leave the server (All-Access / Label). */
+  contacts: boolean;
 }
 
 /** Resolve auth + service client once per chat request. */
 export async function getChatToolContext(): Promise<ChatToolContext | null> {
   if (!isSupabaseConfigured()) return null;
   const user = await getRequestUser();
-  return { sb: createServiceClient(), authed: user !== null };
+  const sb = createServiceClient();
+  if (!user) return { sb, contacts: false };
+  const { hasDirectoryUnlock } = await import("@/lib/entitlements");
+  const contacts = await hasDirectoryUnlock(sb, user.id);
+  return { sb, contacts };
 }
 
 function compactRow(
   r: Record<string, unknown>,
-  authed: boolean,
+  contacts: boolean,
 ): Record<string, unknown> {
   const desc =
     typeof r.description === "string" && r.description.length > 180
@@ -58,7 +63,7 @@ function compactRow(
     description: desc,
     verified: r.verified,
   };
-  if (authed) {
+  if (contacts) {
     row.contact_email = r.contact_email ?? null;
     row.contact_phone = r.contact_phone ?? null;
   }
@@ -72,7 +77,7 @@ function compactRow(
 export function createDirectorySearchTool(ctx: ChatToolContext) {
   return tool({
     description:
-      "Search the Artispreneur industry directory — real venues, studios, playlist curators, press outlets, radio stations, and music-industry contacts. Use this whenever the artist wants to FIND or REACH someone: venues in a city, studios nearby, curators for a genre, press to pitch, booking targets. Never invent venue or contact names from training data; search first. Returns matching listings with names, locations, categories, URLs, descriptions, and (for signed-in artists) contact details.",
+      "Search the Artispreneur industry directory — real venues, studios, playlist curators, press outlets, radio stations, and music-industry contacts. Use this whenever the artist wants to FIND or REACH someone: venues in a city, studios nearby, curators for a genre, press to pitch, booking targets. Never invent venue or contact names from training data; search first. Returns matching listings with names, locations, categories, URLs, descriptions, and (for All-Access artists) contact details.",
     inputSchema: z.object({
       query: z
         .string()
@@ -103,16 +108,16 @@ export function createDirectorySearchTool(ctx: ChatToolContext) {
       const page = await searchDirectory(
         ctx.sb,
         { q: query, category, state, limit },
-        { authed: ctx.authed },
+        { authed: ctx.contacts },
       );
       return {
         total_matches: page.total,
-        tier: ctx.authed ? "authed" : "public",
-        note: ctx.authed
-          ? "Contact details included — the artist is signed in."
-          : "Public tier — contact details withheld; invite the artist to sign in for contacts.",
+        tier: ctx.contacts ? "paid" : "public",
+        note: ctx.contacts
+          ? "Contact details included — All-Access unlock."
+          : "Public browse tier — contacts withheld; invite All-Access ($9.99/mo) for contacts + CSV.",
         results: page.results.map((r) =>
-          compactRow(r as unknown as Record<string, unknown>, ctx.authed),
+          compactRow(r as unknown as Record<string, unknown>, ctx.contacts),
         ),
       };
     },

@@ -1,4 +1,4 @@
-import { getSkills, skillsForDesk } from "./catalog";
+import { getSkill, getSkills, skillsForDesk } from "./catalog";
 
 type Access = "subscription" | "owned" | "preview" | "locked";
 
@@ -34,4 +34,22 @@ export function buildDeskSkillFocus(baseKind: string, mission?: string | null): 
   const focus = skills.length ? `\n- This desk's specialist skills: ${skills.map((s) => s.slug).join(", ")}.` : "";
   const why = mission ? `\n- This sub-agent's mission: ${mission}` : "";
   return focus + why;
+}
+
+/**
+ * When the artist arrives via /app/desks/go?skill=<slug>, inject an explicit
+ * instruction so the desk agent loads that playbook first (no orphan starters).
+ */
+export function buildActiveSkillFocus(slug: string): string {
+  const skill = getSkill(slug);
+  if (!skill) return "";
+  return `
+
+ACTIVE SKILL (deep-linked from Artist Shop / First Session):
+- Slug: ${skill.slug}
+- Name: ${skill.name}
+- Desk: ${skill.desk}
+- On the first user turn for this thread, call use_skill with slug "${skill.slug}" BEFORE drafting the deliverable, then follow its playbook.
+- Pass skill: "${skill.slug}" when you save via create_document / create_video.
+- Starter the artist sees: ${skill.starter}`;
 }

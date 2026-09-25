@@ -5,19 +5,19 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { searchDirectory, type DirectorySortKey, type SortDir } from "@/lib/directory";
-import { hasTierAtLeast } from "@/lib/entitlements";
+import { hasDirectoryUnlock } from "@/lib/entitlements";
 import { rowsToCsv, DIRECTORY_CSV_COLUMNS } from "@/lib/csv";
 
 /**
  * GET /api/directory/export — CSV export of directory listings.
  *
- * Paid feature, enforced server-side (Patrick's access model):
- *   1. Request must carry a Supabase Auth session (cookie) or Bearer token —
- *      otherwise 401.
- *   2. `profiles.tier` must be all_access or higher — otherwise 402 with an
- *      upgrade path (Stripe webhook is the entitlement source of truth).
- *   3. Entitled: stream a CSV of the same filtered query as /api/directory,
- *      capped at 5,000 rows per export, contacts included.
+ * Paid feature (WL-7), enforced server-side:
+ *   1. Supabase Auth session (cookie) or Bearer — else 401.
+ *   2. profiles.tier all_access or label — else 402 → /pricing (All-Access).
+ *   3. Entitled: CSV of the filtered query, max 5,000 rows, contacts included.
+ *
+ * Stripe webhook is the entitlement source of truth. Without Stripe secrets
+ * the gate still works when profiles.tier is set (QA / ops path).
  */
 const MAX_EXPORT_ROWS = 5000;
 
@@ -38,9 +38,9 @@ export async function GET(req: Request) {
   }
 
   const sb = createServiceClient();
-  if (!(await hasTierAtLeast(sb, user.id, "all_access"))) {
+  if (!(await hasDirectoryUnlock(sb, user.id))) {
     return NextResponse.json(
-      { error: "CSV export is a paid feature", upgrade: "/pricing" },
+      { error: "CSV export unlocks with All-Access", upgrade: "/pricing" },
       { status: 402 },
     );
   }

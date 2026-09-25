@@ -15,6 +15,8 @@ export interface ChatRequest {
   kind: "new" | "open";
   conversationId?: string;
   seed?: string;
+  /** Flagship skill slug from Artist Shop / First Session deep-link. */
+  skillSlug?: string;
 }
 
 interface Props {
@@ -35,6 +37,7 @@ interface Session {
   conversationId: string | null;
   initialMessages: DeskMessage[];
   seed: string | null;
+  skillSlug: string | null;
 }
 
 export default function DeskChatPanel({
@@ -54,6 +57,7 @@ export default function DeskChatPanel({
     conversationId: null,
     initialMessages: [],
     seed: null,
+    skillSlug: null,
   });
   const [loading, setLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -63,8 +67,14 @@ export default function DeskChatPanel({
   const onActivityRef = useRef(onActivity);
   onActivityRef.current = onActivity;
 
-  const startNew = (seed: string | null = null) =>
-    setSession({ key: `new-${Date.now()}`, conversationId: null, initialMessages: [], seed });
+  const startNew = (seed: string | null = null, skillSlug: string | null = null) =>
+    setSession({
+      key: `new-${Date.now()}`,
+      conversationId: null,
+      initialMessages: [],
+      seed,
+      skillSlug,
+    });
 
   const open = async (conversationId: string) => {
     setMenuOpen(false);
@@ -73,7 +83,13 @@ export default function DeskChatPanel({
       const { messages } = await deskFetch<{ messages: DeskMessage[] }>(
         `/api/desks/${deskId}/conversations/${conversationId}`,
       );
-      setSession({ key: conversationId, conversationId, initialMessages: messages, seed: null });
+      setSession({
+        key: conversationId,
+        conversationId,
+        initialMessages: messages,
+        seed: null,
+        skillSlug: null,
+      });
     } catch {
       startNew();
     } finally {
@@ -94,7 +110,7 @@ export default function DeskChatPanel({
     if (!request || request.nonce === lastNonce.current) return;
     lastNonce.current = request.nonce;
     if (request.kind === "open" && request.conversationId) void open(request.conversationId);
-    else startNew(request.seed ?? null);
+    else startNew(request.seed ?? null, request.skillSlug ?? null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [request]);
 
@@ -103,7 +119,11 @@ export default function DeskChatPanel({
   const adapter = useMemo(
     () =>
       createArtispreneurAdapter({
-        extraBody: () => ({ deskId, conversationId: convRef.current }),
+        extraBody: () => ({
+          deskId,
+          conversationId: convRef.current,
+          ...(session.skillSlug ? { skillSlug: session.skillSlug } : {}),
+        }),
         onResponse: (res) => {
           const id = res.headers.get("x-conversation-id");
           if (id && id !== convRef.current) {

@@ -84,11 +84,11 @@ export async function ServicePurchaseActions({
     return (
       <div className={s.wrapper}>
         <span className={`${s.primary} pointer-events-none opacity-70`}>Coming soon in Lab</span>
-        <Link href="/services" className={s.secondary}>
-          Browse flagship skills
+        <Link href={`/services#request-skill`} className={s.secondary}>
+          Request this skill
         </Link>
-        <Link href="/app/desks" className={s.secondary}>
-          Ask in Workspace
+        <Link href="/services" className={s.secondary}>
+          Browse flagship
         </Link>
       </div>
     );
