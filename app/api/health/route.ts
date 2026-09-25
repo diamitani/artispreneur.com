@@ -13,6 +13,7 @@ export async function GET() {
       rostr: Boolean(process.env.ROSTR_API_URL && process.env.ROSTR_API_KEY),
       supabase: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY),
       integrations: Boolean(process.env.COMPOSIO_API_KEY),
+      videoRender: Boolean(process.env.HEYGEN_API_KEY || process.env.HYPERFRAMES_API_KEY),
     },
   });
 }

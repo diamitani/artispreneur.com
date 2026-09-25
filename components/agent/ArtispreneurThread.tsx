@@ -7,8 +7,16 @@ import {
   ThreadPrimitive,
 } from "@assistant-ui/react";
 import Image from "next/image";
-import type { FC } from "react";
-import { ArrowDown, ArrowUp, ArrowsClockwise, Copy, Square } from "@phosphor-icons/react";
+import type { FC, ReactNode } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowsClockwise,
+  Copy,
+  Square,
+  ThumbsDown,
+  ThumbsUp,
+} from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import Markdown from "./Markdown";
 
@@ -40,7 +48,25 @@ const ArrowDownIcon: FC<{ className?: string }> = ({ className }) => (
 /*  Suggestion prompts for the empty state                             */
 /* ------------------------------------------------------------------ */
 
-const STARTERS = [
+export interface ThreadStarter {
+  title: string;
+  prompt: string;
+}
+
+/** Optional overrides so desks can brand the thread. */
+export interface ThreadOptions {
+  emptyTitle?: string;
+  emptySubtitle?: string;
+  emptyIcon?: ReactNode;
+  starters?: ThreadStarter[];
+  placeholder?: string;
+  /** Narrow side-panel layout (desk chat). */
+  compact?: boolean;
+  /** Show 👍/👎 on answers (needs a feedback adapter on the runtime). */
+  showFeedback?: boolean;
+}
+
+const STARTERS: ThreadStarter[] = [
   {
     title: "Write my artist bio",
     prompt: "Write my artist bio in three lengths: a one-line tagline, a 150-word Spotify bio, and a 300-word press bio. Ask me for my artist name, genre, and biggest credits first.",
@@ -63,7 +89,7 @@ const STARTERS = [
 /*  Composer — the hero input, Perplexity-style                        */
 /* ------------------------------------------------------------------ */
 
-const Composer: FC<{ hero?: boolean }> = ({ hero }) => (
+const Composer: FC<{ hero?: boolean; placeholder?: string }> = ({ hero, placeholder }) => (
   <ComposerPrimitive.Root
     className={cn(
       "flex items-end gap-2 bg-elevated transition",
@@ -75,7 +101,7 @@ const Composer: FC<{ hero?: boolean }> = ({ hero }) => (
   >
     <ComposerPrimitive.Input
       autoFocus
-      placeholder="Ask anything…"
+      placeholder={placeholder ?? "Ask anything…"}
       rows={1}
       className={cn(
         "flex-1 resize-none bg-transparent text-ink placeholder:text-ink-faint focus:outline-none",
@@ -107,33 +133,53 @@ const Composer: FC<{ hero?: boolean }> = ({ hero }) => (
 /*  Empty state — greeting + hero composer + suggestion chips          */
 /* ------------------------------------------------------------------ */
 
-const ThreadEmpty: FC = () => (
-  <div className="mx-auto flex h-full w-full max-w-3xl flex-col items-center justify-center px-4 py-12 sm:px-8">
-    <Image
-      src="/artispreneur-logo.png"
-      alt="Artispreneur"
-      width={64}
-      height={64}
-      className="h-16 w-16 rounded-full shadow-ap"
-      priority
-    />
-    <h2 className="mt-6 text-center font-display text-3xl font-bold text-ink sm:text-4xl">
-      What can I help you build today?
+const ThreadEmpty: FC<{ opts: ThreadOptions }> = ({ opts }) => (
+  <div
+    className={cn(
+      "mx-auto flex h-full w-full flex-col items-center justify-center",
+      opts.compact ? "max-w-md px-5 py-8" : "max-w-3xl px-4 py-12 sm:px-8",
+    )}
+  >
+    {opts.emptyIcon ?? (
+      <Image
+        src="/artispreneur-logo.png"
+        alt="Artispreneur"
+        width={64}
+        height={64}
+        className="h-16 w-16 rounded-full shadow-ap"
+        priority
+      />
+    )}
+    <h2
+      className={cn(
+        "text-center font-display font-bold text-ink",
+        opts.compact ? "mt-4 text-xl" : "mt-6 text-3xl sm:text-4xl",
+      )}
+    >
+      {opts.emptyTitle ?? "What can I help you build today?"}
     </h2>
     <p className="mt-2 max-w-md text-center text-sm text-ink-soft">
-      One agent for your whole artist business — EPKs, releases, booking,
-      press, sync, and the business behind it all.
+      {opts.emptySubtitle ??
+        "One agent for your whole artist business — EPKs, releases, booking, press, sync, and the business behind it all."}
     </p>
-    <div className="mt-8 w-full">
-      <Composer hero />
+    <div className={cn("w-full", opts.compact ? "mt-5" : "mt-8")}>
+      <Composer hero={!opts.compact} placeholder={opts.placeholder} />
     </div>
-    <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-      {STARTERS.map((s, i) => (
+    <div
+      className={cn(
+        "mt-5 flex gap-2",
+        opts.compact ? "w-full flex-col" : "flex-wrap items-center justify-center",
+      )}
+    >
+      {(opts.starters ?? STARTERS).map((s, i) => (
         <ThreadPrimitive.Suggestion
           key={s.title}
           prompt={s.prompt}
           style={{ animationDelay: `${Math.min(i, 3) * 60}ms` }}
-          className="animate-message-in rounded-full border border-line bg-elevated px-4 py-2 text-sm text-ink-soft transition hover:border-brand/60 hover:text-brand"
+          className={cn(
+            "animate-message-in border border-line bg-elevated text-sm text-ink-soft transition hover:border-brand/60 hover:text-brand",
+            opts.compact ? "rounded-ap px-3.5 py-2.5 text-left" : "rounded-full px-4 py-2",
+          )}
         >
           {s.title}
         </ThreadPrimitive.Suggestion>
@@ -158,7 +204,21 @@ const UserMessage: FC = () => (
   </MessagePrimitive.Root>
 );
 
-const AssistantMessage: FC = () => (
+const FEEDBACK_BTN =
+  "rounded-lg p-1.5 text-ink-faint transition hover:bg-muted hover:text-ink data-[submitted=true]:bg-brand/10 data-[submitted=true]:text-brand";
+
+const FeedbackButtons: FC = () => (
+  <>
+    <ActionBarPrimitive.FeedbackPositive className={FEEDBACK_BTN} title="Helpful">
+      <ThumbsUp className="h-4 w-4" aria-hidden />
+    </ActionBarPrimitive.FeedbackPositive>
+    <ActionBarPrimitive.FeedbackNegative className={FEEDBACK_BTN} title="Not helpful">
+      <ThumbsDown className="h-4 w-4" aria-hidden />
+    </ActionBarPrimitive.FeedbackNegative>
+  </>
+);
+
+const AssistantMessageBase: FC<{ showFeedback?: boolean }> = ({ showFeedback }) => (
   <MessagePrimitive.Root className="animate-message-in group w-full py-4">
     <MessagePrimitive.Content
       components={{
@@ -182,25 +242,37 @@ const AssistantMessage: FC = () => (
       >
         <ReloadIcon className="h-4 w-4" />
       </ActionBarPrimitive.Reload>
+      {showFeedback ? <FeedbackButtons /> : null}
     </ActionBarPrimitive.Root>
   </MessagePrimitive.Root>
 );
+
+const AssistantMessage: FC = () => <AssistantMessageBase />;
+const AssistantMessageWithFeedback: FC = () => <AssistantMessageBase showFeedback />;
 
 /* ------------------------------------------------------------------ */
 /*  Thread                                                             */
 /* ------------------------------------------------------------------ */
 
-const ArtispreneurThread: FC<{ className?: string }> = ({ className }) => (
+const ArtispreneurThread: FC<{ className?: string; options?: ThreadOptions }> = ({
+  className,
+  options = {},
+}) => (
   <ThreadPrimitive.Root className={cn("flex h-full flex-col", className)}>
     <ThreadPrimitive.Empty>
-      <ThreadEmpty />
+      <ThreadEmpty opts={options} />
     </ThreadPrimitive.Empty>
 
     <ThreadPrimitive.If empty={false}>
-      <ThreadPrimitive.Viewport className="relative flex-1 overflow-y-auto px-4 sm:px-8">
-        <div className="mx-auto w-full max-w-3xl py-6">
+      <ThreadPrimitive.Viewport
+        className={cn("relative flex-1 overflow-y-auto", options.compact ? "px-4" : "px-4 sm:px-8")}
+      >
+        <div className={cn("mx-auto w-full py-6", options.compact ? "max-w-full" : "max-w-3xl")}>
           <ThreadPrimitive.Messages
-            components={{ UserMessage, AssistantMessage }}
+            components={{
+              UserMessage,
+              AssistantMessage: options.showFeedback ? AssistantMessageWithFeedback : AssistantMessage,
+            }}
           />
         </div>
         <ThreadPrimitive.ViewportFooter className="sticky bottom-0 flex justify-center pb-2">
@@ -212,9 +284,9 @@ const ArtispreneurThread: FC<{ className?: string }> = ({ className }) => (
           </ThreadPrimitive.ScrollToBottom>
         </ThreadPrimitive.ViewportFooter>
       </ThreadPrimitive.Viewport>
-      <div className="px-4 pb-4 sm:px-8">
-        <div className="mx-auto w-full max-w-3xl">
-          <Composer />
+      <div className={cn("pb-4", options.compact ? "px-3" : "px-4 sm:px-8")}>
+        <div className={cn("mx-auto w-full", options.compact ? "max-w-full" : "max-w-3xl")}>
+          <Composer placeholder={options.placeholder} />
           <p className="mt-2 text-center text-[11px] text-ink-faint">
             The agent can make mistakes. Business filings are always reviewed
             and submitted by you.

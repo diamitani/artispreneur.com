@@ -159,3 +159,26 @@ body {
   outline-offset: 2px;
   border-radius: 4px;
 }
+
+/* Homepage console demo (components/marketing/ConsoleDemo.tsx). */
+@keyframes ap-step-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+.ap-kinetic > span { display: block; }
+.ap-kinetic > span + span { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ap-kinetic > span { position: absolute; inset: 0; opacity: 0; animation: ap-kinetic-word 3.2s ease-in-out infinite; }
+  .ap-kinetic > span + span { display: block; animation-delay: 1.6s; }
+  .ap-kinetic { height: 1.4em; }
+  .ap-kinetic-bar { animation: ap-kinetic-bar 3.2s linear infinite; }
+}
+@keyframes ap-kinetic-word {
+  0% { opacity: 0; transform: translateY(40%); }
+  10%, 42% { opacity: 1; transform: none; }
+  50%, 100% { opacity: 0; transform: translateY(-20%); }
+}
+@keyframes ap-kinetic-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
