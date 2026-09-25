@@ -12,7 +12,9 @@ type Mode = "signin" | "signup";
 
 export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Mode } = {}) {
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") ?? "/app/desks";
+  const next =
+    searchParams.get("next") ??
+    (defaultMode === "signup" ? "/intake" : "/app/desks");
   const linkError = searchParams.get("error");
   const [mode, setMode] = useState<Mode>(defaultMode);
   const [email, setEmail] = useState("");

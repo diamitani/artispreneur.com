@@ -116,6 +116,7 @@ export default function StartHundredPathPage() {
             "Free Package guided setup — EIN, LLC, bank checklist, PRO, track claiming",
             "41,810-contact industry directory (browse free; contacts/CSV with All-Access)",
             "Flagship desk skills on All-Access — paid agent runs labeled; guided setup stays free",
+            "First Session: pick EIN, EPK, or Release plan → Library artifact on the right desk",
           ].map((line) => (
             <li key={line} className="flex gap-3">
               <span className="font-bold text-brand">✓</span>
@@ -135,21 +136,21 @@ export default function StartHundredPathPage() {
           Ready to start under $100?
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-white/90">
-          Sign up free, take Intake, then open Workspace — Business desk walks
-          EIN and LLC with you.
+          Sign up free → Intake → First Session (EIN, EPK, or Release plan) →
+          Library artifact on the right desk.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
-            href="/signup?next=/app/desks"
+            href="/signup?next=/intake"
             className="inline-block rounded-ap bg-white px-8 py-3.5 font-semibold text-brand shadow-ap transition-transform hover:-translate-y-0.5"
           >
-            Sign up & open Workspace
+            Sign up & start Intake
           </Link>
           <Link
-            href="/intake"
+            href="/first-session"
             className="inline-block rounded-ap border border-white/60 px-8 py-3.5 font-semibold text-white transition-colors hover:bg-white/10"
           >
-            Start Intake →
+            First Session →
           </Link>
         </div>
         <p className="mt-5 text-sm text-white/80">
