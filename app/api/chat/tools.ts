@@ -337,9 +337,10 @@ export function createEpkValidateTool() {
     },
   });
 }
-import { compileDocumentInSandbox } from "@/lib/agent/sandbox";
+import { compileDocumentInSandbox, executeComputerTask } from "@/lib/agent/sandbox";
 
 export const SANDBOX_COMPILER_TOOL_NAME = "compile_sandbox_deliverable";
+export const COMPUTER_USE_TOOL_NAME = "run_computer_code";
 
 /**
  * Produce a finished deliverable document (EPK, bio, rollout plan, pitch
@@ -527,6 +528,52 @@ export function createSandboxCompilerTool() {
           result.sourceType === "sandbox"
             ? "Compiled securely inside a Vercel Sandbox microVM."
             : "Generated using Artispreneur high-resolution document renderer.",
+      };
+    },
+  });
+}
+
+/**
+ * Computer Use Tool: provides an isolated execution environment (microVM)
+ * like Nous Hermes or Grok for performing exact math, calculations, and data processing.
+ */
+export function createComputerUseTool() {
+  return tool({
+    description:
+      "Execute code inside an isolated computer sandbox (Linux microVM). " +
+      "Use this tool whenever exact calculations or data processing are needed — such as royalty splits, " +
+      "recoupment waterfall schedules, distributor fees, sync fee calculations, or streaming analytics parsing. " +
+      "Languages supported: 'javascript', 'python', 'bash'.",
+    inputSchema: z.object({
+      language: z.enum(["javascript", "python", "bash"]).describe("Runtime to execute: 'javascript', 'python', or 'bash'."),
+      code: z.string().min(1).describe("The code or script to execute."),
+      purpose: z.string().describe("What is being calculated or verified, e.g. 'Calculate net mechanical royalty splits across 3 songwriters'."),
+    }),
+    execute: async ({ language, code, purpose }) => {
+      let command = "node";
+      let args = ["-e", code];
+
+      if (language === "python") {
+        command = "python3";
+        args = ["-c", code];
+      } else if (language === "bash") {
+        command = "bash";
+        args = ["-c", code];
+      }
+
+      const result = await executeComputerTask(command, args);
+      return {
+        purpose,
+        language,
+        success: result.success,
+        exitCode: result.exitCode,
+        stdout: result.stdout || "(no output)",
+        stderr: result.stderr || null,
+        durationMs: result.durationMs,
+        environment: result.environment,
+        note: result.success
+          ? "Execution complete. Reference these calculated figures in your final answer."
+          : "Execution failed. Inspect the stderr error message and refine the code if needed.",
       };
     },
   });

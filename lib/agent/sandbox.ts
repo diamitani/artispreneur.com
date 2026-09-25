@@ -10,6 +10,10 @@
  * cleanly falls back to in-memory HTML/CSS print generation — never crashes.
  */
 import { Sandbox } from "@vercel/sandbox";
+import { execFile } from "child_process";
+import { promisify } from "util";
+
+const execFileAsync = promisify(execFile);
 
 export interface SandboxExecutionResult {
   success: boolean;
@@ -17,6 +21,7 @@ export interface SandboxExecutionResult {
   stderr: string;
   exitCode: number;
   durationMs: number;
+  environment: "vercel_sandbox" | "local_dev";
 }
 
 export interface DocumentCompilationResult {
@@ -180,41 +185,61 @@ export async function executeComputerTask(
 ): Promise<SandboxExecutionResult> {
   const start = Date.now();
 
-  if (!isSandboxAvailable()) {
-    return {
-      success: false,
-      stdout: "",
-      stderr: "Vercel Sandbox is not configured in this environment.",
-      exitCode: 1,
-      durationMs: Date.now() - start,
-    };
+  // If Vercel Sandbox microVM is available (e.g. production/preview on Vercel)
+  if (isSandboxAvailable()) {
+    let sandbox: Sandbox | null = null;
+    try {
+      sandbox = await Sandbox.create({ timeout: timeoutMs });
+      const run = await sandbox.runCommand(command, args);
+      const stdout = await run.stdout();
+      const stderr = await run.stderr();
+
+      return {
+        success: run.exitCode === 0,
+        stdout: stdout.trim(),
+        stderr: stderr.trim(),
+        exitCode: run.exitCode,
+        durationMs: Date.now() - start,
+        environment: "vercel_sandbox",
+      };
+    } catch (err: any) {
+      return {
+        success: false,
+        stdout: "",
+        stderr: err?.message || "Sandbox command execution failed.",
+        exitCode: 1,
+        durationMs: Date.now() - start,
+        environment: "vercel_sandbox",
+      };
+    } finally {
+      if (sandbox) {
+        await sandbox.stop().catch(() => {});
+      }
+    }
   }
 
-  let sandbox: Sandbox | null = null;
+  // Local development fallback: run command with strict timeout and buffer limit
   try {
-    sandbox = await Sandbox.create({ timeout: timeoutMs });
-    const run = await sandbox.runCommand(command, args);
-    const stdout = await run.stdout();
-    const stderr = await run.stderr();
-
+    const { stdout, stderr } = await execFileAsync(command, args, {
+      timeout: Math.min(timeoutMs, 10_000),
+      maxBuffer: 1024 * 1024,
+    });
     return {
-      success: run.exitCode === 0,
-      stdout,
-      stderr,
-      exitCode: run.exitCode,
+      success: true,
+      stdout: stdout.trim(),
+      stderr: stderr.trim(),
+      exitCode: 0,
       durationMs: Date.now() - start,
+      environment: "local_dev",
     };
   } catch (err: any) {
     return {
       success: false,
-      stdout: "",
-      stderr: err?.message || "Sandbox command execution failed.",
-      exitCode: 1,
+      stdout: (err?.stdout || "").trim(),
+      stderr: (err?.stderr || err?.message || "Local command execution failed").trim(),
+      exitCode: typeof err?.code === "number" ? err.code : 1,
       durationMs: Date.now() - start,
+      environment: "local_dev",
     };
-  } finally {
-    if (sandbox) {
-      await sandbox.stop().catch(() => {});
-    }
   }
 }

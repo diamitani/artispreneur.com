@@ -10,6 +10,7 @@ import {
   USE_SKILL_TOOL_NAME,
   SUB_AGENT_TOOL_NAME,
   SANDBOX_COMPILER_TOOL_NAME,
+  COMPUTER_USE_TOOL_NAME,
   createDirectorySearchTool,
   createVideoTool,
   createUseSkillTool,
@@ -19,6 +20,7 @@ import {
   createEpkVariantTool,
   createEpkValidateTool,
   createSandboxCompilerTool,
+  createComputerUseTool,
   getChatToolContext,
   type DeskSaveContext,
 } from "./tools";
@@ -255,6 +257,8 @@ export async function POST(req: NextRequest) {
       [DOCUMENT_TOOL_NAME]: createDocumentTool(desk ?? undefined, skillGate ?? undefined),
       // Vercel Sandbox compiler for high-fidelity deliverables
       [SANDBOX_COMPILER_TOOL_NAME]: createSandboxCompilerTool(),
+      // Computer use / isolated microVM for exact calculations and data processing
+      [COMPUTER_USE_TOOL_NAME]: createComputerUseTool(),
       // EPK structure + validation: audience-specific section order and the
       // material-claim gate. Pure config/logic, no backend needed.
       [EPK_VARIANT_TOOL_NAME]: createEpkVariantTool(),
