@@ -7,7 +7,10 @@ import {
   Download,
   FileText,
   FilmStrip,
+  LockSimple,
   MagnifyingGlass,
+  PuzzlePiece,
+  Robot,
   SpinnerGap,
 } from "@phosphor-icons/react/dist/ssr";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
@@ -215,6 +218,7 @@ function DocumentCard({
 export const CreateDocumentToolUI = makeAssistantToolUI<DocumentArgs, DocumentResult>({
   toolName: "create_document",
   render: ({ args, result, status }) => {
+    if (isLocked(result)) return <LockedSkillCard result={result} />;
     const running = status?.type === "running" || !result?.content;
     const title = result?.title || args?.title || "Your document";
     const content = result?.content ?? "";
@@ -293,7 +297,121 @@ function VideoCard({ result, running }: { result?: VideoResult; running: boolean
 
 export const CreateVideoToolUI = makeAssistantToolUI<Record<string, unknown>, VideoResult>({
   toolName: "create_video",
-  render: ({ result, status }) => (
-    <VideoCard result={result} running={status?.type === "running" || !result?.spec} />
-  ),
+  render: ({ result, status }) =>
+    isLocked(result) ? (
+      <LockedSkillCard result={result} />
+    ) : (
+      <VideoCard result={result} running={status?.type === "running" || !result?.spec} />
+    ),
+});
+
+/* ------------------------------------------------------------------ */
+/* Skills: use_skill chip, locked card, sub-agent card                  */
+/* ------------------------------------------------------------------ */
+
+interface LockedResult {
+  locked: true;
+  skill?: string;
+  name?: string;
+  price?: string;
+  unlock_url?: string;
+}
+
+function isLocked(r: unknown): r is LockedResult {
+  return Boolean(r && typeof r === "object" && (r as { locked?: unknown }).locked === true);
+}
+
+function LockedSkillCard({ result }: { result: LockedResult }) {
+  return (
+    <div className="my-3 flex w-full max-w-md items-center gap-3 rounded-ap border border-amber-200 bg-amber-50 p-4">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-ap bg-amber-100 text-amber-700">
+        <LockSimple className="size-5" weight="duotone" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-display text-sm font-bold text-ink">{result.name ?? "This skill"} is locked</p>
+        <p className="text-xs text-ink-soft">
+          {result.price ? `${result.price} once, or` : ""} every skill with All-Access ($9.99/mo)
+        </p>
+      </div>
+      {result.unlock_url && (
+        <a
+          href={result.unlock_url}
+          className="shrink-0 rounded-ap bg-ink px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand hover:text-white"
+        >
+          Unlock
+        </a>
+      )}
+    </div>
+  );
+}
+
+interface UseSkillResult {
+  name?: string;
+  access?: string;
+  locked?: boolean;
+  price?: string;
+  unlock_url?: string;
+  error?: string;
+}
+
+export const UseSkillToolUI = makeAssistantToolUI<{ slug?: string }, UseSkillResult>({
+  toolName: "use_skill",
+  render: ({ args, result, status }) => {
+    if (isLocked(result)) return <LockedSkillCard result={result} />;
+    const running = status?.type === "running" || !result;
+    const label = result?.name ?? args?.slug ?? "skill";
+    return (
+      <div className="my-2 flex w-fit max-w-full items-center gap-2 rounded-full border border-line bg-muted px-3 py-1.5 text-xs text-ink-soft">
+        {running ? (
+          <SpinnerGap className="size-3.5 animate-spin text-brand" weight="bold" />
+        ) : (
+          <PuzzlePiece className="size-3.5 text-brand" weight="fill" />
+        )}
+        <span className="truncate">
+          {running ? "Loading skill…" : result?.error ? "Skill not found" : <>Using skill: <b className="text-ink">{label}</b></>}
+          {result?.access === "preview" && " · free preview"}
+        </span>
+      </div>
+    );
+  },
+});
+
+interface SubAgentResult {
+  desk_id?: string;
+  name?: string;
+  url?: string;
+  based_on?: string;
+  error?: string;
+}
+
+export const SubAgentToolUI = makeAssistantToolUI<{ name?: string; mission?: string }, SubAgentResult>({
+  toolName: "create_sub_agent",
+  render: ({ args, result, status }) => {
+    if (isLocked(result)) return <LockedSkillCard result={result as LockedResult} />;
+    const running = status?.type === "running" || !result;
+    return (
+      <div className="my-3 w-full max-w-md overflow-hidden rounded-ap border border-line bg-card shadow-ap">
+        <div className="flex items-center gap-3 p-4">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-ap bg-ink text-white">
+            {running ? <SpinnerGap className="size-5 animate-spin" weight="bold" /> : <Robot className="size-5" weight="duotone" />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-display text-sm font-bold text-ink">{result?.name ?? args?.name ?? "New sub-agent"}</p>
+            <p className="truncate text-xs text-ink-faint">
+              {running ? "Creating your sub-agent…" : result?.error ?? `Sub-agent desk · based on ${result?.based_on ?? "Main Desk"}`}
+            </p>
+          </div>
+          {result?.url && (
+            <a
+              href={result.url}
+              className="shrink-0 rounded-ap bg-brand px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-deep hover:text-white"
+            >
+              Open
+            </a>
+          )}
+        </div>
+        {args?.mission && <p className="border-t border-line px-4 py-2.5 text-xs text-ink-soft">{args.mission}</p>}
+      </div>
+    );
+  },
 });

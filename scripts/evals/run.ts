@@ -19,6 +19,8 @@ import { agentModelId } from "../../lib/agent/model";
 import { DESKS, ITEM_TYPE_IDS, buildDeskBrief } from "../../lib/desks/config";
 import { MAX_SCENES, VIDEO_FORMATS, VIDEO_STYLES, normalizeSpec, specToMarkdown } from "../../lib/video/hyperframes";
 import { CASES, type EvalCase } from "./cases";
+import { getSkill } from "../../lib/skills/catalog";
+import { buildSkillIndex } from "../../lib/skills/prompt";
 
 try {
   process.loadEnvFile(".env.local");
@@ -64,6 +66,16 @@ function evalTools(docs: Doc[]) {
       execute: async ({ title, content }) => {
         docs.push({ title, content });
         return { saved: true, note: "Summarize what you made in one or two sentences." };
+      },
+    }),
+    use_skill: tool({
+      description: "Load an Artist Shop skill's full playbook before doing that job.",
+      inputSchema: z.object({ slug: z.string().min(1).max(80) }),
+      execute: async ({ slug }) => {
+        const sk = getSkill(slug);
+        return sk
+          ? { skill: slug, name: sk.name, access: "subscription", ask_first: sk.inputs, playbook: sk.playbook }
+          : { error: `No skill named "${slug}".` };
       },
     }),
     create_video: tool({
@@ -147,7 +159,7 @@ async function runCase(c: EvalCase): Promise<CaseResult> {
   const def = DESKS[c.desk];
   const result = await generateText({
     model: gateway(MODEL),
-    system: SYSTEM_PROMPT + buildDeskBrief(def.name, c.desk),
+    system: SYSTEM_PROMPT + buildDeskBrief(def.name, c.desk) + buildSkillIndex(null),
     messages: c.messages,
     tools: evalTools(docs),
     stopWhen: stepCountIs(5),

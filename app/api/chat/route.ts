@@ -7,8 +7,13 @@ import {
   EPK_VARIANT_TOOL_NAME,
   EPK_VALIDATE_TOOL_NAME,
   VIDEO_TOOL_NAME,
+  USE_SKILL_TOOL_NAME,
+  SUB_AGENT_TOOL_NAME,
   createDirectorySearchTool,
   createVideoTool,
+  createUseSkillTool,
+  createSubAgentTool,
+  type SkillGate,
   createDocumentTool,
   createEpkVariantTool,
   createEpkValidateTool,
@@ -22,6 +27,8 @@ import { checkAndReserveBudget, settleTokenUsage, CHAT_RESERVE_TOKENS } from "@/
 import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
 import { agentModelId } from "@/lib/agent/model";
 import { buildDeskBrief } from "@/lib/desks/config";
+import { getSkillAccessMap } from "@/lib/skills/access";
+import { buildDeskSkillFocus, buildSkillIndex } from "@/lib/skills/prompt";
 import {
   getOwnedDesk,
   isUuid,
@@ -124,7 +131,8 @@ export async function POST(req: NextRequest) {
           isUuid(body.conversationId) ? body.conversationId : null,
           lastUserText,
         );
-        system += buildDeskBrief(row.name, row.base_kind);
+        system += buildDeskBrief(row.name, row.base_kind) +
+          buildDeskSkillFocus(row.base_kind, row.kind === "custom" ? row.tagline : null);
         desk = { sb, userId: user.id, deskId: row.id, deskName: row.name, conversationId };
         deskKind = `desk:${row.base_kind}`;
       }
@@ -133,6 +141,18 @@ export async function POST(req: NextRequest) {
       console.error("[api/chat] desk persistence:", err instanceof Error ? err.message : err);
     }
   }
+  // --- Skills: one agent, many skills, gated by the artist's entitlements ---
+  let skillGate: SkillGate | null = null;
+  if (isSupabaseConfigured()) {
+    try {
+      const sb = desk?.sb ?? createServiceClient();
+      skillGate = { sb, userId: user.id, access: await getSkillAccessMap(sb, user.id) };
+    } catch (err) {
+      console.error("[api/chat] skill access:", err instanceof Error ? err.message : err);
+    }
+  }
+  system += buildSkillIndex(skillGate?.access ?? null);
+
   const convHeaders: Record<string, string> = desk?.conversationId
     ? { "x-conversation-id": desk.conversationId }
     : {};
@@ -172,10 +192,16 @@ export async function POST(req: NextRequest) {
       ...(toolCtx ? { [DIRECTORY_TOOL_NAME]: createDirectorySearchTool(toolCtx) } : {}),
       // Document creation always available: this is how services deliver.
       // In a desk, the document is also saved to the desk Library + Canvas.
-      [DOCUMENT_TOOL_NAME]: createDocumentTool(desk ?? undefined),
+      [DOCUMENT_TOOL_NAME]: createDocumentTool(desk ?? undefined, skillGate ?? undefined),
       [EPK_VARIANT_TOOL_NAME]: createEpkVariantTool(),
       [EPK_VALIDATE_TOOL_NAME]: createEpkValidateTool(),
-      [VIDEO_TOOL_NAME]: createVideoTool(desk ?? undefined),
+      [VIDEO_TOOL_NAME]: createVideoTool(desk ?? undefined, skillGate ?? undefined),
+      ...(skillGate
+        ? {
+            [USE_SKILL_TOOL_NAME]: createUseSkillTool(skillGate),
+            [SUB_AGENT_TOOL_NAME]: createSubAgentTool(skillGate),
+          }
+        : {}),
     };
     const result = await streamText({
       model: gateway(modelId),

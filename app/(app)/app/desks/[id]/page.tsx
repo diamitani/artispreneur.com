@@ -6,6 +6,12 @@ export const metadata: Metadata = {
   description: "A desk workspace: agent chat, library, and canvas.",
 };
 
-export default function DeskPage({ params }: { params: { id: string } }) {
-  return <DeskWorkspace deskId={params.id} />;
+export default function DeskPage({
+  params,
+  searchParams,
+}: {
+  params: { id: string };
+  searchParams: { skill?: string };
+}) {
+  return <DeskWorkspace deskId={params.id} initialSkill={searchParams.skill ?? null} />;
 }
