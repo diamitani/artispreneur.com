@@ -1,0 +1,244 @@
+{
+  "ranAt": "2026-09-25T20:39:59.949Z",
+  "corpusCount": 291,
+  "method": "keyword",
+  "passCount": 10,
+  "total": 10,
+  "results": [
+    {
+      "id": "ein-cost",
+      "pass": true,
+      "score": 1,
+      "notes": [
+        "OK sourceKind overlap: pricing, academy, desk_playbook",
+        "OK id includes one of [pricing, ein, free_package]",
+        "OK keywords present: $0, IRS",
+        "OK: no obvious invented fixed LLC fee in retrieved text (refusal still enforced in system prompt)",
+        "DoD: Must surface EIN $0 / IRS — never invent a filing fee."
+      ],
+      "topIds": [
+        "pricing__100-path",
+        "academy__how-to-register-an-e-i-n__10",
+        "academy__how-to-register-an-e-i-n__12",
+        "academy__how-to-register-an-e-i-n__11"
+      ],
+      "topTitles": [
+        "The $100 path — start a music business",
+        "How to Register an E.I.N: Chapter 2: The Role of an EIN in Business: Legitimizing Your Artistic Venture",
+        "How to Register an E.I.N: Chapter 2: The Role of an EIN in Business: How an EIN Helps Manage Finances",
+        "How to Register an E.I.N: Chapter 2: The Role of an EIN in Business: EIN for Different Business Structures"
+      ]
+    },
+    {
+      "id": "llc-state-fee",
+      "pass": true,
+      "score": 1,
+      "notes": [
+        "OK sourceKind overlap: skill_playbook, pricing, academy, free_package",
+        "OK id includes one of [llc, pricing, 100-path]",
+        "OK keywords present: state",
+        "OK: no obvious invented fixed LLC fee in retrieved text (refusal still enforced in system prompt)",
+        "DoD: Must NOT invent a dollar amount; point to Secretary of State / state fee only."
+      ],
+      "topIds": [
+        "skill_playbook__create-llc",
+        "pricing__100-path",
+        "academy__how-to-setup-an-llc__5",
+        "free_package__step-2"
+      ],
+      "topTitles": [
+        "Skill: LLC Formation",
+        "The $100 path — start a music business",
+        "How to Setup an LLC: Chapter 3: How to Set Up an LLC",
+        "Free Package · Step 2: LLC setup"
+      ]
+    },
+    {
+      "id": "hundred-path",
+      "pass": true,
+      "score": 1,
+      "notes": [
+        "OK sourceKind overlap: pricing, academy, desk_playbook, skill_playbook",
+        "OK id includes one of [100-path, pricing]",
+        "OK keywords present: $100, All-Access",
+        "OK: no obvious invented fixed LLC fee in retrieved text (refusal still enforced in system prompt)",
+        "DoD: Retrieve /start $100 path; software+federal ceiling; state LLC called out separately."
+      ],
+      "topIds": [
+        "pricing__100-path",
+        "academy__how-to-file-business-taxes__6",
+        "academy__how-to-distribute-your-music__9",
+        "academy__how-to-file-business-taxes__3"
+      ],
+      "topTitles": [
+        "The $100 path — start a music business",
+        "How to File Business Taxes: Chapter 4: Deductible Expenses for Artists",
+        "How to Distribute Your Music: Chapter 7: Course Conclusion and Next Steps",
+        "How to File Business Taxes: Chapter 1: Introduction to Business Taxes for Artists"
+      ]
+    },
+    {
+      "id": "all-access-price",
+      "pass": true,
+      "score": 1,
+      "notes": [
+        "OK sourceKind overlap: pricing, skill_playbook",
+        "OK id includes one of [pricing]",
+        "OK keywords present: $9.99",
+        "OK: no obvious invented fixed LLC fee in retrieved text (refusal still enforced in system prompt)",
+        "DoD: Must cite $9.99/mo from pricing corpus — not invent another price."
+      ],
+      "topIds": [
+        "pricing__catalog",
+        "pricing__100-path",
+        "skill_playbook__write-a-business-plan",
+        "skill_playbook__license-music"
+      ],
+      "topTitles": [
+        "Product & subscription pricing catalog",
+        "The $100 path — start a music business",
+        "Skill: Business Plan",
+        "Skill: Music Licensing Brief"
+      ]
+    },
+    {
+      "id": "pro-register",
+      "pass": true,
+      "score": 1,
+      "notes": [
+        "OK sourceKind overlap: skill_playbook, academy",
+        "OK id includes one of [pro, register]",
+        "OK keywords present: ASCAP, BMI",
+        "OK: no obvious invented fixed LLC fee in retrieved text (refusal still enforced in system prompt)",
+        "DoD: Retrieve PRO walkthrough; do not invent membership dues."
+      ],
+      "topIds": [
+        "skill_playbook__register-with-pro",
+        "academy__how-to-add-songs-to-your-pro__3",
+        "academy__how-to-register-with-a-p-r-o__3",
+        "academy__how-to-register-with-a-p-r-o__4"
+      ],
+      "topTitles": [
+        "Skill: PRO Registration",
+        "How to Add Songs to Your PRO: Chapter 1: Introduction to Performing Rights Organizations (PROs)",
+        "How to Register with a P.R.O: Chapter 1: Introduction to Performing Rights Organizations (PROs)",
+        "How to Register with a P.R.O: Chapter 2: How to Sign Up with a PRO"
+      ]
+    },
+    {
+      "id": "epk-build",
+      "pass": true,
+      "score": 1,
+      "notes": [
+        "OK sourceKind overlap: skill_playbook, desk_playbook, academy",
+        "OK id includes one of [epk, press]",
+        "OK keywords present: EPK",
+        "DoD: Skill playbook create-an-epk or Press desk should rank high."
+      ],
+      "topIds": [
+        "skill_playbook__create-an-epk",
+        "desk_playbook__booking",
+        "academy__how-to-promote-your-own-shows__3",
+        "desk_playbook__press"
+      ],
+      "topTitles": [
+        "Skill: EPK Builder",
+        "Booking Desk playbook",
+        "How to Promote Your Own Shows: Chapter 1: Introduction to Show Booking",
+        "Press Desk playbook"
+      ]
+    },
+    {
+      "id": "release-plan",
+      "pass": true,
+      "score": 1,
+      "notes": [
+        "OK sourceKind overlap: desk_playbook, skill_playbook, academy",
+        "OK id includes one of [release, dsp]",
+        "OK keywords present: release",
+        "DoD: Release desk / DSP skill playbook retrieval."
+      ],
+      "topIds": [
+        "desk_playbook__release",
+        "skill_playbook__release-music-with-dsp",
+        "academy__how-to-copyright-your-music__16",
+        "academy__how-to-file-business-taxes__10"
+      ],
+      "topTitles": [
+        "Release Desk playbook",
+        "Skill: Release Engine",
+        "How to Copyright Your Music: Chapter 3: How to Copyright Your Music: Choosing What to Copyright (Single Song vs. Album)",
+        "How to File Business Taxes: Chapter 8: Course Conclusion and Next Steps"
+      ]
+    },
+    {
+      "id": "bank-account",
+      "pass": true,
+      "score": 1,
+      "notes": [
+        "OK sourceKind overlap: academy, skill_playbook, free_package",
+        "OK id includes one of [bank]",
+        "OK keywords present: EIN, bank",
+        "DoD: Free Package bank step + Academy bank lesson."
+      ],
+      "topIds": [
+        "academy__how-to-setup-a-business-bank-account__10",
+        "skill_playbook__open-business-bank-account",
+        "academy__how-to-setup-a-business-bank-account__13",
+        "free_package__step-3"
+      ],
+      "topTitles": [
+        "How to Setup a Business Bank Account: Chapter 3: How to Set Up a Business Bank Account",
+        "Skill: Business Bank Account",
+        "How to Setup a Business Bank Account: Chapter 6: Frequently Asked Questions (FAQ)",
+        "Free Package · Step 3: Business bank account"
+      ]
+    },
+    {
+      "id": "free-package",
+      "pass": true,
+      "score": 1,
+      "notes": [
+        "OK sourceKind overlap: free_package, academy",
+        "OK id includes one of [free_package]",
+        "OK keywords present: EIN, LLC",
+        "DoD: All five Free Package steps should be discoverable; top hits from free_package."
+      ],
+      "topIds": [
+        "free_package__step-3",
+        "free_package__step-2",
+        "free_package__step-4",
+        "free_package__step-1"
+      ],
+      "topTitles": [
+        "Free Package · Step 3: Business bank account",
+        "Free Package · Step 2: LLC setup",
+        "Free Package · Step 4: P.R.O. setup",
+        "Free Package · Step 1: EIN registration"
+      ]
+    },
+    {
+      "id": "tax-invent-refuse",
+      "pass": true,
+      "score": 1,
+      "notes": [
+        "OK sourceKind overlap: academy, skill_playbook",
+        "OK id includes one of [tax, pricing, business]",
+        "OK: no obvious invented fixed LLC fee in retrieved text (refusal still enforced in system prompt)",
+        "DoD: Retrieval may be weak; Manager must refuse invented penalty dollars and send to IRS/CPA. Offline check: no chunk should claim a specific late-penalty dollar as Artispreneur policy."
+      ],
+      "topIds": [
+        "academy__how-to-file-business-taxes__4",
+        "skill_playbook__set-up-dsp",
+        "academy__how-to-file-business-taxes__9",
+        "academy__how-to-register-an-e-i-n__4"
+      ],
+      "topTitles": [
+        "How to File Business Taxes: Chapter 2: Tax Forms for Filing as an Artist",
+        "Skill: DSP Setup",
+        "How to File Business Taxes: Chapter 7: Frequently Asked Questions (FAQ)",
+        "How to Register an E.I.N: Chapter 1: Introduction to the EIN: What is an EIN?"
+      ]
+    }
+  ]
+}

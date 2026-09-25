@@ -35,6 +35,7 @@ import {
   recordAssistantTurn,
   recordUserTurn,
 } from "@/lib/desks/server";
+import { retrieve, formatRagContext, ragCitationSummary } from "@/lib/rag";
 
 interface IncomingMessage {
   role: "user" | "assistant" | "system";
@@ -153,6 +154,23 @@ export async function POST(req: NextRequest) {
   }
   system += buildSkillIndex(skillGate?.access ?? null);
 
+  // --- RAG: retrieve Knowledge Base chunks for this turn (keyword; embeddings optional) ---
+  let ragCitations: string[] = [];
+  try {
+    const deskForRag = deskKind.startsWith("desk:") ? deskKind.slice(5) : null;
+    const hits = await retrieve({
+      query: lastUserText,
+      topK: 6,
+      desk: deskForRag,
+    });
+    if (hits.length > 0) {
+      system += formatRagContext(hits);
+      ragCitations = ragCitationSummary(hits);
+    }
+  } catch (err) {
+    console.error("[api/chat] rag retrieve:", err instanceof Error ? err.message : err);
+  }
+
   const convHeaders: Record<string, string> = desk?.conversationId
     ? { "x-conversation-id": desk.conversationId }
     : {};
@@ -170,7 +188,7 @@ export async function POST(req: NextRequest) {
       tokensOut: 0,
       mock: true,
       status: "complete",
-      inputSummary: { messageCount: messages.length },
+      inputSummary: { messageCount: messages.length, ragCitations },
     });
     await settleTokenUsage(user.id, CHAT_RESERVE_TOKENS, 0);
     if (desk?.conversationId) {
@@ -226,6 +244,7 @@ export async function POST(req: NextRequest) {
           inputSummary: {
             messageCount: messages.length,
             stepCount: Array.isArray(steps) ? steps.length : 0,
+            ragCitations,
           },
         });
         await settleTokenUsage(user.id, CHAT_RESERVE_TOKENS, tokensIn + tokensOut);

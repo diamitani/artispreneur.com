@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "precommit": "bash scripts/check-dead-tokens.sh",
-    "evals": "tsx scripts/evals/run.ts"
+    "evals": "tsx scripts/evals/run.ts",
+    "rag:export": "tsx scripts/rag/export-corpus.ts",
+    "rag:eval": "tsx scripts/rag/eval-rag.ts"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.81",
