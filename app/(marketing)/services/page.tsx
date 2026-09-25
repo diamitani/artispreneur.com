@@ -7,7 +7,7 @@ import { DESKS, DESK_KINDS } from "@/lib/desks/config";
 export const metadata = {
   title: "Artist Shop — every job in your music business, as a skill",
   description:
-    "33 AI skills for independent artists: EIN, LLC, PRO registration, EPKs, release plans, royalties, lyric videos, merch and more. Run a skill once, add every skill to your agent, or download the package for your own AI.",
+    "33 AI skills for independent artists: EIN, LLC, PRO registration, EPKs, release plans, royalties, lyric videos, merch and more. Run skills in your Artispreneur Workspace — or download a SKILL.md package you already own for other AI tools.",
 };
 
 const WAYS = [
@@ -26,7 +26,7 @@ const WAYS = [
   {
     icon: DownloadSimple,
     title: "Take it with you",
-    body: "Download any skill you own as a SKILL.md plugin for Claude Code or paste it into your own AI setup.",
+    body: "Own a skill in Workspace, then download its SKILL.md for Claude Code or paste it into other AI tools — Workspace remains the home for running work.",
     foot: "Included with purchase",
   },
 ];
