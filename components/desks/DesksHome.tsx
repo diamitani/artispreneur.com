@@ -19,7 +19,7 @@ export default function DesksHome() {
       .catch((e) => setError(e instanceof DeskApiError ? e : new DeskApiError("Couldn't load desks", 500, false)));
   }, []);
 
-  if (error?.setupRequired) return <SetupRequired message={error.message} />;
+  if (error?.setupRequired) return <SetupRequired message={error.message} detail={error.detail} />;
   if (error) {
     return (
       <div className="mx-auto max-w-xl px-6 py-20 text-center">

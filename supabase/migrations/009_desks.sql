@@ -122,3 +122,6 @@ create policy "own desk feedback" on desk_feedback for all to authenticated
 revoke all on desks, desk_conversations, desk_messages, desk_items, desk_feedback from anon;
 grant select, insert, update, delete
   on desks, desk_conversations, desk_messages, desk_items, desk_feedback to authenticated;
+
+-- Make the new schema visible to the API immediately.
+notify pgrst, 'reload schema';
