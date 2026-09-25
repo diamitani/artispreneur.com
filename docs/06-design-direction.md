@@ -42,4 +42,4 @@ Editorial (A) fits the "Art Means Business" tagline and the free-package wedge �
 
 1. Editorial (parchment) or Noir (dark) as the default theme?
 2. Homepage hero copy — the doc sharpens his voice; final redline is his.
-3. Final directory pricing (page showed Free browse-50 / Pro $29.99/mo / $49 one-time export) — confirm before Stripe wiring.
+3. Directory pricing confirmed: browse free; contacts + CSV via All-Access ($9.99/mo) or one-time directory download ($19.99).

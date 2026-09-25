@@ -11,7 +11,11 @@ import coursesRaw from "../data/courses.json";
 import directoryRaw from "../data/directory-sample.json";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { PRODUCTS, formatPriceCents } from "./products";
+import {
+  PRODUCTS,
+  formatPriceCents,
+  isMarketplaceSkillProduct,
+} from "./products";
 import { DIRECTORY_TOTAL_LABEL } from "./directory-stats";
 
 /* ------------------------------------------------------------------ */
@@ -470,14 +474,15 @@ export interface MarketplaceSkill {
  * single canonical catalog. Edit prices, names, slugs, or blurbs THERE —
  * this transform stays mechanical. Dev-time assertion below guarantees the
  * shop still renders exactly the 33 one-time marketplace skills, in group
- * order, with no duplicate slugs. The All-Access and Label subscriptions are
- * products too, but they belong on /pricing, not in this shop grid.
+ * order, with no duplicate slugs. All-Access, Label, and the directory
+ * one-time download belong on /pricing, not in this shop grid.
  */
 export const MARKETPLACE_GROUPS: { name: string; skills: MarketplaceSkill[] }[] =
   (() => {
     const groups: { name: string; skills: MarketplaceSkill[] }[] = [];
     for (const p of PRODUCTS) {
-      if (p.billingModel !== "one-time") continue; // subscriptions -> /pricing
+      // subscriptions + directory-download -> /pricing (not Artist Shop)
+      if (!isMarketplaceSkillProduct(p)) continue;
       let group = groups.find((g) => g.name === p.group);
       if (!group) {
         group = { name: p.group, skills: [] };

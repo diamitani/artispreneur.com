@@ -2,6 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { CheckoutButton } from "@/components/billing/CheckoutButton";
+import {
+  DIRECTORY_DOWNLOAD_SLUG,
+  DIRECTORY_DOWNLOAD_PRICE_CENTS,
+  formatPriceCents,
+} from "@/lib/products";
 import { cn } from "@/lib/utils";
 import { canonicalCategory, type DirectoryFacets } from "@/lib/directory";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
@@ -244,11 +250,11 @@ export function DirectoryClient({
     try {
       const res = await fetch(`/api/directory/export?${params.toString()}`);
       if (res.status === 401) {
-        setExportMsg("Sign in first — then unlock CSV with All-Access.");
+        setExportMsg("Sign in first — then unlock CSV with All-Access or a $19.99 download.");
         return;
       }
       if (res.status === 402) {
-        setExportMsg("CSV export unlocks with All-Access — upgrade on Pricing.");
+        setExportMsg("CSV export unlocks with All-Access or a $19.99 one-time download — see Pricing.");
         return;
       }
       if (!res.ok) throw new Error("Export failed — try again.");
@@ -406,9 +412,10 @@ export function DirectoryClient({
           <Link href="/pricing" className="font-semibold text-brand hover:underline">
             All-Access
           </Link>{" "}
-          ($9.99/mo).
+          ($9.99/mo) or a{" "}
+          <span className="font-semibold text-ink">$19.99 one-time directory download</span>.
         </p>
-      </div>
+</div>
 
       {/* Active filter chips */}
       {activeFilters.length > 0 && (
@@ -502,14 +509,25 @@ export function DirectoryClient({
       </div>
       <p className="mt-2 text-xs text-ink-faint">
         {tier === "paid" ? (
-          <span className="font-semibold text-brand">All-Access — contacts + CSV unlocked</span>
+          <span className="font-semibold text-brand">Contacts + CSV unlocked</span>
         ) : tier === "free" ? (
           <>
-            Signed in on Free —{" "}
+            Signed in on Free — unlock contacts + CSV with{" "}
             <Link href="/pricing" className="font-semibold text-brand hover:underline">
-              upgrade to All-Access
+              All-Access
             </Link>{" "}
-            to reveal contacts and export CSV.
+            or buy the{" "}
+            <span className="font-semibold text-ink">
+              {formatPriceCents(DIRECTORY_DOWNLOAD_PRICE_CENTS)} directory download
+            </span>
+            .
+            <span className="mt-2 block">
+              <CheckoutButton
+                slug={DIRECTORY_DOWNLOAD_SLUG}
+                label={`Buy directory download · ${formatPriceCents(DIRECTORY_DOWNLOAD_PRICE_CENTS)}`}
+                className="rounded-ap bg-ink px-3 py-1.5 text-xs font-semibold text-bg transition-colors hover:bg-brand"
+              />
+            </span>
           </>
         ) : (
           <>
@@ -517,7 +535,7 @@ export function DirectoryClient({
             <Link href="/signup?next=/directory" className="font-semibold text-brand hover:underline">
               Sign up
             </Link>{" "}
-            then All-Access unlocks contacts + CSV.
+            then unlock with All-Access or a $19.99 one-time download.
           </>
         )}
       </p>
@@ -805,7 +823,7 @@ export function DirectoryClient({
       </div>
 
       <p className="mt-6 text-xs text-ink-faint">
-        Browse stays live for everyone. All-Access unlocks contacts and bulk CSV. Saved stars stay in
+        Browse stays live for everyone. All-Access or a $19.99 one-time download unlocks contacts and bulk CSV. Saved stars stay in
         your browser until Workspace sync ships.
       </p>
     </div>

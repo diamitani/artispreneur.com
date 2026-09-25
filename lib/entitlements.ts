@@ -12,7 +12,11 @@
  * "free". Nothing here ever throws.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { DEFAULT_PREVIEW_QUOTA, resolveProductSlug } from "./products";
+import {
+  DEFAULT_PREVIEW_QUOTA,
+  DIRECTORY_DOWNLOAD_SLUG,
+  resolveProductSlug,
+} from "./products";
 import { asTier, tierAtLeast, type Tier } from "./tiers";
 
 export interface Profile {
@@ -202,12 +206,19 @@ export async function authorizeServiceRun(
 /* Directory unlock (WL-7)                                             */
 /* ------------------------------------------------------------------ */
 /* Browse/search stays free for everyone. Contact details + CSV export */
-/* unlock with All-Access (or Label). Fail closed.                     */
+/* unlock with All-Access (or Label), OR a completed one-time purchase */
+/* of directory-download ($19.99). Fail closed.                        */
 
 /** True when the user may see directory contacts and export CSV. */
 export async function hasDirectoryUnlock(
   sb: SupabaseClient,
   userId: string,
 ): Promise<boolean> {
-  return hasTierAtLeast(sb, userId, "all_access");
+  try {
+    if (await hasTierAtLeast(sb, userId, "all_access")) return true;
+    // Mirror skill purchases: one-time directory-download grants export.
+    return hasPurchase(sb, userId, DIRECTORY_DOWNLOAD_SLUG);
+  } catch {
+    return false;
+  }
 }

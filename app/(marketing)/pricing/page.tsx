@@ -7,7 +7,9 @@ import {
   ALL_ACCESS_PRICE_CENTS,
   LABEL_SLUG,
   LABEL_PRICE_CENTS,
-  getOneTimeProducts,
+  DIRECTORY_DOWNLOAD_SLUG,
+  DIRECTORY_DOWNLOAD_PRICE_CENTS,
+  getMarketplaceSkillProducts,
 } from "@/lib/products";
 import { getCourses } from "@/lib/content";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
@@ -62,14 +64,20 @@ const FAQS = [
     q: "Do I need an account for the free stuff?",
     a: "Artist profiles, the business-registration wizard, directory browsing, and Academy previews are free. Free previews (one per service) need a free account so we can count them — sign up takes a minute and costs nothing.",
   },
+
+  {
+    q: "Can I buy just the directory export?",
+    a: "Yes. Directory download is $19.99 once — full verified contact CSV export without a subscription. All-Access ($9.99/mo) also includes contacts + CSV along with unlimited skills.",
+  },
 ];
 
 export default function PricingPage() {
   const courseCount = getCourses().length;
-  const oneTimeProducts = getOneTimeProducts();
+  const oneTimeProducts = getMarketplaceSkillProducts();
   const allAccessIncludesList = allAccessIncludes(courseCount);
   const allAccessPrice = formatPrice(ALL_ACCESS_PRICE_CENTS);
   const labelPrice = formatPrice(LABEL_PRICE_CENTS);
+  const directoryPrice = formatPrice(DIRECTORY_DOWNLOAD_PRICE_CENTS);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
@@ -129,7 +137,11 @@ export default function PricingPage() {
         </article>
 
         {/* All-Access — featured */}
-        <article className="relative flex h-full flex-col overflow-hidden rounded-ap border-2 border-brand bg-card p-8 shadow-ap">
+        {/* id for directory-download cross-link */}
+        <article
+          id="pricing-all-access"
+          className="relative flex h-full flex-col overflow-hidden rounded-ap border-2 border-brand bg-card p-8 shadow-ap"
+        >
           <p className="inline-block self-start rounded-full bg-brand px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-white">
             Most popular
           </p>
@@ -198,6 +210,39 @@ export default function PricingPage() {
           <p className="mt-4 text-xs text-ink-faint">
             First seat included · add artists from your roster dashboard
           </p>
+        </article>
+      </section>
+
+      {/* Directory one-time download — alongside subscriptions */}
+      <section className="mt-10">
+        <article className="flex flex-col gap-6 rounded-ap border border-line bg-card p-8 shadow-ap sm:flex-row sm:items-center sm:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
+              One-time · no subscription
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-bold text-ink">
+              Directory download — {directoryPrice} once
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+              Full verified contact export of the industry directory (CSV).
+              Unlock contacts and bulk export without All-Access — or get the
+              same access included with All-Access.
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
+            <CheckoutButton
+              slug={DIRECTORY_DOWNLOAD_SLUG}
+              label={`Buy directory download · ${directoryPrice}`}
+              className="rounded-ap bg-ink px-6 py-3.5 font-semibold text-bg transition-colors hover:bg-brand"
+            />
+            <p className="text-xs text-ink-faint sm:text-right">
+              Or unlock with{" "}
+              <Link href="#pricing-all-access" className="font-semibold text-brand hover:underline">
+                All-Access
+              </Link>{" "}
+              at {allAccessPrice}/mo
+            </p>
+          </div>
         </article>
       </section>
 

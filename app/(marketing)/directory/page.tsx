@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CheckoutButton } from "@/components/billing/CheckoutButton";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { DirectoryCategoryGrid } from "@/components/marketing/DirectoryCategoryGrid";
 import { DirectoryClient } from "./DirectoryClient";
@@ -15,10 +16,15 @@ import {
   DIRECTORY_TOTAL,
   DIRECTORY_TOTAL_LABEL,
 } from "@/lib/directory-stats";
+import {
+  DIRECTORY_DOWNLOAD_SLUG,
+  DIRECTORY_DOWNLOAD_PRICE_CENTS,
+  formatPriceCents,
+} from "@/lib/products";
 
 export const metadata = {
   title: `Industry Directory — ${DIRECTORY_TOTAL_LABEL}+ venues & contacts`,
-  description: `One of the largest music-industry directories an independent artist can search: ${DIRECTORY_TOTAL_LABEL}+ venues, studios, curators, press, radio, and blogs. Browse free; unlock contacts and CSV with All-Access.`,
+  description: `One of the largest music-industry directories an independent artist can search: ${DIRECTORY_TOTAL_LABEL}+ venues, studios, curators, press, radio, and blogs. Browse free; unlock contacts and CSV with All-Access or a $19.99 one-time download.`,
 };
 
 export type DirectoryAccessTier = "public" | "free" | "paid";
@@ -125,7 +131,7 @@ export default async function DirectoryPage({ searchParams }: PageProps) {
         <SectionHeading
           eyebrow="Industry directory"
           title="The industry Rolodex — built to search."
-          sub={`One of the largest music-industry contact graphs available to independent artists: ${DIRECTORY_TOTAL_LABEL}+ venues, studios, curators, press, radio, and blogs. Filter like a data platform. Browse free. Unlock contacts + CSV with All-Access.`}
+          sub={`One of the largest music-industry contact graphs available to independent artists: ${DIRECTORY_TOTAL_LABEL}+ venues, studios, curators, press, radio, and blogs. Filter like a data platform. Browse free. Unlock contacts + CSV with All-Access or a $19.99 one-time download.`}
           className="max-w-3xl"
         />
         <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col lg:items-end">
@@ -148,20 +154,29 @@ export default async function DirectoryPage({ searchParams }: PageProps) {
             >
               Open Workspace desks →
             </Link>
-          ) : tier === "free" ? (
-            <Link
-              href="/pricing"
-              className="inline-flex items-center justify-center rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-            >
-              Unlock with All-Access →
-            </Link>
           ) : (
-            <Link
-              href="/signup?next=/directory"
-              className="inline-flex items-center justify-center rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-            >
-              Sign up · then All-Access →
-            </Link>
+            <div className="flex flex-col gap-2 sm:flex-row lg:flex-col lg:items-end">
+              <CheckoutButton
+                slug={DIRECTORY_DOWNLOAD_SLUG}
+                label={`Directory download — ${formatPriceCents(DIRECTORY_DOWNLOAD_PRICE_CENTS)} once`}
+                className="inline-flex items-center justify-center rounded-ap bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand"
+              />
+              {tier === "free" ? (
+                <Link
+                  href="/pricing"
+                  className="inline-flex items-center justify-center rounded-ap border border-brand px-5 py-2.5 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
+                >
+                  Or All-Access $9.99/mo →
+                </Link>
+              ) : (
+                <Link
+                  href="/signup?next=/directory"
+                  className="inline-flex items-center justify-center rounded-ap border border-brand px-5 py-2.5 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
+                >
+                  Sign up · then unlock →
+                </Link>
+              )}
+            </div>
           )}
         </div>
       </div>

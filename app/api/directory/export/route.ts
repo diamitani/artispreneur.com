@@ -13,7 +13,7 @@ import { rowsToCsv, DIRECTORY_CSV_COLUMNS } from "@/lib/csv";
  *
  * Paid feature (WL-7), enforced server-side:
  *   1. Supabase Auth session (cookie) or Bearer — else 401.
- *   2. profiles.tier all_access or label — else 402 → /pricing (All-Access).
+ *   2. All-Access/Label tier OR completed directory-download purchase — else 402 → /pricing.
  *   3. Entitled: CSV of the filtered query, max 5,000 rows, contacts included.
  *
  * Stripe webhook is the entitlement source of truth. Without Stripe secrets
@@ -40,7 +40,7 @@ export async function GET(req: Request) {
   const sb = createServiceClient();
   if (!(await hasDirectoryUnlock(sb, user.id))) {
     return NextResponse.json(
-      { error: "CSV export unlocks with All-Access", upgrade: "/pricing" },
+      { error: "CSV export unlocks with All-Access or a $19.99 one-time directory download", upgrade: "/pricing" },
       { status: 402 },
     );
   }
