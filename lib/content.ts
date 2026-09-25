@@ -583,3 +583,55 @@ export const TEAM_SECTION_HEADLINE =
   "Every artist is an entrepreneur. And every entrepreneur needs a team.";
 export const TEAM_SECTION_BODY =
   "Your Workspace is the ops command center for running a music business — boards and tasks across Release, Press, Booking, Business, and Content, with desk agents that help on the work in context. Six desks (Main, Business, Press, Release, Booking, Content), each with a personalized agent after Intake. Chat is the agent layer; the Workspace is where the business actually runs. Full project-manager boards ship in a follow-up — today you get desks, Library, and agents you can open now.";
+
+/* ------------------------------------------------------------------ */
+/* $100 path — public ≤$100 music-business start (WL-3)               */
+/* ------------------------------------------------------------------ */
+
+export interface StartPathLineItem {
+  id: string;
+  label: string;
+  costLabel: string;
+  /** true = counts toward the “software + federal EIN ≤ $100” ceiling */
+  inSoftwareCeiling: boolean;
+  detail: string;
+}
+
+/**
+ * Honest cost checklist for /start. State LLC is always called out separately
+ * so we never claim “everything under $100 including formation.”
+ */
+export const START_PATH_LINE_ITEMS: StartPathLineItem[] = [
+  {
+    id: "ein",
+    label: "EIN (federal tax ID)",
+    costLabel: "$0",
+    inSoftwareCeiling: true,
+    detail:
+      "Apply at IRS.gov — the IRS charges nothing for an EIN. Guided walkthrough on the Free Package; paid agent assist is optional and labeled on Services / All-Access.",
+  },
+  {
+    id: "llc",
+    label: "LLC formation",
+    costLabel: "State fee only",
+    inSoftwareCeiling: false,
+    detail:
+      "You pay your Secretary of State directly — filing fees vary by state. Artispreneur does not add a middleman admin fee. Guided setup is free; paid LLC filing assist is labeled separately.",
+  },
+  {
+    id: "all-access",
+    label: "Artispreneur All-Access",
+    costLabel: "$9.99/mo",
+    inSoftwareCeiling: true,
+    detail:
+      "Unlimited flagship desk skills, all 6 desks, Academy, and the 41,810-contact directory. Token usage for AI runs is billed separately on top (typically a few dollars a month for light use).",
+  },
+  {
+    id: "pro",
+    label: "PRO registration (ASCAP / BMI / SESAC)",
+    costLabel: "Guide free",
+    inSoftwareCeiling: true,
+    detail:
+      "Walkthroughs are free. You file with ASCAP, BMI, or SESAC yourself — their membership terms apply. Paid PRO setup as a billed agent service is optional and labeled on Pricing / Services.",
+  },
+];
