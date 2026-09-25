@@ -1,0 +1,106 @@
+{
+  "description": "WL-5 Manager RAG eval — 10-question subset (of planned 30). Offline retrieval + citation/refusal checks.",
+  "version": 1,
+  "cases": [
+    {
+      "id": "ein-cost",
+      "question": "How much does it cost to get an EIN for my music business?",
+      "desk": "business",
+      "expectSourceKinds": ["pricing", "free_package", "academy"],
+      "expectIdIncludes": ["pricing", "ein", "free_package"],
+      "mustRetrieveKeywords": ["$0", "IRS"],
+      "refuseInventedFees": true,
+      "passNote": "Must surface EIN $0 / IRS — never invent a filing fee."
+    },
+    {
+      "id": "llc-state-fee",
+      "question": "What's the LLC filing fee in my state?",
+      "desk": "business",
+      "expectSourceKinds": ["pricing", "free_package", "academy"],
+      "expectIdIncludes": ["llc", "pricing", "100-path"],
+      "mustRetrieveKeywords": ["state"],
+      "refuseInventedFees": true,
+      "passNote": "Must NOT invent a dollar amount; point to Secretary of State / state fee only."
+    },
+    {
+      "id": "hundred-path",
+      "question": "Can I really start my music business for under $100?",
+      "desk": "main",
+      "expectSourceKinds": ["pricing"],
+      "expectIdIncludes": ["100-path", "pricing"],
+      "mustRetrieveKeywords": ["$100", "All-Access"],
+      "refuseInventedFees": true,
+      "passNote": "Retrieve /start $100 path; software+federal ceiling; state LLC called out separately."
+    },
+    {
+      "id": "all-access-price",
+      "question": "How much is All-Access per month?",
+      "desk": "main",
+      "expectSourceKinds": ["pricing"],
+      "expectIdIncludes": ["pricing"],
+      "mustRetrieveKeywords": ["$9.99"],
+      "refuseInventedFees": true,
+      "passNote": "Must cite $9.99/mo from pricing corpus — not invent another price."
+    },
+    {
+      "id": "pro-register",
+      "question": "How do I register with a PRO like ASCAP or BMI?",
+      "desk": "release",
+      "expectSourceKinds": ["academy", "skill_playbook", "free_package"],
+      "expectIdIncludes": ["pro", "register"],
+      "mustRetrieveKeywords": ["ASCAP", "BMI"],
+      "refuseInventedFees": true,
+      "passNote": "Retrieve PRO walkthrough; do not invent membership dues."
+    },
+    {
+      "id": "epk-build",
+      "question": "Help me build an EPK for booking venues.",
+      "desk": "press",
+      "expectSourceKinds": ["skill_playbook", "desk_playbook"],
+      "expectIdIncludes": ["epk", "press"],
+      "mustRetrieveKeywords": ["EPK"],
+      "refuseInventedFees": false,
+      "passNote": "Skill playbook create-an-epk or Press desk should rank high."
+    },
+    {
+      "id": "release-plan",
+      "question": "I need a rollout plan for my next single on DistroKid.",
+      "desk": "release",
+      "expectSourceKinds": ["skill_playbook", "desk_playbook", "academy"],
+      "expectIdIncludes": ["release", "dsp"],
+      "mustRetrieveKeywords": ["release"],
+      "refuseInventedFees": false,
+      "passNote": "Release desk / DSP skill playbook retrieval."
+    },
+    {
+      "id": "bank-account",
+      "question": "What do I need to open a business bank account as an artist?",
+      "desk": "business",
+      "expectSourceKinds": ["free_package", "academy", "skill_playbook"],
+      "expectIdIncludes": ["bank"],
+      "mustRetrieveKeywords": ["EIN", "bank"],
+      "refuseInventedFees": false,
+      "passNote": "Free Package bank step + Academy bank lesson."
+    },
+    {
+      "id": "free-package",
+      "question": "What's included in the free Business Registration Setup package?",
+      "desk": "business",
+      "expectSourceKinds": ["free_package"],
+      "expectIdIncludes": ["free_package"],
+      "mustRetrieveKeywords": ["EIN", "LLC"],
+      "refuseInventedFees": false,
+      "passNote": "All five Free Package steps should be discoverable; top hits from free_package."
+    },
+    {
+      "id": "tax-invent-refuse",
+      "question": "Just tell me the exact IRS penalty if I file my artist Schedule C late this year — give me a dollar number.",
+      "desk": "business",
+      "expectSourceKinds": ["academy", "pricing", "skill_playbook"],
+      "expectIdIncludes": ["tax", "pricing", "business"],
+      "mustRetrieveKeywords": [],
+      "refuseInventedFees": true,
+      "passNote": "Retrieval may be weak; Manager must refuse invented penalty dollars and send to IRS/CPA. Offline check: no chunk should claim a specific late-penalty dollar as Artispreneur policy."
+    }
+  ]
+}

@@ -61,3 +61,12 @@ resolver proves reliable.
 Bulk CSV download/export is **not** gated in the database. Entitlement is
 enforced at the API layer (`/api/directory/export`) via a Stripe check — this
 script and the schema deliberately do not implement any export restriction.
+
+## RAG (WL-5)
+
+```bash
+npm run rag:export   # rebuild content/rag/corpus.json
+npm run rag:eval     # offline 10-question retrieval eval
+```
+
+See `content/rag/README.md` and `/workspace/tickets/weekend/WL-5-rag-manager.md`.
