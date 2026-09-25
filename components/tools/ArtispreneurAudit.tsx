@@ -282,7 +282,7 @@ export function ArtispreneurAudit() {
                 onClick={() => setPaywallOpen(true)}
                 className="whitespace-nowrap rounded-ap bg-brand px-6 py-3 font-semibold text-white shadow-ap hover:bg-brand-deep transition"
               >
-                {isPro ? "Go to Agent Console" : "Upgrade to Pro ($9.99/mo)"}
+                {isPro ? "Go to Agent Console" : "Upgrade to Pro ($99/year)"}
               </button>
             </div>
           </div>

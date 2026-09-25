@@ -178,7 +178,7 @@ function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: bo
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-2xl border border-line bg-card p-6 shadow-ap">
             <p className="font-display text-4xl font-bold text-ink">{skill.price}</p>
-            <p className="mt-1 text-sm text-ink-faint">One-time · or included in All-Access ($9.99/mo)</p>
+            <p className="mt-1 text-sm text-ink-faint">One-time · or included in All-Access ($99/year upfront)</p>
             <ul className="mt-5 space-y-2 text-sm text-ink-soft">
               <li className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-ink-faint" aria-hidden /> About {skill.minutes} minutes with the agent

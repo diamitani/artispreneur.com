@@ -59,7 +59,8 @@ export function formatPriceCents(amountCents: number): string {
 /* reappear in code, copy, or Stripe.                                 */
 
 export const ALL_ACCESS_SLUG = "all-access";
-export const ALL_ACCESS_PRICE_CENTS = 999;
+/** $99/year upfront — annual only, no monthly plan. */
+export const ALL_ACCESS_PRICE_CENTS = 9900;
 
 export const LABEL_SLUG = "label";
 /** $99/month per artist seat. */
@@ -71,7 +72,7 @@ const ALL_ACCESS: Product = {
   group: "Subscriptions",
   department: "Subscriptions",
   blurb:
-    "Unlimited runs of every Artist Shop skill and all 6 desk agents, one monthly price. Token usage billed separately. Cancel anytime.",
+    "Full Agent Access — $99/year upfront (annual only, no monthly plan). Unlimited runs of every Artist Shop skill and all 6 desk agents. Token usage billed separately.",
   billingModel: "subscription",
   amountCents: ALL_ACCESS_PRICE_CENTS,
   currency: "usd",

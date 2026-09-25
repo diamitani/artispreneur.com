@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ChatsCircle, Files, SidebarSimple, SquaresFour } from "@phosphor-icons/react";
+import { ArrowLeft, ChatsCircle, Files, SidebarSimple, SquaresFour, DownloadSimple } from "@phosphor-icons/react";
 import { ITEM_TYPES, deskDefinition, type DeskItem, type DeskStarter, type ItemType } from "@/lib/desks/config";
 import { cn } from "@/lib/utils";
 import { getSkill } from "@/lib/skills/catalog";
+import { AgentPortabilityModal } from "@/components/agent/AgentPortabilityModal";
 import DeskCanvas from "./DeskCanvas";
 import DeskChatPanel, { type ChatRequest } from "./DeskChatPanel";
 import DeskLibrary from "./DeskLibrary";
@@ -34,6 +35,7 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
   const [editingId, setEditingId] = useState<string | null>(null);
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const [chatRequest, setChatRequest] = useState<ChatRequest | null>(null);
+  const [portabilityOpen, setPortabilityOpen] = useState(false);
   const nonce = useRef(0);
 
   // "chat" is a tab only on narrow screens; on wide screens chat is a side panel.
@@ -186,6 +188,15 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
               <ViewTab active={effectiveView === "chat"} onClick={() => setView("chat")} icon={<ChatsCircle className="h-4 w-4" />} label="Chat" />
             )}
           </div>
+          <button
+            type="button"
+            onClick={() => setPortabilityOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-ap border border-line px-3 py-2 text-xs font-semibold text-ink-soft transition hover:border-ink/30 hover:text-ink"
+            title="Download or Export this agent and its skills"
+          >
+            <DownloadSimple className="h-4 w-4 text-brand" />
+            <span className="hidden sm:inline">Export Agent</span>
+          </button>
           {wide && (
             <button
               type="button"
@@ -202,6 +213,13 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
           )}
         </div>
       </header>
+      <AgentPortabilityModal
+        isOpen={portabilityOpen}
+        onClose={() => setPortabilityOpen(false)}
+        currentDeskId={desk.id}
+        currentDeskName={desk.name}
+        currentDeskKind={desk.kind}
+      />
 
       <div className="flex min-h-0 flex-1">
         <main className={cn("min-h-0 min-w-0 flex-1", effectiveView === "chat" && "hidden")}>

@@ -8,7 +8,7 @@ import { checkEndpointRateLimit } from "@/lib/rate-limit";
 //   getProduct(slug) -> Product | undefined
 //   Product: { slug, name, billingModel: "one-time" | "subscription",
 //              stripePriceId: string | null, amountCents, currency }
-import { getProduct, resolveProductSlug } from "@/lib/products";
+import { getProduct, resolveProductSlug, ALL_ACCESS_SLUG } from "@/lib/products";
 
 /**
  * POST /api/billing/checkout — create a Stripe Checkout Session for a product.
@@ -76,6 +76,7 @@ export async function POST(req: NextRequest) {
 
   const isSubscription = product.billingModel === "subscription";
   const mode = isSubscription ? "subscription" : "payment";
+  const recurringInterval: "year" | "month" = product.slug === ALL_ACCESS_SLUG ? "year" : "month";
 
   const lineItem = product.stripePriceId
     ? { price: product.stripePriceId, quantity: 1 }
@@ -84,6 +85,7 @@ export async function POST(req: NextRequest) {
           currency: (product.currency ?? "usd").toLowerCase(),
           product_data: { name: product.name },
           unit_amount: product.amountCents,
+          ...(isSubscription ? { recurring: { interval: recurringInterval } } : {}),
         },
         quantity: 1,
       };

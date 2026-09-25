@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowRight, ChatsCircle, CheckCircle, Files, Plus, X } from "@phosphor-icons/react";
+import { ArrowRight, ChatsCircle, CheckCircle, Files, Plus, X, Cpu } from "@phosphor-icons/react";
 import { DESKS, DESK_KINDS, type DeskKind, type DeskSummary } from "@/lib/desks/config";
 import { cn } from "@/lib/utils";
+import { AgentPortabilityModal } from "@/components/agent/AgentPortabilityModal";
 import { DeskApiError, DeskTile, SetupRequired, Spinner, deskAccent, deskFetch, timeAgo } from "./ui";
 
 export default function DesksHome() {
   const [desks, setDesks] = useState<DeskSummary[] | null>(null);
   const [error, setError] = useState<DeskApiError | null>(null);
   const [creating, setCreating] = useState(false);
+  const [portabilityOpen, setPortabilityOpen] = useState(false);
 
   useEffect(() => {
     deskFetch<{ desks: DeskSummary[] }>("/api/desks")
@@ -52,14 +54,24 @@ export default function DesksHome() {
             and a canvas to lay it all out.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setCreating(true)}
-          className="inline-flex items-center gap-2 rounded-ap border border-line bg-card px-4 py-2.5 text-sm font-semibold text-ink shadow-ap transition hover:border-ink/30"
-        >
-          <Plus className="h-4 w-4" weight="bold" aria-hidden />
-          New desk
-        </button>
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setPortabilityOpen(true)}
+            className="inline-flex items-center gap-2 rounded-ap border border-line bg-card px-4 py-2.5 text-sm font-semibold text-ink shadow-ap transition hover:border-ink/30"
+          >
+            <Cpu className="h-4 w-4 text-brand" weight="bold" aria-hidden />
+            Agent Portability
+          </button>
+          <button
+            type="button"
+            onClick={() => setCreating(true)}
+            className="inline-flex items-center gap-2 rounded-ap bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-ap transition hover:bg-brand-deep"
+          >
+            <Plus className="h-4 w-4" weight="bold" aria-hidden />
+            New desk
+          </button>
+        </div>
       </div>
 
       {main && (
@@ -112,6 +124,7 @@ export default function DesksHome() {
       </div>
 
       {creating && <NewDeskDialog onClose={() => setCreating(false)} />}
+      <AgentPortabilityModal isOpen={portabilityOpen} onClose={() => setPortabilityOpen(false)} />
     </div>
   );
 }

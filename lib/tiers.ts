@@ -5,8 +5,8 @@
  *   free       $0            — artist ID: profile, business-reg wizard,
  *                              directory browsing, Academy previews,
  *                              one free preview per service.
- *   all_access $9.99/mo     — unlimited runs of every skill + all AI
- *                              managers. Token usage billed separately.
+ *   all_access $99/year     — unlimited runs of every skill + all AI
+ *                              managers. Upfront annual access only (no monthly plan). Token usage billed separately.
  *   label      $99/mo/seat  — everything in All-Access, plus the multi-artist
  *                              roster dashboard, team seats, consolidated
  *                              royalty analytics. Stripe subscription quantity
