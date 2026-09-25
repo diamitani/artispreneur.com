@@ -5,12 +5,14 @@ import {
   useAui,
   useAuiState,
   useLocalRuntime,
+  type ChatModelAdapter,
+  type FeedbackAdapter,
 } from "@assistant-ui/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { artispreneurAdapter } from "@/lib/agent/adapter";
 import type { StoredMessage } from "@/lib/agent/projects";
-import ArtispreneurThread from "./ArtispreneurThread";
-import { CreateDocumentToolUI, SearchDirectoryToolUI } from "./ToolWidgets";
+import ArtispreneurThread, { type ThreadOptions } from "./ArtispreneurThread";
+import { CreateDocumentToolUI, DeskChatContext, SearchDirectoryToolUI } from "./ToolWidgets";
 
 interface AgentChatProps {
   initialMessages?: StoredMessage[];
@@ -18,6 +20,13 @@ interface AgentChatProps {
   /** When set, sent as the first user message once (e.g. from Services). */
   seed?: string | null;
   className?: string;
+  /** Custom model adapter (desks pass one that carries desk + conversation ids). */
+  adapter?: ChatModelAdapter;
+  /** Enables 👍/👎 on answers. */
+  feedback?: FeedbackAdapter;
+  threadOptions?: ThreadOptions;
+  onItemSaved?: (itemId: string) => void;
+  onOpenItem?: (itemId: string) => void;
 }
 
 /**
@@ -53,11 +62,17 @@ function SeedBridge({ seed }: { seed: string | null | undefined }) {
   const sentFor = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!seed || sentFor.current === seed) return;
-    sentFor.current = seed;
-    if (aui.thread.getState().messages.length === 0) {
-      aui.thread.append({ role: "user", content: [{ type: "text", text: seed }] });
-    }
+    if (!seed) return;
+    // Deferred + cancelled on cleanup: React's dev double-mount would
+    // otherwise send into a runtime that's immediately thrown away.
+    const t = setTimeout(() => {
+      if (sentFor.current === seed) return;
+      sentFor.current = seed;
+      if (aui.thread.getState().messages.length === 0) {
+        aui.thread.append({ role: "user", content: [{ type: "text", text: seed }] });
+      }
+    }, 0);
+    return () => clearTimeout(t);
   }, [aui, seed]);
 
   return null;
@@ -67,18 +82,35 @@ function SeedBridge({ seed }: { seed: string | null | undefined }) {
  * The Artispreneur agent chat: runtime provider + styled thread.
  * Mount with a stable `key` per thread so each thread gets its own runtime.
  */
-export default function AgentChat({ initialMessages, onMessagesChange, seed, className }: AgentChatProps) {
-  const runtime = useLocalRuntime(artispreneurAdapter, {
+export default function AgentChat({
+  initialMessages,
+  onMessagesChange,
+  seed,
+  className,
+  adapter,
+  feedback,
+  threadOptions,
+  onItemSaved,
+  onOpenItem,
+}: AgentChatProps) {
+  const runtime = useLocalRuntime(adapter ?? artispreneurAdapter, {
     initialMessages: (initialMessages ?? []) as { role: "user" | "assistant" | "system"; content: string }[],
+    adapters: feedback ? { feedback } : undefined,
   });
+  const deskCtx = useMemo(() => ({ onItemSaved, onOpenItem }), [onItemSaved, onOpenItem]);
 
   return (
     <AssistantRuntimeProvider runtime={runtime}>
-      <SearchDirectoryToolUI />
-      <CreateDocumentToolUI />
-      {onMessagesChange ? <PersistenceBridge onMessagesChange={onMessagesChange} /> : null}
-      {seed ? <SeedBridge seed={seed} /> : null}
-      <ArtispreneurThread className={className} />
+      <DeskChatContext.Provider value={deskCtx}>
+        <SearchDirectoryToolUI />
+        <CreateDocumentToolUI />
+        {onMessagesChange ? <PersistenceBridge onMessagesChange={onMessagesChange} /> : null}
+        {seed ? <SeedBridge seed={seed} /> : null}
+        <ArtispreneurThread
+          className={className}
+          options={{ ...threadOptions, showFeedback: Boolean(feedback) || threadOptions?.showFeedback }}
+        />
+      </DeskChatContext.Provider>
     </AssistantRuntimeProvider>
   );
 }

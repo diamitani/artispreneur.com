@@ -14,6 +14,8 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { searchDirectory } from "@/lib/directory";
+import { ITEM_TYPE_IDS, isItemType } from "@/lib/desks/config";
+import { saveAgentItem } from "@/lib/desks/server";
 
 export interface ChatToolContext {
   sb: SupabaseClient;
@@ -320,11 +322,23 @@ export function createEpkValidateTool() {
  * this is how a "skill" completes: talk through the work, then call this
  * tool with the final artifact. Markdown only.
  */
-export function createDocumentTool() {
+export interface DeskSaveContext {
+  sb: SupabaseClient;
+  userId: string;
+  deskId: string;
+  deskName: string;
+  conversationId: string | null;
+}
+
+export function createDocumentTool(desk?: DeskSaveContext) {
   return tool({
     description:
       "Create the finished deliverable document for the service you're running — the EPK, bio, rollout plan, pitch list, budget, checklist, or whatever the artist asked you to produce. Call this ONCE the work is complete and you have everything you need (ask the artist for missing facts first — never invent their name, credits, links, or numbers). The document appears in chat as a download card. Write it in clean Markdown with headings.",
     inputSchema: z.object({
+      type: z
+        .enum(ITEM_TYPE_IDS as [string, ...string[]])
+        .optional()
+        .describe("What kind of deliverable this is, e.g. 'bio', 'epk', 'rollout', 'pitch', 'captions'."),
       title: z
         .string()
         .min(1)
@@ -338,10 +352,21 @@ export function createDocumentTool() {
           "The complete document in Markdown. Headings, lists, bold — ready to send to a booker or post. No placeholders like [YOUR NAME]; if a fact is missing, ask first.",
         ),
     }),
-    execute: async ({ title, content }) => {
+    execute: async ({ title, content, type }) => {
       const cleanTitle = title.trim().slice(0, 120) || "Untitled document";
       const cleanContent = content.slice(0, MAX_DOC_CHARS);
+      const itemId = desk
+        ? await saveAgentItem(desk.sb, {
+            userId: desk.userId,
+            deskId: desk.deskId,
+            conversationId: desk.conversationId,
+            type: isItemType(type) ? type : "doc",
+            title: cleanTitle,
+            body: cleanContent,
+          })
+        : null;
       return {
+        ...(itemId ? { item_id: itemId, desk_id: desk?.deskId, desk_name: desk?.deskName } : {}),
         document_id: `doc-${Date.now().toString(36)}`,
         title: cleanTitle,
         format: "markdown",

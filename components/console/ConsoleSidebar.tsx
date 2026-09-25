@@ -17,6 +17,7 @@ import {
   Sidebar as SidebarIcon,
   Sparkle,
   SquaresFour,
+  Stack,
   Users,
   VinylRecord,
   X,
@@ -39,6 +40,12 @@ const SECTIONS: { label: string; items: NavItem[] }[] = [
     label: "Agent",
     items: [
       { href: "/app", label: "Chat", icon: ChatsCircle, match: (p) => p === "/app" },
+      {
+        href: "/app/desks",
+        label: "Desks",
+        icon: Stack,
+        match: (p) => p.startsWith("/app/desks"),
+      },
       {
         href: "/app/projects",
         label: "Projects",
@@ -422,6 +429,7 @@ export function ConsoleTopBar({
   const router = useRouter();
   const title = (() => {
     if (pathname === "/app") return "Chat";
+    if (pathname.startsWith("/app/desks")) return "Desks";
     if (pathname.startsWith("/app/projects")) return "Projects";
     if (pathname.startsWith("/app/overview")) return "Overview";
     if (pathname.startsWith("/app/agent-services")) return "Services";

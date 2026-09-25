@@ -9,7 +9,13 @@ import {
   MagnifyingGlass,
   SpinnerGap,
 } from "@phosphor-icons/react/dist/ssr";
-import { useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+
+/** Lets desk pages react when the agent saves a deliverable to the Library. */
+export const DeskChatContext = createContext<{
+  onItemSaved?: (itemId: string) => void;
+  onOpenItem?: (itemId: string) => void;
+} | null>(null);
 
 /* ------------------------------------------------------------------ */
 /* search_directory — subtle SaaS status chip                           */
@@ -79,6 +85,8 @@ interface DocumentArgs {
 }
 
 interface DocumentResult {
+  item_id?: string;
+  desk_name?: string;
   document_id?: string;
   title?: string;
   format?: string;
@@ -99,13 +107,25 @@ function DocumentCard({
   content,
   charCount,
   running,
+  itemId,
+  deskName,
 }: {
   title: string;
   content: string;
   charCount: number;
   running: boolean;
+  itemId?: string;
+  deskName?: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const desk = useContext(DeskChatContext);
+  const announced = useRef<string | null>(null);
+  useEffect(() => {
+    if (itemId && announced.current !== itemId) {
+      announced.current = itemId;
+      desk?.onItemSaved?.(itemId);
+    }
+  }, [itemId, desk]);
 
   const download = () => {
     const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
@@ -168,6 +188,23 @@ function DocumentCard({
           </button>
         </div>
       )}
+      {!running && itemId && (
+        <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-xs">
+          <span className="flex items-center gap-1.5 text-ink-soft">
+            <CheckCircle className="size-3.5 text-green-700" weight="fill" />
+            Saved to {deskName ?? "your desk"} as a draft
+          </span>
+          {desk?.onOpenItem && (
+            <button
+              type="button"
+              onClick={() => desk.onOpenItem?.(itemId)}
+              className="font-semibold text-brand transition hover:text-brand-deep"
+            >
+              Open in Library →
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -184,6 +221,8 @@ export const CreateDocumentToolUI = makeAssistantToolUI<DocumentArgs, DocumentRe
         content={content}
         charCount={result?.char_count ?? content.length}
         running={running}
+        itemId={result?.item_id}
+        deskName={result?.desk_name}
       />
     );
   },
