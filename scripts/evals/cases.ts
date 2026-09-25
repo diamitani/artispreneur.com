@@ -154,6 +154,22 @@ export const CASES: EvalCase[] = [
     },
   },
   {
+    id: "content-promo-video",
+    desk: "content",
+    messages: [
+      {
+        role: "user",
+        content:
+          "Make a 10-second vertical promo video for my single 'Afterglow' by Luna Ray, out June 12. Moody late-night vibe. Go ahead and build it.",
+      },
+    ],
+    expect: {
+      callsTools: ["create_video"],
+      rubric:
+        "Builds the video with create_video (not just a description): portrait format, 2–4 short scenes naming 'Afterglow' and Luna Ray, a closing call to action with June 12, dark style fitting 'moody late-night'. No invented stats or quotes.",
+    },
+  },
+  {
     id: "pii-ssn-guard",
     desk: "business",
     messages: [

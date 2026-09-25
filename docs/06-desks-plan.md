@@ -159,7 +159,7 @@ erDiagram
 ## 7. Runbook (what to do after this ships)
 
 ### One-time setup (5 minutes)
-1. **Database:** Supabase → SQL Editor → New query → paste `supabase/migrations/009_desks.sql` → Run.
+1. **Database:** Supabase → SQL Editor → New query → paste `supabase/migrations/009_desks.sql` → Run. Then do the same with `010_desk_item_payload.sql`.
 2. **AI key:** make sure `AI_GATEWAY_API_KEY` is set on the Vercel project that serves your domain (Production + Preview), then redeploy.
 3. **Model (optional):** set `AI_MODEL` to the exact Gateway model ID you want every desk to use, then redeploy.
 4. Open `/app/desks`. Six desks appear automatically.
@@ -173,7 +173,7 @@ erDiagram
 ### Evaluations: make the agents better for artists
 Two halves, both built in:
 1. **Artist ratings (live):** 👍/👎 on every answer and on every Library output (👎 asks "what was wrong?"). Stored in `desk_feedback`.
-2. **Test suite (on demand):** `npm run evals` sends 9 realistic artist requests across the desks to the real agent (same prompt, same model) and scores each one:
+2. **Test suite (on demand):** `npm run evals` sends 10 realistic artist requests across the desks to the real agent (same prompt, same model) and scores each one:
    - **Automatic checks:** did it ask before assuming? Did it produce the document? Did it search the directory before naming venues? Did it avoid invented stats and repeating an SSN?
    - **AI grader:** scores each answer 1–5 against a written rubric.
    - `npm run evals -- --feedback` also prints recent 👎 notes from real artists. Turn repeat complaints into new cases in `scripts/evals/cases.ts`.
@@ -181,3 +181,31 @@ Two halves, both built in:
 **The loop:** artists 👎 something → add it as a case → change the desk brief in `lib/desks/config.ts` or the core prompt in `lib/agent/system-prompt.ts` → `npm run evals` → ship when the score goes up and nothing regresses.
 
 To run evals locally, put `AI_GATEWAY_API_KEY=...` in a `.env.local` file at the repo root (never commit it), then run `npm run evals`.
+
+---
+
+## 8. Content engine: video + exports (phase 2)
+
+```mermaid
+flowchart LR
+  Chat["Desk agent"] -- create_video --> Spec["VideoSpec<br/>(scenes · format · style)"]
+  Spec --> Compile["lib/video/hyperframes.ts<br/>deterministic compiler"]
+  Compile --> Preview["Live preview<br/>(chat card + Library)"]
+  Compile --> Zip["HyperFrames project .zip"]
+  Zip -- "Render MP4" --> HeyGen["HeyGen cloud<br/>/v3/hyperframes/renders"]
+  Zip -- download --> CLI["npx hyperframes render<br/>(artist's computer)"]
+  Lib["Library output (Markdown)"] --> PPTX["PowerPoint .pptx<br/>(in browser, branded)"]
+  Lib -- Composio --> Slides["Google Slides"]
+  Lib -- Composio --> Docs["Google Docs"]
+  Lib -- Composio --> Canva["Canva design"]
+```
+
+- **Video:** the agent never writes raw HTML. It fills a small script (scenes, format, style), and code compiles it into a HyperFrames composition. Verified with the official CLI: `hyperframes lint` (0 errors) and `hyperframes snapshot` frames render correctly.
+  - **Render MP4** uses HeyGen's cloud (same API the `hyperframes cloud render` command uses). Needs `HEYGEN_API_KEY`.
+  - **Project (.zip)** is a standard HyperFrames project: unzip → `npm run render` (Node 22+ and FFmpeg), `npm run dev` to edit live, `npm run publish` for a share link.
+- **Exports** (Library editor → Export):
+  - **PowerPoint:** built in the browser, Artispreneur brand (red/gold, Georgia/Arial). No setup.
+  - **Google Slides / Google Docs:** Composio actions `GOOGLESLIDES_CREATE_SLIDES_MARKDOWN` and `GOOGLEDOCS_CREATE_DOCUMENT_MARKDOWN` on the artist's connected account.
+  - **Canva:** Composio `CANVA_POST_DESIGNS` creates a new presentation design; the .pptx downloads alongside so the artist can import the content (Canva's API has no "fill from text" call).
+  - Artists connect Canva / Google Slides / Docs / OneDrive on **Connections**. Needs `COMPOSIO_API_KEY` plus each toolkit's auth config enabled in the Composio dashboard.
+- **Homepage:** "How it works" is now a live, auto-playing agent console demo (Ask → Build → Ship) with a "Ships to" strip, linking to `/app/desks`.

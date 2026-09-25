@@ -30,6 +30,8 @@ const EnvSchema = z.object({
   RESEND_API_KEY: z.string().min(1).optional(),
   // Integrations (Composio)
   COMPOSIO_API_KEY: z.string().min(1).optional(),
+  // Video rendering (HyperFrames cloud)
+  HEYGEN_API_KEY: z.string().min(1).optional(),
   // Observability (Phase 5)
   SENTRY_DSN: z.string().url().optional(),
 });
@@ -50,6 +52,7 @@ const FEATURE_MAP: Array<{ feature: string; vars: Array<keyof AppEnv> }> = [
   { feature: "rostr", vars: ["ROSTR_API_URL", "ROSTR_API_KEY"] },
   { feature: "email", vars: ["RESEND_API_KEY"] },
   { feature: "integrations", vars: ["COMPOSIO_API_KEY"] },
+  { feature: "video_render", vars: ["HEYGEN_API_KEY"] },
   { feature: "sentry", vars: ["SENTRY_DSN"] },
 ];
 

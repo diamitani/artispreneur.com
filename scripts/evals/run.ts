@@ -17,6 +17,7 @@ import { z } from "zod";
 import { SYSTEM_PROMPT } from "../../lib/agent/system-prompt";
 import { agentModelId } from "../../lib/agent/model";
 import { DESKS, ITEM_TYPE_IDS, buildDeskBrief } from "../../lib/desks/config";
+import { MAX_SCENES, VIDEO_FORMATS, VIDEO_STYLES, normalizeSpec, specToMarkdown } from "../../lib/video/hyperframes";
 import { CASES, type EvalCase } from "./cases";
 
 try {
@@ -63,6 +64,26 @@ function evalTools(docs: Doc[]) {
       execute: async ({ title, content }) => {
         docs.push({ title, content });
         return { saved: true, note: "Summarize what you made in one or two sentences." };
+      },
+    }),
+    create_video: tool({
+      description:
+        "Create a short promo / announcement / lyric-teaser VIDEO (HyperFrames kinetic text). Use whenever the artist wants a video, clip, teaser, or countdown.",
+      inputSchema: z.object({
+        title: z.string().min(1).max(120),
+        format: z.enum(Object.keys(VIDEO_FORMATS) as [keyof typeof VIDEO_FORMATS, ...(keyof typeof VIDEO_FORMATS)[]]),
+        style: z.enum(Object.keys(VIDEO_STYLES) as [keyof typeof VIDEO_STYLES, ...(keyof typeof VIDEO_STYLES)[]]),
+        artist: z.string().max(60).optional(),
+        scenes: z
+          .array(z.object({ headline: z.string().min(1).max(90), sub: z.string().max(140).optional(), seconds: z.number().min(1.5).max(8) }))
+          .min(1)
+          .max(MAX_SCENES),
+        cta: z.string().max(80).optional(),
+      }),
+      execute: async (input) => {
+        const spec = normalizeSpec(input);
+        docs.push({ title: spec.title, content: specToMarkdown(spec) });
+        return { saved: true, note: "Video previewed in chat. Summarize it in one sentence." };
       },
     }),
     search_directory: tool({

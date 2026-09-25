@@ -66,6 +66,34 @@ export const CURATED_TOOLKITS: CuratedToolkit[] = [
     accent: "#1a73e8",
   },
   {
+    slug: "canva",
+    name: "Canva",
+    blurb: "Flyers, covers, and decks — agents start designs from your desk work.",
+    initial: "C",
+    accent: "#00c4cc",
+  },
+  {
+    slug: "googleslides",
+    name: "Google Slides",
+    blurb: "Pitch decks and label meetings — send any desk output straight to Slides.",
+    initial: "S",
+    accent: "#f4b400",
+  },
+  {
+    slug: "googledocs",
+    name: "Google Docs",
+    blurb: "Bios, press releases, and plans — open desk outputs as shareable Docs.",
+    initial: "D",
+    accent: "#4285f4",
+  },
+  {
+    slug: "one_drive",
+    name: "OneDrive",
+    blurb: "PowerPoint and Office files — keep decks and docs in your Microsoft cloud.",
+    initial: "O",
+    accent: "#0078d4",
+  },
+  {
     slug: "googlecalendar",
     name: "Google Calendar",
     blurb: "Gigs, sessions, and deadlines — keep your schedule in sync.",
@@ -326,4 +354,36 @@ export async function disconnectAccount(
   );
   if (!res.configured) return { configured: false };
   return { configured: true, ok: res.ok };
+}
+
+export type ExecuteResult =
+  | { configured: false }
+  | { configured: true; ok: true; data: unknown }
+  | { configured: true; ok: false; error: string };
+
+/**
+ * Run one Composio tool as a user (POST /api/v3.1/tools/execute/{slug}).
+ * Pass structured `args`, or a natural-language `text` task when the tool's
+ * schema isn't pinned down (Composio fills the arguments).
+ */
+export async function executeTool(
+  userId: string,
+  toolSlug: string,
+  input: { args: Record<string, unknown>; connectedAccountId?: string } | { text: string; connectedAccountId?: string },
+): Promise<ExecuteResult> {
+  const body: Record<string, unknown> = { user_id: userId };
+  if (input.connectedAccountId) body.connected_account_id = input.connectedAccountId;
+  if ("args" in input) body.arguments = input.args;
+  else body.text = input.text;
+  const res = await composioFetch(`/tools/execute/${encodeURIComponent(toolSlug)}`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+  if (!res.configured) return { configured: false };
+  if (!res.ok) return { configured: true, ok: false, error: `The app returned an error (${res.status}).` };
+  const d = res.data as { successful?: boolean; error?: unknown; data?: unknown } | null;
+  if (d && d.successful === false) {
+    return { configured: true, ok: false, error: typeof d.error === "string" ? d.error : "The app couldn't complete that." };
+  }
+  return { configured: true, ok: true, data: d?.data ?? d };
 }

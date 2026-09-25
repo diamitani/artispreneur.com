@@ -27,6 +27,7 @@ export const ITEM_TYPES = {
   captions: "Caption set",
   video_concept: "Video concept",
   newsletter: "Newsletter",
+  video: "Video",
 } as const;
 export type ItemType = keyof typeof ITEM_TYPES;
 export const ITEM_TYPE_IDS = Object.keys(ITEM_TYPES) as ItemType[];
@@ -193,7 +194,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
     name: "Content Desk",
     tagline: "Captions, threads, video concepts, and newsletters.",
     accent: "#2563eb",
-    itemTypes: ["captions", "video_concept", "newsletter", "plan", "doc"],
+    itemTypes: ["video", "captions", "video_concept", "newsletter", "plan", "doc"],
     starters: [
       {
         title: "5 posts for my single",
@@ -201,9 +202,9 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
           "Write 5 social posts about my new single, each tailored to a platform (IG, TikTok, X, Threads, YouTube Shorts). Ask me the song title, vibe, and release date first.",
       },
       {
-        title: "Video concept",
+        title: "Make a promo video",
         prompt:
-          "Give me 3 short-form video concepts for my song I can shoot on a phone with no budget: hook, shot list, caption. Ask me about the song first.",
+          "Make me a 10–15 second vertical promo video for my release (kinetic text, ready for Reels/TikTok/Shorts). Ask me for my artist name, the release title and date, and the vibe first.",
       },
       {
         title: "Fan newsletter",
@@ -212,7 +213,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       },
     ],
     brief:
-      "You are working in the artist's CONTENT DESK — the lead department. Write platform-native content: hooks in the first line, correct lengths per platform, and a clear call to action.",
+      "You are working in the artist's CONTENT DESK — the lead department. Write platform-native content: hooks in the first line, correct lengths per platform, and a clear call to action. For any promo video, lyric teaser, announcement clip, or countdown, use create_video to build a real HyperFrames video (it previews in chat and renders to MP4) instead of only describing one.",
   },
 };
 
@@ -267,6 +268,7 @@ export interface DeskItem {
   conversation_id: string | null;
   canvas_x: number | null;
   canvas_y: number | null;
+  payload?: Record<string, unknown> | null;
   created_at: string;
   updated_at: string;
 }

@@ -12,7 +12,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { artispreneurAdapter } from "@/lib/agent/adapter";
 import type { StoredMessage } from "@/lib/agent/projects";
 import ArtispreneurThread, { type ThreadOptions } from "./ArtispreneurThread";
-import { CreateDocumentToolUI, DeskChatContext, SearchDirectoryToolUI } from "./ToolWidgets";
+import { CreateDocumentToolUI, CreateVideoToolUI, DeskChatContext, SearchDirectoryToolUI } from "./ToolWidgets";
 
 interface AgentChatProps {
   initialMessages?: StoredMessage[];
@@ -104,6 +104,7 @@ export default function AgentChat({
       <DeskChatContext.Provider value={deskCtx}>
         <SearchDirectoryToolUI />
         <CreateDocumentToolUI />
+        <CreateVideoToolUI />
         {onMessagesChange ? <PersistenceBridge onMessagesChange={onMessagesChange} /> : null}
         {seed ? <SeedBridge seed={seed} /> : null}
         <ArtispreneurThread

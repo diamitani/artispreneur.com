@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { EpkShowcase } from "@/components/marketing/EpkShowcase";
+import ConsoleDemo from "@/components/marketing/ConsoleDemo";
 import {
   HERO_HEADLINE,
   HERO_SUBHEAD,
@@ -10,6 +11,20 @@ import {
   getCourses,
   getCourse,
 } from "@/lib/content";
+
+const SHIPS_TO = [
+  { name: "Google Slides", color: "#f4b400" },
+  { name: "Google Docs", color: "#4285f4" },
+  { name: "Canva", color: "#00c4cc" },
+  { name: "PowerPoint", color: "#c43e1c" },
+  { name: "MP4 video", color: "#c0272d" },
+  { name: "Gmail", color: "#c0392b" },
+  { name: "Spotify", color: "#1db954" },
+  { name: "YouTube", color: "#ff0000" },
+  { name: "Instagram", color: "#c13584" },
+  { name: "TikTok", color: "#111111" },
+  { name: "Notion", color: "#000000" },
+];
 
 const PATHS = [
   {
@@ -69,6 +84,12 @@ export default function MarketingHome() {
                   Get the free business package
                 </Link>
               </div>
+              <a
+                href="#console"
+                className="mt-5 inline-block text-sm font-semibold text-ink-soft transition hover:text-brand"
+              >
+                See the agent console at work ↓
+              </a>
             </div>
             {heroCourse?.youtube_id && (
               <div>
@@ -107,44 +128,44 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* Three steps — what the intake produces */}
-      <section className="border-b border-line">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      {/* Agent console — the product, shown working */}
+      <section id="console" className="scroll-mt-20 border-b border-line bg-muted/60">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
           <SectionHeading
-            eyebrow="How it works"
-            title="Three steps, then it works for you."
+            eyebrow="The agent console"
+            title="Your whole music business, run from one screen."
+            sub="Six desks — Main, Business, Press, Release, Booking, and Content. Each has an agent that asks the right questions, builds the finished work, and ships it to the tools you already use."
             align="center"
-            className="mb-10"
+            className="mb-12"
           />
-          <div className="grid gap-6 md:grid-cols-3">
-            {[
-              {
-                step: "01",
-                title: "Describe where you are",
-                body: "“I have 12 songs out, no LLC, and I want to play ten shows.” Plain words — the agent handles the rest.",
-              },
-              {
-                step: "02",
-                title: "It builds the plan",
-                body: "“Here is your 14-item roadmap. I've started the EIN paperwork — review it when you're ready.”",
-              },
-              {
-                step: "03",
-                title: "It does the work",
-                body: "EPKs, bios, pitch lists, royalty registrations — produced with you, delivered to your workspace.",
-              },
-            ].map((s) => (
-              <div
-                key={s.step}
-                className="rounded-ap border border-line bg-card p-7 shadow-ap"
-              >
-                <p className="type-overline">{s.step}</p>
-                <h3 className="mt-2 font-display text-xl font-bold text-ink">
-                  {s.title}
-                </h3>
-                <p className="mt-2 leading-relaxed text-ink-soft">{s.body}</p>
-              </div>
-            ))}
+          <ConsoleDemo />
+          <div className="mt-12 flex flex-col items-center gap-4">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-faint">
+              Ships to the tools you already use
+            </p>
+            <ul className="flex max-w-4xl flex-wrap justify-center gap-2">
+              {SHIPS_TO.map((t) => (
+                <li
+                  key={t.name}
+                  className="inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1.5 text-sm text-ink-soft shadow-sm"
+                >
+                  <span
+                    className="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white"
+                    style={{ background: t.color }}
+                    aria-hidden
+                  >
+                    {t.name[0]}
+                  </span>
+                  {t.name}
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="/app/desks"
+              className="mt-4 rounded-ap bg-ink px-6 py-3 font-semibold text-white shadow-ap transition-colors hover:bg-brand hover:text-white"
+            >
+              Open your desks →
+            </Link>
           </div>
         </div>
       </section>

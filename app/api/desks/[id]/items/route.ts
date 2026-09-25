@@ -36,7 +36,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     .from("desk_items")
     .insert({ ...fields, ...slot, user_id: user.id, desk_id: desk.id, source: "manual" })
     .select(
-      "id, desk_id, type, title, body, status, source, conversation_id, canvas_x, canvas_y, created_at, updated_at",
+      "id, desk_id, type, title, body, status, source, conversation_id, canvas_x, canvas_y, payload, created_at, updated_at",
     )
     .single();
   if (error) return dbError(error, "add the item");

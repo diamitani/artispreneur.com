@@ -5,7 +5,7 @@ import { dbError, deskContext, getOwnedDesk, isUuid } from "@/lib/desks/server";
 type Params = { params: { id: string } };
 
 const ITEM_COLUMNS =
-  "id, desk_id, type, title, body, status, source, conversation_id, canvas_x, canvas_y, created_at, updated_at";
+  "id, desk_id, type, title, body, status, source, conversation_id, canvas_x, canvas_y, payload, created_at, updated_at";
 
 /** GET /api/desks/[id] — desk + Library items + saved conversations. */
 export async function GET(_req: NextRequest, { params }: Params) {

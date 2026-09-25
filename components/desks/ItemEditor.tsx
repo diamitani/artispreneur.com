@@ -24,6 +24,9 @@ import {
 } from "@/lib/desks/config";
 import { cn } from "@/lib/utils";
 import { deskFetch, downloadMarkdown, timeAgo } from "./ui";
+import { isVideoPayload } from "@/lib/video/hyperframes";
+import ExportMenu from "./ExportMenu";
+import VideoPanel from "./VideoPanel";
 
 interface Props {
   item: DeskItem;
@@ -50,7 +53,9 @@ export default function ItemEditor({
   const [body, setBody] = useState(item.body);
   const [type, setType] = useState<ItemType>(item.type);
   const [status, setStatus] = useState<ItemStatus>(item.status);
-  const [tab, setTab] = useState<"write" | "preview">(item.body ? "preview" : "write");
+  const [tab, setTab] = useState<"write" | "preview">(
+    item.body || item.type === "video" ? "preview" : "write",
+  );
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -221,6 +226,9 @@ export default function ItemEditor({
           ))}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
+          {tab === "preview" && isVideoPayload(item.payload) && (
+            <VideoPanel deskId={deskId} itemId={item.id} spec={item.payload.spec} />
+          )}
           {tab === "write" ? (
             <textarea
               value={body}
@@ -262,6 +270,9 @@ export default function ItemEditor({
             label=".md"
             icon={<DownloadSimple className="h-4 w-4" />}
           />
+          <span title={dirty ? "Save first to export" : undefined}>
+            <ExportMenu deskId={deskId} itemId={item.id} title={title} body={body} disabled={dirty || !body.trim()} />
+          </span>
           <IconAction onClick={refine} label="Refine with agent" icon={<MagicWand className="h-4 w-4" />} disabled={!body.trim()} />
           <button
             type="button"

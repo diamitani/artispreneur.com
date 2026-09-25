@@ -6,7 +6,9 @@ import {
   DOCUMENT_TOOL_NAME,
   EPK_VARIANT_TOOL_NAME,
   EPK_VALIDATE_TOOL_NAME,
+  VIDEO_TOOL_NAME,
   createDirectorySearchTool,
+  createVideoTool,
   createDocumentTool,
   createEpkVariantTool,
   createEpkValidateTool,
@@ -173,6 +175,7 @@ export async function POST(req: NextRequest) {
       [DOCUMENT_TOOL_NAME]: createDocumentTool(desk ?? undefined),
       [EPK_VARIANT_TOOL_NAME]: createEpkVariantTool(),
       [EPK_VALIDATE_TOOL_NAME]: createEpkValidateTool(),
+      [VIDEO_TOOL_NAME]: createVideoTool(desk ?? undefined),
     };
     const result = await streamText({
       model: gateway(modelId),

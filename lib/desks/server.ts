@@ -40,7 +40,9 @@ export function isMissingTable(err: PgError | null | undefined): boolean {
   return (
     err.code === "42P01" ||
     err.code === "PGRST205" ||
-    /does not exist|could not find the table/i.test(err.message ?? "")
+    err.code === "42703" ||
+    err.code === "PGRST204" ||
+    /does not exist|could not find the (table|'payload' column)/i.test(err.message ?? "")
   );
 }
 
@@ -48,7 +50,8 @@ export function dbError(err: PgError, context: string): NextResponse {
   if (isMissingTable(err)) {
     return NextResponse.json(
       {
-        error: "Desks need a one-time database setup: run supabase/migrations/009_desks.sql in the Supabase SQL editor.",
+        error:
+          "Desks need a one-time database setup: run supabase/migrations/009_desks.sql and 010_desk_item_payload.sql in the Supabase SQL editor.",
         setup_required: true,
       },
       { status: 503 },
@@ -189,6 +192,7 @@ export async function saveAgentItem(
     type: ItemType;
     title: string;
     body: string;
+    payload?: Record<string, unknown>;
   },
 ): Promise<string | null> {
   const slot = await nextCanvasSlot(sb, args.deskId);
@@ -201,6 +205,7 @@ export async function saveAgentItem(
       type: args.type,
       title: args.title,
       body: args.body,
+      ...(args.payload ? { payload: args.payload } : {}),
       source: "agent",
       status: "draft",
       ...slot,
