@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { DirectoryClient } from "./DirectoryClient";
+import HumanServicesStub from "@/components/directory/HumanServicesStub";
 import {
   createServerAuthClient,
   createServiceClient,
@@ -8,22 +9,25 @@ import {
 } from "@/lib/supabase/server";
 import { getDirectoryFacets, searchDirectory } from "@/lib/directory";
 import { getDirectoryListings, getDirectoryCategories } from "@/lib/content";
+import { hasDirectoryUnlock } from "@/lib/entitlements";
 
 export const metadata = {
   title: "Industry Directory — 41,810+ venues & contacts",
   description:
-    "One of the largest music-industry directories an independent artist can search: 41,810+ venues, studios, curators, press, radio, and blogs. Search like a data platform; unlock contacts in your Workspace.",
+    "One of the largest music-industry directories an independent artist can search: 41,810+ venues, studios, curators, press, radio, and blogs. Browse free; unlock contacts and CSV with All-Access.",
 };
 
 const DIRECTORY_TOTAL = "41,810";
 
+export type DirectoryAccessTier = "public" | "free" | "paid";
+
 /**
- * Directory page — server component. Signed-in users get the authed tier
- * (contacts visible); everyone else gets the public view. Falls back to the
- * public sample set when Supabase is offline so the surface never looks empty.
+ * Directory page — server component.
+ * WL-7: browse is live for everyone; contacts + CSV require All-Access/Label.
+ * Falls back to the public sample set when Supabase is offline.
  */
 export default async function DirectoryPage() {
-  let tier: "public" | "authed" = "public";
+  let tier: DirectoryAccessTier = "public";
   let initialResults: unknown[] = [];
   let initialTotal = 0;
   let facets = {
@@ -39,12 +43,12 @@ export default async function DirectoryPage() {
       const {
         data: { user },
       } = await auth.auth.getUser();
-      const authed = user !== null;
-      tier = authed ? "authed" : "public";
-
       const sb = createServiceClient();
+      const paid = user ? await hasDirectoryUnlock(sb, user.id) : false;
+      tier = paid ? "paid" : user ? "free" : "public";
+
       const [page, f] = await Promise.all([
-        searchDirectory(sb, { limit: 24, sort: "region", dir: "asc" }, { authed }),
+        searchDirectory(sb, { limit: 24, sort: "region", dir: "asc" }, { authed: paid }),
         getDirectoryFacets(sb),
       ]);
       initialResults = page.results;
@@ -80,22 +84,25 @@ export default async function DirectoryPage() {
     usingSample = true;
   }
 
+  const badge =
+    tier === "paid"
+      ? "Contacts unlocked"
+      : tier === "free"
+        ? "Upgrade for contacts"
+        : "Browse free · unlock contacts";
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
       <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <SectionHeading
           eyebrow="Industry directory"
           title="The industry Rolodex — built to search."
-          sub={`One of the largest music-industry contact graphs available to independent artists: ${DIRECTORY_TOTAL}+ venues, studios, curators, press, radio, and blogs. Filter like a data platform. Save who matters. Unlock contacts in your Workspace.`}
+          sub={`One of the largest music-industry contact graphs available to independent artists: ${DIRECTORY_TOTAL}+ venues, studios, curators, press, radio, and blogs. Filter like a data platform. Browse free. Unlock contacts + CSV with All-Access.`}
           className="max-w-3xl"
         />
         <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col lg:items-end">
           <div className="flex flex-wrap gap-2 text-sm">
-            {[
-              `${DIRECTORY_TOTAL}+ listings`,
-              "Premium search & filters",
-              tier === "authed" ? "Contacts unlocked" : "Contacts via signup",
-            ].map((s) => (
+            {[`${DIRECTORY_TOTAL}+ listings`, "Premium search & filters", badge].map((s) => (
               <span
                 key={s}
                 className="rounded-full border border-line bg-card px-3 py-1.5 font-medium text-ink-soft shadow-sm"
@@ -104,19 +111,26 @@ export default async function DirectoryPage() {
               </span>
             ))}
           </div>
-          {tier === "public" ? (
-            <Link
-              href="/signup?next=/directory"
-              className="inline-flex items-center justify-center rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-            >
-              Sign up to unlock contacts →
-            </Link>
-          ) : (
+          {tier === "paid" ? (
             <Link
               href="/app/desks"
               className="inline-flex items-center justify-center rounded-ap bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand"
             >
               Open Workspace desks →
+            </Link>
+          ) : tier === "free" ? (
+            <Link
+              href="/pricing"
+              className="inline-flex items-center justify-center rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+            >
+              Unlock with All-Access →
+            </Link>
+          ) : (
+            <Link
+              href="/signup?next=/directory"
+              className="inline-flex items-center justify-center rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+            >
+              Sign up · then All-Access →
             </Link>
           )}
         </div>
@@ -135,6 +149,8 @@ export default async function DirectoryPage() {
         facets={facets}
         tier={tier}
       />
+
+      <HumanServicesStub />
     </div>
   );
 }

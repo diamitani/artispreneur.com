@@ -28,7 +28,8 @@ import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
 import { agentModelId } from "@/lib/agent/model";
 import { buildDeskBrief } from "@/lib/desks/config";
 import { getSkillAccessMap } from "@/lib/skills/access";
-import { buildDeskSkillFocus, buildSkillIndex } from "@/lib/skills/prompt";
+import { buildActiveSkillFocus, buildDeskSkillFocus, buildSkillIndex } from "@/lib/skills/prompt";
+import { asIntakeProfile, formatIntakeForSystem } from "@/lib/intake";
 import {
   getOwnedDesk,
   isUuid,
@@ -98,7 +99,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown };
+  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown };
   try {
     body = (await req.json()) as typeof body;
   } catch {
@@ -153,6 +154,29 @@ export async function POST(req: NextRequest) {
     }
   }
   system += buildSkillIndex(skillGate?.access ?? null);
+
+  // --- Active skill from /app/desks/go?skill= (inject playbook instruction) ---
+  const skillSlug =
+    typeof body.skillSlug === "string" ? body.skillSlug.trim().slice(0, 80) : "";
+  if (skillSlug) {
+    system += buildActiveSkillFocus(skillSlug);
+  }
+
+  // --- Intake questionnaire profile (personalize agents) ---
+  if (isSupabaseConfigured()) {
+    try {
+      const sb = desk?.sb ?? createServiceClient();
+      const { data: profileRow } = await sb
+        .from("profiles")
+        .select("intake")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      const intake = asIntakeProfile(profileRow?.intake);
+      if (intake) system += formatIntakeForSystem(intake);
+    } catch (err) {
+      console.error("[api/chat] intake:", err instanceof Error ? err.message : err);
+    }
+  }
 
   // --- RAG: retrieve Knowledge Base chunks for this turn (keyword; embeddings optional) ---
   let ragCitations: string[] = [];

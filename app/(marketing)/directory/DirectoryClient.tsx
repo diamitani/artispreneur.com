@@ -25,7 +25,8 @@ interface DirectoryClientProps {
   initialResults: DirectoryRow[];
   initialTotal: number;
   facets: DirectoryFacets;
-  tier: "public" | "authed";
+  /** public = anon; free = signed-in free tier; paid = All-Access/Label contacts+CSV */
+  tier: "public" | "free" | "paid";
 }
 
 type SortKey = "name" | "category" | "city" | "region";
@@ -236,11 +237,11 @@ export function DirectoryClient({
     try {
       const res = await fetch(`/api/directory/export?${params.toString()}`);
       if (res.status === 401) {
-        setExportMsg("Sign in first — then export unlocks with a paid plan.");
+        setExportMsg("Sign in first — then unlock CSV with All-Access.");
         return;
       }
       if (res.status === 402) {
-        setExportMsg("CSV export is a paid feature — upgrade in your workspace to unlock it.");
+        setExportMsg("CSV export unlocks with All-Access — upgrade on Pricing.");
         return;
       }
       if (!res.ok) throw new Error("Export failed — try again.");
@@ -394,11 +395,11 @@ export function DirectoryClient({
           </span>
         </div>
         <p className="mt-3 text-xs text-ink-faint">
-          Browse and search are free. Contact details unlock when you{" "}
-          <Link href="/login" className="font-semibold text-brand hover:underline">
-            sign in
+          Browse and search stay free ({"41,810"}+ listings). Contact details and CSV unlock with{" "}
+          <Link href="/pricing" className="font-semibold text-brand hover:underline">
+            All-Access
           </Link>{" "}
-          — CSV export is a paid feature.
+          ($9.99/mo).
         </p>
       </div>
 
@@ -493,14 +494,23 @@ export function DirectoryClient({
         </div>
       </div>
       <p className="mt-2 text-xs text-ink-faint">
-        {tier === "authed" ? (
-          <span className="font-semibold text-brand">Signed in — contacts visible</span>
+        {tier === "paid" ? (
+          <span className="font-semibold text-brand">All-Access — contacts + CSV unlocked</span>
+        ) : tier === "free" ? (
+          <>
+            Signed in on Free —{" "}
+            <Link href="/pricing" className="font-semibold text-brand hover:underline">
+              upgrade to All-Access
+            </Link>{" "}
+            to reveal contacts and export CSV.
+          </>
         ) : (
           <>
-            Contact details unlock when you sign in — free.{" "}
-            <Link href="/login" className="font-semibold text-brand hover:underline">
-              Sign in
-            </Link>
+            Browse free.{" "}
+            <Link href="/signup?next=/directory" className="font-semibold text-brand hover:underline">
+              Sign up
+            </Link>{" "}
+            then All-Access unlocks contacts + CSV.
           </>
         )}
       </p>
@@ -582,13 +592,16 @@ export function DirectoryClient({
                 </div>
 
                 <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-4">
-                  {tier === "authed" ? (
+                  {tier === "paid" ? (
                     <span className="min-w-0 truncate text-xs text-ink-soft">
                       {r.contact_email ?? r.contact_phone ?? "—"}
                     </span>
                   ) : (
-                    <Link href="/login" className="text-xs font-semibold text-brand hover:underline">
-                      🔒 Sign in to reveal contact
+                    <Link
+                      href={tier === "free" ? "/pricing" : "/signup?next=/directory"}
+                      className="text-xs font-semibold text-brand hover:underline"
+                    >
+                      {tier === "free" ? "🔒 Unlock with All-Access" : "🔒 Sign up · All-Access unlocks"}
                     </Link>
                   )}
                   <Link
@@ -677,15 +690,18 @@ export function DirectoryClient({
                   <td className="px-4 py-3 text-ink-soft">{canonicalCategory(r.category)}</td>
                   <td className="px-4 py-3 text-ink-soft">{locationOf(r)}</td>
                   <td className="px-4 py-3 text-xs">
-                    {tier === "authed" ? (
+                    {tier === "paid" ? (
                       <span className="block max-w-[220px] break-words text-ink-soft">
                         {r.contact_email && <span className="block">{r.contact_email}</span>}
                         {r.contact_phone && <span className="block">{r.contact_phone}</span>}
                         {!r.contact_email && !r.contact_phone && <span className="text-ink-faint">—</span>}
                       </span>
                     ) : (
-                      <Link href="/login" className="font-semibold text-brand hover:underline">
-                        🔒 Sign in to reveal
+                      <Link
+                        href={tier === "free" ? "/pricing" : "/signup?next=/directory"}
+                        className="font-semibold text-brand hover:underline"
+                      >
+                        {tier === "free" ? "🔒 All-Access" : "🔒 Unlock"}
                       </Link>
                     )}
                   </td>
@@ -782,8 +798,8 @@ export function DirectoryClient({
       </div>
 
       <p className="mt-6 text-xs text-ink-faint">
-        Signed-in artists reveal contact details and keep saved lists in their workspace.
-        Bulk CSV export is a paid feature.
+        Browse stays live for everyone. All-Access unlocks contacts and bulk CSV. Saved stars stay in
+        your browser until Workspace sync ships.
       </p>
     </div>
   );

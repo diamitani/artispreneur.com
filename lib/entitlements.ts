@@ -197,3 +197,17 @@ export async function authorizeServiceRun(
     return DENIED;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Directory unlock (WL-7)                                             */
+/* ------------------------------------------------------------------ */
+/* Browse/search stays free for everyone. Contact details + CSV export */
+/* unlock with All-Access (or Label). Fail closed.                     */
+
+/** True when the user may see directory contacts and export CSV. */
+export async function hasDirectoryUnlock(
+  sb: SupabaseClient,
+  userId: string,
+): Promise<boolean> {
+  return hasTierAtLeast(sb, userId, "all_access");
+}

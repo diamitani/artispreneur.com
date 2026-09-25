@@ -1,17 +1,18 @@
 import { NextResponse } from "next/server";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { PUBLIC_TABLE, FULL_TABLE } from "@/lib/directory";
+import { hasDirectoryUnlock } from "@/lib/entitlements";
 
 /**
  * GET /api/directory/[id] — single listing detail.
  *
- * TIER RULE (Patrick's call), enforced server-side:
- * - Anonymous: `directory_listings_public` — contacts never leave the server.
- * - Signed-in: `directory_listings` with contact_email / contact_phone visible.
+ * WL-7 access:
+ * - Anonymous / free signed-in: public view (no contacts).
+ * - All-Access / Label: full row with contact_email / contact_phone.
  */
 export async function GET(
-  req: Request,
-  { params }: { params: { id: string } }
+  _req: Request,
+  { params }: { params: { id: string } },
 ) {
   if (!isSupabaseConfigured()) {
     return NextResponse.json(
@@ -21,11 +22,12 @@ export async function GET(
   }
 
   const user = await getRequestUser();
-  const authed = user !== null;
-  const table = authed ? FULL_TABLE : PUBLIC_TABLE;
+  const sb = createServiceClient();
+  const paid = user ? await hasDirectoryUnlock(sb, user.id) : false;
+  const table = paid ? FULL_TABLE : PUBLIC_TABLE;
+  const tier_applied = paid ? "paid" : user ? "free" : "public";
 
   try {
-    const sb = createServiceClient();
     const { data, error } = await sb
       .from(table)
       .select("*")
@@ -37,7 +39,7 @@ export async function GET(
     }
 
     return NextResponse.json({
-      tier_applied: authed ? "authed" : "public",
+      tier_applied,
       listing: data,
     });
   } catch (e) {

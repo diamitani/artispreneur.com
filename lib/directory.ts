@@ -1,12 +1,13 @@
 /**
  * Directory data layer — real Supabase queries (Patrick's access tiers).
  *
- * - Anonymous: `directory_listings_public` (14 columns, NO contact_email /
+ * - Browse (everyone): `directory_listings_public` (NO contact_email /
  *   contact_phone — enforced by the view, not by trust).
- * - Signed-in: `directory_listings` (contacts visible).
+ * - Contacts (All-Access / Label): `directory_listings` when callers pass
+ *   `authed: true` after hasDirectoryUnlock.
  *
  * All queries run server-side with the service-role client; callers pass
- * `authed` and this module picks the source. Full-text-ish search, facets,
+ * `authed` (meaning contacts-entitled) and this module picks the source. Full-text-ish search, facets,
  * sorting, and pagination included.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";

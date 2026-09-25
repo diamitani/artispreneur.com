@@ -116,7 +116,7 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
     const skill = getSkill(initialSkill);
     if (!skill) return;
     skillStarted.current = true;
-    showChat({ kind: "new", seed: skill.starter });
+    showChat({ kind: "new", seed: skill.starter, skillSlug: skill.slug });
     window.history.replaceState(null, "", `/app/desks/${deskId}`);
   }, [data, initialSkill, deskId, showChat]);
 

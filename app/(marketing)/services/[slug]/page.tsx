@@ -83,8 +83,11 @@ function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: bo
 
       {!flagship && (
         <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <strong>Lab — coming soon.</strong> This skill stays in the catalog but is not in the weekend flagship set.
-          It is not runnable from &quot;Run it&quot; yet. Browse flagship skills or ask in Workspace for general help.
+          <strong>Lab — coming soon.</strong> Not in the weekend flagship set and not runnable from &quot;Run it&quot; yet.{" "}
+          <Link href="/services#request-skill" className="font-semibold underline">
+            Request this skill
+          </Link>{" "}
+          so we prioritize the next Lab drop — or browse the 12 flagship skills.
         </p>
       )}
 

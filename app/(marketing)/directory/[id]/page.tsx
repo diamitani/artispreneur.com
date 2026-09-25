@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { PUBLIC_TABLE, canonicalCategory } from "@/lib/directory";
+import {
+  createServerAuthClient,
+  createServiceClient,
+  isSupabaseConfigured,
+} from "@/lib/supabase/server";
+import { PUBLIC_TABLE, FULL_TABLE, canonicalCategory } from "@/lib/directory";
+import { hasDirectoryUnlock } from "@/lib/entitlements";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 
 export async function generateMetadata({ params }: { params: { id: string } }) {
@@ -26,9 +31,16 @@ export async function generateMetadata({ params }: { params: { id: string } }) {
 export default async function DirectoryDetailPage({ params }: { params: { id: string } }) {
   if (!isSupabaseConfigured()) notFound();
 
+  const auth = createServerAuthClient();
+  const {
+    data: { user },
+  } = await auth.auth.getUser();
   const sb = createServiceClient();
+  const paid = user ? await hasDirectoryUnlock(sb, user.id) : false;
+  const table = paid ? FULL_TABLE : PUBLIC_TABLE;
+
   const { data: listing, error } = await sb
-    .from(PUBLIC_TABLE)
+    .from(table)
     .select("*")
     .eq("id", params.id)
     .single();
@@ -64,25 +76,17 @@ export default async function DirectoryDetailPage({ params }: { params: { id: st
           <h1 className="mt-4 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             {listing.name}
           </h1>
-          {location && (
-            <p className="mt-2 text-ink-soft">{location}</p>
-          )}
+          {location && <p className="mt-2 text-ink-soft">{location}</p>}
         </div>
 
         <div className="grid gap-8 px-6 py-8 sm:px-8 md:grid-cols-2">
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-faint">
-              About
-            </h2>
-            <p className="mt-3 text-ink-soft">
-              {listing.description || "No description available."}
-            </p>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-faint">About</h2>
+            <p className="mt-3 text-ink-soft">{listing.description || "No description available."}</p>
 
             {listing.genre && listing.genre.length > 0 && (
               <div className="mt-6">
-                <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-faint">
-                  Genres
-                </h3>
+                <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-faint">Genres</h3>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {listing.genre.map((g: string) => (
                     <span
@@ -98,9 +102,7 @@ export default async function DirectoryDetailPage({ params }: { params: { id: st
           </div>
 
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-faint">
-              Contact
-            </h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-faint">Contact</h2>
             <div className="mt-3 space-y-3">
               {listing.url && (
                 <a
@@ -112,20 +114,37 @@ export default async function DirectoryDetailPage({ params }: { params: { id: st
                   {listing.url} ↗
                 </a>
               )}
-              <div className="rounded-ap border border-dashed border-line bg-bg p-4">
-                <p className="text-sm text-ink-soft">
-                  <Link href="/login" className="font-semibold text-brand hover:underline">
-                    Sign in
-                  </Link>{" "}
-                  to see email and phone for this listing.
-                </p>
-              </div>
+              {paid ? (
+                <div className="rounded-ap border border-line bg-bg p-4 text-sm text-ink-soft">
+                  {listing.contact_email && (
+                    <p>
+                      <span className="font-semibold text-ink">Email:</span> {listing.contact_email}
+                    </p>
+                  )}
+                  {listing.contact_phone && (
+                    <p className="mt-1">
+                      <span className="font-semibold text-ink">Phone:</span> {listing.contact_phone}
+                    </p>
+                  )}
+                  {!listing.contact_email && !listing.contact_phone && (
+                    <p className="text-ink-faint">No contact on file for this listing.</p>
+                  )}
+                </div>
+              ) : (
+                <div className="rounded-ap border border-dashed border-line bg-bg p-4">
+                  <p className="text-sm text-ink-soft">
+                    Contact details unlock with{" "}
+                    <Link href="/pricing" className="font-semibold text-brand hover:underline">
+                      All-Access
+                    </Link>{" "}
+                    ($9.99/mo). Browse stays free.
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="mt-6">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-faint">
-                Details
-              </h3>
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-ink-faint">Details</h3>
               <dl className="mt-3 space-y-2 text-sm">
                 <div className="flex justify-between">
                   <dt className="text-ink-faint">Source</dt>
@@ -134,9 +153,7 @@ export default async function DirectoryDetailPage({ params }: { params: { id: st
                 <div className="flex justify-between">
                   <dt className="text-ink-faint">Added</dt>
                   <dd className="font-medium text-ink">
-                    {listing.created_at
-                      ? new Date(listing.created_at).toLocaleDateString()
-                      : "—"}
+                    {listing.created_at ? new Date(listing.created_at).toLocaleDateString() : "—"}
                   </dd>
                 </div>
               </dl>
@@ -145,28 +162,30 @@ export default async function DirectoryDetailPage({ params }: { params: { id: st
         </div>
       </div>
 
-      <div className="mt-8 rounded-ap border border-line bg-brand/5 p-6">
-        <SectionHeading
-          eyebrow="Go further"
-          title="Unlock full contact details"
-          sub="Sign in to see email and phone for every listing in the directory. Upgrade to Pro for bulk CSV export."
-          className="mb-4"
-        />
-        <div className="flex flex-wrap gap-3">
-          <Link
-            href="/login"
-            className="rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-ap hover:bg-brand-deep"
-          >
-            Sign in free
-          </Link>
-          <Link
-            href="/directory"
-            className="rounded-ap border border-line bg-bg px-5 py-2.5 text-sm font-semibold text-ink hover:border-brand"
-          >
-            Browse directory
-          </Link>
+      {!paid && (
+        <div className="mt-8 rounded-ap border border-line bg-brand/5 p-6">
+          <SectionHeading
+            eyebrow="Go further"
+            title="Unlock contacts + CSV"
+            sub="All-Access reveals email and phone across the 41,810+ Rolodex and unlocks bulk CSV export. Browse and search stay free."
+            className="mb-4"
+          />
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href={user ? "/pricing" : "/signup?next=/directory"}
+              className="rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-ap hover:bg-brand-deep"
+            >
+              {user ? "Go All-Access" : "Sign up · then All-Access"}
+            </Link>
+            <Link
+              href="/directory"
+              className="rounded-ap border border-line bg-bg px-5 py-2.5 text-sm font-semibold text-ink hover:border-brand"
+            >
+              Browse directory
+            </Link>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
