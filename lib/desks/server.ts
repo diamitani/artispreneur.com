@@ -34,25 +34,38 @@ interface PgError {
   message?: string;
 }
 
-/** True when the desks migration hasn't been run yet. */
+/** Which part of the desks schema the database is missing, if any. */
+function schemaProblem(err: PgError | null | undefined): "table" | "column" | null {
+  if (!err) return null;
+  const msg = err.message ?? "";
+  if (err.code === "42P01" || err.code === "PGRST205" || /relation .* does not exist|could not find the table/i.test(msg)) {
+    return "table";
+  }
+  if (err.code === "42703" || err.code === "PGRST204" || /column .* does not exist|could not find the .* column/i.test(msg)) {
+    return "column";
+  }
+  return null;
+}
+
+/** True when the desks migrations haven't (fully) landed yet. */
 export function isMissingTable(err: PgError | null | undefined): boolean {
-  if (!err) return false;
-  return (
-    err.code === "42P01" ||
-    err.code === "PGRST205" ||
-    err.code === "42703" ||
-    err.code === "PGRST204" ||
-    /does not exist|could not find the (table|'payload' column)/i.test(err.message ?? "")
-  );
+  return schemaProblem(err) !== null;
 }
 
 export function dbError(err: PgError, context: string): NextResponse {
-  if (isMissingTable(err)) {
+  const problem = schemaProblem(err);
+  if (problem) {
+    // Schema names only, never row data, so it's safe to show the artist.
+    const detail = `${err.code ?? "error"}: ${(err.message ?? "").slice(0, 300)}`;
+    console.error(`[desks] schema problem while trying to ${context}:`, detail);
     return NextResponse.json(
       {
         error:
-          "Desks need a one-time database setup: run supabase/migrations/009_desks.sql and 010_desk_item_payload.sql in the Supabase SQL editor.",
+          problem === "table"
+            ? "The desks tables aren't visible to the app yet. Run the setup SQL below in the Supabase project this site uses."
+            : "The desks tables exist but are missing a column (usually 010 ran before 009). Run the setup SQL below.",
         setup_required: true,
+        detail,
       },
       { status: 503 },
     );

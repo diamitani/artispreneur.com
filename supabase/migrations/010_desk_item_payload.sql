@@ -3,3 +3,6 @@
 -- links (Google Slides/Docs, Canva). Run after 009. Idempotent.
 
 alter table desk_items add column if not exists payload jsonb;
+
+-- Make the new schema visible to the API immediately.
+notify pgrst, 'reload schema';

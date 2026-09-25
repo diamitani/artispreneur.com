@@ -164,6 +164,7 @@ export class DeskApiError extends Error {
     message: string,
     public status: number,
     public setupRequired: boolean,
+    public detail?: string,
   ) {
     super(message);
   }
@@ -174,9 +175,14 @@ export async function deskFetch<T>(url: string, init?: RequestInit): Promise<T> 
     ...init,
     headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
   });
-  const data = (await res.json().catch(() => ({}))) as { error?: string; setup_required?: boolean };
+  const data = (await res.json().catch(() => ({}))) as { error?: string; setup_required?: boolean; detail?: string };
   if (!res.ok) {
-    throw new DeskApiError(data.error ?? `Request failed (${res.status})`, res.status, Boolean(data.setup_required));
+    throw new DeskApiError(
+      data.error ?? `Request failed (${res.status})`,
+      res.status,
+      Boolean(data.setup_required),
+      data.detail,
+    );
   }
   return data as T;
 }
@@ -219,28 +225,54 @@ export function useDeskDetail(deskId: string) {
 /* States                                                               */
 /* ------------------------------------------------------------------ */
 
-export function SetupRequired({ message }: { message: string }) {
+const FIX_SQL = `-- If this errors with: relation "desk_items" does not exist
+-- run supabase/migrations/009_desks.sql first, then run this again.
+alter table public.desk_items add column if not exists payload jsonb;
+
+-- Make new tables visible to the app immediately.
+notify pgrst, 'reload schema';`;
+
+export function SetupRequired({ message, detail }: { message: string; detail?: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(FIX_SQL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
   return (
-    <div className="mx-auto max-w-xl px-6 py-20">
+    <div className="mx-auto max-w-2xl px-6 py-16">
       <div className="rounded-2xl border border-line bg-card p-8 shadow-ap">
         <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gold-soft text-gold">
           <Database className="h-6 w-6" weight="duotone" aria-hidden />
         </span>
         <h1 className="mt-5 font-display text-2xl font-bold text-ink">Desks need a one-time setup</h1>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">{message}</p>
-        <ol className="mt-5 space-y-2 text-sm text-ink">
+        <ol className="mt-5 list-decimal space-y-2 pl-5 text-sm text-ink">
           <li>
-            <span className="font-semibold">1.</span> Open your Supabase project → <b>SQL Editor</b> → <b>New query</b>.
+            Open the Supabase project this site uses → <b>SQL Editor</b> → <b>New query</b>.
           </li>
-          <li>
-            <span className="font-semibold">2.</span> Paste the contents of{" "}
-            <code className="rounded bg-muted px-1.5 py-0.5 text-xs">supabase/migrations/009_desks.sql</code> and click{" "}
-            <b>Run</b>.
-          </li>
-          <li>
-            <span className="font-semibold">3.</span> Refresh this page. Your six desks are created automatically.
-          </li>
+          <li>Paste the SQL below and click <b>Run</b>.</li>
+          <li>Refresh this page. Your six desks are created automatically.</li>
         </ol>
+        <div className="relative mt-4">
+          <pre className="overflow-x-auto rounded-lg bg-ink p-4 text-[12px] leading-relaxed text-white/90">{FIX_SQL}</pre>
+          <button
+            type="button"
+            onClick={copy}
+            className="absolute right-2 top-2 rounded-md bg-white/10 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-white/20"
+          >
+            {copied ? "Copied" : "Copy"}
+          </button>
+        </div>
+        {detail && (
+          <p className="mt-4 rounded-lg bg-muted px-3 py-2 font-mono text-[11px] text-ink-soft">
+            Database said: {detail}
+          </p>
+        )}
       </div>
     </div>
   );

@@ -108,7 +108,7 @@ export default function DeskWorkspace({ deskId }: { deskId: string }) {
     setEditingId(item.id);
   };
 
-  if (error?.setupRequired) return <SetupRequired message={error.message} />;
+  if (error?.setupRequired) return <SetupRequired message={error.message} detail={error.detail} />;
   if (error) {
     return (
       <div className="mx-auto max-w-xl px-6 py-20 text-center">
