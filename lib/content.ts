@@ -582,4 +582,4 @@ export const FLYWHEEL_LINE =
 export const TEAM_SECTION_HEADLINE =
   "Every artist is an entrepreneur. And every entrepreneur needs a team.";
 export const TEAM_SECTION_BODY =
-  "Agent services give you specialized help for the jobs that move a career — EPK, bio, release, booking, content — while your Workspace is the dashboard that holds it together. Six desks (Main, Business, Press, Release, Booking, Content), each with a personalized agent after intake. The Workspace is the moat: your work, your Library, your agents, in one place.";
+  "Your Workspace is the ops command center for running a music business — boards and tasks across Release, Press, Booking, Business, and Content, with desk agents that help on the work in context. Six desks (Main, Business, Press, Release, Booking, Content), each with a personalized agent after Intake. Chat is the agent layer; the Workspace is where the business actually runs. Full project-manager boards ship in a follow-up — today you get desks, Library, and agents you can open now.";

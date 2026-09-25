@@ -127,12 +127,18 @@ export default function MarketingHome() {
               </li>
             ))}
           </ul>
-          <div className="mt-10 text-center">
+          <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-ink-soft">
+            Desks are live today. Cross-desk project boards / business-ops UI
+            for indie artists is ticket{" "}
+            <span className="font-semibold text-ink">AP-A1</span> — we
+            don&apos;t fake a kanban that isn&apos;t shipping in this release.
+          </p>
+          <div className="mt-6 text-center">
             <Link
               href="/signup?next=/app/desks"
               className="inline-flex rounded-ap bg-ink px-6 py-3 font-semibold text-white shadow-ap transition-colors hover:bg-brand"
             >
-              Sign up to open your desks →
+              Sign up to open your Workspace →
             </Link>
           </div>
         </div>

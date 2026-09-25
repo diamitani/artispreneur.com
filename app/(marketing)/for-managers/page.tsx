@@ -19,7 +19,7 @@ const POINTS = [
   },
   {
     title: "Start now; roster board ships next",
-    body: "Today: sign up, set up a Workspace, run desks for the artists you manage. Label pricing ($99/mo per artist seat) is on /pricing. Full multi-artist kanban / PM UI is a follow-up — this page is the honest setup entry, not a fake board.",
+    body: "Today: sign up, set up a Workspace, run desks for the artists you manage. Label pricing ($99/mo per artist seat) is on /pricing. Full multi-artist roster kanban / PM UI is a follow-up (alongside artist ops boards in AP-A1) — this page is the honest setup entry, not a fake board.",
   },
 ];
 
