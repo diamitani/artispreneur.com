@@ -70,12 +70,27 @@
 
     <!-- KEY FIGURES BAR -->
     <div id="draw" style="display:grid;grid-template-columns:repeat(4,1fr);background:#FFFFFF;border-bottom:1px solid #EEEEEE">
-      <sc-for list="{{ liveStats }}" as="s" hint-placeholder-count="4">
+      
         <div style="display:flex;flex-direction:column;gap:8px;padding:36px 28px;border-right:1px solid #EEEEEE">
-          <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:38px;line-height:1;color:#CC0000">{{ s.value }}</span>
-          <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">{{ s.label }}</span>
+          <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:38px;line-height:1;color:#CC0000">45–75</span>
+          <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Minute Headline Set</span>
         </div>
-      </sc-for>
+      
+        <div style="display:flex;flex-direction:column;gap:8px;padding:36px 28px;border-right:1px solid #EEEEEE">
+          <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:38px;line-height:1;color:#CC0000">500–3,000</span>
+          <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Typical Capacity</span>
+        </div>
+      
+        <div style="display:flex;flex-direction:column;gap:8px;padding:36px 28px;border-right:1px solid #EEEEEE">
+          <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:38px;line-height:1;color:#CC0000">1.5M+</span>
+          <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Spotify Monthly Listeners</span>
+        </div>
+      
+        <div style="display:flex;flex-direction:column;gap:8px;padding:36px 28px;border-right:1px solid #EEEEEE">
+          <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:38px;line-height:1;color:#CC0000">3B+</span>
+          <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">TikTok Views</span>
+        </div>
+      
     </div>
 
     <!-- DRAW & MARKETS -->
@@ -87,12 +102,47 @@
           <p style="margin:0;font-size:16px;line-height:1.75;color:#444444;text-wrap:pretty">A predominantly 18–24 audience concentrated in the Midwest, South, and East Coast metros, with strong secondary markets driven by TikTok and YouTube discovery. Streaming density maps closely to ticket conversion.</p>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#EEEEEE;border:1px solid #EEEEEE;border-radius:8px;overflow:hidden">
-          <sc-for list="{{ markets }}" as="m" hint-placeholder-count="8">
+          
             <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px 24px;background:#FFFFFF">
-              <span style="font-size:15px;font-weight:600;color:#111111">{{ m.city }}</span>
-              <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;color:#777777">{{ m.metric }}</span>
+              <span style="font-size:15px;font-weight:600;color:#111111">St. Louis, MO</span>
+              <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;color:#777777">Home market</span>
             </div>
-          </sc-for>
+          
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px 24px;background:#FFFFFF">
+              <span style="font-size:15px;font-weight:600;color:#111111">Atlanta, GA</span>
+              <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;color:#777777">Top 5 streaming</span>
+            </div>
+          
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px 24px;background:#FFFFFF">
+              <span style="font-size:15px;font-weight:600;color:#111111">Chicago, IL</span>
+              <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;color:#777777">Top 5 streaming</span>
+            </div>
+          
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px 24px;background:#FFFFFF">
+              <span style="font-size:15px;font-weight:600;color:#111111">Houston, TX</span>
+              <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;color:#777777">Top 10 streaming</span>
+            </div>
+          
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px 24px;background:#FFFFFF">
+              <span style="font-size:15px;font-weight:600;color:#111111">Los Angeles, CA</span>
+              <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;color:#777777">Top 10 streaming</span>
+            </div>
+          
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px 24px;background:#FFFFFF">
+              <span style="font-size:15px;font-weight:600;color:#111111">New York, NY</span>
+              <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;color:#777777">Top 10 streaming</span>
+            </div>
+          
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px 24px;background:#FFFFFF">
+              <span style="font-size:15px;font-weight:600;color:#111111">Detroit, MI</span>
+              <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;color:#777777">Strong secondary</span>
+            </div>
+          
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px 24px;background:#FFFFFF">
+              <span style="font-size:15px;font-weight:600;color:#111111">Memphis, TN</span>
+              <span style="font-size:12px;font-weight:500;letter-spacing:0.08em;color:#777777">Strong secondary</span>
+            </div>
+          
         </div>
       </div>
     </div>
@@ -114,14 +164,49 @@
             <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Market</span>
             <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Status</span>
           </div>
-          <sc-for list="{{ dates }}" as="d" hint-placeholder-count="6">
+          
             <div style="display:grid;grid-template-columns:120px 1.2fr 1fr 140px;gap:24px;align-items:center;padding:22px 0;border-bottom:1px solid rgba(255,255,255,0.12)">
-              <span style="font-size:14px;font-weight:600;letter-spacing:0.06em;color:#FED001">{{ d.date }}</span>
-              <span style="font-size:17px;font-weight:500;color:#FFFFFF">{{ d.venue }}</span>
-              <span style="font-size:14px;color:#AAAAAA">{{ d.market }}</span>
-              <span style="font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:#AAAAAA">{{ d.status }}</span>
+              <span style="font-size:14px;font-weight:600;letter-spacing:0.06em;color:#FED001">Sep 12, 2026</span>
+              <span style="font-size:17px;font-weight:500;color:#FFFFFF">The Pageant</span>
+              <span style="font-size:14px;color:#AAAAAA">St. Louis, MO</span>
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:#AAAAAA">Confirmed</span>
             </div>
-          </sc-for>
+          
+            <div style="display:grid;grid-template-columns:120px 1.2fr 1fr 140px;gap:24px;align-items:center;padding:22px 0;border-bottom:1px solid rgba(255,255,255,0.12)">
+              <span style="font-size:14px;font-weight:600;letter-spacing:0.06em;color:#FED001">Sep 19, 2026</span>
+              <span style="font-size:17px;font-weight:500;color:#FFFFFF">Center Stage</span>
+              <span style="font-size:14px;color:#AAAAAA">Atlanta, GA</span>
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:#AAAAAA">Confirmed</span>
+            </div>
+          
+            <div style="display:grid;grid-template-columns:120px 1.2fr 1fr 140px;gap:24px;align-items:center;padding:22px 0;border-bottom:1px solid rgba(255,255,255,0.12)">
+              <span style="font-size:14px;font-weight:600;letter-spacing:0.06em;color:#FED001">Oct 03, 2026</span>
+              <span style="font-size:17px;font-weight:500;color:#FFFFFF">House of Blues</span>
+              <span style="font-size:14px;color:#AAAAAA">Chicago, IL</span>
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:#AAAAAA">On Hold</span>
+            </div>
+          
+            <div style="display:grid;grid-template-columns:120px 1.2fr 1fr 140px;gap:24px;align-items:center;padding:22px 0;border-bottom:1px solid rgba(255,255,255,0.12)">
+              <span style="font-size:14px;font-weight:600;letter-spacing:0.06em;color:#FED001">Oct 10, 2026</span>
+              <span style="font-size:17px;font-weight:500;color:#FFFFFF">Warehouse Live</span>
+              <span style="font-size:14px;color:#AAAAAA">Houston, TX</span>
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:#AAAAAA">On Hold</span>
+            </div>
+          
+            <div style="display:grid;grid-template-columns:120px 1.2fr 1fr 140px;gap:24px;align-items:center;padding:22px 0;border-bottom:1px solid rgba(255,255,255,0.12)">
+              <span style="font-size:14px;font-weight:600;letter-spacing:0.06em;color:#FED001">Oct 24, 2026</span>
+              <span style="font-size:17px;font-weight:500;color:#FFFFFF">The Novo</span>
+              <span style="font-size:14px;color:#AAAAAA">Los Angeles, CA</span>
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:#AAAAAA">Available</span>
+            </div>
+          
+            <div style="display:grid;grid-template-columns:120px 1.2fr 1fr 140px;gap:24px;align-items:center;padding:22px 0;border-bottom:1px solid rgba(255,255,255,0.12)">
+              <span style="font-size:14px;font-weight:600;letter-spacing:0.06em;color:#FED001">Nov 07, 2026</span>
+              <span style="font-size:17px;font-weight:500;color:#FFFFFF">Irving Plaza</span>
+              <span style="font-size:14px;color:#AAAAAA">New York, NY</span>
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:#AAAAAA">Available</span>
+            </div>
+          
         </div>
       </div>
     </div>
@@ -134,12 +219,37 @@
           <h2 style="margin:0;font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:42px;line-height:1.05;letter-spacing:-0.02em;color:#111111">What you're buying</h2>
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px">
-          <sc-for list="{{ showSpecs }}" as="s" hint-placeholder-count="6">
+          
             <div style="display:flex;flex-direction:column;gap:10px;padding:28px;background:#F5F5F5;border-radius:8px">
-              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">{{ s.label }}</span>
-              <span style="font-size:20px;font-weight:600;line-height:1.35;color:#111111">{{ s.value }}</span>
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Set Length</span>
+              <span style="font-size:20px;font-weight:600;line-height:1.35;color:#111111">45–75 minutes, headline or support</span>
             </div>
-          </sc-for>
+          
+            <div style="display:flex;flex-direction:column;gap:10px;padding:28px;background:#F5F5F5;border-radius:8px">
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Format</span>
+              <span style="font-size:20px;font-weight:600;line-height:1.35;color:#111111">DJ + live vocal; full band on request</span>
+            </div>
+          
+            <div style="display:flex;flex-direction:column;gap:10px;padding:28px;background:#F5F5F5;border-radius:8px">
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Travelling Party</span>
+              <span style="font-size:20px;font-weight:600;line-height:1.35;color:#111111">6 — artist, DJ, tour manager, security, 2 guests</span>
+            </div>
+          
+            <div style="display:flex;flex-direction:column;gap:10px;padding:28px;background:#F5F5F5;border-radius:8px">
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Ideal Rooms</span>
+              <span style="font-size:20px;font-weight:600;line-height:1.35;color:#111111">500–3,000 cap clubs, theaters, festival stages</span>
+            </div>
+          
+            <div style="display:flex;flex-direction:column;gap:10px;padding:28px;background:#F5F5F5;border-radius:8px">
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Age Policy</span>
+              <span style="font-size:20px;font-weight:600;line-height:1.35;color:#111111">All ages or 18+; explicit content</span>
+            </div>
+          
+            <div style="display:flex;flex-direction:column;gap:10px;padding:28px;background:#F5F5F5;border-radius:8px">
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Merch</span>
+              <span style="font-size:20px;font-weight:600;line-height:1.35;color:#111111">Artist-controlled merch, 100% / 80-20 negotiable</span>
+            </div>
+          
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
           <div style="position:relative;aspect-ratio:4/3;border-radius:8px;overflow:hidden">
@@ -159,12 +269,37 @@
           <span style="font-size:10px;font-weight:600;letter-spacing:0.24em;text-transform:uppercase;color:#CC0000">04 — Bio</span>
           <h2 style="margin:0;font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:42px;line-height:1.08;letter-spacing:-0.02em;color:#111111">Who is Luh Kel?</h2>
           <div style="display:flex;flex-direction:column;gap:1px;margin-top:8px;background:#EEEEEE;border:1px solid #EEEEEE;border-radius:8px;overflow:hidden">
-            <sc-for list="{{ facts }}" as="f" hint-placeholder-count="6">
+            
               <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 20px;background:#FFFFFF">
-                <span style="font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:#777777">{{ f.label }}</span>
-                <span style="font-size:14px;font-weight:600;text-align:right;color:#111111">{{ f.value }}</span>
+                <span style="font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:#777777">Real Name</span>
+                <span style="font-size:14px;font-weight:600;text-align:right;color:#111111">Turran Coleman</span>
               </div>
-            </sc-for>
+            
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 20px;background:#FFFFFF">
+                <span style="font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:#777777">Born</span>
+                <span style="font-size:14px;font-weight:600;text-align:right;color:#111111">May 20, 2002</span>
+              </div>
+            
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 20px;background:#FFFFFF">
+                <span style="font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:#777777">Hometown</span>
+                <span style="font-size:14px;font-weight:600;text-align:right;color:#111111">St. Louis, MO</span>
+              </div>
+            
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 20px;background:#FFFFFF">
+                <span style="font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:#777777">Genre</span>
+                <span style="font-size:14px;font-weight:600;text-align:right;color:#111111">Hip-Hop / R&B</span>
+              </div>
+            
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 20px;background:#FFFFFF">
+                <span style="font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:#777777">Label</span>
+                <span style="font-size:14px;font-weight:600;text-align:right;color:#111111">FRVR International</span>
+              </div>
+            
+              <div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 20px;background:#FFFFFF">
+                <span style="font-size:10px;font-weight:600;letter-spacing:0.16em;text-transform:uppercase;color:#777777">Highest Chart</span>
+                <span style="font-size:14px;font-weight:600;text-align:right;color:#111111">#1 Bubbling Under Hot 100</span>
+              </div>
+            
           </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:18px">
@@ -172,15 +307,47 @@
           <p style="margin:0;font-size:16px;line-height:1.75;color:#444444;text-wrap:pretty"><em>"Wrong"</em> debuted at #1 on the Billboard Bubbling Under Hot 100 Singles chart, making Luh Kel one of the youngest artists to achieve such chart success. He was signed at 17 and released his debut mixtape <em>Mixed Emotions</em> in November 2019, featuring PnB Rock, Lil Tjay, and Queen Naija.</p>
           <p style="margin:0;font-size:16px;line-height:1.75;color:#444444;text-wrap:pretty">Since then he has continued building his catalog with <em>L.O.V.E.</em> (2020), <em>Head Melodies</em> (2023), and new singles into 2025 — a deep, recognizable set list for any room. He records under FRVR International.</p>
           <div style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
-            <sc-for list="{{ timeline }}" as="t" hint-placeholder-count="5">
+            
               <div style="display:grid;grid-template-columns:72px 1fr;gap:20px;padding:16px 0;border-top:1px solid #EEEEEE">
-                <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:20px;color:#CC0000">{{ t.year }}</span>
+                <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:20px;color:#CC0000">2018</span>
                 <div style="display:flex;flex-direction:column;gap:4px">
-                  <span style="font-size:15px;font-weight:600;color:#111111">{{ t.title }}</span>
-                  <span style="font-size:14px;line-height:1.6;color:#777777">{{ t.body }}</span>
+                  <span style="font-size:15px;font-weight:600;color:#111111">YouTube Beginnings</span>
+                  <span style="font-size:14px;line-height:1.6;color:#777777">At 16, starts uploading music to YouTube and SoundCloud from St. Louis.</span>
                 </div>
               </div>
-            </sc-for>
+            
+              <div style="display:grid;grid-template-columns:72px 1fr;gap:20px;padding:16px 0;border-top:1px solid #EEEEEE">
+                <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:20px;color:#CC0000">2019</span>
+                <div style="display:flex;flex-direction:column;gap:4px">
+                  <span style="font-size:15px;font-weight:600;color:#111111">"Wrong" Goes Platinum</span>
+                  <span style="font-size:14px;line-height:1.6;color:#777777">#1 Bubbling Under Hot 100, 240M+ views. "BRB" and "Pull Up" go Gold. Debut mixtape Mixed Emotions. Signed at 17.</span>
+                </div>
+              </div>
+            
+              <div style="display:grid;grid-template-columns:72px 1fr;gap:20px;padding:16px 0;border-top:1px solid #EEEEEE">
+                <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:20px;color:#CC0000">2020</span>
+                <div style="display:flex;flex-direction:column;gap:4px">
+                  <span style="font-size:15px;font-weight:600;color:#111111">L.O.V.E. Album</span>
+                  <span style="font-size:14px;line-height:1.6;color:#777777">Sophomore album with a deluxe edition featuring Trippie Redd.</span>
+                </div>
+              </div>
+            
+              <div style="display:grid;grid-template-columns:72px 1fr;gap:20px;padding:16px 0;border-top:1px solid #EEEEEE">
+                <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:20px;color:#CC0000">2023</span>
+                <div style="display:flex;flex-direction:column;gap:4px">
+                  <span style="font-size:15px;font-weight:600;color:#111111">Head Melodies</span>
+                  <span style="font-size:14px;line-height:1.6;color:#777777">16-track mixtape featuring A Boogie wit da Hoodie.</span>
+                </div>
+              </div>
+            
+              <div style="display:grid;grid-template-columns:72px 1fr;gap:20px;padding:16px 0;border-top:1px solid #EEEEEE">
+                <span style="font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:20px;color:#CC0000">2025</span>
+                <div style="display:flex;flex-direction:column;gap:4px">
+                  <span style="font-size:15px;font-weight:600;color:#111111">Wrong 2</span>
+                  <span style="font-size:14px;line-height:1.6;color:#777777">New single; 1B+ YouTube views and 2.5M subscribers to date.</span>
+                </div>
+              </div>
+            
           </div>
         </div>
       </div>
@@ -201,12 +368,37 @@
         </div>
         <div style="display:flex;flex-direction:column;gap:12px;padding-top:56px">
           <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Now Streaming</span>
-          <sc-for list="{{ platforms }}" as="p" hint-placeholder-count="6">
-            <a href="{{ p.href }}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:#111111;border-radius:6px;color:#FFFFFF;font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase" style-hover="background:#222222;color:#FED001">
-              <span>{{ p.name }}</span>
-              <span style="font-size:11px;color:#777777;letter-spacing:0.1em">{{ p.meta }}</span>
+          
+            <a href="#" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:#111111;border-radius:6px;color:#FFFFFF;font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase" style-hover="background:#222222;color:#FED001">
+              <span>Spotify</span>
+              <span style="font-size:11px;color:#777777;letter-spacing:0.1em">1.5M+</span>
             </a>
-          </sc-for>
+          
+            <a href="#" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:#111111;border-radius:6px;color:#FFFFFF;font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase" style-hover="background:#222222;color:#FED001">
+              <span>Apple Music</span>
+              <span style="font-size:11px;color:#777777;letter-spacing:0.1em">Catalog</span>
+            </a>
+          
+            <a href="#" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:#111111;border-radius:6px;color:#FFFFFF;font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase" style-hover="background:#222222;color:#FED001">
+              <span>YouTube</span>
+              <span style="font-size:11px;color:#777777;letter-spacing:0.1em">1B+</span>
+            </a>
+          
+            <a href="#" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:#111111;border-radius:6px;color:#FFFFFF;font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase" style-hover="background:#222222;color:#FED001">
+              <span>TikTok</span>
+              <span style="font-size:11px;color:#777777;letter-spacing:0.1em">3B+</span>
+            </a>
+          
+            <a href="#" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:#111111;border-radius:6px;color:#FFFFFF;font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase" style-hover="background:#222222;color:#FED001">
+              <span>SoundCloud</span>
+              <span style="font-size:11px;color:#777777;letter-spacing:0.1em">Early</span>
+            </a>
+          
+            <a href="#" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:#111111;border-radius:6px;color:#FFFFFF;font-size:12px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase" style-hover="background:#222222;color:#FED001">
+              <span>Amazon Music</span>
+              <span style="font-size:11px;color:#777777;letter-spacing:0.1em">Catalog</span>
+            </a>
+          
         </div>
       </div>
     </div>
@@ -219,25 +411,113 @@
           <h2 style="margin:0;font-family:'Libre Baskerville',Georgia,serif;font-weight:700;font-size:42px;line-height:1.05;letter-spacing:-0.02em;color:#111111">Set list source material</h2>
         </div>
         <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:16px">
-          <sc-for list="{{ releases }}" as="r" hint-placeholder-count="7">
+          
             <div style="display:flex;flex-direction:column;gap:10px">
               <div style="position:relative;width:100%;aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:#111111">
-                <image-slot id="bk-rel-{{ r.slug }}" shape="rect" placeholder="Art"></image-slot>
+                <image-slot id="bk-rel-wrong" shape="rect" placeholder="Art"></image-slot>
               </div>
-              <span style="font-size:14px;font-weight:600;line-height:1.25;color:#111111">{{ r.title }}</span>
-              <span style="font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:#777777">{{ r.meta }}</span>
+              <span style="font-size:14px;font-weight:600;line-height:1.25;color:#111111">Wrong</span>
+              <span style="font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:#777777">Single • 2019 • Platinum</span>
             </div>
-          </sc-for>
+          
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="position:relative;width:100%;aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:#111111">
+                <image-slot id="bk-rel-brb" shape="rect" placeholder="Art"></image-slot>
+              </div>
+              <span style="font-size:14px;font-weight:600;line-height:1.25;color:#111111">BRB</span>
+              <span style="font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:#777777">Single • 2019 • Gold</span>
+            </div>
+          
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="position:relative;width:100%;aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:#111111">
+                <image-slot id="bk-rel-pullup" shape="rect" placeholder="Art"></image-slot>
+              </div>
+              <span style="font-size:14px;font-weight:600;line-height:1.25;color:#111111">Pull Up</span>
+              <span style="font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:#777777">Single • 2019 • Gold</span>
+            </div>
+          
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="position:relative;width:100%;aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:#111111">
+                <image-slot id="bk-rel-mixed-emotions" shape="rect" placeholder="Art"></image-slot>
+              </div>
+              <span style="font-size:14px;font-weight:600;line-height:1.25;color:#111111">Mixed Emotions</span>
+              <span style="font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:#777777">Mixtape • 2019</span>
+            </div>
+          
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="position:relative;width:100%;aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:#111111">
+                <image-slot id="bk-rel-love" shape="rect" placeholder="Art"></image-slot>
+              </div>
+              <span style="font-size:14px;font-weight:600;line-height:1.25;color:#111111">L.O.V.E.</span>
+              <span style="font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:#777777">Album • 2020</span>
+            </div>
+          
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="position:relative;width:100%;aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:#111111">
+                <image-slot id="bk-rel-head-melodies" shape="rect" placeholder="Art"></image-slot>
+              </div>
+              <span style="font-size:14px;font-weight:600;line-height:1.25;color:#111111">Head Melodies</span>
+              <span style="font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:#777777">Mixtape • 2023</span>
+            </div>
+          
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="position:relative;width:100%;aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:#111111">
+                <image-slot id="bk-rel-wrong-2" shape="rect" placeholder="Art"></image-slot>
+              </div>
+              <span style="font-size:14px;font-weight:600;line-height:1.25;color:#111111">Wrong 2</span>
+              <span style="font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:#777777">Single • 2025</span>
+            </div>
+          
         </div>
         <div style="display:flex;flex-direction:column;gap:16px;margin-top:16px">
           <span style="font-size:10px;font-weight:600;letter-spacing:0.24em;text-transform:uppercase;color:#CC0000">Collaborations</span>
           <div style="display:flex;flex-wrap:wrap;gap:10px">
-            <sc-for list="{{ collabs }}" as="c" hint-placeholder-count="9">
+            
               <span style="display:flex;align-items:baseline;gap:10px;padding:12px 18px;background:#FFFFFF;border:1px solid #EEEEEE;border-radius:9999px">
-                <span style="font-size:14px;font-weight:600;color:#111111">{{ c.name }}</span>
-                <span style="font-size:11px;color:#777777">{{ c.credit }}</span>
+                <span style="font-size:14px;font-weight:600;color:#111111">PnB Rock</span>
+                <span style="font-size:11px;color:#777777">Mixed Emotions</span>
               </span>
-            </sc-for>
+            
+              <span style="display:flex;align-items:baseline;gap:10px;padding:12px 18px;background:#FFFFFF;border:1px solid #EEEEEE;border-radius:9999px">
+                <span style="font-size:14px;font-weight:600;color:#111111">Queen Naija</span>
+                <span style="font-size:11px;color:#777777">"Wishing"</span>
+              </span>
+            
+              <span style="display:flex;align-items:baseline;gap:10px;padding:12px 18px;background:#FFFFFF;border:1px solid #EEEEEE;border-radius:9999px">
+                <span style="font-size:14px;font-weight:600;color:#111111">Lil Tjay</span>
+                <span style="font-size:11px;color:#777777">"Wrong" Remix</span>
+              </span>
+            
+              <span style="display:flex;align-items:baseline;gap:10px;padding:12px 18px;background:#FFFFFF;border:1px solid #EEEEEE;border-radius:9999px">
+                <span style="font-size:14px;font-weight:600;color:#111111">A Boogie wit da Hoodie</span>
+                <span style="font-size:11px;color:#777777">Head Melodies</span>
+              </span>
+            
+              <span style="display:flex;align-items:baseline;gap:10px;padding:12px 18px;background:#FFFFFF;border:1px solid #EEEEEE;border-radius:9999px">
+                <span style="font-size:14px;font-weight:600;color:#111111">Trippie Redd</span>
+                <span style="font-size:11px;color:#777777">L.O.V.E. Deluxe</span>
+              </span>
+            
+              <span style="display:flex;align-items:baseline;gap:10px;padding:12px 18px;background:#FFFFFF;border:1px solid #EEEEEE;border-radius:9999px">
+                <span style="font-size:14px;font-weight:600;color:#111111">Jay Gwuapo</span>
+                <span style="font-size:11px;color:#777777">Mixed Emotions</span>
+              </span>
+            
+              <span style="display:flex;align-items:baseline;gap:10px;padding:12px 18px;background:#FFFFFF;border:1px solid #EEEEEE;border-radius:9999px">
+                <span style="font-size:14px;font-weight:600;color:#111111">IV Jay</span>
+                <span style="font-size:11px;color:#777777">Mixed Emotions</span>
+              </span>
+            
+              <span style="display:flex;align-items:baseline;gap:10px;padding:12px 18px;background:#FFFFFF;border:1px solid #EEEEEE;border-radius:9999px">
+                <span style="font-size:14px;font-weight:600;color:#111111">Seddy Hendrinx</span>
+                <span style="font-size:11px;color:#777777">Featured</span>
+              </span>
+            
+              <span style="display:flex;align-items:baseline;gap:10px;padding:12px 18px;background:#FFFFFF;border:1px solid #EEEEEE;border-radius:9999px">
+                <span style="font-size:14px;font-weight:600;color:#111111">Jeremih</span>
+                <span style="font-size:11px;color:#777777">Featured</span>
+              </span>
+            
           </div>
         </div>
       </div>
@@ -254,12 +534,47 @@
           <span style="font-size:12px;line-height:1.6;color:#777777;max-width:300px">Full technical rider and hospitality rider available on request from management.</span>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#EEEEEE;border:1px solid #EEEEEE;border-radius:8px;overflow:hidden">
-          <sc-for list="{{ rider }}" as="r" hint-placeholder-count="8">
+          
             <div style="display:flex;flex-direction:column;gap:6px;padding:22px 26px;background:#FFFFFF">
-              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">{{ r.label }}</span>
-              <span style="font-size:15px;line-height:1.5;color:#111111">{{ r.value }}</span>
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Sound</span>
+              <span style="font-size:15px;line-height:1.5;color:#111111">Professional PA appropriate to room; 2 wireless handheld mics (Shure SM58/Beta 58A)</span>
             </div>
-          </sc-for>
+          
+            <div style="display:flex;flex-direction:column;gap:6px;padding:22px 26px;background:#FFFFFF">
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Playback</span>
+              <span style="font-size:15px;line-height:1.5;color:#111111">DJ position with 2 stereo DI inputs and table; laptop stand</span>
+            </div>
+          
+            <div style="display:flex;flex-direction:column;gap:6px;padding:22px 26px;background:#FFFFFF">
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Lighting</span>
+              <span style="font-size:15px;line-height:1.5;color:#111111">House lighting with operator; haze permitted where allowed</span>
+            </div>
+          
+            <div style="display:flex;flex-direction:column;gap:6px;padding:22px 26px;background:#FFFFFF">
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Monitors</span>
+              <span style="font-size:15px;line-height:1.5;color:#111111">2 wedges front-fill minimum; IEM feed if available</span>
+            </div>
+          
+            <div style="display:flex;flex-direction:column;gap:6px;padding:22px 26px;background:#FFFFFF">
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Backline</span>
+              <span style="font-size:15px;line-height:1.5;color:#111111">None required for DJ set; full band spec on request</span>
+            </div>
+          
+            <div style="display:flex;flex-direction:column;gap:6px;padding:22px 26px;background:#FFFFFF">
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Soundcheck</span>
+              <span style="font-size:15px;line-height:1.5;color:#111111">30 minutes minimum, no later than 90 minutes before doors</span>
+            </div>
+          
+            <div style="display:flex;flex-direction:column;gap:6px;padding:22px 26px;background:#FFFFFF">
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Dressing Room</span>
+              <span style="font-size:15px;line-height:1.5;color:#111111">Private, lockable, seating for 6, mirror, bottled water</span>
+            </div>
+          
+            <div style="display:flex;flex-direction:column;gap:6px;padding:22px 26px;background:#FFFFFF">
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Hospitality</span>
+              <span style="font-size:15px;line-height:1.5;color:#111111">Hot meals or buyout for 6; venue security for stage and load-out</span>
+            </div>
+          
         </div>
       </div>
     </div>
@@ -275,12 +590,37 @@
         <div style="display:flex;flex-direction:column;gap:14px">
           <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Connect</span>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
-            <sc-for list="{{ socials }}" as="s" hint-placeholder-count="6">
-              <a href="{{ s.href }}" style="display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:1px solid rgba(255,255,255,0.15);border-radius:6px;color:#FFFFFF;font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase" style-hover="border-color:#FED001;color:#FED001">
-                <span>{{ s.name }}</span>
-                <span style="font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:none;color:#777777">{{ s.count }}</span>
+            
+              <a href="#" style="display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:1px solid rgba(255,255,255,0.15);border-radius:6px;color:#FFFFFF;font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase" style-hover="border-color:#FED001;color:#FED001">
+                <span>YouTube</span>
+                <span style="font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:none;color:#777777">2.5M subs</span>
               </a>
-            </sc-for>
+            
+              <a href="#" style="display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:1px solid rgba(255,255,255,0.15);border-radius:6px;color:#FFFFFF;font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase" style-hover="border-color:#FED001;color:#FED001">
+                <span>Instagram</span>
+                <span style="font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:none;color:#777777">2.3M</span>
+              </a>
+            
+              <a href="#" style="display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:1px solid rgba(255,255,255,0.15);border-radius:6px;color:#FFFFFF;font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase" style-hover="border-color:#FED001;color:#FED001">
+                <span>Spotify</span>
+                <span style="font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:none;color:#777777">1.5M</span>
+              </a>
+            
+              <a href="#" style="display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:1px solid rgba(255,255,255,0.15);border-radius:6px;color:#FFFFFF;font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase" style-hover="border-color:#FED001;color:#FED001">
+                <span>TikTok</span>
+                <span style="font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:none;color:#777777">3B+ views</span>
+              </a>
+            
+              <a href="#" style="display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:1px solid rgba(255,255,255,0.15);border-radius:6px;color:#FFFFFF;font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase" style-hover="border-color:#FED001;color:#FED001">
+                <span>X / Twitter</span>
+                <span style="font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:none;color:#777777">Follow</span>
+              </a>
+            
+              <a href="#" style="display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:1px solid rgba(255,255,255,0.15);border-radius:6px;color:#FFFFFF;font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase" style-hover="border-color:#FED001;color:#FED001">
+                <span>SoundCloud</span>
+                <span style="font-size:11px;font-weight:500;letter-spacing:0.06em;text-transform:none;color:#777777">Follow</span>
+              </a>
+            
           </div>
         </div>
       </div>
@@ -295,13 +635,25 @@
           <p style="margin:0;font-size:17px;line-height:1.65;color:rgba(255,255,255,0.9);text-wrap:pretty">Include market, venue capacity, date range, and offer structure. Management responds within 48 hours.</p>
         </div>
         <div style="display:flex;flex-direction:column;gap:12px">
-          <sc-for list="{{ contacts }}" as="c" hint-placeholder-count="3">
+          
             <div style="display:flex;flex-direction:column;gap:6px;padding:24px 28px;background:#111111;border-radius:8px">
-              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">{{ c.role }}</span>
-              <span style="font-size:17px;font-weight:600;color:#FFFFFF">{{ c.name }}</span>
-              <a href="{{ c.mailto }}" style="font-size:14px;color:#FED001">{{ c.email }}</a>
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Booking</span>
+              <span style="font-size:17px;font-weight:600;color:#FFFFFF">FRVR International</span>
+              <a href="#" style="font-size:14px;color:#FED001">booking@frvrinternational.com</a>
             </div>
-          </sc-for>
+          
+            <div style="display:flex;flex-direction:column;gap:6px;padding:24px 28px;background:#111111;border-radius:8px">
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Management</span>
+              <span style="font-size:17px;font-weight:600;color:#FFFFFF">FRVR International</span>
+              <a href="#" style="font-size:14px;color:#FED001">management@frvrinternational.com</a>
+            </div>
+          
+            <div style="display:flex;flex-direction:column;gap:6px;padding:24px 28px;background:#111111;border-radius:8px">
+              <span style="font-size:10px;font-weight:600;letter-spacing:0.18em;text-transform:uppercase;color:#777777">Press & Media</span>
+              <span style="font-size:17px;font-weight:600;color:#FFFFFF">FRVR International</span>
+              <a href="#" style="font-size:14px;color:#FED001">press@frvrinternational.com</a>
+            </div>
+          
         </div>
       </div>
     </div>

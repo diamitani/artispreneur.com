@@ -6,6 +6,7 @@ const NAV = [
   { label: "Directory", href: "/directory" },
   { label: "Services", href: "/services" },
   { label: "Free Package", href: "/free" },
+  { label: "Pricing", href: "/pricing" },
 ];
 
 export function SiteHeader() {
@@ -36,12 +37,20 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <Link
-          href="/app"
-          className="rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-        >
-          Open workspace
-        </Link>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Link
+            href="/login"
+            className="hidden text-sm font-medium text-ink-soft transition-colors hover:text-brand sm:inline"
+          >
+            Log in
+          </Link>
+          <Link
+            href="/signup"
+            className="rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+          >
+            Sign up
+          </Link>
+        </div>
       </div>
       <nav
         className="flex items-center gap-5 overflow-x-auto border-t border-line px-4 py-2 md:hidden"
@@ -56,6 +65,12 @@ export function SiteHeader() {
             {item.label}
           </Link>
         ))}
+        <Link
+          href="/signup"
+          className="whitespace-nowrap text-sm font-semibold text-brand"
+        >
+          Sign up
+        </Link>
       </nav>
     </header>
   );

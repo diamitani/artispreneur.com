@@ -9,6 +9,7 @@ import {
   LABEL_PRICE_CENTS,
   getOneTimeProducts,
 } from "@/lib/products";
+import { getCourses } from "@/lib/content";
 
 export const metadata = {
   title: "Pricing — Free, All-Access & Label",
@@ -16,14 +17,16 @@ export const metadata = {
     "Simple pricing: start free, go All-Access at $9.99/mo for unlimited everything, or run your roster on Label at $99/mo per artist. Token usage billed separately on top. No hidden fees.",
 };
 
-const ALL_ACCESS_INCLUDES = [
-  "Unlimited runs of every service — EPKs, bios, releases, royalty tracking, merch, outreach, all of it",
-  "All 7 AI managers + every Artist Shop skill",
-  "78K-contact industry directory with CSV export",
-  "The full 19-course Academy + unlimited contracts + PRO/royalty setup + EPK builder",
-  "Every new service we ship, included automatically",
-  "Cancel anytime — keep access until the end of your billing period",
-];
+function allAccessIncludes(courseCount: number) {
+  return [
+    "Unlimited runs of every service — EPKs, bios, releases, royalty tracking, merch, outreach, all of it",
+    "All 6 desk agents + every Artist Shop skill",
+    "41,810-contact industry directory with CSV export",
+    `The full Academy (${courseCount} courses) + unlimited contracts + PRO/royalty setup + EPK builder`,
+    "Every new service we ship, included automatically",
+    "Cancel anytime — keep access until the end of your billing period",
+  ];
+}
 
 const LABEL_INCLUDES = [
   "Everything in All-Access, for every artist on your roster",
@@ -61,7 +64,9 @@ const FAQS = [
 ];
 
 export default function PricingPage() {
+  const courseCount = getCourses().length;
   const oneTimeProducts = getOneTimeProducts();
+  const allAccessIncludesList = allAccessIncludes(courseCount);
   const allAccessPrice = formatPrice(ALL_ACCESS_PRICE_CENTS);
   const labelPrice = formatPrice(LABEL_PRICE_CENTS);
 
@@ -72,8 +77,11 @@ export default function PricingPage() {
         title="Pay for outcomes, not hours."
         sub="Start free. Go All-Access for unlimited everything. Run your roster on Label. Token usage billed separately on top. No hidden fees, no fine-print traps."
         align="center"
-        className="mb-12"
+        className="mb-6"
       />
+      <p className="mx-auto mb-12 max-w-2xl text-center text-sm leading-relaxed text-ink-soft">
+        Guided Business Registration Setup on /free is free. Paid agent runs (EIN filing assist, LLC filing assist, PRO setup as a billed service) are labeled on each service card — or included with All-Access.
+      </p>
 
       {/* Tiers */}
       <section className="grid gap-6 lg:grid-cols-3">
@@ -104,7 +112,7 @@ export default function PricingPage() {
             ))}
           </ul>
           <Link
-            href="/free"
+            href="/signup?next=/free"
             className="mt-8 rounded-ap border border-brand px-6 py-3 text-center font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
           >
             Create free profile
@@ -127,7 +135,7 @@ export default function PricingPage() {
             The whole label machine, unlimited. Plus token costs at our cost.
           </p>
           <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
-            {ALL_ACCESS_INCLUDES.map((item) => (
+            {allAccessIncludesList.map((item) => (
               <li key={item} className="flex gap-3">
                 <span className="font-bold text-brand">✓</span>
                 <span>{item}</span>

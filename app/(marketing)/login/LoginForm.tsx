@@ -10,11 +10,11 @@ import { useSearchParams } from "next/navigation";
  */
 type Mode = "signin" | "signup";
 
-export function LoginForm() {
+export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Mode } = {}) {
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") ?? "/app";
+  const next = searchParams.get("next") ?? "/app/desks";
   const linkError = searchParams.get("error");
-  const [mode, setMode] = useState<Mode>("signin");
+  const [mode, setMode] = useState<Mode>(defaultMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [state, setState] = useState<"idle" | "working" | "done" | "error">("idle");
@@ -164,8 +164,9 @@ export function LoginForm() {
               : "Create account"}
         </button>
         <p className="mt-3 text-xs text-ink-faint">
-          Signing in unlocks contact details across the directory and your
-          private workspace.
+          Your Workspace home is six desks — Main, Business, Press, Release,
+          Booking, Content — each with an agent. Intake personalizes them;
+          directory contacts unlock when you&apos;re signed in.
         </p>
       </form>
     </div>

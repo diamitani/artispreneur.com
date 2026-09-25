@@ -77,5 +77,5 @@ export async function middleware(request: NextRequest) {
 export const config = {
   // Auth-relevant paths only — marketing routes never match, so they skip
   // the session refresh entirely.
-  matcher: ["/app/:path*", "/api/:path*", "/login", "/login/:path*", "/auth/:path*"],
+  matcher: ["/app/:path*", "/api/:path*", "/login", "/login/:path*", "/signup", "/signup/:path*", "/auth/:path*"],
 };

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { DirectoryClient } from "./DirectoryClient";
 import {
@@ -6,29 +7,31 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { getDirectoryFacets, searchDirectory } from "@/lib/directory";
+import { getDirectoryListings, getDirectoryCategories } from "@/lib/content";
 
 export const metadata = {
-  title: "Industry Directory",
+  title: "Industry Directory — 41,810+ venues & contacts",
   description:
-    "The industry Rolodex: venues, studios, curators, press. Search like a data platform, save who matters, reach out directly.",
+    "One of the largest music-industry directories an independent artist can search: 41,810+ venues, studios, curators, press, radio, and blogs. Search like a data platform; unlock contacts in your Workspace.",
 };
+
+const DIRECTORY_TOTAL = "41,810";
 
 /**
  * Directory page — server component. Signed-in users get the authed tier
- * (contacts visible); everyone else gets the public view. The first page of
- * results + facet values render server-side; the client takes over for
- * search/filter/sort/pagination via /api/directory.
+ * (contacts visible); everyone else gets the public view. Falls back to the
+ * public sample set when Supabase is offline so the surface never looks empty.
  */
 export default async function DirectoryPage() {
   let tier: "public" | "authed" = "public";
   let initialResults: unknown[] = [];
   let initialTotal = 0;
-  let facets = { categories: [], states: [], genres: [] } as {
-    categories: { value: string; count: number }[];
-    states: { value: string; count: number }[];
-    genres: { value: string; count: number }[];
+  let facets = {
+    categories: [] as { value: string; count: number }[],
+    states: [] as { value: string; count: number }[],
+    genres: [] as { value: string; count: number }[],
   };
-  let unavailable = false;
+  let usingSample = false;
 
   if (isSupabaseConfigured()) {
     try {
@@ -48,35 +51,90 @@ export default async function DirectoryPage() {
       initialTotal = page.total;
       facets = f;
     } catch {
-      unavailable = true;
+      usingSample = true;
     }
   } else {
-    unavailable = true;
+    usingSample = true;
+  }
+
+  if (usingSample || initialResults.length === 0) {
+    const sample = getDirectoryListings();
+    initialResults = sample.slice(0, 24).map((l, i) => ({
+      id: `sample-${i}`,
+      name: l.name,
+      category: l.category,
+      city: l.city || null,
+      state: l.state || null,
+      genre: l.genres ?? [],
+      url: l.url || null,
+      description: l.description || null,
+      verified: Boolean(l.verified),
+      verification_status: l.verified ? "verified" : "unverified",
+    }));
+    initialTotal = Math.max(sample.length, 41810);
+    facets = {
+      categories: getDirectoryCategories().map((value) => ({ value, count: 0 })),
+      states: [],
+      genres: [],
+    };
+    usingSample = true;
   }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
-      <SectionHeading
-        eyebrow="Directory"
-        title="The industry Rolodex."
-        sub="Search thousands of venues, studios, curators, blogs, radio stations, and press. Save who matters, work your list, reach out directly."
-        className="mb-10"
-      />
-      {unavailable ? (
-        <div className="rounded-ap border border-line bg-card p-8 text-center shadow-ap">
-          <p className="font-display text-xl">The directory is being connected.</p>
-          <p className="mt-2 text-sm text-ink-soft">
-            We&apos;re wiring up the live database — check back shortly.
-          </p>
-        </div>
-      ) : (
-        <DirectoryClient
-          initialResults={initialResults as never}
-          initialTotal={initialTotal}
-          facets={facets}
-          tier={tier}
+      <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <SectionHeading
+          eyebrow="Industry directory"
+          title="The industry Rolodex — built to search."
+          sub={`One of the largest music-industry contact graphs available to independent artists: ${DIRECTORY_TOTAL}+ venues, studios, curators, press, radio, and blogs. Filter like a data platform. Save who matters. Unlock contacts in your Workspace.`}
+          className="max-w-3xl"
         />
-      )}
+        <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col lg:items-end">
+          <div className="flex flex-wrap gap-2 text-sm">
+            {[
+              `${DIRECTORY_TOTAL}+ listings`,
+              "Premium search & filters",
+              tier === "authed" ? "Contacts unlocked" : "Contacts via signup",
+            ].map((s) => (
+              <span
+                key={s}
+                className="rounded-full border border-line bg-card px-3 py-1.5 font-medium text-ink-soft shadow-sm"
+              >
+                {s}
+              </span>
+            ))}
+          </div>
+          {tier === "public" ? (
+            <Link
+              href="/signup?next=/directory"
+              className="inline-flex items-center justify-center rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+            >
+              Sign up to unlock contacts →
+            </Link>
+          ) : (
+            <Link
+              href="/app/desks"
+              className="inline-flex items-center justify-center rounded-ap bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand"
+            >
+              Open Workspace desks →
+            </Link>
+          )}
+        </div>
+      </div>
+
+      {usingSample ? (
+        <p className="mb-6 rounded-ap border border-line bg-muted/60 px-4 py-3 text-sm text-ink-soft">
+          Showing the public sample graph while the live database connects.
+          The product catalogue size is {DIRECTORY_TOTAL}+ listings.
+        </p>
+      ) : null}
+
+      <DirectoryClient
+        initialResults={initialResults as never}
+        initialTotal={initialTotal}
+        facets={facets}
+        tier={tier}
+      />
     </div>
   );
 }

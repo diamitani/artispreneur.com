@@ -71,7 +71,7 @@ const ALL_ACCESS: Product = {
   group: "Subscriptions",
   department: "Subscriptions",
   blurb:
-    "Unlimited runs of every Artist Shop skill and all 7 AI managers, one monthly price. Token usage billed separately. Cancel anytime.",
+    "Unlimited runs of every Artist Shop skill and all 6 desk agents, one monthly price. Token usage billed separately. Cancel anytime.",
   billingModel: "subscription",
   amountCents: ALL_ACCESS_PRICE_CENTS,
   currency: "usd",
