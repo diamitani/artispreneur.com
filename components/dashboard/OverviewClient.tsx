@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import StatCard from "@/components/dashboard/StatCard";
 import { loadProjects } from "@/lib/agent/projects";
+import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 
 const QUICK_ACTIONS = [
   { label: "Ask the agent", href: "/app", note: "Every service, one chat" },
   { label: "Business Registration Setup", href: "/free", note: "The free wedge: EIN, LLC, bank, PRO" },
   { label: "Academy", href: "/academy", note: "17 courses, 146 modules" },
-  { label: "Directory", href: "/directory", note: "41,810 industry listings" },
+  { label: "Directory", href: "/directory", note: `${DIRECTORY_TOTAL_LABEL} industry listings` },
 ];
 
 export default function OverviewClient({ catalogCount }: { catalogCount: number | null }) {
@@ -43,7 +44,7 @@ export default function OverviewClient({ catalogCount }: { catalogCount: number 
     },
     { label: "Courses in progress", value: coursesInProgress ?? "…" },
     { label: "Project chats", value: chatCount ?? "…", hint: "Saved in this browser" },
-    { label: "Directory listings", value: "41,810" },
+    { label: "Directory listings", value: DIRECTORY_TOTAL_LABEL },
   ];
 
   return (

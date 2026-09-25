@@ -20,12 +20,16 @@ export type VerificationStatus = "valid" | "invalid" | "unchecked" | "bounced";
 /**
  * Canonical category labels. Keys are raw DB values; the value is the display
  * label they roll up under. The directory data came from several imports, so
- * near-duplicate labels exist ("Podcasts" vs "Music Podcasts"). Add rows here
+ * near-duplicate labels exist ("Podcasts" vs "Music Podcasts"). Aliases roll
+ * Music-* variants under marketing labels (Podcasts, Magazines, Reviewers). Add rows here
  * as new variants are discovered — anything not listed passes through
  * unchanged, so unknown categories never break the UI.
  */
 const CATEGORY_ALIASES: Record<string, string> = {
-  Podcasts: "Music Podcasts",
+  // Prefer marketing display labels; roll Music-* DB variants under them.
+  "Music Podcasts": "Podcasts",
+  "Music Magazines": "Magazines",
+  "Music Reviewers": "Reviewers",
 };
 
 /** Map a raw DB category to its canonical display label. */
@@ -36,7 +40,7 @@ export function canonicalCategory(raw: string | null | undefined): string {
 
 /**
  * All raw DB values that roll up under a canonical label — used to expand
- * category filters so "Music Podcasts" matches both DB spellings.
+ * category filters so "Podcasts" matches both "Podcasts" and "Music Podcasts".
  */
 export function categoryDbValues(canonical: string): string[] {
   const label = canonical.trim();

@@ -10,6 +10,7 @@ import {
   getOneTimeProducts,
 } from "@/lib/products";
 import { getCourses } from "@/lib/content";
+import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 
 export const metadata = {
   title: "Pricing — Free, All-Access & Label",
@@ -21,7 +22,7 @@ function allAccessIncludes(courseCount: number) {
   return [
     "Unlimited runs of every service — EPKs, bios, releases, royalty tracking, merch, outreach, all of it",
     "All 6 desk agents + every Artist Shop skill",
-    "41,810-contact industry directory with CSV export",
+    `${DIRECTORY_TOTAL_LABEL}-contact industry directory with CSV export`,
     `The full Academy (${courseCount} courses) + unlimited contracts + PRO/royalty setup + EPK builder`,
     "Every new service we ship, included automatically",
     "Cancel anytime — keep access until the end of your billing period",

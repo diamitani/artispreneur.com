@@ -15,6 +15,7 @@ import {
   LABEL_PRICE_CENTS,
 } from "@/lib/products";
 import { formatPrice } from "@/components/billing/format";
+import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 
 /**
  * Marketing homepage — founder structure lock (AP-QW-1):
@@ -109,7 +110,7 @@ export default function MarketingHome() {
               {
                 desk: "Booking",
                 blurb:
-                  "Venue lists from 41,810+ directory listings and outreach that lands.",
+                  `Venue lists from ${DIRECTORY_TOTAL_LABEL}+ directory listings and outreach that lands.`,
               },
               {
                 desk: "Content",
@@ -276,7 +277,7 @@ export default function MarketingHome() {
                 {[
                   "Unlimited service runs",
                   "All 6 desk agents + Artist Shop skills",
-                  "41,810-contact directory + CSV export",
+                  `${DIRECTORY_TOTAL_LABEL}-contact directory + CSV export`,
                   `${courseCount}-course Academy included`,
                 ].map((pt) => (
                   <li key={pt} className="flex gap-2">
@@ -352,7 +353,7 @@ export default function MarketingHome() {
             Take Intake. Open your Workspace. Run the business.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-white/90">
-            {courseCount} courses. 41,810+ directory listings. Six desks with
+            {courseCount} courses. {DIRECTORY_TOTAL_LABEL}+ directory listings. Six desks with
             personalized agents. Sign up free — Intake takes about five minutes.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

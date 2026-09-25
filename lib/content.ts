@@ -12,6 +12,7 @@ import directoryRaw from "../data/directory-sample.json";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { PRODUCTS, formatPriceCents } from "./products";
+import { DIRECTORY_TOTAL_LABEL } from "./directory-stats";
 
 /* ------------------------------------------------------------------ */
 /* Courses                                                             */
@@ -624,7 +625,7 @@ export const START_PATH_LINE_ITEMS: StartPathLineItem[] = [
     costLabel: "$9.99/mo",
     inSoftwareCeiling: true,
     detail:
-      "Unlimited flagship desk skills, all 6 desks, Academy, and the 41,810-contact directory. Token usage for AI runs is billed separately on top (typically a few dollars a month for light use).",
+      `Unlimited flagship desk skills, all 6 desks, Academy, and the ${DIRECTORY_TOTAL_LABEL}-contact directory. Token usage for AI runs is billed separately on top (typically a few dollars a month for light use).`,
   },
   {
     id: "pro",

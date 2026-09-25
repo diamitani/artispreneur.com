@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { canonicalCategory, type DirectoryFacets } from "@/lib/directory";
+import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 
 /** DB-shaped directory row (flat contacts on the authed tier). */
 export interface DirectoryRow {
@@ -27,6 +28,8 @@ interface DirectoryClientProps {
   facets: DirectoryFacets;
   /** public = anon; free = signed-in free tier; paid = All-Access/Label contacts+CSV */
   tier: "public" | "free" | "paid";
+  /** Optional category from ?category= URL (server-hydrated). */
+  initialCategory?: string;
 }
 
 type SortKey = "name" | "category" | "city" | "region";
@@ -44,9 +47,10 @@ const CATEGORY_STYLES: Record<string, string> = {
   Venues: "bg-violet-100 text-violet-900",
   Newspapers: "bg-stone-200 text-stone-800",
   "Music Blogs": "bg-orange-100 text-orange-900",
-  "Music Podcasts": "bg-rose-100 text-rose-900",
-  "Music Reviewers": "bg-teal-100 text-teal-900",
-  "Music Magazines": "bg-indigo-100 text-indigo-900",
+  Podcasts: "bg-rose-100 text-rose-900",
+  Reviewers: "bg-teal-100 text-teal-900",
+  Magazines: "bg-indigo-100 text-indigo-900",
+  Press: "bg-brand/10 text-brand",
 };
 
 function categoryStyle(raw: string): string {
@@ -97,9 +101,12 @@ export function DirectoryClient({
   initialTotal,
   facets,
   tier,
+  initialCategory,
 }: DirectoryClientProps) {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("All");
+  const [category, setCategory] = useState(
+    initialCategory && initialCategory.trim() ? initialCategory.trim() : "All",
+  );
   const [state, setState] = useState("All");
   const [genre, setGenre] = useState("All");
   const [verifiedOnly, setVerifiedOnly] = useState(false);
@@ -395,7 +402,7 @@ export function DirectoryClient({
           </span>
         </div>
         <p className="mt-3 text-xs text-ink-faint">
-          Browse and search stay free ({"41,810"}+ listings). Contact details and CSV unlock with{" "}
+          Browse and search stay free ({DIRECTORY_TOTAL_LABEL}+ listings). Contact details and CSV unlock with{" "}
           <Link href="/pricing" className="font-semibold text-brand hover:underline">
             All-Access
           </Link>{" "}
