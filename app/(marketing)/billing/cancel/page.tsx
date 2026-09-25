@@ -7,7 +7,7 @@ export const metadata = {
 
 /**
  * /billing/cancel — Stripe Checkout landing page after the buyer backs out.
- * Nothing was charged; keep it warm and point back at pricing.
+ * Nothing was charged; keep it welcoming and point back at pricing.
  */
 export default function BillingCancelPage() {
   return (

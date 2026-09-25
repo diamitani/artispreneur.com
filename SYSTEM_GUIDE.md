@@ -1,28 +1,25 @@
 # Artispreneur.com — System Guide
 
-*Written for Patrick, 2026-09-16. How the whole thing fits together, in plain language.*
+*Artispreneur is the music business operating system for artists, managers, and labels.*
 
 ---
 
 ## 1. The big picture
 
-**artispreneur.com** is one Next.js 14 app (React 18) deployed on Vercel. It has two faces:
+**artispreneur.com** is one Next.js 14 app (React 18) deployed on Vercel. It is the operating system for independent music:
+- **Academy LMS** — 17 courses / 146 modules teaching copyright, PROs, distribution, touring, and release strategy.
+- **Industry Directory** — 138,660+ verified industry contacts (venues, curators, labels, sync supervisors, press).
+- **Catana Catalogue & Split Sheets** — AI-enriched master catalogue, DDEX metadata, automated split sheets, and rights tracking.
+- **Agent Console (`/app`)** — Conversational back-office agent that executes EPKs, release rollouts, and sync pitches against the artist's catalogue.
 
 | Face | URL prefix | Who sees it | Look |
 |---|---|---|---|
-| **Marketing site** | `/`, `/academy`, `/directory`, `/services`, `/learn`… wait no — see below | Everyone | Warm editorial light theme |
+| **Marketing site** | `/`, `/academy`, `/directory`, `/services`, `/marketplace` | Everyone | Warm editorial light theme |
 | **Agent console** | `/app/*` | Signed-in users only | Same warm theme, sidebar shell |
 | **Course player** | `/learn/[slug]`, `/academy/dashboard` | Signed-in users only | Console shell |
 | **Public Academy** | `/academy`, `/academy/[slug]`, `/academy/certificate/[code]` | Everyone | Marketing chrome |
 
-The code uses **route groups** — the folders named `(marketing)` and `(app)`. These names are invisible in URLs; they're just a way to give different page families different layouts:
-
-- `app/(marketing)/…` → public pages with the marketing header/footer.
-- `app/(app)/…` → the console: auth-gated, with the collapsible sidebar shell (`components/console/ConsoleShell.tsx`).
-
-**One design system.** Everything runs on the same CSS variables in `app/globals.css` (`--ap-bg` parchment `#F9F6EF`, `--ap-ink`, `--ap-brand` red `#C0272D`, `--ap-gold` `#F5C100`). There used to be a separate dark "noir" theme for the console — it was retired 2026-09-16 so the whole product looks like one AI app.
-
-**Database:** Supabase Postgres (project `jlwwyfdcdjcoepqjpnvi`, us-west-2). Two domains:
+**Database:** Supabase Postgres (project `nzkhlyqikntykqnlerkj`, us-east-2).
 - **Directory** — 41,810 artist-industry listings (table `directory_listings`, public view `directory_listings_public` hides contact info).
 - **Academy LMS** — tables `academy_progress`, `academy_certificates`, `academy_gamification` (migration `supabase/migrations/003_academy.sql`).
 

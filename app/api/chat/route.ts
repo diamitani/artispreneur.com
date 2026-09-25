@@ -9,6 +9,7 @@ import {
   VIDEO_TOOL_NAME,
   USE_SKILL_TOOL_NAME,
   SUB_AGENT_TOOL_NAME,
+  SANDBOX_COMPILER_TOOL_NAME,
   createDirectorySearchTool,
   createVideoTool,
   createUseSkillTool,
@@ -17,9 +18,12 @@ import {
   createDocumentTool,
   createEpkVariantTool,
   createEpkValidateTool,
+  createSandboxCompilerTool,
   getChatToolContext,
   type DeskSaveContext,
 } from "./tools";
+import { evaluateArtistIntent } from "@/lib/agent/jev";
+import { getTier } from "@/lib/entitlements";
 import { logRun, safeTokens } from "@/lib/cost";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
@@ -230,11 +234,29 @@ export async function POST(req: NextRequest) {
     // Directory search is tier-enforced server-side; without Supabase the
     // agent still chats, just without live directory data.
     const toolCtx = await getChatToolContext();
+    const userTier = toolCtx?.sb && user ? await getTier(toolCtx.sb, user.id) : "free";
+    const lastUser = [...messages].reverse().find((m) => m.role === "user");
+    const jevResult = lastUser ? await evaluateArtistIntent(lastUser.content, userTier) : null;
+
+    const dynamicSystemPrompt = jevResult
+      ? `${system}
+
+[System One Jev Assessment]:
+- Department: ${jevResult.department} (confidence: ${Math.round(jevResult.departmentConfidence * 100)}%)
+- Sandbox Compilation: ${jevResult.needsSandbox ? "RECOMMENDED — call compile_sandbox_deliverable for PDF/printable deliverables" : "STANDARD"}
+- Unverified Claims: ${jevResult.hasUnverifiedClaims ? "FLAGGED — verify streaming numbers or major press before printing" : "NONE"}
+- Entitlement: ${jevResult.requiresPro ? "PRO FEATURE" : "STANDARD"} (User tier: ${userTier})`
+      : system;
+
     const tools = {
       ...(toolCtx ? { [DIRECTORY_TOOL_NAME]: createDirectorySearchTool(toolCtx) } : {}),
       // Document creation always available: this is how services deliver.
       // In a desk, the document is also saved to the desk Library + Canvas.
       [DOCUMENT_TOOL_NAME]: createDocumentTool(desk ?? undefined, skillGate ?? undefined),
+      // Vercel Sandbox compiler for high-fidelity deliverables
+      [SANDBOX_COMPILER_TOOL_NAME]: createSandboxCompilerTool(),
+      // EPK structure + validation: audience-specific section order and the
+      // material-claim gate. Pure config/logic, no backend needed.
       [EPK_VARIANT_TOOL_NAME]: createEpkVariantTool(),
       [EPK_VALIDATE_TOOL_NAME]: createEpkValidateTool(),
       [VIDEO_TOOL_NAME]: createVideoTool(desk ?? undefined, skillGate ?? undefined),
@@ -247,7 +269,7 @@ export async function POST(req: NextRequest) {
     };
     const result = await streamText({
       model: gateway(modelId),
-      system,
+      system: dynamicSystemPrompt,
       messages,
       tools,
       stopWhen: stepCountIs(6),

@@ -16,7 +16,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 function supabaseUrl(): string {
-  const url = process.env.SUPABASE_URL;
+  const url = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!url) throw new Error("SUPABASE_URL is not configured");
   return url.replace(/\/$/, "");
 }
@@ -28,7 +28,7 @@ function serviceRoleKey(): string {
 }
 
 function anonKey(): string {
-  const key = process.env.SUPABASE_ANON_KEY;
+  const key = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!key) throw new Error("SUPABASE_ANON_KEY is not configured");
   return key;
 }
@@ -36,8 +36,8 @@ function anonKey(): string {
 /** True when the server can talk to Supabase (both keys present). */
 export function isSupabaseConfigured(): boolean {
   return Boolean(
-    process.env.SUPABASE_URL &&
-      process.env.SUPABASE_ANON_KEY &&
+    (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL) &&
+      (process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) &&
       process.env.SUPABASE_SERVICE_ROLE_KEY,
   );
 }

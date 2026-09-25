@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
+import { RevenueCatProvider } from "@/components/billing/RevenueCatProvider";
 import "./globals.css";
 
 const sans = DM_Sans({
@@ -10,11 +11,11 @@ const sans = DM_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "Artispreneur — Art Means Business",
+    default: "Artispreneur — The Music Business Operating System",
     template: "%s | Artispreneur",
   },
   description:
-    "Learn everything the industry never taught you. Academy, industry directory, and AI-powered artist development services for independent artists who mean business.",
+    "The music business operating system for artists, managers, and labels. AI-powered catalog management, automated split sheets, royalty tracking, 138k+ industry directory, and academy.",
 };
 
 export default function RootLayout({
@@ -22,7 +23,11 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-theme="signal">
-      <body className={sans.variable}>{children}</body>
+      <body className={sans.variable}>
+        <RevenueCatProvider>
+          {children}
+        </RevenueCatProvider>
+      </body>
     </html>
   );
 }

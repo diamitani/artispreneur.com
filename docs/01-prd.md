@@ -1,16 +1,26 @@
 # 01 — Product Requirements Document
 
-**Product:** Artispreneur.com v1 · **Tagline:** Art Means Business · **Last updated:** 2026-09-14
+**Product:** Artispreneur.com · **Positioning:** The Music Business Operating System for Artists, Managers, and Labels · **Tagline:** Art Means Business · **Last updated:** 2026-09-25
 
-## 1. Problem
+## 1. Problem & Vision
 
-Independent artists run a business they were never taught to run. They need to learn the business of music (courses), find the people who move careers (venues, curators, press, sync supervisors), get busywork done (EPK, bios, outreach, releases), and keep it all organized in one place. Today that's scattered across YouTube tutorials, spreadsheets, overpriced middlemen, and forgotten logins.
+The music business is notoriously fragmented, exploitative, and opaque. Artists, managers, and indie labels spend countless hours juggling disconnected tools: hard drives with unorganized masters, messy split sheets in notes apps, missed PRO registrations, manual outreach to venues and curators, and DIY legal work.
 
-## 2. Users
+**Artispreneur is the Music Business Operating System for artists, managers, and labels.** It provides the unified infrastructure required to learn the industry, organize catalogues, protect rights, distribute music, collect royalties, and scale a profitable music enterprise.
 
-**Primary: independent artists.** Unsigned or indie-label artists at every stage — from "just released my first single" to "touring regionally." Self-managing or with a tiny team. They are creative, time-poor, budget-conscious, and allergic to jargon. Never say "skills" to them — services are **departments**, like a label's services arm.
+## 2. Personas (The Tripartite Foundation)
 
-**Secondary:** managers of small indie artists who do the business work on an artist's behalf.
+1. **Independent Artists:**
+   - *Needs:* Creative autonomy, ownership retention, automated split sheets, clean metadata, verified PRO registration, fan outreach, and protection from bad contracts.
+   - *Tone:* Plainspoken, empowering, jargon-free. Services are presented as **departments** (like having a major label's back-office working for you).
+
+2. **Artist Managers:**
+   - *Needs:* Multi-artist roster administration, centralized discographies and rights documentation, booking/touring outreach, financial accounting, and business center oversight (EIN, LLC, tax prep).
+   - *Tone:* Professional, operational, data-dense, execution-focused.
+
+3. **Indie & Boutique Labels:**
+   - *Needs:* Master and publishing catalogue vault (Catana), DDEX-compliant metadata, split sheet compliance and automated signatures, sync licensing pitches, talent discovery via the 138k+ Directory, and automated asset delivery.
+   - *Tone:* Institutional, compliance-grade, rights-secure.
 
 ## 3. The 4 surfaces
 

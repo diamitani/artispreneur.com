@@ -2,7 +2,7 @@ import Link from "next/link";
 
 /**
  * Global 404 — rendered inside the root layout for any unmatched route.
- * Keeps the warm editorial voice: plain words, one clear next step.
+ * Keeps the clear editorial voice: plain words, one clear next step.
  */
 export default function NotFound() {
   return (

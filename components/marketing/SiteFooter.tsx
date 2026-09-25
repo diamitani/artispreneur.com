@@ -10,6 +10,7 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
       { label: "Academy", href: "/academy" },
       { label: "Start ≤$100", href: "/start" },
       { label: "First Session", href: "/first-session" },
+      { label: "Business Audit", href: "/audit" },
       { label: "Free Package", href: "/free" },
     ],
   },
@@ -17,6 +18,7 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
     heading: "Connect",
     links: [
       { label: "Industry Directory", href: "/directory" },
+      { label: "Pricing & Plans", href: "/pricing" },
       { label: "Contact", href: `mailto:${CONTACT_EMAIL}` },
     ],
   },

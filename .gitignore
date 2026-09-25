@@ -27,9 +27,11 @@ yarn-error.log*
 
 # local env files
 .env*.local
+.env
 
-# vercel
+# vercel & supabase temp
 .vercel
+supabase/.temp/
 
 # typescript
 *.tsbuildinfo

@@ -1,6 +1,12 @@
 # 04 — Jobs To Be Done
 
-Each job maps across the flywheel: **Academy course → Service → Directory → Workspace agent**.
+Artispreneur serves **Artists, Managers, and Labels** through a continuous flywheel:
+**Academy course → Service / Tool → Industry Directory → Workspace Agent & Catalogue (Catana)**.
+
+## Core Personas & Value Pillars
+- **Artists:** "Help me release music, protect my ownership, collect all my royalties, and build my audience without selling my soul."
+- **Managers:** "Give me a single command center to run business setup, book tours, track roster catalogues, and pitch curators for my artists."
+- **Labels:** "Provide compliant metadata storage, automated split sheets, delivery asset organization, and talent scouting across 138k+ verified contacts."
 
 ## Business setup jobs
 

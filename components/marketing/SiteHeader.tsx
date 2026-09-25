@@ -6,7 +6,9 @@ const NAV = [
   { label: "Directory", href: "/directory" },
   { label: "Services", href: "/services" },
   { label: "Start ≤$100", href: "/start" },
+  { label: "Audit", href: "/audit" },
   { label: "Pricing", href: "/pricing" },
+  { label: "Free Package", href: "/free" },
 ];
 
 export function SiteHeader() {

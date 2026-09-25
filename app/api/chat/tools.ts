@@ -337,6 +337,10 @@ export function createEpkValidateTool() {
     },
   });
 }
+import { compileDocumentInSandbox } from "@/lib/agent/sandbox";
+
+export const SANDBOX_COMPILER_TOOL_NAME = "compile_sandbox_deliverable";
+
 /**
  * Produce a finished deliverable document (EPK, bio, rollout plan, pitch
  * list, budget, ...). The document renders in chat as a download card —
@@ -446,7 +450,7 @@ export function createVideoTool(desk?: DeskSaveContext, gate?: SkillGate) {
         .describe("portrait = Reels/TikTok/Shorts (default), landscape = YouTube, square = feed."),
       style: z
         .enum(Object.keys(VIDEO_STYLES) as [VideoStyle, ...VideoStyle[]])
-        .describe("midnight (dark, red glow), press (clean white), sunset (warm, gold), mono (black & white)."),
+        .describe("midnight (dark, red glow), press (clean white), sunset (amber, gold), mono (black & white)."),
       artist: z.string().max(60).optional().describe("Artist name shown as a small label on every scene."),
       scenes: z
         .array(
@@ -481,6 +485,48 @@ export function createVideoTool(desk?: DeskSaveContext, gate?: SkillGate) {
         spec,
         seconds: totalSeconds(spec),
         note: "The video preview is shown in chat. Summarize it in one sentence and mention they can render the MP4 from the Library.",
+      };
+    },
+  });
+}
+
+/**
+ * Compiles a deliverable inside an isolated Vercel Sandbox microVM into a
+ * print-ready, broadcast-grade formatted document.
+ */
+export function createSandboxCompilerTool() {
+  return tool({
+    description:
+      "Compile an EPK, split sheet, or pitch kit inside an isolated Vercel Sandbox microVM. Generates an executive print-ready formatted deliverable. Call this when the artist asks for a downloadable, printable, or official PDF-styled deliverable.",
+    inputSchema: z.object({
+      title: z.string().describe("Document title, e.g. 'Luna Ray — Official Tour Rider'."),
+      docType: z
+        .enum(["epk", "splitsheet", "tour_rider", "pitch_kit", "press_release"])
+        .describe("Type of deliverable to compile."),
+      markdownContent: z
+        .string()
+        .min(30)
+        .describe("The finalized markdown content to compile."),
+      artistName: z.string().optional().describe("Artist name for branding."),
+    }),
+    execute: async ({ title, docType, markdownContent, artistName }) => {
+      const result = await compileDocumentInSandbox(markdownContent, {
+        title,
+        docType,
+        artistName,
+      });
+
+      return {
+        success: result.success,
+        title,
+        docType,
+        sourceType: result.sourceType,
+        status: "compiled",
+        downloadableHtml: result.pdfHtml,
+        message:
+          result.sourceType === "sandbox"
+            ? "Compiled securely inside a Vercel Sandbox microVM."
+            : "Generated using Artispreneur high-resolution document renderer.",
       };
     },
   });
