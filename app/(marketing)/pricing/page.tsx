@@ -80,7 +80,15 @@ export default function PricingPage() {
         className="mb-6"
       />
       <p className="mx-auto mb-12 max-w-2xl text-center text-sm leading-relaxed text-ink-soft">
-        Guided Business Registration Setup on /free is free. Paid agent runs (EIN filing assist, LLC filing assist, PRO setup as a billed service) are labeled on each service card — or included with All-Access.
+        Guided Business Registration Setup on{" "}
+        <Link href="/free" className="font-semibold text-brand hover:underline">
+          /free
+        </Link>{" "}
+        is free. Paid agent runs (EIN filing assist, LLC filing assist, PRO setup as a billed service) are labeled on each service card — or included with All-Access. Music business ≤$100 checklist:{" "}
+        <Link href="/start" className="font-semibold text-brand hover:underline">
+          /start
+        </Link>
+        .
       </p>
 
       {/* Tiers */}

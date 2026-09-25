@@ -59,6 +59,12 @@ export default function MarketingHome() {
                 Set up Workspace
               </Link>
             </div>
+            <p className="mt-4 text-sm text-ink-soft">
+              Music business for $100 or less —{" "}
+              <Link href="/start" className="font-semibold text-brand hover:underline">
+                see the honest checklist →
+              </Link>
+            </p>
             <a
               href="#agents"
               className="mt-5 inline-block text-sm font-semibold text-ink-soft transition hover:text-brand"
@@ -248,10 +254,10 @@ export default function MarketingHome() {
                 ))}
               </ul>
               <Link
-                href="/signup?next=/free"
+                href="/start"
                 className="mt-6 rounded-ap border border-line px-4 py-2.5 text-center text-sm font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
               >
-                Create free account
+                See the $100 path
               </Link>
             </article>
 
@@ -317,12 +323,19 @@ export default function MarketingHome() {
             </article>
           </div>
           <p className="mt-8 text-center text-sm text-ink-soft">
-            Full plan details, one-time services, and FAQs on{" "}
+            Full plan details on{" "}
             <Link
               href="/pricing"
               className="font-semibold text-brand hover:underline"
             >
               /pricing
+            </Link>
+            . Start a music business for ≤$100 —{" "}
+            <Link
+              href="/start"
+              className="font-semibold text-brand hover:underline"
+            >
+              /start
             </Link>
             .
           </p>

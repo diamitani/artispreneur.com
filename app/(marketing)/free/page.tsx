@@ -17,11 +17,18 @@ export default function FreePackagePage() {
         sub="The highest-intent moment in an artist's career: becoming a real business. We do it with you — guided and agent-assisted, free. The account you create here is what your Workspace, services, and directory all attach to."
         className="mb-6"
       />
-      <p className="mb-12 max-w-2xl text-sm leading-relaxed text-ink-soft">
+      <p className="mb-6 max-w-2xl text-sm leading-relaxed text-ink-soft">
         Guided setup on this page is free. Paid agent runs (EIN/LLC filing assist, PRO setup as a billed service) are labeled on{" "}
         <a href="/services" className="font-semibold text-brand hover:underline">Services</a>
         {" "}and included with All-Access on{" "}
         <a href="/pricing" className="font-semibold text-brand hover:underline">Pricing</a>.
+      </p>
+      <p className="mb-12 max-w-2xl rounded-ap border border-line bg-elevated px-4 py-3 text-sm leading-relaxed text-ink-soft">
+        Cost ceiling: software + federal EIN stays under $100; state LLC filing is separate. See the honest checklist on{" "}
+        <Link href="/start" className="font-semibold text-brand hover:underline">
+          /start
+        </Link>
+        .
       </p>
 
       <ol className="space-y-6">
@@ -82,15 +89,24 @@ export default function FreePackagePage() {
           Walk out a business, not just an artist.
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-white/90">
-          Start your Business Registration Setup in your workspace — EIN, LLC,
-          bank checklist, P.R.O., and claimed royalties, all free.
+          Start guided Business Registration Setup in Workspace — EIN, LLC,
+          bank checklist, and P.R.O. walkthroughs. Guided steps stay free; paid
+          agent runs are labeled on Services / All-Access.
         </p>
-        <Link
-          href="/signup?next=/app/desks"
-          className="mt-6 inline-block rounded-ap bg-white px-8 py-3.5 font-semibold text-brand shadow-ap transition-transform hover:-translate-y-0.5"
-        >
-          Sign up & start setup — free
-        </Link>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/signup?next=/app/desks"
+            className="inline-block rounded-ap bg-white px-8 py-3.5 font-semibold text-brand shadow-ap transition-transform hover:-translate-y-0.5"
+          >
+            Sign up & start setup — free
+          </Link>
+          <Link
+            href="/start"
+            className="inline-block rounded-ap border border-white/60 px-8 py-3.5 font-semibold text-white transition-colors hover:bg-white/10"
+          >
+            See ≤$100 path
+          </Link>
+        </div>
       </div>
     </div>
   );
