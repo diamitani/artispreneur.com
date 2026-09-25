@@ -40,10 +40,10 @@ export function DirectoryShowcase() {
             Search {DIRECTORY_TOTAL_LABEL} listings →
           </Link>
           <Link
-            href="/signup?next=/directory"
+            href="/pricing"
             className="rounded-ap border border-line bg-card px-6 py-3 font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
           >
-            Sign up to unlock contacts
+            Directory download $19.99 · or All-Access
           </Link>
         </div>
       </div>

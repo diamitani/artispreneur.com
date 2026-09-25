@@ -34,7 +34,7 @@
 - 🔑 **Patrick:** Stripe keys (test → live)
 - EPK Builder $29 one-time purchase
 - Directory CSV export entitlement at `/api/directory/export` (paid tier — export is paid, always; final pricing TBD)
-- Free browse-50 / Pro $29.99/mo / $49 one-time-export were his page's tiers — confirm final pricing before wiring
+- Directory unlock: All-Access ($9.99/mo) or one-time directory download ($19.99) — confirmed
 - PostHog funnel: visited → watched → checked → saved → signed up
 
 ## Phase 4 — EIN/LLC Playwright workers

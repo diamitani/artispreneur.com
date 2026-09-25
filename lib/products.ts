@@ -66,6 +66,10 @@ export const LABEL_SLUG = "label";
 /** $99/month per artist seat. */
 export const LABEL_PRICE_CENTS = 9900;
 
+/** One-time full directory CSV / verified contact export (founder: $19.99). */
+export const DIRECTORY_DOWNLOAD_SLUG = "directory-download";
+export const DIRECTORY_DOWNLOAD_PRICE_CENTS = 1999;
+
 const ALL_ACCESS: Product = {
   slug: ALL_ACCESS_SLUG,
   name: "All-Access",
@@ -88,6 +92,19 @@ const LABEL: Product = {
     "For indie labels, management companies, and producers: multi-artist roster dashboard, team seats, consolidated royalty analytics. $99/mo per artist seat. Token usage billed separately.",
   billingModel: "subscription",
   amountCents: LABEL_PRICE_CENTS,
+  currency: "usd",
+  stripePriceId: null,
+};
+
+const DIRECTORY_DOWNLOAD: Product = {
+  slug: DIRECTORY_DOWNLOAD_SLUG,
+  name: "Directory download",
+  group: "Directory",
+  department: "Directory",
+  blurb:
+    "One-time CSV / verified contact export of the industry directory. Unlock contacts and bulk export without a subscription.",
+  billingModel: "one-time",
+  amountCents: DIRECTORY_DOWNLOAD_PRICE_CENTS,
   currency: "usd",
   stripePriceId: null,
 };
@@ -147,6 +164,8 @@ export const PRODUCTS: Product[] = [
   // Meta
   { slug: "build-an-agent", name: "Build an Agent", group: "Meta", department: "Meta", blurb: "Build your own AI agent on the platform.", billingModel: "one-time", amountCents: 2900, currency: "usd", stripePriceId: null },
   { slug: "build-a-skill", name: "Build a Skill", group: "Meta", department: "Meta", blurb: "Turn your workflow into a sellable skill.", billingModel: "one-time", amountCents: 1900, currency: "usd", stripePriceId: null },
+  // Directory — one-time export (not an Artist Shop skill; shown on /pricing + /directory).
+  DIRECTORY_DOWNLOAD,
   // Subscription(s) — kept LAST so group order in derived views is stable.
   ALL_ACCESS,
   LABEL,
@@ -157,9 +176,19 @@ export function getProduct(slug: string): Product | undefined {
   return PRODUCTS.find((p) => p.slug === slug);
 }
 
-/** One-time products only (the 33 marketplace skills) — for the pricing page. */
+/** True for Artist Shop marketplace skills (excludes directory one-time export). */
+export function isMarketplaceSkillProduct(p: Product): boolean {
+  return p.billingModel === "one-time" && p.slug !== DIRECTORY_DOWNLOAD_SLUG;
+}
+
+/** All one-time products (skills + directory download). */
 export function getOneTimeProducts(): Product[] {
   return PRODUCTS.filter((p) => p.billingModel === "one-time");
+}
+
+/** The 33 marketplace skills only — Artist Shop + pricing skills grid. */
+export function getMarketplaceSkillProducts(): Product[] {
+  return PRODUCTS.filter(isMarketplaceSkillProduct);
 }
 
 /** Subscription products only (All-Access, Label) — for the pricing page. */
