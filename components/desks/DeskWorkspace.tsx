@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChatsCircle, Files, SidebarSimple, SquaresFour } from "@phosphor-icons/react";
 import { ITEM_TYPES, deskDefinition, type DeskItem, type DeskStarter, type ItemType } from "@/lib/desks/config";
 import { cn } from "@/lib/utils";
+import { getSkill } from "@/lib/skills/catalog";
 import DeskCanvas from "./DeskCanvas";
 import DeskChatPanel, { type ChatRequest } from "./DeskChatPanel";
 import DeskLibrary from "./DeskLibrary";
@@ -25,7 +26,7 @@ function useIsWide() {
   return wide;
 }
 
-export default function DeskWorkspace({ deskId }: { deskId: string }) {
+export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId: string; initialSkill?: string | null }) {
   const { data, setData, error, refresh } = useDeskDetail(deskId);
   const wide = useIsWide();
   const [view, setView] = useState<View>("canvas");
@@ -107,6 +108,17 @@ export default function DeskWorkspace({ deskId }: { deskId: string }) {
     setData((d) => (d ? { ...d, items: [item, ...d.items] } : d));
     setEditingId(item.id);
   };
+
+  // Arriving from the Artist Shop (?skill=slug): start that skill's chat once.
+  const skillStarted = useRef(false);
+  useEffect(() => {
+    if (!data || skillStarted.current || !initialSkill) return;
+    const skill = getSkill(initialSkill);
+    if (!skill) return;
+    skillStarted.current = true;
+    showChat({ kind: "new", seed: skill.starter });
+    window.history.replaceState(null, "", `/app/desks/${deskId}`);
+  }, [data, initialSkill, deskId, showChat]);
 
   if (error?.setupRequired) return <SetupRequired message={error.message} detail={error.detail} />;
   if (error) {

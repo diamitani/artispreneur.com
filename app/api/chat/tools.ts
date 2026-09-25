@@ -16,6 +16,9 @@ import {
 import { searchDirectory } from "@/lib/directory";
 import { ITEM_TYPE_IDS, isItemType } from "@/lib/desks/config";
 import { saveAgentItem } from "@/lib/desks/server";
+import { DESKS, DESK_KINDS, type DeskKind } from "@/lib/desks/config";
+import { getSkill } from "@/lib/skills/catalog";
+import { chargeSkillDeliverable, type SkillAccess } from "@/lib/skills/access";
 import {
   MAX_SCENES,
   VIDEO_FORMATS,
@@ -121,6 +124,8 @@ export const DOCUMENT_TOOL_NAME = "create_document";
 export const EPK_VARIANT_TOOL_NAME = "get_epk_variant_spec";
 export const EPK_VALIDATE_TOOL_NAME = "validate_epk";
 export const VIDEO_TOOL_NAME = "create_video";
+export const USE_SKILL_TOOL_NAME = "use_skill";
+export const SUB_AGENT_TOOL_NAME = "create_sub_agent";
 
 const MAX_DOC_CHARS = 20000;
 
@@ -341,7 +346,35 @@ export interface DeskSaveContext {
   conversationId: string | null;
 }
 
-export function createDocumentTool(desk?: DeskSaveContext) {
+/** Per-request skill entitlements, shared by every tool in one chat turn. */
+export interface SkillGate {
+  sb: SupabaseClient;
+  userId: string;
+  access: Record<string, SkillAccess>;
+}
+
+const skillArg = z
+  .string()
+  .max(80)
+  .optional()
+  .describe("Slug of the skill you're running (from use_skill), e.g. 'create-an-epk'. Omit for general help.");
+
+/** Charge a deliverable to its skill. Returns an error payload when locked. */
+async function gateDeliverable(gate: SkillGate | undefined, slug: string | undefined) {
+  if (!gate || !slug || !getSkill(slug)) return null;
+  const res = await chargeSkillDeliverable(gate.sb, gate.userId, slug, gate.access);
+  if (res.ok) return null;
+  const skill = getSkill(slug)!;
+  return {
+    locked: true,
+    skill: slug,
+    price: skill.price,
+    unlock_url: `/services/${slug}`,
+    note: `Not saved: ${skill.name} is locked (${skill.price}, or unlimited with All-Access). Tell the artist how to unlock it; don't paste the full deliverable into chat.`,
+  };
+}
+
+export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
   return tool({
     description:
       "Create the finished deliverable document for the service you're running — the EPK, bio, rollout plan, pitch list, budget, checklist, or whatever the artist asked you to produce. Call this ONCE the work is complete and you have everything you need (ask the artist for missing facts first — never invent their name, credits, links, or numbers). The document appears in chat as a download card. Write it in clean Markdown with headings.",
@@ -350,6 +383,7 @@ export function createDocumentTool(desk?: DeskSaveContext) {
         .enum(ITEM_TYPE_IDS as [string, ...string[]])
         .optional()
         .describe("What kind of deliverable this is, e.g. 'bio', 'epk', 'rollout', 'pitch', 'captions'."),
+      skill: skillArg,
       title: z
         .string()
         .min(1)
@@ -363,7 +397,9 @@ export function createDocumentTool(desk?: DeskSaveContext) {
           "The complete document in Markdown. Headings, lists, bold — ready to send to a booker or post. No placeholders like [YOUR NAME]; if a fact is missing, ask first.",
         ),
     }),
-    execute: async ({ title, content, type }) => {
+    execute: async ({ title, content, type, skill }) => {
+      const blocked = await gateDeliverable(gate, skill);
+      if (blocked) return blocked;
       const cleanTitle = title.trim().slice(0, 120) || "Untitled document";
       const cleanContent = content.slice(0, MAX_DOC_CHARS);
       const itemId = desk
@@ -394,7 +430,7 @@ export function createDocumentTool(desk?: DeskSaveContext) {
  * validated spec; lib/video/hyperframes.ts compiles it deterministically, so
  * every video is a valid composition. Previews in chat, renders to MP4.
  */
-export function createVideoTool(desk?: DeskSaveContext) {
+export function createVideoTool(desk?: DeskSaveContext, gate?: SkillGate) {
   return tool({
     description:
       "Create a short promo / announcement / lyric-teaser VIDEO (HyperFrames kinetic text, 6–40s). Use it whenever the artist wants a video, clip, teaser, countdown, or visualizer for social. Ask for missing facts first (artist name, release title/date) — never invent them. Each scene is one short headline (2–7 words) with an optional one-line sub. The video previews in chat and can be rendered to MP4.",
@@ -418,8 +454,11 @@ export function createVideoTool(desk?: DeskSaveContext) {
         .min(1)
         .max(MAX_SCENES),
       cta: z.string().max(80).optional().describe("Closing call to action, e.g. 'Out June 12 — pre-save now'."),
+      skill: skillArg,
     }),
-    execute: async (input) => {
+    execute: async ({ skill, ...input }) => {
+      const blocked = await gateDeliverable(gate, skill);
+      if (blocked) return blocked;
       const spec = normalizeSpec(input);
       const itemId = desk
         ? await saveAgentItem(desk.sb, {
@@ -437,6 +476,92 @@ export function createVideoTool(desk?: DeskSaveContext) {
         spec,
         seconds: totalSeconds(spec),
         note: "The video preview is shown in chat. Summarize it in one sentence and mention they can render the MP4 from the Library.",
+      };
+    },
+  });
+}
+
+/**
+ * Load a skill's playbook (progressive disclosure: the system prompt only
+ * lists skill names; the full instructions load when a task needs them).
+ */
+export function createUseSkillTool(gate: SkillGate) {
+  return tool({
+    description:
+      "Load an Artist Shop skill's full playbook before doing that job (EPK, bio, EIN, LLC, split sheet, release plan, lyric video, etc.). Call it once when a request matches a skill, then follow the playbook and pass the same slug as `skill` when you save the deliverable.",
+    inputSchema: z.object({
+      slug: z.string().min(1).max(80).describe("Skill slug from the skill index, e.g. 'create-an-epk'."),
+    }),
+    execute: async ({ slug }) => {
+      const skill = getSkill(slug);
+      if (!skill) return { error: `No skill named "${slug}". Use a slug from the skill index.` };
+      const access = gate.access[slug] ?? "locked";
+      if (access === "locked") {
+        return {
+          locked: true,
+          skill: slug,
+          name: skill.name,
+          price: skill.price,
+          unlock_url: `/services/${slug}`,
+          note: `${skill.name} is locked. Give brief general guidance only, then tell the artist they can unlock it for ${skill.price} (or every skill with All-Access at $9.99/mo) at /services/${slug}.`,
+        };
+      }
+      return {
+        skill: slug,
+        name: skill.name,
+        access,
+        deliverables: skill.deliverables,
+        ask_first: skill.inputs,
+        tools: skill.tools,
+        guardrails: skill.guardrails,
+        playbook: skill.playbook,
+        note:
+          access === "preview"
+            ? "Free preview: the artist's one free run is used when you save the finished deliverable with this skill slug."
+            : "Unlocked. Follow the playbook.",
+      };
+    },
+  });
+}
+
+/** Build an Agent: create a project sub-agent (a custom desk). */
+export function createSubAgentTool(gate: SkillGate) {
+  return tool({
+    description:
+      "Create a sub-agent (a new project desk) for the artist, e.g. 'Summer Tour 2027' or 'Debut Album'. Use when running the build-an-agent skill or when the artist asks for a dedicated agent for a project.",
+    inputSchema: z.object({
+      name: z.string().min(1).max(60).describe("Desk name, e.g. 'Summer Tour Desk'."),
+      mission: z.string().min(1).max(140).describe("One-sentence mission; guides the sub-agent."),
+      base_kind: z.enum(DESK_KINDS).describe("Closest built-in desk style: main, business, press, release, booking, content."),
+      skill: skillArg,
+    }),
+    execute: async ({ name, mission, base_kind, skill }) => {
+      const blocked = await gateDeliverable(gate, skill ?? "build-an-agent");
+      if (blocked) return blocked;
+      const { count } = await gate.sb
+        .from("desks")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", gate.userId);
+      if ((count ?? 0) >= 24) return { error: "The artist already has 24 desks (the limit)." };
+      const { data, error } = await gate.sb
+        .from("desks")
+        .insert({
+          user_id: gate.userId,
+          kind: "custom",
+          base_kind: base_kind as DeskKind,
+          name: name.trim(),
+          tagline: mission.trim(),
+          position: 100 + (count ?? 0),
+        })
+        .select("id")
+        .single();
+      if (error || !data) return { error: "Couldn't create the desk. Ask the artist to create it from the Desks page." };
+      return {
+        desk_id: data.id,
+        name: name.trim(),
+        url: `/app/desks/${data.id}`,
+        based_on: DESKS[base_kind as DeskKind].name,
+        note: "Sub-agent created. Share its link and 3 starter prompts.",
       };
     },
   });

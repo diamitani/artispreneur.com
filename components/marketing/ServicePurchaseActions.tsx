@@ -7,6 +7,7 @@ import {
 } from "@/lib/products";
 import { CheckoutButton } from "@/components/billing/CheckoutButton";
 import { formatPrice } from "@/components/billing/format";
+import { getSkill } from "@/lib/skills/catalog";
 
 interface ServicePurchaseActionsProps {
   serviceSlug: string;
@@ -78,6 +79,9 @@ export async function ServicePurchaseActions({
   }
 
   const priceLabel = formatPrice(product.amountCents, product.currency);
+  // Skills open in the desk (sub-agent) that runs them, with the skill queued.
+  const runHref = getSkill(product.slug) ? `/app/desks/go?skill=${product.slug}` : "/app";
+  const signinHref = `/login?next=${encodeURIComponent(`/services/${serviceSlug}`)}`;
 
   // Degraded mode: without Supabase configured there is no session and no
   // entitlement data — render the anonymous CTAs instead of throwing during
@@ -95,7 +99,7 @@ export async function ServicePurchaseActions({
           label={`Buy ${priceLabel}`}
           className={s.primary}
         />
-        <Link href="/login" className={s.signin}>
+        <Link href={signinHref} className={s.signin}>
           Sign in for a free preview
         </Link>
       </div>
@@ -110,6 +114,7 @@ export async function ServicePurchaseActions({
   // Primary CTA depends on entitlement; secondary depends on sign-in state.
   // All reads here are non-consuming: fail closed (errors → not entitled).
   let primary: React.ReactNode;
+  let entitled = false;
   if (!user) {
     primary = (
       <CheckoutButton
@@ -125,8 +130,9 @@ export async function ServicePurchaseActions({
     ]);
 
     if (ownPurchase || subscribed) {
+      entitled = true;
       primary = (
-        <Link href="/app" className={s.primary}>
+        <Link href={runHref} className={s.primary}>
           Run it
         </Link>
       );
@@ -134,7 +140,7 @@ export async function ServicePurchaseActions({
       const previewsLeft = await getPreviewsLeft(supabase, user.id, product.slug);
       primary =
         previewsLeft > 0 ? (
-          <Link href="/app" className={s.primary}>
+          <Link href={runHref} className={s.primary}>
             Run free preview ({previewsLeft} left)
           </Link>
         ) : (
@@ -148,12 +154,16 @@ export async function ServicePurchaseActions({
   }
 
   const secondary = !user ? (
-    <Link href="/login" className={s.signin}>
+    <Link href={signinHref} className={s.signin}>
       Sign in for a free preview
     </Link>
+  ) : entitled && getSkill(product.slug) ? (
+    <a href={`/api/skills/${product.slug}/package`} className={s.secondary}>
+      Download package
+    </a>
   ) : (
-    <Link href="/app" className={s.secondary}>
-      Save to workspace
+    <Link href="/pricing" className={s.secondary}>
+      Unlock every skill
     </Link>
   );
 

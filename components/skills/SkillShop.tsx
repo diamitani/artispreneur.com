@@ -1,0 +1,189 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { ArrowUpRight, Clock, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
+import type { SkillIcon } from "@/lib/skills/catalog";
+import { cn } from "@/lib/utils";
+import { SkillIconTile, categoryAccent } from "./SkillIcon";
+
+export interface ShopSkill {
+  slug: string;
+  name: string;
+  category: string;
+  tagline: string;
+  blurb: string;
+  price: string;
+  icon: SkillIcon;
+  minutes: number;
+  deliverableCount: number;
+}
+
+export default function SkillShop({ skills }: { skills: ShopSkill[] }) {
+  const [q, setQ] = useState("");
+  const [cat, setCat] = useState<string>("All");
+
+  const categories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const s of skills) counts.set(s.category, (counts.get(s.category) ?? 0) + 1);
+    return Array.from(counts.entries());
+  }, [skills]);
+
+  const shown = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return skills.filter(
+      (s) =>
+        (cat === "All" || s.category === cat) &&
+        (!needle ||
+          s.name.toLowerCase().includes(needle) ||
+          s.tagline.toLowerCase().includes(needle) ||
+          s.blurb.toLowerCase().includes(needle) ||
+          s.category.toLowerCase().includes(needle)),
+    );
+  }, [skills, q, cat]);
+
+  return (
+    <div>
+      {/* Search + filters */}
+      <div className="z-20 -mx-4 border-b border-line bg-bg/90 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 md:sticky md:top-16">
+        <label className="relative block">
+          <MagnifyingGlass className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-faint" aria-hidden />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search 33 skills — EIN, EPK, royalties, lyric video…"
+            aria-label="Search skills"
+            className="w-full rounded-2xl border border-line bg-card py-3.5 pl-12 pr-11 text-base text-ink shadow-sm outline-none transition placeholder:text-ink-faint focus:border-brand/50 focus:shadow-ap"
+          />
+          {q && (
+            <button
+              type="button"
+              onClick={() => setQ("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-ink-faint hover:bg-muted hover:text-ink"
+              aria-label="Clear search"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </label>
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+          <Chip active={cat === "All"} onClick={() => setCat("All")} label="All skills" count={skills.length} />
+          {categories.map(([c, n]) => (
+            <Chip key={c} active={cat === c} onClick={() => setCat(c)} label={c} count={n} accent={categoryAccent(c)} />
+          ))}
+        </div>
+      </div>
+
+      {/* One grid, every skill */}
+      <p className="mt-6 text-sm text-ink-faint" aria-live="polite">
+        {shown.length === skills.length ? `${skills.length} skills` : `${shown.length} of ${skills.length} skills`}
+      </p>
+      {shown.length === 0 ? (
+        <div className="mt-6 rounded-2xl border border-dashed border-line p-12 text-center">
+          <p className="font-display text-lg font-bold text-ink">No skills match “{q}”.</p>
+          <p className="mt-1 text-sm text-ink-soft">Try “royalties”, “video”, or “LLC” — or ask the agent in your workspace.</p>
+        </div>
+      ) : (
+        <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {shown.map((s) => (
+            <li key={s.slug}>
+              <SkillCard skill={s} />
+            </li>
+          ))}
+          {cat === "All" && !q && (
+            // Fills the last row: 33 skills leave 1 open slot at sm, 0 at lg, 3 at xl.
+            <li className="lg:col-span-3 xl:col-span-3">
+              <div className="flex h-full flex-col justify-center gap-4 rounded-2xl border border-dashed border-line bg-muted/50 p-6 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="font-display text-lg font-bold text-ink">Don&apos;t see your job?</p>
+                  <p className="mt-1 max-w-md text-sm leading-relaxed text-ink-soft">
+                    Ask your agent anyway — it handles general music-business questions — or turn your own workflow into
+                    a reusable skill.
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <Link
+                    href="/app/desks"
+                    className="rounded-ap bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand hover:text-white"
+                  >
+                    Ask your agent
+                  </Link>
+                  <Link
+                    href="/services/build-a-skill"
+                    className="rounded-ap border border-line bg-card px-4 py-2 text-sm font-semibold text-ink transition hover:border-ink/30"
+                  >
+                    Build a Skill
+                  </Link>
+                </div>
+              </div>
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function Chip({
+  active,
+  onClick,
+  label,
+  count,
+  accent,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  count: number;
+  accent?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition",
+        active ? "border-ink bg-ink text-white" : "border-line bg-card text-ink-soft hover:border-ink/30 hover:text-ink",
+      )}
+    >
+      {accent && <span className="h-2 w-2 rounded-full" style={{ background: active ? "#fff" : accent }} aria-hidden />}
+      {label}
+      <span className={cn("text-xs tabular-nums", active ? "text-white/70" : "text-ink-faint")}>{count}</span>
+    </button>
+  );
+}
+
+function SkillCard({ skill }: { skill: ShopSkill }) {
+  const accent = categoryAccent(skill.category);
+  return (
+    <Link
+      href={`/services/${skill.slug}`}
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-transparent hover:shadow-[0_18px_40px_-20px_rgb(13_13_18/0.35)]"
+    >
+      <span
+        className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 transition-transform duration-300 group-hover:scale-x-100"
+        style={{ background: accent }}
+        aria-hidden
+      />
+      <div className="flex items-start justify-between gap-3">
+        <SkillIconTile icon={skill.icon} category={skill.category} />
+        <span className="rounded-full bg-muted px-2.5 py-1 text-sm font-bold tabular-nums text-ink">{skill.price}</span>
+      </div>
+      <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.14em]" style={{ color: accent }}>
+        {skill.category}
+      </p>
+      <h3 className="mt-1 font-display text-lg font-bold leading-snug text-ink">{skill.name}</h3>
+      <p className="mt-1.5 line-clamp-3 flex-1 text-sm leading-relaxed text-ink-soft">{skill.tagline}</p>
+      <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs text-ink-faint">
+        <span className="inline-flex items-center gap-1">
+          <Clock className="h-3.5 w-3.5" aria-hidden /> ~{skill.minutes} min · {skill.deliverableCount} deliverables
+        </span>
+        <ArrowUpRight
+          className="h-4 w-4 text-ink-faint transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink"
+          aria-hidden
+        />
+      </div>
+    </Link>
+  );
+}

@@ -1,205 +1,196 @@
 import Link from "next/link";
-import {
-  DEPARTMENTS,
-  getServicesByDepartment,
-  MARKETPLACE_GROUPS,
-  getMarketplaceSkillCount,
-  type MarketplaceSkill,
-} from "@/lib/content";
-import { SectionHeading } from "@/components/marketing/SectionHeading";
-import { ServiceCard } from "@/components/marketing/ServiceCard";
+import { DownloadSimple, Lightning, Robot, Stack } from "@phosphor-icons/react/dist/ssr";
+import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
+import { getSkillCategories, getSkills } from "@/lib/skills/catalog";
+import { DESKS, DESK_KINDS } from "@/lib/desks/config";
 
 export const metadata = {
-  title: "Welcome to the Artist Shop",
+  title: "Artist Shop — every job in your music business, as a skill",
   description:
-    "Your one stop shop for artist development. Label-style services plus the Artist Shop: 33 bot-powered skills across studio, contracts, and label ops — the agent runs them, deliverables land in your workspace.",
+    "33 AI skills for independent artists: EIN, LLC, PRO registration, EPKs, release plans, royalties, lyric videos, merch and more. Run a skill once, add every skill to your agent, or download the package for your own AI.",
 };
 
-function MarketplaceSkillCard({ skill }: { skill: MarketplaceSkill }) {
+const WAYS = [
+  {
+    icon: Lightning,
+    title: "Run it once",
+    body: "Pay per skill. The agent runs it with you in chat and the finished deliverable lands in your Library.",
+    foot: "From $9 · one free preview each",
+  },
+  {
+    icon: Robot,
+    title: "Add it to your agent",
+    body: "All-Access unlocks every skill in every desk — one agent that knows your whole career and grows with it.",
+    foot: "$9.99/mo · unlimited runs",
+  },
+  {
+    icon: DownloadSimple,
+    title: "Take it with you",
+    body: "Download any skill you own as a SKILL.md plugin for Claude Code or paste it into your own AI setup.",
+    foot: "Included with purchase",
+  },
+];
+
+export default function ArtistShop() {
+  const skills = getSkills();
+  const shop: ShopSkill[] = skills.map((s) => ({
+    slug: s.slug,
+    name: s.name,
+    category: s.category,
+    tagline: s.tagline,
+    blurb: s.blurb,
+    price: s.price,
+    icon: s.icon,
+    minutes: s.minutes,
+    deliverableCount: s.deliverables.length,
+  }));
+  const lowest = skills.reduce((m, s) => Math.min(m, s.amountCents), Infinity) / 100;
+
   return (
-    <article className="flex h-full flex-col rounded-ap border border-line bg-card p-5 shadow-ap">
-      <h3 className="font-display text-lg font-bold text-ink">{skill.name}</h3>
-      <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">
-        {skill.blurb}
-      </p>
-      <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
-        <span className="rounded-full bg-gold-soft px-3 py-1 text-sm font-semibold text-ink">
-          {skill.price}
-        </span>
-        <Link
-          href="/app"
-          className="rounded-ap bg-ink px-3 py-1.5 text-sm font-medium text-bg transition-colors hover:bg-brand"
-        >
-          Run it
-        </Link>
-      </div>
-    </article>
-  );
-}
+    <div>
+      {/* Hero */}
+      <section className="relative overflow-hidden border-b border-line">
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(700px 300px at 85% -10%, rgb(192 39 45 / 0.10), transparent 70%), radial-gradient(500px 260px at 0% 110%, rgb(217 119 6 / 0.10), transparent 70%)",
+          }}
+          aria-hidden
+        />
+        <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-14 sm:px-6 sm:pt-20">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">Artist Shop</p>
+          <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-6xl">
+            Every job in your music business, as a skill.
+          </h1>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft sm:text-xl">
+            One agent, {skills.length} skills. Pick the job — the agent asks what it needs, does the work with you, and
+            hands you the finished thing. Nothing about you is invented.
+          </p>
+          <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
+            {[
+              [String(skills.length), "skills"],
+              [String(getSkillCategories().length), "categories"],
+              [`$${lowest}`, "starting price"],
+              ["1", "free preview each"],
+            ].map(([v, l]) => (
+              <div key={l}>
+                <dt className="sr-only">{l}</dt>
+                <dd>
+                  <span className="font-display text-3xl font-bold tabular-nums text-ink">{v}</span>
+                  <span className="ml-2 text-sm text-ink-faint">{l}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
 
-export default function ServicesIndex() {
-  const skillCount = getMarketplaceSkillCount();
+      {/* Three ways */}
+      <section className="border-b border-line bg-muted/60">
+        <div className="mx-auto grid max-w-6xl gap-4 px-4 py-10 sm:px-6 md:grid-cols-3">
+          {WAYS.map((w, i) => (
+            <div key={w.title} className="rounded-2xl border border-line bg-card p-6 shadow-sm">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                  <w.icon className="h-5 w-5" weight="duotone" aria-hidden />
+                </span>
+                <span className="text-xs font-bold tracking-[0.2em] text-ink-faint">0{i + 1}</span>
+              </div>
+              <h2 className="mt-4 font-display text-lg font-bold text-ink">{w.title}</h2>
+              <p className="mt-1 text-sm leading-relaxed text-ink-soft">{w.body}</p>
+              <p className="mt-3 text-xs font-semibold text-ink">{w.foot}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-      <SectionHeading
-        eyebrow="Services"
-        title="Welcome to the Artist Shop."
-        sub="Your one stop shop for artist development. Departments, like a label's services arm — plus 33 bot-powered skills below. Preview anything free; the agent runs it and the deliverable lands in your workspace."
-        className="mb-10"
-      />
+      {/* The grid */}
+      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6" aria-label="All skills">
+        <SkillShop skills={shop} />
+      </section>
 
-      {/* How the shop works */}
-      <div className="mb-14 grid gap-4 rounded-ap border border-line bg-muted p-6 sm:grid-cols-3 sm:p-8">
-        {[
-          {
-            step: "1",
-            title: "Pick a service",
-            body: "Browse departments or the skill catalog. Every card shows exactly what you get and what it costs.",
-          },
-          {
-            step: "2",
-            title: "The agent runs it",
-            body: "Hit Run it and the Artispreneur agent works it with you in chat — asking what it needs, searching the live directory, doing the work.",
-          },
-          {
-            step: "3",
-            title: "Keep the deliverable",
-            body: "EPKs, bios, rollout plans, pitch lists — finished documents land in your workspace, ready to download and use.",
-          },
-        ].map((s) => (
-          <div key={s.step} className="flex gap-4">
-            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">
-              {s.step}
-            </span>
-            <div>
-              <h3 className="font-display text-base font-bold text-ink">{s.title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-ink-soft">{s.body}</p>
+      {/* One agent, many skills */}
+      <section className="border-y border-line bg-ink text-white">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold">How it works</p>
+            <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
+              One agent. Every skill. A sub-agent for every project.
+            </h2>
+            <p className="mt-4 max-w-lg leading-relaxed text-white/70">
+              Your general agent routes each request to the right skill. Six desks specialize — Press, Release,
+              Booking, Content, Business, and your Main HQ — and you can spin up a sub-agent for any project: a tour, an
+              album, a brand deal.
+            </p>
+            <Link
+              href="/app/desks"
+              className="mt-7 inline-flex items-center gap-2 rounded-ap bg-white px-5 py-3 font-semibold text-ink transition hover:bg-gold-soft"
+            >
+              <Stack className="h-5 w-5" aria-hidden /> Open your desks
+            </Link>
+          </div>
+          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6" aria-hidden>
+            <div className="mx-auto w-fit rounded-xl bg-brand px-4 py-2 text-sm font-bold">Your agent</div>
+            <div className="mx-auto h-6 w-px bg-white/20" />
+            <div className="grid grid-cols-3 gap-2">
+              {DESK_KINDS.map((k) => (
+                <div key={k} className="rounded-lg border border-white/10 bg-white/[0.06] px-2 py-2 text-center text-xs font-semibold">
+                  {DESKS[k].name.replace(" Desk", "")}
+                  <span className="mt-0.5 block text-[10px] font-normal text-white/50">
+                    {skills.filter((s) => s.desk === k).length} skills
+                  </span>
+                </div>
+              ))}
+            </div>
+            <div className="mx-auto h-6 w-px bg-white/20" />
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {skills.slice(0, 12).map((s) => (
+                <span key={s.slug} className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-white/80">
+                  {s.name}
+                </span>
+              ))}
+              <span className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-white/60">
+                +{skills.length - 12} more
+              </span>
             </div>
           </div>
-        ))}
-      </div>
+        </div>
+      </section>
 
-      {/* EPK content standard */}
-      <section aria-label="EPK content standard" className="mb-14 rounded-ap border border-line bg-card p-6 shadow-ap sm:p-8">
-        <p className="type-overline">Our EPK standard</p>
-        <h2 className="mt-2 font-display text-2xl font-bold text-ink">
-          Nothing in your press kit is invented.
-        </h2>
-        <p className="mt-2 max-w-2xl leading-relaxed text-ink-soft">
-          Bookers and press smell filler instantly. So every EPK we build follows
-          a verification gate — what you get is proof, not puffery.
-        </p>
-        <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+      {/* Pricing */}
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div className="grid gap-4 md:grid-cols-3">
           {[
-            "One EPK per audience — press, booking, brands, festivals, release campaigns.",
-            "Material claims (streams, awards, venues, placements) need a source you supply — or they're left out.",
-            "Missing stats are dropped, never estimated.",
-            "You review every draft before it ships.",
-          ].map((item) => (
-            <li key={item} className="flex items-start gap-2 text-sm leading-relaxed text-ink-soft">
-              <svg
-                className="mt-0.5 h-5 w-5 shrink-0 text-brand"
-                viewBox="0 0 256 256"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="16"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+            { name: "Pay per skill", price: `From $${lowest}`, note: "One-time, per skill. Keep the deliverable and the package.", cta: "Browse skills", href: "#top" },
+            { name: "All-Access", price: "$9.99/mo", note: `Every one of the ${skills.length} skills, unlimited, in every desk.`, cta: "Go All-Access", href: "/pricing", featured: true },
+            { name: "Label", price: "$99/mo per artist", note: "Run a roster: team seats and consolidated royalty analytics.", cta: "See Label", href: "/pricing" },
+          ].map((p) => (
+            <div
+              key={p.name}
+              className={
+                p.featured
+                  ? "rounded-2xl border-2 border-brand bg-card p-6 shadow-ap"
+                  : "rounded-2xl border border-line bg-card p-6 shadow-sm"
+              }
+            >
+              <p className="text-sm font-semibold text-ink-soft">{p.name}</p>
+              <p className="mt-2 font-display text-3xl font-bold text-ink">{p.price}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{p.note}</p>
+              <Link
+                href={p.href === "#top" ? "/services" : p.href}
+                className={
+                  p.featured
+                    ? "mt-5 inline-block rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep hover:text-white"
+                    : "mt-5 inline-block rounded-ap border border-line px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-ink/30"
+                }
               >
-                <circle cx="128" cy="128" r="112" opacity="0.25" />
-                <polyline points="88 136 120 168 168 104" />
-              </svg>
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-5 text-sm text-ink-faint">
-          The rotating EPK previews on the homepage are real templates filled
-          with sample artist content — so you can see the structure before you
-          build yours.
-        </p>
-      </section>
-
-      <div className="space-y-14">
-        {DEPARTMENTS.map((dept) => {
-          const services = getServicesByDepartment(dept);
-          if (services.length === 0) return null;
-          return (
-            <section key={dept} aria-label={dept}>
-              <div className="mb-6 flex items-baseline justify-between border-b border-line pb-3">
-                <h2 className="font-display text-2xl font-bold text-ink">{dept}</h2>
-                <span className="text-sm text-ink-faint">
-                  {services.length} service{services.length === 1 ? "" : "s"}
-                </span>
-              </div>
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {services.map((service) => (
-                  <ServiceCard key={service.slug} service={service} />
-                ))}
-              </div>
-            </section>
-          );
-        })}
-      </div>
-
-      {/* Artist Shop — skills catalog */}
-      <section aria-label="Artist Shop" className="mt-20">
-        <SectionHeading
-          eyebrow="Artist Shop"
-          title={`${skillCount} skills. One dashboard.`}
-          sub="Every skill is a bot-powered service. Click one, and the Artispreneur agent runs it with you in chat — the finished document lands in your workspace. Pay per service, or subscribe."
-          align="center"
-          className="mb-10"
-        />
-        <div className="space-y-12">
-          {MARKETPLACE_GROUPS.map((group) => (
-            <section key={group.name} aria-label={group.name}>
-              <div className="mb-5 flex items-baseline justify-between border-b border-line pb-3">
-                <h3 className="font-display text-xl font-bold text-ink">
-                  {group.name}
-                </h3>
-                <span className="text-sm text-ink-faint">
-                  {group.skills.length} skill{group.skills.length === 1 ? "" : "s"}
-                </span>
-              </div>
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {group.skills.map((skill) => (
-                  <MarketplaceSkillCard key={skill.slug} skill={skill} />
-                ))}
-              </div>
-            </section>
+                {p.cta}
+              </Link>
+            </div>
           ))}
         </div>
-        <div className="mt-14 rounded-ap border border-line bg-muted p-8 text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
-            Go unlimited
-          </p>
-          <p className="mx-auto mt-3 max-w-xl text-lg text-ink-soft">
-            All {skillCount} skills, unlimited. Pay per service — or go
-            All-Access at $9.99/mo for unlimited runs of everything. Running
-            a roster? Label is $99/mo per artist.
-          </p>
-          <Link
-            href="/app"
-            className="mt-6 inline-block rounded-ap bg-brand px-6 py-3 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-          >
-            Open your workspace
-          </Link>
-        </div>
       </section>
-
-      <div className="mt-16 rounded-ap border border-dashed border-line bg-elevated p-8 text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
-          New in the lab
-        </p>
-        <p className="mx-auto mt-3 max-w-xl text-ink-soft">
-          More services unlock behind the lab — cover art, video concepts, DM
-          playbooks, press outreach, and the rest of the artist-development
-          menu. Come back soon; we ship weekly.
-        </p>
-      </div>
     </div>
   );
 }
