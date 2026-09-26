@@ -71,7 +71,7 @@ function compactRow(
 }
 
 /**
- * Live search over the Artispreneur industry directory (145,330 listings:
+ * Live search over the Artispreneur industry directory (53,612 unique listings:
  * venues, studios, playlist curators, press, radio, and more).
  */
 export function createDirectorySearchTool(ctx: ChatToolContext) {
