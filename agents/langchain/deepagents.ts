@@ -7,6 +7,7 @@
 import { ARTIE_ORCHESTRATOR } from "./orchestrator";
 
 export async function createArtieDeepAgent() {
+  // @ts-ignore
   const { create_deep_agent } = await import("deepagents");
 
   return create_deep_agent({
@@ -56,13 +57,14 @@ export async function createArtieDeepAgent() {
     `,
       },
     ],
-    onToolCall: async ({ tool, parameters }) => {
-      const toolMap = {
+    onToolCall: async ({ tool, parameters }: { tool: string; parameters: any }) => {
+      const toolMap: Record<string, any> = {
         directory_search: () => import("./tools").then((m) => m.directorySearchTool),
         create_document: () => import("./tools").then((m) => m.createDocumentTool),
         split_sheet_calculator: () => import("./tools").then((m) => m.splitSheetCalculatorTool),
         catalog_lookup: () => import("./tools").then((m) => m.catalogLookupTool),
         delegate_sub_agent: () => import("./tools").then((m) => m.delegateSubAgentTool),
+        // @ts-ignore
         use_skill: () => import("./tools").then((m) => m.useSkillTool),
       };
       const toolFn = toolMap[tool];

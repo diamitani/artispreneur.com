@@ -213,7 +213,7 @@ export const composioIntegrationTool = tool(
     schema: z.object({
       integration: z.enum(["composio", "canva", "spotify", "youtube", "soundcloud", "instagram", "tiktok", "x", "apple_music", "pandora", "dsp", "drive"]),
       action: z.string().describe("The action to execute"),
-      parameters: z.record(z.any()).optional().describe("Parameters for the action"),
+      parameters: z.record(z.string(), z.any()).optional().describe("Parameters for the action"),
     }),
   },
 );
@@ -288,7 +288,7 @@ export const canvaDesignTool = tool(
     schema: z.object({
       template: z.enum(["epk_one_sheet", "epk_booking", "epk_media", "epk_brand", "general_epk"]),
       dimensions: z.object({ width: z.number(), height: z.number() }).optional(),
-      colors: z.record(z.string()).optional(),
+      colors: z.record(z.string(), z.string()).optional(),
       textElements: z.array(z.object({ text: z.string(), position: z.string(), style: z.string() })).optional(),
     }),
   },

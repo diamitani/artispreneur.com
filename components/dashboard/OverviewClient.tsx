@@ -23,9 +23,10 @@ import { getCourses, type Course } from "@/lib/content";
 interface OverviewClientProps {
   catalogCount: number | null;
   artistName?: string;
+  initialTasks?: AgentTask[];
 }
 
-interface AgentTask {
+export interface AgentTask {
   id: string;
   title: string;
   agent: string;
@@ -72,9 +73,10 @@ const DEFAULT_TASKS: AgentTask[] = [
 export default function OverviewClient({
   catalogCount,
   artistName = "Jay",
+  initialTasks,
 }: OverviewClientProps) {
   const [courses, setCourses] = useState<{ course: Course; progress: number }[]>([]);
-  const [tasks] = useState<AgentTask[]>(DEFAULT_TASKS);
+  const [tasks] = useState<AgentTask[]>(initialTasks || DEFAULT_TASKS);
   const [carouselIndex, setCarouselIndex] = useState(0);
 
   useEffect(() => {

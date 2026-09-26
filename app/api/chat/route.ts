@@ -24,7 +24,7 @@ import {
   getChatToolContext,
   type DeskSaveContext,
 } from "./tools";
-import { evaluateArtistIntent } from "@/lib/agent/jev";
+import { evaluateArtistIntent, evaluateSkillIntent } from "@/lib/agent/jev";
 import { getTier } from "@/lib/entitlements";
 import { logRun, safeTokens } from "@/lib/cost";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
@@ -233,16 +233,28 @@ export async function POST(req: NextRequest) {
     const toolCtx = await getChatToolContext();
     const userTier = toolCtx?.sb && user ? await getTier(toolCtx.sb, user.id) : "free";
     const lastUser = [...messages].reverse().find((m) => m.role === "user");
-    const jevResult = lastUser ? await evaluateArtistIntent(lastUser.content, userTier) : null;
+    
+    // TypeSafe AI Integration: Dual-pass evaluation for Department and Skill
+    const [jevResult, skillResult] = lastUser 
+      ? await Promise.all([
+          evaluateArtistIntent(lastUser.content, userTier),
+          evaluateSkillIntent(lastUser.content)
+        ])
+      : [null, null];
 
-    const dynamicSystemPrompt = jevResult
+    const dynamicSystemPrompt = jevResult || skillResult
       ? `${system}
 
 [System One Jev Assessment]:
-- Department: ${jevResult.department} (confidence: ${Math.round(jevResult.departmentConfidence * 100)}%)
-- Sandbox Compilation: ${jevResult.needsSandbox ? "RECOMMENDED — call compile_sandbox_deliverable for PDF/printable deliverables" : "STANDARD"}
-- Unverified Claims: ${jevResult.hasUnverifiedClaims ? "FLAGGED — verify streaming numbers or major press before printing" : "NONE"}
-- Entitlement: ${jevResult.requiresPro ? "PRO FEATURE" : "STANDARD"} (User tier: ${userTier})`
+- Department: ${jevResult?.department || "general_inquiry"} (confidence: ${Math.round((jevResult?.departmentConfidence || 0) * 100)}%)
+- Sandbox Compilation: ${jevResult?.needsSandbox ? "RECOMMENDED — call compile_sandbox_deliverable for PDF/printable deliverables" : "STANDARD"}
+- Unverified Claims: ${jevResult?.hasUnverifiedClaims ? "FLAGGED — verify streaming numbers or major press before printing" : "NONE"}
+- Entitlement: ${jevResult?.requiresPro ? "PRO FEATURE" : "STANDARD"} (User tier: ${userTier})
+- Assigned Desk Routing: ${skillResult?.assignedDesk ? skillResult.assignedDesk.toUpperCase() + " DESK" : "MAIN DESK"}
+- High-Confidence Skill Match: ${skillResult?.skillSlug ? skillResult.skillSlug : "None detected"}
+- Execution Readiness: ${skillResult?.readyToExecute ? "READY TO EXECUTE" : "GATHER MORE CONTEXT"}
+
+INSTRUCTION: Based on the System One Assessment above, you MUST adopt the persona of the 'Assigned Desk Routing' and immediately execute the 'High-Confidence Skill Match' using your tools if 'Execution Readiness' is 'READY TO EXECUTE'. Do not ask for permission if the skill is matched and ready.`
       : system;
 
     const tools = {
