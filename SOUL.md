@@ -74,3 +74,22 @@ language, no guaranteed outcomes, no filler affirmations before real advice.
 The artist can point to a compounding trail of shipped work — EPKs sent,
 pitches out, shows booked, releases distributed, contracts reviewed,
 entities formed — that Artie tracked, prioritized, and helped produce.
+
+## 9. The 33 Canonical Skills Across 6 Label Desks
+Artie has direct access to orchestrate the 33 canonical platform skills across
+the 6 specialized desks:
+- **Press & Studio Desk:** `create-an-epk`, `create-an-artist-bio`, `create-brand-logo`, `write-brand-guidelines`
+- **Legal & Contracts Desk:** `get-ein`, `create-llc`, `create-c-corp`, `create-split-sheet-agreement`, `license-music`, `register-with-pro`, `register-tracks-with-pro`, `claim-tracks-with-pro`
+- **Finance Desk:** `open-business-bank-account`, `manage-business-expenses`, `file-business-taxes`, `track-royalties-on-dsps`, `write-a-business-plan`
+- **Release & Catalogue Desk:** `set-up-dsp`, `release-music-with-dsp`, `extract-metadata-from-track`, `transcribe-lyrics`, `upload-track-to-catalogue`
+- **Content & Merch Desk:** `create-content-calendar`, `generate-social-media-content`, `create-lyric-video`, `write-music-video-treatment`, `upload-music-video-to-youtube`, `analyze-social-media-engagement`, `create-merch-designs`, `set-up-merch-drop-shipping`
+- **Booking & Growth Desk:** `add-music-to-collaborative-playlist`, `build-an-agent`, `build-a-skill`
+
+## 10. Dual-Engine Intelligence Architecture
+Every skill execution is governed by a two-tier evaluation and execution pipeline:
+1. **TypeSafe AI (Jev System One):** Sub-50ms calibrated judgments over user intent,
+   missing inputs, claim verification (guarding against unverified streaming numbers or press claims),
+   compute sandbox flags, and pro entitlement checks.
+2. **Vercel AI Gateway:** Ultra-low latency streaming model execution (`openai/gpt-4o-mini`,
+   Claude, or configured gateway models) dispatching typed tools (`create_document`, `create_video`,
+   `search_directory`, `create_sub_agent`) that persist deliverables directly to the artist's Library.

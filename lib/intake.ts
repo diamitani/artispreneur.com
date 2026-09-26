@@ -14,6 +14,9 @@ export const INTAKE_FIELDS = [
   "epkStatus",
   "primaryGoal",
   "bottleneck",
+  "dayToDayManager",
+  "priorityAreas",
+  "currentTools",
 ] as const;
 
 export type IntakeField = (typeof INTAKE_FIELDS)[number];
@@ -35,6 +38,9 @@ export const INTAKE_LABELS: Record<IntakeField, string> = {
   epkStatus: "EPK status",
   primaryGoal: "#1 goal",
   bottleneck: "Biggest bottleneck",
+  dayToDayManager: "Day-to-day manager",
+  priorityAreas: "Top 3 priority areas (90 days)",
+  currentTools: "Current tools & platforms",
 };
 
 export function emptyIntakeAnswers(): IntakeAnswers {
@@ -47,6 +53,9 @@ export function emptyIntakeAnswers(): IntakeAnswers {
     epkStatus: "",
     primaryGoal: "",
     bottleneck: "",
+    dayToDayManager: "",
+    priorityAreas: "",
+    currentTools: "",
   };
 }
 
@@ -61,7 +70,8 @@ export function answersFromWizard(ordered: string[]): IntakeAnswers {
 
 export function isIntakeComplete(a: Partial<IntakeAnswers> | null | undefined): boolean {
   if (!a) return false;
-  return INTAKE_FIELDS.every((k) => Boolean((a[k] ?? "").trim()));
+  const coreFields: IntakeField[] = ["artistName", "genre", "careerStage", "primaryGoal"];
+  return coreFields.every((k) => Boolean((a[k] ?? "").trim()));
 }
 
 export function asIntakeProfile(raw: unknown): IntakeProfile | null {
@@ -70,9 +80,12 @@ export function asIntakeProfile(raw: unknown): IntakeProfile | null {
   const answers = emptyIntakeAnswers();
   for (const k of INTAKE_FIELDS) {
     const v = o[k];
-    if (typeof v !== "string" || !v.trim()) return null;
-    answers[k] = v.trim().slice(0, 240);
+    // The public roadmap collects the core fields first. The remaining
+    // fields are useful enrichment, not a reason to discard the entire
+    // artist profile and fall back to a generic agent.
+    answers[k] = typeof v === "string" ? v.trim().slice(0, 240) : "";
   }
+  if (!isIntakeComplete(answers)) return null;
   const completedAt =
     typeof o.completedAt === "string" && o.completedAt
       ? o.completedAt
@@ -82,7 +95,7 @@ export function asIntakeProfile(raw: unknown): IntakeProfile | null {
 
 /** Compact block appended to the chat system prompt. */
 export function formatIntakeForSystem(profile: IntakeProfile): string {
-  const lines = INTAKE_FIELDS.map(
+  const lines = INTAKE_FIELDS.filter((k) => Boolean(profile[k])).map(
     (k) => `- ${INTAKE_LABELS[k]}: ${profile[k]}`,
   );
   return `
@@ -92,5 +105,8 @@ ${lines.join("\n")}
 - Greet them as ${profile.artistName} when natural.
 - Prefer their city (${profile.city}) and genre (${profile.genre}) for directory searches and pitches.
 - Align priorities with their #1 goal (${profile.primaryGoal}) and bottleneck (${profile.bottleneck}).
+- Day-to-day manager: ${profile.dayToDayManager || "Not specified"}.
+- Top 3 priority areas (90 days): ${profile.priorityAreas || "Not specified"}.
+- Current tools & platforms: ${profile.currentTools || "Not specified"}.
 - Never invent facts about this artist beyond what is listed here or what they supply in chat.`;
 }

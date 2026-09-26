@@ -21,6 +21,13 @@ const BodySchema = z.object({
   next: z.string().startsWith("/").max(200).optional(),
 });
 
+function safeNext(value: string | undefined, fallback = "/app"): string {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
+    return fallback;
+  }
+  return value;
+}
+
 function env(name: string): string {
   const v = process.env[name];
   if (!v) throw new Error(`${name} is not configured`);
@@ -43,6 +50,7 @@ export async function POST(req: NextRequest) {
   }
 
   const { email, password, mode } = parsed.data;
+  const next = safeNext(parsed.data.next, mode === "signup" ? "/intake" : "/app");
 
   try {
     const cookieStore = cookies();
@@ -61,7 +69,13 @@ export async function POST(req: NextRequest) {
     );
 
     if (mode === "signup") {
-      const { data, error } = await supabase.auth.signUp({ email, password });
+      const confirmationUrl = new URL("/auth/callback", req.nextUrl.origin);
+      confirmationUrl.searchParams.set("next", next);
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: confirmationUrl.toString() },
+      });
       if (error) {
         return NextResponse.json({ error: error.message }, { status: 400 });
       }

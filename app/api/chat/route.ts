@@ -35,7 +35,7 @@ import { agentModelId } from "@/lib/agent/model";
 import { buildDeskBrief } from "@/lib/desks/config";
 import { getSkillAccessMap } from "@/lib/skills/access";
 import { buildActiveSkillFocus, buildDeskSkillFocus, buildSkillIndex } from "@/lib/skills/prompt";
-import { asIntakeProfile, formatIntakeForSystem } from "@/lib/intake";
+import { formatArtistContextForSystem, getArtistContext } from "@/lib/artist-context";
 import {
   getOwnedDesk,
   isUuid,
@@ -168,19 +168,14 @@ export async function POST(req: NextRequest) {
     system += buildActiveSkillFocus(skillSlug);
   }
 
-  // --- Intake questionnaire profile (personalize agents) ---
+  // --- Artist profile + private uploaded source material (personalize agents) ---
   if (isSupabaseConfigured()) {
     try {
       const sb = desk?.sb ?? createServiceClient();
-      const { data: profileRow } = await sb
-        .from("profiles")
-        .select("intake")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      const intake = asIntakeProfile(profileRow?.intake);
-      if (intake) system += formatIntakeForSystem(intake);
+      const artistContext = await getArtistContext(sb, user.id);
+      system += formatArtistContextForSystem(artistContext);
     } catch (err) {
-      console.error("[api/chat] intake:", err instanceof Error ? err.message : err);
+      console.error("[api/chat] artist context:", err instanceof Error ? err.message : err);
     }
   }
 

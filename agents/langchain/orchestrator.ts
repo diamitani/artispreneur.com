@@ -116,3 +116,5 @@ export const ARTIE_ORCHESTRATOR = {
   routeIntent: routeIntentToSubAgent,
   execute: executeArtieTurn,
 };
+
+export { createArtieDeepAgent, ARTIE_DEEP_AGENT } from "./deepagents";

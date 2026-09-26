@@ -7,8 +7,8 @@
  * pages stay reachable so old links don't soft-404 as "Service not found",
  * but CTAs do not open a runnable desk skill yet.
  *
- * Paid gate: All-Access ($9.99/mo) unlocks every flagship skill (unlimited
- * runs). One-time purchase still available per skill. Lab skills are not
+ * Paid gate: All-Access unlocks every flagship skill under its configured
+ * terms. One-time purchase remains available per skill. Lab skills are not
  * purchasable/runnable for weekend launch — request via Lab CTA.
  *
  * Do not invent Stripe products here. Workspace = desks + Library.

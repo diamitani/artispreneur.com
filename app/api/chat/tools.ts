@@ -115,7 +115,7 @@ export function createDirectorySearchTool(ctx: ChatToolContext) {
         tier: ctx.contacts ? "paid" : "public",
         note: ctx.contacts
           ? "Contact details included — All-Access unlock."
-          : "Public browse tier — contacts withheld; invite All-Access ($9.99/mo) for contacts + CSV.",
+          : "Public browse tier — contacts withheld; an active All-Access plan includes contacts and CSV.",
         results: page.results.map((r) =>
           compactRow(r as unknown as Record<string, unknown>, ctx.contacts),
         ),

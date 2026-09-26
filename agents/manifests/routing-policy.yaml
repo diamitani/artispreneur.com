@@ -1,44 +1,158 @@
 version: 1
-default_agent: orchestrator
+default_agent: artist-success-orchestrator
 
-# Ordered match rules; first match wins. The orchestrator always retains
-# the plan and re-assembles multi-agent outputs.
+# Ordered match rules; first match wins. The orchestrator retains
+# plan state and re-assembles multi-agent and multi-skill outputs.
 rules:
-  - when_intent: ["press kit", "epk", "one sheet", "media kit"]
+  # Studio / Press
+  - when_intent: ["press kit", "epk", "one sheet", "media kit", "create-an-epk", "epk builder"]
     route_to: epk-builder
+    default_skill: create-an-epk
 
-  - when_intent: ["brand", "positioning", "story", "who am i as an artist"]
+  - when_intent: ["bio", "artist bio", "biography", "spotify bio", "press bio", "create-an-artist-bio"]
     route_to: brand-strategist
+    default_skill: create-an-artist-bio
 
-  - when_intent: ["content calendar", "social posts", "video script", "captions"]
-    route_to: content-producer
+  - when_intent: ["brand logo", "logo", "artist logo", "wordmark", "create-brand-logo"]
+    route_to: brand-strategist
+    default_skill: create-brand-logo
 
-  - when_intent: ["press", "blog coverage", "playlist pitch", "media pitch", "pr campaign"]
-    route_to: pr-manager
+  - when_intent: ["brand guidelines", "brand bible", "visual identity", "write-brand-guidelines"]
+    route_to: brand-strategist
+    default_skill: write-brand-guidelines
 
-  - when_intent: ["release", "distribute", "upload to spotify", "metadata", "distrokid", "tunecore"]
-    route_to: distribution-manager
-
-  - when_intent: ["book a show", "venue", "tour", "gig offer"]
-    route_to: booking-manager
-
-  - when_intent: ["outreach list", "crm", "follow up", "who did i contact"]
-    route_to: outreach-manager
-
-  - when_intent: ["budget", "runway", "expenses", "income", "how much did i spend"]
-    route_to: finance-manager
-
-  - when_intent: ["contract", "agreement", "split sheet", "management deal"]
+  # Contracts
+  - when_intent: ["split sheet", "splits", "co-writer agreement", "producer points", "create-split-sheet-agreement"]
     route_to: contracts-agent
+    default_skill: create-split-sheet-agreement
 
-  - when_intent: ["llc", "incorporate", "copyright", "pro", "bmi", "ascap", "license my music"]
+  - when_intent: ["license music", "sync license", "music supervisor", "sync brief", "license-music"]
+    route_to: contracts-agent
+    default_skill: license-music
+
+  # Legal Entity
+  - when_intent: ["ein", "federal tax id", "get an ein", "irs ein", "get-ein"]
     route_to: legal-business-setup-agent
+    default_skill: get-ein
 
-  - when_intent: ["30 60 90", "strategy", "goals", "plan my year", "career plan"]
+  - when_intent: ["llc", "form an llc", "create an llc", "articles of organization", "create-llc"]
+    route_to: legal-business-setup-agent
+    default_skill: create-llc
+
+  - when_intent: ["c-corp", "c corp", "incorporate", "corporation", "create-c-corp"]
+    route_to: legal-business-setup-agent
+    default_skill: create-c-corp
+
+  # Finance
+  - when_intent: ["bank account", "business bank account", "open bank account", "open-business-bank-account"]
+    route_to: finance-manager
+    default_skill: open-business-bank-account
+
+  - when_intent: ["expenses", "manage expenses", "expense tracking", "receipts", "manage-business-expenses"]
+    route_to: finance-manager
+    default_skill: manage-business-expenses
+
+  - when_intent: ["taxes", "business taxes", "schedule c", "tax filing", "1099", "file-business-taxes"]
+    route_to: finance-manager
+    default_skill: file-business-taxes
+
+  - when_intent: ["dsp royalties", "track royalties", "royalty tracker", "streaming royalties", "track-royalties-on-dsps"]
+    route_to: finance-manager
+    default_skill: track-royalties-on-dsps
+
+  - when_intent: ["business plan", "music business plan", "12-month projections", "write-a-business-plan"]
     route_to: career-strategist
+    default_skill: write-a-business-plan
+
+  # Publishing & PRO
+  - when_intent: ["register with pro", "join ascap", "join bmi", "join sesac", "register-with-pro"]
+    route_to: legal-business-setup-agent
+    default_skill: register-with-pro
+
+  - when_intent: ["register tracks with pro", "register songs", "pro work registration", "register-tracks-with-pro"]
+    route_to: legal-business-setup-agent
+    default_skill: register-tracks-with-pro
+
+  - when_intent: ["claim tracks", "unclaimed royalties", "black box royalties", "soundexchange claim", "the mlc", "claim-tracks-with-pro"]
+    route_to: legal-business-setup-agent
+    default_skill: claim-tracks-with-pro
+
+  # Release & DSP
+  - when_intent: ["set up dsp", "spotify for artists", "apple music for artists", "claim profiles", "set-up-dsp"]
+    route_to: distribution-manager
+    default_skill: set-up-dsp
+
+  - when_intent: ["release music with dsp", "release engine", "drop week", "release rollout", "release plan", "release-music-with-dsp"]
+    route_to: distribution-manager
+    default_skill: release-music-with-dsp
+
+  # Catalogue
+  - when_intent: ["extract metadata", "isrc", "upc", "track tags", "extract-metadata-from-track"]
+    route_to: distribution-manager
+    default_skill: extract-metadata-from-track
+
+  - when_intent: ["transcribe lyrics", "lyrics", "lyric sheet", "transcribe-lyrics"]
+    route_to: content-producer
+    default_skill: transcribe-lyrics
+
+  - when_intent: ["upload track to catalogue", "catana", "add to catalog", "upload-track-to-catalogue"]
+    route_to: distribution-manager
+    default_skill: upload-track-to-catalogue
+
+  # Content & Marketing
+  - when_intent: ["content calendar", "posting schedule", "30-day calendar", "create-content-calendar"]
+    route_to: content-producer
+    default_skill: create-content-calendar
+
+  - when_intent: ["generate social media content", "social posts", "captions", "tiktok hooks", "generate-social-media-content"]
+    route_to: content-producer
+    default_skill: generate-social-media-content
+
+  - when_intent: ["create lyric video", "lyric video", "hyperframes video", "kinetic video", "create-lyric-video"]
+    route_to: content-producer
+    default_skill: create-lyric-video
+
+  - when_intent: ["music video treatment", "video treatment", "music video concept", "write-music-video-treatment"]
+    route_to: content-producer
+    default_skill: write-music-video-treatment
+
+  - when_intent: ["upload music video to youtube", "youtube upload", "youtube video", "upload-music-video-to-youtube"]
+    route_to: content-producer
+    default_skill: upload-music-video-to-youtube
+
+  - when_intent: ["analyze social media engagement", "engagement audit", "post metrics", "analyze-social-media-engagement"]
+    route_to: pr-manager
+    default_skill: analyze-social-media-engagement
+
+  # Merch
+  - when_intent: ["merch designs", "artist merch", "t-shirt design brief", "create-merch-designs"]
+    route_to: brand-strategist
+    default_skill: create-merch-designs
+
+  - when_intent: ["merch drop shipping", "print on demand", "pod setup", "set-up-merch-drop-shipping"]
+    route_to: brand-strategist
+    default_skill: set-up-merch-drop-shipping
+
+  # Outreach
+  - when_intent: ["collaborative playlist", "playlist pitching", "pitch to playlists", "curator outreach", "add-music-to-collaborative-playlist"]
+    route_to: pr-manager
+    default_skill: add-music-to-collaborative-playlist
+
+  # Meta
+  - when_intent: ["build an agent", "custom agent", "create sub-agent", "build-an-agent"]
+    route_to: artist-success-orchestrator
+    default_skill: build-an-agent
+
+  - when_intent: ["build a skill", "custom skill", "create skill", "build-a-skill"]
+    route_to: artist-success-orchestrator
+    default_skill: build-a-skill
 
 multi_agent_sequences:
   release_launch:
     steps: [distribution-manager, pr-manager, outreach-manager, content-producer]
   new_artist_onboarding:
-    steps: [orchestrator, epk-builder, brand-strategist]
+    steps: [artist-success-orchestrator, epk-builder, brand-strategist, legal-business-setup-agent]
+  legal_formation_pack:
+    steps: [legal-business-setup-agent, finance-manager]
+  brand_identity_launch:
+    steps: [brand-strategist, content-producer]

@@ -67,7 +67,7 @@ const FAQS = [
 
   {
     q: "Can I buy just the directory export?",
-    a: "Yes. Directory download is $19.99 once — full verified contact CSV export without a subscription. All-Access ($9.99/mo) also includes contacts + CSV along with unlimited skills.",
+    a: "Yes. Directory download is a one-time purchase for full verified contact CSV export. All-Access also includes contacts and CSV; see the current plan card for its billing terms.",
   },
 ];
 
@@ -84,7 +84,7 @@ export default function PricingPage() {
       <SectionHeading
         eyebrow="Pricing"
         title="Pay for outcomes, not hours."
-        sub="Start free. Go All-Access for unlimited everything. Run your roster on Label. Token usage billed separately on top. No hidden fees, no fine-print traps."
+        sub="Start free. Choose All-Access for the included workspace features, or Label for a multi-artist roster. Token usage is billed separately."
         align="center"
         className="mb-6"
       />
@@ -240,7 +240,7 @@ export default function PricingPage() {
               <Link href="#pricing-all-access" className="font-semibold text-brand hover:underline">
                 All-Access
               </Link>{" "}
-              at {allAccessPrice}/mo
+              on the All-Access plan
             </p>
           </div>
         </article>

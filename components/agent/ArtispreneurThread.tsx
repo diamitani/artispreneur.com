@@ -160,7 +160,7 @@ const ThreadEmpty: FC<{ opts: ThreadOptions }> = ({ opts }) => (
     </h2>
     <p className="mt-2 max-w-md text-center text-sm text-ink-soft">
       {opts.emptySubtitle ??
-        "One agent for your whole artist business — EPKs, releases, booking, press, sync, and the business behind it all."}
+        "One agent for your whole artist business — EPKs, releases, booking, press, sync, and the business behind it all. Complete Artist profile to make every answer specific to you."}
     </p>
     <div className={cn("w-full", opts.compact ? "mt-5" : "mt-8")}>
       <Composer hero={!opts.compact} placeholder={opts.placeholder} />
@@ -288,8 +288,7 @@ const ArtispreneurThread: FC<{ className?: string; options?: ThreadOptions }> = 
         <div className={cn("mx-auto w-full", options.compact ? "max-w-full" : "max-w-3xl")}>
           <Composer placeholder={options.placeholder} />
           <p className="mt-2 text-center text-[11px] text-ink-faint">
-            The agent can make mistakes. Business filings are always reviewed
-            and submitted by you.
+            The agent can make mistakes. Use 👍 or 👎 to improve V2. Business filings are always reviewed and submitted by you.
           </p>
         </div>
       </div>

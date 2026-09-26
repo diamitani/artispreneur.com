@@ -577,11 +577,11 @@ export const FREE_PACKAGE_STEPS: FreePackageStep[] = [
 /* ------------------------------------------------------------------ */
 
 export const TAGLINE = "Art Means Business.";
-/** Founder lock (AP-QW-1) — polish punctuation only. */
-export const HERO_HEADLINE = "Build, start, and operate your independent music business.";
-/** Founder lock (AP-QW-1) — "AI managers" allowed here only. */
+/** Founder lock (AP-QW-1) — updated per new design mockup. */
+export const HERO_HEADLINE = "Turn Your Art Into A Business";
+/** Founder lock (AP-QW-1) — updated per new design mockup. */
 export const HERO_SUBHEAD =
-  "Artispreneur empowers artists to become entrepreneurs. We provide music industry training, resources and AI managers to help you grow your career.";
+  "AI agents. Real industry tools. One platform to grow your music career.";
 export const FLYWHEEL_LINE =
   "Learn it in the Academy. Find who in the Directory. Automate it in Services. Run it all from your Workspace.";
 /** Founder lock (AP-QW-1) — second section headline. */

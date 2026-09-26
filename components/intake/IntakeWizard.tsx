@@ -333,6 +333,12 @@ export default function IntakeWizard() {
           );
           setAnswers(restored);
           savedRef.current = restored;
+          // A completed anonymous roadmap should survive the account handoff.
+          // Returning artists see the result immediately, not another intake gate.
+          if (restored.every(Boolean)) {
+            void syncIntakeToProfile(restored);
+            setStage("roadmap");
+          }
         }
       }
     } catch {
@@ -476,18 +482,19 @@ export default function IntakeWizard() {
       <section className="animate-fade-in">
         <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
-            Intake · personalize your Workspace
+            Free roadmap · 3 to 5 minutes
           </p>
           <h1 className="mt-4 font-display text-4xl font-bold leading-[1.08] text-ink sm:text-5xl">
-            Tell your agents who you are.
+            Get a music-career roadmap built around your next move.
           </h1>
           <p className="mt-6 text-xl leading-relaxed text-ink-soft">
-            This short questionnaire personalizes your six Workspace desks —
-            genre, city, career stage, goals — so agents stop asking the same basics.
+            Tell us the essentials: your sound, career stage, and what you need
+            most. We&apos;ll turn it into a practical first plan before asking you
+            to create an account.
           </p>
           <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-            About 5 minutes. Required answers unlock your roadmap and First Session.
-            You can refine later; nothing here is set in stone.
+            Your answers stay on this device until you choose to save them.
+            You can refine the plan later; nothing here is set in stone.
           </p>
 
           {/* Intro video — click-to-play facade */}
@@ -548,7 +555,7 @@ export default function IntakeWizard() {
             onClick={() => setStage("chat")}
             className="mt-10 rounded-ap bg-brand px-8 py-4 text-lg font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
           >
-            Start my intake
+            Build my free roadmap
           </button>
         </div>
       </section>
@@ -558,7 +565,7 @@ export default function IntakeWizard() {
   /* ------------------------------- ROADMAP ------------------------------ */
   if (stage === "roadmap") {
     const moves = buildMoves(answers);
-    const workspaceHref = `/app/desks`;
+    const saveHref = "/signup?next=/intake";
     const name = answers[0];
 
     return (
@@ -571,9 +578,9 @@ export default function IntakeWizard() {
             Your personalized roadmap, {name}.
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-            Based on what you told me — here are your moves, in order. Foundations
-            first, then your #1 goal. When you&rsquo;re ready, pick one First Session
-            job so a Library artifact lands on the right desk.
+            Based on what you told me, here are your moves in order. Foundations
+            first, then your #1 goal. Save this roadmap when you&apos;re ready to
+            keep it in your workspace and turn a priority into a deliverable.
           </p>
 
           <div className="mt-8 space-y-4">
@@ -599,14 +606,10 @@ export default function IntakeWizard() {
                   </p>
                 )}
                 <Link
-                  href={
-                    m.skillSlug
-                      ? `/app/desks/go?skill=${m.skillSlug}`
-                      : "/first-session"
-                  }
+                  href={saveHref}
                   className="mt-4 inline-flex items-center gap-2 rounded-ap border border-brand px-5 py-2.5 font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
                 >
-                  {m.skillSlug ? "Run this skill on the right desk" : "Pick a First Session job"}
+                  Save this priority to my workspace
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </article>
@@ -621,21 +624,21 @@ export default function IntakeWizard() {
               Pick one starter job next
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-              EIN guide, EPK, or Release plan — each opens the right desk skill.
-              When the agent finishes, the deliverable lands in that desk&rsquo;s Library.
+              Create an account to save your roadmap, return to this exact plan,
+              and choose an EIN guide, EPK, or release plan as your first job.
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
-                href="/first-session"
+                href={saveHref}
                 className="rounded-ap bg-brand px-8 py-4 text-center text-lg font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
               >
-                Choose my first job →
+                Save my roadmap →
               </Link>
               <Link
-                href={workspaceHref}
+                href="/login?next=/intake"
                 className="font-semibold text-brand hover:underline"
               >
-                Or open Workspace desks
+                I already have an account
               </Link>
             </div>
           </div>

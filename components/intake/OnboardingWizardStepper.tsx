@@ -69,17 +69,44 @@ export default function OnboardingWizardStepper() {
     );
   };
 
-  const handleNext = () => {
+  const handleNext = async () => {
     if (currentStep < 5) {
       setCurrentStep((prev) => prev + 1);
     } else {
       // Complete onboarding, persist craft profile, and redirect to console overview
+      const payload = {
+        artistName,
+        genre,
+        careerStage: stage,
+        primaryGoal: goal,
+        roles: roles.join(", "),
+      };
+      
       if (typeof window !== "undefined") {
         window.localStorage.setItem(
           "artispreneur.artist_craft",
           JSON.stringify({ genre, roles, stage, goal, artistName })
         );
       }
+      
+      try {
+        await fetch("/api/intake", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            answers: {
+              artistName,
+              genre,
+              careerStage: stage,
+              primaryGoal: goal,
+              priorityAreas: roles.join(", ")
+            }
+          })
+        });
+      } catch (err) {
+        console.error("Failed to sync intake", err);
+      }
+      
       router.push("/app/overview");
     }
   };

@@ -17,7 +17,7 @@ export default function SignupPage() {
       <SectionHeading
         eyebrow="Create account"
         title="Set up your Workspace."
-        sub="Free to start. After signup: Intake → First Session (EIN guide, EPK, or Release plan) → Library artifact on the right desk. Workspace = desks + Library/Canvas."
+        sub="Your free roadmap is ready to save. Create an account to keep it, return to the same plan, and turn your first priority into a deliverable."
         className="mb-8"
       />
       <Suspense fallback={<p className="text-ink-soft">Loading…</p>}>

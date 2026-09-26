@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
+import Script from "next/script";
 import { RevenueCatProvider } from "@/components/billing/RevenueCatProvider";
 import "./globals.css";
 
@@ -23,7 +24,20 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-theme="signal">
+      <head>
+        <Script src="https://www.googletagmanager.com/gtag/js?id=G-GE8HM4V772" strategy="afterInteractive" />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', 'G-GE8HM4V772');
+          `}
+        </Script>
+      </head>
       <body className={sans.variable}>
+        <a href="#main-content" className="skip-link">Skip to content</a>
         <RevenueCatProvider>
           {children}
         </RevenueCatProvider>

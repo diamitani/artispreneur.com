@@ -16,7 +16,7 @@ export default function LoginPage() {
       <SectionHeading
         eyebrow="Workspace"
         title="Sign in to your Workspace."
-        sub="Six desks. Personalized agents. Intake that tunes them to your genre and goals. Directory contacts unlock when you are signed in."
+        sub="Pick up your saved roadmap, work from your next priority, and keep your deliverables in one place. Directory contact access depends on your plan."
         className="mb-8"
       />
       <Suspense fallback={<p className="text-ink-soft">Loading…</p>}>

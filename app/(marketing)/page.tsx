@@ -52,27 +52,29 @@ export default function MarketingHome() {
                 href="/intake"
                 className="rounded-ap bg-brand px-6 py-3 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
               >
-                Start Intake →
+                Get my free roadmap
               </Link>
               <Link
-                href="/signup?next=/app/desks"
-                className="rounded-ap border border-brand px-6 py-3 font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
+                href="#operating-model"
+                className="px-4 py-3 font-semibold text-brand transition-colors hover:text-brand-deep hover:underline"
               >
-                Set up Workspace
+                See how it works
               </Link>
             </div>
             <p className="mt-4 text-sm text-ink-soft">
-              Music business for $100 or less —{" "}
-              <Link href="/start" className="font-semibold text-brand hover:underline">
-                see the honest checklist →
-              </Link>
+              Free roadmap first. Create an account only when you want to save it.
             </p>
-            <a
-              href="#agents"
-              className="mt-5 inline-block text-sm font-semibold text-ink-soft transition hover:text-brand"
-            >
-              See how your team of agents works ↓
-            </a>
+            <div className="mx-auto mt-12 w-full max-w-4xl overflow-hidden rounded-xl border border-line shadow-2xl">
+              <div className="relative aspect-video w-full bg-black">
+                <iframe
+                  className="absolute inset-0 h-full w-full"
+                  src="https://www.youtube.com/embed/fPre7sY1m2o"
+                  title="Artispreneur Platform Demo"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -83,7 +85,7 @@ export default function MarketingHome() {
       </section>
 
       {/* 3. Agents / Workspace */}
-      <section id="agents" className="scroll-mt-20 border-b border-line bg-muted/50">
+      <section id="operating-model" className="scroll-mt-20 border-b border-line bg-muted/50">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
           <SectionHeading
             eyebrow="Your Workspace"

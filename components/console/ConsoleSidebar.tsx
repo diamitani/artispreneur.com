@@ -21,6 +21,7 @@ import {
   Sparkle,
   SquaresFour,
   Stack,
+  User,
   Users,
   VinylRecord,
   X,
@@ -87,6 +88,12 @@ const SECTIONS: { label: string; items: NavItem[] }[] = [
         label: "Overview",
         icon: SquaresFour,
         match: (p) => p === "/app/overview",
+      },
+      {
+        href: "/app/profile",
+        label: "Artist profile",
+        icon: User,
+        match: (p) => p.startsWith("/app/profile"),
       },
       {
         href: "/app/agent-services",
@@ -435,6 +442,7 @@ export function ConsoleTopBar({
     if (pathname.startsWith("/app/desks")) return "Desks";
     if (pathname.startsWith("/app/projects")) return "Projects";
     if (pathname.startsWith("/app/overview")) return "Overview";
+    if (pathname.startsWith("/app/profile")) return "Artist profile";
     if (pathname.startsWith("/app/agent-services")) return "Services";
     if (pathname.startsWith("/app/catalog")) return "Catalog";
     if (pathname.startsWith("/app/connections")) return "Connections";

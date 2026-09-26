@@ -23,6 +23,8 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Mode } = {
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const [error, setError] = useState("");
 
+  const nextIsIntake = next === "/intake" || next.startsWith("/intake?");
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setState("working");
@@ -59,7 +61,7 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Mode } = {
         <p className="mt-2 text-sm text-ink-soft">
           We sent a confirmation link to{" "}
           <span className="font-semibold text-ink">{email}</span>. Click it,
-          then sign in with your new password.
+          then {nextIsIntake ? "return to save your roadmap." : "sign in with your new password."}
         </p>
         <button
           type="button"
@@ -166,9 +168,8 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Mode } = {
               : "Create account"}
         </button>
         <p className="mt-3 text-xs text-ink-faint">
-          Your Workspace home is six desks — Main, Business, Press, Release,
-          Booking, Content — each with an agent. Intake personalizes them;
-          directory contacts unlock when you&apos;re signed in.
+          Your roadmap is free to build. Create an account only to save it and
+          continue in your workspace. Directory contact access depends on your plan.
         </p>
       </form>
     </div>

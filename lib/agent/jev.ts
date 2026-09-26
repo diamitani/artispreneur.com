@@ -340,3 +340,152 @@ export async function evaluateCraftMaturity(input: {
   }
 }
 
+export interface SkillIntentEvaluation {
+  skillSlug: string | null;
+  skillName: string | null;
+  confidence: number;
+  assignedDesk: "main" | "business" | "press" | "release" | "booking" | "content";
+  readyToExecute: boolean;
+  missingInputsDetected: boolean;
+  isMock: boolean;
+}
+
+const CANONICAL_SKILL_PATTERNS: Array<{
+  slug: string;
+  name: string;
+  desk: "main" | "business" | "press" | "release" | "booking" | "content";
+  patterns: RegExp[];
+}> = [
+  // Studio
+  { slug: "create-an-epk", name: "EPK Builder", desk: "press", patterns: [/\bepk\b/i, /press\s*kit/i, /one\s*sheet/i, /media\s*kit/i] },
+  { slug: "create-an-artist-bio", name: "Artist Bio Writer", desk: "press", patterns: [/\bbio\b/i, /biography/i, /spotify\s*bio/i, /press\s*bio/i] },
+  { slug: "create-brand-logo", name: "Brand Logo", desk: "business", patterns: [/\blogo\b/i, /wordmark/i, /logo\s*brief/i] },
+  { slug: "write-brand-guidelines", name: "Brand Guidelines", desk: "business", patterns: [/brand\s*guide/i, /brand\s*bible/i, /visual\s*identity/i] },
+
+  // Contracts
+  { slug: "create-split-sheet-agreement", name: "Split Sheet Agreement", desk: "business", patterns: [/split\s*sheet/i, /splits/i, /co-?writer/i, /producer\s*points/i] },
+  { slug: "license-music", name: "Music Licensing Brief", desk: "business", patterns: [/sync\s*licens/i, /license\s*music/i, /music\s*supervisor/i] },
+
+  // Legal entity
+  { slug: "get-ein", name: "EIN Registration", desk: "business", patterns: [/\bein\b/i, /tax\s*id/i, /federal\s*id/i, /irs\s*ein/i] },
+  { slug: "create-llc", name: "LLC Formation", desk: "business", patterns: [/\bllc\b/i, /form\s*an\s*llc/i, /limited\s*liability/i] },
+  { slug: "create-c-corp", name: "C-Corp Formation", desk: "business", patterns: [/c-?corp/i, /incorporat/i] },
+
+  // Finance
+  { slug: "open-business-bank-account", name: "Business Bank Account", desk: "business", patterns: [/bank\s*account/i, /business\s*checking/i] },
+  { slug: "manage-business-expenses", name: "Expense Manager", desk: "business", patterns: [/expense/i, /receipts/i, /spending/i] },
+  { slug: "file-business-taxes", name: "Business Tax Filing", desk: "business", patterns: [/tax/i, /schedule\s*c/i, /1099/i] },
+  { slug: "track-royalties-on-dsps", name: "Royalty Tracker", desk: "release", patterns: [/royalt/i, /streaming\s*money/i, /dsp\s*payout/i] },
+  { slug: "write-a-business-plan", name: "Business Plan", desk: "main", patterns: [/business\s*plan/i, /12-?month\s*plan/i] },
+
+  // Publishing & PRO
+  { slug: "register-with-pro", name: "PRO Registration", desk: "business", patterns: [/register\s*with\s*pro/i, /\bascap\b/i, /\bbmi\b/i, /\bsesac\b/i, /performing\s*rights/i] },
+  { slug: "register-tracks-with-pro", name: "Track Registration", desk: "business", patterns: [/register\s*(track|song|work)/i, /work\s*registration/i] },
+  { slug: "claim-tracks-with-pro", name: "Unclaimed Royalties", desk: "business", patterns: [/claim\s*track/i, /unclaimed/i, /soundexchange/i, /the\s*mlc/i, /black\s*box/i] },
+
+  // Release & DSP
+  { slug: "set-up-dsp", name: "DSP Setup", desk: "release", patterns: [/spotify\s*for\s*artists/i, /apple\s*music\s*for\s*artists/i, /set\s*up\s*dsp/i, /claim\s*profile/i] },
+  { slug: "release-music-with-dsp", name: "Release Engine", desk: "release", patterns: [/release\s*engine/i, /release\s*plan/i, /rollout/i, /drop\s*week/i] },
+
+  // Catalogue
+  { slug: "extract-metadata-from-track", name: "Metadata Extractor", desk: "release", patterns: [/metadata/i, /\bisrc\b/i, /\bupc\b/i, /track\s*tags/i] },
+  { slug: "transcribe-lyrics", name: "Lyric Transcriber", desk: "content", patterns: [/transcribe/i, /lyrics/i, /lyric\s*sheet/i] },
+  { slug: "upload-track-to-catalogue", name: "Catalog Upload", desk: "release", patterns: [/upload.*catalog/i, /add.*catalog/i, /catana/i] },
+
+  // Content & marketing
+  { slug: "create-content-calendar", name: "Content Calendar", desk: "content", patterns: [/content\s*calendar/i, /posting\s*plan/i, /30-?day\s*calendar/i] },
+  { slug: "generate-social-media-content", name: "Social Content Pack", desk: "content", patterns: [/social\s*post/i, /caption/i, /tiktok\s*hook/i, /instagram\s*post/i] },
+  { slug: "create-lyric-video", name: "Lyric Video", desk: "content", patterns: [/lyric\s*video/i, /kinetic\s*text/i] },
+  { slug: "write-music-video-treatment", name: "Video Treatment", desk: "content", patterns: [/video\s*treatment/i, /music\s*video\s*concept/i, /shoot\s*script/i] },
+  { slug: "upload-music-video-to-youtube", name: "YouTube Upload", desk: "content", patterns: [/upload.*youtube/i, /youtube\s*metadata/i, /youtube\s*video/i] },
+  { slug: "analyze-social-media-engagement", name: "Engagement Audit", desk: "content", patterns: [/engagement/i, /social.*audit/i, /analytics/i] },
+
+  // Merch
+  { slug: "create-merch-designs", name: "Merch Designs", desk: "content", patterns: [/merch\s*design/i, /t-?shirt/i, /hoodie/i, /apparel/i] },
+  { slug: "set-up-merch-drop-shipping", name: "Merch Fulfillment", desk: "business", patterns: [/drop\s*ship/i, /print\s*on\s*demand/i, /\bpod\b/i] },
+
+  // Outreach
+  { slug: "add-music-to-collaborative-playlist", name: "Playlist Pitching", desk: "booking", patterns: [/playlist/i, /pitch.*playlist/i, /curator/i] },
+
+  // Meta
+  { slug: "build-an-agent", name: "Build an Agent", desk: "main", patterns: [/build.*agent/i, /custom\s*agent/i, /new\s*desk/i] },
+  { slug: "build-a-skill", name: "Build a Skill", desk: "main", patterns: [/build.*skill/i, /custom\s*skill/i, /reusable\s*skill/i] },
+];
+
+/**
+ * Fast System One evaluation for matching artist prompt to one of the 33 canonical skills.
+ */
+export async function evaluateSkillIntent(
+  userMessage: string
+): Promise<SkillIntentEvaluation> {
+  const client = getTypeSafeClient();
+
+  // Heuristic matching
+  for (const item of CANONICAL_SKILL_PATTERNS) {
+    for (const pat of item.patterns) {
+      if (pat.test(userMessage)) {
+        return {
+          skillSlug: item.slug,
+          skillName: item.name,
+          confidence: 0.92,
+          assignedDesk: item.desk,
+          readyToExecute: userMessage.length > 50,
+          missingInputsDetected: userMessage.length <= 50,
+          isMock: !client,
+        };
+      }
+    }
+  }
+
+  if (!client) {
+    return {
+      skillSlug: null,
+      skillName: null,
+      confidence: 0.2,
+      assignedDesk: "main",
+      readyToExecute: false,
+      missingInputsDetected: true,
+      isMock: true,
+    };
+  }
+
+  try {
+    const response = await client.systemOne({
+      state: { prompt: userMessage },
+      questions: {
+        category: choice("Which category does this user request fall into?", {
+          studio: "EPK, artist bio, logo, brand guidelines",
+          legal: "EIN, LLC, C-Corp, split sheet, music licensing, PRO registration",
+          finance: "Bank account, expense management, taxes, royalty tracking, business plan",
+          release: "DSP setup, release rollout, metadata extraction, catalog upload",
+          content: "Content calendar, social posts, lyric video, video treatment, YouTube",
+          outreach: "Playlists, booking, press",
+          other: "General conversation or meta skills",
+        }),
+        is_actionable: noul("Does this request intend to execute an operational music business skill?"),
+      },
+    });
+
+    const isActionable = response.answers.is_actionable.noul > 0.6;
+    return {
+      skillSlug: null,
+      skillName: null,
+      confidence: response.answers.category.confidence ?? 0.7,
+      assignedDesk: response.answers.category.choice === "legal" ? "business" : "main",
+      readyToExecute: isActionable,
+      missingInputsDetected: true,
+      isMock: false,
+    };
+  } catch (err) {
+    console.warn("[typesafe-ai/skill] Jev evaluation fallback:", err);
+    return {
+      skillSlug: null,
+      skillName: null,
+      confidence: 0.5,
+      assignedDesk: "main",
+      readyToExecute: false,
+      missingInputsDetected: true,
+      isMock: true,
+    };
+  }
+}

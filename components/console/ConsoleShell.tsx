@@ -57,7 +57,7 @@ export function ConsoleShell({
       >
         <MobileConsoleNav email={email} />
         <ConsoleTopBar collapsed={collapsed} onToggle={toggle} email={email} />
-        <main className="min-h-[calc(100dvh-3.5rem)]">{children}</main>
+        <main id="main-content" className="min-h-[calc(100dvh-3.5rem)]">{children}</main>
       </div>
     </div>
   );
