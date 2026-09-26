@@ -92,18 +92,6 @@ export default function OverviewClient({
     }
   }, []);
 
-<<<<<<< HEAD
-  const stats = [
-    {
-      label: "Catalog tracks",
-      value: catalogCount ?? "n/a",
-      hint: catalogCount === null ? "Couldn't load. Check Supabase config." : undefined,
-    },
-    { label: "Courses in progress", value: coursesInProgress ?? "…" },
-    { label: "Project chats", value: chatCount ?? "…", hint: "Saved in this browser" },
-    { label: "Directory listings", value: DIRECTORY_TOTAL_LABEL },
-  ];
-=======
   const nextCourses = () => {
     if (courses.length > 4) {
       setCarouselIndex((prev) => (prev + 1) % (courses.length - 2));
@@ -115,7 +103,6 @@ export default function OverviewClient({
       setCarouselIndex((prev) => (prev === 0 ? courses.length - 3 : prev - 1));
     }
   };
->>>>>>> 05b1744 (feat: integrate Artie master agent, 12 sub-agents, LangChain core, and UI components)
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-8 animate-fade-in">
