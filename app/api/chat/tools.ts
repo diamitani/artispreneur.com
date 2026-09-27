@@ -358,6 +358,11 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
       draftBio: z.string().optional().describe("Rough bio draft or personal background notes"),
     }),
     execute: async (inputs) => {
+      if (!gate) return { saved: false, error: "Account storage is unavailable. No EPK was saved; try again later." };
+      if ((gate.access["create-an-epk"] ?? "locked") === "locked") {
+        return { locked: true, saved: false, unlock_url: "/services/create-an-epk",
+          note: "EPK Builder is locked. Do not present this as a finished EPK." };
+      }
       const { executeEpkBuilderPipeline } = await import("@/lib/epk/epk-builder-engine");
       const epkPackage = await executeEpkBuilderPipeline(
         {
@@ -376,7 +381,30 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
         inputs.template
       );
 
-      // Save document into desk library if desk is active
+      // A chat-generated EPK must land in the same private account library as
+      // the EPK dashboard. Never claim it is ready on a failed write.
+      if (JSON.stringify({ package: epkPackage }).length > 500_000) {
+        return { saved: false, error: "EPK exceeds the account storage limit. No EPK was saved." };
+      }
+      const { error: storageError } = await gate.sb.from("epk_packages").upsert({
+        user_id: gate.userId, id: epkPackage.id, package: epkPackage,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "user_id,id" });
+      if (storageError) {
+        return { saved: false, error: "Could not save EPK to your account. No kit is available in My EPKs yet." };
+      }
+      // Consume a preview only after a successful account write. If access
+      // changed during generation, remove this newly created kit rather than
+      // leaving an unentitled deliverable in the library.
+      const charged = await chargeSkillDeliverable(gate.sb, gate.userId, "create-an-epk", gate.access);
+      if (!charged.ok) {
+        await gate.sb.from("epk_packages").delete().eq("user_id", gate.userId).eq("id", epkPackage.id);
+        return { locked: true, saved: false, unlock_url: "/services/create-an-epk",
+          note: "EPK access changed before this kit could be saved. Do not claim it is ready." };
+      }
+
+      // A desk's document library is an optional second copy, not the
+      // account-backed kit's source of truth.
       if (desk) {
         try {
           await saveAgentItem(desk.sb, {
@@ -387,12 +415,11 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
             title: `${inputs.artistName} — Official EPK (${inputs.template})`,
             body: epkPackage.enhancedMarkdown,
           });
-        } catch {
-          // ignore
-        }
+        } catch { /* The private kit was already saved successfully. */ }
       }
 
       return {
+        saved: true,
         epk_id: epkPackage.id,
         template: inputs.template,
         artist: inputs.artistName,
