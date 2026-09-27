@@ -1,8 +1,11 @@
 -- Proposed additive migration; review against the live schema before applying.
 -- This worker deliberately has no tool effects. Claim and settle are owner-bound
 -- and compare the prior state inside one UPDATE, so duplicate POSTs cannot run.
--- Claim and reserve tokens in a single transaction. This worker is capped to
--- 10,000 tokens; the other chat/service endpoints keep their own budgets.
+-- Claim and reserve 10,000 tokens per run in one transaction; settlement
+-- replaces that reservation with actual usage, clamped to 10,000 per run.
+-- The daily cap is separate: 100,000 for free, 500,000 for All-Access,
+-- or 1,000,000 for Label, determined from the user's profiles.tier.
+-- Other chat/service endpoints keep their existing budget paths.
 create or replace function public.rostr_claim_run(
   p_project_id text, p_user_id uuid, p_run_id uuid
 ) returns jsonb language plpgsql security invoker as $$
