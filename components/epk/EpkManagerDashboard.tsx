@@ -6,11 +6,9 @@ import {
   FileText,
   Plus,
   DownloadSimple,
-  ShareNetwork,
   Sparkle,
   ArrowRight,
   Eye,
-  Check,
   Copy,
   Trash,
   MusicNotes,
@@ -82,7 +80,6 @@ export default function EpkManagerDashboard() {
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [wizardStep, setWizardStep] = useState(1);
   const [isBuilding, setIsBuilding] = useState(false);
-  const [copiedLink, setCopiedLink] = useState(false);
   const [copiedMarkdown, setCopiedMarkdown] = useState(false);
   const [previewTab, setPreviewTab] = useState<"interactive" | "enhanced_md" | "master_md">("interactive");
 
@@ -95,70 +92,45 @@ export default function EpkManagerDashboard() {
     genreMain: "Hip-hop / R&B",
     genreAdditional: "",
     artistType: ["Vocalist/Singer", "Songwriter"],
-    yearStarted: "2021",
-    proRegistered: "Yes (BMI)",
+    yearStarted: "",
+    proRegistered: "",
     influences: "",
-    musicTheme: "Soulful vocals, raw vulnerability, and punchy rhythmic bounce",
-    artistIdentity: "Authentic sovereign storyteller with strong grassroots presence",
+    musicTheme: "",
+    artistIdentity: "",
     pastCollaborations: "",
-    performances: "Regional club appearances, underground showcases",
+    performances: "",
     pressLinks: [],
-    spotifyLink: "https://spotify.com",
-    appleMusicLink: "https://music.apple.com",
-    soundcloudLink: "https://soundcloud.com",
-    youtubeLink: "https://youtube.com",
-    instagramLink: "https://instagram.com",
-    tiktokLink: "https://tiktok.com",
+    spotifyLink: "",
+    appleMusicLink: "",
+    soundcloudLink: "",
+    youtubeLink: "",
+    instagramLink: "",
+    tiktokLink: "",
     emailAddress: "",
     phoneNumber: "",
     website: "",
-    technicalRider: "2 Wireless handheld mics, stereo DI box, 2 stage wedges.",
-    performanceRider: "45-60 minute set capability with live stems or acoustic support.",
-    hospitalityRider: "Still water, clean private dressing space.",
+    technicalRider: "",
+    performanceRider: "",
+    hospitalityRider: "",
     draftBio: "",
   });
 
   const [chosenTemplate, setChosenTemplate] = useState<EpkTemplateType>("general");
 
-  // Load from local storage or prefill sample
+  // These kits are browser-local drafts, not an account-backed public profile.
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        setEpks(parsed);
-        if (parsed.length > 0) setSelectedEpk(parsed[0]);
-      } else {
-        // Build initial sample EPK for Jay Rivers
-        const sampleInputs: EpkSubmissionInputs = {
-          artistName: "Jay Rivers",
-          currentCity: "Chicago, IL",
-          birthCity: "Chicago, IL",
-          genreMain: "R&B / Soul",
-          artistType: ["Vocalist/Singer", "Songwriter"],
-          yearStarted: "2022",
-          proRegistered: "Yes (BMI)",
-          influences: "Stevie Wonder, Frank Ocean, D'Angelo, SZA",
-          musicTheme: "Late-night confessions, Chicago soul, and lush vocal harmonies",
-          artistIdentity: "Genre-blending vocalist championing sovereign creative ownership",
-          emailAddress: "booking@jayriversmusic.com",
-          spotifyLink: "https://open.spotify.com",
-          instagramLink: "https://instagram.com/jayrivers",
-          tiktokLink: "https://tiktok.com/@jayrivers",
-          pressLinks: ["https://artispreneur.com/directory"],
-          technicalRider: "2 Shure wireless mics, stereo backing track output, 2 wedge monitors.",
-          performanceRider: "45-minute live set with DJ or 3-piece acoustic band.",
-          draftBio: "Jay Rivers is a genre-blending R&B artist from Chicago whose music explores love, loss, and resilience through raw vocal storytelling.",
-        };
-        void executeEpkBuilderPipeline(sampleInputs, "general").then((pkg) => {
-          setEpks([pkg]);
-          setSelectedEpk(pkg);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify([pkg]));
-        });
-      }
-    } catch {
-      // ignore
-    }
+      if (!raw) return;
+      const parsed: EpkCompiledPackage[] = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return;
+      // Older versions seeded a Jay Rivers sample as if it belonged to the artist.
+      // Hide only the recognizable sample; keep any real artist-created kits.
+      const actual = parsed.filter((pkg) => !(pkg.inputs?.artistName === "Jay Rivers" && pkg.inputs?.emailAddress === "booking@jayriversmusic.com"));
+      if (actual.length !== parsed.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(actual));
+      setEpks(actual);
+      if (actual.length) setSelectedEpk(actual[0]);
+    } catch { /* malformed local draft: show an empty state */ }
   }, []);
 
   const saveEpks = (list: EpkCompiledPackage[]) => {
@@ -247,14 +219,6 @@ export default function EpkManagerDashboard() {
     setTimeout(() => setCopiedMarkdown(false), 2000);
   };
 
-  const copyShareLink = () => {
-    if (!selectedEpk) return;
-    const url = `${window.location.origin}/epk/profile`;
-    navigator.clipboard.writeText(url);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
-  };
-
   const toggleArtistType = (type: string) => {
     setFormInputs((prev) => {
       const exists = prev.artistType.includes(type);
@@ -280,7 +244,7 @@ export default function EpkManagerDashboard() {
             My Electronic Press Kits (EPKs)
           </h1>
           <p className="mt-1 text-sm text-ink-soft">
-            Creative resumes for talent bookers, festival talent buyers, press outlets, and brand sponsors.
+            Build an EPK for talent bookers, press, and sponsors. Drafts are stored on this device only; export HTML or PDF before sharing.
           </p>
         </div>
 
@@ -308,7 +272,7 @@ export default function EpkManagerDashboard() {
         {/* Left Sidebar: List of EPKs */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-soft">Your Generated Kits</h2>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-soft">EPKs on this device</h2>
             <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-brand">
               {epks.length}
             </span>
@@ -335,7 +299,7 @@ export default function EpkManagerDashboard() {
                 <p className="mt-1 text-xs text-ink-soft line-clamp-1">{epk.inputs.genreMain}</p>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-ink-faint">
                   <span>{new Date(epk.createdAt).toLocaleDateString()}</span>
-                  <span className="font-semibold text-emerald-500">Live & Ready</span>
+                  <span className="font-semibold text-emerald-500">Saved on this device</span>
                 </div>
               </button>
             ))}
@@ -362,7 +326,7 @@ export default function EpkManagerDashboard() {
                   {selectedEpk.inputs.artistName} EPK
                 </span>
                 <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-500">
-                  Verified Dossier
+                  Local EPK draft
                 </span>
               </div>
 
@@ -385,14 +349,7 @@ export default function EpkManagerDashboard() {
                   <span>Download PDF</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={copyShareLink}
-                  className="flex items-center gap-1.5 rounded-ap bg-brand px-3.5 py-1.5 text-xs font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-                >
-                  {copiedLink ? <Check className="h-3.5 w-3.5" /> : <ShareNetwork className="h-3.5 w-3.5" />}
-                  <span>{copiedLink ? "Link Copied" : "Share / Deploy"}</span>
-                </button>
+
               </div>
             </div>
 
@@ -438,13 +395,7 @@ export default function EpkManagerDashboard() {
               <div className="overflow-hidden rounded-ap border border-line bg-card shadow-ap">
                 <div className="border-b border-line bg-muted/60 px-4 py-2 text-xs text-ink-soft flex items-center justify-between">
                   <span>Live Preview (Responsive)</span>
-                  <a
-                    href="/epk/profile"
-                    target="_blank"
-                    className="text-brand font-semibold hover:underline"
-                  >
-                    Open in Full Window ↗
-                  </a>
+                  <span className="text-ink-faint">Private preview · export HTML before sharing</span>
                 </div>
                 <iframe
                   srcDoc={selectedEpk.htmlOutput}
@@ -495,7 +446,7 @@ export default function EpkManagerDashboard() {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center rounded-ap border border-dashed border-line p-12 text-center">
-            <p className="text-sm text-ink-soft">No EPK selected. Click &quot;Create New EPK&quot; to build your first creative resume.</p>
+            <p className="text-sm text-ink-soft">No EPK on this device yet. Create one to preview and export it. EPK drafts do not sync across devices.</p>
           </div>
         )}
       </div>
