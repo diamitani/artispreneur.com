@@ -60,6 +60,7 @@ export default function AsanaProjectWorkspace() {
 
   const [storageError, setStorageError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [legacyDraft, setLegacyDraft] = useState<{ tasks: RoadmapTask[]; setup: GeneratedAgentSetup | null } | null>(null);
   const [userId, setUserId] = useState("");
@@ -74,6 +75,7 @@ export default function AsanaProjectWorkspace() {
         const data = await res.json();
         if (!mounted) return;
         setUserId(data.userId);
+        setLoaded(true);
         setRevision(data.workspace.revision);
         setTasks(data.workspace.tasks);
         setAgentSetup(data.workspace.agent_setup);
@@ -199,6 +201,8 @@ export default function AsanaProjectWorkspace() {
         <div className="mt-3 flex gap-3"><button type="button" disabled={saving} className="rounded-ap bg-brand px-3 py-2 text-white" onClick={() => void decideLegacyImport(true)}>Import into my account</button>
         <button type="button" className="rounded-ap border border-line px-3 py-2" onClick={() => void decideLegacyImport(false)}>No, leave them on this browser</button></div>
       </div>}
+      {!loaded && !loading && <p className="text-sm text-ink-soft">Your saved workspace cannot be shown until storage is available.</p>}
+      {loaded && <>
       {/* Workspace Header */}
       <header className="mb-8 flex flex-col justify-between gap-4 border-b border-line pb-6 md:flex-row md:items-end">
         <div>
@@ -845,6 +849,7 @@ export default function AsanaProjectWorkspace() {
           </div>
         </div>
       )}
+      </>}
     </div>
   );
 }
