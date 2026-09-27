@@ -107,6 +107,7 @@ export interface SocialMediaStats {
 
 export interface EpkCompiledPackage {
   id: string;
+  generationVersion?: number;
   templateType: EpkTemplateType;
   inputs: EpkSubmissionInputs;
   masterMarkdown: string;
@@ -144,11 +145,13 @@ export function formatInputs(inputs: EpkSubmissionInputs): string {
     `**Genre:** ${inputs.genreMain}`,
     `**Direct Booking Email:** ${inputs.emailAddress}`,
   ];
+  const pro = inputs.proRegistered?.trim();
+  const verifiedPro = pro && !/^(not sure|unknown|none|n\/a)$/i.test(pro) ? pro : undefined;
   const optional: [string, string | undefined][] = [
     ["Additional genres", inputs.genreAdditional],
     ["Artist roles", inputs.artistType?.join(", ")],
     ["Location", inputs.currentCity], ["Hometown", inputs.hometown || inputs.birthCity],
-    ["P.R.O.", inputs.proRegistered], ["Active since", inputs.yearStarted],
+    ["P.R.O.", verifiedPro], ["Active since", inputs.yearStarted],
     ["Identity", inputs.artistIdentity], ["Music theme", inputs.musicTheme],
     ["Influences", inputs.influences], ["Collaborations", inputs.pastCollaborations],
     ["Performances", inputs.performances], ["Press links", inputs.pressLinks?.join(", ")],
@@ -340,6 +343,8 @@ export function generateEpkHtml(
   const genre = inputs.genreMain;
   const city = inputs.currentCity || inputs.birthCity || "Location not provided";
   const email = inputs.emailAddress;
+  const pro = inputs.proRegistered?.trim();
+  const verifiedPro = pro && !/^(not sure|unknown|none|n\/a)$/i.test(pro) ? pro : undefined;
 
   const html = `<!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
@@ -433,7 +438,7 @@ export function generateEpkHtml(
           <div class="stat-val" style="font-size: 1.5rem; margin-top: 0.5rem;">${genre}</div>
           <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Location: ${city}</p>
         </div>
-        ${inputs.proRegistered ? `<div class="card"><div class="stat-lbl">P.R.O.</div><div class="stat-val">${inputs.proRegistered}</div></div>` : ""}
+        ${verifiedPro ? `<div class="card"><div class="stat-lbl">P.R.O.</div><div class="stat-val">${verifiedPro}</div></div>` : ""}
         ${socials.length ? `<div class="card"><div class="stat-lbl">Social links</div><div class="stat-val">${socials.length}</div></div>` : ""}
       </section>
 
@@ -552,6 +557,7 @@ export async function executeEpkBuilderPipeline(
 
   return {
     id: epkId,
+    generationVersion: 2,
     templateType: template,
     inputs,
     masterMarkdown,
@@ -568,4 +574,3 @@ export async function executeEpkBuilderPipeline(
     deployedSlug,
   };
 }
-
