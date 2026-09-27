@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import ProjectsClient from "@/components/agent/ProjectsClient";
+import AsanaProjectWorkspace from "@/components/projects/AsanaProjectWorkspace";
 
 export const metadata: Metadata = {
-  title: "Projects",
-  description: "Group agent chats around one body of work.",
+  title: "Operations Workspace & Roadmap",
+  description: "Asana-grade release management, PRO royalty collection, and real-time execution with Artie.",
 };
 
 export default function ProjectsPage() {
-  return <ProjectsClient />;
+  return <AsanaProjectWorkspace />;
 }

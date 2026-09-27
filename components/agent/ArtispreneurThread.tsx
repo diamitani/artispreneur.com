@@ -51,6 +51,7 @@ const ArrowDownIcon: FC<{ className?: string }> = ({ className }) => (
 export interface ThreadStarter {
   title: string;
   prompt: string;
+  category?: string;
 }
 
 /** Optional overrides so desks can brand the thread. */
@@ -67,21 +68,42 @@ export interface ThreadOptions {
 }
 
 const STARTERS: ThreadStarter[] = [
+  // ── Business ──────────────────────────────────────────────────────
   {
-    title: "Write my artist bio",
-    prompt: "Write my artist bio in three lengths: a one-line tagline, a 150-word Spotify bio, and a 300-word press bio. Ask me for my artist name, genre, and biggest credits first.",
+    title: "Business Foundations",
+    prompt: "Set up your artist business foundation: register your entity (LLC/EIN), open a business bank account, and establish basic financial controls. Answer: Are you an LLC or sole proprietorship? Do you have an EIN? What's your monthly revenue?"
   },
   {
-    title: "Plan my next release",
-    prompt: "Build me a release rollout plan for my next single: 4-week timeline, drop-week checklist, and what to post each day. Ask me for the release date and genre first.",
+    title: "Financial Planning",
+    prompt: "Create a financial snapshot: income sources, expenses, savings goals, and a simple budget. List your main income streams (streaming, merch, gigs, sync) and major costs."
+  },
+  // ── Release / PR ──────────────────────────────────────────────────
+  {
+    title: "Release Roadmap",
+    prompt: "Plan your next release: choose the release type (single, album, EP), set a timeline (4 weeks?), define the focus track, and outline the drop-week checklist. Ask: What's the release date and genre?"
   },
   {
-    title: "Find venues near me",
-    prompt: "Help me find venues to pitch for my next show: what size rooms to target, how to find bookers, and a pitch email template. Ask me for my city and draw size first.",
+    title: "Press & Publicity",
+    prompt: "Prepare a press kit for your release: decide which audiences (labels, bookers, press) you want to target, and draft a one-page press release. Ask: Who are your target outlets and what story do you want to tell?"
+  },
+  // ── Promotion / Booking ───────────────────────────────────────────
+  {
+    title: "Booking & Tours",
+    prompt: "Identify your next touring or booking priorities: which venues, festivals, or collaborators are top-of-mind? Get their sizes, locations, and what they need from you. Ask: Where are you targeting for shows?"
   },
   {
-    title: "Draft a split sheet",
-    prompt: "Draft a split sheet for my upcoming collaboration: standard terms, what each field means, and how to bring it up without it getting awkward. Ask me for the collaborators and their contributions first.",
+    title: "Collaboration & Partnerships",
+    prompt: "Map out upcoming collaborations, remix projects, or cross-promotions. List potential partners, their roles, and what you can contribute. Ask: Who are you working with soon?"
+  },
+  // ── Content / Creation ────────────────────────────────────────────
+  {
+    title: "Creative Direction",
+    prompt: "Define your artistic direction for the period ahead: new musical styles, thematic focus, visual identity, or brand evolution. Ask: What's your creative vision for the next quarter?"
+  },
+  // ── General / Identity ────────────────────────────────────────────
+  {
+    title: "Identity & Storytelling",
+    prompt: "Tell us about your background, influences, and personal narrative. What inspired you? What sets your art apart? Ask: What's your core story or inspiration?"
   },
 ];
 

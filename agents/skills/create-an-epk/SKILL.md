@@ -12,6 +12,7 @@ formats:
   - html
   - pdf
   - md
+  - word
 tools:
   - get_epk_variant_spec
   - validate_epk
@@ -58,8 +59,8 @@ jev_evaluation:
 
 # EPK Builder — Artispreneur Skill Package (v2.0)
 
-> **Tagline:** Generate a complete professional electronic press kit — HTML or PDF — from user inputs, music links, social media, press, and brand assets.
-> **Desk:** `press` · **Specialist Agent:** `epk-builder` · **Estimated Time:** 25 min · **Pricing:** $29 · **Formats:** html, pdf, md
+> **Tagline:** Generate a complete professional electronic press kit — HTML, PDF, Markdown, or DOCX (Word) — from user inputs, music links, social media, press, and brand assets.
+> **Desk:** `press` · **Specialist Agent:** `epk-builder` · **Estimated Time:** 25 min · **Pricing:** $29 · **Formats:** html, pdf, md, word
 
 ---
 

@@ -19,6 +19,8 @@ import {
   createDocumentTool,
   createEpkVariantTool,
   createEpkValidateTool,
+  createEpkBuildTool,
+  EPK_BUILD_TOOL_NAME,
   createSandboxCompilerTool,
   createComputerUseTool,
   getChatToolContext,
@@ -270,6 +272,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       // material-claim gate. Pure config/logic, no backend needed.
       [EPK_VARIANT_TOOL_NAME]: createEpkVariantTool(),
       [EPK_VALIDATE_TOOL_NAME]: createEpkValidateTool(),
+      [EPK_BUILD_TOOL_NAME]: createEpkBuildTool(desk ?? undefined, skillGate ?? undefined),
       [VIDEO_TOOL_NAME]: createVideoTool(desk ?? undefined, skillGate ?? undefined),
       ...(skillGate
         ? {

@@ -588,7 +588,7 @@ export const FLYWHEEL_LINE =
 export const TEAM_SECTION_HEADLINE =
   "Every artist is an entrepreneur. And every entrepreneur needs a team.";
 export const TEAM_SECTION_BODY =
-  "Your Workspace is the ops command center for running a music business — boards and tasks across Release, Press, Booking, Business, and Content, with desk agents that help on the work in context. Six desks (Main, Business, Press, Release, Booking, Content), each with a personalized agent after Intake. Chat is the agent layer; the Workspace is where the business actually runs. Full project-manager boards ship in a follow-up — today you get desks, Library, and agents you can open now.";
+  "Your Workspace is the ops center for your music business — desks for Release, Press, Booking, Business, and Content, each with an agent that helps you do the work.";
 
 /* ------------------------------------------------------------------ */
 /* $100 path — public ≤$100 music-business start (WL-3)               */

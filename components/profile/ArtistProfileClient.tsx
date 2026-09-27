@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowSquareOut,
   CheckCircle,
   CloudArrowUp,
   FileText,
   MusicNotes,
   SpinnerGap,
+  Waveform,
   WarningCircle,
 } from "@phosphor-icons/react";
 import { INTAKE_FIELDS, INTAKE_LABELS, emptyIntakeAnswers, type IntakeAnswers } from "@/lib/intake";
@@ -152,6 +154,37 @@ export default function ArtistProfileClient() {
           Your saved profile and private artist materials personalize future chats. The agent treats them as artist-provided reference, cites a file when it uses one, and never sends, publishes, or files anything without your approval.
         </p>
       </header>
+
+      {/* Public Profile & Directory Shortcut Banner */}
+      <div className="mt-6 flex flex-col justify-between gap-4 rounded-ap border border-brand/30 bg-brand/5 p-5 sm:flex-row sm:items-center">
+        <div className="flex items-center gap-3.5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-ap">
+            <Waveform className="h-6 w-6" />
+          </span>
+          <div>
+            <h3 className="font-display text-base font-bold text-ink">Public Artist Showcase & EPK</h3>
+            <p className="text-xs text-ink-soft">
+              Your public-facing profile with audio player, listener growth metrics, verified badge, and booking CTAs.
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2.5">
+          <Link
+            href="/epk/profile"
+            target="_blank"
+            className="inline-flex items-center gap-1.5 rounded-ap bg-brand px-4 py-2 text-xs font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+          >
+            <span>Open Live EPK</span>
+            <ArrowSquareOut className="h-3.5 w-3.5" />
+          </Link>
+          <Link
+            href="/artists"
+            className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-brand"
+          >
+            <span>Browse Directory</span>
+          </Link>
+        </div>
+      </div>
 
       {error ? <p className="mt-6 rounded-ap border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{error}</p> : null}
       {notice ? <p className="mt-6 rounded-ap border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">{notice}</p> : null}

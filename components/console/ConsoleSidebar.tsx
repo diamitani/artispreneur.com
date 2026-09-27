@@ -9,6 +9,7 @@ import {
   BookOpen,
   CaretDown,
   ChatsCircle,
+  FileText,
   Fire,
   FolderSimple,
   GearSix,
@@ -94,6 +95,12 @@ const SECTIONS: { label: string; items: NavItem[] }[] = [
         label: "Artist profile",
         icon: User,
         match: (p) => p.startsWith("/app/profile"),
+      },
+      {
+        href: "/app/epk",
+        label: "My EPKs",
+        icon: FileText,
+        match: (p) => p.startsWith("/app/epk"),
       },
       {
         href: "/app/agent-services",

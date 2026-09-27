@@ -7,8 +7,9 @@ import { useEffect, useState } from "react";
 
 const NAV = [
   { label: "How it works", href: "/#operating-model" },
-  { label: "Academy", href: "/academy" },
+  { label: "Artists", href: "/artists" },
   { label: "Directory", href: "/directory" },
+  { label: "Academy", href: "/academy" },
   { label: "Pricing", href: "/pricing" },
 ];
 

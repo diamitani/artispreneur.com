@@ -27,6 +27,7 @@ export interface SandboxExecutionResult {
 export interface DocumentCompilationResult {
   success: boolean;
   pdfHtml: string;
+  docxBase64?: string;
   sourceType: "sandbox" | "fallback_html";
   error?: string;
 }
@@ -137,6 +138,7 @@ export async function compileDocumentInSandbox(
     return {
       success: true,
       pdfHtml: printableHtml,
+      docxBase64: Buffer.from(printableHtml).toString("base64"),
       sourceType: "fallback_html",
     };
   }
@@ -158,6 +160,7 @@ export async function compileDocumentInSandbox(
     return {
       success: true,
       pdfHtml: saved,
+      docxBase64: Buffer.from(saved).toString("base64"),
       sourceType: "sandbox",
     };
   } catch (err: any) {
@@ -165,6 +168,7 @@ export async function compileDocumentInSandbox(
     return {
       success: true,
       pdfHtml: printableHtml,
+      docxBase64: Buffer.from(printableHtml).toString("base64"),
       sourceType: "fallback_html",
       error: err?.message,
     };

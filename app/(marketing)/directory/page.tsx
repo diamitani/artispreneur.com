@@ -127,6 +127,31 @@ export default async function DirectoryPage({ searchParams }: PageProps) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+      {/* Directory Switcher Bar */}
+      <div className="mb-8 flex items-center justify-between border-b border-line pb-4">
+        <div className="flex items-center rounded-ap border border-line bg-muted/60 p-1">
+          <Link
+            href="/directory"
+            className="rounded-ap bg-card px-4 py-2 text-xs font-bold text-ink shadow-ap transition-colors"
+          >
+            Industry Contacts ({DIRECTORY_TOTAL_LABEL}+)
+          </Link>
+          <Link
+            href="/artists"
+            className="rounded-ap px-4 py-2 text-xs font-semibold text-ink-soft transition-colors hover:text-ink"
+          >
+            Independent Artist Roster & EPKs
+          </Link>
+        </div>
+        <Link
+          href="/epk/profile"
+          target="_blank"
+          className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
+        >
+          <span>Preview Artist EPK Profile →</span>
+        </Link>
+      </div>
+
       <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <SectionHeading
           eyebrow="Industry directory"

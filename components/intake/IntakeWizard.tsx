@@ -150,6 +150,31 @@ async function syncIntakeToProfile(ordered: string[]): Promise<void> {
   } catch {
     /* localStorage already holds answers; agents pick up profile when sync works */
   }
+
+  // Trigger Backend Agent Builder to compile soul.md, business plan, and roadmap tasks
+  try {
+    const builderRes = await fetch("/api/agent-builder", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        artistName: ordered[0] || "Independent Artist",
+        genre: ordered[1] || "Independent Music",
+        city: ordered[2] || "United States",
+        careerStage: ordered[3] || "Developing",
+        proRegistered: ordered[4] || "Not sure",
+        primaryGoal: ordered[6] || "Release single and build streaming audience",
+      }),
+    });
+    if (builderRes.ok) {
+      const data = await builderRes.json();
+      if (data.setup && typeof window !== "undefined") {
+        window.localStorage.setItem("artispreneur.agent_setup.v1", JSON.stringify(data.setup));
+        window.localStorage.setItem("artispreneur.workspace_tasks.v1", JSON.stringify(data.setup.tasks));
+      }
+    }
+  } catch {
+    /* non-blocking fallback */
+  }
 }
 
 function persist(answers: string[]): void {
@@ -614,6 +639,37 @@ export default function IntakeWizard() {
                 </Link>
               </article>
             ))}
+          </div>
+
+          {/* Agent Soul & Asana Workspace Activation Callout */}
+          <div className="mt-8 rounded-ap border border-line bg-card p-6 shadow-ap">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand">
+              <Sparkle className="h-4 w-4" />
+              <span>Backend Agent Setup Complete</span>
+            </div>
+            <h2 className="mt-2 font-display text-2xl font-bold text-ink">
+              Artie for {name} has been configured.
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+              Your bespoke agent soul (<code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">soul.md</code>),
+              6-pillar music business plan, and Asana-grade project manager workspace are ready to execute.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link
+                href="/app/projects"
+                className="inline-flex items-center gap-2 rounded-ap bg-brand px-6 py-3 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+              >
+                <span>Open Operations Workspace & Asana Board</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/epk/profile"
+                target="_blank"
+                className="inline-flex items-center gap-2 rounded-ap border border-line bg-card px-5 py-3 font-semibold text-ink shadow-ap transition-colors hover:border-brand"
+              >
+                <span>View Public Artist EPK</span>
+              </Link>
+            </div>
           </div>
 
           <div className="mt-10 rounded-ap border border-brand/30 bg-brand/5 p-6">

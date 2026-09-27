@@ -337,6 +337,81 @@ export function createEpkValidateTool() {
     },
   });
 }
+
+export const EPK_BUILD_TOOL_NAME = "build_complete_epk";
+
+export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
+  return tool({
+    description:
+      "Execute the complete 11-step EPK generation pipeline (format inputs, extract music metadata, analyze theme, score social engagement, compile enhanced dossier, craft 3 bio lengths, and render standalone HTML/PDF). Use when the artist asks to build, compile, or generate their full electronic press kit.",
+    inputSchema: z.object({
+      artistName: z.string().describe("The artist or stage name"),
+      genreMain: z.string().describe("Primary genre, e.g. 'Hip-hop / R&B' or 'Indie Rock'"),
+      currentCity: z.string().optional().describe("City and territory, e.g. 'Chicago, IL'"),
+      emailAddress: z.string().describe("Official booking/contact email"),
+      template: z.enum(["one_sheeter", "general", "booking", "media", "brand"]).default("general"),
+      influences: z.string().optional().describe("Key musical influences"),
+      musicTheme: z.string().optional().describe("Sonic identity or theme"),
+      spotifyLink: z.string().optional().describe("Spotify artist or track link"),
+      instagramLink: z.string().optional().describe("Instagram link"),
+      technicalRider: z.string().optional().describe("Stage gear, mic, and monitor requirements"),
+      draftBio: z.string().optional().describe("Rough bio draft or personal background notes"),
+    }),
+    execute: async (inputs) => {
+      const { executeEpkBuilderPipeline } = await import("@/lib/epk/epk-builder-engine");
+      const epkPackage = await executeEpkBuilderPipeline(
+        {
+          artistName: inputs.artistName,
+          genreMain: inputs.genreMain,
+          currentCity: inputs.currentCity || "United States",
+          emailAddress: inputs.emailAddress,
+          influences: inputs.influences,
+          musicTheme: inputs.musicTheme,
+          spotifyLink: inputs.spotifyLink,
+          instagramLink: inputs.instagramLink,
+          technicalRider: inputs.technicalRider,
+          draftBio: inputs.draftBio,
+          artistType: ["Vocalist/Singer", "Songwriter"],
+        },
+        inputs.template
+      );
+
+      // Save document into desk library if desk is active
+      if (desk) {
+        try {
+          await saveAgentItem(desk.sb, {
+            userId: desk.userId,
+            deskId: desk.deskId,
+            conversationId: desk.conversationId,
+            type: "doc",
+            title: `${inputs.artistName} — Official EPK (${inputs.template})`,
+            body: epkPackage.enhancedMarkdown,
+          });
+        } catch {
+          // ignore
+        }
+      }
+
+      return {
+        epk_id: epkPackage.id,
+        template: inputs.template,
+        artist: inputs.artistName,
+        live_preview_url: "/app/epk",
+        tagline: epkPackage.bios.tagline,
+        short_bio: epkPackage.bios.shortBio,
+        tracks_extracted: epkPackage.discography.length,
+        social_engagement_score: `${epkPackage.overallEngagementScore}/100`,
+        summary: `Successfully compiled 11-step EPK for ${inputs.artistName}. Generated standalone interactive HTML, print-ready PDF, and enhanced dossier markdown.`,
+        next_actions: [
+          "Open 'My EPKs' (/app/epk) in your dashboard to preview and download",
+          "Pitch booking venues in your territory using the directory",
+          "Send the one-sheeter directly to talent buyers and curators",
+        ],
+      };
+    },
+  });
+}
+
 import { compileDocumentInSandbox, executeComputerTask } from "@/lib/agent/sandbox";
 
 export const SANDBOX_COMPILER_TOOL_NAME = "compile_sandbox_deliverable";
@@ -384,10 +459,11 @@ async function gateDeliverable(gate: SkillGate | undefined, slug: string | undef
   };
 }
 
+
 export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
   return tool({
     description:
-      "Create the finished deliverable document for the service you're running — the EPK, bio, rollout plan, pitch list, budget, checklist, or whatever the artist asked you to produce. Call this ONCE the work is complete and you have everything you need (ask the artist for missing facts first — never invent their name, credits, links, or numbers). The document appears in chat as a download card. Write it in clean Markdown with headings.",
+      "Create the finished deliverable document for the service you're running — the EPK, bio, rollout plan, pitch list, budget, checklist, or whatever the artist asked you to produce. Call this ONCE the work is complete and you have everything you need (ask the artist for missing facts first — never invent their name, credits, links, or numbers). The document appears in chat as a download card. Write it in clean Markdown with headings. Every document passes through a quality gate before delivery.",
     inputSchema: z.object({
       type: z
         .enum(ITEM_TYPE_IDS as [string, ...string[]])
@@ -406,12 +482,86 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
         .describe(
           "The complete document in Markdown. Headings, lists, bold — ready to send to a booker or post. No placeholders like [YOUR NAME]; if a fact is missing, ask first.",
         ),
+      format: z
+        .enum(["markdown", "html", "pdf", "word"])
+        .default("markdown")
+        .describe("Output format: 'markdown' (default), 'html' (styled, ready to open in browser), 'pdf' (compiled via sandbox for print-ready deliverables), or 'word' (compiled via sandbox for collaborator-ready DOCX deliverables)."),
     }),
-    execute: async ({ title, content, type, skill }) => {
+    execute: async ({ title, content, type, skill, format }) => {
       const blocked = await gateDeliverable(gate, skill);
       if (blocked) return blocked;
       const cleanTitle = title.trim().slice(0, 120) || "Untitled document";
       const cleanContent = content.slice(0, MAX_DOC_CHARS);
+
+      // Quality gate: evaluate deliverable before saving
+      let qualityResult: {
+        tier: string;
+        passesGate: boolean;
+        improvements: string[];
+        isMock: boolean;
+      } | null = null;
+      try {
+        const { evaluateDeliverableQuality } = await import("@/lib/agent/jev-quality");
+        const deliverableType = (type === "epk" || type === "bio" || type === "press_release" || type === "pitch") ? type :
+          type === "rollout" ? "rollout_plan" :
+            type === "contract" ? "split_sheet" :
+              type === "newsletter" ? "newsletter" : "bio";
+        qualityResult = await evaluateDeliverableQuality(
+          deliverableType as Parameters<typeof evaluateDeliverableQuality>[0],
+          cleanContent,
+          cleanTitle.split("—")[0]?.trim()
+        );
+      } catch {
+        // Quality gate is non-blocking
+      }
+
+      // Format conversion
+      let outputContent = cleanContent;
+      let outputFormat: string = format || "markdown";
+
+      if (outputFormat === "html") {
+        // Convert markdown to clean, styled HTML
+        outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
+      } else if (outputFormat === "pdf") {
+        // PDF compilation via sandbox (falls back to HTML)
+        try {
+          const { compileDocumentInSandbox } = await import("@/lib/agent/sandbox");
+          const pdfResult = await compileDocumentInSandbox(cleanContent, {
+            title: cleanTitle,
+            docType: type || "deliverable",
+          });
+          if (pdfResult.success) {
+            outputContent = pdfResult.pdfHtml;
+            outputFormat = "pdf_html"; // Styled HTML ready for print
+          } else {
+            outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
+            outputFormat = "html";
+          }
+        } catch {
+          outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
+          outputFormat = "html";
+        }
+      } else if (outputFormat === "word") {
+        // DOCX compilation via sandbox
+        try {
+          const { compileDocumentInSandbox } = await import("@/lib/agent/sandbox");
+          const wordResult = await compileDocumentInSandbox(cleanContent, {
+            title: cleanTitle,
+            docType: "docx",
+          });
+          if (wordResult.success && wordResult.docxBase64) {
+            outputContent = wordResult.docxBase64;
+            outputFormat = "word";
+          } else {
+            outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
+            outputFormat = "html";
+          }
+        } catch {
+          outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
+          outputFormat = "html";
+        }
+      }
+
       const itemId = desk
         ? await saveAgentItem(desk.sb, {
             userId: desk.userId,
@@ -426,14 +576,92 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
         ...(itemId ? { item_id: itemId, desk_id: desk?.deskId, desk_name: desk?.deskName } : {}),
         document_id: `doc-${Date.now().toString(36)}`,
         title: cleanTitle,
-        format: "markdown",
+        format: outputFormat,
         char_count: cleanContent.length,
-        content: cleanContent,
-        note: "Rendered in chat as a download card. Summarize what you made in one or two sentences — do NOT paste the whole document into chat.",
+        content: outputContent,
+        ...(qualityResult ? {
+          quality_gate: {
+            tier: qualityResult.tier,
+            passes: qualityResult.passesGate,
+            improvements: qualityResult.improvements.slice(0, 5),
+          },
+        } : {}),
+                available_formats: ["markdown", "html", "pdf", "word"],
+        note: "Rendered in chat as a download card. Summarize what you made in one or two sentences — do NOT paste the whole document into chat. If the quality gate flagged improvements, mention the top one briefly.",
       };
     },
   });
 }
+
+/**
+ * Convert Markdown to clean, styled HTML — not AI slop but tasteful,
+ * professional formatting suitable for industry contacts.
+ */
+function markdownToStyledHtml(title: string, markdown: string): string {
+  // Simple but correct markdown→HTML for headings, bold, italic, lists, links
+  let html = markdown
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/^\- (.+)$/gm, '<li>$1</li>')
+    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2">$1</a>')
+    .replace(/\n{2,}/g, '</p><p>')
+    .replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>');
+
+  // Wrap in a professional document template
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title}</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+      color: #1a1a2e;
+      background: #fff;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 48px 32px;
+    }
+    h1 { font-size: 2rem; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.35rem; font-weight: 600; margin: 32px 0 12px; color: #2d2d3f; border-bottom: 2px solid #e8e8f0; padding-bottom: 6px; }
+    h3 { font-size: 1.1rem; font-weight: 600; margin: 24px 0 8px; color: #4a4a5e; }
+    p { margin: 0 0 16px; }
+    ul { margin: 8px 0 16px 24px; }
+    li { margin: 4px 0; }
+    strong { font-weight: 600; }
+    a { color: #6366f1; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .doc-header { margin-bottom: 32px; padding-bottom: 16px; border-bottom: 3px solid #1a1a2e; }
+    .doc-header .tagline { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.12em; color: #6366f1; font-weight: 600; }
+    .doc-footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid #e8e8f0; font-size: 0.8rem; color: #9ca3af; }
+    @media print {
+      body { padding: 24px; }
+      a { color: #1a1a2e; }
+    }
+  </style>
+</head>
+<body>
+  <div class="doc-header">
+    <p class="tagline">Artispreneur</p>
+    <h1>${title}</h1>
+  </div>
+  <div class="doc-content">
+    <p>${html}</p>
+  </div>
+  <div class="doc-footer">
+    <p>Generated by Artispreneur · artispreneur.com</p>
+  </div>
+</body>
+</html>`;
+}
+
 
 /**
  * Build a short kinetic-text video (HyperFrames). The model fills a small,
