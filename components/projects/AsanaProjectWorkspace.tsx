@@ -193,7 +193,7 @@ export default function AsanaProjectWorkspace() {
     <div className={`mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 ${loading || saving || storageError ? "pointer-events-none opacity-70" : ""}`}>
       {loading && <p className="mb-4 text-sm text-ink-soft">Loading your projects...</p>}
       {saving && <p className="mb-4 text-sm text-ink-soft">Saving changes...</p>}
-      {storageError && <p role="alert" className="mb-4 rounded-ap border border-red-500 p-3 text-sm text-red-600">{storageError} Your changes were not saved. Reload to retry.</p>}
+      {storageError && <p role="alert" className="mb-4 rounded-ap border border-red-500 p-3 text-sm text-red-600">{storageError} Your workspace could not be loaded or saved. The zero counts below are not confirmed. Reload to retry.</p>}
       {legacyDraft && <div className="mb-5 rounded-ap border border-brand p-4 text-sm text-ink">
         <p>This browser has older project drafts with no account owner. Import these drafts into this account?</p>
         <div className="mt-3 flex gap-3"><button type="button" disabled={saving} className="rounded-ap bg-brand px-3 py-2 text-white" onClick={() => void decideLegacyImport(true)}>Import into my account</button>
@@ -254,7 +254,7 @@ export default function AsanaProjectWorkspace() {
         <div className="rounded-ap border border-line bg-card p-4 shadow-ap">
           <p className="text-xs font-semibold text-ink-soft">Active In-Flight</p>
           <p className="mt-2 font-display text-2xl font-bold text-amber-500">{stats.inProgress} Tasks</p>
-          <p className="mt-1 text-xs text-ink-soft">Tasks marked in progress on this device</p>
+          <p className="mt-1 text-xs text-ink-soft">Tasks marked in progress in your account</p>
         </div>
 
         <div className="rounded-ap border border-line bg-card p-4 shadow-ap">
@@ -674,7 +674,7 @@ export default function AsanaProjectWorkspace() {
               <h2 className="font-display text-2xl font-bold text-ink">
                 {agentSetup?.artistName} 6-Pillar Business Plan
               </h2>
-              <p className="text-xs text-ink-soft">Saved on this device</p>
+              <p className="text-xs text-ink-soft">Saved to your account</p>
             </div>
             <div className="flex items-center gap-2">
               <button
