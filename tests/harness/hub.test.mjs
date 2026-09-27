@@ -49,7 +49,7 @@ test('atomic worker RPCs bind owner, project and task identity',async()=>{
   };
   try {
     const hub=new SupabaseHub('https://example.test','key',uid);
-    assert.equal((await hub.claimRun('artispreneur','12345678-1234-4234-8234-123456789abc')).state,undefined);
+    assert.equal(await hub.claimRun('artispreneur','12345678-1234-4234-8234-123456789abc'),null);
     assert.equal(await hub.settleRun('artispreneur','12345678-1234-4234-8234-123456789abc',
       '87654321-1234-4234-8234-123456789abc','failed','failure',
       {objective:'draft',complete:false,checks:[],unverified:['Library artifact'],rejected:[]},10000),null);
