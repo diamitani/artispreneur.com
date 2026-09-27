@@ -40,3 +40,25 @@ test('PAL rejects effect tool widening before execution',()=>{
   assert.throws(()=>validateManifest({...m,version:2}),/invalid PAL manifest/);
   assert.throws(()=>validateManifest({...m,allowedTools:['write_file']}),/allow\/deny conflict/);
 });
+
+test('atomic worker RPCs bind owner, project and task identity',async()=>{
+  const old=globalThis.fetch; const calls=[];
+  globalThis.fetch=async(url,init)=>{
+    calls.push({url:String(url),body:JSON.parse(init.body)});
+    return Response.json(null);
+  };
+  try {
+    const hub=new SupabaseHub('https://example.test','key',uid);
+    assert.equal(await hub.claimRun('artispreneur','12345678-1234-4234-8234-123456789abc'),null);
+    assert.equal(await hub.settleRun('artispreneur','12345678-1234-4234-8234-123456789abc',
+      '87654321-1234-4234-8234-123456789abc','failed','failure',
+      {objective:'draft',complete:false,checks:[],unverified:['Library artifact'],rejected:[]}),null);
+    assert.match(calls[0].url,/rpc\/rostr_claim_run/);
+    assert.match(calls[1].url,/rpc\/rostr_settle_run/);
+    for(const call of calls){
+      assert.equal(call.body.p_user_id,uid);
+      assert.equal(call.body.p_project_id,'artispreneur');
+    }
+    assert.equal(calls[1].body.p_status,'failed');
+  }finally{globalThis.fetch=old;}
+});
