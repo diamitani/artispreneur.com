@@ -6,6 +6,7 @@ import type {
   Entitlement,
   RunRecord,
   RunStep,
+  Manifest,
 } from "./types";
 
 export interface Hub {
@@ -13,7 +14,8 @@ export interface Hub {
     projectId: string,
     agentId: string,
     goal: string,
-    skillName?: string
+    skillName?: string,
+    manifest?: Manifest
   ): Promise<RunRecord>;
   getRun(projectId: string, runId: string): Promise<RunRecord | null>;
   updateRun(projectId: string, run: RunRecord): Promise<void>;
@@ -71,10 +73,10 @@ export class SupabaseHub implements Hub {
     return `project_id=eq.${encodeURIComponent(projectId)}&user_id=eq.${encodeURIComponent(this.userId)}`;
   }
 
-  async createRun(projectId: string, agentId: string, goal: string, skillName?: string): Promise<RunRecord> {
+  async createRun(projectId: string, agentId: string, goal: string, skillName?: string, manifest?: Manifest): Promise<RunRecord> {
     const run: RunRecord = {
       id: randomUUID(), projectId, agentId, goal, skillName,
-      status: "queued", tasks: [], steps: [], decisions: [], createdAt: nowIso(),
+      status: "queued", tasks: manifest ? [{ id: randomUUID(), title: goal, npao: "priority", status: "pending", manifest }] : [], steps: [], decisions: [], createdAt: nowIso(),
     };
     const rows = await this.request("rostr_runs", "", {
       method: "POST",

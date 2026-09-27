@@ -1,0 +1,512 @@
+[
+  {
+    "id": "create-an-epk",
+    "source": "agents/skills/create-an-epk/SKILL.md",
+    "owner": "epk-builder",
+    "desk": "press",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "EPK Builder",
+    "version": "2.0.0"
+  },
+  {
+    "id": "create-an-artist-bio",
+    "source": "agents/skills/create-an-artist-bio/SKILL.md",
+    "owner": "brand-strategist",
+    "desk": "press",
+    "outputSchema": "schemas/agent-output.schema.json",
+    "kind": "shop",
+    "title": "Artist Bio Writer",
+    "version": "1.0.0"
+  },
+  {
+    "id": "create-brand-logo",
+    "source": "agents/skills/create-brand-logo/SKILL.md",
+    "owner": "brand-strategist",
+    "desk": "business",
+    "outputSchema": "schemas/agent-output.schema.json",
+    "kind": "shop",
+    "title": "Brand Logo",
+    "version": "1.0.0"
+  },
+  {
+    "id": "write-brand-guidelines",
+    "source": "agents/skills/write-brand-guidelines/SKILL.md",
+    "owner": "brand-strategist",
+    "desk": "business",
+    "outputSchema": "schemas/agent-output.schema.json",
+    "kind": "shop",
+    "title": "Brand Guidelines",
+    "version": "1.0.0"
+  },
+  {
+    "id": "create-split-sheet-agreement",
+    "source": "agents/skills/create-split-sheet-agreement/SKILL.md",
+    "owner": "contracts-agent",
+    "desk": "legal",
+    "outputSchema": "schemas/agent-output.schema.json",
+    "kind": "shop",
+    "title": "Split Sheet Agreement",
+    "version": "1.0.0"
+  },
+  {
+    "id": "license-music",
+    "source": "agents/skills/license-music/SKILL.md",
+    "owner": "contracts-agent",
+    "desk": "legal",
+    "outputSchema": "schemas/outreach.schema.json",
+    "kind": "shop",
+    "title": "Music Licensing Brief",
+    "version": "1.0.0"
+  },
+  {
+    "id": "get-ein",
+    "source": "agents/skills/get-ein/SKILL.md",
+    "owner": "legal-business-setup-agent",
+    "desk": "legal",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "EIN Registration",
+    "version": "1.0.0"
+  },
+  {
+    "id": "create-llc",
+    "source": "agents/skills/create-llc/SKILL.md",
+    "owner": "legal-business-setup-agent",
+    "desk": "legal",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "LLC Formation",
+    "version": "1.0.0"
+  },
+  {
+    "id": "create-c-corp",
+    "source": "agents/skills/create-c-corp/SKILL.md",
+    "owner": "legal-business-setup-agent",
+    "desk": "legal",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "C-Corp Formation",
+    "version": "1.0.0"
+  },
+  {
+    "id": "open-business-bank-account",
+    "source": "agents/skills/open-business-bank-account/SKILL.md",
+    "owner": "finance-manager",
+    "desk": "finance",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "Business Bank Account",
+    "version": "1.0.0"
+  },
+  {
+    "id": "manage-business-expenses",
+    "source": "agents/skills/manage-business-expenses/SKILL.md",
+    "owner": "finance-manager",
+    "desk": "finance",
+    "outputSchema": "schemas/agent-output.schema.json",
+    "kind": "shop",
+    "title": "Expense Manager",
+    "version": "1.0.0"
+  },
+  {
+    "id": "file-business-taxes",
+    "source": "agents/skills/file-business-taxes/SKILL.md",
+    "owner": "finance-manager",
+    "desk": "finance",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "Business Tax Filing",
+    "version": "1.0.0"
+  },
+  {
+    "id": "track-royalties-on-dsps",
+    "source": "agents/skills/track-royalties-on-dsps/SKILL.md",
+    "owner": "finance-manager",
+    "desk": "finance",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "Royalty Tracker",
+    "version": "1.0.0"
+  },
+  {
+    "id": "write-a-business-plan",
+    "source": "agents/skills/write-a-business-plan/SKILL.md",
+    "owner": "career-strategist",
+    "desk": "finance",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "Business Plan",
+    "version": "1.0.0"
+  },
+  {
+    "id": "register-with-pro",
+    "source": "agents/skills/register-with-pro/SKILL.md",
+    "owner": "legal-business-setup-agent",
+    "desk": "legal",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "PRO Registration",
+    "version": "1.0.0"
+  },
+  {
+    "id": "register-tracks-with-pro",
+    "source": "agents/skills/register-tracks-with-pro/SKILL.md",
+    "owner": "legal-business-setup-agent",
+    "desk": "legal",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "Track Registration",
+    "version": "1.0.0"
+  },
+  {
+    "id": "claim-tracks-with-pro",
+    "source": "agents/skills/claim-tracks-with-pro/SKILL.md",
+    "owner": "legal-business-setup-agent",
+    "desk": "legal",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "Unclaimed Royalties",
+    "version": "1.0.0"
+  },
+  {
+    "id": "set-up-dsp",
+    "source": "agents/skills/set-up-dsp/SKILL.md",
+    "owner": "distribution-manager",
+    "desk": "distribution",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "DSP Setup",
+    "version": "1.0.0"
+  },
+  {
+    "id": "release-music-with-dsp",
+    "source": "agents/skills/release-music-with-dsp/SKILL.md",
+    "owner": "distribution-manager",
+    "desk": "distribution",
+    "outputSchema": "schemas/campaign.schema.json",
+    "kind": "shop",
+    "title": "Release Engine",
+    "version": "1.0.0"
+  },
+  {
+    "id": "extract-metadata-from-track",
+    "source": "agents/skills/extract-metadata-from-track/SKILL.md",
+    "owner": "distribution-manager",
+    "desk": "distribution",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "Metadata Extractor",
+    "version": "1.0.0"
+  },
+  {
+    "id": "transcribe-lyrics",
+    "source": "agents/skills/transcribe-lyrics/SKILL.md",
+    "owner": "content-producer",
+    "desk": "content",
+    "outputSchema": "schemas/agent-output.schema.json",
+    "kind": "shop",
+    "title": "Lyric Transcriber",
+    "version": "1.0.0"
+  },
+  {
+    "id": "upload-track-to-catalogue",
+    "source": "agents/skills/upload-track-to-catalogue/SKILL.md",
+    "owner": "distribution-manager",
+    "desk": "distribution",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "Catalog Upload",
+    "version": "1.0.0"
+  },
+  {
+    "id": "create-content-calendar",
+    "source": "agents/skills/create-content-calendar/SKILL.md",
+    "owner": "content-producer",
+    "desk": "content",
+    "outputSchema": "schemas/campaign.schema.json",
+    "kind": "shop",
+    "title": "Content Calendar",
+    "version": "1.0.0"
+  },
+  {
+    "id": "generate-social-media-content",
+    "source": "agents/skills/generate-social-media-content/SKILL.md",
+    "owner": "content-producer",
+    "desk": "content",
+    "outputSchema": "schemas/campaign.schema.json",
+    "kind": "shop",
+    "title": "Social Content Pack",
+    "version": "1.0.0"
+  },
+  {
+    "id": "create-lyric-video",
+    "source": "agents/skills/create-lyric-video/SKILL.md",
+    "owner": "content-producer",
+    "desk": "content",
+    "outputSchema": "schemas/campaign.schema.json",
+    "kind": "shop",
+    "title": "Lyric Video",
+    "version": "1.0.0"
+  },
+  {
+    "id": "write-music-video-treatment",
+    "source": "agents/skills/write-music-video-treatment/SKILL.md",
+    "owner": "content-producer",
+    "desk": "content",
+    "outputSchema": "schemas/campaign.schema.json",
+    "kind": "shop",
+    "title": "Video Treatment",
+    "version": "1.0.0"
+  },
+  {
+    "id": "upload-music-video-to-youtube",
+    "source": "agents/skills/upload-music-video-to-youtube/SKILL.md",
+    "owner": "content-producer",
+    "desk": "content",
+    "outputSchema": "schemas/campaign.schema.json",
+    "kind": "shop",
+    "title": "YouTube Upload",
+    "version": "1.0.0"
+  },
+  {
+    "id": "analyze-social-media-engagement",
+    "source": "agents/skills/analyze-social-media-engagement/SKILL.md",
+    "owner": "pr-manager",
+    "desk": "content",
+    "outputSchema": "schemas/agent-output.schema.json",
+    "kind": "shop",
+    "title": "Engagement Audit",
+    "version": "1.0.0"
+  },
+  {
+    "id": "create-merch-designs",
+    "source": "agents/skills/create-merch-designs/SKILL.md",
+    "owner": "brand-strategist",
+    "desk": "merch",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "Merch Designs",
+    "version": "1.0.0"
+  },
+  {
+    "id": "set-up-merch-drop-shipping",
+    "source": "agents/skills/set-up-merch-drop-shipping/SKILL.md",
+    "owner": "brand-strategist",
+    "desk": "merch",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "Merch Fulfillment",
+    "version": "1.0.0"
+  },
+  {
+    "id": "add-music-to-collaborative-playlist",
+    "source": "agents/skills/add-music-to-collaborative-playlist/SKILL.md",
+    "owner": "pr-manager",
+    "desk": "booking",
+    "outputSchema": "schemas/outreach.schema.json",
+    "kind": "shop",
+    "title": "Playlist Pitching",
+    "version": "1.0.0"
+  },
+  {
+    "id": "build-an-agent",
+    "source": "agents/skills/build-an-agent/SKILL.md",
+    "owner": "artist-success-orchestrator",
+    "desk": "main",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "Build an Agent",
+    "version": "1.0.0"
+  },
+  {
+    "id": "build-a-skill",
+    "source": "agents/skills/build-a-skill/SKILL.md",
+    "owner": "artist-success-orchestrator",
+    "desk": "main",
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "shop",
+    "title": "Build a Skill",
+    "version": "1.0.0"
+  },
+  {
+    "id": "artist-profile",
+    "source": "agents/skills/artist-profile/SKILL.md",
+    "owner": "orchestrator",
+    "desk": null,
+    "outputSchema": "schemas/artist-context.schema.json",
+    "kind": "internal",
+    "title": "Artist Profile Intake",
+    "version": "1.0"
+  },
+  {
+    "id": "artist-goals",
+    "source": "agents/skills/artist-goals/SKILL.md",
+    "owner": "orchestrator / career-strategist",
+    "desk": null,
+    "outputSchema": "schemas/artist-context.schema.json",
+    "kind": "internal",
+    "title": "Goal Capture & Structuring",
+    "version": "1.0"
+  },
+  {
+    "id": "weekly-win-plan",
+    "source": "agents/skills/weekly-win-plan/SKILL.md",
+    "owner": "orchestrator / career-strategist",
+    "desk": null,
+    "outputSchema": "schemas/agent-output.schema.json",
+    "kind": "internal",
+    "title": "Weekly Win Plan",
+    "version": "1.0"
+  },
+  {
+    "id": "epk-build",
+    "source": "agents/skills/epk-build/SKILL.md",
+    "owner": "epk-builder",
+    "desk": null,
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "internal",
+    "title": "EPK Build",
+    "version": "1.0"
+  },
+  {
+    "id": "brand-positioning",
+    "source": "agents/skills/brand-positioning/SKILL.md",
+    "owner": "brand-strategist",
+    "desk": null,
+    "outputSchema": "schemas/agent-output.schema.json",
+    "kind": "internal",
+    "title": "Brand Positioning",
+    "version": "1.0"
+  },
+  {
+    "id": "content-calendar",
+    "source": "agents/skills/content-calendar/SKILL.md",
+    "owner": "content-producer",
+    "desk": null,
+    "outputSchema": "schemas/campaign.schema.json",
+    "kind": "internal",
+    "title": "Content Calendar Build",
+    "version": "1.0"
+  },
+  {
+    "id": "pr-campaign",
+    "source": "agents/skills/pr-campaign/SKILL.md",
+    "owner": "pr-manager",
+    "desk": null,
+    "outputSchema": "schemas/campaign.schema.json",
+    "kind": "internal",
+    "title": "PR Campaign Build",
+    "version": "1.0"
+  },
+  {
+    "id": "media-outreach",
+    "source": "agents/skills/media-outreach/SKILL.md",
+    "owner": "pr-manager / outreach-manager",
+    "desk": null,
+    "outputSchema": "schemas/outreach.schema.json",
+    "kind": "internal",
+    "title": "Media Outreach Execution",
+    "version": "1.0"
+  },
+  {
+    "id": "playlist-outreach",
+    "source": "agents/skills/playlist-outreach/SKILL.md",
+    "owner": "outreach-manager",
+    "desk": null,
+    "outputSchema": "schemas/outreach.schema.json",
+    "kind": "internal",
+    "title": "Playlist Pitch Outreach",
+    "version": "1.0"
+  },
+  {
+    "id": "booking-outreach",
+    "source": "agents/skills/booking-outreach/SKILL.md",
+    "owner": "booking-manager",
+    "desk": null,
+    "outputSchema": "schemas/outreach.schema.json",
+    "kind": "internal",
+    "title": "Booking Outreach",
+    "version": "1.0"
+  },
+  {
+    "id": "release-plan",
+    "source": "agents/skills/release-plan/SKILL.md",
+    "owner": "distribution-manager",
+    "desk": null,
+    "outputSchema": "schemas/campaign.schema.json",
+    "kind": "internal",
+    "title": "Release Plan Build",
+    "version": "1.0"
+  },
+  {
+    "id": "distribution-readiness",
+    "source": "agents/skills/distribution-readiness/SKILL.md",
+    "owner": "distribution-manager",
+    "desk": null,
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "internal",
+    "title": "Distribution Readiness Check",
+    "version": "1.0"
+  },
+  {
+    "id": "royalty-readiness",
+    "source": "agents/skills/royalty-readiness/SKILL.md",
+    "owner": "legal-business-setup-agent / distribution-manager",
+    "desk": null,
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "internal",
+    "title": "Royalty & PRO Readiness",
+    "version": "1.0"
+  },
+  {
+    "id": "budget-planning",
+    "source": "agents/skills/budget-planning/SKILL.md",
+    "owner": "finance-manager",
+    "desk": null,
+    "outputSchema": "schemas/agent-output.schema.json",
+    "kind": "internal",
+    "title": "Simple Budget Planning",
+    "version": "1.0"
+  },
+  {
+    "id": "contract-intake",
+    "source": "agents/skills/contract-intake/SKILL.md",
+    "owner": "contracts-agent",
+    "desk": null,
+    "outputSchema": "schemas/agent-output.schema.json",
+    "kind": "internal",
+    "title": "Contract Intake & Explanation",
+    "version": "1.0"
+  },
+  {
+    "id": "legal-business-checklist",
+    "source": "agents/skills/legal-business-checklist/SKILL.md",
+    "owner": "legal-business-setup-agent",
+    "desk": null,
+    "outputSchema": "schemas/agent-output.schema.json",
+    "kind": "internal",
+    "title": "Legal & Business Setup Checklist",
+    "version": "1.0"
+  },
+  {
+    "id": "directory-search",
+    "source": "agents/skills/directory-search/SKILL.md",
+    "owner": "outreach-manager / booking-manager",
+    "desk": null,
+    "outputSchema": "schemas/outreach.schema.json",
+    "kind": "internal",
+    "title": "Directory Search (Guarded)",
+    "version": "1.0"
+  },
+  {
+    "id": "knowledge-ingestion",
+    "source": "agents/skills/knowledge-ingestion/SKILL.md",
+    "owner": "orchestrator",
+    "desk": null,
+    "outputSchema": "schemas/agent-output.schema.json",
+    "kind": "internal",
+    "title": "Knowledge Ingestion",
+    "version": "1.0"
+  }
+]
