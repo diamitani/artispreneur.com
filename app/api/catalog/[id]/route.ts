@@ -98,6 +98,7 @@ export async function PATCH(
     bpm: updates.bpm !== undefined ? (updates.bpm as number | null) : existing.bpm,
     musicalKey: updates.musical_key !== undefined ? (updates.musical_key as string | null) : existing.musical_key,
     splits,
+    genre: (updates.primary_genre as string) || existing.primary_genre || null,
     status: currentStatus,
   });
 

@@ -105,6 +105,7 @@ export async function POST(req: NextRequest) {
     audioFormat: extracted.audioFormat,
     bpm: extracted.bpm || null,
     musicalKey: extracted.musicalKey || null,
+    genre: extracted.genre || null,
     splits: [],
     status: userStatus,
   });
