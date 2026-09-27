@@ -34,23 +34,33 @@ export async function GET(req: Request) {
   const sb = createServiceClient();
   const params = new URL(req.url).searchParams;
   try {
-    const page = await searchDirectory(
-      sb,
-      {
-        q: params.get("q") ?? undefined,
-        category: params.get("category") ?? undefined,
-        state: params.get("state") ?? undefined,
-        genre: params.get("genre") ?? undefined,
-        sort: (params.get("sort") as DirectorySortKey | null) ?? undefined,
-        dir: (params.get("dir") as SortDir | null) ?? undefined,
-        limit: MAX_EXPORT_ROWS,
-        offset: 0,
-      },
-      { authed: true },
-    );
+    // searchDirectory deliberately caps pages at 100 for interactive browsing.
+    // Walk those pages for a CSV rather than silently exporting only page one.
+    const results: Record<string, unknown>[] = [];
+    let total = 0;
+    const PAGE_SIZE = 100;
+    for (let offset = 0; offset < MAX_EXPORT_ROWS; offset += PAGE_SIZE) {
+      const page = await searchDirectory(
+        sb,
+        {
+          q: params.get("q") ?? undefined,
+          category: params.get("category") ?? undefined,
+          state: params.get("state") ?? undefined,
+          genre: params.get("genre") ?? undefined,
+          sort: (params.get("sort") as DirectorySortKey | null) ?? "name",
+          dir: (params.get("dir") as SortDir | null) ?? undefined,
+          limit: PAGE_SIZE,
+          offset,
+        },
+        { authed: true },
+      );
+      total = page.total;
+      results.push(...(page.results as Record<string, unknown>[]));
+      if (results.length >= total || page.results.length < PAGE_SIZE) break;
+    }
 
     const csv = rowsToCsv(
-      page.results as Record<string, unknown>[],
+      results,
       DIRECTORY_CSV_COLUMNS as unknown as string[],
     );
     const stamp = new Date().toISOString().slice(0, 10);
@@ -59,8 +69,8 @@ export async function GET(req: Request) {
       headers: {
         "content-type": "text/csv; charset=utf-8",
         "content-disposition": `attachment; filename="artispreneur-directory-${stamp}.csv"`,
-        "x-export-rows": String(page.results.length),
-        "x-export-total": String(page.total),
+        "x-export-rows": String(results.length),
+        "x-export-total": String(total),
       },
     });
   } catch (err) {
