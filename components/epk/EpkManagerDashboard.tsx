@@ -118,29 +118,59 @@ export default function EpkManagerDashboard() {
 
   const [chosenTemplate, setChosenTemplate] = useState<EpkTemplateType>("general");
 
-  // These kits are browser-local drafts, not an account-backed public profile.
+  const [storageError, setStorageError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [legacyDrafts, setLegacyDrafts] = useState<EpkCompiledPackage[]>([]);
+  const [userId, setUserId] = useState("");
+
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const parsed: EpkCompiledPackage[] = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return;
-      // Older versions seeded a Jay Rivers sample as if it belonged to the artist.
-      // Hide only the recognizable sample; keep any real artist-created kits.
-      const actual = parsed.filter((pkg) => !(pkg.inputs?.artistName === "Jay Rivers" && pkg.inputs?.emailAddress === "booking@jayriversmusic.com"));
-      if (actual.length !== parsed.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(actual));
-      setEpks(actual);
-      if (actual.length) setSelectedEpk(actual[0]);
-    } catch { /* malformed local draft: show an empty state */ }
+    let mounted = true;
+    (async () => {
+      try {
+        const res = await fetch("/api/epk/packages", { cache: "no-store" });
+        if (!res.ok) throw new Error((await res.json()).error || "Could not load EPKs");
+        const data = await res.json();
+        if (!mounted) return;
+        setUserId(data.userId);
+        setEpks(data.packages);
+        setSelectedEpk(data.packages[0] || null);
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) {
+          const drafts = parsed.filter((pkg: EpkCompiledPackage) => pkg?.id &&
+            !(pkg.inputs?.artistName === "Jay Rivers" && pkg.inputs?.emailAddress === "booking@jayriversmusic.com") &&
+            !data.packages.some((saved: EpkCompiledPackage) => saved.id === pkg.id));
+          if (drafts.length && !localStorage.getItem(`artispreneur.epk_import_decision.${data.userId}`)) setLegacyDrafts(drafts);
+        }
+      } catch (error) {
+        if (mounted) setStorageError(error instanceof Error ? error.message : "Could not load EPKs");
+      } finally { if (mounted) setLoading(false); }
+    })();
+    return () => { mounted = false; };
   }, []);
 
-  const saveEpks = (list: EpkCompiledPackage[]) => {
-    setEpks(list);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    } catch {
-      // ignore
+  const saveEpk = async (pkg: EpkCompiledPackage) => {
+    const res = await fetch("/api/epk/packages", {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ package: pkg }),
+    });
+    if (!res.ok) throw new Error((await res.json()).error || "Could not save EPK");
+    setEpks((current) => [pkg, ...current.filter((item) => item.id !== pkg.id)]);
+    setSelectedEpk(pkg);
+    setStorageError("");
+  };
+
+  const decideLegacyImport = async (importDrafts: boolean) => {
+    if (!userId) return;
+    if (importDrafts) {
+      try {
+        for (const pkg of legacyDrafts) await saveEpk(pkg);
+      } catch (error) {
+        setStorageError(`Import stopped: ${error instanceof Error ? error.message : "could not save a draft"}. Retry to finish.`);
+        return;
+      }
     }
+    localStorage.setItem(`artispreneur.epk_import_decision.${userId}`, importDrafts ? "imported" : "declined");
+    setLegacyDrafts([]);
   };
 
   const handleRunBuilder = async (e: React.FormEvent) => {
@@ -163,28 +193,19 @@ export default function EpkManagerDashboard() {
 
       const data = await res.json();
       if (data.success && data.epk) {
-        const next = [data.epk, ...epks];
-        saveEpks(next);
-        setSelectedEpk(data.epk);
+        await saveEpk(data.epk);
         setIsWizardOpen(false);
         setWizardStep(1);
       } else {
         // Fallback local execution
         const fallbackPkg = await executeEpkBuilderPipeline(formInputs, chosenTemplate);
-        const next = [fallbackPkg, ...epks];
-        saveEpks(next);
-        setSelectedEpk(fallbackPkg);
+        await saveEpk(fallbackPkg);
         setIsWizardOpen(false);
         setWizardStep(1);
       }
     } catch (err) {
       console.error(err);
-      const fallbackPkg = await executeEpkBuilderPipeline(formInputs, chosenTemplate);
-      const next = [fallbackPkg, ...epks];
-      saveEpks(next);
-      setSelectedEpk(fallbackPkg);
-      setIsWizardOpen(false);
-      setWizardStep(1);
+      setStorageError(err instanceof Error ? err.message : "Could not save EPK");
     } finally {
       setIsBuilding(false);
     }
@@ -245,7 +266,7 @@ export default function EpkManagerDashboard() {
             My Electronic Press Kits (EPKs)
           </h1>
           <p className="mt-1 text-sm text-ink-soft">
-            Build an EPK for talent bookers, press, and sponsors. Drafts are stored on this device only; export HTML or PDF before sharing.
+            Build an EPK for talent bookers, press, and sponsors. Kits save privately to your account and sync across devices. Export HTML or PDF before sharing.
           </p>
         </div>
 
@@ -253,6 +274,7 @@ export default function EpkManagerDashboard() {
           <button
             type="button"
             onClick={() => setIsWizardOpen(true)}
+            disabled={loading}
             className="flex items-center gap-2 rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
           >
             <Plus className="h-4 w-4" />
@@ -268,12 +290,19 @@ export default function EpkManagerDashboard() {
         </div>
       </header>
 
+      {loading && <p className="mb-4 text-sm text-ink-soft">Loading your EPKs...</p>}
+      {storageError && <p role="alert" className="mb-4 rounded-ap border border-red-500 p-3 text-sm text-red-600">{storageError} Your changes are not confirmed saved.</p>}
+      {legacyDrafts.length > 0 && <div className="mb-5 rounded-ap border border-brand p-4 text-sm text-ink">
+        <p>This browser has {legacyDrafts.length} older EPK draft(s) with no account owner. Import these drafts into this account?</p>
+        <div className="mt-3 flex gap-3"><button type="button" className="rounded-ap bg-brand px-3 py-2 text-white" onClick={() => void decideLegacyImport(true)}>Import into my account</button>
+        <button type="button" className="rounded-ap border border-line px-3 py-2" onClick={() => void decideLegacyImport(false)}>No, leave them on this browser</button></div>
+      </div>}
       {/* Main EPK Management Workspace */}
       <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
         {/* Left Sidebar: List of EPKs */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-soft">EPKs on this device</h2>
+            <h2 className="text-xs font-bold uppercase tracking-wider text-ink-soft">My saved EPKs</h2>
             <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-brand">
               {epks.length}
             </span>
@@ -300,7 +329,7 @@ export default function EpkManagerDashboard() {
                 <p className="mt-1 text-xs text-ink-soft line-clamp-1">{epk.inputs.genreMain}</p>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-ink-faint">
                   <span>{new Date(epk.createdAt).toLocaleDateString()}</span>
-                  <span className="font-semibold text-emerald-500">Saved on this device</span>
+                  <span className="font-semibold text-emerald-500">Saved to account</span>
                 </div>
               </button>
             ))}
@@ -327,7 +356,7 @@ export default function EpkManagerDashboard() {
                   {selectedEpk.inputs.artistName} EPK
                 </span>
                 <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-500">
-                  Local EPK draft
+                  Private account EPK
                 </span>
               </div>
 
@@ -447,7 +476,7 @@ export default function EpkManagerDashboard() {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center rounded-ap border border-dashed border-line p-12 text-center">
-            <p className="text-sm text-ink-soft">No EPK on this device yet. Create one to preview and export it. EPK drafts do not sync across devices.</p>
+            <p className="text-sm text-ink-soft">No EPK saved to this account yet. Create one to preview and export it.</p>
           </div>
         )}
       </div>
