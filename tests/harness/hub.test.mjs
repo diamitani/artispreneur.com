@@ -21,6 +21,7 @@ test('every read and write filters owner and project',async()=>{
   try{
     const hub=new SupabaseHub('https://example.test','key',uid);
     const run=await hub.createRun('artispreneur','artispreneur-master','EPK');
+    assert.equal(run.status,'queued');
     assert.equal(JSON.parse(calls[0].body).user_id,uid);
     assert.equal(await hub.getRun('artispreneur',run.id),null);
     assert.match(calls[1].url,/project_id=eq.artispreneur/);

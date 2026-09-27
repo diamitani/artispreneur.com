@@ -74,7 +74,7 @@ export class SupabaseHub implements Hub {
   async createRun(projectId: string, agentId: string, goal: string, skillName?: string): Promise<RunRecord> {
     const run: RunRecord = {
       id: randomUUID(), projectId, agentId, goal, skillName,
-      status: "running", tasks: [], steps: [], decisions: [], createdAt: nowIso(),
+      status: "queued", tasks: [], steps: [], decisions: [], createdAt: nowIso(),
     };
     const rows = await this.request("rostr_runs", "", {
       method: "POST",

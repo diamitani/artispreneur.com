@@ -89,7 +89,7 @@ export interface RunRecord {
   agentId: string;
   goal: string;
   skillName?: string;
-  status: "running" | "done" | "failed";
+  status: "queued" | "running" | "done" | "failed";
   tasks: TaskRecord[];
   steps: RunStep[];
   decisions: Decision[];
