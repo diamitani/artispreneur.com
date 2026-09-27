@@ -47,12 +47,15 @@ export async function POST(_req: NextRequest, { params }: { params: { runId: str
   let claimed;
   try { claimed = await hub.claimRun(PROJECT, run.id); }
   catch { return NextResponse.json({ error: "harness_storage_unavailable" }, { status: 503 }); }
-  if (!claimed) return NextResponse.json({ error: "run_already_claimed" }, { status: 409 });
+  if (claimed.state === "budget_exhausted") return NextResponse.json({ error: "daily_token_budget_exhausted" }, { status: 429 });
+  if (claimed.state === "budget_unavailable") return NextResponse.json({ error: "budget_unavailable" }, { status: 503 });
+  if (claimed.state !== "claimed" || claimed.record?.id !== run.id)
+    return NextResponse.json({ error: "run_already_claimed" }, { status: 409 });
   try {
     const result = await generateReviewDraft(run.goal, task.manifest);
     // Model output is real execution, not proof of facts or of a Library artifact.
     const receipt = verifyCompletion(run.goal, task.manifest.completionCriteria, []);
-    const settled = await hub.settleRun(PROJECT, run.id, task.id, "done", result.text, receipt);
+    const settled = await hub.settleRun(PROJECT, run.id, task.id, "done", result.text, receipt, result.inputTokens + result.outputTokens);
     if (!settled) return NextResponse.json({ error: "settlement_conflict" }, { status: 409 });
     const persisted = await hub.getRun(PROJECT, run.id);
     if (persisted?.status !== "done" || persisted.tasks[0]?.output !== result.text ||
@@ -66,7 +69,7 @@ export async function POST(_req: NextRequest, { params }: { params: { runId: str
       receipt: persisted.receipt });
   } catch {
     const receipt = verifyCompletion(run.goal, task.manifest.completionCriteria, []);
-    try { await hub.settleRun(PROJECT, run.id, task.id, "failed", "Worker execution failed", receipt); }
+    try { await hub.settleRun(PROJECT, run.id, task.id, "failed", "Worker execution failed", receipt, 10000); }
     catch { /* The running record remains visible for operator recovery. */ }
     return NextResponse.json({ error: "worker_failed", run_id: run.id }, { status: 503 });
   }

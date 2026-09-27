@@ -19,8 +19,8 @@ export interface Hub {
   ): Promise<RunRecord>;
   getRun(projectId: string, runId: string): Promise<RunRecord | null>;
   updateRun(projectId: string, run: RunRecord): Promise<void>;
-  claimRun(projectId: string, runId: string): Promise<RunRecord | null>;
-  settleRun(projectId: string, runId: string, taskId: string, status: "done" | "failed", output: string, receipt: import("./verification").VerificationReceipt): Promise<RunRecord | null>;
+  claimRun(projectId: string, runId: string): Promise<{ state: "claimed" | "already_claimed" | "budget_exhausted" | "budget_unavailable"; record?: RunRecord }>;
+  settleRun(projectId: string, runId: string, taskId: string, status: "done" | "failed", output: string, receipt: import("./verification").VerificationReceipt, actualTokens: number): Promise<RunRecord | null>;
   addStep(
     projectId: string,
     runId: string,
@@ -102,20 +102,20 @@ export class SupabaseHub implements Hub {
   }
 
   /** Database compare-and-set. A null claim means another request won. */
-  async claimRun(projectId: string, runId: string): Promise<RunRecord | null> {
+  async claimRun(projectId: string, runId: string): Promise<{ state: "claimed" | "already_claimed" | "budget_exhausted" | "budget_unavailable"; record?: RunRecord }> {
     return await this.request("rpc/rostr_claim_run", "", {
       method: "POST", body: JSON.stringify({ p_project_id: projectId,
         p_user_id: this.userId, p_run_id: runId }),
-    }) as RunRecord | null;
+    }) as { state: "claimed" | "already_claimed" | "budget_exhausted" | "budget_unavailable"; record?: RunRecord };
   }
 
   async settleRun(projectId: string, runId: string, taskId: string,
     status: "done" | "failed", output: string,
-    receipt: import("./verification").VerificationReceipt): Promise<RunRecord | null> {
+    receipt: import("./verification").VerificationReceipt, actualTokens: number): Promise<RunRecord | null> {
     return await this.request("rpc/rostr_settle_run", "", {
       method: "POST", body: JSON.stringify({ p_project_id: projectId,
         p_user_id: this.userId, p_run_id: runId, p_status: status,
-        p_task_id: taskId, p_output: output, p_receipt: receipt }),
+        p_task_id: taskId, p_output: output, p_receipt: receipt, p_actual_tokens: actualTokens }),
     }) as RunRecord | null;
   }
 
