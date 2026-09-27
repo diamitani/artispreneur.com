@@ -6,7 +6,6 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { PUBLIC_TABLE, FULL_TABLE, canonicalCategory } from "@/lib/directory";
-import { hasDirectoryUnlock } from "@/lib/entitlements";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 
@@ -37,7 +36,7 @@ export default async function DirectoryDetailPage({ params }: { params: { id: st
     data: { user },
   } = await auth.auth.getUser();
   const sb = createServiceClient();
-  const paid = user ? await hasDirectoryUnlock(sb, user.id) : false;
+  const paid = Boolean(user);
   const table = paid ? FULL_TABLE : PUBLIC_TABLE;
 
   const { data: listing, error } = await sb
@@ -134,11 +133,8 @@ export default async function DirectoryDetailPage({ params }: { params: { id: st
               ) : (
                 <div className="rounded-ap border border-dashed border-line bg-bg p-4">
                   <p className="text-sm text-ink-soft">
-                    Contact details unlock with{" "}
-                    <Link href="/pricing" className="font-semibold text-brand hover:underline">
-                      All-Access
-                    </Link>{" "}
-                    ($9.99/mo). Browse stays free.
+                    Sign in to view contact details. {" "}
+                    <Link href="/signup?next=/directory" className="font-semibold text-brand hover:underline">Create a free account</Link>. Browse stays free.
                   </p>
                 </div>
               )}
@@ -165,26 +161,8 @@ export default async function DirectoryDetailPage({ params }: { params: { id: st
 
       {!paid && (
         <div className="mt-8 rounded-ap border border-line bg-brand/5 p-6">
-          <SectionHeading
-            eyebrow="Go further"
-            title="Unlock contacts + CSV"
-            sub={`All-Access reveals email and phone across the ${DIRECTORY_TOTAL_LABEL}+ Rolodex and unlocks bulk CSV export. Browse and search stay free.`}
-            className="mb-4"
-          />
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href={user ? "/pricing" : "/signup?next=/directory"}
-              className="rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-ap hover:bg-brand-deep"
-            >
-              {user ? "Go All-Access" : "Sign up · then All-Access"}
-            </Link>
-            <Link
-              href="/directory"
-              className="rounded-ap border border-line bg-bg px-5 py-2.5 text-sm font-semibold text-ink hover:border-brand"
-            >
-              Browse directory
-            </Link>
-          </div>
+          <SectionHeading eyebrow="Go further" title="View contacts + CSV" sub={`Sign in for contact details across the ${DIRECTORY_TOTAL_LABEL}+ directory and free CSV export.`} className="mb-4" />
+          <Link href="/signup?next=/directory" className="inline-flex rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white">Sign up free</Link>
         </div>
       )}
     </div>

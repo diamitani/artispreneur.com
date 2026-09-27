@@ -26,9 +26,6 @@ import {
 import {
   RoadmapTask,
   GeneratedAgentSetup,
-  buildRoadmapTasks,
-  buildBusinessPlan,
-  buildAgentSoul,
 } from "@/lib/agent/soul-builder";
 
 const SETUP_STORAGE_KEY = "artispreneur.agent_setup.v1";
@@ -59,9 +56,9 @@ export default function AsanaProjectWorkspace() {
   const [newTaskCategory, setNewTaskCategory] = useState<RoadmapTask["category"]>("Catalogue & Assets");
   const [newTaskPhase, setNewTaskPhase] = useState<RoadmapTask["phase"]>("Phase 1: Foundation");
   const [newTaskPriority, setNewTaskPriority] = useState<RoadmapTask["priority"]>("medium");
-  const [newTaskAssignee, setNewTaskAssignee] = useState<RoadmapTask["assignee"]>("Artie (Agent)");
+  const [newTaskAssignee, setNewTaskAssignee] = useState<RoadmapTask["assignee"]>("Artist (You)");
 
-  // Load from local storage or initialize defaults
+  // Load saved local drafts; never create default demo work
   useEffect(() => {
     let savedSetup: GeneratedAgentSetup | null = null;
     try {
@@ -71,30 +68,14 @@ export default function AsanaProjectWorkspace() {
       // ignore
     }
 
+    // No generated setup exists until this artist actually creates one.
     if (!savedSetup) {
-      // Default sample setup for an independent artist
-      const defaultInput = {
-        artistName: "Jay Rivers",
-        genre: "R&B / Soul",
-        city: "Chicago, IL",
-        careerStage: "Releasing Independently",
-        proRegistered: "Yes",
-        primaryGoal: "Scale streaming to 50k monthly listeners and lock 3 regional festival bookings",
-      };
-      savedSetup = {
-        artistName: defaultInput.artistName,
-        agentName: "Artie for Jay Rivers",
-        soulContent: buildAgentSoul(defaultInput),
-        businessPlanMarkdown: buildBusinessPlan(defaultInput),
-        roadmapSummary: {
-          phase1: "Foundation & Legal Setup (EIN, PRO Registration, SoundExchange)",
-          phase2: "Catalogue Rights & Split Sheets (Master Ownership, EPK Suite)",
-          phase3: "Audience & Regional Growth (Waterfall Single Drops, Venue Pitching)",
-          phase4: "Scaled Monetization & Sync (Direct-to-Fan, Film/TV Placement, Merch)",
-        },
-        tasks: buildRoadmapTasks(defaultInput),
-        generatedAt: new Date().toISOString(),
-      };
+      setAgentSetup(null);
+      try {
+        const rawTasks = localStorage.getItem(TASKS_STORAGE_KEY);
+        if (rawTasks) setTasks(JSON.parse(rawTasks));
+      } catch { /* empty browser-local workspace */ }
+      return;
     }
     setAgentSetup(savedSetup);
 
@@ -191,13 +172,13 @@ export default function AsanaProjectWorkspace() {
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand">
             <Robot className="h-4 w-4" />
-            <span>AI Executive Producer & Project Management</span>
+            <span>Project Management</span>
           </div>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             {agentSetup?.artistName || "Artist"} Operations Workspace
           </h1>
           <p className="mt-1 text-sm text-ink-soft">
-            Asana-grade release management, PRO royalty collection, and real-time execution with Artie.
+            Draft and track tasks on this device. This board does not sync to your account yet.
           </p>
         </div>
 
@@ -212,11 +193,11 @@ export default function AsanaProjectWorkspace() {
             <span>Add Task</span>
           </button>
           <Link
-            href="/epk/profile"
+            href="/app/epk"
             target="_blank"
             className="flex items-center gap-2 rounded-ap border border-line bg-card px-4 py-2.5 text-sm font-semibold text-ink shadow-ap transition-colors hover:border-brand hover:text-brand"
           >
-            <span>View Public EPK Profile</span>
+            <span>Build an EPK</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
@@ -241,24 +222,24 @@ export default function AsanaProjectWorkspace() {
         <div className="rounded-ap border border-line bg-card p-4 shadow-ap">
           <p className="text-xs font-semibold text-ink-soft">Active In-Flight</p>
           <p className="mt-2 font-display text-2xl font-bold text-amber-500">{stats.inProgress} Tasks</p>
-          <p className="mt-1 text-xs text-ink-soft">Currently being drafted or pitched</p>
+          <p className="mt-1 text-xs text-ink-soft">Tasks marked in progress on this device</p>
         </div>
 
         <div className="rounded-ap border border-line bg-card p-4 shadow-ap">
           <p className="text-xs font-semibold text-ink-soft">Personalized Agent</p>
           <div className="mt-2 flex items-center gap-2">
-            <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            <p className="font-display text-lg font-bold text-ink">{agentSetup?.agentName || "Artie Active"}</p>
+            <span className={`inline-block h-2 w-2 rounded-full ${agentSetup ? "bg-emerald-500" : "bg-ink-faint"}`} />
+            <p className="font-display text-lg font-bold text-ink">{agentSetup?.agentName || "Not configured"}</p>
           </div>
-          <p className="mt-1 text-xs text-ink-soft">ROSTR Engine · TasteSkill v2</p>
+          <p className="mt-1 text-xs text-ink-soft">{agentSetup ? "Your locally saved agent setup" : "No agent setup saved on this device."}</p>
         </div>
 
         <div className="rounded-ap border border-line bg-card p-4 shadow-ap">
-          <p className="text-xs font-semibold text-ink-soft">Next High-Leverage Move</p>
+          <p className="text-xs font-semibold text-ink-soft">Next Task</p>
           <p className="mt-2 text-sm font-semibold text-ink line-clamp-1">
-            {tasks.find((t) => t.status === "todo")?.title || "All current phase tasks complete"}
+            {tasks.find((t) => t.status === "todo")?.title || "No tasks created yet"}
           </p>
-          <p className="mt-1 text-xs text-brand font-medium">Click to execute with agent →</p>
+          <p className="mt-1 text-xs text-brand font-medium">Add and track tasks here</p>
         </div>
       </div>
 
@@ -301,7 +282,7 @@ export default function AsanaProjectWorkspace() {
             }`}
           >
             <CalendarBlank className="h-4 w-4" />
-            <span>4-Phase Roadmap</span>
+            <span>Suggested 4-Phase Guide</span>
           </button>
 
           <button
@@ -572,7 +553,7 @@ export default function AsanaProjectWorkspace() {
               timeframe: "Days 1–30",
               title: "Legal Entity, Free EIN & PRO Registration",
               description:
-                "Setting up your IRS EIN, BMI/ASCAP songwriter & publisher accounts, and SoundExchange so 100% of money owed reaches your bank account.",
+                "A suggested sequence: consider an EIN, songwriter and publisher PRO registrations, and SoundExchange if relevant to your work.",
               color: "border-blue-500 bg-blue-500/5",
             },
             {
@@ -580,7 +561,7 @@ export default function AsanaProjectWorkspace() {
               timeframe: "Days 31–60",
               title: "Split Sheets, Master Registration & Executive EPK",
               description:
-                "Securing signed split sheets for all collaborator tracks, preparing clean stems for sync licensing, and building your high-converting EPK.",
+                "A suggested sequence: review split sheets, master ownership, stems, and EPK materials.",
               color: "border-purple-500 bg-purple-500/5",
             },
             {
@@ -588,7 +569,7 @@ export default function AsanaProjectWorkspace() {
               timeframe: "Days 61–90",
               title: "Waterfall Release Strategy & Venue Pitching",
               description:
-                "Dropping singles on a 6-week cadence, submitting to official DSP editorial playlists, and pitching 20 regional venues in your city.",
+                "A suggested sequence: plan release timing, submissions, and local venue outreach.",
               color: "border-amber-500 bg-amber-500/5",
             },
             {
@@ -596,7 +577,7 @@ export default function AsanaProjectWorkspace() {
               timeframe: "Days 91–180+",
               title: "Sync Placement, High-Margin Merch & 72-Year Wealth",
               description:
-                "Pitching music supervisors for television and brand campaigns, launching pre-order merchandise capsules, and managing copyright assets.",
+                "A suggested sequence: explore sync, merchandise, and copyright administration.",
               color: "border-emerald-500 bg-emerald-500/5",
             },
           ].map((block, idx) => {
@@ -661,7 +642,7 @@ export default function AsanaProjectWorkspace() {
               <h2 className="font-display text-2xl font-bold text-ink">
                 {agentSetup?.artistName} 6-Pillar Business Plan
               </h2>
-              <p className="text-xs text-ink-soft">Generated by Artispreneur System One Intelligence</p>
+              <p className="text-xs text-ink-soft">Saved on this device</p>
             </div>
             <div className="flex items-center gap-2">
               <button
@@ -690,7 +671,7 @@ export default function AsanaProjectWorkspace() {
             <div>
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand">
                 <Sparkle className="h-4 w-4" />
-                <span>Active Agent Identity & Operating Principles</span>
+                <span>Local Agent Setup</span>
               </div>
               <h2 className="mt-1 font-display text-2xl font-bold text-ink">
                 {agentSetup?.agentName} (soul.md)

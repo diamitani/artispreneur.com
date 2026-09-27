@@ -155,34 +155,17 @@ export default function ArtistProfileClient() {
         </p>
       </header>
 
-      {/* Public Profile & Directory Shortcut Banner */}
       <div className="mt-6 flex flex-col justify-between gap-4 rounded-ap border border-brand/30 bg-brand/5 p-5 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3.5">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-ap">
-            <Waveform className="h-6 w-6" />
-          </span>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white"><Waveform className="h-6 w-6" /></span>
           <div>
-            <h3 className="font-display text-base font-bold text-ink">Public Artist Showcase & EPK</h3>
-            <p className="text-xs text-ink-soft">
-              Your public-facing profile with audio player, listener growth metrics, verified badge, and booking CTAs.
-            </p>
+            <h3 className="font-display text-base font-bold text-ink">Your private artist profile</h3>
+            <p className="text-xs text-ink-soft">Edits here update your agent context, not a public artist page. Build an EPK separately and export it before sharing.</p>
           </div>
         </div>
         <div className="flex items-center gap-2.5">
-          <Link
-            href="/epk/profile"
-            target="_blank"
-            className="inline-flex items-center gap-1.5 rounded-ap bg-brand px-4 py-2 text-xs font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-          >
-            <span>Open Live EPK</span>
-            <ArrowSquareOut className="h-3.5 w-3.5" />
-          </Link>
-          <Link
-            href="/artists"
-            className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:border-brand"
-          >
-            <span>Browse Directory</span>
-          </Link>
+          <Link href="/app/epk" className="inline-flex items-center gap-1.5 rounded-ap bg-brand px-4 py-2 text-xs font-semibold text-white"><span>Build an EPK</span><ArrowSquareOut className="h-3.5 w-3.5" /></Link>
+          <Link href="/artists" className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink"><span>Browse artists</span></Link>
         </div>
       </div>
 

@@ -16,7 +16,7 @@ export default function LoginPage() {
       <SectionHeading
         eyebrow="Workspace"
         title="Sign in to your Workspace."
-        sub="Pick up your saved roadmap, work from your next priority, and keep your deliverables in one place. Directory contact access depends on your plan."
+        sub="Pick up your saved roadmap, work from your next priority, and keep your deliverables in one place. Directory contacts and CSV are free with a signed-in account."
         className="mb-8"
       />
       <Suspense fallback={<p className="text-ink-soft">Loading…</p>}>
