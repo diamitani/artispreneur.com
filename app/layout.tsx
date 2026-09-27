@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 import { RevenueCatProvider } from "@/components/billing/RevenueCatProvider";
 import "./globals.css";
 
@@ -41,6 +42,7 @@ export default function RootLayout({
         <RevenueCatProvider>
           {children}
         </RevenueCatProvider>
+        <Analytics />
       </body>
     </html>
   );
