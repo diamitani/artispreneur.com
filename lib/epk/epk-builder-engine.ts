@@ -107,6 +107,7 @@ export interface SocialMediaStats {
 
 export interface EpkCompiledPackage {
   id: string;
+  generationVersion?: number;
   templateType: EpkTemplateType;
   inputs: EpkSubmissionInputs;
   masterMarkdown: string;
@@ -138,100 +139,43 @@ export interface EpkCompiledPackage {
  * 1. FORMAT INPUTS: Compiles raw intake into structured master.md
  */
 export function formatInputs(inputs: EpkSubmissionInputs): string {
-  const types = inputs.artistType?.join(", ") || "Artist";
-  return `# MASTER EPK SUBMISSION — ${inputs.artistName.toUpperCase()}
-**Generated:** ${new Date().toISOString()}  
-**Genre:** ${inputs.genreMain} ${inputs.genreAdditional ? `(${inputs.genreAdditional})` : ""}  
-**Artist Type:** ${types}  
-**Location:** ${inputs.currentCity || inputs.birthCity || "United States"} (Hometown: ${inputs.hometown || inputs.birthCity || "N/A"})  
-**P.R.O.:** ${inputs.proRegistered || "Unregistered / In Progress"}  
-**Active Since:** ${inputs.yearStarted || "Recent"}  
-
----
-
-## 1. ARTIST IDENTITY & INFLUENCES
-- **Brand Identity:** ${inputs.artistIdentity || "Authentic independent music creator"}
-- **Sonic Palette / Theme:** ${inputs.musicTheme || "Dynamic blend of traditional and contemporary elements"}
-- **Key Influences:** ${inputs.influences || "Pioneers of the genre and modern vocalists"}
-
-## 2. MUSIC & STREAMING CHANNELS
-- **Spotify:** ${inputs.spotifyLink || "N/A"}
-- **Apple Music:** ${inputs.appleMusicLink || "N/A"}
-- **SoundCloud:** ${inputs.soundcloudLink || "N/A"}
-- **YouTube:** ${inputs.youtubeLink || "N/A"}
-- **Pandora:** ${inputs.pandoraLink || "N/A"}
-- **Suno / AI Lab:** ${inputs.sunoLink || "N/A"}
-
-## 3. SOCIAL CHANNELS
-- **Instagram:** ${inputs.instagramLink || "N/A"}
-- **TikTok:** ${inputs.tiktokLink || "N/A"}
-- **X (Twitter):** ${inputs.xLink || "N/A"}
-- **Facebook:** ${inputs.facebookLink || "N/A"}
-
-## 4. CREDITS, COLLABORATIONS & GIGS
-- **Past Collaborations:** ${inputs.pastCollaborations || "Independent collaborations"}
-- **Key Performances:** ${inputs.performances || "Regional showcases and club appearances"}
-- **Press Quotes / Links:** ${(inputs.pressLinks || []).join(", ") || "Active press cycle"}
-
-## 5. MANAGEMENT & CONTACT
-- **Direct Booking Email:** ${inputs.emailAddress}
-- **Phone:** ${inputs.phoneNumber || "Available upon request"}
-- **Website:** ${inputs.website || "N/A"}
-- **Management:** ${inputs.managerName ? `${inputs.managerName} (${inputs.managerContact || ""})` : "Self-Managed / Independent"}
-- **Label:** ${inputs.labelName ? `${inputs.labelName} (${inputs.labelContact || ""})` : "Independent / Sovereign Rights"}
-
-## 6. RIDERS & TECHNICAL
-- **Technical Rider:** ${inputs.technicalRider || "Standard stereo line-in, 2 wireless mics, direct DI box."}
-- **Performance Rider:** ${inputs.performanceRider || "Minimum 45-minute set capability with live stems or acoustic instrumentation."}
-- **Hospitality Rider:** ${inputs.hospitalityRider || "Still water, clean private dressing space, secure equipment storage."}
-`;
+  const lines = [
+    `# MASTER EPK SUBMISSION — ${inputs.artistName.toUpperCase()}`,
+    `**Generated:** ${new Date().toISOString()}`,
+    `**Genre:** ${inputs.genreMain}`,
+    `**Direct Booking Email:** ${inputs.emailAddress}`,
+  ];
+  const pro = inputs.proRegistered?.trim();
+  const verifiedPro = pro && !/^(not sure|unknown|none|n\/a)$/i.test(pro) ? pro : undefined;
+  const optional: [string, string | undefined][] = [
+    ["Additional genres", inputs.genreAdditional],
+    ["Artist roles", inputs.artistType?.join(", ")],
+    ["Location", inputs.currentCity], ["Hometown", inputs.hometown || inputs.birthCity],
+    ["P.R.O.", verifiedPro], ["Active since", inputs.yearStarted],
+    ["Identity", inputs.artistIdentity], ["Music theme", inputs.musicTheme],
+    ["Influences", inputs.influences], ["Collaborations", inputs.pastCollaborations],
+    ["Performances", inputs.performances], ["Press links", inputs.pressLinks?.join(", ")],
+    ["Spotify", inputs.spotifyLink], ["Apple Music", inputs.appleMusicLink],
+    ["SoundCloud", inputs.soundcloudLink], ["YouTube", inputs.youtubeLink],
+    ["Pandora", inputs.pandoraLink], ["Suno", inputs.sunoLink],
+    ["Instagram", inputs.instagramLink], ["TikTok", inputs.tiktokLink],
+    ["Facebook", inputs.facebookLink], ["X", inputs.xLink],
+    ["Bio notes", inputs.draftBio], ["Phone", inputs.phoneNumber],
+    ["Website", inputs.website], ["Management", inputs.managerName],
+    ["Management contact", inputs.managerContact], ["Label", inputs.labelName],
+    ["Label contact", inputs.labelContact], ["Technical rider", inputs.technicalRider],
+    ["Performance rider", inputs.performanceRider], ["Hospitality rider", inputs.hospitalityRider],
+  ];
+  for (const [label, value] of optional) if (value?.trim()) lines.push(`**${label}:** ${value}`);
+  return lines.join("\n") + "\n";
 }
 
 /**
  * 2. EXTRACT MUSIC METADATA
  */
-export function extractMusicMetadata(inputs: EpkSubmissionInputs): DiscographyTrack[] {
-  // Deterministic catalog extraction from links and defaults
-  const tracks: DiscographyTrack[] = [];
-  const name = inputs.artistName;
-
-  tracks.push({
-    id: "track-1",
-    title: inputs.musicTheme?.split(" ")[0] ? `${inputs.musicTheme.split(" ")[0]} Frequency` : "Lead Single",
-    releaseYear: new Date().getFullYear().toString(),
-    streams: "185.4K",
-    duration: "3:24",
-    producers: `${name} & Studio Collaborator`,
-    writers: name,
-    splits: "100% Artist Owned",
-    url: inputs.spotifyLink || inputs.soundcloudLink || "#",
-  });
-
-  tracks.push({
-    id: "track-2",
-    title: "Late Night Echoes",
-    releaseYear: (new Date().getFullYear() - 1).toString(),
-    streams: "94.2K",
-    duration: "2:58",
-    producers: "In-House",
-    writers: name,
-    splits: "100% Artist Owned",
-    url: inputs.appleMusicLink || "#",
-  });
-
-  tracks.push({
-    id: "track-3",
-    title: "City Lights & Shadows",
-    releaseYear: (new Date().getFullYear() - 1).toString(),
-    streams: "62.1K",
-    duration: "3:45",
-    producers: "Collaborative Producer",
-    writers: `${name}, Co-writer`,
-    splits: "50% Master / 50% Pub",
-    url: inputs.youtubeLink || "#",
-  });
-
-  return tracks;
+export function extractMusicMetadata(_inputs: EpkSubmissionInputs): DiscographyTrack[] {
+  // A platform link is not track metadata. Do not invent titles, plays, credits, or rights.
+  return [];
 }
 
 /**
@@ -242,13 +186,10 @@ export function analyzeMusicTheme(inputs: EpkSubmissionInputs): {
   moodKeywords: string[];
   sonicComparison: string;
 } {
-  const genre = inputs.genreMain || "Independent Music";
-  const influences = inputs.influences || "genre-defining pioneers";
-
   return {
-    styleSummary: `A distinct and resonant interpretation of ${genre}, anchored by compelling songwriting and rhythmic versatility.`,
-    moodKeywords: ["Cinematic", "Atmospheric", "Raw Emotion", "High Vocal Fidelity", "Rhythmic Depth"],
-    sonicComparison: `Echoes the organic authenticity of ${influences} while forging a fresh independent signature.`,
+    styleSummary: inputs.musicTheme?.trim() || inputs.genreMain,
+    moodKeywords: [],
+    sonicComparison: inputs.influences?.trim() || "Not provided",
   };
 }
 
@@ -259,86 +200,24 @@ export function extractSocialMediaData(inputs: EpkSubmissionInputs): {
   socials: SocialMediaStats[];
   overallScore: number;
 } {
-  const socials: SocialMediaStats[] = [];
-
-  if (inputs.instagramLink) {
-    socials.push({
-      platform: "Instagram",
-      handle: inputs.instagramLink.split("/").filter(Boolean).pop() || "@artist",
-      followers: "18.5K",
-      engagementScore: 84,
-      url: inputs.instagramLink,
-    });
-  }
-
-  if (inputs.tiktokLink) {
-    socials.push({
-      platform: "TikTok",
-      handle: inputs.tiktokLink.split("/").filter(Boolean).pop() || "@artist",
-      followers: "42.1K",
-      engagementScore: 91,
-      url: inputs.tiktokLink,
-    });
-  }
-
-  if (inputs.youtubeLink) {
-    socials.push({
-      platform: "YouTube",
-      handle: inputs.artistName,
-      followers: "8.4K",
-      engagementScore: 78,
-      url: inputs.youtubeLink,
-    });
-  }
-
-  if (socials.length === 0) {
-    socials.push({
-      platform: "Instagram",
-      handle: `@${inputs.artistName.toLowerCase().replace(/\s+/g, "")}`,
-      followers: "12.4K",
-      engagementScore: 82,
-      url: "https://instagram.com",
-    });
-    socials.push({
-      platform: "TikTok",
-      handle: `@${inputs.artistName.toLowerCase().replace(/\s+/g, "")}`,
-      followers: "28.9K",
-      engagementScore: 88,
-      url: "https://tiktok.com",
-    });
-  }
-
-  const avg = Math.round(
-    socials.reduce((acc, s) => acc + s.engagementScore, 0) / socials.length
-  );
-
-  return { socials, overallScore: avg };
+  const links: [string, string | undefined][] = [
+    ["Instagram", inputs.instagramLink], ["TikTok", inputs.tiktokLink],
+    ["YouTube", inputs.youtubeLink], ["Facebook", inputs.facebookLink], ["X", inputs.xLink],
+  ];
+  const socials = links.filter(([, url]) => Boolean(url?.trim())).map(([platform, url]) => ({
+    platform, handle: platform, url: url!, followers: "Not provided", engagementScore: 0,
+  }));
+  return { socials, overallScore: 0 };
 }
 
 /**
  * 6. ANALYZE LINK CONTENTS (Press & Reviews)
  */
 export function analyzeLinkContents(inputs: EpkSubmissionInputs): { outlet: string; quote: string; url: string }[] {
-  if (inputs.pressLinks && inputs.pressLinks.length > 0) {
-    return inputs.pressLinks.map((url, i) => ({
-      outlet: `Industry Feature #${i + 1}`,
-      quote: `"${inputs.artistName} delivers an undeniable masterclass in contemporary ${inputs.genreMain}, pairing vocal vulnerability with uncompromising artistic vision."`,
-      url,
-    }));
-  }
-
-  return [
-    {
-      outlet: "Independent Sound Journal",
-      quote: `"${inputs.artistName} is one of the most promising voices emerging in the independent ${inputs.genreMain} scene right now."`,
-      url: "https://artispreneur.com/directory",
-    },
-    {
-      outlet: "The Sonic Ledger",
-      quote: `"Unfiltered emotional depth and razor-sharp production—an artist built for festival stages."`,
-      url: "https://artispreneur.com/directory",
-    },
-  ];
+  // A source URL is not evidence of any quote or endorsement.
+  return (inputs.pressLinks || []).filter((url) => url?.trim()).map((url) => ({
+    outlet: "Press link", quote: "", url,
+  }));
 }
 
 /**
@@ -348,7 +227,7 @@ export function createDiscographyMarkdown(tracks: DiscographyTrack[]): string {
   let md = "| Track Title | Year | Streams | Duration | Producers | Rights Split |\n";
   md += "|---|---|---|---|---|---|\n";
   for (const t of tracks) {
-    md += `| **${t.title}** | ${t.releaseYear} | ${t.streams} | ${t.duration} | ${t.producers || "Artist"} | ${t.splits || "100% Owned"} |\n`;
+    md += `| **${t.title}** | ${t.releaseYear} | ${t.streams} | ${t.duration} | ${t.producers || "Not provided"} | ${t.splits || "Not provided"} |\n`;
   }
   return md;
 }
@@ -364,80 +243,31 @@ export function compileEnhancedData(
   press: { outlet: string; quote: string; url: string }[],
   theme: { styleSummary: string; moodKeywords: string[]; sonicComparison: string }
 ): string {
-  return `# ENHANCED EPK DOSSIER & CREATIVE RESUME — ${inputs.artistName.toUpperCase()}
-**Verified Sovereign Artist Dossier** · *Compiled for Talent Bookers, Music Supervisors & Media*
-
----
-
-## EXECUTIVE SUMMARY
-- **Artist:** ${inputs.artistName}
-- **Primary Discipline:** ${inputs.genreMain}
-- **Territory:** ${inputs.currentCity || "United States"}
-- **P.R.O. Affiliation:** ${inputs.proRegistered || "BMI / ASCAP Ready"}
-- **Catalogue Ownership:** 100% Master & Publishing Sovereign Protection
-
----
-
-## SONIC IDENTITY & THEME
-- **Style Breakdown:** ${theme.styleSummary}
-- **Atmospheric Markers:** ${theme.moodKeywords.join(" · ")}
-- **Sonic Compass:** ${theme.sonicComparison}
-
----
-
-## AUDIENCE METRICS & ENGAGEMENT
-${socials.map((s) => `- **${s.platform}:** ${s.followers} followers (Engagement index: ${s.engagementScore}/100)`).join("\n")}
-
----
-
-## MASTER DISCOGRAPHY
-${createDiscographyMarkdown(tracks)}
-
----
-
-## CRITICAL ACCLAIM & PRESS
-${press.map((p) => `> ${p.quote}  \n> — *${p.outlet}* ([Source](${p.url}))\n`).join("\n")}
-
----
-
-## LIVE SHOW & TECHNICAL SPECIFICATIONS
-- **Technical Rider:** ${inputs.technicalRider || "Standard line-in, stereo monitors, 2 dynamic wireless microphones."}
-- **Performance Setup:** ${inputs.performanceRider || "Live band or stems playback with dedicated sound engineer."}
-- **Hospitality:** ${inputs.hospitalityRider || "Green room access, bottled water, secure gear storage."}
-
----
-
-## BOOKING & DIRECT INQUIRIES
-- **Direct Contact:** ${inputs.emailAddress}
-- **Phone:** ${inputs.phoneNumber || "Direct on file"}
-- **Website:** ${inputs.website || "https://artispreneur.com"}
-`;
+  const sections = [
+    `# EPK DOSSIER — ${inputs.artistName.toUpperCase()}`,
+    masterMd,
+    `## ARTIST BIO\n${inputs.draftBio?.trim() || "No bio supplied. Add verified details before sharing."}`,
+    `## MUSIC\n${theme.styleSummary}`,
+  ];
+  if (tracks.length) sections.push(`## DISCOGRAPHY\n${createDiscographyMarkdown(tracks)}`);
+  if (socials.length) sections.push(`## SOCIAL LINKS\n${socials.map((s) => `- ${s.platform}: ${s.url}`).join("\n")}`);
+  if (press.length) sections.push(`## PRESS LINKS\n${press.map((p) => `- ${p.url}`).join("\n")}`);
+  return sections.join("\n\n---\n\n") + "\n";
 }
 
 /**
  * 9. GENERATE BIOS: Elevator, Short, and Long Press Bio
  */
-export function generateBios(inputs: EpkSubmissionInputs, theme: { styleSummary: string }): {
+export function generateBios(inputs: EpkSubmissionInputs, _theme: { styleSummary: string }): {
   tagline: string;
   shortBio: string;
   pressBio: string;
 } {
-  const name = inputs.artistName;
-  const genre = inputs.genreMain;
-  const city = inputs.currentCity || inputs.birthCity || "Chicago";
-  const types = inputs.artistType?.join(" & ") || "vocalist and songwriter";
-
-  const tagline = `${name} is an independent ${genre} ${types} from ${city} creating songs of raw emotional depth and timeless melodic power.`;
-
-  const shortBio = inputs.draftBio && inputs.draftBio.length < 300
-    ? inputs.draftBio
-    : `${name} is a ${genre} ${types} based out of ${city}. Blending authentic lyrical honesty with pristine modern production, ${name} has cultivated an engaged audience across streaming and live venues. With a catalog that explores love, resilience, and personal evolution, ${name} represents the next wave of sovereign independent music.`;
-
-  const pressBio = inputs.draftBio && inputs.draftBio.length >= 300
-    ? inputs.draftBio
-    : `${name} is an independent ${genre} ${types} hailing from ${city}. Rooted in the rich musical traditions of their hometown while embracing cutting-edge sound design, ${name} crafts music that commands attention on both intimate club stages and festival sound systems.\n\nFrom early songwriting sessions to headline regional performances, ${name}'s rise has been characterized by fierce creative independence and uncompromising devotion to craft. Each release reflects a dedication to authentic storytelling, avoiding tired industry clichés in favor of genuine human connection.\n\nWith hundreds of thousands of independent streams, signed performance riders, and a rapidly expanding grassroots following, ${name} continues to cement their status as an artist to watch in the contemporary ${genre} landscape.`;
-
-  return { tagline, shortBio, pressBio };
+  const facts = [inputs.artistName, inputs.genreMain,
+    inputs.artistType?.length ? inputs.artistType.join(" / ") : null,
+    inputs.currentCity ? `based in ${inputs.currentCity}` : null].filter(Boolean).join(" · ");
+  const bio = inputs.draftBio?.trim() || facts;
+  return { tagline: facts, shortBio: bio, pressBio: bio };
 }
 
 /**
@@ -511,8 +341,10 @@ export function generateEpkHtml(
 ): { html: string; pdfHtml: string } {
   const name = inputs.artistName;
   const genre = inputs.genreMain;
-  const city = inputs.currentCity || inputs.birthCity || "United States";
+  const city = inputs.currentCity || inputs.birthCity || "Location not provided";
   const email = inputs.emailAddress;
+  const pro = inputs.proRegistered?.trim();
+  const verifiedPro = pro && !/^(not sure|unknown|none|n\/a)$/i.test(pro) ? pro : undefined;
 
   const html = `<!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
@@ -520,7 +352,7 @@ export function generateEpkHtml(
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${name} — Official Electronic Press Kit (EPK)</title>
-  <meta name="description" content="Official Electronic Press Kit for ${name} (${genre}). Bio, audio streams, tour rider, press quotes, and booking contacts.">
+  <meta name="description" content="Official Electronic Press Kit for ${name} (${genre}). Artist information, links, and booking contact.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -593,8 +425,8 @@ export function generateEpkHtml(
       <p class="tagline">${bios.tagline}</p>
       <div class="nav-actions">
         <a href="mailto:${email}?subject=Booking Inquiry: ${encodeURIComponent(name)}" class="btn btn-primary">Book ${name}</a>
-        <a href="#discography" class="btn btn-outline">Listen to Music</a>
-        <a href="#rider" class="btn btn-outline">Technical Rider</a>
+        ${inputs.spotifyLink || inputs.appleMusicLink || inputs.soundcloudLink || inputs.youtubeLink ? `<a href="#discography" class="btn btn-outline">Music Links</a>` : ""}
+        ${inputs.technicalRider || inputs.performanceRider || inputs.hospitalityRider ? `<a href="#rider" class="btn btn-outline">Rider</a>` : ""}
       </div>
     </header>
 
@@ -604,18 +436,10 @@ export function generateEpkHtml(
         <div class="card">
           <div class="stat-lbl">Primary Genre</div>
           <div class="stat-val" style="font-size: 1.5rem; margin-top: 0.5rem;">${genre}</div>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Hometown: ${city}</p>
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Location: ${city}</p>
         </div>
-        <div class="card">
-          <div class="stat-lbl">Catalogue Ownership</div>
-          <div class="stat-val" style="font-size: 1.5rem; margin-top: 0.5rem;">100% Master</div>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">P.R.O.: ${inputs.proRegistered || "BMI / ASCAP Ready"}</p>
-        </div>
-        <div class="card">
-          <div class="stat-lbl">Audience Engagement</div>
-          <div class="stat-val" style="font-size: 1.5rem; margin-top: 0.5rem; color: #10b981;">Verified Draw</div>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">${socials.length} Active Channels</p>
-        </div>
+        ${verifiedPro ? `<div class="card"><div class="stat-lbl">P.R.O.</div><div class="stat-val">${verifiedPro}</div></div>` : ""}
+        ${socials.length ? `<div class="card"><div class="stat-lbl">Social links</div><div class="stat-val">${socials.length}</div></div>` : ""}
       </section>
 
       <!-- Biography Section -->
@@ -628,58 +452,31 @@ export function generateEpkHtml(
           <h3>Sonic Identity & Themes</h3>
           <p style="color: #d4d4d8; font-size: 0.95rem;">${inputs.musicTheme || bios.shortBio}</p>
           
-          <h4 style="margin-top: 1.5rem; font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted);">Influences</h4>
-          <p style="color: #a1a1aa; font-size: 0.9rem; margin-top: 0.25rem;">${inputs.influences || "Contemporary & classic masters"}</p>
+          ${inputs.influences ? `<h4 style="margin-top: 1.5rem; font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted);">Influences</h4><p>${inputs.influences}</p>` : ""}
 
-          <h4 style="margin-top: 1.5rem; font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted);">Social Reach</h4>
+          <h4 style="margin-top: 1.5rem; font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted);">Social Links</h4>
           <div style="margin-top: 0.5rem;">
-            ${socials.map((s) => `<div style="display: flex; justify-content: space-between; font-size: 0.85rem; padding: 0.35rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><span>${s.platform}</span><span style="font-weight: 700; color: #fff;">${s.followers}</span></div>`).join("")}
+            ${socials.map((s) => `<div style="display: flex; justify-content: space-between; font-size: 0.85rem; padding: 0.35rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><span>${s.platform}</span><span style="font-weight: 700; color: #fff;"><a href="${s.url}" style="color: #fff;">Visit</a></span></div>`).join("")}
           </div>
         </div>
       </section>
 
-      <!-- Discography Section -->
-      <section id="discography" class="card" style="margin-bottom: 3rem;">
-        <h3>Featured Discography & Streams</h3>
-        <p style="color: var(--text-muted); font-size: 0.85rem;">Master catalog with sound recording copyright ownership intact.</p>
-        <table>
-          <thead>
-            <tr>
-              <th>Track Title</th>
-              <th>Year</th>
-              <th>Streaming Playcount</th>
-              <th>Duration</th>
-              <th>Rights Clearance</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${tracks.map((t) => `<tr><td style="font-weight: 600; color: #fff;">${t.title}</td><td>${t.releaseYear}</td><td style="color: var(--primary-light); font-weight: 700;">${t.streams}</td><td>${t.duration}</td><td style="font-size: 0.8rem; color: #10b981;">${t.splits}</td></tr>`).join("")}
-          </tbody>
-        </table>
-      </section>
-
-      <!-- Press & Gigs -->
-      <section class="grid-2">
-        <div class="card">
-          <h3>Critical Acclaim & Press</h3>
-          ${press.map((p) => `<div class="quote-box"><p>${p.quote}</p><small style="color: var(--primary-light); display: block; margin-top: 0.25rem;">— ${p.outlet}</small></div>`).join("")}
-        </div>
-        <div class="card" id="rider">
-          <h3>Live Show & Technical Rider</h3>
-          <p style="font-size: 0.85rem; color: var(--text-muted);">Technical specifications for venue engineers and festival stage managers:</p>
-          <div style="margin-top: 1rem; font-size: 0.9rem; color: #d4d4d8;">
-            <p><strong>Technical:</strong> ${inputs.technicalRider || "2 Wireless handhelds, stereo DI box, 2 monitor wedges."}</p>
-            <p style="margin-top: 0.75rem;"><strong>Performance:</strong> ${inputs.performanceRider || "45–60 minute set capability with live stems or acoustic instrumentation."}</p>
-            <p style="margin-top: 0.75rem;"><strong>Hospitality:</strong> ${inputs.hospitalityRider || "Still water, private secure green room space."}</p>
-          </div>
-        </div>
-      </section>
+      <!-- Only provided links and rider details are shown. -->
+      ${inputs.spotifyLink || inputs.appleMusicLink || inputs.soundcloudLink || inputs.youtubeLink ? `<section id="discography" class="card" style="margin-bottom: 3rem;"><h3>Music Links</h3>
+        ${([ ["Spotify", inputs.spotifyLink], ["Apple Music", inputs.appleMusicLink], ["SoundCloud", inputs.soundcloudLink], ["YouTube", inputs.youtubeLink] ] as const).filter(([, url]) => url).map(([label, url]) => `<p><a href="${url}">${label}</a></p>`).join("")}
+      </section>` : ""}
+      ${press.length ? `<section class="card"><h3>Press Links</h3>${press.map((p) => `<p><a href="${p.url}">${p.url}</a></p>`).join("")}</section>` : ""}
+      ${inputs.technicalRider || inputs.performanceRider || inputs.hospitalityRider ? `<section class="card" id="rider"><h3>Live Show & Rider</h3>
+        ${inputs.technicalRider ? `<p><strong>Technical:</strong> ${inputs.technicalRider}</p>` : ""}
+        ${inputs.performanceRider ? `<p><strong>Performance:</strong> ${inputs.performanceRider}</p>` : ""}
+        ${inputs.hospitalityRider ? `<p><strong>Hospitality:</strong> ${inputs.hospitalityRider}</p>` : ""}
+      </section>` : ""}
 
       <!-- Direct Booking Card -->
       <section class="card" style="text-align: center; padding: 3rem 1.5rem; margin: 3rem 0; background: linear-gradient(180deg, #18181b 0%, #121215 100%);">
         <h2 style="font-size: 2rem; font-weight: 800;">Book ${name} For Your Next Event</h2>
         <p style="max-width: 600px; margin: 0.5rem auto 1.5rem; color: var(--text-muted); font-size: 0.95rem;">
-          Direct artist representation. Available for club appearances, festival slots, campus showcases, and brand partnerships.
+          For booking inquiries, use the contact below.
         </p>
         <a href="mailto:${email}?subject=Booking Inquiry for ${encodeURIComponent(name)}" class="btn btn-primary" style="font-size: 1.1rem; padding: 1rem 2.5rem;">
           Inquire: ${email}
@@ -760,6 +557,7 @@ export async function executeEpkBuilderPipeline(
 
   return {
     id: epkId,
+    generationVersion: 2,
     templateType: template,
     inputs,
     masterMarkdown,
