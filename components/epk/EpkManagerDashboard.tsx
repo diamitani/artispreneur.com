@@ -9,6 +9,7 @@ import {
   Sparkle,
   ArrowRight,
   Eye,
+  Check,
   Copy,
   Trash,
   MusicNotes,
