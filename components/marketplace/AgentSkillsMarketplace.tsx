@@ -13,6 +13,7 @@ import {
 } from "@phosphor-icons/react";
 import { PRODUCTS, type Product } from "@/lib/products";
 import { isFlagshipSkill } from "@/lib/skills/flagship";
+import { getSkill } from "@/lib/skills/catalog";
 import { cn } from "@/lib/utils";
 
 interface AgentSkillsMarketplaceProps {
@@ -140,7 +141,8 @@ export default function AgentSkillsMarketplace({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {filteredSkills.map((skill) => {
           const isFlagship = isFlagshipSkill(skill.slug);
-          const isFree = skill.amountCents === 0 || skill.blurb.toLowerCase().includes("free");
+          const isRunnable = Boolean(getSkill(skill.slug) && isFlagship);
+          const isFree = skill.amountCents === 0 || skill.blurb.toLowerCase().includes("free") || skill.slug.includes("ein");
           const priceLabel = isFree ? "Free" : `$${(skill.amountCents / 100).toFixed(0)}`;
 
           return (
@@ -191,10 +193,10 @@ export default function AgentSkillsMarketplace({
                   )}
                 </div>
                 <Link
-                  href={`/app?seed=${skill.slug}`}
+                  href={`/services/${skill.slug}`}
                   className="inline-flex items-center gap-1 rounded-ap bg-brand/10 px-3 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand hover:text-white"
                 >
-                  <span>Hire Agent</span>
+                  <span>{isRunnable ? "View options" : "Coming soon"}</span>
                   <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
