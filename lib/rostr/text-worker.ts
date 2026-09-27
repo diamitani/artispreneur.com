@@ -30,6 +30,6 @@ export async function generateReviewDraft(goal: string, manifest: Manifest): Pro
   const text = result.text.trim().slice(0, 12000);
   if (!text) throw new Error("empty_model_output");
   return { text, model: MODEL,
-    inputTokens: Math.max(0, Math.round(result.usage?.inputTokens ?? 0)),
+    inputTokens: Math.max(0, Math.round(result.usage?.inputTokens ?? 10000)),
     outputTokens: Math.max(0, Math.round(result.usage?.outputTokens ?? 0)) };
 }
