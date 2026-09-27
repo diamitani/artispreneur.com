@@ -17,6 +17,7 @@ import {
 } from "@phosphor-icons/react";
 
 const STORAGE_KEY = "artispreneur.intake.v1";
+const PENDING_KEY = "artispreneur.intake.pendingSave.v1";
 const VIDEO_ID = "WoRdoyFeY1o";
 const VIDEO_TITLE = "Artispreneur Onboarding & Artist Business Operating System Tour";
 const TYPING_MS = 600;
@@ -140,41 +141,24 @@ function emptyAnswers(): string[] {
 }
 
 
-async function syncIntakeToProfile(ordered: string[]): Promise<void> {
+async function syncIntakeToProfile(ordered: string[]): Promise<boolean> {
   try {
-    await fetch("/api/intake", {
+    const res = await fetch("/api/intake", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ answers: ordered }),
     });
+    const body = await res.json();
+    return res.ok && body.stored === true;
   } catch {
-    /* localStorage already holds answers; agents pick up profile when sync works */
+    return false;
   }
+}
 
-  // Trigger Backend Agent Builder to compile soul.md, business plan, and roadmap tasks
-  try {
-    const builderRes = await fetch("/api/agent-builder", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        artistName: ordered[0] || "Independent Artist",
-        genre: ordered[1] || "Independent Music",
-        city: ordered[2] || "United States",
-        careerStage: ordered[3] || "Developing",
-        proRegistered: ordered[4] || "Not sure",
-        primaryGoal: ordered[6] || "Release single and build streaming audience",
-      }),
-    });
-    if (builderRes.ok) {
-      const data = await builderRes.json();
-      if (data.setup && typeof window !== "undefined") {
-        window.localStorage.setItem("artispreneur.agent_setup.v1", JSON.stringify(data.setup));
-        window.localStorage.setItem("artispreneur.workspace_tasks.v1", JSON.stringify(data.setup.tasks));
-      }
-    }
-  } catch {
-    /* non-blocking fallback */
-  }
+function profileMatches(profile: Record<string, unknown> | null | undefined, answers: string[]): boolean {
+  if (!profile) return false;
+  return ["artistName", "genre", "city", "careerStage", "proStatus", "epkStatus", "primaryGoal", "bottleneck"]
+    .every((key, index) => profile[key] === answers[index]);
 }
 
 function persist(answers: string[]): void {
@@ -338,6 +322,7 @@ export default function IntakeWizard() {
   const [input, setInput] = useState("");
   const [otherMode, setOtherMode] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
+  const [saveState, setSaveState] = useState<"local" | "saving" | "saved" | "error">("local");
 
   const nextId = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -346,7 +331,8 @@ export default function IntakeWizard() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Restore saved answers on mount (client only — avoids SSR mismatch).
+  // Restore this browser's pending answers; otherwise hydrate the account profile.
+  // The account is the source of truth on a second device.
   useEffect(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -361,7 +347,6 @@ export default function IntakeWizard() {
           // A completed anonymous roadmap should survive the account handoff.
           // Returning artists see the result immediately, not another intake gate.
           if (restored.every(Boolean)) {
-            void syncIntakeToProfile(restored);
             setStage("roadmap");
           }
         }
@@ -369,6 +354,28 @@ export default function IntakeWizard() {
     } catch {
       /* ignore malformed saves */
     }
+    let cancelled = false;
+    async function hydrateAccount() {
+      try {
+        if (window.localStorage.getItem(STORAGE_KEY)) return;
+        const res = await fetch("/api/intake", { cache: "no-store" });
+        if (!res.ok) return;
+        const body = await res.json();
+        const profile = body.intake;
+        if (!profile || cancelled) return;
+        const restored = [profile.artistName, profile.genre, profile.city,
+          profile.careerStage, profile.proStatus, profile.epkStatus,
+          profile.primaryGoal, profile.bottleneck].map((v) => typeof v === "string" ? v : "");
+        if (restored.every(Boolean)) {
+          savedRef.current = restored;
+          setAnswers(restored);
+          setSaveState("saved");
+          setStage("roadmap");
+        }
+      } catch { /* signed-out or unavailable */ }
+    }
+    void hydrateAccount();
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {
@@ -376,6 +383,79 @@ export default function IntakeWizard() {
       if (timer.current) clearTimeout(timer.current);
     };
   }, []);
+
+  // On return from auth, import only when the artist explicitly clicked Save.
+  // Never overwrite an existing account profile with anonymous browser data.
+  useEffect(() => {
+    if (stage !== "roadmap" || !answers.every(Boolean)) return;
+    let cancelled = false;
+    async function reconcile() {
+      try {
+        const res = await fetch("/api/intake", { cache: "no-store" });
+        if (res.status === 401 || !res.ok) return;
+        const current = await res.json();
+        if (cancelled) return;
+        if (current.intake) {
+          // A server profile is authoritative. Do not silently replace it.
+          if (profileMatches(current.intake, answers)) {
+            setSaveState("saved");
+            window.localStorage.removeItem(PENDING_KEY);
+          } else if (window.localStorage.getItem(PENDING_KEY) === "1") {
+            setSaveState("error");
+          }
+          return;
+        }
+        if (window.localStorage.getItem(PENDING_KEY) !== "1") return;
+        setSaveState("saving");
+        const stored = await syncIntakeToProfile(answers);
+        if (cancelled) return;
+        if (!stored) {
+          setSaveState("error");
+          return;
+        }
+        const verified = await fetch("/api/intake", { cache: "no-store" });
+        const result = verified.ok ? await verified.json() : null;
+        if (!cancelled && profileMatches(result?.intake, answers)) {
+          setSaveState("saved");
+          window.localStorage.removeItem(PENDING_KEY);
+        } else if (!cancelled) {
+          setSaveState("error");
+        }
+      } catch {
+        if (!cancelled) setSaveState("error");
+      }
+    }
+    void reconcile();
+    return () => { cancelled = true; };
+  }, [stage, answers]);
+
+  const markPendingSave = () => {
+    try { window.localStorage.setItem(PENDING_KEY, "1"); } catch { /* private mode */ }
+  };
+
+  const retrySave = async () => {
+    setSaveState("saving");
+    try {
+      const currentRes = await fetch("/api/intake", { cache: "no-store" });
+      if (!currentRes.ok) { setSaveState("error"); return; }
+      const current = await currentRes.json();
+      if (current.intake && !profileMatches(current.intake, answers)) {
+        setSaveState("error"); return; // do not overwrite an existing profile
+      }
+      if (!current.intake && !(await syncIntakeToProfile(answers))) {
+        setSaveState("error"); return;
+      }
+      const verified = await fetch("/api/intake", { cache: "no-store" });
+      const body = verified.ok ? await verified.json() : null;
+      if (profileMatches(body?.intake, answers)) {
+        setSaveState("saved");
+        window.localStorage.removeItem(PENDING_KEY);
+        return;
+      }
+    } catch { /* show retryable error */ }
+    setSaveState("error");
+  };
+
 
   const ask = useCallback((index: number) => {
     setTyping(true);
@@ -410,7 +490,6 @@ export default function IntakeWizard() {
     setAnswers(saved);
     setMessages(rebuilt);
     if (firstOpen >= QUESTIONS.length) {
-      void syncIntakeToProfile(saved);
       setStage("roadmap");
     } else {
       setStep(firstOpen);
@@ -441,7 +520,6 @@ export default function IntakeWizard() {
       setInput("");
       setOtherMode(false);
       if (step >= QUESTIONS.length - 1) {
-        void syncIntakeToProfile(next);
         setTyping(true);
         timer.current = setTimeout(() => {
           setTyping(false);
@@ -486,6 +564,7 @@ export default function IntakeWizard() {
     if (timer.current) clearTimeout(timer.current);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(PENDING_KEY);
     } catch {
       /* ignore */
     }
@@ -498,6 +577,7 @@ export default function IntakeWizard() {
     setTyping(false);
     setInput("");
     setOtherMode(false);
+    setSaveState("local");
     setStage("welcome");
   };
 
@@ -590,7 +670,7 @@ export default function IntakeWizard() {
   /* ------------------------------- ROADMAP ------------------------------ */
   if (stage === "roadmap") {
     const moves = buildMoves(answers);
-    const saveHref = "/signup?next=/intake";
+    const saveHref = saveState === "saved" ? "/app/overview" : "/signup?next=/intake";
     const name = answers[0];
 
     return (
@@ -632,44 +712,33 @@ export default function IntakeWizard() {
                 )}
                 <Link
                   href={saveHref}
+                  onClick={saveState === "saved" ? undefined : markPendingSave}
                   className="mt-4 inline-flex items-center gap-2 rounded-ap border border-brand px-5 py-2.5 font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
                 >
-                  Save this priority to my workspace
+                  {saveState === "saved" ? "Open my workspace" : "Save this priority to my workspace"}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </article>
             ))}
           </div>
 
-          {/* Agent Soul & Asana Workspace Activation Callout */}
-          <div className="mt-8 rounded-ap border border-line bg-card p-6 shadow-ap">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand">
-              <Sparkle className="h-4 w-4" />
-              <span>Backend Agent Setup Complete</span>
-            </div>
-            <h2 className="mt-2 font-display text-2xl font-bold text-ink">
-              Artie for {name} has been configured.
+          <div className="mt-8 rounded-ap border border-line bg-card p-6 shadow-ap" role="status">
+            <h2 className="font-display text-xl font-bold text-ink">
+              {saveState === "saved" ? "Your roadmap is saved to your account" :
+               saveState === "saving" ? "Saving your roadmap…" :
+               saveState === "error" ? "Your roadmap is not saved yet" :
+               "Your roadmap is ready on this device"}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-              Your bespoke agent soul (<code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs">soul.md</code>),
-              6-pillar music business plan, and Asana-grade project manager workspace are ready to execute.
+            <p className="mt-2 text-sm text-ink-soft">
+              {saveState === "saved" ? "You can return to it after signing in." :
+               saveState === "error" ? "We could not confirm it in your account. Your answers are still on this device. Retry, or check your existing profile before making changes." :
+               "Create an account or sign in to save these answers to your profile. Agent setup has not been confirmed."}
             </p>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Link
-                href="/app/projects"
-                className="inline-flex items-center gap-2 rounded-ap bg-brand px-6 py-3 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-              >
-                <span>Open Operations Workspace & Asana Board</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/epk/profile"
-                target="_blank"
-                className="inline-flex items-center gap-2 rounded-ap border border-line bg-card px-5 py-3 font-semibold text-ink shadow-ap transition-colors hover:border-brand"
-              >
-                <span>View Public Artist EPK</span>
-              </Link>
-            </div>
+            {saveState === "error" && (
+              <button type="button" onClick={() => void retrySave()} className="mt-4 rounded-ap border border-brand px-4 py-2 font-semibold text-brand">
+                Retry saving
+              </button>
+            )}
           </div>
 
           <div className="mt-10 rounded-ap border border-brand/30 bg-brand/5 p-6">
@@ -680,18 +749,21 @@ export default function IntakeWizard() {
               Pick one starter job next
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-              Create an account to save your roadmap, return to this exact plan,
-              and choose an EIN guide, EPK, or release plan as your first job.
+              {saveState === "saved"
+                ? "Your roadmap is saved. Open your workspace and choose an EIN guide, EPK, or release plan as your first job."
+                : "Create an account to save your roadmap, return to this exact plan, and choose an EIN guide, EPK, or release plan as your first job."}
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 href={saveHref}
+                onClick={saveState === "saved" ? undefined : markPendingSave}
                 className="rounded-ap bg-brand px-8 py-4 text-center text-lg font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
               >
-                Save my roadmap →
+                {saveState === "saved" ? "Open my workspace →" : "Save my roadmap →"}
               </Link>
               <Link
                 href="/login?next=/intake"
+                onClick={markPendingSave}
                 className="font-semibold text-brand hover:underline"
               >
                 I already have an account
