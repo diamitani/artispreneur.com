@@ -5,19 +5,13 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { searchDirectory, type DirectorySortKey, type SortDir } from "@/lib/directory";
-import { hasDirectoryUnlock } from "@/lib/entitlements";
 import { rowsToCsv, DIRECTORY_CSV_COLUMNS } from "@/lib/csv";
 
 /**
  * GET /api/directory/export — CSV export of directory listings.
  *
- * Paid feature (WL-7), enforced server-side:
- *   1. Supabase Auth session (cookie) or Bearer — else 401.
- *   2. All-Access/Label tier OR completed directory-download purchase — else 402 → /pricing.
- *   3. Entitled: CSV of the filtered query, max 5,000 rows, contacts included.
- *
- * Stripe webhook is the entitlement source of truth. Without Stripe secrets
- * the gate still works when profiles.tier is set (QA / ops path).
+ * Signed-in feature, enforced server-side: auth session required or 401.
+ * CSV of the filtered query, max 5,000 rows, contacts included.
  */
 const MAX_EXPORT_ROWS = 5000;
 
@@ -38,13 +32,6 @@ export async function GET(req: Request) {
   }
 
   const sb = createServiceClient();
-  if (!(await hasDirectoryUnlock(sb, user.id))) {
-    return NextResponse.json(
-      { error: "CSV export unlocks with All-Access or a $19.99 one-time directory download", upgrade: "/pricing" },
-      { status: 402 },
-    );
-  }
-
   const params = new URL(req.url).searchParams;
   try {
     const page = await searchDirectory(
