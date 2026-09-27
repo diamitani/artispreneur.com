@@ -30,6 +30,7 @@ import {
 } from "@/lib/epk/epk-builder-engine";
 
 const STORAGE_KEY = "artispreneur.epk_packages.v1";
+const isOldEpk = (pkg: EpkCompiledPackage) => (pkg.generationVersion ?? 0) < 2;
 
 const TEMPLATES: { type: EpkTemplateType; label: string; desc: string; icon: typeof FileText }[] = [
   {
@@ -81,6 +82,7 @@ export default function EpkManagerDashboard() {
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [wizardStep, setWizardStep] = useState(1);
   const [isBuilding, setIsBuilding] = useState(false);
+  const [isRegenerating, setIsRegenerating] = useState(false);
   const [copiedMarkdown, setCopiedMarkdown] = useState(false);
   const [previewTab, setPreviewTab] = useState<"interactive" | "enhanced_md" | "master_md">("interactive");
 
@@ -213,8 +215,23 @@ export default function EpkManagerDashboard() {
     }
   };
 
+  const regenerateSelectedEpk = async () => {
+    if (!selectedEpk || !isOldEpk(selectedEpk) || isRegenerating) return;
+    setIsRegenerating(true);
+    try {
+      if (!selectedEpk.inputs?.artistName || !selectedEpk.inputs?.emailAddress) throw new Error("Saved artist answers are incomplete. Create a new EPK instead.");
+      // Rebuild from the artist's saved intake, not the old fabricated outputs.
+      const rebuilt = await executeEpkBuilderPipeline(selectedEpk.inputs, selectedEpk.templateType);
+      await saveEpk({ ...rebuilt, id: selectedEpk.id, createdAt: selectedEpk.createdAt });
+    } catch (error) {
+      setStorageError(error instanceof Error ? error.message : "Could not regenerate EPK");
+    } finally {
+      setIsRegenerating(false);
+    }
+  };
+
   const handleDownloadHtml = () => {
-    if (!selectedEpk) return;
+    if (!selectedEpk || isOldEpk(selectedEpk)) return;
     const blob = new Blob([selectedEpk.htmlOutput], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -225,7 +242,7 @@ export default function EpkManagerDashboard() {
   };
 
   const handlePrintPdf = () => {
-    if (!selectedEpk) return;
+    if (!selectedEpk || isOldEpk(selectedEpk)) return;
     const printWindow = window.open("", "_blank");
     if (printWindow) {
       printWindow.document.write(selectedEpk.pdfPrintableHtml);
@@ -238,6 +255,7 @@ export default function EpkManagerDashboard() {
   };
 
   const copyMarkdown = (content: string) => {
+    if (!selectedEpk || isOldEpk(selectedEpk)) return;
     navigator.clipboard.writeText(content);
     setCopiedMarkdown(true);
     setTimeout(() => setCopiedMarkdown(false), 2000);
@@ -351,6 +369,16 @@ export default function EpkManagerDashboard() {
         {/* Right Main Area: EPK Viewer & Actions */}
         {selectedEpk ? (
           <div className="space-y-6">
+            {isOldEpk(selectedEpk) && (
+              <div role="alert" className="rounded-ap border border-amber-500 bg-amber-500/10 p-4 text-sm text-ink">
+                <p className="font-bold">This older EPK may contain invented claims. Preview, downloads, and copying are disabled.</p>
+                <p className="mt-1">Regenerate it from your saved answers, then review the new kit before sharing.</p>
+                <button type="button" disabled={isRegenerating} onClick={() => void regenerateSelectedEpk()}
+                  className="mt-3 rounded-ap bg-brand px-4 py-2 font-semibold text-white disabled:opacity-50">
+                  {isRegenerating ? "Regenerating..." : "Regenerate EPK"}
+                </button>
+              </div>
+            )}
             {/* Top Action Bar */}
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-ap border border-line bg-card p-4 shadow-ap">
               <div className="flex items-center gap-2">
@@ -358,11 +386,11 @@ export default function EpkManagerDashboard() {
                   {selectedEpk.inputs.artistName} EPK
                 </span>
                 <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-500">
-                  Private account EPK
+                  {isOldEpk(selectedEpk) ? "Needs regeneration" : "Private account EPK"}
                 </span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              {!isOldEpk(selectedEpk) && <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={handleDownloadHtml}
@@ -382,9 +410,10 @@ export default function EpkManagerDashboard() {
                 </button>
 
 
-              </div>
+              </div>}
             </div>
 
+            {!isOldEpk(selectedEpk) && <>
             {/* View Mode Switcher */}
             <div className="flex items-center gap-2 border-b border-line pb-3">
               <button
@@ -475,6 +504,7 @@ export default function EpkManagerDashboard() {
                 </pre>
               </div>
             )}
+            </>}
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center rounded-ap border border-dashed border-line p-12 text-center">
