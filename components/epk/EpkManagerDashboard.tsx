@@ -120,6 +120,7 @@ export default function EpkManagerDashboard() {
 
   const [storageError, setStorageError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loaded, setLoaded] = useState(false);
   const [legacyDrafts, setLegacyDrafts] = useState<EpkCompiledPackage[]>([]);
   const [userId, setUserId] = useState("");
 
@@ -132,6 +133,7 @@ export default function EpkManagerDashboard() {
         const data = await res.json();
         if (!mounted) return;
         setUserId(data.userId);
+        setLoaded(true);
         setEpks(data.packages);
         setSelectedEpk(data.packages[0] || null);
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -274,7 +276,7 @@ export default function EpkManagerDashboard() {
           <button
             type="button"
             onClick={() => setIsWizardOpen(true)}
-            disabled={loading || !!storageError}
+            disabled={!loaded || !!storageError}
             className="flex items-center gap-2 rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
           >
             <Plus className="h-4 w-4" />
@@ -298,7 +300,7 @@ export default function EpkManagerDashboard() {
         <button type="button" className="rounded-ap border border-line px-3 py-2" onClick={() => void decideLegacyImport(false)}>No, leave them on this browser</button></div>
       </div>}
       {/* Main EPK Management Workspace */}
-      <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
+      {loaded && <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
         {/* Left Sidebar: List of EPKs */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
@@ -479,7 +481,7 @@ export default function EpkManagerDashboard() {
             <p className="text-sm text-ink-soft">{storageError ? "Your EPKs cannot be loaded right now. Nothing has been confirmed empty." : "No EPK saved to this account yet. Create one to preview and export it."}</p>
           </div>
         )}
-      </div>
+      </div>}
 
       {/* EPK BUILDER WIZARD MODAL */}
       {isWizardOpen && (
