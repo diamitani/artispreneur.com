@@ -58,49 +58,73 @@ export default function AsanaProjectWorkspace() {
   const [newTaskPriority, setNewTaskPriority] = useState<RoadmapTask["priority"]>("medium");
   const [newTaskAssignee, setNewTaskAssignee] = useState<RoadmapTask["assignee"]>("Artist (You)");
 
-  // Load saved local drafts; never create default demo work
+  const [storageError, setStorageError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [legacyDraft, setLegacyDraft] = useState<{ tasks: RoadmapTask[]; setup: GeneratedAgentSetup | null } | null>(null);
+  const [userId, setUserId] = useState("");
+  const [revision, setRevision] = useState(0);
+
   useEffect(() => {
-    let savedSetup: GeneratedAgentSetup | null = null;
-    try {
-      const raw = localStorage.getItem(SETUP_STORAGE_KEY);
-      if (raw) savedSetup = JSON.parse(raw);
-    } catch {
-      // ignore
-    }
-
-    // No generated setup exists until this artist actually creates one.
-    if (!savedSetup) {
-      setAgentSetup(null);
+    let mounted = true;
+    (async () => {
       try {
-        const rawTasks = localStorage.getItem(TASKS_STORAGE_KEY);
-        if (rawTasks) setTasks(JSON.parse(rawTasks));
-      } catch { /* empty browser-local workspace */ }
-      return;
-    }
-    setAgentSetup(savedSetup);
-
-    // Load tasks
-    try {
-      const rawTasks = localStorage.getItem(TASKS_STORAGE_KEY);
-      if (rawTasks) {
-        setTasks(JSON.parse(rawTasks));
-      } else {
-        setTasks(savedSetup.tasks);
-        localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(savedSetup.tasks));
-      }
-    } catch {
-      setTasks(savedSetup.tasks);
-    }
+        const res = await fetch("/api/projects/workspace", { cache: "no-store" });
+        if (!res.ok) throw new Error((await res.json()).error || "Could not load projects");
+        const data = await res.json();
+        if (!mounted) return;
+        setUserId(data.userId);
+        setRevision(data.workspace.revision);
+        setTasks(data.workspace.tasks);
+        setAgentSetup(data.workspace.agent_setup);
+        try {
+          const rawSetup = localStorage.getItem(SETUP_STORAGE_KEY);
+          const rawTasks = localStorage.getItem(TASKS_STORAGE_KEY);
+          const setup = rawSetup ? JSON.parse(rawSetup) as GeneratedAgentSetup : null;
+          const parsed = rawTasks ? JSON.parse(rawTasks) : setup?.tasks ?? [];
+          const drafts = Array.isArray(parsed) ? parsed : [];
+          if ((setup || drafts.length) && !localStorage.getItem(`artispreneur.project_import_decision.${data.userId}`)) {
+            setLegacyDraft({ tasks: drafts, setup });
+          }
+        } catch { /* Corrupt legacy data stays untouched on this browser. */ }
+      } catch (error) {
+        if (mounted) setStorageError(error instanceof Error ? error.message : "Could not load projects");
+      } finally { if (mounted) setLoading(false); }
+    })();
+    return () => { mounted = false; };
   }, []);
 
-  const saveTasks = (newTasks: RoadmapTask[]) => {
-    setTasks(newTasks);
+  const saveWorkspace = async (newTasks: RoadmapTask[], newSetup: GeneratedAgentSetup | null = agentSetup) => {
+    setSaving(true);
     try {
-      localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(newTasks));
-    } catch {
-      // ignore
-    }
+      const res = await fetch("/api/projects/workspace", {
+        method: "PUT", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ tasks: newTasks, agentSetup: newSetup, revision }),
+      });
+      if (!res.ok) throw new Error((await res.json()).error || "Could not save projects");
+      const result = await res.json();
+      setRevision(result.revision);
+      setTasks(newTasks);
+      setAgentSetup(newSetup);
+      setStorageError("");
+      return true;
+    } catch (error) {
+      setStorageError(error instanceof Error ? error.message : "Could not save projects");
+      return false;
+    } finally { setSaving(false); }
   };
+
+  const decideLegacyImport = async (importDraft: boolean) => {
+    if (!userId || !legacyDraft) return;
+    if (importDraft) {
+      const merged = [...tasks, ...legacyDraft.tasks.filter((draft) => !tasks.some((t) => t.id === draft.id))];
+      if (!await saveWorkspace(merged, agentSetup ?? legacyDraft.setup)) return;
+    }
+    localStorage.setItem(`artispreneur.project_import_decision.${userId}`, importDraft ? "imported" : "declined");
+    setLegacyDraft(null);
+  };
+
+  const saveTasks = (newTasks: RoadmapTask[]) => { void saveWorkspace(newTasks); };
 
   const handleUpdateStatus = (taskId: string, newStatus: RoadmapTask["status"]) => {
     const updated = tasks.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t));
@@ -166,7 +190,15 @@ export default function AsanaProjectWorkspace() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className={`mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 ${loading || saving || storageError ? "pointer-events-none opacity-70" : ""}`}>
+      {loading && <p className="mb-4 text-sm text-ink-soft">Loading your projects...</p>}
+      {saving && <p className="mb-4 text-sm text-ink-soft">Saving changes...</p>}
+      {storageError && <p role="alert" className="mb-4 rounded-ap border border-red-500 p-3 text-sm text-red-600">{storageError} Your changes were not saved. Reload to retry.</p>}
+      {legacyDraft && <div className="mb-5 rounded-ap border border-brand p-4 text-sm text-ink">
+        <p>This browser has older project drafts with no account owner. Import these drafts into this account?</p>
+        <div className="mt-3 flex gap-3"><button type="button" disabled={saving} className="rounded-ap bg-brand px-3 py-2 text-white" onClick={() => void decideLegacyImport(true)}>Import into my account</button>
+        <button type="button" className="rounded-ap border border-line px-3 py-2" onClick={() => void decideLegacyImport(false)}>No, leave them on this browser</button></div>
+      </div>}
       {/* Workspace Header */}
       <header className="mb-8 flex flex-col justify-between gap-4 border-b border-line pb-6 md:flex-row md:items-end">
         <div>
@@ -178,7 +210,7 @@ export default function AsanaProjectWorkspace() {
             {agentSetup?.artistName || "Artist"} Operations Workspace
           </h1>
           <p className="mt-1 text-sm text-ink-soft">
-            Draft and track tasks on this device. This board does not sync to your account yet.
+            Draft and track private tasks on your account. Changes sync across devices after saving.
           </p>
         </div>
 
@@ -231,7 +263,7 @@ export default function AsanaProjectWorkspace() {
             <span className={`inline-block h-2 w-2 rounded-full ${agentSetup ? "bg-emerald-500" : "bg-ink-faint"}`} />
             <p className="font-display text-lg font-bold text-ink">{agentSetup?.agentName || "Not configured"}</p>
           </div>
-          <p className="mt-1 text-xs text-ink-soft">{agentSetup ? "Your locally saved agent setup" : "No agent setup saved on this device."}</p>
+          <p className="mt-1 text-xs text-ink-soft">{agentSetup ? "Your saved agent setup" : "No agent setup saved to this account."}</p>
         </div>
 
         <div className="rounded-ap border border-line bg-card p-4 shadow-ap">
