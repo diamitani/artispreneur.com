@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { searchDirectory, type DirectorySortKey, type SortDir } from "@/lib/directory";
-import { hasDirectoryUnlock } from "@/lib/entitlements";
 
 /**
  * GET /api/directory — the industry Rolodex as a data platform.
@@ -12,10 +11,9 @@ import { hasDirectoryUnlock } from "@/lib/entitlements";
  *
  * ACCESS (WL-7):
  * - Everyone: browse/search via `directory_listings_public` (no contacts).
- * - All-Access / Label (`profiles.tier`): contacts from `directory_listings`.
- * - CSV export: same paid gate on /api/directory/export.
+ * - Every signed-in user: contacts from `directory_listings` and CSV export.
  *
- * Response: { tier_applied: "public" | "free" | "paid", total, limit, offset, results }
+ * Response: { tier_applied: "public" | "signed-in", total, limit, offset, results }
  */
 export async function GET(req: Request) {
   if (!isSupabaseConfigured()) {
@@ -30,8 +28,7 @@ export async function GET(req: Request) {
 
   const user = await getRequestUser();
   const sb = createServiceClient();
-  const paid = user ? await hasDirectoryUnlock(sb, user.id) : false;
-  const tier_applied = paid ? "paid" : user ? "free" : "public";
+  const tier_applied = user ? "signed-in" : "public";
 
   try {
     const page = await searchDirectory(
@@ -55,7 +52,7 @@ export async function GET(req: Request) {
         limit: params.get("limit") ? parseInt(params.get("limit") as string, 10) : undefined,
         offset: params.get("offset") ? parseInt(params.get("offset") as string, 10) : 0,
       },
-      { authed: paid },
+      { authed: Boolean(user) },
     );
 
     return NextResponse.json({
