@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getRequestUser } from "@/lib/supabase/server";
+import { getRequestUser, createServiceClient } from "@/lib/supabase/server";
+import { rostrSkill, MUSIC_CONTRACT_FINDER, checkRostrSkillAccess, applySkillContract } from "@/lib/rostr/skills";
+import { routeWithJev } from "@/lib/rostr/jev";
+import { compileManifest, validateManifest } from "@/lib/rostr/pal";
 import { hubForUser } from "@/lib/rostr/hub";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 
@@ -17,20 +20,58 @@ export async function POST(req: NextRequest) {
   try { body = await req.json(); }
   catch { return NextResponse.json({ error: "invalid_json" }, { status: 400 }); }
   if (!body || typeof body !== "object") return NextResponse.json({ error: "invalid_request" }, { status: 400 });
-  const { goal, agent } = body as Record<string, unknown>;
+  const { goal, agent, skill } = body as Record<string, unknown>;
   if (typeof goal !== "string" || goal.trim().length < 1 || goal.length > 6000 ||
-      agent !== "artispreneur-master") {
+      agent !== "artispreneur-master" ||
+      (skill !== undefined && (typeof skill !== "string" || skill.length > 80))) {
     return NextResponse.json({ error: "invalid_request" }, { status: 400 });
   }
-  // Reserving a run is bounded even though no model or credit is spent.
+  // Missing artifacts are distinct from contract review or split-sheet drafting.
+  if (skill === MUSIC_CONTRACT_FINDER.id) {
+    return NextResponse.json({ error: MUSIC_CONTRACT_FINDER.availability, reason: MUSIC_CONTRACT_FINDER.reason }, { status: 503 });
+  }
+  if (typeof skill === "string" && !rostrSkill(skill)) {
+    return NextResponse.json({ error: "unknown_skill" }, { status: 404 });
+  }
+  // Reserving a run is bounded even though no worker or user credit is spent.
   const rate = checkEndpointRateLimit(user.id, "services-run");
   if (!rate.allowed) return NextResponse.json({ error: "rate_limited" }, {
     status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) },
   });
-  // The full entitlement and token-budget gates belong before execution.
+  // Never write a raw responsible-party identifier into the durable run log.
+  if (/(?:\b\d{3}[- ]?\d{2}[- ]?\d{4}\b|\b(?:ssn|itin)\s*[:=]\s*\d)/i.test(goal)) {
+    return NextResponse.json({ error: "sensitive_identifier_not_accepted" }, { status: 400 });
+  }
+  // An explicit skill is gated before any paid model request. For implicit
+  // routing, Jev selects a candidate, then the deterministic ledger gates it.
+  if (typeof skill === "string") {
+    try {
+      const preflight = await checkRostrSkillAccess(createServiceClient(), user.id, rostrSkill(skill)!);
+      if (!preflight.allowed) return NextResponse.json({ error: "skill_not_entitled", upgrade: "/pricing" }, { status: 402 });
+    } catch { return NextResponse.json({ error: "entitlement_unavailable" }, { status: 503 }); }
+  }
+  // Jev is an evaluation signal, not an authorization check. No heuristic fallback.
+  const routing = await routeWithJev(goal, typeof skill === "string" ? skill : undefined);
+  if (routing.status !== "selected") {
+    return NextResponse.json({ error: "routing_" + routing.status, reason: routing.reason }, { status: 503 });
+  }
   try {
-    const run = await hubForUser(user.id).createRun("artispreneur", agent, goal);
-    return NextResponse.json({ run_id: run.id, status: run.status }, { status: 201 });
+    const access = await checkRostrSkillAccess(createServiceClient(), user.id, routing.skill);
+    if (!access.allowed) return NextResponse.json({ error: "skill_not_entitled", upgrade: "/pricing" }, { status: 402 });
+  } catch { return NextResponse.json({ error: "entitlement_unavailable" }, { status: 503 }); }
+  // This endpoint reserves only. It does not consume a preview, token budget,
+  // or a purchase credit; execution must re-check and atomically debit them.
+  try {
+    // Typed PAL criteria travel with the queued record. No skill file is
+    // executed, and no model text can widen the hard read-only tool policy.
+    const manifest = applySkillContract(compileManifest({
+      projectId: "artispreneur", agent: { id: routing.skill.owner ?? agent, name: routing.skill.title,
+        systemPrompt: "", skills: [routing.skill.id] }, goal, skillName: routing.skill.id,
+      allowedTools: [], maxSteps: 12,
+    }), routing.skill);
+    validateManifest(manifest);
+    const run = await hubForUser(user.id).createRun("artispreneur", agent, goal, routing.skill.id, manifest);
+    return NextResponse.json({ run_id: run.id, status: run.status, skill: routing.skill.id, routing_model: routing.model, execution: "unavailable" }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "harness_storage_unavailable" }, { status: 503 });
   }
