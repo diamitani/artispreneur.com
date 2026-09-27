@@ -12,6 +12,7 @@ import {
   Newspaper,
   PaperPlaneTilt,
   Play,
+  Sparkle,
   Ticket,
 } from "@phosphor-icons/react";
 
@@ -955,4 +956,4 @@ export default function IntakeWizard() {
       </div>
     </section>
   );
-}
+                  }
