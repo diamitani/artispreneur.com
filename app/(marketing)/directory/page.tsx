@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { CheckoutButton } from "@/components/billing/CheckoutButton";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { DirectoryCategoryGrid } from "@/components/marketing/DirectoryCategoryGrid";
 import { DirectoryClient } from "./DirectoryClient";
@@ -11,23 +10,17 @@ import {
 } from "@/lib/supabase/server";
 import { getDirectoryFacets, searchDirectory } from "@/lib/directory";
 import { getDirectoryListings, getDirectoryCategories } from "@/lib/content";
-import { hasDirectoryUnlock } from "@/lib/entitlements";
 import {
   DIRECTORY_TOTAL,
   DIRECTORY_TOTAL_LABEL,
 } from "@/lib/directory-stats";
-import {
-  DIRECTORY_DOWNLOAD_SLUG,
-  DIRECTORY_DOWNLOAD_PRICE_CENTS,
-  formatPriceCents,
-} from "@/lib/products";
 
 export const metadata = {
   title: `Industry Directory — ${DIRECTORY_TOTAL_LABEL}+ venues & contacts`,
-  description: `One of the largest music-industry directories an independent artist can search: ${DIRECTORY_TOTAL_LABEL}+ venues, studios, curators, press, radio, and blogs. Browse free; unlock contacts and CSV with All-Access or a $19.99 one-time download.`,
+  description: `One of the largest music-industry directories an independent artist can search: ${DIRECTORY_TOTAL_LABEL}+ venues, studios, curators, press, radio, and blogs. Browse free; sign in for contacts and CSV at no extra cost.`,
 };
 
-export type DirectoryAccessTier = "public" | "free" | "paid";
+export type DirectoryAccessTier = "public" | "paid";
 
 type PageProps = {
   searchParams?: { category?: string };
@@ -35,7 +28,7 @@ type PageProps = {
 
 /**
  * Directory page — server component.
- * WL-7: browse is live for everyone; contacts + CSV require All-Access/Label.
+ * Browse for everyone; contacts + CSV for every signed-in account.
  * Falls back to the public sample set when Supabase is offline.
  */
 export default async function DirectoryPage({ searchParams }: PageProps) {
@@ -61,8 +54,8 @@ export default async function DirectoryPage({ searchParams }: PageProps) {
         data: { user },
       } = await auth.auth.getUser();
       const sb = createServiceClient();
-      const paid = user ? await hasDirectoryUnlock(sb, user.id) : false;
-      tier = paid ? "paid" : user ? "free" : "public";
+      const signedIn = Boolean(user);
+      tier = signedIn ? "paid" : "public";
 
       const [page, f] = await Promise.all([
         searchDirectory(
@@ -73,7 +66,7 @@ export default async function DirectoryPage({ searchParams }: PageProps) {
             dir: "asc",
             ...(initialCategory ? { category: initialCategory } : {}),
           },
-          { authed: paid },
+          { authed: signedIn },
         ),
         getDirectoryFacets(sb),
       ]);
@@ -87,7 +80,7 @@ export default async function DirectoryPage({ searchParams }: PageProps) {
     usingSample = true;
   }
 
-  if (usingSample || initialResults.length === 0) {
+  if (usingSample) {
     const sample = getDirectoryListings();
     const filtered = initialCategory
       ? sample.filter(
@@ -118,12 +111,7 @@ export default async function DirectoryPage({ searchParams }: PageProps) {
     usingSample = true;
   }
 
-  const badge =
-    tier === "paid"
-      ? "Contacts unlocked"
-      : tier === "free"
-        ? "Upgrade for contacts"
-        : "Browse free · unlock contacts";
+  const badge = tier === "paid" ? "Contacts + CSV included" : "Sign in for contacts + CSV";
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
@@ -144,11 +132,10 @@ export default async function DirectoryPage({ searchParams }: PageProps) {
           </Link>
         </div>
         <Link
-          href="/epk/profile"
-          target="_blank"
+          href="/app/epk"
           className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
         >
-          <span>Preview Artist EPK Profile →</span>
+          <span>Build your EPK →</span>
         </Link>
       </div>
 
@@ -156,12 +143,12 @@ export default async function DirectoryPage({ searchParams }: PageProps) {
         <SectionHeading
           eyebrow="Industry directory"
           title="The industry Rolodex — built to search."
-          sub={`One of the largest music-industry contact graphs available to independent artists: ${DIRECTORY_TOTAL_LABEL}+ venues, studios, curators, press, radio, and blogs. Filter like a data platform. Browse free. Unlock contacts + CSV with All-Access or a $19.99 one-time download.`}
+          sub={`One of the largest music-industry contact graphs available to independent artists: ${DIRECTORY_TOTAL_LABEL}+ venues, studios, curators, press, radio, and blogs. Filter like a data platform. Browse free. Sign in for contacts + CSV at no extra cost.`}
           className="max-w-3xl"
         />
         <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col lg:items-end">
           <div className="flex flex-wrap gap-2 text-sm">
-            {[`${DIRECTORY_TOTAL_LABEL}+ listings`, "Premium search & filters", badge].map(
+            {[`${DIRECTORY_TOTAL_LABEL}+ listings`, "Search & filters", badge].map(
               (s) => (
                 <span
                   key={s}
@@ -172,37 +159,9 @@ export default async function DirectoryPage({ searchParams }: PageProps) {
               ),
             )}
           </div>
-          {tier === "paid" ? (
-            <Link
-              href="/app/desks"
-              className="inline-flex items-center justify-center rounded-ap bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand"
-            >
-              Open Workspace desks →
-            </Link>
-          ) : (
-            <div className="flex flex-col gap-2 sm:flex-row lg:flex-col lg:items-end">
-              <CheckoutButton
-                slug={DIRECTORY_DOWNLOAD_SLUG}
-                label={`Directory download — ${formatPriceCents(DIRECTORY_DOWNLOAD_PRICE_CENTS)} once`}
-                className="inline-flex items-center justify-center rounded-ap bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand"
-              />
-              {tier === "free" ? (
-                <Link
-                  href="/pricing"
-                  className="inline-flex items-center justify-center rounded-ap border border-brand px-5 py-2.5 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
-                >
-                  Or All-Access $9.99/mo →
-                </Link>
-              ) : (
-                <Link
-                  href="/signup?next=/directory"
-                  className="inline-flex items-center justify-center rounded-ap border border-brand px-5 py-2.5 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
-                >
-                  Sign up · then unlock →
-                </Link>
-              )}
-            </div>
-          )}
+          <Link href={tier === "paid" ? "/app/desks" : "/signup?next=/directory"} className="inline-flex items-center justify-center rounded-ap bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand">
+            {tier === "paid" ? "Open Workspace desks →" : "Sign up free for contacts + CSV →"}
+          </Link>
         </div>
       </div>
 
