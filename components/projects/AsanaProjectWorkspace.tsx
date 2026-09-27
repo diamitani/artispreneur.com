@@ -56,7 +56,7 @@ export default function AsanaProjectWorkspace() {
   const [newTaskCategory, setNewTaskCategory] = useState<RoadmapTask["category"]>("Catalogue & Assets");
   const [newTaskPhase, setNewTaskPhase] = useState<RoadmapTask["phase"]>("Phase 1: Foundation");
   const [newTaskPriority, setNewTaskPriority] = useState<RoadmapTask["priority"]>("medium");
-  const [newTaskAssignee, setNewTaskAssignee] = useState<RoadmapTask["assignee"]>("Artist");
+  const [newTaskAssignee, setNewTaskAssignee] = useState<RoadmapTask["assignee"]>("Artist (You)");
 
   // Load saved local drafts; never create default demo work
   useEffect(() => {
