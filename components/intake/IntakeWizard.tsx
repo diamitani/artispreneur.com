@@ -956,4 +956,4 @@ export default function IntakeWizard() {
       </div>
     </section>
   );
-                  }
+}
