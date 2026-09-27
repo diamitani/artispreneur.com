@@ -274,7 +274,7 @@ export default function EpkManagerDashboard() {
           <button
             type="button"
             onClick={() => setIsWizardOpen(true)}
-            disabled={loading}
+            disabled={loading || !!storageError}
             className="flex items-center gap-2 rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
           >
             <Plus className="h-4 w-4" />
@@ -476,7 +476,7 @@ export default function EpkManagerDashboard() {
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center rounded-ap border border-dashed border-line p-12 text-center">
-            <p className="text-sm text-ink-soft">No EPK saved to this account yet. Create one to preview and export it.</p>
+            <p className="text-sm text-ink-soft">{storageError ? "Your EPKs cannot be loaded right now. Nothing has been confirmed empty." : "No EPK saved to this account yet. Create one to preview and export it."}</p>
           </div>
         )}
       </div>
