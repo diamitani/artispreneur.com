@@ -1,14 +1,16 @@
 /** Offline structural checks. No remote calls or paid preview consumption. */
 import { strict as assert } from "node:assert";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { ROSTR_SKILLS, MUSIC_CONTRACT_FINDER, applySkillContract, rostrSkill } from "../../lib/rostr/skills";
 import { compileManifest, validateManifest } from "../../lib/rostr/pal";
 
 assert.equal(ROSTR_SKILLS.length, 51);
 assert.equal(new Set(ROSTR_SKILLS.map((s) => s.id)).size, 51);
 for (const skill of ROSTR_SKILLS) {
-  assert.ok(existsSync(skill.source), `${skill.id} package absent`);
-  assert.ok(existsSync(`agents/${skill.outputSchema}`), `${skill.id} output schema absent`);
+  assert.ok(existsSync(resolve(skill.source)), `${skill.id} package absent`);
+  assert.ok(existsSync(resolve(`agents/${skill.outputSchema}`)), `${skill.id} output schema absent`);
+  assert.equal(skill.availability, "queued_only", `${skill.id} unavailable in shipped registry`);
   assert.ok(skill.criteria.length);
 }
 assert.equal(rostrSkill("get-ein")?.source, "agents/skills/get-ein/SKILL.md");

@@ -3,8 +3,6 @@
  * worker or permission for the instructions contained in SKILL.md packages. */
 import registry from "./skill-registry.json";
 import { getProduct } from "@/lib/products";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { getSkill } from "@/lib/skills/catalog";
 import type { Manifest } from "./types";
 
@@ -50,7 +48,7 @@ const contracts: RostrSkillContract[] = registry.map((entry) => {
   return {
     ...entry,
     kind: shop ? "shop" : "internal",
-    availability: !existsSync(join(process.cwd(), entry.source)) || !existsSync(join(process.cwd(), "agents", entry.outputSchema)) ||
+    availability: !entry.sourcePresent || !entry.schemaPresent ||
       (shop && (!product || !getSkill(entry.id))) ? "artifact_missing" : "queued_only",
     entitlement: shop ? "product_or_subscription_or_preview" : "subscription_only",
     criteria: CRITERIA[entry.id] ?? ["Produce a checkable result, mark unknowns, and do not claim external work was completed"],
