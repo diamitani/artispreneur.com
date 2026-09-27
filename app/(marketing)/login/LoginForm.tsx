@@ -169,7 +169,7 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Mode } = {
         </button>
         <p className="mt-3 text-xs text-ink-faint">
           Your roadmap is free to build. Create an account only to save it and
-          continue in your workspace. Directory contact access depends on your plan.
+          continue in your workspace. Directory contacts and CSV are free when you sign in.
         </p>
       </form>
     </div>
