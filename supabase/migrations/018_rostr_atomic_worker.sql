@@ -2,7 +2,8 @@
 -- This worker deliberately has no tool effects. Claim and settle are owner-bound
 -- and compare the prior state inside one UPDATE, so duplicate POSTs cannot run.
 -- Claim and reserve 10,000 tokens per run in one transaction; settlement
--- replaces that reservation with actual usage, clamped to 10,000 per run.
+-- replaces that reservation with measured usage; settlement rejects usage over
+-- 10,000 tokens for this run.
 -- The daily cap is separate: 100,000 for free, 500,000 for All-Access,
 -- or 1,000,000 for Label, determined from the user's profiles.tier.
 -- Other chat/service endpoints keep their existing budget paths.
