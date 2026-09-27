@@ -113,22 +113,33 @@ export default function TrackSpreadsheetTable({
 
                 {/* Title & Artist */}
                 <td className="px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => onOpenPageView(t)}
-                      className="font-display font-bold text-ink hover:text-brand transition text-left"
-                    >
-                      {t.title}
-                    </button>
-                    {t.audio_format && (
-                      <span className="rounded bg-muted px-1.5 py-0.2 text-[9px] font-mono font-semibold uppercase text-ink-soft">
-                        {t.audio_format}
-                      </span>
+                  <div className="flex items-center gap-2.5">
+                    {t.cover_art_url && (
+                      <img
+                        src={t.cover_art_url}
+                        alt={t.title}
+                        className="h-8 w-8 shrink-0 rounded object-cover border border-line"
+                      />
                     )}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => onOpenPageView(t)}
+                          className="font-display font-bold text-ink hover:text-brand transition text-left truncate max-w-[220px]"
+                        >
+                          {t.title}
+                        </button>
+                        {t.audio_format && (
+                          <span className="rounded bg-muted px-1.5 py-0.2 text-[9px] font-mono font-semibold uppercase text-ink-soft">
+                            {t.audio_format}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-ink-soft truncate max-w-[200px]">
+                        {t.metadata?.artist || "Independent Artist"}
+                      </p>
+                    </div>
                   </div>
-                  <p className="text-[11px] text-ink-soft truncate max-w-[200px]">
-                    {t.metadata?.artist || "Independent Artist"}
-                  </p>
                 </td>
 
                 {/* ISRC */}

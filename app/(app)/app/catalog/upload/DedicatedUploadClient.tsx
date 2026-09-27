@@ -10,10 +10,13 @@ import {
   Sparkle,
   Disc,
   Waveform,
+  Link as LinkIcon,
+  Globe,
 } from "@phosphor-icons/react";
 import StorageQuotaGauge from "@/components/catalog/StorageQuotaGauge";
 import { StorageQuota, CatalogTrack } from "@/components/catalog/types";
 import { parseFilenameHeuristics } from "@/lib/catana/audio-parser";
+import { identifyDspPlatform } from "@/lib/catana/dsp-extractor";
 
 interface DedicatedUploadClientProps {
   storageQuota: StorageQuota | null;
@@ -25,6 +28,7 @@ type UploadStep =
   | "extracting_audio"
   | "evaluating_ai"
   | "persisting"
+  | "fetching_dsp"
   | "success"
   | "error";
 
@@ -32,6 +36,9 @@ export default function DedicatedUploadClient({
   storageQuota,
 }: DedicatedUploadClientProps) {
   const router = useRouter();
+  const [tab, setTab] = useState<"file" | "dsp">("file");
+
+  // File Upload State
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState("");
@@ -43,6 +50,10 @@ export default function DedicatedUploadClient({
   const [isDragOver, setIsDragOver] = useState(false);
   const [quota, setQuota] = useState<StorageQuota | null>(storageQuota);
   const [uploadedTrack, setUploadedTrack] = useState<CatalogTrack | null>(null);
+
+  // DSP Link State
+  const [dspUrl, setDspUrl] = useState("");
+  const [detectedPlatform, setDetectedPlatform] = useState<string | null>(null);
 
   const handleFileSelect = (selectedFile: File) => {
     setFile(selectedFile);
@@ -60,7 +71,18 @@ export default function DedicatedUploadClient({
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleDspUrlChange = (val: string) => {
+    setDspUrl(val);
+    setErrorMessage(null);
+    if (val.trim().length > 5) {
+      const p = identifyDspPlatform(val.trim());
+      setDetectedPlatform(p !== "other" ? p : "streaming link");
+    } else {
+      setDetectedPlatform(null);
+    }
+  };
+
+  const handleFileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!file) {
       setErrorMessage("Please select an audio file to upload.");
@@ -116,12 +138,45 @@ export default function DedicatedUploadClient({
     }
   };
 
+  const handleDspSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!dspUrl.trim()) {
+      setErrorMessage("Please enter a valid streaming link.");
+      return;
+    }
+
+    setErrorMessage(null);
+    setStep("fetching_dsp");
+
+    try {
+      const response = await fetch("/api/catalog/import-dsp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: dspUrl.trim(), status: "released" }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to import from link.");
+      }
+
+      setUploadedTrack(data.track);
+      setStep("success");
+    } catch (err) {
+      setStep("error");
+      setErrorMessage(err instanceof Error ? err.message : "Could not import from streaming link.");
+    }
+  };
+
   const resetForm = () => {
     setFile(null);
     setTitle("");
     setArtist("");
     setIsrc("");
     setStatus("unreleased");
+    setDspUrl("");
+    setDetectedPlatform(null);
     setStep("idle");
     setErrorMessage(null);
     setUploadedTrack(null);
@@ -132,6 +187,35 @@ export default function DedicatedUploadClient({
       <StorageQuotaGauge quota={quota} />
 
       <div className="rounded-ap border border-line bg-card p-6 shadow-sm">
+        {step !== "success" && (
+          <div className="mb-6 flex rounded-ap border border-line bg-elevated p-1 text-xs">
+            <button
+              onClick={() => {
+                setTab("file");
+                setErrorMessage(null);
+              }}
+              className={`flex flex-1 items-center justify-center gap-2 rounded py-2 font-semibold transition ${
+                tab === "file" ? "bg-brand text-white shadow-sm" : "text-ink-soft hover:text-ink"
+              }`}
+            >
+              <FileAudio className="h-4 w-4" />
+              <span>Master Audio File (Vault)</span>
+            </button>
+            <button
+              onClick={() => {
+                setTab("dsp");
+                setErrorMessage(null);
+              }}
+              className={`flex flex-1 items-center justify-center gap-2 rounded py-2 font-semibold transition ${
+                tab === "dsp" ? "bg-brand text-white shadow-sm" : "text-ink-soft hover:text-ink"
+              }`}
+            >
+              <LinkIcon className="h-4 w-4" />
+              <span>SoundCloud / YouTube / Spotify</span>
+            </button>
+          </div>
+        )}
+
         {step === "success" && uploadedTrack ? (
           <div className="py-6 space-y-4 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-600 dark:bg-green-950 dark:text-green-400">
@@ -139,10 +223,10 @@ export default function DedicatedUploadClient({
             </div>
             <div>
               <h3 className="font-display text-xl font-bold text-ink">
-                Track Extracted & Saved to Catalogue
+                Track Registered & Saved to Catalogue
               </h3>
               <p className="mt-1 text-sm text-ink-soft">
-                &ldquo;{uploadedTrack.title}&rdquo; is now stored securely in your Supabase vault.
+                &ldquo;{uploadedTrack.title}&rdquo; is now stored and analyzed in Catana.
               </p>
             </div>
 
@@ -179,7 +263,7 @@ export default function DedicatedUploadClient({
                 onClick={resetForm}
                 className="rounded-ap border border-line bg-elevated px-4 py-2 text-xs font-semibold text-ink transition hover:border-brand/50"
               >
-                Upload Another Master
+                Add Another Track
               </button>
               <button
                 onClick={() => router.push("/app/catalog")}
@@ -189,9 +273,8 @@ export default function DedicatedUploadClient({
               </button>
             </div>
           </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Dropzone */}
+        ) : tab === "file" ? (
+          <form onSubmit={handleFileSubmit} className="space-y-5">
             <div
               onDragOver={(e) => {
                 e.preventDefault();
@@ -243,7 +326,6 @@ export default function DedicatedUploadClient({
               )}
             </div>
 
-            {/* Inputs */}
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="block text-xs font-semibold text-ink">Track Title</label>
@@ -294,7 +376,6 @@ export default function DedicatedUploadClient({
               </div>
             </div>
 
-            {/* Error Message */}
             {errorMessage && (
               <div className="flex items-center gap-2 rounded-ap border border-red-500/30 bg-red-500/10 p-3.5 text-xs text-red-600 dark:text-red-400">
                 <WarningCircle className="h-4 w-4 shrink-0" weight="fill" />
@@ -302,7 +383,6 @@ export default function DedicatedUploadClient({
               </div>
             )}
 
-            {/* Step animation */}
             {step !== "idle" && step !== "error" && (
               <div className="space-y-2 rounded-ap border border-line bg-elevated p-4 text-xs">
                 <div className="flex items-center gap-2 font-semibold text-brand animate-pulse">
@@ -325,6 +405,77 @@ export default function DedicatedUploadClient({
               >
                 <Sparkle className="h-4 w-4" />
                 <span>Upload & Extract Metadata</span>
+              </button>
+            </div>
+          </form>
+        ) : (
+          <form onSubmit={handleDspSubmit} className="space-y-5">
+            <div className="rounded-ap border border-line bg-elevated p-6 space-y-3">
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
+                <Globe className="h-4 w-4 text-brand" />
+                <span>Paste Streaming Track URL</span>
+              </div>
+              <p className="text-xs text-ink-soft">
+                Enter any public SoundCloud, YouTube, or Spotify link. Catana automatically extracts the title, artist, cover art, and checks for uncollected PRO royalties.
+              </p>
+
+              <div className="relative pt-1">
+                <input
+                  type="url"
+                  placeholder="https://soundcloud.com/artist/track or https://youtube.com/watch?v=..."
+                  value={dspUrl}
+                  onChange={(e) => handleDspUrlChange(e.target.value)}
+                  className="w-full rounded-ap border border-line bg-card px-4 py-3 text-xs text-ink focus:border-brand focus:outline-none font-mono"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-2">
+                <span className="text-[11px] text-ink-faint">Detected Platform:</span>
+                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition ${
+                  detectedPlatform === "soundcloud" ? "bg-orange-500 text-white" : "bg-muted text-ink-soft"
+                }`}>
+                  SoundCloud
+                </span>
+                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition ${
+                  detectedPlatform === "youtube" ? "bg-red-500 text-white" : "bg-muted text-ink-soft"
+                }`}>
+                  YouTube / Music
+                </span>
+                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition ${
+                  detectedPlatform === "spotify" ? "bg-green-500 text-white" : "bg-muted text-ink-soft"
+                }`}>
+                  Spotify
+                </span>
+                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition ${
+                  detectedPlatform === "apple_music" ? "bg-pink-500 text-white" : "bg-muted text-ink-soft"
+                }`}>
+                  Apple Music
+                </span>
+              </div>
+            </div>
+
+            {errorMessage && (
+              <div className="flex items-center gap-2 rounded-ap border border-red-500/30 bg-red-500/10 p-3.5 text-xs text-red-600 dark:text-red-400">
+                <WarningCircle className="h-4 w-4 shrink-0" weight="fill" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
+
+            {step === "fetching_dsp" && (
+              <div className="flex items-center gap-2 rounded-ap border border-line bg-elevated p-4 text-xs font-semibold text-brand animate-pulse">
+                <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+                <span>Querying DSP streaming metadata & running TypeSafe AI audit...</span>
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="submit"
+                disabled={!dspUrl.trim() || step === "fetching_dsp"}
+                className="inline-flex items-center gap-2 rounded-ap bg-brand px-6 py-2.5 text-xs font-semibold text-white shadow-ap transition hover:bg-brand-deep disabled:opacity-50"
+              >
+                <Sparkle className="h-4 w-4" />
+                <span>Extract from Streaming Link</span>
               </button>
             </div>
           </form>

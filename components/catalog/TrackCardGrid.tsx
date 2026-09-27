@@ -64,12 +64,20 @@ export default function TrackCardGrid({
             <div>
               {/* Card Header & Waveform Banner */}
               <div className="relative mb-3 flex h-24 w-full items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br from-brand/10 via-muted to-brand/5">
-                <Waveform
-                  className={`h-12 w-12 text-brand/40 transition duration-500 ${
-                    isThisTrackPlaying ? "scale-110 text-brand animate-pulse" : "group-hover:scale-105"
-                  }`}
-                  weight="duotone"
-                />
+                {t.cover_art_url ? (
+                  <img
+                    src={t.cover_art_url}
+                    alt={t.title}
+                    className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  />
+                ) : (
+                  <Waveform
+                    className={`h-12 w-12 text-brand/40 transition duration-500 ${
+                      isThisTrackPlaying ? "scale-110 text-brand animate-pulse" : "group-hover:scale-105"
+                    }`}
+                    weight="duotone"
+                  />
+                )}
 
                 {/* Floating Play Button */}
                 <button

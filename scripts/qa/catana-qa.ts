@@ -226,6 +226,28 @@ async function runTests() {
   );
 
   // --------------------------------------------------------------------------
+  // Suite 4: DSP Streaming Link Recognition & oEmbed Handlers
+  // --------------------------------------------------------------------------
+  console.log("\nSuite 4: DSP Streaming Link Extractor");
+
+  const { identifyDspPlatform } = await import("../../lib/catana/dsp-extractor");
+
+  const soundCloudPlatform = identifyDspPlatform("https://soundcloud.com/octobersveryown/drake-gods-plan");
+  assert(soundCloudPlatform === "soundcloud", "Identifies SoundCloud link accurately");
+
+  const youtubePlatform1 = identifyDspPlatform("https://www.youtube.com/watch?v=xpVfcZ0ZcFM");
+  assert(youtubePlatform1 === "youtube", "Identifies YouTube watch URL accurately");
+
+  const youtubePlatform2 = identifyDspPlatform("https://youtu.be/xpVfcZ0ZcFM");
+  assert(youtubePlatform2 === "youtube", "Identifies short youtu.be URL accurately");
+
+  const spotifyPlatform = identifyDspPlatform("https://open.spotify.com/track/6DCZHI7dd7Nw0zt01Wdj48");
+  assert(spotifyPlatform === "spotify", "Identifies Spotify track URL accurately");
+
+  const applePlatform = identifyDspPlatform("https://music.apple.com/us/album/gods-plan/1418213271?i=1418213567");
+  assert(applePlatform === "apple_music", "Identifies Apple Music URL accurately");
+
+  // --------------------------------------------------------------------------
   // Summary
   // --------------------------------------------------------------------------
   console.log("\n================================================================");

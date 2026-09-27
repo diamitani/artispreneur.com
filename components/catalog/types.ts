@@ -15,6 +15,8 @@ export interface CatalogTrack {
   completeness_score: number | null;
   sync_ready: boolean | null;
   copyright_alert: boolean | null;
+  cover_art_url?: string | null;
+  dsp_links?: Record<string, string> | null;
   metadata?: {
     artist?: string;
     album?: string;
