@@ -12,8 +12,11 @@ import {
   CheckCircle,
   Funnel,
   Disc,
+  DownloadSimple,
+  TrendUp,
 } from "@phosphor-icons/react";
 import { CatalogTrack, StorageQuota } from "./types";
+import { estimateTrackValuation } from "@/lib/catana/export-spreadsheet";
 import StorageQuotaGauge from "./StorageQuotaGauge";
 import TrackSpreadsheetTable from "./TrackSpreadsheetTable";
 import TrackCardGrid from "./TrackCardGrid";
@@ -112,6 +115,10 @@ export default function CatalogClient({
   const syncReadyCount = tracks.filter((t) => t.sync_ready).length;
   const releasedCount = tracks.filter((t) => t.status === "released").length;
 
+  const totalEstimatedValuation = useMemo(() => {
+    return tracks.reduce((acc, t) => acc + estimateTrackValuation(t).catalogueValuationUsd, 0);
+  }, [tracks]);
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6 pb-28">
       {/* Top Header */}
@@ -130,10 +137,20 @@ export default function CatalogClient({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <a
+            href="/api/catalog/export"
+            download
+            className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3 py-2 text-xs font-semibold text-ink transition hover:border-brand/40 shadow-sm"
+            title="Download Master Catalogue Spreadsheet (CSV)"
+          >
+            <DownloadSimple className="h-3.5 w-3.5" />
+            <span>Export CSV</span>
+          </a>
+
           <Link
             href="/app?seed=Extract%20metadata%20from%20my%20latest%20tracks%20and%20run%20a%20PRO%20royalty%20audit."
-            className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-brand/40"
+            className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3 py-2 text-xs font-semibold text-ink transition hover:border-brand/40 shadow-sm"
           >
             <Sparkle className="h-3.5 w-3.5 text-brand" />
             <span>AI Catalog Agent</span>
@@ -141,7 +158,7 @@ export default function CatalogClient({
 
           <button
             onClick={() => setIsUploadOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-ap bg-brand px-4 py-2 text-xs font-semibold text-white shadow-ap transition hover:bg-brand-deep"
+            className="inline-flex items-center gap-1.5 rounded-ap bg-brand px-3.5 py-2 text-xs font-semibold text-white shadow-ap transition hover:bg-brand-deep"
           >
             <UploadSimple className="h-4 w-4" weight="bold" />
             <span>Upload Track</span>
@@ -176,10 +193,10 @@ export default function CatalogClient({
         </div>
         <div className="rounded-ap border border-line bg-card p-3.5 shadow-sm">
           <span className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
-            Free Vault Space
+            Est. Catalogue Valuation
           </span>
-          <p className="mt-1 font-display text-2xl font-bold text-ink">
-            {quota ? quota.formattedRemaining : "5.0 GB"}
+          <p className="mt-1 font-display text-2xl font-bold text-green-700 dark:text-green-300">
+            ${totalEstimatedValuation.toLocaleString()}
           </p>
         </div>
       </div>
@@ -344,6 +361,10 @@ export default function CatalogClient({
         onPlayTrack={handlePlayTrack}
         isPlaying={playingTrack?.id === pageViewTrack?.id}
         onDeleteTrack={handleDeleteTrack}
+        onTrackUpdated={(updated) => {
+          setTracks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+          setPageViewTrack(updated);
+        }}
       />
     </div>
   );

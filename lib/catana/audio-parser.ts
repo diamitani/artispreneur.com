@@ -11,12 +11,18 @@
 export interface ParsedAudioMetadata {
   title?: string;
   artist?: string;
-  album?: string;
+  features?: string[];
+  producers?: string[];
+  writers?: string[];
+  credits?: string;
+  style?: string;
   genre?: string;
+  album?: string;
   year?: string;
   bpm?: number;
   musicalKey?: string;
   isrc?: string;
+  upc?: string;
   durationSeconds?: number;
   sampleRate?: number;
   bitDepth?: number;
@@ -162,10 +168,24 @@ function parseId3Tags(buffer: Buffer): Partial<ParsedAudioMetadata> {
       case "TRC":
         result.isrc = text.trim().toUpperCase();
         break;
+      case "TCOM":
+        if (text) {
+          result.writers = text.split(/[,/;&]/).map((s) => s.trim()).filter(Boolean);
+        }
+        break;
+      case "TPE4":
+        if (text) {
+          result.producers = text.split(/[,/;&]/).map((s) => s.trim()).filter(Boolean);
+        }
+        break;
       case "COMM":
       case "COM": {
         if (frameData.length > 4) {
-          result.comments = frameData.subarray(4).toString("utf8").replace(/\0+$/, "").trim();
+          const comment = frameData.subarray(4).toString("utf8").replace(/\0+$/, "").trim();
+          result.comments = comment;
+          // check if UPC or style is in comment
+          const upcMatch = /\b(?:upc|ean)[\s:=]+(\d{12,13})\b/i.exec(comment);
+          if (upcMatch) result.upc = upcMatch[1];
         }
         break;
       }
@@ -231,6 +251,9 @@ export function parseFilenameHeuristics(filename: string): {
   artist?: string;
   bpm?: number;
   musicalKey?: string;
+  features?: string[];
+  producers?: string[];
+  style?: string;
 } {
   const base = filename.replace(/\.[a-zA-Z0-9]+$/, "").trim();
 
@@ -257,7 +280,33 @@ export function parseFilenameHeuristics(filename: string): {
     }
   }
 
-  // 3. Detect Artist - Title pattern (e.g. "Drake - God's Plan")
+  // 3. Detect Producer in brackets/parens: e.g. "(Prod. by Metro Boomin)" or "[Prod Metro]"
+  const prodMatch = /[(\[](?:prod(?:uced)?\.?\s*by\s*|prod\.?\s+)([^)\]]+)[)\]]/i.exec(base);
+  const producers: string[] = [];
+  if (prodMatch && prodMatch[1]) {
+    const p = prodMatch[1].trim();
+    if (p) producers.push(p);
+  }
+
+  // 4. Detect Featured Artist: e.g. "(feat. Lil Wayne)" or "[ft. Drake]"
+  const featMatch = /[(\[](?:feat\.?|ft\.?)\s*([^)]+)[)\]]/i.exec(base);
+  const features: string[] = [];
+  if (featMatch && featMatch[1]) {
+    const f = featMatch[1].trim();
+    if (f) {
+      const parts = f.split(/[,&]/).map((s) => s.trim()).filter(Boolean);
+      features.push(...parts);
+    }
+  }
+
+  // 5. Detect Mood / Style from filename: e.g. "Chill", "Dark", "Melodic", "Trap", "Club", "Drill"
+  const styleMatch = /\b(chill|melodic|dark|energetic|emotional|drill|smooth|ambient|acoustic|heavy|lo-fi|lofi)\b/i.exec(base);
+  let style: string | undefined;
+  if (styleMatch && styleMatch[1]) {
+    style = styleMatch[1].charAt(0).toUpperCase() + styleMatch[1].slice(1).toLowerCase();
+  }
+
+  // 6. Detect Artist - Title pattern (e.g. "Drake - God's Plan")
   const dashMatch = /^([^-]+)\s*-\s*(.+)$/.exec(base);
   if (dashMatch) {
     artist = dashMatch[1].replace(/^[0-9\s._-]+/, "").trim();
@@ -266,14 +315,22 @@ export function parseFilenameHeuristics(filename: string): {
 
   // Clean title from common producer tags like "[Master]", "(v2)", "128BPM", etc.
   title = title
-    .replace(/\[(?:master|mix|v\d+|wav|mp3|\d+bpm|key\s+[a-g][b#]?m?)\]/gi, "")
-    .replace(/\((?:master|mix|v\d+|wav|mp3|\d+bpm|key\s+[a-g][b#]?m?)\)/gi, "")
+    .replace(/\[(?:master|mix|v\d+|wav|mp3|\d+bpm|key\s+[a-g][b#]?m?|prod[^\]]*|feat[^\]]*)\]/gi, "")
+    .replace(/\((?:master|mix|v\d+|wav|mp3|\d+bpm|key\s+[a-g][b#]?m?|prod[^)]*|feat[^)]*)\)/gi, "")
     .replace(/^[0-9\s._-]+/, "")
     .trim();
 
   if (!title) title = base;
 
-  return { title, artist, bpm, musicalKey };
+  return {
+    title,
+    artist,
+    features: features.length > 0 ? features : undefined,
+    producers: producers.length > 0 ? producers : undefined,
+    bpm,
+    musicalKey,
+    style,
+  };
 }
 
 /**
@@ -306,16 +363,25 @@ export function extractAudioMetadata(
   const musicalKey = parsedTags.musicalKey || heuristics.musicalKey;
   const genre = parsedTags.genre || "Hip-Hop / Rap";
   const durationSeconds = parsedTags.durationSeconds || Math.max(30, Math.round(buffer.length / (128 * 1024 / 8)));
+  const features = parsedTags.features || heuristics.features || [];
+  const producers = parsedTags.producers || heuristics.producers || [];
+  const writers = parsedTags.writers || [];
+  const style = heuristics.style || "Modern";
 
   return {
     title,
     artist,
+    features: features.length > 0 ? features : undefined,
+    producers: producers.length > 0 ? producers : undefined,
+    writers: writers.length > 0 ? writers : undefined,
+    style,
     album: parsedTags.album,
     genre,
     year: parsedTags.year || new Date().getFullYear().toString(),
     bpm,
     musicalKey,
     isrc: parsedTags.isrc,
+    upc: parsedTags.upc,
     durationSeconds,
     sampleRate: parsedTags.sampleRate || 44100,
     bitDepth: parsedTags.bitDepth || 16,

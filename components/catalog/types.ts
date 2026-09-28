@@ -21,12 +21,58 @@ export interface CatalogTrack {
     artist?: string;
     album?: string;
     year?: string;
+    features?: string[] | string;
+    producers?: string[] | string;
+    writers?: string[] | string;
+    credits?: string;
+    release_date?: string;
+    upc?: string;
+    frequency?: number;
+    style?: string;
     sample_rate?: number;
     bit_depth?: number;
     channels?: number;
     storage_bucket?: string;
     storage_path?: string;
     mime_type?: string;
+    stream_count?: number;
+    publishing_splits?: Array<{
+      id?: string;
+      contributor_name: string;
+      legal_name?: string;
+      email?: string;
+      role: string;
+      writer_share_percent: number;
+      publisher_share_percent: number;
+      total_composition_share_percent: number;
+      pro_affiliation?: string;
+      pro_cae_ipi?: string;
+      publisher_name?: string;
+      publisher_ipi?: string;
+      status?: string;
+    }>;
+    master_splits?: Array<{
+      id?: string;
+      contributor_name: string;
+      legal_name?: string;
+      email?: string;
+      role: string;
+      ownership_percent: number;
+      revenue_share_percent: number;
+      label_or_master_owner?: string;
+      recoupment_terms?: string;
+      status?: string;
+    }>;
+    agreements?: Array<{
+      id: string;
+      agreement_type: string;
+      title: string;
+      parties: string[];
+      effective_date?: string;
+      status: string;
+      file_url?: string;
+      notes?: string;
+    }>;
     splits?: Array<{
       name: string;
       role: string;

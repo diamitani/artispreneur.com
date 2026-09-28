@@ -15,12 +15,25 @@ export const runtime = "nodejs";
 
 const UpdateTrackSchema = z.object({
   title: z.string().min(1).max(200).optional(),
+  artist: z.string().max(200).optional(),
   isrc: z.string().max(20).nullable().optional(),
   status: z.enum(["draft", "unreleased", "released"]).optional(),
   bpm: z.number().int().min(30).max(300).nullable().optional(),
   musical_key: z.string().max(20).nullable().optional(),
   primary_genre: z.string().max(50).nullable().optional(),
   lyrics: z.string().max(10000).nullable().optional(),
+  features: z.union([z.array(z.string()), z.string()]).optional(),
+  producers: z.union([z.array(z.string()), z.string()]).optional(),
+  writers: z.union([z.array(z.string()), z.string()]).optional(),
+  credits: z.string().max(1000).nullable().optional(),
+  release_date: z.string().nullable().optional(),
+  upc: z.string().max(30).nullable().optional(),
+  frequency: z.number().nullable().optional(),
+  style: z.string().max(100).nullable().optional(),
+  release_platforms: z.record(z.string(), z.string()).optional(),
+  publishing_splits: z.array(z.any()).optional(),
+  master_splits: z.array(z.any()).optional(),
+  agreements: z.array(z.any()).optional(),
   splits: z
     .array(
       z.object({
@@ -107,7 +120,7 @@ export async function PATCH(
   updates.copyright_alert = aiEval.hasCopyrightRisk;
 
   const currentMetadata = (existing.metadata as Record<string, unknown>) || {};
-  updates.metadata = {
+  const updatedMetadata: Record<string, unknown> = {
     ...currentMetadata,
     splits,
     ai_evaluation: {
@@ -119,6 +132,28 @@ export async function PATCH(
       is_mock: aiEval.isMock,
     },
   };
+
+  if (parsed.data.artist !== undefined) updatedMetadata.artist = parsed.data.artist;
+  if (parsed.data.features !== undefined) updatedMetadata.features = parsed.data.features;
+  if (parsed.data.producers !== undefined) updatedMetadata.producers = parsed.data.producers;
+  if (parsed.data.writers !== undefined) updatedMetadata.writers = parsed.data.writers;
+  if (parsed.data.credits !== undefined) updatedMetadata.credits = parsed.data.credits;
+  if (parsed.data.release_date !== undefined) updatedMetadata.release_date = parsed.data.release_date;
+  if (parsed.data.upc !== undefined) updatedMetadata.upc = parsed.data.upc;
+  if (parsed.data.frequency !== undefined) {
+    updatedMetadata.frequency = parsed.data.frequency;
+    updatedMetadata.sample_rate = parsed.data.frequency;
+  }
+  if (parsed.data.style !== undefined) updatedMetadata.style = parsed.data.style;
+  if (parsed.data.release_platforms !== undefined) {
+    updatedMetadata.dsp_links = parsed.data.release_platforms;
+    updates.dsp_links = parsed.data.release_platforms;
+  }
+  if (parsed.data.publishing_splits !== undefined) updatedMetadata.publishing_splits = parsed.data.publishing_splits;
+  if (parsed.data.master_splits !== undefined) updatedMetadata.master_splits = parsed.data.master_splits;
+  if (parsed.data.agreements !== undefined) updatedMetadata.agreements = parsed.data.agreements;
+
+  updates.metadata = updatedMetadata;
 
   const { data: updated, error: updateErr } = await sb
     .from("catalog_tracks")
