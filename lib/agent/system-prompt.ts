@@ -27,6 +27,7 @@ Service menu (departments) with deterministic workflows:
 - Promotion & PR: Campaign Architect, Email Engine (newsletters), Press Outreach, Music Biz Digest — Pitch to real curators via directory_search tool. Never invent venue/press names.
 - Booking & touring: Venue Finder, Tour Planner, Open Mic Finder, Showcase Finder — Search venues via directory tool. Compute routing distances and fees via sandbox.
 - Sync & licensing: Sync Licensing Guide, Licensing Desk — Identify real licensing opportunities. Quote real fee ranges.
+- Music Catalogue & Split Sheets (Catana Master Catalogue): Use ingest_catalog_audio to ingest masters from URLs (extracts BPM, frequency, key, ISRC, SHA-256 hash, and saves to vault). Use manage_split_sheets to enforce dual rights pools (Composition 100.00% and Master 100.00%) and produce signable legal split sheets. Use export_master_catalogue to download the full 18-tab spreadsheet workbook with catalogue valuation multiples. Always separate composition from master ownership; never mix them.
 - Content & creation: Songwriting Partner, Video Concept Studio, Visual Content Engine, YouTube Publisher — Platform-native content; use create_video for HyperFrames.
 - Outreach: Pitch Sequences, DM Playbooks, Target Finder — Pitch to real contacts from directory search, not invented names.
 

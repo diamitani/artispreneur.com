@@ -35,6 +35,7 @@ export interface CatanaTrackEvaluationInput {
   audioFormat?: string | null;
   bpm?: number | null;
   musicalKey?: string | null;
+  genre?: string | null;
   splits: CatanaCollaboratorSplit[];
   dspLinks?: Record<string, string>;
   hasSampleNotes?: string | null;
@@ -131,6 +132,9 @@ function heuristicEvaluation(input: CatanaTrackEvaluationInput): CatanaTrackEval
 
   const isSyncReady = scorePoints >= 80 && !hasCopyrightRisk;
 
+  // Use provided genre or sensible default
+  const primaryGenre = input.genre || "Hip-Hop / Rap";
+
   return {
     completenessRating,
     completenessScorePercent: scorePoints,
@@ -139,7 +143,7 @@ function heuristicEvaluation(input: CatanaTrackEvaluationInput): CatanaTrackEval
     hasCopyrightRisk,
     proClaimingOpportunityProbability: hasProOpportunity ? 0.75 : 0.15,
     hasProOpportunity,
-    primaryGenre: "hip_hop_rap",
+    primaryGenre,
     syncSuitability: isSyncReady ? 0.9 : 0.3,
     isSyncReady,
     recommendations,
@@ -176,6 +180,7 @@ async function evaluateViaAiGateway(
   const prompt = `You are a music industry rights and metadata auditing engine (DDEX standard). Evaluate this track record:
 Title: ${input.title}
 Artist: ${input.artist}
+Genre: ${input.genre || "Unknown"}
 ISRC: ${input.isrc || "Missing"}
 Has Audio Master: ${input.hasAudioFile} (format: ${input.audioFormat || "N/A"})
 BPM: ${input.bpm || "Unknown"}
@@ -239,6 +244,7 @@ export async function evaluateCatanaTrack(
           JSON.stringify({
             title: input.title,
             artist: input.artist,
+            genre: input.genre || null,
             isrc: input.isrc || null,
             has_audio: input.hasAudioFile,
             audio_format: input.audioFormat || null,
@@ -254,7 +260,7 @@ export async function evaluateCatanaTrack(
       },
       questions: {
         completeness: score(
-          "Evaluate the professional metadata completeness of this music catalogue record according to DSP and DDEX industry distribution standards.",
+          "Evaluate the professional metadata completeness of `track` according to DSP and DDEX industry distribution standards, considering `track.title`, `track.artist`, `track.isrc`, `track.has_audio`, and `track.splits`.",
           [
             "Barebones: only title or artist present; missing audio, ISRC, and splits",
             "Draft: title and artist present, audio uploaded, but missing ISRC or split allocation",
@@ -264,33 +270,36 @@ export async function evaluateCatanaTrack(
           ]
         ),
         copyright_risk: noul(
-          "Does this track have a high probability of copyright inconsistency, uncleared samples, missing collaborator agreements, or rights disputes?",
+          "Based on `track.splits` and `track.has_sample_notes`, is there a high probability of copyright inconsistency, uncleared samples, missing collaborator agreements, or rights disputes?",
           {
             true: "The track notes uncleared samples, non-100% split sum, or contested collaborators",
             false: "Clean rights chain, explicit 100% split sheet, or verified original work",
           }
         ),
         pro_opportunity: noul(
-          "Is there a strong probability of unclaimed performance or mechanical royalties for this released track across PROs (ASCAP, BMI, SESAC, MLC)?",
+          "Given `track.status` ('released' vs 'unreleased'), `track.dsp_links`, and collaborator PRO affiliations in `track.splits`, is there a strong probability of unclaimed performance or mechanical royalties across PROs (ASCAP, BMI, SESAC, MLC)?",
           {
             true: "Track is publicly released on streaming DSPs but lacks PRO work registration or CAE/IPI numbers",
             false: "Track is unreleased or fully documented with registered PRO identifiers",
           }
         ),
-        primary_genre: choice("What is the most commercially accurate primary genre category for this track?", {
-          hip_hop_rap: "Hip-Hop, Rap, Trap, Boom Bap, R&B Melodic Rap",
-          pop: "Contemporary Pop, Dance Pop, Synthpop, Indie Pop",
-          rb_soul: "R&B, Contemporary R&B, Neo-Soul, Soul, Funk",
-          rock_alt: "Alternative, Indie Rock, Classic Rock, Punk, Hard Rock",
-          electronic_dance: "EDM, House, Techno, Drum & Bass, Ambient",
-          country_americana: "Country, Americana, Folk, Bluegrass, Southern Rock",
-          latin: "Reggaeton, Latin Pop, Bachata, Salsa, Regional Mexican",
-          jazz_classical: "Jazz, Classical, Instrumental, Cinematic Score",
-          gospel_christian: "Gospel, Christian Contemporary, Praise & Worship",
-          other: "Other genres not listed above",
-        }),
+        primary_genre: choice(
+          "Based on `track.title`, `track.artist`, `track.genre`, `track.bpm`, and musical characteristics, which canonical DDEX genre category best fits this track?",
+          {
+            hip_hop_rap: "Hip-Hop, Rap, Trap, Boom Bap, R&B Melodic Rap",
+            pop: "Contemporary Pop, Dance Pop, Synthpop, Indie Pop",
+            rb_soul: "R&B, Contemporary R&B, Neo-Soul, Soul, Funk",
+            rock_alt: "Alternative, Indie Rock, Classic Rock, Punk, Hard Rock",
+            electronic_dance: "EDM, House, Techno, Drum & Bass, Ambient",
+            country_americana: "Country, Americana, Folk, Bluegrass, Southern Rock",
+            latin: "Reggaeton, Latin Pop, Bachata, Salsa, Regional Mexican",
+            jazz_classical: "Jazz, Classical, Instrumental, Cinematic Score",
+            gospel_christian: "Gospel, Christian Contemporary, Praise & Worship",
+            other: "Other genres not listed above",
+          }
+        ),
         sync_suitability: noul(
-          "Is this track immediately suitable and pre-cleared for TV, film, ad, or gaming synchronization licensing?",
+          "Evaluating `track.has_audio`, `track.splits`, and absence of uncleared samples in `track.has_sample_notes`, is this track immediately suitable and pre-cleared for TV, film, ad, or gaming synchronization licensing?",
           {
             true: "Instrumental/lyrics available, 100% one-stop ownership verified, clean mix",
             false: "Missing instrumental, split disputes, uncleared samples, or incomplete metadata",

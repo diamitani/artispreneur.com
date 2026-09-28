@@ -25,6 +25,12 @@ import {
   createComputerUseTool,
   getChatToolContext,
   type DeskSaveContext,
+  CATALOGUE_INGEST_TOOL_NAME,
+  CATALOGUE_SPLITS_TOOL_NAME,
+  CATALOGUE_EXPORT_TOOL_NAME,
+  createCatalogueIngestTool,
+  createSplitSheetTool,
+  createCatalogueExportTool,
 } from "./tools";
 import { evaluateArtistIntent, evaluateSkillIntent } from "@/lib/agent/jev";
 import { getTier } from "@/lib/entitlements";
@@ -274,6 +280,10 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       [EPK_VALIDATE_TOOL_NAME]: createEpkValidateTool(),
       [EPK_BUILD_TOOL_NAME]: createEpkBuildTool(desk ?? undefined, skillGate ?? undefined),
       [VIDEO_TOOL_NAME]: createVideoTool(desk ?? undefined, skillGate ?? undefined),
+      // Catana Master Catalogue tools: audio URL ingestion, split sheets, full spreadsheet export
+      [CATALOGUE_INGEST_TOOL_NAME]: createCatalogueIngestTool(desk ?? undefined, skillGate ?? undefined),
+      [CATALOGUE_SPLITS_TOOL_NAME]: createSplitSheetTool(desk ?? undefined, skillGate ?? undefined),
+      [CATALOGUE_EXPORT_TOOL_NAME]: createCatalogueExportTool(skillGate ?? undefined),
       ...(skillGate
         ? {
             [USE_SKILL_TOOL_NAME]: createUseSkillTool(skillGate),

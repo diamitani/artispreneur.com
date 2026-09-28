@@ -7,7 +7,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "EPK Builder",
-    "version": "2.0.0"
+    "version": "2.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "create-an-artist-bio",
@@ -17,7 +19,9 @@
     "outputSchema": "schemas/agent-output.schema.json",
     "kind": "shop",
     "title": "Artist Bio Writer",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "create-brand-logo",
@@ -27,7 +31,9 @@
     "outputSchema": "schemas/agent-output.schema.json",
     "kind": "shop",
     "title": "Brand Logo",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "write-brand-guidelines",
@@ -37,7 +43,9 @@
     "outputSchema": "schemas/agent-output.schema.json",
     "kind": "shop",
     "title": "Brand Guidelines",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "create-split-sheet-agreement",
@@ -47,7 +55,9 @@
     "outputSchema": "schemas/agent-output.schema.json",
     "kind": "shop",
     "title": "Split Sheet Agreement",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "license-music",
@@ -57,7 +67,9 @@
     "outputSchema": "schemas/outreach.schema.json",
     "kind": "shop",
     "title": "Music Licensing Brief",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "get-ein",
@@ -67,7 +79,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "EIN Registration",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "create-llc",
@@ -77,7 +91,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "LLC Formation",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "create-c-corp",
@@ -87,7 +103,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "C-Corp Formation",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "open-business-bank-account",
@@ -97,7 +115,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "Business Bank Account",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "manage-business-expenses",
@@ -107,7 +127,9 @@
     "outputSchema": "schemas/agent-output.schema.json",
     "kind": "shop",
     "title": "Expense Manager",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "file-business-taxes",
@@ -117,7 +139,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "Business Tax Filing",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "track-royalties-on-dsps",
@@ -127,7 +151,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "Royalty Tracker",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "write-a-business-plan",
@@ -137,7 +163,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "Business Plan",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "register-with-pro",
@@ -147,7 +175,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "PRO Registration",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "register-tracks-with-pro",
@@ -157,7 +187,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "Track Registration",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "claim-tracks-with-pro",
@@ -167,7 +199,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "Unclaimed Royalties",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "set-up-dsp",
@@ -177,7 +211,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "DSP Setup",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "release-music-with-dsp",
@@ -187,7 +223,9 @@
     "outputSchema": "schemas/campaign.schema.json",
     "kind": "shop",
     "title": "Release Engine",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "extract-metadata-from-track",
@@ -197,7 +235,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "Metadata Extractor",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "transcribe-lyrics",
@@ -207,7 +247,9 @@
     "outputSchema": "schemas/agent-output.schema.json",
     "kind": "shop",
     "title": "Lyric Transcriber",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "upload-track-to-catalogue",
@@ -217,7 +259,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "Catalog Upload",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "create-content-calendar",
@@ -227,7 +271,9 @@
     "outputSchema": "schemas/campaign.schema.json",
     "kind": "shop",
     "title": "Content Calendar",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "generate-social-media-content",
@@ -237,7 +283,9 @@
     "outputSchema": "schemas/campaign.schema.json",
     "kind": "shop",
     "title": "Social Content Pack",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "create-lyric-video",
@@ -247,7 +295,9 @@
     "outputSchema": "schemas/campaign.schema.json",
     "kind": "shop",
     "title": "Lyric Video",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "write-music-video-treatment",
@@ -257,7 +307,9 @@
     "outputSchema": "schemas/campaign.schema.json",
     "kind": "shop",
     "title": "Video Treatment",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "upload-music-video-to-youtube",
@@ -267,7 +319,9 @@
     "outputSchema": "schemas/campaign.schema.json",
     "kind": "shop",
     "title": "YouTube Upload",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "analyze-social-media-engagement",
@@ -277,7 +331,9 @@
     "outputSchema": "schemas/agent-output.schema.json",
     "kind": "shop",
     "title": "Engagement Audit",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "create-merch-designs",
@@ -287,7 +343,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "Merch Designs",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "set-up-merch-drop-shipping",
@@ -297,7 +355,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "Merch Fulfillment",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "add-music-to-collaborative-playlist",
@@ -307,7 +367,9 @@
     "outputSchema": "schemas/outreach.schema.json",
     "kind": "shop",
     "title": "Playlist Pitching",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "build-an-agent",
@@ -317,7 +379,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "Build an Agent",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "build-a-skill",
@@ -327,7 +391,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "shop",
     "title": "Build a Skill",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "artist-profile",
@@ -337,7 +403,9 @@
     "outputSchema": "schemas/artist-context.schema.json",
     "kind": "internal",
     "title": "Artist Profile Intake",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "artist-goals",
@@ -347,7 +415,9 @@
     "outputSchema": "schemas/artist-context.schema.json",
     "kind": "internal",
     "title": "Goal Capture & Structuring",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "weekly-win-plan",
@@ -357,7 +427,9 @@
     "outputSchema": "schemas/agent-output.schema.json",
     "kind": "internal",
     "title": "Weekly Win Plan",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "epk-build",
@@ -367,7 +439,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "internal",
     "title": "EPK Build",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "brand-positioning",
@@ -377,7 +451,9 @@
     "outputSchema": "schemas/agent-output.schema.json",
     "kind": "internal",
     "title": "Brand Positioning",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "content-calendar",
@@ -387,7 +463,9 @@
     "outputSchema": "schemas/campaign.schema.json",
     "kind": "internal",
     "title": "Content Calendar Build",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "pr-campaign",
@@ -397,7 +475,9 @@
     "outputSchema": "schemas/campaign.schema.json",
     "kind": "internal",
     "title": "PR Campaign Build",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "media-outreach",
@@ -407,7 +487,9 @@
     "outputSchema": "schemas/outreach.schema.json",
     "kind": "internal",
     "title": "Media Outreach Execution",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "playlist-outreach",
@@ -417,7 +499,9 @@
     "outputSchema": "schemas/outreach.schema.json",
     "kind": "internal",
     "title": "Playlist Pitch Outreach",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "booking-outreach",
@@ -427,7 +511,9 @@
     "outputSchema": "schemas/outreach.schema.json",
     "kind": "internal",
     "title": "Booking Outreach",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "release-plan",
@@ -437,7 +523,9 @@
     "outputSchema": "schemas/campaign.schema.json",
     "kind": "internal",
     "title": "Release Plan Build",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "distribution-readiness",
@@ -447,7 +535,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "internal",
     "title": "Distribution Readiness Check",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "royalty-readiness",
@@ -457,7 +547,9 @@
     "outputSchema": "schemas/project.schema.json",
     "kind": "internal",
     "title": "Royalty & PRO Readiness",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "budget-planning",
@@ -467,7 +559,9 @@
     "outputSchema": "schemas/agent-output.schema.json",
     "kind": "internal",
     "title": "Simple Budget Planning",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "contract-intake",
@@ -477,7 +571,9 @@
     "outputSchema": "schemas/agent-output.schema.json",
     "kind": "internal",
     "title": "Contract Intake & Explanation",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "legal-business-checklist",
@@ -487,7 +583,9 @@
     "outputSchema": "schemas/agent-output.schema.json",
     "kind": "internal",
     "title": "Legal & Business Setup Checklist",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "directory-search",
@@ -497,7 +595,9 @@
     "outputSchema": "schemas/outreach.schema.json",
     "kind": "internal",
     "title": "Directory Search (Guarded)",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   },
   {
     "id": "knowledge-ingestion",
@@ -507,6 +607,8 @@
     "outputSchema": "schemas/agent-output.schema.json",
     "kind": "internal",
     "title": "Knowledge Ingestion",
-    "version": "1.0"
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   }
 ]

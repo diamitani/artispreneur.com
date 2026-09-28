@@ -94,6 +94,8 @@ export interface RunRecord {
   steps: RunStep[];
   decisions: Decision[];
   createdAt: string;
+  /** Execution receipt. `complete=false` when skill claims remain unverified. */
+  receipt?: import("./verification").VerificationReceipt;
 }
 
 export interface Entitlement {
