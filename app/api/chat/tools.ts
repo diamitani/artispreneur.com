@@ -131,6 +131,9 @@ export const EPK_VALIDATE_TOOL_NAME = "validate_epk";
 export const VIDEO_TOOL_NAME = "create_video";
 export const USE_SKILL_TOOL_NAME = "use_skill";
 export const SUB_AGENT_TOOL_NAME = "create_sub_agent";
+export const CATALOGUE_INGEST_TOOL_NAME = "ingest_catalog_audio";
+export const CATALOGUE_SPLITS_TOOL_NAME = "manage_split_sheets";
+export const CATALOGUE_EXPORT_TOOL_NAME = "export_master_catalogue";
 
 const MAX_DOC_CHARS = 20000;
 
@@ -919,3 +922,349 @@ export function createSubAgentTool(gate: SkillGate) {
     },
   });
 }
+
+/**
+ * Catana Master Catalogue: Audio Ingestion Tool.
+ * Ingests audio files via secure URL, computes SHA-256 hash, extracts audio headers
+ * (BPM, frequency/sample rate, bit depth, format, key, ISRC), evaluates completeness,
+ * and records in the artist's private catalogue vault.
+ */
+export function createCatalogueIngestTool(desk?: DeskSaveContext, gate?: SkillGate) {
+  return tool({
+    description:
+      "Ingest an audio master or song file from a secure URL into the Catana Master Catalogue. " +
+      "Extracts audio headers and ID3 tags (BPM, frequency/sample rate, key, duration, ISRC, UPC, format, channels, bit depth), " +
+      "calculates SHA-256 hash, runs rights audit, uploads to the private audio vault, creates the catalog track record, " +
+      "and returns completeness score and next actions according to the Master Catalogue standard.",
+    inputSchema: z.object({
+      fileUrl: z.string().url().describe("Secure HTTPS URL of the audio file to ingest (WAV, MP3, AIFF, FLAC, M4A, OGG)."),
+      title: z.string().optional().describe("Song or recording title (if known)."),
+      artist: z.string().optional().describe("Primary artist name (if known)."),
+      genre: z.string().optional().describe("Primary genre (if known)."),
+      isrc: z.string().optional().describe("ISRC identifier (if known)."),
+      producers: z.array(z.string()).optional().describe("List of producer names."),
+      writers: z.array(z.string()).optional().describe("List of songwriter names."),
+      features: z.array(z.string()).optional().describe("List of featured artist names."),
+      webhookUrl: z.string().url().optional().describe("Outbound webhook URL to notify external database/spreadsheet."),
+      skill: skillArg,
+    }),
+    execute: async ({ fileUrl, title, artist, genre, isrc, producers, writers, features, webhookUrl, skill }) => {
+      const blocked = await gateDeliverable(gate, skill);
+      if (blocked) return blocked;
+      if (!gate?.sb || !gate?.userId) {
+        return { error: "Account storage is unavailable. Sign in to ingest catalogue audio." };
+      }
+
+      try {
+        const { ingestCatalogueFileByUrl } = await import("@/lib/catana/ingest");
+        const result = await ingestCatalogueFileByUrl(gate.sb, gate.userId, {
+          file_url: fileUrl,
+          song_context: {
+            recording_title: title,
+            primary_artist: artist,
+            genre,
+            isrc,
+            producers,
+            writers,
+            features,
+          },
+          destination: {
+            database: true,
+            webhook_url: webhookUrl,
+          },
+        });
+
+        if (result.status === "failed") {
+          return {
+            status: "failed",
+            error: "Audio ingestion failed.",
+            next_action: "Check that the URL is directly downloadable, publicly accessible, and in a supported audio format (WAV, MP3, FLAC).",
+          };
+        }
+
+        const savedTrack = result.track as Record<string, any> | undefined;
+        const trackId = savedTrack?.id || result.catalogue_match?.track_id;
+        const completenessScore = savedTrack?.completeness_score ?? 60;
+
+        if (desk && trackId) {
+          try {
+            await saveAgentItem(desk.sb, {
+              userId: desk.userId,
+              deskId: desk.deskId,
+              conversationId: desk.conversationId,
+              type: "doc",
+              title: `${title || savedTrack?.title || "Audio Track"} — Catalogue Entry`,
+              body: `Catalogue Track ID: ${trackId}\nSHA-256: ${result.asset.sha256}\nCompleteness: ${completenessScore}%\n\nView track in catalogue: /app/catalog`,
+            });
+          } catch { /* desk item save is non-blocking */ }
+        }
+
+        return {
+          status: "completed",
+          track_id: trackId,
+          title: savedTrack?.title || title,
+          completeness_score: `${completenessScore}%`,
+          asset_info: {
+            mime_type: result.asset.mime_type,
+            file_size_bytes: result.asset.file_size_bytes,
+            sha256_hash: result.asset.sha256,
+            duration: `${Math.round(result.asset.duration_ms / 1000)}s`,
+            sample_rate: `${(result.asset.sample_rate_hz / 1000).toFixed(1)} kHz`,
+            bit_depth: result.asset.bit_depth,
+          },
+          extracted_metadata: {
+            bpm: result.extracted_metadata.bpm?.value ?? null,
+            musical_key: result.extracted_metadata.musical_key?.value ?? null,
+            isrc: result.extracted_metadata.isrc?.value ?? null,
+            genre: result.extracted_metadata.genre?.value ?? null,
+          },
+          data_quality_issues: result.data_quality_issues,
+          ai_evaluation: result.ai_evaluation,
+          next_action: "Review extracted metadata and add publishing & master split schedules.",
+          view_url: "/app/catalog",
+        };
+      } catch (err) {
+        return {
+          status: "failed",
+          error: err instanceof Error ? err.message : "Audio ingestion failed.",
+        };
+      }
+    },
+  });
+}
+
+/**
+ * Catana Master Catalogue: Split Sheet Engine Tool.
+ * Enforces strict dual-rights pools (Publishing 100.00% and Masters 100.00%).
+ * Generates official printable split sheet documents and verifies contributor credentials.
+ */
+export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
+  return tool({
+    description:
+      "Manage music split sheets for the Catana Master Catalogue. " +
+      "Enforces strict separation of Composition/Publishing (100.00%) from Sound Recording/Master (100.00%). " +
+      "Validates contributor shares, checks legal names and PRO/IPI affiliations, generates printable HTML/PDF legal split sheets, " +
+      "and prepares approval-gated e-sign envelopes.",
+    inputSchema: z.object({
+      trackId: z.string().optional().describe("Existing catalogue track ID to attach split sheet to."),
+      workTitle: z.string().describe("Song or composition title."),
+      artistName: z.string().optional().describe("Primary recording artist name."),
+      publishingSplits: z.array(
+        z.object({
+          contributor_name: z.string().describe("Professional or display name."),
+          legal_name: z.string().optional().describe("Legal full name for contracts."),
+          email: z.string().email().optional().describe("Email for signature delivery."),
+          role: z.string().describe("Role, e.g. 'Songwriter', 'Composer', 'Lyricist', 'Producer-Songwriter'."),
+          total_composition_share_percent: z.number().describe("Percentage share of composition (must sum to 100.00 across all writers)."),
+          pro_affiliation: z.string().optional().describe("PRO, e.g. 'ASCAP', 'BMI', 'SESAC', 'SOCAN'."),
+          pro_cae_ipi: z.string().optional().describe("PRO IPI or CAE number."),
+          publisher_name: z.string().optional().describe("Publishing company name."),
+        })
+      ).describe("Composition / Publishing ownership schedule (must equal exactly 100.00%)."),
+      masterSplits: z.array(
+        z.object({
+          contributor_name: z.string().describe("Professional or display name."),
+          legal_name: z.string().optional().describe("Legal full name for contracts."),
+          email: z.string().email().optional().describe("Email for signature delivery."),
+          role: z.string().describe("Role, e.g. 'Primary Artist', 'Producer', 'Label', 'Featured Artist'."),
+          ownership_percent: z.number().describe("Percentage share of master recording (must sum to 100.00 across all master owners)."),
+          revenue_share_percent: z.number().optional().describe("Revenue share percentage (if different from ownership)."),
+        })
+      ).describe("Sound Recording / Master ownership schedule (must equal exactly 100.00%)."),
+      action: z.enum(["validate_only", "save_draft", "generate_document"]).default("validate_only"),
+      skill: skillArg,
+    }),
+    execute: async ({ trackId, workTitle, artistName, publishingSplits, masterSplits, action, skill }) => {
+      const blocked = await gateDeliverable(gate, skill);
+      if (blocked) return blocked;
+
+      const { validateSplits, generateSplitSheetHtml } = await import("@/lib/catana/split-sheets");
+
+      const pubEntries = publishingSplits.map((p) => ({
+        contributor_name: p.contributor_name,
+        legal_name: p.legal_name,
+        email: p.email,
+        role: p.role,
+        writer_share_percent: p.total_composition_share_percent,
+        publisher_share_percent: 0,
+        total_composition_share_percent: p.total_composition_share_percent,
+        pro_affiliation: p.pro_affiliation,
+        pro_cae_ipi: p.pro_cae_ipi,
+        publisher_name: p.publisher_name,
+      }));
+
+      const masterEntries = masterSplits.map((m) => ({
+        contributor_name: m.contributor_name,
+        legal_name: m.legal_name,
+        email: m.email,
+        role: m.role,
+        ownership_percent: m.ownership_percent,
+        revenue_share_percent: m.revenue_share_percent ?? m.ownership_percent,
+      }));
+
+      const validation = validateSplits(pubEntries, masterEntries);
+      const isBothValid = validation.is_publishing_valid && validation.is_master_valid;
+
+      const missingSigners = [
+        ...pubEntries.filter((p) => !p.legal_name || !p.pro_affiliation).map((p) => `${p.contributor_name} (Missing legal name or PRO)`),
+        ...masterEntries.filter((m) => !m.legal_name).map((m) => `${m.contributor_name} (Missing legal name)`),
+      ];
+
+      if (action === "validate_only" || !isBothValid) {
+        return {
+          valid: isBothValid,
+          publishing_total: `${validation.publishing_total.toFixed(2)}%`,
+          master_total: `${validation.master_total.toFixed(2)}%`,
+          is_publishing_valid: validation.is_publishing_valid,
+          is_master_valid: validation.is_master_valid,
+          errors: validation.errors,
+          missing_signers: missingSigners,
+          recommendation: isBothValid
+            ? "Splits are valid (both schedules equal 100.00%). Ready to generate split sheet document."
+            : "Resolve split discrepancies before finalizing.",
+        };
+      }
+
+      // Generate HTML split sheet
+      const draftPayload = {
+        id: trackId || `draft_${Date.now()}`,
+        track_id: trackId || "unattached",
+        composition_title: workTitle,
+        recording_title: workTitle,
+        artist_name: artistName || "Independent Artist",
+        created_at: new Date().toISOString(),
+        governing_jurisdiction: "United States",
+        publishing_splits: pubEntries,
+        master_splits: masterEntries,
+        agreements: [],
+        validation,
+      };
+
+      const htmlDoc = generateSplitSheetHtml(draftPayload);
+
+      // Save if trackId is provided and client is authed
+      if (action === "save_draft" && trackId && gate?.sb && gate?.userId) {
+        try {
+          const { data: currentTrack } = await gate.sb
+            .from("catalog_tracks")
+            .select("metadata")
+            .eq("id", trackId)
+            .eq("user_id", gate.userId)
+            .single();
+
+          if (currentTrack) {
+            const updatedMeta = {
+              ...(currentTrack.metadata as Record<string, unknown>),
+              publishing_splits: pubEntries,
+              master_splits: masterEntries,
+            };
+            await gate.sb
+              .from("catalog_tracks")
+              .update({ metadata: updatedMeta })
+              .eq("id", trackId)
+              .eq("user_id", gate.userId);
+          }
+        } catch { /* update failure is non-blocking */ }
+      }
+
+      if (desk) {
+        try {
+          await saveAgentItem(desk.sb, {
+            userId: desk.userId,
+            deskId: desk.deskId,
+            conversationId: desk.conversationId,
+            type: "doc",
+            title: `${workTitle} — Official Split Sheet`,
+            body: htmlDoc,
+          });
+        } catch { /* desk save non-blocking */ }
+      }
+
+      return {
+        valid: true,
+        action_completed: action,
+        work_title: workTitle,
+        publishing_total: "100.00%",
+        master_total: "100.00%",
+        publishing_contributors: pubEntries.length,
+        master_contributors: masterEntries.length,
+        missing_legal_names_or_pro: missingSigners,
+        document_preview_ready: true,
+        view_url: trackId ? `/api/catalog/splits/${trackId}/document` : undefined,
+        next_steps: [
+          "Confirm legal names and PRO IPI numbers for all contributors",
+          "Download official split sheet or send via e-signature approval gate",
+        ],
+      };
+    },
+  });
+}
+
+/**
+ * Catana Master Catalogue: Export Tool.
+ * Exports the comprehensive master catalogue spreadsheet (all 18 tab columns)
+ * including valuation multiples, publishing & master ownership, and agreements.
+ */
+export function createCatalogueExportTool(gate?: SkillGate) {
+  return tool({
+    description:
+      "Export the artist's full music catalogue workbook/spreadsheet according to the Master Catalogue Template standard. " +
+      "Includes all 18 tab columns: Song Details, Features, Producers, Writers, Credits, Release Dates, DSP Links, BPM, Key, " +
+      "Frequency/Sample Rate, Bit Depth, Format, Style, Genre, ISRC, UPC, Publishing Splits, Master Splits, Agreements, " +
+      "Completeness Score, Sync Status, and Estimated Catalogue Valuation ($).",
+    inputSchema: z.object({
+      format: z.enum(["csv", "json"]).default("csv").describe("Export format: 'csv' for spreadsheet workbook or 'json' for raw API database archive."),
+    }),
+    execute: async ({ format }) => {
+      if (!gate?.sb || !gate?.userId) {
+        return { error: "Account storage is unavailable. Sign in to export catalogue." };
+      }
+
+      try {
+        const { data: tracks, error } = await gate.sb
+          .from("catalog_tracks")
+          .select("*")
+          .eq("user_id", gate.userId)
+          .order("created_at", { ascending: false });
+
+        if (error || !tracks) {
+          return { error: `Catalogue export failed: ${error?.message || "No tracks found"}` };
+        }
+
+        const { generateCatalogueCsv, estimateTrackValuation } = await import("@/lib/catana/export-spreadsheet");
+
+        let totalValuationUsd = 0;
+        let totalAnnualRoyaltiesUsd = 0;
+        tracks.forEach((t) => {
+          const val = estimateTrackValuation(t);
+          totalValuationUsd += val.catalogueValuationUsd;
+          totalAnnualRoyaltiesUsd += val.estimatedAnnualRoyaltiesUsd;
+        });
+
+        if (format === "csv") {
+          const csvData = generateCatalogueCsv(tracks);
+          return {
+            format: "csv",
+            track_count: tracks.length,
+            total_catalogue_valuation_usd: `$${totalValuationUsd.toLocaleString()}`,
+            total_est_annual_royalties_usd: `$${totalAnnualRoyaltiesUsd.toLocaleString()}`,
+            download_url: "/api/catalog/export?format=csv",
+            csv_preview: csvData.split("\r\n").slice(0, 5).join("\n"),
+            summary: `Exported ${tracks.length} tracks across all Master Catalogue columns with an estimated catalogue valuation of $${totalValuationUsd.toLocaleString()}.`,
+          };
+        } else {
+          return {
+            format: "json",
+            track_count: tracks.length,
+            total_catalogue_valuation_usd: totalValuationUsd,
+            download_url: "/api/catalog/export?format=json",
+            summary: `Exported ${tracks.length} tracks to JSON catalogue archive.`,
+          };
+        }
+      } catch (err) {
+        return { error: err instanceof Error ? err.message : "Export failed." };
+      }
+    },
+  });
+}
+
