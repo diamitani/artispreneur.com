@@ -1,8 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
 import { createServiceClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const ACCOUNT_EVENTS = new Set(["INITIAL_PURCHASE", "RENEWAL", "NON_RENEWING_PURCHASE", "PRODUCT_CHANGE", "EXPIRATION", "CANCELLATION"]);
+
+function matchesSecret(header: string | null, secret: string): boolean {
+  if (!header?.startsWith("Bearer ")) return false;
+  const provided = Buffer.from(header.slice(7));
+  const expected = Buffer.from(secret);
+  return provided.length === expected.length && timingSafeEqual(provided, expected);
+}
 
 /**
  * POST /api/billing/webhook/revenuecat
@@ -19,8 +30,12 @@ export async function POST(req: NextRequest) {
   const authHeader = req.headers.get("authorization");
   const expectedSecret = process.env.REVENUECAT_WEBHOOK_SECRET;
 
-  // Verify auth header if secret is configured
-  if (expectedSecret && authHeader !== `Bearer ${expectedSecret}`) {
+  // Never accept a webhook when verification cannot be performed.
+  if (!expectedSecret) {
+    console.error("[revenuecat/webhook] REVENUECAT_WEBHOOK_SECRET is not configured");
+    return NextResponse.json({ error: "Webhook not configured" }, { status: 503 });
+  }
+  if (!matchesSecret(authHeader, expectedSecret)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -32,8 +47,16 @@ export async function POST(req: NextRequest) {
   }
 
   const event = body?.event;
-  if (!event || !event.type || !event.app_user_id) {
-    return NextResponse.json({ received: true, ignored: true, reason: "Missing event envelope" });
+  if (!event || typeof event !== "object" ||
+      typeof event.type !== "string" || !ACCOUNT_EVENTS.has(event.type) ||
+      typeof event.app_user_id !== "string" ||
+      !event.app_user_id.trim() || event.app_user_id.length > 128 ||
+      typeof event.id !== "string" || !UUID_RE.test(event.id) ||
+      (event.product_id != null && typeof event.product_id !== "string") ||
+      (event.entitlement_ids != null && (!Array.isArray(event.entitlement_ids) ||
+        !event.entitlement_ids.every((id: unknown) => typeof id === "string"))) ||
+      (event.entitlement_id != null && typeof event.entitlement_id !== "string")) {
+    return NextResponse.json({ error: "Invalid event envelope" }, { status: 400 });
   }
 
   const userId = event.app_user_id;
