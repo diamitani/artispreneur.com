@@ -91,7 +91,7 @@ export const FEATURED_ARTISTS: FeaturedArtist[] = [
     name: "Nia Simone",
     genre: "Neo-Soul / Jazz",
     city: "Atlanta, GA",
-    bio: "Multi-instrumentalist and vocalist merging vintage Rhodes warmth with contemporary Atlanta groove and socially conscious songwriting.",
+    bio: "Multi-instrumentalist and vocalist merging vintage Rhodes richness with contemporary Atlanta groove and socially conscious songwriting.",
     monthlyListeners: "68.4K",
     listenersDelta: "+31%",
     verified: true,

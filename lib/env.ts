@@ -32,8 +32,10 @@ const EnvSchema = z.object({
   COMPOSIO_API_KEY: z.string().min(1).optional(),
   // Video rendering (HyperFrames cloud)
   HEYGEN_API_KEY: z.string().min(1).optional(),
-  // Observability (Phase 5)
+  // Observability
   SENTRY_DSN: z.string().url().optional(),
+  // Product analytics
+  NEXT_PUBLIC_POSTHOG_KEY: z.string().min(1).optional(),
 });
 
 export type AppEnv = z.infer<typeof EnvSchema>;
@@ -54,6 +56,7 @@ const FEATURE_MAP: Array<{ feature: string; vars: Array<keyof AppEnv> }> = [
   { feature: "integrations", vars: ["COMPOSIO_API_KEY"] },
   { feature: "video_render", vars: ["HEYGEN_API_KEY"] },
   { feature: "sentry", vars: ["SENTRY_DSN"] },
+  { feature: "analytics", vars: ["NEXT_PUBLIC_POSTHOG_KEY"] },
 ];
 
 /**

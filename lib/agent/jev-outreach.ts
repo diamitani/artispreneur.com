@@ -47,7 +47,7 @@ export type OutreachApproach =
   | "pitch_email"
   | "dm_first"
   | "submission_form"
-  | "warm_intro"
+  | "mutual_intro"
   | "not_ready";
 
 export interface OutreachFitResult {
@@ -101,7 +101,7 @@ function heuristicEvaluation(
   let approach: OutreachApproach = "pitch_email";
   if (!outreachReady) approach = "not_ready";
   else if (isPlaylist) approach = "submission_form";
-  else if (isLabel && artist.careerStage === "emerging") approach = "warm_intro";
+  else if (isLabel && artist.careerStage === "emerging") approach = "mutual_intro";
 
   const overallFit = (genreAlignment * 0.4 + stageAlignment * 0.35 + (geographicFit ? 0.25 : 0.05));
 
@@ -189,7 +189,7 @@ export async function evaluateOutreachFit(
             pitch_email: "Professional pitch email with EPK and relevant links",
             dm_first: "Direct message on social media to establish rapport before formal pitch",
             submission_form: "Use the contact's official submission form or playlist submission portal",
-            warm_intro: "Seek a warm introduction through mutual connections before cold outreach",
+            mutual_intro: "Seek an introduction through mutual connections before cold outreach",
             not_ready: "Artist should build more materials or audience before reaching out to this contact",
           }
         ),

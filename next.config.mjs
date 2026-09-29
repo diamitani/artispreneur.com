@@ -1,3 +1,11 @@
+/**
+ * next.config.mjs — Artispreneur Next.js 14 configuration.
+ *
+ * Sentry integration: wraps the config with @sentry/nextjs for source map
+ * upload and auto-instrumentation. Gracefully falls back when Sentry is not
+ * configured (no SENTRY_DSN), so the build never breaks on missing env vars.
+ */
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {
@@ -37,4 +45,25 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+// Sentry build plugin — only wraps when the SDK is installed and DSN is set.
+// Dynamic import so the build works even if @sentry/nextjs is unresolvable.
+let exportedConfig = nextConfig;
+
+try {
+  const { withSentryConfig } = await import("@sentry/nextjs");
+  exportedConfig = withSentryConfig(nextConfig, {
+    // Suppress noisy build logs unless auth token is set
+    silent: !process.env.SENTRY_AUTH_TOKEN,
+    // Hide source maps from client bundles (security)
+    hideSourceMaps: true,
+    // Auto-instrument API routes and server components
+    autoInstrumentServerFunctions: true,
+    // Disable build plugins when DSN is not configured
+    disableServerWebpackPlugin: !process.env.SENTRY_DSN,
+    disableClientWebpackPlugin: !process.env.NEXT_PUBLIC_SENTRY_DSN,
+  });
+} catch {
+  // @sentry/nextjs not installed or not resolvable — continue without it.
+}
+
+export default exportedConfig;
