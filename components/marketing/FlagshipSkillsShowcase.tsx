@@ -390,11 +390,11 @@ export function FlagshipSkillsShowcase({ skills }: FlagshipSkillsShowcaseProps) 
                         Inspect Spec
                       </button>
                       <Link
-                        href={`/services/${skill.slug}`}
+                        href={`/app/desks/go?skill=${skill.slug}`}
                         className="inline-flex items-center justify-center rounded-lg bg-ink px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand"
-                        title={`Run ${skill.name}`}
+                        title={`Run ${skill.name} in ${meta?.deskName ?? "Desk"}`}
                       >
-                        Run <ArrowRight className="ml-1 h-3 w-3" />
+                        Run in Desk <ArrowRight className="ml-1 h-3 w-3" />
                       </Link>
                     </div>
                   </article>
@@ -771,18 +771,17 @@ function SkillDetailModal({
             <span>Single purchase {skill.price} or All-Access ($9.99/mo)</span>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-line bg-card px-4 py-2 text-xs font-semibold text-ink hover:bg-muted"
-            >
-              Close
-            </button>
             <Link
               href={`/services/${skill.slug}`}
+              className="rounded-lg border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink hover:bg-muted"
+            >
+              Service Overview
+            </Link>
+            <Link
+              href={`/app/desks/go?skill=${skill.slug}`}
               className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-brand-deep"
             >
-              Run Skill Now <ArrowUpRight className="h-3.5 w-3.5" />
+              Run in {meta?.deskName ?? "Desk"} Now <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>

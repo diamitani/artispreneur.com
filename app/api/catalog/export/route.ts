@@ -5,6 +5,10 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { generateCatalogueCsv } from "@/lib/catana/export-spreadsheet";
+import {
+  buildMasterCatalogueWorkbook,
+  generateMasterCatalogueZip,
+} from "@/lib/catana/master-catalogue-exporter";
 import { CatalogTrack } from "@/components/catalog/types";
 
 export const runtime = "nodejs";
@@ -37,18 +41,43 @@ export async function GET(req: NextRequest) {
   }
 
   const format = req.nextUrl.searchParams.get("format") || "csv";
+  const catalogTracks = (tracks || []) as CatalogTrack[];
+  const dateTag = new Date().toISOString().slice(0, 10);
 
+  // 1. Full 16-Tab Master Catalogue ZIP Archive
+  if (format === "zip" || format === "master_zip" || format === "master") {
+    const zipBytes = generateMasterCatalogueZip(catalogTracks);
+    const filename = `artispreneur-16tab-master-catalogue-${dateTag}.zip`;
+
+    return new NextResponse(Buffer.from(zipBytes), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/zip",
+        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Cache-Control": "no-store, max-age=0",
+      },
+    });
+  }
+
+  // 2. Full 16-Tab Master Catalogue Structured JSON Workbook
+  if (format === "workbook" || format === "master_json") {
+    const workbook = buildMasterCatalogueWorkbook(catalogTracks);
+    return NextResponse.json(workbook);
+  }
+
+  // 3. Raw Tracks JSON
   if (format === "json") {
     return NextResponse.json({
       export_date: new Date().toISOString(),
       user_id: user.id,
-      total_tracks: tracks?.length || 0,
-      tracks: tracks || [],
+      total_tracks: catalogTracks.length,
+      tracks: catalogTracks,
     });
   }
 
-  const csv = generateCatalogueCsv((tracks || []) as CatalogTrack[]);
-  const filename = `artispreneur-master-catalogue-${new Date().toISOString().slice(0, 10)}.csv`;
+  // 4. Default: Standard Flat Catalogue CSV
+  const csv = generateCatalogueCsv(catalogTracks);
+  const filename = `artispreneur-master-catalogue-${dateTag}.csv`;
 
   return new NextResponse(csv, {
     status: 200,
