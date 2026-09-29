@@ -17,10 +17,12 @@ import {
 } from "@/lib/products";
 import { formatPrice } from "@/components/billing/format";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
+import { getFlagshipSkills } from "@/lib/skills/flagship";
+import { FlagshipSkillsShowcase } from "@/components/marketing/FlagshipSkillsShowcase";
 
 /**
  * Marketing homepage — founder structure lock (AP-QW-1):
- * Nav (layout) → Hero → Agents/Workspace → Directory → Academy →
+ * Nav (layout) → Hero → Agents/Workspace → Skills Marketplace → Directory → Academy →
  * Pricing preview → Onboarding CTA → Footer (layout).
  */
 
@@ -31,6 +33,7 @@ export default function MarketingHome() {
   const featuredCourse = getCourse(FEATURED_COURSE_SLUG);
   const allAccessPrice = formatPrice(ALL_ACCESS_PRICE_CENTS);
   const labelPrice = formatPrice(LABEL_PRICE_CENTS);
+  const flagshipSkills = getFlagshipSkills();
 
   return (
     <>
@@ -159,7 +162,10 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 4. Directory */}
+      {/* 4. Skills Marketplace (12 Flagship Skills in 3x4 / 4x3 Grid with Filter Bar & System Deep Dive) */}
+      <FlagshipSkillsShowcase skills={flagshipSkills} />
+
+      {/* 5. Directory */}
       <DirectoryShowcase />
 
       {/* 5. Academy — featured course (former hero treatment) */}
