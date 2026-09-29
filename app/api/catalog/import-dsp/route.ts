@@ -11,7 +11,7 @@ import { evaluateCatanaTrack } from "@/lib/catana/typesafe";
 export const runtime = "nodejs";
 
 const ImportSchema = z.object({
-  url: z.string().url("Valid URL required"),
+  url: z.string().url("Valid HTTPS streaming URL required"),
   status: z.enum(["draft", "unreleased", "released"]).default("released"),
 });
 
