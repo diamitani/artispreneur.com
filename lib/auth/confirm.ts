@@ -68,6 +68,25 @@ export async function handleAuthCallback(
       });
       if (error) return fail(error.message);
     }
+
+    // Fire welcome email + analytics (async, never blocks redirect)
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user?.email) {
+      // Import dynamically to avoid breaking when email/analytics aren't configured
+      Promise.all([
+        import("@/lib/email/service").then((m) =>
+          m.sendWelcomeEmail(user.email!).catch(() => {}),
+        ),
+        import("@/lib/analytics/posthog-server").then((m) => {
+          m.trackServerEvent(user.id, "signup_completed", {
+            method: code ? "pkce" : "otp",
+            email_domain: user.email!.split("@")[1],
+          });
+          return m.flushAnalytics();
+        }).catch(() => {}),
+      ]).catch(() => {});
+    }
+
     return NextResponse.redirect(new URL(next, url.origin));
   } catch (err) {
     return fail(err instanceof Error ? err.message : "Confirmation failed.");

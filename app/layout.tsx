@@ -3,6 +3,7 @@ import { DM_Sans } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import { RevenueCatProvider } from "@/components/billing/RevenueCatProvider";
+import { PostHogProvider } from "@/lib/analytics/posthog-provider";
 import "./globals.css";
 
 const sans = DM_Sans({
@@ -39,9 +40,11 @@ export default function RootLayout({
       </head>
       <body className={sans.variable}>
         <a href="#main-content" className="skip-link">Skip to content</a>
-        <RevenueCatProvider>
-          {children}
-        </RevenueCatProvider>
+        <PostHogProvider>
+          <RevenueCatProvider>
+            {children}
+          </RevenueCatProvider>
+        </PostHogProvider>
         <Analytics />
       </body>
     </html>

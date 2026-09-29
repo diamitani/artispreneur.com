@@ -15,7 +15,7 @@ import {
 } from "@phosphor-icons/react";
 import { CatalogTrack, StorageQuota } from "./types";
 import { parseFilenameHeuristics } from "@/lib/catana/audio-parser";
-import { identifyDspPlatform } from "@/lib/catana/dsp-extractor";
+import { identifyDspPlatform } from "@/lib/catana/dsp-platform";
 
 interface TrackUploadModalProps {
   isOpen: boolean;

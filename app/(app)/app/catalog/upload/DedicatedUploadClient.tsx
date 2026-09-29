@@ -16,7 +16,7 @@ import {
 import StorageQuotaGauge from "@/components/catalog/StorageQuotaGauge";
 import { StorageQuota, CatalogTrack } from "@/components/catalog/types";
 import { parseFilenameHeuristics } from "@/lib/catana/audio-parser";
-import { identifyDspPlatform } from "@/lib/catana/dsp-extractor";
+import { identifyDspPlatform } from "@/lib/catana/dsp-platform";
 
 interface DedicatedUploadClientProps {
   storageQuota: StorageQuota | null;
