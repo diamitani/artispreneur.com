@@ -11,6 +11,8 @@
  * <200ms with zero authentication overhead.
  */
 
+import { safeRemoteFetch } from "./safe-remote-fetch";
+
 export type DspPlatform = "soundcloud" | "youtube" | "spotify" | "apple_music" | "bandcamp" | "other";
 
 export interface ExtractedDspMetadata {
@@ -28,14 +30,41 @@ export interface ExtractedDspMetadata {
 /**
  * Identify platform from streaming URL
  */
-export function identifyDspPlatform(url: string): DspPlatform {
-  const lower = url.toLowerCase();
-  if (lower.includes("soundcloud.com")) return "soundcloud";
-  if (lower.includes("youtube.com") || lower.includes("youtu.be")) return "youtube";
-  if (lower.includes("spotify.com")) return "spotify";
-  if (lower.includes("music.apple.com") || lower.includes("itunes.apple.com")) return "apple_music";
-  if (lower.includes("bandcamp.com")) return "bandcamp";
+const DSP_HOSTS = [
+  "soundcloud.com", "youtube.com", "youtu.be", "music.youtube.com",
+  "open.spotify.com", "music.apple.com", "itunes.apple.com",
+  "bandcamp.com", "audiomack.com",
+];
+
+function allowedDspHost(hostname: string): boolean {
+  return DSP_HOSTS.some((host) => hostname === host || hostname.endsWith(`.${host}`));
+}
+
+/** Reject lookalike hosts and all non-HTTPS DSP URLs before any network fetch. */
+export function identifyDspPlatform(raw: string): DspPlatform {
+  let hostname: string;
+  try {
+    const url = new URL(raw);
+    hostname = url.hostname.toLowerCase();
+    if (url.protocol !== "https:" || url.username || url.password || !allowedDspHost(hostname)) return "other";
+  } catch { return "other"; }
+  if (hostname === "soundcloud.com" || hostname.endsWith(".soundcloud.com")) return "soundcloud";
+  if (hostname === "youtu.be" || hostname === "youtube.com" || hostname.endsWith(".youtube.com")) return "youtube";
+  if (hostname === "open.spotify.com") return "spotify";
+  if (hostname === "music.apple.com" || hostname === "itunes.apple.com") return "apple_music";
+  if (hostname === "bandcamp.com" || hostname.endsWith(".bandcamp.com")) return "bandcamp";
   return "other";
+}
+
+async function fetchOembed(url: string): Promise<Record<string, string> | null> {
+  const response = await safeRemoteFetch(url, {
+    headers: { "User-Agent": "Artispreneur-Bot/1.0" },
+    maxBytes: 128 * 1024,
+    maxRedirects: 0,
+    allowedHost: allowedDspHost,
+  });
+  if (response.status < 200 || response.status >= 300) return null;
+  return JSON.parse(response.body.toString("utf8")) as Record<string, string>;
 }
 
 /**
@@ -71,13 +100,8 @@ function parseArtistAndTitle(rawTitle: string, rawAuthor?: string): { title: str
 async function extractSoundCloud(url: string): Promise<ExtractedDspMetadata | null> {
   try {
     const oembedUrl = `https://soundcloud.com/oembed?url=${encodeURIComponent(url)}&format=json`;
-    const res = await fetch(oembedUrl, {
-      headers: { "User-Agent": "Artispreneur-Bot/1.0" },
-      signal: AbortSignal.timeout(8000),
-    });
-
-    if (!res.ok) return null;
-    const data = await res.json();
+    const data = await fetchOembed(oembedUrl);
+    if (!data) return null;
 
     const { title, artist } = parseArtistAndTitle(data.title || "", data.author_name || "");
 
@@ -102,13 +126,8 @@ async function extractSoundCloud(url: string): Promise<ExtractedDspMetadata | nu
 async function extractYouTube(url: string): Promise<ExtractedDspMetadata | null> {
   try {
     const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`;
-    const res = await fetch(oembedUrl, {
-      headers: { "User-Agent": "Artispreneur-Bot/1.0" },
-      signal: AbortSignal.timeout(8000),
-    });
-
-    if (!res.ok) return null;
-    const data = await res.json();
+    const data = await fetchOembed(oembedUrl);
+    if (!data) return null;
 
     // Extract video ID from URL
     let videoId = "";
@@ -143,13 +162,8 @@ async function extractYouTube(url: string): Promise<ExtractedDspMetadata | null>
 async function extractSpotify(url: string): Promise<ExtractedDspMetadata | null> {
   try {
     const oembedUrl = `https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`;
-    const res = await fetch(oembedUrl, {
-      headers: { "User-Agent": "Artispreneur-Bot/1.0" },
-      signal: AbortSignal.timeout(8000),
-    });
-
-    if (!res.ok) return null;
-    const data = await res.json();
+    const data = await fetchOembed(oembedUrl);
+    if (!data) return null;
 
     const { title, artist } = parseArtistAndTitle(data.title || "", "");
 
@@ -177,15 +191,16 @@ async function extractSpotify(url: string): Promise<ExtractedDspMetadata | null>
  */
 async function extractOpenGraph(url: string, platform: DspPlatform): Promise<ExtractedDspMetadata | null> {
   try {
-    const res = await fetch(url, {
+    const res = await safeRemoteFetch(url, {
       headers: {
         "User-Agent": "Mozilla/5.0 (compatible; ArtispreneurBot/1.0; +https://artispreneur.com)",
       },
-      signal: AbortSignal.timeout(8000),
+      maxBytes: 512 * 1024,
+      maxRedirects: 0,
+      allowedHost: allowedDspHost,
     });
-
-    if (!res.ok) return null;
-    const html = await res.text();
+    if (res.status < 200 || res.status >= 300) return null;
+    const html = res.body.toString("utf8");
 
     const ogTitleMatch = /<meta\s+property=["']og:title["']\s+content=["']([^"']+)["']/i.exec(html) ||
       /<meta\s+name=["']title["']\s+content=["']([^"']+)["']/i.exec(html);
@@ -216,6 +231,11 @@ async function extractOpenGraph(url: string, platform: DspPlatform): Promise<Ext
  */
 export async function extractDspMetadata(url: string): Promise<ExtractedDspMetadata | null> {
   const platform = identifyDspPlatform(url);
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password ||
+      !allowedDspHost(parsed.hostname.toLowerCase())) return null;
+  } catch { return null; }
 
   switch (platform) {
     case "soundcloud": {
