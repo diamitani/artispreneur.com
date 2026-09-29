@@ -49,7 +49,8 @@ export async function POST(req: NextRequest) {
   const event = body?.event;
   if (!event || typeof event !== "object" ||
       typeof event.type !== "string" || !ACCOUNT_EVENTS.has(event.type) ||
-      typeof event.app_user_id !== "string" || !UUID_RE.test(event.app_user_id) ||
+      typeof event.app_user_id !== "string" ||
+      !event.app_user_id.trim() || event.app_user_id.length > 128 ||
       typeof event.id !== "string" || !UUID_RE.test(event.id) ||
       (event.product_id != null && typeof event.product_id !== "string") ||
       (event.entitlement_ids != null && (!Array.isArray(event.entitlement_ids) ||
