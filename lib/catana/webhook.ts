@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { safeRemoteFetch } from "./safe-remote-fetch";
 
 export interface CatalogueWebhookPayload<T = Record<string, unknown>> {
   event_id: string;
@@ -65,7 +66,7 @@ export async function dispatchCatalogueWebhook<T = Record<string, unknown>>(opti
   // Attempt delivery (up to 2 attempts for transient errors)
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      const res = await fetch(url, {
+      const res = await safeRemoteFetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -77,11 +78,12 @@ export async function dispatchCatalogueWebhook<T = Record<string, unknown>>(opti
           "User-Agent": "Catana-Catalogue-Agent/1.0",
         },
         body: bodyString,
-        signal: AbortSignal.timeout(10000),
+        maxBytes: 64 * 1024,
+        maxRedirects: 0,
       });
 
       lastStatus = res.status;
-      if (res.ok) {
+      if (res.status >= 200 && res.status < 300) {
         return {
           success: true,
           statusCode: res.status,
@@ -95,13 +97,13 @@ export async function dispatchCatalogueWebhook<T = Record<string, unknown>>(opti
         return {
           success: false,
           statusCode: res.status,
-          error: `Webhook destination returned ${res.status}: ${res.statusText}`,
+          error: `Webhook destination returned ${res.status}`,
           eventId,
           deliveryTimeMs: Date.now() - startTime,
         };
       }
 
-      lastError = `Status ${res.status}: ${res.statusText}`;
+      lastError = `Status ${res.status}`;
     } catch (err) {
       lastError = err instanceof Error ? err.message : String(err);
     }

@@ -10,7 +10,7 @@ import { dispatchCatalogueWebhook } from "@/lib/catana/webhook";
 export const runtime = "nodejs";
 
 const WebhookTestSchema = z.object({
-  target_url: z.string().url("Valid webhook URL is required"),
+  target_url: z.string().url("Valid HTTPS webhook URL is required"),
   event_type: z
     .enum([
       "catalogue.track.ingested",
