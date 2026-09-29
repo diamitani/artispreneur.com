@@ -462,7 +462,7 @@ export default function EpkManagerDashboard() {
                   srcDoc={selectedEpk.htmlOutput}
                   title="EPK Live Preview"
                   className="h-[680px] w-full border-0 bg-zinc-950"
-                  sandbox="allow-scripts allow-same-origin"
+                  sandbox=""
                 />
               </div>
             )}

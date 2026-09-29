@@ -327,6 +327,30 @@ export function generateDesignSystem(template: EpkTemplateType, genre: string) {
   }
 }
 
+/** Escape text and double-quoted attribute values before interpolation into HTML. */
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[char]!);
+}
+
+/** Only absolute HTTPS links are rendered. No relative, script, data or credentials. */
+function safeHttpsHref(raw: string | undefined): string | null {
+  if (!raw) return null;
+  try {
+    const url = new URL(raw.trim());
+    if (url.protocol !== "https:" || !url.hostname || url.username || url.password) return null;
+    return escapeHtml(url.href);
+  } catch { return null; }
+}
+
+function safeMailtoHref(raw: string): string | null {
+  // Mailto is built from one address, not a caller-supplied mailto URI.
+  const email = raw.trim();
+  if (!/^[^\s@<>"'()?,;:]+@[^\s@<>"'()?,;:]+\.[^\s@<>"'()?,;:]+$/.test(email)) return null;
+  return escapeHtml(`mailto:${email}`);
+}
+
 /**
  * 11. GENERATE FINAL EPK OUTPUT: Standalone responsive HTML & Print-ready PDF markup
  */
@@ -339,12 +363,15 @@ export function generateEpkHtml(
   press: { outlet: string; quote: string; url: string }[],
   ds: ReturnType<typeof generateDesignSystem>
 ): { html: string; pdfHtml: string } {
-  const name = inputs.artistName;
-  const genre = inputs.genreMain;
-  const city = inputs.currentCity || inputs.birthCity || "Location not provided";
-  const email = inputs.emailAddress;
+  const name = escapeHtml(inputs.artistName);
+  const genre = escapeHtml(inputs.genreMain);
+  const city = escapeHtml(inputs.currentCity || inputs.birthCity || "Location not provided");
+  const email = escapeHtml(inputs.emailAddress);
+  const mailto = safeMailtoHref(inputs.emailAddress);
+  const bookingSubject = encodeURIComponent(`Booking Inquiry: ${inputs.artistName}`);
+  const bookingSubjectLong = encodeURIComponent(`Booking Inquiry for ${inputs.artistName}`);
   const pro = inputs.proRegistered?.trim();
-  const verifiedPro = pro && !/^(not sure|unknown|none|n\/a)$/i.test(pro) ? pro : undefined;
+  const verifiedPro = pro && !/^(not sure|unknown|none|n\/a)$/i.test(pro) ? escapeHtml(pro) : undefined;
 
   const html = `<!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
@@ -420,11 +447,11 @@ export function generateEpkHtml(
 <body>
   <div class="container">
     <header>
-      <span class="badge">Official Press Kit · ${template.replace("_", " ").toUpperCase()}</span>
+      <span class="badge">Official Press Kit · ${escapeHtml(template.replace("_", " ").toUpperCase())}</span>
       <h1>${name}</h1>
-      <p class="tagline">${bios.tagline}</p>
+      <p class="tagline">${escapeHtml(bios.tagline)}</p>
       <div class="nav-actions">
-        <a href="mailto:${email}?subject=Booking Inquiry: ${encodeURIComponent(name)}" class="btn btn-primary">Book ${name}</a>
+        ${mailto ? `<a href="${mailto}?subject=${bookingSubject}" class="btn btn-primary">Book ${name}</a>` : ""}
         ${inputs.spotifyLink || inputs.appleMusicLink || inputs.soundcloudLink || inputs.youtubeLink ? `<a href="#discography" class="btn btn-outline">Music Links</a>` : ""}
         ${inputs.technicalRider || inputs.performanceRider || inputs.hospitalityRider ? `<a href="#rider" class="btn btn-outline">Rider</a>` : ""}
       </div>
@@ -446,30 +473,30 @@ export function generateEpkHtml(
       <section class="grid-2">
         <div class="card">
           <h3>Artist Biography</h3>
-          <p style="white-space: pre-line; color: #d4d4d8; font-size: 0.95rem;">${bios.pressBio}</p>
+          <p style="white-space: pre-line; color: #d4d4d8; font-size: 0.95rem;">${escapeHtml(bios.pressBio)}</p>
         </div>
         <div class="card">
           <h3>Sonic Identity & Themes</h3>
-          <p style="color: #d4d4d8; font-size: 0.95rem;">${inputs.musicTheme || bios.shortBio}</p>
+          <p style="color: #d4d4d8; font-size: 0.95rem;">${escapeHtml(inputs.musicTheme || bios.shortBio)}</p>
           
-          ${inputs.influences ? `<h4 style="margin-top: 1.5rem; font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted);">Influences</h4><p>${inputs.influences}</p>` : ""}
+          ${inputs.influences ? `<h4 style="margin-top: 1.5rem; font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted);">Influences</h4><p>${escapeHtml(inputs.influences)}</p>` : ""}
 
           <h4 style="margin-top: 1.5rem; font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted);">Social Links</h4>
           <div style="margin-top: 0.5rem;">
-            ${socials.map((s) => `<div style="display: flex; justify-content: space-between; font-size: 0.85rem; padding: 0.35rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><span>${s.platform}</span><span style="font-weight: 700; color: #fff;"><a href="${s.url}" style="color: #fff;">Visit</a></span></div>`).join("")}
+            ${socials.map((s) => { const href = safeHttpsHref(s.url); return href ? `<div style="display: flex; justify-content: space-between; font-size: 0.85rem; padding: 0.35rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><span>${escapeHtml(s.platform)}</span><span style="font-weight: 700; color: #fff;"><a href="${href}" style="color: #fff;">Visit</a></span></div>` : ""; }).join("")}
           </div>
         </div>
       </section>
 
       <!-- Only provided links and rider details are shown. -->
       ${inputs.spotifyLink || inputs.appleMusicLink || inputs.soundcloudLink || inputs.youtubeLink ? `<section id="discography" class="card" style="margin-bottom: 3rem;"><h3>Music Links</h3>
-        ${([ ["Spotify", inputs.spotifyLink], ["Apple Music", inputs.appleMusicLink], ["SoundCloud", inputs.soundcloudLink], ["YouTube", inputs.youtubeLink] ] as const).filter(([, url]) => url).map(([label, url]) => `<p><a href="${url}">${label}</a></p>`).join("")}
+        ${([ ["Spotify", inputs.spotifyLink], ["Apple Music", inputs.appleMusicLink], ["SoundCloud", inputs.soundcloudLink], ["YouTube", inputs.youtubeLink] ] as const).map(([label, url]) => { const href = safeHttpsHref(url); return href ? `<p><a href="${href}">${label}</a></p>` : ""; }).join("")}
       </section>` : ""}
-      ${press.length ? `<section class="card"><h3>Press Links</h3>${press.map((p) => `<p><a href="${p.url}">${p.url}</a></p>`).join("")}</section>` : ""}
+      ${press.length ? `<section class="card"><h3>Press Links</h3>${press.map((p) => { const href = safeHttpsHref(p.url); return href ? `<p><a href="${href}">${escapeHtml(p.url)}</a></p>` : ""; }).join("")}</section>` : ""}
       ${inputs.technicalRider || inputs.performanceRider || inputs.hospitalityRider ? `<section class="card" id="rider"><h3>Live Show & Rider</h3>
-        ${inputs.technicalRider ? `<p><strong>Technical:</strong> ${inputs.technicalRider}</p>` : ""}
-        ${inputs.performanceRider ? `<p><strong>Performance:</strong> ${inputs.performanceRider}</p>` : ""}
-        ${inputs.hospitalityRider ? `<p><strong>Hospitality:</strong> ${inputs.hospitalityRider}</p>` : ""}
+        ${inputs.technicalRider ? `<p><strong>Technical:</strong> ${escapeHtml(inputs.technicalRider)}</p>` : ""}
+        ${inputs.performanceRider ? `<p><strong>Performance:</strong> ${escapeHtml(inputs.performanceRider)}</p>` : ""}
+        ${inputs.hospitalityRider ? `<p><strong>Hospitality:</strong> ${escapeHtml(inputs.hospitalityRider)}</p>` : ""}
       </section>` : ""}
 
       <!-- Direct Booking Card -->
@@ -478,9 +505,7 @@ export function generateEpkHtml(
         <p style="max-width: 600px; margin: 0.5rem auto 1.5rem; color: var(--text-muted); font-size: 0.95rem;">
           For booking inquiries, use the contact below.
         </p>
-        <a href="mailto:${email}?subject=Booking Inquiry for ${encodeURIComponent(name)}" class="btn btn-primary" style="font-size: 1.1rem; padding: 1rem 2.5rem;">
-          Inquire: ${email}
-        </a>
+        ${mailto ? `<a href="${mailto}?subject=${bookingSubjectLong}" class="btn btn-primary" style="font-size: 1.1rem; padding: 1rem 2.5rem;">Inquire: ${email}</a>` : `<p>Contact: ${email}</p>`}
       </section>
     </main>
 
