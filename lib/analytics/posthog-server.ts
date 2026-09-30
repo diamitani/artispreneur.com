@@ -60,3 +60,20 @@ export async function flushAnalytics(): Promise<void> {
   if (!client) return;
   await client.flush();
 }
+
+/**
+ * Track a server event and flush immediately, never throwing.
+ * Use in request paths where analytics must be best-effort.
+ */
+export async function trackAndFlush(
+  userId: string,
+  event: string,
+  properties?: Record<string, unknown>,
+): Promise<void> {
+  try {
+    trackServerEvent(userId, event, properties);
+    await flushAnalytics();
+  } catch {
+    // Analytics is best-effort; never break the request path.
+  }
+  }
