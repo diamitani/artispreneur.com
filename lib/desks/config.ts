@@ -221,6 +221,99 @@ export function deskDefinition(baseKind: string | null | undefined): DeskDefinit
   return DESKS[(baseKind as DeskKind) in DESKS ? (baseKind as DeskKind) : "main"];
 }
 
+/** Label-side starters are opt-in. They do not provision shared roster access. */
+export const LABEL_STARTERS: Record<DeskKind, DeskStarter[]> = {
+  "main": [
+    {
+      "title": "Weekly label priorities",
+      "prompt": "I work on label operations. Turn my supplied roster updates into a weekly action board grouped by artist and release: task, owner, due date, dependency, risk and next decision. Start with a usable draft from what I provide; mark missing owners or dates as needs confirmation. Keep artists separate. Save the board as a draft plan."
+    },
+    {
+      "title": "Partner-label status report",
+      "prompt": "Turn my supplied partner-label updates into a concise weekly status report: releases on track, blocked assets, approvals needed, decisions for the distributor and next-week priorities. Separate confirmed facts from missing updates. Do not imply a release is delivered or approved without evidence. Save a draft report."
+    },
+    {
+      "title": "New artist handoff",
+      "prompt": "Build a label-side artist handoff checklist from my supplied brief: contacts, artist facts, master and artwork links, release IDs, territories, rights approvals, budget and campaign owners. Make a useful draft now and flag missing facts instead of inventing them. Save a draft checklist; do not change my personal artist profile."
+    }
+  ],
+  "business": [
+    {
+      "title": "Campaign budget review",
+      "prompt": "Use my supplied release budget and actual spend to produce a budget-versus-actual table, remaining commitments, variance and decisions needed. Keep currency and reporting period explicit; calculate only from supplied figures and label estimates. If figures are missing, create a blank review structure, not invented totals. Save a draft budget."
+    },
+    {
+      "title": "Publishing data handoff",
+      "prompt": "Prepare a publishing administration handoff checklist from my supplied song data: writers, agreed splits, publisher/admin, identifiers, territories and missing permissions. Keep composition rights separate from master rights. Flag missing or conflicting shares; never invent ownership or claim registration is complete. Save a draft checklist for human review."
+    },
+    {
+      "title": "Approval and rights log",
+      "prompt": "Turn my supplied release agreements and approvals into a review log: right or deliverable, source, territory, term, approval owner, status and unresolved question. Quote only supplied terms; do not interpret uncertain legal clauses as cleared rights. Flag lawyer review. Save a draft checklist, not a signed contract."
+    }
+  ],
+  "press": [
+    {
+      "title": "Roster artist EPK",
+      "prompt": "Prepare a press-facing EPK draft for one roster artist using only facts and links I supply: short and long bio, release story, approved credits, music, photos and contact. Separate missing assets into a checklist. Use the EPK tools if available; never fabricate quotes, audience counts, credits or a download URL. Save the draft and report what was actually created."
+    },
+    {
+      "title": "Album press announcement",
+      "prompt": "Draft an album announcement from my supplied artist, title, dates, label, credits, approved quotes and asset links. Include a short media email and asset checklist. Use needs confirmation for missing facts and omit unsupplied quotes. Do not send or publish anything. Save a draft press release."
+    },
+    {
+      "title": "Catalog reissue story",
+      "prompt": "Draft a press story for a catalog reissue or archival live recording using my supplied original-release facts, new format, remaster details, credits, rights approval and release date. Distinguish original history from what is new. Never invent first-ever claims or remaster credits. Save a draft press release and missing-source checklist."
+    }
+  ],
+  "release": [
+    {
+      "title": "Two-single album rollout",
+      "prompt": "I manage a label album campaign with two lead singles, an announcement window and an album-release target. Use the dates and artist facts I supply to draft a backward-planned rollout: milestones, owners, dependencies, daily-post themes, asset and marketing checklist. If exact dates are missing, use relative weeks and mark proposed dates unconfirmed. Validate any supplied weekday/date pair. Confirm distributor and pitching lead times from our current requirements, not a generic guarantee. Save a draft rollout plan."
+    },
+    {
+      "title": "Release metadata readiness",
+      "prompt": "Audit my supplied release metadata and assets for delivery readiness. Make a track-level checklist for titles, versions, artist credits, ISRCs, writers, explicit flags and masters, plus release-level UPC, label, P/C credits, artwork, territories and dates. Keep recording IDs distinct from release IDs. Mark missing or conflicting values, reference current distributor specs if supplied, and save a draft checklist. Do not submit to a distributor or claim DDEX compliance."
+    },
+    {
+      "title": "Reissue delivery handoff",
+      "prompt": "Prepare a delivery handoff for my catalog reissue or live album from supplied facts: original and new versions, format, track sequence, existing recording IDs, release identifier, credits, assets, territories and rights approvals. Flag identifier or rights questions for the distributor; do not assign new codes by guesswork. Save a draft checklist."
+    }
+  ],
+  "booking": [
+    {
+      "title": "Roster booking pitch",
+      "prompt": "Draft a booking email for one roster artist from supplied city, routing window, genre, confirmed draw, live clips and EPK. If targets are needed, search the directory before naming venues or contacts and show source links; otherwise draft without invented recipients. Mark missing draw as unconfirmed. Save a draft pitch; do not send."
+    },
+    {
+      "title": "Regional tour feasibility",
+      "prompt": "Build a regional tour feasibility draft from my supplied artist, home base, date window, budget and confirmed draw. Search the directory for sourced venue targets. Show routing assumptions, travel gaps, cost inputs and questions for the booking agent; do not invent availability, guarantees or contacts. Save a draft tour plan."
+    },
+    {
+      "title": "Show announcement handoff",
+      "prompt": "Turn my supplied confirmed show dates, venue links, ticket links and approved assets into a booking-to-marketing handoff: artist, date, market, announcement embargo, contact owner and missing asset. Keep unconfirmed dates in a separate section. Save a draft checklist; do not publish announcements."
+    }
+  ],
+  "content": [
+    {
+      "title": "Multi-artist content calendar",
+      "prompt": "Turn my supplied artist/release briefs and approved dates into a two-week label content calendar with artist, platform, post purpose, caption, asset needed, owner and approval status. Keep each artist voice and facts separate. Flag missing assets and embargoes. Save a draft plan; do not post."
+    },
+    {
+      "title": "Single campaign copy pack",
+      "prompt": "Draft a single-release copy pack from the supplied artist voice, song story, approved facts, date and links: announcement, teaser, release-day and follow-up captions for the platforms I name. Do not invent lyrics, quotes or success claims. Mark missing links and save a draft caption set for approval."
+    },
+    {
+      "title": "Campaign results brief",
+      "prompt": "Use the campaign metrics I supply to write a weekly results brief: source, reporting period, spend, reach, clicks and conversions where available, calculated rates, changes and next experiment. Keep paid and organic separate; do not claim revenue attribution or causality without evidence. If no data is supplied, save a blank reporting checklist rather than fabricated results."
+    }
+  ]
+};
+
+export function deskStarters(baseKind: string, audience: "artist" | "label"): DeskStarter[] {
+  const def = deskDefinition(baseKind);
+  return audience === "label" ? LABEL_STARTERS[def.kind] : def.starters;
+}
+
 export function isItemType(v: unknown): v is ItemType {
   return typeof v === "string" && v in ITEM_TYPES;
 }
@@ -235,6 +328,9 @@ export function buildDeskBrief(deskName: string, baseKind: string): string {
   const types = def.itemTypes.map((t) => `${t} (${ITEM_TYPES[t]})`).join(", ");
   return (
     `\n\nDesk context:\n- ${def.brief}\n- Desk name: "${deskName}".\n` +
+    `- If the user is acting for a label or roster, use the supplied artist/release context, not the account owner's personal artist profile. Keep projects and rights separate. Do not imply shared seats or integrations exist.\n` +
+    `- Draft-first: use available facts to produce a useful draft or checklist. Mark unknowns explicitly; ask at most one blocking question before drafting. Never invent credits, identifiers, dates, money, rights or contacts. Require review before any sending, publishing, submission or spend.\n` +
+    `- Save substantive drafts with create_document, but report a save or export only after the tool confirms it. Never invent sandbox links or download URLs.\n` +
     `- Everything you create with create_document is saved to this desk's Library and Canvas automatically. ` +
     `Pass the best-fitting \`type\` from: ${types}, or another valid type if clearly better.`
   );
