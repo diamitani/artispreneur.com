@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChatsCircle, Files, SidebarSimple, SquaresFour, DownloadSimple } from "@phosphor-icons/react";
-import { ITEM_TYPES, deskDefinition, type DeskItem, type DeskStarter, type ItemType } from "@/lib/desks/config";
+import { ITEM_TYPES, deskDefinition, deskStarters, type DeskItem, type DeskStarter, type ItemType } from "@/lib/desks/config";
 import { cn } from "@/lib/utils";
 import { getSkill } from "@/lib/skills/catalog";
 import { AgentPortabilityModal } from "@/components/agent/AgentPortabilityModal";
@@ -36,6 +36,7 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
   const [highlightId, setHighlightId] = useState<string | null>(null);
   const [chatRequest, setChatRequest] = useState<ChatRequest | null>(null);
   const [portabilityOpen, setPortabilityOpen] = useState(false);
+  const [audience, setAudience] = useState<"artist" | "label">("artist");
   const nonce = useRef(0);
 
   // "chat" is a tab only on narrow screens; on wide screens chat is a side panel.
@@ -138,7 +139,7 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
 
   const { desk, items, conversations } = data;
   const def = deskDefinition(desk.base_kind);
-  const starters: DeskStarter[] = def.starters;
+  const starters: DeskStarter[] = deskStarters(desk.base_kind, audience);
   const editing = items.find((i) => i.id === editingId) ?? null;
   const finalCount = items.filter((i) => i.status === "final").length;
 
@@ -159,6 +160,18 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
 
   return (
     <div className="flex h-[calc(100dvh-3.5rem)] min-h-0 flex-col">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line bg-bg px-4 py-2 text-xs sm:px-5">
+        <span className="font-semibold text-ink">Starter prompts</span>
+        <div className="flex rounded-ap border border-line p-0.5" role="group" aria-label="Prompt audience">
+          {(["artist", "label"] as const).map((mode) => (
+            <button key={mode} type="button" aria-pressed={audience === mode} onClick={() => setAudience(mode)}
+              className={cn("rounded px-3 py-1.5 font-semibold", audience === mode ? "bg-brand text-white" : "text-ink-soft hover:bg-muted")}>
+              {mode === "artist" ? "Artist" : "Label / roster"}
+            </button>
+          ))}
+        </div>
+        {audience === "label" && <span className="text-ink-soft">Supply the artist and release brief in chat. Drafts need review; nothing is sent automatically.</span>}
+      </div>
       {/* Desk header */}
       <header className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line bg-bg px-4 py-3 sm:px-5">
         <Link
