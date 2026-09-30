@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { ITEM_STATUSES, ITEM_TYPE_IDS } from "@/lib/desks/config";
 import { dbError, deskContext, getOwnedDesk, isUuid, nextCanvasSlot } from "@/lib/desks/server";
+import { trackAndFlush } from "@/lib/analytics/posthog-server";
 
 const CreateSchema = z.object({
   type: z.enum(ITEM_TYPE_IDS as [string, ...string[]]).default("note"),
@@ -40,5 +41,10 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     )
     .single();
   if (error) return dbError(error, "add the item");
+  await trackAndFlush(user.id, "deliverable_saved", {
+    desk_id: desk.id,
+    type: data.type,
+    source: "manual",
+  });
   return NextResponse.json({ item: data }, { status: 201 });
 }
