@@ -69,17 +69,17 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       {
         title: "Plan my week",
         prompt:
-          "Help me plan my week as an independent artist. Ask me what I'm working on (release, shows, content, business) and my hours available, then give me a prioritized plan with the 3 things that matter most.",
+          "Help me plan my week as an independent artist. Draft a prioritized plan with the 3 things that matter most from what you know about me (releases, shows, content, business), mark anything you need me to confirm, and ask at most one question.",
       },
       {
         title: "90-day career plan",
         prompt:
-          "Build me a 90-day career plan: goals, milestones by month, and the weekly habits that get me there. Ask me where I am now (releases, audience, income) and what I want in 90 days first.",
+          "Build me a 90-day career plan: goals, milestones by month, and the weekly habits that get me there. Draft it from where I am now, mark assumptions as [CONFIRM: ...], and ask at most one question.",
       },
       {
         title: "What should I do next?",
         prompt:
-          "Audit where my music career is and tell me the single highest-leverage next move. Ask me 3 quick questions about my releases, audience, and goals first.",
+          "Audit where my music career is and tell me the single highest-leverage next move. Use what you know about my releases, audience, and goals; mark what you need confirmed.",
       },
     ],
     brief:
@@ -95,17 +95,17 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       {
         title: "Artist business plan",
         prompt:
-          "Write my one-page artist business plan: revenue streams, costs, 12-month goals, and the numbers I need to hit. Ask me about my current income sources and expenses first.",
+          "Write my one-page artist business plan: revenue streams, costs, 12-month goals, and the numbers I need to hit. Draft it with typical ranges for an artist at my stage and mark what I should replace with my real numbers.",
       },
       {
         title: "Draft a split sheet",
         prompt:
-          "Draft a split sheet for my upcoming collaboration with standard terms and what each field means. Ask me for the song title, collaborators, roles, and agreed percentages first.",
+          "Draft a split sheet for my next collaboration with standard terms and what each field means. Use [CONFIRM: ...] placeholders for song title, collaborators, roles, and percentages so I can fill them in.",
       },
       {
         title: "Release budget",
         prompt:
-          "Build a release budget for my next single or EP: line items, low/typical/high ranges, and where to save. Ask me what I'm releasing and my total budget first.",
+          "Build a release budget for a single or EP: line items, low/typical/high ranges, and where to save. Draft it with typical ranges and mark what to adjust for my release and total budget.",
       },
     ],
     brief:
@@ -121,17 +121,17 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       {
         title: "Write my artist bio",
         prompt:
-          "Write my artist bio in three lengths: a one-line tagline, a 150-word Spotify bio, and a 300-word press bio. Ask me for my artist name, genre, and biggest credits first.",
+          "Write my artist bio in three lengths: a one-line tagline, a 150-word Spotify bio, and a 300-word press bio. Draft from what you know about me and mark credits or facts I need to confirm - only use numbers and credits I have given you.",
       },
       {
         title: "Build my EPK",
         prompt:
-          "Build my EPK. Ask me which audience it's for (press, booking, brands, festivals) and gather my facts first — only use numbers and credits I give you.",
+          "Build my EPK. Default to the general audience (press/labels/playlists) unless I say otherwise, draft it from my known facts with [CONFIRM: ...] placeholders, and only use numbers and credits I give you.",
       },
       {
         title: "Press release",
         prompt:
-          "Write a press release for my upcoming release. Ask me for the title, release date, the story behind it, and any quotes or credits first.",
+          "Write a press release for my upcoming release. Draft it with [CONFIRM: ...] placeholders for title, date, the story, and any quotes, so I only fill in the blanks.",
       },
     ],
     brief:
@@ -147,17 +147,17 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       {
         title: "Plan my next release",
         prompt:
-          "Build me a release rollout plan for my next single: 4-week timeline, drop-week checklist, and what to post each day. Ask me for the release date and genre first.",
+          "Build me a release rollout plan for my next single: 4-week timeline, drop-week checklist, and what to post each day. Draft it around a typical timeline and mark the release date and genre for me to confirm.",
       },
       {
         title: "Distribution setup",
         prompt:
-          "Walk me through distribution setup for my next release: choosing a distributor, metadata I need (ISRC, credits, splits), and timelines. Ask me what I've released before and which distributor I use, if any.",
+          "Walk me through distribution setup for my next release: choosing a distributor, metadata I need (ISRC, credits, splits), and timelines. Draft the plan and mark what depends on my release history or current distributor.",
       },
       {
         title: "Register my royalties",
         prompt:
-          "Help me make sure I'm collecting all my royalties: PRO registration (ASCAP/BMI/SESAC), The MLC, SoundExchange. Give me a checklist and ask me what I've already registered.",
+          "Help me make sure I'm collecting all my royalties: PRO registration (ASCAP/BMI/SESAC), The MLC, SoundExchange. Give me the checklist and mark which registrations I should confirm as already done.",
       },
     ],
     brief:
@@ -173,17 +173,17 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       {
         title: "Find venues near me",
         prompt:
-          "Find venues I should pitch for my next show and write me a pitch email. Ask me for my city, genre, and typical draw first, then search the directory.",
+          "Find venues I should pitch for my next show and draft a pitch email. Search the directory first; use [CONFIRM: ...] for my city, genre, and typical draw where the pitch needs them.",
       },
       {
         title: "Plan a mini tour",
         prompt:
-          "Plan a 4–6 date regional mini tour: routing, venue targets from the directory, budget, and outreach timeline. Ask me for my home city, dates, and draw first.",
+          "Plan a 4-6 date regional mini tour: routing, venue targets from the directory, budget, and outreach timeline. Draft it around my home city and typical draw, marking what to confirm.",
       },
       {
         title: "Booking follow-up sequence",
         prompt:
-          "Write me a 3-email booking pitch sequence (first pitch, follow-up, last call) for venues. Ask me about my act, draw, and recent shows first.",
+          "Write me a 3-email booking pitch sequence (first pitch, follow-up, last call) for venues. Draft it with [CONFIRM: ...] placeholders for my act, draw, and recent shows.",
       },
     ],
     brief:
@@ -199,17 +199,17 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       {
         title: "5 posts for my single",
         prompt:
-          "Write 5 social posts about my new single, each tailored to a platform (IG, TikTok, X, Threads, YouTube Shorts). Ask me the song title, vibe, and release date first.",
+          "Write 5 social posts about my new single, each tailored to a platform (IG, TikTok, X, Threads, YouTube Shorts). Draft them now and mark the song title, vibe, and release date where I should confirm.",
       },
       {
         title: "Make a promo video",
         prompt:
-          "Make me a 10–15 second vertical promo video for my release (kinetic text, ready for Reels/TikTok/Shorts). Ask me for my artist name, the release title and date, and the vibe first.",
+          "Make me a 10-15 second vertical promo video for my release (kinetic text, ready for Reels/TikTok/Shorts). Build it with what you know and mark artist name, release title, and date for me to confirm.",
       },
       {
         title: "Fan newsletter",
         prompt:
-          "Write this month's fan newsletter: what's new, what's next, and one call to action. Ask me what's happened this month first.",
+          "Write this month's fan newsletter: what's new, what's next, and one call to action. Draft it from my recent activity and mark anything I should confirm.",
       },
     ],
     brief:

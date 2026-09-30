@@ -27,8 +27,13 @@
  *
  * Storage: public.token_budgets (supabase/migrations/006_token_budgets.sql),
  * one row per (user_id, UTC date). Service-role access only — same pattern
- * as the other server-only lib modules. Fail open on DB errors: a budget-table outage
- * must not brick the product; only a genuinely exhausted budget 429s.
+ * as the other server-only lib modules.
+ *
+ * Failure policy (P0, 2026-09-30): fail CLOSED when Supabase is configured
+ * but the budget store errors. An unreadable budget table means spend cannot
+ * be accounted, so handlers return 503 instead of allowing unbudgeted spend.
+ * Fail open only when Supabase is entirely unconfigured (dev / honest-mock
+ * mode), where no real gateway spend exists.
  */
 import "server-only";
 import {
@@ -60,6 +65,8 @@ export interface BudgetDecision {
   used: number;
   limit: number;
   remaining: number;
+  /** True when the budget store could not be read; handlers must 503, not 429. */
+  storeError?: boolean;
 }
 
 function todayUtc(): string {
@@ -71,6 +78,27 @@ function warnOnce(message: string): void {
   if (!warnedNoSupabase) {
     warnedNoSupabase = true;
     console.warn(`[budgets] ${message}`);
+  }
+}
+
+/** Usage ratio at which a budget_warning spend alert fires. */
+const BUDGET_WARNING_RATIO = 0.8;
+
+/**
+ * Best-effort PostHog spend signal. Never throws and never affects the
+ * budget decision; the dynamic import keeps analytics out of the hot path
+ * when it is not configured.
+ */
+async function emitSpendEvent(
+  userId: string,
+  event: "budget_exhausted" | "budget_store_error" | "budget_warning",
+  properties: Record<string, unknown>,
+): Promise<void> {
+  try {
+    const { trackAndFlush } = await import("./analytics/posthog-server");
+    await trackAndFlush(userId, event, properties);
+  } catch {
+    // Analytics must never change a budget outcome.
   }
 }
 
@@ -119,8 +147,10 @@ async function readBudgetRow(userId: string): Promise<{
  * `reserveTokens` immediately. Call at the TOP of the handler.
  *
  * Returns { allowed: false } when the reserve would exceed the daily limit
- * (caller responds 429). Fail open (allowed) when Supabase is unconfigured
- * or the budget store errors — honest-mock mode shouldn't hard-block.
+ * (caller responds 429). Fails closed with { allowed: false, storeError:
+ * true } (caller responds 503) when Supabase is configured but the budget
+ * store errors - unaccounted spend is worse than a paused request. Fails
+ * open only when Supabase is entirely unconfigured (dev / honest-mock).
  */
 export async function checkAndReserveBudget(
   userId: string,
@@ -139,6 +169,9 @@ export async function checkAndReserveBudget(
   try {
     const { used, limit } = await readBudgetRow(userId);
     if (used + reserveTokens > limit) {
+      await emitSpendEvent(userId, "budget_exhausted", {
+        used, limit, reserve_tokens: reserveTokens,
+      });
       return { allowed: false, used, limit, remaining: Math.max(limit - used, 0) };
     }
     const sb = createServiceClient();
@@ -148,20 +181,30 @@ export async function checkAndReserveBudget(
       .eq("user_id", userId)
       .eq("budget_date", todayUtc());
     if (error) throw error;
+    const remaining = limit - used - reserveTokens;
+    if (remaining <= limit * (1 - BUDGET_WARNING_RATIO)) {
+      await emitSpendEvent(userId, "budget_warning", {
+        used: used + reserveTokens, limit, remaining,
+      });
+    }
     return {
       allowed: true,
       used: used + reserveTokens,
       limit,
-      remaining: limit - used - reserveTokens,
+      remaining,
     };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
-    console.error("[budgets] check/reserve failed (fail open):", message);
+    console.error("[budgets] check/reserve failed (fail closed):", message);
+    await emitSpendEvent(userId, "budget_store_error", {
+      reserve_tokens: reserveTokens, error: message.slice(0, 200),
+    });
     return {
-      allowed: true,
+      allowed: false,
+      storeError: true,
       used: 0,
-      limit: DEFAULT_DAILY_TOKEN_BUDGET,
-      remaining: DEFAULT_DAILY_TOKEN_BUDGET,
+      limit: 0,
+      remaining: 0,
     };
   }
 }

@@ -8,6 +8,7 @@ import {
   type RequestUser,
 } from "@/lib/supabase/server";
 import { DESKS, DESK_KINDS, type ItemType } from "./config";
+import { trackAndFlush } from "@/lib/analytics/posthog-server";
 
 export interface DeskCtx {
   user: RequestUser;
@@ -230,5 +231,10 @@ export async function saveAgentItem(
     return null;
   }
   await sb.from("desks").update({ updated_at: new Date().toISOString() }).eq("id", args.deskId);
+  await trackAndFlush(args.userId, "deliverable_saved", {
+    desk_id: args.deskId,
+    type: args.type,
+    source: "agent",
+  });
   return data.id as string;
 }

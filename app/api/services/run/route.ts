@@ -9,6 +9,7 @@ import {
   settleTokenUsage,
   SERVICE_RUN_RESERVE_TOKENS,
 } from "@/lib/budgets";
+import { trackAndFlush } from "@/lib/analytics/posthog-server";
 
 /**
  * POST /api/services/run — executes an artist-development service.
@@ -44,6 +45,15 @@ export async function POST(req: NextRequest) {
   }
   const budget = await checkAndReserveBudget(user.id, SERVICE_RUN_RESERVE_TOKENS);
   if (!budget.allowed) {
+    if (budget.storeError) {
+      return NextResponse.json(
+        {
+          error:
+            "Spending controls are temporarily unavailable, so this is paused rather than risking unbudgeted spend. Try again in a few minutes.",
+        },
+        { status: 503 },
+      );
+    }
     return NextResponse.json(
       { error: "Daily token budget exhausted. Your budget resets tomorrow." },
       { status: 429 },
@@ -108,6 +118,7 @@ export async function POST(req: NextRequest) {
     });
     // Mock consumed nothing — release the reservation.
     await settleTokenUsage(user.id, SERVICE_RUN_RESERVE_TOKENS, 0);
+    await trackAndFlush(user.id, "service_run_completed", { service, mock: true });
     return NextResponse.json({
       mock: true,
       message:
@@ -163,6 +174,7 @@ export async function POST(req: NextRequest) {
     // Rostr runs consume no gateway tokens — release the reservation
     // (their cost is tracked separately in USD via rostrCostUsd).
     await settleTokenUsage(user.id, SERVICE_RUN_RESERVE_TOKENS, 0);
+    await trackAndFlush(user.id, "service_run_completed", { service, mock: false });
     return NextResponse.json({ mock: false, service, result: data });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";

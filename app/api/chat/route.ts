@@ -107,6 +107,15 @@ export async function POST(req: NextRequest) {
   }
   const budget = await checkAndReserveBudget(user.id, CHAT_RESERVE_TOKENS);
   if (!budget.allowed) {
+    if (budget.storeError) {
+      return NextResponse.json(
+        {
+          error:
+            "Spending controls are temporarily unavailable, so this is paused rather than risking unbudgeted spend. Try again in a few minutes.",
+        },
+        { status: 503 },
+      );
+    }
     return NextResponse.json(
       { error: "Daily token budget exhausted. Your budget resets tomorrow." },
       { status: 429 },

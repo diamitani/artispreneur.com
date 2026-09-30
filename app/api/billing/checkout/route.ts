@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getStripe, STRIPE_CONFIGURED } from "@/lib/stripe";
 import { getRequestUser } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
+import { trackAndFlush } from "@/lib/analytics/posthog-server";
 // Product allowlist (Worker C owns lib/products.ts):
 //   resolveProductSlug(slug) -> canonical slug (marketing slugs map to products)
 //   getProduct(slug) -> Product | undefined
@@ -100,6 +101,12 @@ export async function POST(req: NextRequest) {
       ...(user.email ? { customer_email: user.email } : {}),
       success_url: `${origin}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/billing/cancel`,
+    });
+    await trackAndFlush(user.id, "checkout_started", {
+      product_slug: product.slug,
+      mode,
+      amount_cents: product.amountCents ?? null,
+      currency: (product.currency ?? "usd").toLowerCase(),
     });
     return NextResponse.json({ url: session.url });
   } catch (err) {
