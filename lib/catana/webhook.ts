@@ -42,8 +42,15 @@ export async function dispatchCatalogueWebhook<T = Record<string, unknown>>(opti
   idempotencyKey?: string;
   data: T;
 }): Promise<WebhookDeliveryResult> {
-  const { url, secret = process.env.CATANA_WEBHOOK_SECRET || "catana_wh_default_secret", eventType, data } = options;
+  const { url, secret = process.env.CATANA_WEBHOOK_SECRET, eventType, data } = options;
   const eventId = `evt_${Date.now()}_${crypto.randomBytes(6).toString("hex")}`;
+
+  // Fail closed: a signature made with a shared public default proves nothing,
+  // so receivers could be fed forged events. Refuse to send until configured.
+  if (!secret) {
+    console.error("[catana/webhook] CATANA_WEBHOOK_SECRET is not configured; delivery skipped");
+    return { success: false, error: "Webhook signing is not configured", eventId, deliveryTimeMs: 0 };
+  }
   const occurredAt = new Date().toISOString();
   const idempotencyKey = options.idempotencyKey || `wh:${eventType}:${eventId}`;
 
