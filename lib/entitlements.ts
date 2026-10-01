@@ -1,9 +1,12 @@
 /**
  * Paid-entitlement checks (server-side only).
  *
- * Tier model (Phase 2 — Patrick's locked pricing 2026-09-18):
- *   free       $0            — previews, directory, Academy previews
- *   all_access $99/year      — unlimited service runs, CSV export, 5x token budget (annual only)
+ * Tier model (Phase 2 — Patrick's locked pricing 2026-09-18;
+ * 2026-10-01: all 33 marketplace skills are free for signed-in members):
+ *   free       $0            — previews, directory, Academy previews,
+ *                              all 33 skills free with an account
+ *   all_access $9.99/mo      — 5x token budget, directory CSV export,
+ *                              full Academy. Token usage billed separately.
  *   label      $99/mo/seat   — all of All-Access + roster dashboard, team
  *                              seats, consolidated royalty analytics
  *
@@ -12,11 +15,7 @@
  * "free". Nothing here ever throws.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
-import {
-  DEFAULT_PREVIEW_QUOTA,
-  DIRECTORY_DOWNLOAD_SLUG,
-  resolveProductSlug,
-} from "./products";
+import { DEFAULT_PREVIEW_QUOTA, getProduct, resolveProductSlug } from "./products";
 import { asTier, tierAtLeast, type Tier } from "./tiers";
 
 export interface Profile {
@@ -129,7 +128,7 @@ export async function getPreviewsLeft(
   }
 }
 
-export type ServiceRunReason = "purchase" | "subscription" | "preview" | "none";
+export type ServiceRunReason = "purchase" | "subscription" | "preview" | "free" | "none";
 
 export interface ServiceRunAuthorization {
   allowed: boolean;
@@ -148,6 +147,9 @@ const DENIED: ServiceRunAuthorization = {
  *
  * - Resolve the incoming slug to its canonical product slug (marketing
  *   slugs like "epk-builder" become "create-an-epk" — one product, no dupes).
+ * - Free skills (amountCents 0, i.e. all 33 marketplace skills since
+ *   2026-10-01) -> allow for any signed-in member, reason "free".
+ *   Callers enforce authentication; this gate never allows anonymous runs.
  * - Completed purchase of the product itself -> allow, reason "purchase".
  * - Tier all_access or label -> allow, reason "subscription"
  *   (unlimited runs are the subscription's promise).
@@ -164,6 +166,16 @@ export async function authorizeServiceRun(
 ): Promise<ServiceRunAuthorization> {
   try {
     const productSlug = resolveProductSlug(serviceSlug);
+
+    // Free for members: all 33 marketplace skills (2026-10-01).
+    const product = getProduct(productSlug);
+    if (product && product.billingModel === "one-time" && product.amountCents === 0) {
+      return {
+        allowed: true,
+        reason: "free",
+        previewsLeft: await getPreviewsLeft(sb, userId, productSlug),
+      };
+    }
 
     // Purchase of the product itself.
     if (await hasPurchase(sb, userId, productSlug)) {
@@ -199,26 +211,5 @@ export async function authorizeServiceRun(
     return { allowed: true, reason: "preview", previewsLeft: left - 1 };
   } catch {
     return DENIED;
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* Directory unlock (WL-7)                                             */
-/* ------------------------------------------------------------------ */
-/* Browse/search stays free for everyone. Contact details + CSV export */
-/* unlock with All-Access (or Label), OR a completed one-time purchase */
-/* of directory-download ($19.99). Fail closed.                        */
-
-/** True when the user may see directory contacts and export CSV. */
-export async function hasDirectoryUnlock(
-  sb: SupabaseClient,
-  userId: string,
-): Promise<boolean> {
-  try {
-    if (await hasTierAtLeast(sb, userId, "all_access")) return true;
-    // Mirror skill purchases: one-time directory-download grants export.
-    return hasPurchase(sb, userId, DIRECTORY_DOWNLOAD_SLUG);
-  } catch {
-    return false;
   }
 }

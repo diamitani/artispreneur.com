@@ -7,8 +7,6 @@ import {
 } from "@/lib/products";
 import { CheckoutButton } from "@/components/billing/CheckoutButton";
 import { formatPrice } from "@/components/billing/format";
-import { getSkill } from "@/lib/skills/catalog";
-import { isFlagshipSkill } from "@/lib/skills/flagship";
 
 interface ServicePurchaseActionsProps {
   serviceSlug: string;
@@ -40,17 +38,13 @@ const STYLES = {
 /**
  * Entitlement-aware call-to-action row for a service.
  *
- * Decision logic mirrors authorizeServiceRun (purchase → run; All-Access /
- * Label subscription → run; previews left → free-preview CTA; else buy), but uses the
- * NON-CONSUMING reads (hasPurchase / hasTierAtLeast / getPreviewsLeft) because
- * calling authorizeServiceRun here would burn a free preview on every page
- * view — consumption must happen at actual run time, not render time.
- *
- * Signed in + entitled → "Run it" (/app affordance).
- * Signed in + previews left → "Run free preview (N left)".
- * Signed in + nothing → "Buy $X" (Stripe Checkout).
- * Anonymous → "Buy $X" + "Sign in for a free preview".
- * Services with no purchasable product mapped keep the legacy "Use now".
+ * 2026-10-01: all 33 marketplace skills are free for signed-in members.
+ * Free product → signed in: "Run it"; anonymous: "Sign in to run it free".
+ * Paid products (subscriptions) keep the purchase/subscription/preview
+ * decision logic below, using NON-CONSUMING reads (hasPurchase /
+ * hasTierAtLeast / getPreviewsLeft) because calling authorizeServiceRun
+ * here would burn a free preview on every page view — consumption must
+ * happen at actual run time, not render time.
  */
 export async function ServicePurchaseActions({
   serviceSlug,
@@ -79,25 +73,9 @@ export async function ServicePurchaseActions({
     );
   }
 
-  // WL-2: Lab skills stay visible but do not deep-link a runnable desk.
-  if (getSkill(product.slug) && !isFlagshipSkill(product.slug)) {
-    return (
-      <div className={s.wrapper}>
-        <span className={`${s.primary} pointer-events-none opacity-70`}>Coming soon in Lab</span>
-        <Link href={`/services#request-skill`} className={s.secondary}>
-          Request this skill
-        </Link>
-        <Link href="/services" className={s.secondary}>
-          Browse flagship
-        </Link>
-      </div>
-    );
-  }
-
   const priceLabel = formatPrice(product.amountCents, product.currency);
-  // Flagship only: open the desk that runs the skill, with the starter queued.
-  const runHref = getSkill(product.slug) ? `/app/desks/go?skill=${product.slug}` : "/app";
-  const signinHref = `/login?next=${encodeURIComponent(`/services/${serviceSlug}`)}`;
+  const isFreeSkill =
+    product.billingModel === "one-time" && product.amountCents === 0;
 
   // Degraded mode: without Supabase configured there is no session and no
   // entitlement data — render the anonymous CTAs instead of throwing during
@@ -110,14 +88,22 @@ export async function ServicePurchaseActions({
             Preview
           </Link>
         )}
-        <CheckoutButton
-          slug={product.slug}
-          label={`Buy ${priceLabel}`}
-          className={s.primary}
-        />
-        <Link href={signinHref} className={s.signin}>
-          Sign in for a free preview
-        </Link>
+        {isFreeSkill ? (
+          <Link href="/login" className={s.signin}>
+            Sign in to run it free
+          </Link>
+        ) : (
+          <>
+            <CheckoutButton
+              slug={product.slug}
+              label={`Buy ${priceLabel}`}
+              className={s.primary}
+            />
+            <Link href="/login" className={s.signin}>
+              Sign in for a free preview
+            </Link>
+          </>
+        )}
       </div>
     );
   }
@@ -127,10 +113,34 @@ export async function ServicePurchaseActions({
     data: { user },
   } = await supabase.auth.getUser();
 
+  // Free skills: signed in → run it; anonymous → sign in.
+  if (isFreeSkill) {
+    return (
+      <div className={s.wrapper}>
+        {variant === "card" && (
+          <Link href={`/services/${serviceSlug}`} className={s.secondary}>
+            Preview
+          </Link>
+        )}
+        {user ? (
+          <Link href="/app" className={s.primary}>
+            Run it
+          </Link>
+        ) : (
+          <Link href="/login" className={s.signin}>
+            Sign in to run it free
+          </Link>
+        )}
+        <Link href="/app" className={s.secondary}>
+          Save to workspace
+        </Link>
+      </div>
+    );
+  }
+
   // Primary CTA depends on entitlement; secondary depends on sign-in state.
   // All reads here are non-consuming: fail closed (errors → not entitled).
   let primary: React.ReactNode;
-  let entitled = false;
   if (!user) {
     primary = (
       <CheckoutButton
@@ -146,9 +156,8 @@ export async function ServicePurchaseActions({
     ]);
 
     if (ownPurchase || subscribed) {
-      entitled = true;
       primary = (
-        <Link href={runHref} className={s.primary}>
+        <Link href="/app" className={s.primary}>
           Run it
         </Link>
       );
@@ -156,7 +165,7 @@ export async function ServicePurchaseActions({
       const previewsLeft = await getPreviewsLeft(supabase, user.id, product.slug);
       primary =
         previewsLeft > 0 ? (
-          <Link href={runHref} className={s.primary}>
+          <Link href="/app" className={s.primary}>
             Run free preview ({previewsLeft} left)
           </Link>
         ) : (
@@ -170,16 +179,12 @@ export async function ServicePurchaseActions({
   }
 
   const secondary = !user ? (
-    <Link href={signinHref} className={s.signin}>
+    <Link href="/login" className={s.signin}>
       Sign in for a free preview
     </Link>
-  ) : entitled && getSkill(product.slug) ? (
-    <a href={`/api/skills/${product.slug}/package`} className={s.secondary}>
-      Download package
-    </a>
   ) : (
-    <Link href="/pricing" className={s.secondary}>
-      Unlock every skill
+    <Link href="/app" className={s.secondary}>
+      Save to workspace
     </Link>
   );
 

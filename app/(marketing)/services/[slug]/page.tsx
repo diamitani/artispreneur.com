@@ -1,234 +1,28 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
-import {
-  CheckCircle,
-  ChatCircleText,
-  Clock,
-  DownloadSimple,
-  ListNumbers,
-  ShieldCheck,
-  Stack,
-} from "@phosphor-icons/react/dist/ssr";
+import { notFound } from "next/navigation";
 import { getService, getServiceSlugs, getCourse } from "@/lib/content";
-import { MARKETING_SLUG_MAP } from "@/lib/products";
-import { getSkill, getSkills, skillMarkdown, type Skill } from "@/lib/skills/catalog";
-import { getFlagshipSkills, isFlagshipSkill } from "@/lib/skills/flagship";
-import { DESKS } from "@/lib/desks/config";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { CourseCard } from "@/components/marketing/CourseCard";
 import { ServicePurchaseActions } from "@/components/marketing/ServicePurchaseActions";
-import { SkillIconTile, categoryAccent } from "@/components/skills/SkillIcon";
 
 export function generateStaticParams() {
-  const slugs = new Set([...getSkills().map((s) => s.slug), ...getServiceSlugs()]);
-  return Array.from(slugs).map((slug) => ({ slug }));
+  return getServiceSlugs().map((slug) => ({ slug }));
 }
 
-export async function generateMetadata({ params }: { params: { slug: string } }) {
-  const skill = getSkill(params.slug);
-  if (skill) return { title: `${skill.name} — Artist Shop`, description: skill.tagline };
+export async function generateMetadata({
+  params,
+}: {
+  params: { slug: string };
+}) {
   const service = getService(params.slug);
   if (!service) return { title: "Service not found" };
-  return { title: service.name, description: service.blurb };
+  return {
+    title: service.name,
+    description: service.blurb,
+  };
 }
 
 export default function ServiceDetailPage({
-  params,
-  searchParams,
-}: {
-  params: { slug: string };
-  searchParams: { locked?: string };
-}) {
-  const skill = getSkill(params.slug);
-  if (skill) return <SkillPage skill={skill} lockedDownload={searchParams.locked === "download"} />;
-  // Marketing pages that name the same deliverable as a skill → the skill page.
-  const canonical = MARKETING_SLUG_MAP[params.slug];
-  if (canonical && getSkill(canonical)) redirect(`/services/${canonical}`);
-  return <LegacyServicePage params={params} />;
-}
-
-function Block({ icon: I, title, children }: { icon: typeof CheckCircle; title: string; children: React.ReactNode }) {
-  return (
-    <section className="rounded-2xl border border-line bg-card p-6 shadow-sm sm:p-7">
-      <h2 className="flex items-center gap-2 font-display text-xl font-bold text-ink">
-        <I className="h-5 w-5 text-brand" weight="duotone" aria-hidden /> {title}
-      </h2>
-      <div className="mt-4">{children}</div>
-    </section>
-  );
-}
-
-function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: boolean }) {
-  const accent = categoryAccent(skill.category);
-  const desk = DESKS[skill.desk];
-  const flagship = isFlagshipSkill(skill.slug);
-  const related = (flagship ? getFlagshipSkills() : getSkills())
-    .filter((s) => s.category === skill.category && s.slug !== skill.slug && (flagship ? isFlagshipSkill(s.slug) : true))
-    .slice(0, 3);
-
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-      <nav className="text-sm text-ink-faint" aria-label="Breadcrumb">
-        <Link href="/services" className="hover:text-brand">
-          Artist Shop
-        </Link>{" "}
-        / <span style={{ color: accent }}>{skill.category}</span>
-        {!flagship && (
-          <>
-            {" "}
-            / <span className="font-semibold text-amber-800">Lab</span>
-          </>
-        )}
-      </nav>
-
-      {!flagship && (
-        <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <strong>Lab — coming soon.</strong> Not in the weekend flagship set and not runnable from &quot;Run it&quot; yet.{" "}
-          <Link href="/services#request-skill" className="font-semibold underline">
-            Request this skill
-          </Link>{" "}
-          so we prioritize the next Lab drop — or browse the 12 flagship skills.
-        </p>
-      )}
-
-      {lockedDownload && (
-        <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Packages download after you buy this skill or go All-Access. Your free preview runs inside Artispreneur.
-        </p>
-      )}
-
-      <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_340px]">
-        <div className="min-w-0">
-          <div className="flex items-start gap-4">
-            <SkillIconTile icon={skill.icon} category={skill.category} size="lg" />
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: accent }}>
-                {skill.category}
-              </p>
-              <h1 className="mt-1 font-display text-4xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">
-                {skill.name}
-              </h1>
-            </div>
-          </div>
-          <p className="mt-5 max-w-2xl text-xl leading-relaxed text-ink-soft">{skill.tagline}</p>
-
-          <div className="mt-10 grid gap-5">
-            <Block icon={CheckCircle} title="What you walk away with">
-              <ul className="space-y-2.5">
-                {skill.deliverables.map((d) => (
-                  <li key={d} className="flex gap-3 text-ink-soft">
-                    <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" weight="fill" aria-hidden />
-                    {d}
-                  </li>
-                ))}
-              </ul>
-            </Block>
-            <div className="grid gap-5 md:grid-cols-2">
-              <Block icon={ChatCircleText} title="What the agent asks you">
-                <ul className="space-y-2 text-sm leading-relaxed text-ink-soft">
-                  {skill.inputs.map((i) => (
-                    <li key={i} className="flex gap-2">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-ink-faint" aria-hidden />
-                      {i}
-                    </li>
-                  ))}
-                </ul>
-              </Block>
-              <Block icon={ListNumbers} title="How it runs">
-                <ol className="space-y-2.5">
-                  {skill.steps.map((st, i) => (
-                    <li key={st} className="flex gap-3 text-sm text-ink-soft">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-white">
-                        {i + 1}
-                      </span>
-                      <span className="pt-0.5">{st}</span>
-                    </li>
-                  ))}
-                </ol>
-              </Block>
-            </div>
-            <Block icon={ShieldCheck} title="Guardrails">
-              <ul className="space-y-2 text-sm leading-relaxed text-ink-soft">
-                {[...skill.guardrails, "Never invents facts about you — it asks.", "Never collects or stores your SSN."].map((g) => (
-                  <li key={g} className="flex gap-2">
-                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint" aria-hidden />
-                    {g}
-                  </li>
-                ))}
-              </ul>
-            </Block>
-            <Block icon={DownloadSimple} title="Inside the package">
-              <p className="text-sm leading-relaxed text-ink-soft">
-                Own this skill and download it as a portable package — a <code className="rounded bg-muted px-1">SKILL.md</code>{" "}
-                plugin for Claude Code that also works as instructions in other AI tools.
-              </p>
-              <details className="group mt-4 rounded-xl border border-line">
-                <summary className="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-ink">
-                  Preview SKILL.md
-                </summary>
-                <pre className="max-h-96 overflow-auto border-t border-line bg-ink p-4 text-[12px] leading-relaxed text-white/85">
-                  {skillMarkdown(skill)}
-                </pre>
-              </details>
-            </Block>
-          </div>
-        </div>
-
-        {/* Sticky buy card */}
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl border border-line bg-card p-6 shadow-ap">
-            <p className="font-display text-4xl font-bold text-ink">{skill.price}</p>
-            <p className="mt-1 text-sm text-ink-faint">One-time · or included in All-Access ($99/year upfront)</p>
-            <ul className="mt-5 space-y-2 text-sm text-ink-soft">
-              <li className="flex items-center gap-2">
-                <Clock className="h-4 w-4 text-ink-faint" aria-hidden /> About {skill.minutes} minutes with the agent
-              </li>
-              <li className="flex items-center gap-2">
-                <Stack className="h-4 w-4 text-ink-faint" aria-hidden /> Runs on your {desk.name}
-              </li>
-              <li className="flex items-center gap-2">
-                <DownloadSimple className="h-4 w-4 text-ink-faint" aria-hidden /> Downloadable skill package
-              </li>
-            </ul>
-            <ServicePurchaseActions serviceSlug={skill.slug} variant="detail" />
-          </div>
-          <p className="mt-3 px-1 text-xs leading-relaxed text-ink-faint">
-            Every signed-in artist gets one free preview of each skill. The preview is used when the agent saves your
-            finished deliverable.
-          </p>
-        </aside>
-      </div>
-
-      {related.length > 0 && (
-        <section className="mt-16">
-          <h2 className="font-display text-2xl font-bold text-ink">More in {skill.category}</h2>
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {related.map((r) => (
-              <li key={r.slug}>
-                <Link
-                  href={`/services/${r.slug}`}
-                  className="flex h-full items-start gap-3 rounded-2xl border border-line bg-card p-5 transition hover:-translate-y-0.5 hover:shadow-ap"
-                >
-                  <SkillIconTile icon={r.icon} category={r.category} />
-                  <span className="min-w-0">
-                    <span className="block font-display font-bold text-ink">{r.name}</span>
-                    <span className="mt-0.5 block text-sm text-ink-soft">{r.price}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <Link href="/services" className="mt-12 inline-block font-semibold text-brand hover:underline">
-        ← All skills
-      </Link>
-    </div>
-  );
-}
-
-function LegacyServicePage({
   params,
 }: {
   params: { slug: string };
@@ -250,7 +44,7 @@ function LegacyServicePage({
         {service.blurb}
       </p>
 
-      {/* The entitlement-aware actions: Run it / free preview / Buy */}
+      {/* The entitlement-aware actions: Run it / Sign in to run it free */}
       <ServicePurchaseActions serviceSlug={service.slug} variant="detail" />
 
       <div className="mt-14 grid gap-10 md:grid-cols-2">

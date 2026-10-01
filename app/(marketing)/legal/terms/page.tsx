@@ -10,15 +10,14 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
   {
     heading: "What you're buying",
     body: [
-      "Artispreneur sells digital, AI-assisted artist-development services: guided runs of our services (EPKs, bios, release plans, royalty registration help, and similar) and subscriptions — All-Access and Label — which unlock unlimited runs of those services while your subscription is active.",
-      "What you receive is a digital deliverable produced with you in your workspace — documents, plans, registrations-in-progress, and structured data. Nothing physical is shipped, and no government filing is ever submitted on your behalf: business filings are always reviewed and submitted by you.",
-      "One-time purchases unlock a single run of the named service. All-Access and Label are recurring subscriptions that renew each billing period until you cancel.",
+      "Artispreneur's 33 Artist Shop skills are free for signed-in members: guided runs of our services (EPKs, bios, release plans, royalty registration help, and similar). What you receive is a digital deliverable produced with you in your workspace — documents, plans, registrations-in-progress, and structured data. Nothing physical is shipped, and no government filing is ever submitted on your behalf: business filings are always reviewed and submitted by you.",
+      "All-Access and Label are recurring subscriptions that renew each billing period until you cancel. All-Access adds a 5x token budget for AI runs, the 78K-contact directory with CSV export, and the full Academy. Label adds a multi-artist roster dashboard, team seats, and consolidated royalty analytics, billed per artist seat.",
     ],
   },
   {
     heading: "No guaranteed outcomes",
     body: [
-      "We build the work product; we don't guarantee the result. Buying a service or holding a subscription does not guarantee streams, placements, bookings, royalty income, sync deals, or any specific business outcome. The music industry is unpredictable — anyone who promises you a hit is lying.",
+      "We build the work product; we don't guarantee the result. Using a skill or holding a subscription does not guarantee streams, placements, bookings, royalty income, sync deals, or any specific business outcome. The music industry is unpredictable — anyone who promises you a hit is lying.",
       "Royalty estimates, venue lists, and directory data are provided as working tools, not financial or legal advice. Always verify filing details with the relevant agency (IRS, your PRO, your Secretary of State) before you submit anything.",
     ],
   },
@@ -48,7 +47,7 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
     heading: "Changes and termination",
     body: [
       "We may update these terms as the product evolves; the version in effect when you buy governs that purchase. If we make a material change, we'll say so plainly.",
-      "We can suspend or close accounts that violate these terms, abuse the service, or engage in fraud. If we close your account for cause, unused one-time purchases are refunded per the refund policy.",
+      "We can suspend or close accounts that violate these terms, abuse the service, or engage in fraud. If we close your account for cause, any unused paid subscription time is refunded per the refund policy.",
     ],
   },
   {
@@ -75,7 +74,7 @@ export default function TermsPage() {
       <h1 className="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">
         Terms of Sale
       </h1>
-      <p className="mt-3 text-sm text-ink-faint">Last updated: September 2026</p>
+      <p className="mt-3 text-sm text-ink-faint">Last updated: October 2026</p>
       <p className="mt-4 leading-relaxed text-ink-soft">
         Plain-English terms for buying services and subscriptions from
         Artispreneur. If any part of this conflicts with what a button said at

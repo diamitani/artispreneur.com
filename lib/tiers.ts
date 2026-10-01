@@ -1,12 +1,13 @@
 /**
  * Subscription tier model (Phase 2 — pricing realignment).
  *
- * Patrick's locked pricing (2026-09-18):
+ * Patrick's locked pricing (2026-09-18; 2026-10-01: all 33 skills free
+ * for signed-in members):
  *   free       $0            — artist ID: profile, business-reg wizard,
  *                              directory browsing, Academy previews,
- *                              one free preview per service.
- *   all_access $99/year     — unlimited runs of every skill + all AI
- *                              managers. Upfront annual access only (no monthly plan). Token usage billed separately.
+ *                              all 33 skills
+ *   all_access $9.99/mo     — 5x token budget, directory CSV export,
+ *                              full Academy. Token usage billed separately.
  *   label      $99/mo/seat  — everything in All-Access, plus the multi-artist
  *                              roster dashboard, team seats, consolidated
  *                              royalty analytics. Stripe subscription quantity

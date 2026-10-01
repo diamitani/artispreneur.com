@@ -3,15 +3,14 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Refund Policy",
   description:
-    "Artispreneur refund policy: one-time services refundable within 7 days if unused; subscriptions cancel anytime with no prorated refunds; how to request a refund.",
+    "Artispreneur refund policy: all 33 Artist Shop skills are free for members; subscriptions cancel anytime with no prorated refunds; how to request a refund.",
 };
 
 const SECTIONS: Array<{ heading: string; body: string[] }> = [
   {
-    heading: "One-time services",
+    heading: "Free skills",
     body: [
-      "One-time service purchases are refundable within 7 days of purchase, as long as you haven't run the service yet. Once the service has run and produced your deliverable, the purchase is final — the work was done, and the deliverable is yours to keep.",
-      "If a service fails to run because of a problem on our end and we can't fix it within a reasonable time, we'll refund you in full regardless of timing.",
+      "All 33 Artist Shop skills are free for signed-in members, so there's nothing to refund on them. If a skill fails to run because of a problem on our end, tell us anyway — it helps us fix it for everyone.",
     ],
   },
   {
@@ -22,9 +21,9 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
     ],
   },
   {
-    heading: "Free previews and the free tier",
+    heading: "Free tier",
     body: [
-      "Free previews and the free Business Registration Setup cost nothing, so there's nothing to refund. If something in the free tier didn't work, tell us anyway — it helps us fix it for everyone.",
+      "The free tier — profiles, the business-registration wizard, directory browsing, Academy previews, and all 33 skills — costs nothing, so there's nothing to refund. If something in the free tier didn't work, tell us anyway — it helps us fix it for everyone.",
     ],
   },
   {
@@ -51,11 +50,11 @@ export default function RefundsPage() {
       <h1 className="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">
         Refund Policy
       </h1>
-      <p className="mt-3 text-sm text-ink-faint">Last updated: September 2026</p>
+      <p className="mt-3 text-sm text-ink-faint">Last updated: October 2026</p>
       <p className="mt-4 leading-relaxed text-ink-soft">
-        Short version: one-time services are refundable within 7 days if you
-        haven&apos;t used them; subscriptions cancel anytime with access through
-        the end of your paid period.
+        Short version: all 33 Artist Shop skills are free for members;
+        subscriptions cancel anytime with access through the end of your
+        paid period.
       </p>
       {SECTIONS.map((s) => (
         <section key={s.heading} className="mt-8">
