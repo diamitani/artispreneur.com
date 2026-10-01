@@ -9,6 +9,7 @@ import {
   ALLOWED_AUDIO_MIMES,
 } from "./storage";
 import { dispatchCatalogueWebhook } from "./webhook";
+import { safeRemoteFetch, type SafeRemoteResponse } from "./safe-remote-fetch";
 
 export interface CatalogueIngestInput {
   file_url: string;
@@ -130,33 +131,33 @@ export async function ingestCatalogueFileByUrl(
     throw new Error("Invalid or blocked source URL. Only public HTTPS file URLs are allowed.");
   }
 
-  // 1. Fetch file stream/buffer
-  const headRes = await fetch(input.file_url, {
-    method: "HEAD",
-    headers: { "User-Agent": "Artispreneur-Catana/1.0" },
-    signal: AbortSignal.timeout(6000),
-  }).catch(() => null);
-
-  let mimeType = headRes?.headers.get("content-type")?.split(";")[0]?.trim() || "audio/mpeg";
-  const contentLength = Number(headRes?.headers.get("content-length") || 0);
-
-  // Check 100MB max file limit per ingest
-  if (contentLength > 100 * 1024 * 1024) {
-    throw new Error("File exceeds maximum allowed ingest size of 100 MB.");
+  // 1. Download through the DNS-pinned fetcher: re-checks every redirect hop
+  // against private/metadata IPs and enforces the size cap while streaming,
+  // so a missing or lying Content-Length can't exhaust memory.
+  const MAX_INGEST_BYTES = 100 * 1024 * 1024;
+  let response: SafeRemoteResponse;
+  try {
+    response = await safeRemoteFetch(input.file_url, {
+      headers: { "User-Agent": "Artispreneur-Catana/1.0" },
+      maxBytes: MAX_INGEST_BYTES,
+      maxRedirects: 3,
+    });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "";
+    if (msg === "Remote response too large") {
+      throw new Error("File exceeds maximum allowed ingest size of 100 MB.");
+    }
+    throw new Error("Invalid or blocked source URL. Only public HTTPS file URLs are allowed.");
   }
 
-  // Download full file
-  const response = await fetch(input.file_url, {
-    headers: { "User-Agent": "Artispreneur-Catana/1.0" },
-    signal: AbortSignal.timeout(30000),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch source file (HTTP ${response.status}: ${response.statusText})`);
+  if (response.status < 200 || response.status >= 300) {
+    throw new Error(`Failed to fetch source file (HTTP ${response.status}).`);
   }
 
-  const arrayBuffer = await response.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
+  const contentType = response.headers["content-type"];
+  let mimeType =
+    (Array.isArray(contentType) ? contentType[0] : contentType)?.split(";")[0]?.trim() || "audio/mpeg";
+  const buffer = response.body;
 
   if (buffer.length === 0) {
     throw new Error("Downloaded file buffer is empty (0 bytes).");
