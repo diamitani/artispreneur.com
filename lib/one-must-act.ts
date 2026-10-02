@@ -6,7 +6,7 @@
  *   O = W × m1 × m2 × … × mk   (W = wholeness, 0–1)
  *
  * Pure functions, no dependencies: safe on the server, in the browser and in
- * any agent tool. See .claude/skills/one-must-act/SKILL.md for the method.
+ * any agent tool. See .claude/skills/omaskill/SKILL.md for the method.
  */
 
 export interface Multiplier {

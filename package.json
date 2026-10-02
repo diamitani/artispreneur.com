@@ -13,7 +13,9 @@
     "rag:eval": "tsx scripts/rag/eval-rag.ts",
     "test:epk": "tsx --test tests/epk/epk-builder.test.ts",
     "test:epk:render": "tsx tests/epk/render-check.ts",
-    "test:oma": "tsx --test tests/one-must-act.test.ts"
+    "test:oma": "tsx --test tests/one-must-act.test.ts",
+    "test": "tsx --test tests/epk/epk-builder.test.ts tests/one-must-act.test.ts tests/skills-load.test.ts",
+    "epk:preview": "tsx scripts/build-epk-preview.ts"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.81",

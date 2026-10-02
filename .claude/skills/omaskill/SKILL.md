@@ -1,12 +1,12 @@
 ---
-name: one-must-act
-description: "One Must Act — Patrick Diamitani's goal theory (0 → 1 → 2–99 → 100). Use whenever someone wants to plan, scope, reset or review a goal, project, product, company, career move or life area; asks 'where do I start', 'what should I do first', 'who should I partner with', 'should I hire / raise / scale yet', or 'why didn't this work'. Three modes: PLAN a goal, VET a multiplier (partner, hire, tool, channel, investor), DIAGNOSE a shortfall."
+name: omaskill
+description: "omaskill (One Must Act) — Patrick Diamitani's goal theory (0 → 1 → 2–99 → 100). Use whenever someone wants to plan, scope, reset or review a goal, project, product, company, career move or life area; asks 'where do I start', 'what should I do first', 'who should I partner with', 'should I hire / raise / scale yet', or 'why didn't this work'. Three modes: PLAN a goal, VET a multiplier (partner, hire, tool, channel, investor), DIAGNOSE a shortfall."
 version: 0.1.0
 portable: true
 author: Patrick Diamitani (theory) · AI-edited
 ---
 
-# One Must Act
+# omaskill — One Must Act
 
 Portable skill — works in Claude, Cursor, Codex, ChatGPT, Vercel AI SDK agents and custom harnesses.
 

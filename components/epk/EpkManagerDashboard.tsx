@@ -30,6 +30,7 @@ import {
   executeEpkBuilderPipeline,
   missingRequiredFields,
 } from "@/lib/epk/epk-builder-engine";
+import { PREVIEW_ARTIST } from "@/lib/epk/preview-sample";
 
 const STORAGE_KEY = "artispreneur.epk_packages.v1";
 const isOldEpk = (pkg: EpkCompiledPackage) => (pkg.generationVersion ?? 0) < 2;
@@ -123,6 +124,21 @@ export default function EpkManagerDashboard() {
   const [chosenTemplate, setChosenTemplate] = useState<EpkTemplateType>("general");
   const [latestRelease, setLatestRelease] = useState<EpkRelease>({ title: "", type: "Single", year: "", url: "", coverUrl: "" });
   const [buildError, setBuildError] = useState("");
+  const [previewHtml, setPreviewHtml] = useState("");
+
+  // Live visual preview on the template step: the real engine renders the
+  // artist's answers (or the sample artist until a name is entered).
+  useEffect(() => {
+    if (!isWizardOpen || wizardStep !== 4) return;
+    let cancelled = false;
+    const source: EpkSubmissionInputs = formInputs.artistName.trim()
+      ? { ...formInputs, releases: latestRelease.title.trim() ? [latestRelease] : [] }
+      : PREVIEW_ARTIST;
+    executeEpkBuilderPipeline(source, chosenTemplate)
+      .then((pkg) => { if (!cancelled) setPreviewHtml(pkg.htmlOutput); })
+      .catch(() => { if (!cancelled) setPreviewHtml(""); });
+    return () => { cancelled = true; };
+  }, [isWizardOpen, wizardStep, chosenTemplate, formInputs, latestRelease]);
 
   const [storageError, setStorageError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -586,6 +602,9 @@ export default function EpkManagerDashboard() {
                   {wizardStep === 3 && "Music, Socials & Press Links"}
                   {wizardStep === 4 && "Template & Final Assembly"}
                 </h3>
+                <a href="/epk-showcase/v2-preview.html" target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand hover:underline">
+                  See an example EPK
+                </a>
               </div>
               <button
                 type="button"
@@ -945,6 +964,22 @@ export default function EpkManagerDashboard() {
                         <p className="mt-1 text-xs text-ink-soft">{tmpl.desc}</p>
                       </button>
                     ))}
+                  </div>
+
+                  <div className="overflow-hidden rounded-ap border border-line">
+                    <div className="flex items-center justify-between border-b border-line bg-muted/60 px-3 py-2 text-[11px] text-ink-soft">
+                      <span>
+                        Live preview · {formInputs.artistName.trim() ? "your answers" : "sample artist until you add your name"}
+                      </span>
+                      <a href="/epk-showcase/v2-preview.html" target="_blank" rel="noopener noreferrer" className="font-semibold text-brand hover:underline">
+                        Open full-size example
+                      </a>
+                    </div>
+                    {previewHtml ? (
+                      <iframe srcDoc={previewHtml} title="EPK template preview" sandbox="" className="h-[420px] w-full border-0 bg-zinc-950" />
+                    ) : (
+                      <div className="flex h-[420px] items-center justify-center text-xs text-ink-soft">Rendering preview…</div>
+                    )}
                   </div>
 
                   <div className="rounded-ap border border-brand/20 bg-brand/5 p-4 text-xs text-ink-soft">
