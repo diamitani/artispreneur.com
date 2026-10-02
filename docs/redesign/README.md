@@ -26,6 +26,8 @@ output. Core values: **Quality, Professionalism, Accessible, Effective, Fun.** W
 `v1-launch-checklist.md`. The plan doc *Artispreneur Redesign Plan: HubSpot for
 Artists* (shared separately) is the narrative version of this package.
 
+**Presentation:** `presentation/Artispreneur_Redesign_Presentation.pdf` (15 slides, brand-styled). Edit `presentation/deck.html`, then run `node docs/redesign/presentation/render.mjs` to rebuild the PDF.
+
 **Secrets:** never write real keys in any of these files. Keys live in Vercel and
 Supabase dashboards and in your local `.env.local` (git-ignored). `.env.example`
 lists every variable name.
