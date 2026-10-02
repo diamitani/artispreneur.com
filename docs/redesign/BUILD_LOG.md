@@ -17,9 +17,11 @@ Mark a row ✅ only when it passes its acceptance test and the five-value check
 | 7 | End-to-end skill runner on fixtures | ⏳ | — | Needs AI key in CI |
 | 8 | Price strings match `lib/tiers.ts` | ⏳ | — | Needs decision ($99/yr vs $9.99/mo) |
 | 9 | Production check: 2 skills save for a test account | ⏳ | — | **Gate 1** |
+| 9b | Unified library (`lib/library`, `GET /api/library`) merging desk documents + EPKs | ✅ | `tests/library-home.test.ts` | Works from existing tables; no migration needed |
+| 9c | New shell template (sidebar-08 inset) + 5-door navigation | ✅ | Browser screenshots desktop + phone; redirects checked on the production build | `docs/redesign/DESIGN_TEMPLATE.md` |
 | 10 | Migration 019 (`outputs`, `output_versions`) + backfill | ⏳ | — | Phase 2 |
-| 11 | `/app/home` | ⏳ | — | Phase 2 |
-| 12 | `/app/workspace` (Record, Library, Projects, Contacts, Catalog) | ⏳ | — | Phase 2 |
-| 13 | `/app/marketplace` + run page with live preview | ⏳ | — | Phase 2 |
-| 14 | 5-item navigation + redirects | ⏳ | — | Needs approval |
+| 11 | `/app/home` (stage, foundation checklist, next 3 moves, recent work) | ✅ | Logic tests; browser screenshots | Not yet run signed in, against real data |
+| 12 | `/app/workspace` (Library, Artist record, Projects, Contacts, Catalog) | ✅ | Browser screenshot (Library tab) | Other tabs reuse existing components |
+| 13 | `/app/marketplace` (shelves + all skills) | ✅ | Browser screenshot | Run page live preview still to do |
+| 14 | 5-item navigation + redirects (`/app/overview`, `/app/agent-services`, `/app/profile`) | ✅ | curl on production build: 307s correct | Old pages still reachable |
 | 15 | Final agent team review on Phase 2 | ⏳ | — | **Gate 2** |

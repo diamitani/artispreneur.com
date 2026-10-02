@@ -107,7 +107,7 @@ export default function OnboardingWizardStepper() {
         console.error("Failed to sync intake", err);
       }
       
-      router.push("/app/overview");
+      router.push("/app/home");
     }
   };
 

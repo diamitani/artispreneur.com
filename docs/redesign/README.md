@@ -18,6 +18,8 @@ output. Core values: **Quality, Professionalism, Accessible, Effective, Fun.** W
 | 6 | [BRAND_GUIDELINES.md](BRAND_GUIDELINES.md) | Design system for the app (and the conflicts to settle) |
 | 7 | [WORKFLOW.md](WORKFLOW.md) | How to build and ship a change, step by step |
 | 8 | [SETUP_GUIDE.md](SETUP_GUIDE.md) | Run it locally and deploy, for a beginner |
+| 8b | [DESIGN_TEMPLATE.md](DESIGN_TEMPLATE.md) | The chosen console shell template and the rules for every page |
+| 8c | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | The work breakdown, status and what is not in scope yet |
 | 9 | [BUILD_LOG.md](BUILD_LOG.md) | Page-by-page progress ("it is good" checkmarks) |
 | 10 | [REVIEW.md](REVIEW.md) | Agent-team review of the current code, with fixes and punch list |
 

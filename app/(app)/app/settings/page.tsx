@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { createServerAuthClient } from "@/lib/supabase/server";
 import { getTier } from "@/lib/entitlements";
 import { tierDisplayName } from "@/lib/tiers";
@@ -61,6 +62,16 @@ export default async function SettingsPage() {
           <div className="mt-4 border-t border-line pt-4">
             <PortalButton className="rounded-ap border border-brand px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white" />
           </div>
+        </section>
+
+        <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
+          <h2 className="font-display text-lg">Connections</h2>
+          <p className="mt-2 text-sm text-ink-soft">
+            Connect Gmail, Drive, Spotify and the other apps your business runs on, so your agents can work through them.
+          </p>
+          <Link href="/app/connections" className="mt-4 inline-block rounded-ap border border-brand px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white">
+            Manage connections
+          </Link>
         </section>
 
         <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">

@@ -1,0 +1,58 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildLibrary, mapEpk } from "../lib/library/map";
+import { buildHome, factsFromLibrary } from "../lib/home";
+import { getSkill } from "../lib/skills/catalog";
+
+test("library merges desk items and EPKs, newest first, without bodies", () => {
+  const items = buildLibrary({
+    deskItems: [
+      { id: "a", desk_id: "d1", type: "bio", title: "Bio — Nova", status: "draft", updated_at: "2026-10-01T10:00:00Z" },
+      { id: "b", desk_id: "d1", type: "rollout", title: " ", status: "final", updated_at: "2026-10-03T10:00:00Z" },
+    ],
+    epks: [{ id: "epk-1", created_at: "2026-10-02T00:00:00Z", updated_at: "2026-10-02T09:00:00Z",
+      package: { templateType: "booking", generationVersion: 3, inputs: { artistName: "Nova Reyes" }, qa: { readiness: { score: 88 } }, htmlOutput: "<html>SECRET</html>" } }],
+    deskNames: { d1: "Press Desk" },
+  });
+  assert.deepEqual(items.map((i) => i.id), ["desk:b", "epk:epk-1", "desk:a"]);
+  assert.equal(items[0].title, "Untitled");
+  assert.equal(items[0].kind, "plan");
+  assert.equal(items[1].title, "Nova Reyes — booking EPK");
+  assert.equal(items[1].readiness, 88);
+  assert.equal(items[2].deskName, "Press Desk");
+  assert.doesNotMatch(JSON.stringify(items), /SECRET/, "raw package must not leak into the list");
+});
+
+test("old EPKs are flagged and junk packages skipped", () => {
+  const old = mapEpk({ id: "x", created_at: null, updated_at: null, package: { inputs: { artistName: "A" } } });
+  assert.equal(old?.status, "needs regeneration");
+  assert.equal(mapEpk({ id: "y", created_at: null, updated_at: null, package: null }), null);
+});
+
+test("home: a broken foundation suggests ONLY foundation actions (never multipliers)", () => {
+  const v = buildHome({ hasRecord: true, hasBio: false, hasEpk: false, hasPlan: false, hasBusiness: false, outputCount: 0 });
+  assert.equal(v.stage, "0");
+  assert.equal(v.wholeness, 0.2);
+  assert.deepEqual(v.nextActions.map((a) => a.skill), ["create-an-artist-bio", "create-an-epk", "artist-goals"]);
+});
+
+test("home: a whole foundation unlocks multiplier actions", () => {
+  const v = buildHome({ hasRecord: true, hasBio: true, hasEpk: true, hasPlan: true, hasBusiness: true, outputCount: 4 });
+  assert.equal(v.wholeness, 1);
+  assert.notEqual(v.stage, "0");
+  assert.deepEqual(v.nextActions.map((a) => a.skill), ["weekly-win-plan", "booking-outreach", "pr-campaign"]);
+});
+
+test("home: every suggested skill exists in the live catalog", () => {
+  const empty = buildHome({ hasRecord: false, hasBio: false, hasEpk: false, hasPlan: false, hasBusiness: false, outputCount: 0 });
+  const whole = buildHome({ hasRecord: true, hasBio: true, hasEpk: true, hasPlan: true, hasBusiness: true, outputCount: 9 });
+  for (const s of [...empty.foundation.map((f) => f.skill), ...whole.nextActions.map((a) => a.skill), "playlist-outreach", "royalty-readiness"]) {
+    assert.ok(getSkill(s), `${s} is not a catalog skill`);
+  }
+});
+
+test("facts derive from library item types", () => {
+  const f = factsFromLibrary([{ kind: "epk", typeLabel: "EPK" }, { kind: "bio", typeLabel: "Bio" }, { kind: "plan", typeLabel: "Checklist" }], true);
+  assert.equal(f.hasBio && f.hasEpk && f.hasBusiness, true);
+  assert.equal(f.hasPlan, false);
+});

@@ -65,3 +65,15 @@ test("prompt library loads every prompt with a title, category, agent and text",
   }
   assert.equal(new Set(PROMPTS.map((p) => p.id)).size, PROMPTS.length, "duplicate prompt ids");
 });
+
+test("skill contract: desk exists, tools allowlisted, steps and guardrails present", async () => {
+  const { DESK_KINDS } = await import("../lib/desks/config");
+  const ALLOWED = new Set(["create_document", "search_directory", "create_video", "get_epk_variant_spec", "validate_epk", "create_sub_agent"]);
+  for (const s of getSkills()) {
+    assert.ok((DESK_KINDS as readonly string[]).includes(s.desk), `${s.slug}: unknown desk "${s.desk}"`);
+    for (const t of s.tools) assert.ok(ALLOWED.has(t), `${s.slug}: tool "${t}" is not allowlisted`);
+    assert.ok(s.steps.length >= 3, `${s.slug}: needs at least 3 steps`);
+    assert.ok(s.guardrails.length >= 1, `${s.slug}: needs a guardrail`);
+    assert.ok(s.minutes > 0 && s.minutes <= 60, `${s.slug}: unrealistic minutes`);
+  }
+});
