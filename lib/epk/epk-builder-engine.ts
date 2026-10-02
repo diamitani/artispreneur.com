@@ -1,20 +1,26 @@
 /**
- * Sovereign EPK Builder Engine — Artispreneur
+ * EPK Builder Engine — Artispreneur (generation v3)
  *
- * Implements the complete 11-step skill pipeline for generating
- * world-class Electronic Press Kits (HTML, PDF, Markdown):
+ * Implements the EPK Agent + EPK Generator skills as a deterministic backend
+ * pipeline. Every step runs on the artist's own submitted facts — nothing is
+ * scraped, estimated or invented here — and the final step renders the
+ * "EPK Design System v2" template (tokens, components, 3-page Letter print).
  *
- * 1. format_inputs: Compiles submission inputs into master.md
- * 2. extract_music_metadata: Parses DSP & music links into track records
- * 3. analyze_music_theme: Analyzes genre, sonic palette, emotional themes
- * 4. extract_social_media_data: Gathers follower counts, verified badges, platforms
- * 5. calculate_engagement_score: Computes engagement ratio & virality index
- * 6. analyze_link_contents: Extracts quotes and summaries from press links
- * 7. create_discography: Builds catalogue spreadsheet with streams, credits, splits
- * 8. compile_data: Fuses all signals into enhanced.md
- * 9. generate_bio: Crafts 3 bio lengths (1-line, 150w short, 400w press)
- * 10. generate_design_system: Tailors color palette, typography & layout for template
- * 11. generate_epk: Renders final deliverable (HTML, PDF print, Markdown)
+ *  1. format_inputs ............ normalize intake → master.md
+ *  2. extract_music_metadata ... releases the artist entered → discography rows
+ *  3. analyze_music_theme ...... genre / theme / influences summary (labelled as analysis)
+ *  4. extract_social_media_data  social links + any follower numbers the artist entered
+ *  5. calculate_engagement_score transparent 0–100 score, or "insufficient data"
+ *  6. analyze_link_contents .... press quotes the artist supplied + press links
+ *  7. create_discography ....... markdown table + CSV
+ *  8. compile_data ............. enhanced.md + build prompt
+ *  9. generate_bio ............. tagline, headline, short / standard / long bio, press pitch
+ * 10. generate_design_system ... template accent + tokens, design-system.md
+ * 11. generate_epk ............. self-contained HTML (screen + print stylesheet)
+ * 12. quality_gates ............ placeholders, facts, contrast, required fields
+ *
+ * The pipeline never throws for bad input: it normalizes what it receives,
+ * renders what it can verify, and reports everything else in `qa`.
  */
 
 export type EpkTemplateType =
@@ -24,9 +30,59 @@ export type EpkTemplateType =
   | "media"
   | "brand";
 
+export const EPK_TEMPLATES: EpkTemplateType[] = ["one_sheeter", "general", "booking", "media", "brand"];
+export const EPK_GENERATION_VERSION = 3;
+
+export interface EpkRelease {
+  title: string;
+  /** Single, EP, Album, Mixtape, Instrumental album… */
+  type?: string;
+  /** Four-digit year, e.g. "2024". */
+  year?: string;
+  /** ISO date, e.g. "2024-03-30". */
+  date?: string;
+  label?: string;
+  trackCount?: number;
+  duration?: string;
+  /** "Produced and composed by …" */
+  credits?: string;
+  /** One distinguishing fact, e.g. 'Includes "In Art We Trust."' */
+  notes?: string;
+  url?: string;
+  coverUrl?: string;
+}
+
+export interface EpkPressQuote {
+  quote: string;
+  outlet: string;
+  url?: string;
+}
+
+export interface EpkShow {
+  date: string;
+  venue: string;
+  city?: string;
+  url?: string;
+}
+
+export interface EpkSocialStat {
+  platform: string;
+  followers?: number;
+  avgLikes?: number;
+  avgComments?: number;
+  avgShares?: number;
+  postsLast30Days?: number;
+}
+
+export interface EpkHighlight {
+  value: string;
+  label: string;
+}
+
 export interface EpkSubmissionInputs {
   // Identity & Roots
   artistName: string;
+  legalName?: string;
   dateOfBirth?: string;
   birthCity?: string;
   currentCity?: string;
@@ -39,11 +95,20 @@ export interface EpkSubmissionInputs {
   influences?: string;
   musicTheme?: string;
   artistIdentity?: string;
+  tagline?: string;
 
   // History & Proof
   pastCollaborations?: string;
   performances?: string;
   pressLinks?: string[];
+  pressQuotes?: EpkPressQuote[];
+  shows?: EpkShow[];
+  highlights?: EpkHighlight[];
+
+  // Music
+  releases?: EpkRelease[];
+  popularTracks?: string[];
+  credits?: EpkHighlight[];
 
   // Music & Streaming Links
   spotifyLink?: string;
@@ -58,6 +123,7 @@ export interface EpkSubmissionInputs {
   tiktokLink?: string;
   facebookLink?: string;
   xLink?: string;
+  socialStats?: EpkSocialStat[];
 
   // Bio Notes
   draftBio?: string;
@@ -71,6 +137,7 @@ export interface EpkSubmissionInputs {
   // Contact & Booking
   emailAddress: string;
   phoneNumber?: string;
+  showPhone?: boolean;
   website?: string;
 
   // Riders
@@ -79,10 +146,15 @@ export interface EpkSubmissionInputs {
   hospitalityRider?: string;
 
   // Media
+  heroImageUrl?: string;
+  bioImageUrl?: string;
   avatarUrl?: string;
   coverUrl?: string;
   photoUrls?: string[];
   additionalLinks?: string[];
+
+  // Design
+  accentColor?: string;
 }
 
 export interface DiscographyTrack {
@@ -91,6 +163,10 @@ export interface DiscographyTrack {
   releaseYear: string;
   streams: string;
   duration: string;
+  type?: string;
+  releaseDate?: string;
+  label?: string;
+  trackCount?: number;
   producers?: string;
   writers?: string;
   splits?: string;
@@ -105,6 +181,21 @@ export interface SocialMediaStats {
   url: string;
 }
 
+export interface EpkEngagement {
+  status: "scored" | "insufficient_data";
+  score: number | null;
+  inputs: { platform: string; followers: number; engagementRate: number; postsLast30Days: number | null; score: number }[];
+  method: string;
+}
+
+export interface EpkQaReport {
+  passed: boolean;
+  errors: string[];
+  warnings: string[];
+  assumptions: string[];
+  checks: { name: string; ok: boolean; detail?: string }[];
+}
+
 export interface EpkCompiledPackage {
   id: string;
   generationVersion?: number;
@@ -113,13 +204,19 @@ export interface EpkCompiledPackage {
   masterMarkdown: string;
   enhancedMarkdown: string;
   discography: DiscographyTrack[];
+  discographyCsv?: string;
   socials: SocialMediaStats[];
   overallEngagementScore: number;
+  engagement?: EpkEngagement;
   pressSummaries: { outlet: string; quote: string; url: string }[];
   bios: {
     tagline: string;
     shortBio: string;
     pressBio: string;
+    headline?: string;
+    standardBio?: string;
+    longBio?: string;
+    pressPitch?: string;
   };
   designSystem: {
     primaryColor: string;
@@ -128,207 +225,48 @@ export interface EpkCompiledPackage {
     bgStyle: string;
     fontDisplay: string;
     fontBody: string;
+    onAccentColor?: string;
   };
+  designSystemMarkdown?: string;
+  buildPrompt?: string;
   htmlOutput: string;
   pdfPrintableHtml: string;
+  qa?: EpkQaReport;
+  fileNames?: Record<string, string>;
   createdAt: string;
   deployedSlug?: string;
 }
 
-/**
- * 1. FORMAT INPUTS: Compiles raw intake into structured master.md
- */
-export function formatInputs(inputs: EpkSubmissionInputs): string {
-  const lines = [
-    `# MASTER EPK SUBMISSION — ${inputs.artistName.toUpperCase()}`,
-    `**Generated:** ${new Date().toISOString()}`,
-    `**Genre:** ${inputs.genreMain}`,
-    `**Direct Booking Email:** ${inputs.emailAddress}`,
-  ];
-  const pro = inputs.proRegistered?.trim();
-  const verifiedPro = pro && !/^(not sure|unknown|none|n\/a)$/i.test(pro) ? pro : undefined;
-  const optional: [string, string | undefined][] = [
-    ["Additional genres", inputs.genreAdditional],
-    ["Artist roles", inputs.artistType?.join(", ")],
-    ["Location", inputs.currentCity], ["Hometown", inputs.hometown || inputs.birthCity],
-    ["P.R.O.", verifiedPro], ["Active since", inputs.yearStarted],
-    ["Identity", inputs.artistIdentity], ["Music theme", inputs.musicTheme],
-    ["Influences", inputs.influences], ["Collaborations", inputs.pastCollaborations],
-    ["Performances", inputs.performances], ["Press links", inputs.pressLinks?.join(", ")],
-    ["Spotify", inputs.spotifyLink], ["Apple Music", inputs.appleMusicLink],
-    ["SoundCloud", inputs.soundcloudLink], ["YouTube", inputs.youtubeLink],
-    ["Pandora", inputs.pandoraLink], ["Suno", inputs.sunoLink],
-    ["Instagram", inputs.instagramLink], ["TikTok", inputs.tiktokLink],
-    ["Facebook", inputs.facebookLink], ["X", inputs.xLink],
-    ["Bio notes", inputs.draftBio], ["Phone", inputs.phoneNumber],
-    ["Website", inputs.website], ["Management", inputs.managerName],
-    ["Management contact", inputs.managerContact], ["Label", inputs.labelName],
-    ["Label contact", inputs.labelContact], ["Technical rider", inputs.technicalRider],
-    ["Performance rider", inputs.performanceRider], ["Hospitality rider", inputs.hospitalityRider],
-  ];
-  for (const [label, value] of optional) if (value?.trim()) lines.push(`**${label}:** ${value}`);
-  return lines.join("\n") + "\n";
+/* ------------------------------------------------------------------ */
+/* Small, dependency-free helpers                                      */
+/* ------------------------------------------------------------------ */
+
+const MAX_TEXT = 5000;
+const MAX_LIST = 40;
+
+function str(value: unknown, max = MAX_TEXT): string | undefined {
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.replace(/\s+\n/g, "\n").trim();
+  return trimmed ? trimmed.slice(0, max) : undefined;
 }
 
-/**
- * 2. EXTRACT MUSIC METADATA
- */
-export function extractMusicMetadata(_inputs: EpkSubmissionInputs): DiscographyTrack[] {
-  // A platform link is not track metadata. Do not invent titles, plays, credits, or rights.
-  return [];
+function num(value: unknown): number | undefined {
+  const n = typeof value === "string" ? Number(value.replace(/[, ]/g, "")) : value;
+  return typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : undefined;
 }
 
-/**
- * 3. ANALYZE MUSIC THEME
- */
-export function analyzeMusicTheme(inputs: EpkSubmissionInputs): {
-  styleSummary: string;
-  moodKeywords: string[];
-  sonicComparison: string;
-} {
-  return {
-    styleSummary: inputs.musicTheme?.trim() || inputs.genreMain,
-    moodKeywords: [],
-    sonicComparison: inputs.influences?.trim() || "Not provided",
-  };
+function list<T>(value: unknown, map: (item: unknown) => T | undefined): T[] {
+  const arr = Array.isArray(value) ? value : typeof value === "string" ? value.split(/\n|,(?=\s*https?:)/) : [];
+  return arr.slice(0, MAX_LIST).map(map).filter((v): v is T => v !== undefined);
 }
 
-/**
- * 4 & 5. EXTRACT SOCIAL MEDIA DATA & ENGAGEMENT SCORE
- */
-export function extractSocialMediaData(inputs: EpkSubmissionInputs): {
-  socials: SocialMediaStats[];
-  overallScore: number;
-} {
-  const links: [string, string | undefined][] = [
-    ["Instagram", inputs.instagramLink], ["TikTok", inputs.tiktokLink],
-    ["YouTube", inputs.youtubeLink], ["Facebook", inputs.facebookLink], ["X", inputs.xLink],
-  ];
-  const socials = links.filter(([, url]) => Boolean(url?.trim())).map(([platform, url]) => ({
-    platform, handle: platform, url: url!, followers: "Not provided", engagementScore: 0,
-  }));
-  return { socials, overallScore: 0 };
-}
-
-/**
- * 6. ANALYZE LINK CONTENTS (Press & Reviews)
- */
-export function analyzeLinkContents(inputs: EpkSubmissionInputs): { outlet: string; quote: string; url: string }[] {
-  // A source URL is not evidence of any quote or endorsement.
-  return (inputs.pressLinks || []).filter((url) => url?.trim()).map((url) => ({
-    outlet: "Press link", quote: "", url,
-  }));
-}
-
-/**
- * 7. CREATE DISCOGRAPHY TABLE
- */
-export function createDiscographyMarkdown(tracks: DiscographyTrack[]): string {
-  let md = "| Track Title | Year | Streams | Duration | Producers | Rights Split |\n";
-  md += "|---|---|---|---|---|---|\n";
-  for (const t of tracks) {
-    md += `| **${t.title}** | ${t.releaseYear} | ${t.streams} | ${t.duration} | ${t.producers || "Not provided"} | ${t.splits || "Not provided"} |\n`;
-  }
-  return md;
-}
-
-/**
- * 8. COMPILE DATA: Fuses signals into enhanced.md
- */
-export function compileEnhancedData(
-  inputs: EpkSubmissionInputs,
-  masterMd: string,
-  tracks: DiscographyTrack[],
-  socials: SocialMediaStats[],
-  press: { outlet: string; quote: string; url: string }[],
-  theme: { styleSummary: string; moodKeywords: string[]; sonicComparison: string }
-): string {
-  const sections = [
-    `# EPK DOSSIER — ${inputs.artistName.toUpperCase()}`,
-    masterMd,
-    `## ARTIST BIO\n${inputs.draftBio?.trim() || "No bio supplied. Add verified details before sharing."}`,
-    `## MUSIC\n${theme.styleSummary}`,
-  ];
-  if (tracks.length) sections.push(`## DISCOGRAPHY\n${createDiscographyMarkdown(tracks)}`);
-  if (socials.length) sections.push(`## SOCIAL LINKS\n${socials.map((s) => `- ${s.platform}: ${s.url}`).join("\n")}`);
-  if (press.length) sections.push(`## PRESS LINKS\n${press.map((p) => `- ${p.url}`).join("\n")}`);
-  return sections.join("\n\n---\n\n") + "\n";
-}
-
-/**
- * 9. GENERATE BIOS: Elevator, Short, and Long Press Bio
- */
-export function generateBios(inputs: EpkSubmissionInputs, _theme: { styleSummary: string }): {
-  tagline: string;
-  shortBio: string;
-  pressBio: string;
-} {
-  const facts = [inputs.artistName, inputs.genreMain,
-    inputs.artistType?.length ? inputs.artistType.join(" / ") : null,
-    inputs.currentCity ? `based in ${inputs.currentCity}` : null].filter(Boolean).join(" · ");
-  const bio = inputs.draftBio?.trim() || facts;
-  return { tagline: facts, shortBio: bio, pressBio: bio };
-}
-
-/**
- * 10. GENERATE DESIGN SYSTEM: Color palette & typographic rhythm
- */
-export function generateDesignSystem(template: EpkTemplateType, genre: string) {
-  const isUrban = genre.toLowerCase().includes("hip-hop") || genre.toLowerCase().includes("r&b");
-  const isIndie = genre.toLowerCase().includes("pop") || genre.toLowerCase().includes("rock");
-
-  switch (template) {
-    case "one_sheeter":
-      return {
-        primaryColor: "#E11D48", // Rose Red
-        secondaryColor: "#111827",
-        accentColor: "#F43F5E",
-        bgStyle: "bg-zinc-950 text-white",
-        fontDisplay: "font-display font-black tracking-tight",
-        fontBody: "font-sans leading-relaxed text-zinc-300",
-      };
-    case "booking":
-      return {
-        primaryColor: "#2563EB", // Electric Royal Blue
-        secondaryColor: "#0F172A",
-        accentColor: "#38BDF8",
-        bgStyle: "bg-slate-950 text-white",
-        fontDisplay: "font-display font-bold tracking-tight",
-        fontBody: "font-sans leading-relaxed text-slate-300",
-      };
-    case "media":
-      return {
-        primaryColor: "#D97706", // Editorial Amber
-        secondaryColor: "#18181B",
-        accentColor: "#F59E0B",
-        bgStyle: "bg-zinc-900 text-zinc-100",
-        fontDisplay: "font-serif font-bold tracking-normal",
-        fontBody: "font-sans leading-relaxed text-zinc-300",
-      };
-    case "brand":
-      return {
-        primaryColor: "#7C3AED", // Luxe Purple
-        secondaryColor: "#0F0F14",
-        accentColor: "#A855F7",
-        bgStyle: "bg-black text-white",
-        fontDisplay: "font-display font-extrabold uppercase tracking-wider",
-        fontBody: "font-sans leading-relaxed text-zinc-300",
-      };
-    case "general":
-    default:
-      return {
-        primaryColor: "#E11D48",
-        secondaryColor: "#18181B",
-        accentColor: "#FB7185",
-        bgStyle: "bg-zinc-950 text-white",
-        fontDisplay: "font-display font-bold tracking-tight",
-        fontBody: "font-sans leading-relaxed text-zinc-300",
-      };
-  }
+function obj(value: unknown): Record<string, unknown> | undefined {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : undefined;
 }
 
 /** Escape text and double-quoted attribute values before interpolation into HTML. */
-function escapeHtml(value: string): string {
+export function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   })[char]!);
@@ -344,258 +282,1286 @@ function safeHttpsHref(raw: string | undefined): string | null {
   } catch { return null; }
 }
 
-function safeMailtoHref(raw: string): string | null {
-  // Mailto is built from one address, not a caller-supplied mailto URI.
-  const email = raw.trim();
-  if (!/^[^\s@<>"'()?,;:]+@[^\s@<>"'()?,;:]+\.[^\s@<>"'()?,;:]+$/.test(email)) return null;
-  return escapeHtml(`mailto:${email}`);
+export function isValidEmail(raw: string | undefined): boolean {
+  return !!raw && /^[^\s@<>"'()?,;:]+@[^\s@<>"'()?,;:]+\.[^\s@<>"'()?,;:]+$/.test(raw.trim());
 }
 
+function safeMailtoHref(raw: string, subject: string): string | null {
+  // Mailto is built from one address, not a caller-supplied mailto URI.
+  if (!isValidEmail(raw)) return null;
+  return escapeHtml(`mailto:${raw.trim()}?subject=${encodeURIComponent(subject)}`);
+}
+
+function joinWords(items: string[]): string {
+  if (items.length <= 1) return items[0] || "";
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+function wordCount(text: string): number {
+  return text.split(/\s+/).filter(Boolean).length;
+}
+
+function truncateWords(text: string, max: number): string {
+  const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g) || [text];
+  let out = "";
+  for (const s of sentences) {
+    if (wordCount(out + s) > max) break;
+    out += s;
+  }
+  if (out.trim()) return out.trim();
+  return text.split(/\s+/).slice(0, max).join(" ") + "…";
+}
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+function formatDate(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return raw;
+  const month = MONTHS[Number(m[2]) - 1];
+  return month ? `${month} ${Number(m[3])}, ${m[1]}` : raw;
+}
+
+function releaseYear(r: EpkRelease): string {
+  return r.year || r.date?.match(/^(\d{4})/)?.[1] || "";
+}
+
+function sortKey(r: EpkRelease): string {
+  return r.date || (r.year ? `${r.year}-00-00` : "0000");
+}
+
+function compactNumber(n: number): string {
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1).replace(/\.0$/, "")}M`;
+  if (n >= 10_000) return `${(n / 1000).toFixed(0)}K`;
+  if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K`;
+  return String(n);
+}
+
+function slugify(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "artist";
+}
+
+function randomId8(): string {
+  const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
+  if (c?.randomUUID) return c.randomUUID().replace(/-/g, "").slice(0, 8);
+  return Math.random().toString(16).slice(2, 10).padEnd(8, "0");
+}
+
+function genreList(inputs: EpkSubmissionInputs): string[] {
+  const raw = [inputs.genreMain, inputs.genreAdditional].filter(Boolean).join(",");
+  const seen = new Set<string>();
+  return raw.split(/[,/|]+/).map((g) => g.trim()).filter((g) => {
+    const key = g.toLowerCase();
+    if (!g || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, 6);
+}
+
+/** Genres read naturally in prose: "hip-hop", but keep "R&B" / "EDM". */
+function genreProse(g: string): string {
+  return /&|^[A-Z0-9]{2,}$/.test(g) ? g : g.toLowerCase();
+}
+
+const ROLE_PROSE: Record<string, string> = {
+  "vocalist/singer": "singer", "emcee/rapper": "rapper", "dj": "DJ",
+};
+
+function roleProse(r: string): string {
+  return ROLE_PROSE[r.toLowerCase()] || r.toLowerCase();
+}
+
+function roleChip(r: string): string {
+  return r.split("/")[0].trim();
+}
+
+function cityShort(city: string | undefined): string | undefined {
+  return city?.split(",")[0].trim() || undefined;
+}
+
+const PLATFORM_LINKS: [key: keyof EpkSubmissionInputs, name: string, kind: "music" | "social" | "web"][] = [
+  ["spotifyLink", "Spotify", "music"],
+  ["appleMusicLink", "Apple Music", "music"],
+  ["youtubeLink", "YouTube", "music"],
+  ["soundcloudLink", "SoundCloud", "music"],
+  ["pandoraLink", "Pandora", "music"],
+  ["sunoLink", "Suno", "music"],
+  ["instagramLink", "Instagram", "social"],
+  ["tiktokLink", "TikTok", "social"],
+  ["xLink", "X", "social"],
+  ["facebookLink", "Facebook", "social"],
+  ["website", "Website", "web"],
+];
+
+function linkHandle(url: string, platform: string, fallback: string): string {
+  try {
+    const u = new URL(url);
+    if (platform === "Website") return u.hostname.replace(/^www\./, "");
+    const first = u.pathname.split("/").filter(Boolean)[0];
+    if (!first) return fallback;
+    if (["Instagram", "TikTok", "X", "SoundCloud"].includes(platform)) return `@${first.replace(/^@/, "")}`;
+    if (platform === "YouTube" && first.startsWith("@")) return first;
+    return fallback;
+  } catch { return fallback; }
+}
+
+function linkVerb(url: string | undefined): string {
+  if (!url) return "Listen";
+  const host = (() => { try { return new URL(url).hostname; } catch { return ""; } })();
+  if (/youtube|youtu\.be/.test(host)) return "Watch on YouTube";
+  if (/spotify/.test(host)) return "Listen on Spotify";
+  if (/apple/.test(host)) return "Listen on Apple Music";
+  if (/soundcloud/.test(host)) return "Listen on SoundCloud";
+  if (/bandcamp/.test(host)) return "Listen on Bandcamp";
+  if (/tidal/.test(host)) return "Listen on Tidal";
+  return "Listen";
+}
+
+/* ------------------------------------------------------------------ */
+/* 0. NORMALIZE — make any JSON body safe to build from                */
+/* ------------------------------------------------------------------ */
+
 /**
- * 11. GENERATE FINAL EPK OUTPUT: Standalone responsive HTML & Print-ready PDF markup
+ * Coerces an untrusted request body into EpkSubmissionInputs. Wrong types are
+ * dropped (never guessed), strings are trimmed and length-capped, lists are
+ * bounded. Used by the API route, the chat tool and the dashboard fallback.
  */
+export function normalizeEpkInputs(raw: unknown): EpkSubmissionInputs {
+  const b = obj(raw) || {};
+  const s = (k: string, max?: number) => str(b[k], max);
+  const roles = Array.isArray(b.artistType)
+    ? list(b.artistType, (v) => str(v, 60))
+    : list(typeof b.artistType === "string" ? b.artistType.split(/,/) : [], (v) => str(v, 60));
+
+  const releases = list<EpkRelease>(b.releases, (v) => {
+    const r = obj(v);
+    const title = r && str(r.title, 200);
+    if (!r || !title) return undefined;
+    return {
+      title,
+      type: str(r.type, 40),
+      year: str(r.year, 4)?.match(/^\d{4}$/)?.[0],
+      date: str(r.date, 10)?.match(/^\d{4}-\d{2}-\d{2}$/)?.[0],
+      label: str(r.label, 120),
+      trackCount: num(r.trackCount),
+      duration: str(r.duration, 12),
+      credits: str(r.credits, 240),
+      notes: str(r.notes, 240),
+      url: str(r.url, 500),
+      coverUrl: str(r.coverUrl, 1000),
+    };
+  });
+
+  const pairs = (key: string) => list<EpkHighlight>(b[key], (v) => {
+    const h = obj(v);
+    const value = h && str(h.value, 80);
+    const label = h && str(h.label, 80);
+    return value && label ? { value, label } : undefined;
+  });
+
+  return {
+    artistName: s("artistName", 120) || "",
+    legalName: s("legalName", 120),
+    dateOfBirth: s("dateOfBirth", 40),
+    birthCity: s("birthCity", 120),
+    currentCity: s("currentCity", 120),
+    hometown: s("hometown", 120),
+    genreMain: s("genreMain", 120) || "",
+    genreAdditional: s("genreAdditional", 200),
+    artistType: roles,
+    yearStarted: s("yearStarted", 4)?.match(/^\d{4}$/)?.[0],
+    proRegistered: s("proRegistered", 60),
+    influences: s("influences", 600),
+    musicTheme: s("musicTheme", 1200),
+    artistIdentity: s("artistIdentity", 600),
+    tagline: s("tagline", 200),
+    pastCollaborations: s("pastCollaborations", 1200),
+    performances: s("performances", 1200),
+    pressLinks: list(b.pressLinks, (v) => str(v, 500)),
+    pressQuotes: list<EpkPressQuote>(b.pressQuotes, (v) => {
+      const q = obj(v);
+      const quote = q && str(q.quote, 500);
+      const outlet = q && str(q.outlet, 120);
+      return quote && outlet ? { quote, outlet, url: str(q.url, 500) } : undefined;
+    }),
+    shows: list<EpkShow>(b.shows, (v) => {
+      const sh = obj(v);
+      const date = sh && str(sh.date, 40);
+      const venue = sh && str(sh.venue, 160);
+      return date && venue ? { date, venue, city: str(sh.city, 120), url: str(sh.url, 500) } : undefined;
+    }),
+    highlights: pairs("highlights"),
+    releases,
+    popularTracks: list(b.popularTracks, (v) => str(v, 120)),
+    credits: pairs("credits"),
+    spotifyLink: s("spotifyLink", 500),
+    appleMusicLink: s("appleMusicLink", 500),
+    soundcloudLink: s("soundcloudLink", 500),
+    youtubeLink: s("youtubeLink", 500),
+    pandoraLink: s("pandoraLink", 500),
+    sunoLink: s("sunoLink", 500),
+    instagramLink: s("instagramLink", 500),
+    tiktokLink: s("tiktokLink", 500),
+    facebookLink: s("facebookLink", 500),
+    xLink: s("xLink", 500),
+    socialStats: list<EpkSocialStat>(b.socialStats, (v) => {
+      const st = obj(v);
+      const platform = st && str(st.platform, 40);
+      if (!st || !platform) return undefined;
+      return {
+        platform,
+        followers: num(st.followers),
+        avgLikes: num(st.avgLikes),
+        avgComments: num(st.avgComments),
+        avgShares: num(st.avgShares),
+        postsLast30Days: num(st.postsLast30Days),
+      };
+    }),
+    draftBio: s("draftBio", 4000) || s("artistBio", 4000),
+    managerName: s("managerName", 120),
+    managerContact: s("managerContact", 200),
+    labelName: s("labelName", 120),
+    labelContact: s("labelContact", 200),
+    emailAddress: s("emailAddress", 254) || "",
+    phoneNumber: s("phoneNumber", 40),
+    showPhone: b.showPhone === true,
+    website: s("website", 500),
+    technicalRider: s("technicalRider", 2000),
+    performanceRider: s("performanceRider", 2000),
+    hospitalityRider: s("hospitalityRider", 2000),
+    heroImageUrl: s("heroImageUrl", 1000),
+    bioImageUrl: s("bioImageUrl", 1000),
+    avatarUrl: s("avatarUrl", 1000),
+    coverUrl: s("coverUrl", 1000),
+    photoUrls: list(b.photoUrls, (v) => str(v, 1000)),
+    additionalLinks: list(b.additionalLinks, (v) => str(v, 500)),
+    accentColor: s("accentColor", 7)?.match(/^#[0-9a-fA-F]{6}$/)?.[0],
+  };
+}
+
+/** Phase gate: the four must-haves from the EPK Agent skill. */
+export function missingRequiredFields(inputs: EpkSubmissionInputs): string[] {
+  const missing: string[] = [];
+  if (!inputs.artistName?.trim()) missing.push("artistName");
+  if (!inputs.genreMain?.trim()) missing.push("genreMain");
+  if (!isValidEmail(inputs.emailAddress)) missing.push("emailAddress");
+  return missing;
+}
+
+function verifiedPro(inputs: EpkSubmissionInputs): string | undefined {
+  const pro = inputs.proRegistered?.trim();
+  return pro && !/^(not sure|unknown|none|n\/a|no)$/i.test(pro) ? pro : undefined;
+}
+
+/* ------------------------------------------------------------------ */
+/* 1. FORMAT INPUTS → master.md                                        */
+/* ------------------------------------------------------------------ */
+
+export function formatInputs(inputs: EpkSubmissionInputs): string {
+  const lines = [
+    `# MASTER EPK SUBMISSION — ${inputs.artistName.toUpperCase()}`,
+    `**Generated:** ${new Date().toISOString()}`,
+    "",
+    "## Identity",
+    `**Stage name:** ${inputs.artistName}`,
+  ];
+  const push = (label: string, value: string | undefined) => { if (value?.trim()) lines.push(`**${label}:** ${value}`); };
+  push("Legal name", inputs.legalName);
+  push("Genre", inputs.genreMain);
+  push("Additional genres", inputs.genreAdditional);
+  push("Artist roles", inputs.artistType?.join(", "));
+  push("Location", inputs.currentCity);
+  push("Hometown", inputs.hometown || inputs.birthCity);
+  push("Active since", inputs.yearStarted);
+  push("P.R.O.", verifiedPro(inputs));
+  push("Identity", inputs.artistIdentity);
+  push("Music theme", inputs.musicTheme);
+  push("Influences", inputs.influences);
+
+  lines.push("", "## History & proof");
+  push("Collaborations", inputs.pastCollaborations);
+  push("Performances", inputs.performances);
+  for (const q of inputs.pressQuotes || []) lines.push(`- Press quote — ${q.outlet}: "${q.quote}"${q.url ? ` (${q.url})` : ""}`);
+  for (const sh of inputs.shows || []) lines.push(`- Show — ${sh.date}: ${sh.venue}${sh.city ? `, ${sh.city}` : ""}`);
+  for (const h of inputs.highlights || []) lines.push(`- Highlight — ${h.value} ${h.label}`);
+
+  if (inputs.releases?.length) {
+    lines.push("", "## Releases (artist-submitted)");
+    for (const r of inputs.releases) {
+      lines.push(`- ${r.title} — ${[r.type, r.date || r.year, r.label, r.url].filter(Boolean).join(" · ")}`);
+    }
+  }
+
+  lines.push("", "## Links");
+  for (const [key, name] of PLATFORM_LINKS) push(name, inputs[key] as string | undefined);
+  push("Press links", inputs.pressLinks?.join(", "));
+  push("Additional links", inputs.additionalLinks?.join(", "));
+
+  lines.push("", "## Contact");
+  push("Booking email", inputs.emailAddress);
+  push("Phone (private unless approved)", inputs.phoneNumber);
+  push("Management", inputs.managerName);
+  push("Management contact", inputs.managerContact);
+  push("Label", inputs.labelName);
+  push("Label contact", inputs.labelContact);
+
+  lines.push("", "## Riders");
+  push("Technical rider", inputs.technicalRider);
+  push("Performance rider", inputs.performanceRider);
+  push("Hospitality rider", inputs.hospitalityRider);
+
+  lines.push("", "## Bio notes (artist-supplied)", inputs.draftBio?.trim() || "_None supplied._");
+  lines.push("", "## Sources", "All facts above were supplied by the artist in the EPK intake. Nothing was scraped or estimated by the builder.");
+  return lines.join("\n") + "\n";
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. EXTRACT MUSIC METADATA                                           */
+/* ------------------------------------------------------------------ */
+
+export function extractMusicMetadata(inputs: EpkSubmissionInputs): DiscographyTrack[] {
+  // A platform link alone is not metadata. Only releases the artist entered become rows.
+  return [...(inputs.releases || [])]
+    .sort((a, b) => sortKey(b).localeCompare(sortKey(a)))
+    .map((r, i) => ({
+      id: `rel-${i + 1}`,
+      title: r.title,
+      type: r.type,
+      releaseYear: releaseYear(r),
+      releaseDate: r.date,
+      label: r.label,
+      trackCount: r.trackCount,
+      streams: "Not provided",
+      duration: r.duration || "",
+      producers: r.credits,
+      url: r.url,
+    }));
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. ANALYZE MUSIC THEME                                              */
+/* ------------------------------------------------------------------ */
+
+export function analyzeMusicTheme(inputs: EpkSubmissionInputs): {
+  styleSummary: string;
+  moodKeywords: string[];
+  sonicComparison: string;
+} {
+  const genres = genreList(inputs);
+  return {
+    styleSummary: inputs.musicTheme?.trim() || (genres.length ? `${joinWords(genres.map(genreProse))} music.` : "Not provided"),
+    moodKeywords: genres,
+    sonicComparison: inputs.influences?.trim() || "Not provided",
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* 4 & 5. SOCIAL DATA + ENGAGEMENT SCORE                               */
+/* ------------------------------------------------------------------ */
+
+export function calculateEngagement(inputs: EpkSubmissionInputs): EpkEngagement {
+  const method =
+    "Per platform: engagement rate = (avg likes + comments + shares per recent post) ÷ followers. " +
+    "Platform score = 80% engagement (6% rate = 100) + 20% cadence (12 posts / 30 days = 100). " +
+    "Overall = mean of platform scores. Fewer than 2 platforms with data = insufficient data.";
+  const rows = (inputs.socialStats || []).flatMap((s) => {
+    if (!s.followers || s.followers <= 0) return [];
+    const interactions = (s.avgLikes || 0) + (s.avgComments || 0) + (s.avgShares || 0);
+    if (interactions <= 0) return [];
+    const engagementRate = interactions / s.followers;
+    const er = Math.min(100, (engagementRate / 0.06) * 100);
+    const cadence = s.postsLast30Days != null ? Math.min(100, (s.postsLast30Days / 12) * 100) : null;
+    const score = Math.round(cadence == null ? er : er * 0.8 + cadence * 0.2);
+    return [{ platform: s.platform, followers: s.followers, engagementRate: Number(engagementRate.toFixed(4)), postsLast30Days: s.postsLast30Days ?? null, score }];
+  });
+  if (rows.length < 2) return { status: "insufficient_data", score: null, inputs: rows, method };
+  return {
+    status: "scored",
+    score: Math.round(rows.reduce((sum, r) => sum + r.score, 0) / rows.length),
+    inputs: rows,
+    method,
+  };
+}
+
+export function extractSocialMediaData(inputs: EpkSubmissionInputs): {
+  socials: SocialMediaStats[];
+  overallScore: number;
+} {
+  const engagement = calculateEngagement(inputs);
+  const socials = PLATFORM_LINKS.filter(([key, , kind]) => kind === "social" || key === "youtubeLink")
+    .flatMap(([key, platform]) => {
+      const url = inputs[key] as string | undefined;
+      if (!url?.trim()) return [];
+      const stat = inputs.socialStats?.find((s) => s.platform.toLowerCase() === platform.toLowerCase());
+      const scored = engagement.inputs.find((r) => r.platform.toLowerCase() === platform.toLowerCase());
+      return [{
+        platform,
+        handle: linkHandle(url, platform, platform),
+        url,
+        // Never display "0 followers" — a zero is almost always a scrape artifact.
+        followers: stat?.followers ? compactNumber(stat.followers) : "Not provided",
+        engagementScore: scored?.score ?? 0,
+      }];
+    });
+  return { socials, overallScore: engagement.score ?? 0 };
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. ANALYZE LINK CONTENTS (press)                                    */
+/* ------------------------------------------------------------------ */
+
+export function analyzeLinkContents(inputs: EpkSubmissionInputs): { outlet: string; quote: string; url: string }[] {
+  // Quotes appear only when the artist supplied the exact words and the outlet.
+  // A bare URL is listed as coverage, never turned into a quote.
+  const quotes = (inputs.pressQuotes || []).map((q) => ({ outlet: q.outlet, quote: q.quote, url: q.url || "" }));
+  const quoted = new Set(quotes.map((q) => q.url).filter(Boolean));
+  const links = (inputs.pressLinks || []).filter((url) => url?.trim() && !quoted.has(url)).map((url) => {
+    let outlet = "Press link";
+    try { outlet = new URL(url).hostname.replace(/^www\./, ""); } catch { /* keep default */ }
+    return { outlet, quote: "", url };
+  });
+  return [...quotes, ...links];
+}
+
+/* ------------------------------------------------------------------ */
+/* 7. CREATE DISCOGRAPHY                                               */
+/* ------------------------------------------------------------------ */
+
+export function createDiscographyMarkdown(tracks: DiscographyTrack[]): string {
+  let md = "| Title | Type | Released | Label | Tracks | Credits | Link |\n";
+  md += "|---|---|---|---|---|---|---|\n";
+  for (const t of tracks) {
+    md += `| **${t.title}** | ${t.type || "—"} | ${formatDate(t.releaseDate) || t.releaseYear || "—"} | ${t.label || "—"} | ${t.trackCount ?? "—"} | ${t.producers || "—"} | ${t.url || "—"} |\n`;
+  }
+  return md;
+}
+
+export function createDiscographyCsv(tracks: DiscographyTrack[]): string {
+  const cell = (v: unknown) => {
+    const text = v == null ? "" : String(v);
+    // Neutralize spreadsheet formula injection, then quote.
+    const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+    return `"${safe.replace(/"/g, '""')}"`;
+  };
+  const header = ["title", "type", "release_date", "year", "label", "track_count", "duration", "credits", "url"];
+  const rows = tracks.map((t) => [t.title, t.type, t.releaseDate, t.releaseYear, t.label, t.trackCount, t.duration, t.producers, t.url].map(cell).join(","));
+  return [header.join(","), ...rows].join("\n") + "\n";
+}
+
+/* ------------------------------------------------------------------ */
+/* 9. GENERATE BIOS                                                    */
+/* ------------------------------------------------------------------ */
+
+const FILLER = /\b(passionate|unique journey|one[- ]of[- ]a[- ]kind|next big thing|taking the (music )?(world|industry) by storm|like no other|genre[- ]defying|world[- ]class|legendary|iconic|unparalleled|game[- ]changer)\b/i;
+
+export function hasFillerLanguage(text: string | undefined): boolean {
+  return !!text && FILLER.test(text);
+}
+
+function heroTagline(inputs: EpkSubmissionInputs): string {
+  if (inputs.tagline) return inputs.tagline;
+  const roles = inputs.artistType.map(roleProse);
+  const genres = genreList(inputs).map(genreProse);
+  const city = cityShort(inputs.currentCity);
+  const who = roles.length ? joinWords(roles) : "artist";
+  const lead = city ? `${city} ${who}` : who.charAt(0).toUpperCase() + who.slice(1);
+  return genres.length ? `${lead} making ${joinWords(genres)} records.` : `${lead}.`;
+}
+
+export function generateBios(inputs: EpkSubmissionInputs, theme: { styleSummary: string }): EpkCompiledPackage["bios"] {
+  const name = inputs.artistName;
+  const roles = inputs.artistType.map(roleProse);
+  const genres = genreList(inputs).map(genreProse);
+  const city = cityShort(inputs.currentCity);
+  const releases = [...(inputs.releases || [])].sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
+  const latest = releases[0];
+  const legal = inputs.legalName && inputs.legalName !== name ? inputs.legalName : undefined;
+
+  const who = `${name}${legal ? ` is the stage name of ${legal},` : " is"} ${city ? `a ${city}` : "an"} ${roles.length ? joinWords(roles) : "artist"}${genres.length ? ` working across ${joinWords(genres)}` : ""}.`;
+  const since = inputs.yearStarted ? `${name} has been releasing music since ${inputs.yearStarted}.` : "";
+  const latestLine = latest
+    ? `The latest release is ${latest.type ? `the ${latest.type.toLowerCase()} ` : ""}"${latest.title}"${releaseYear(latest) ? ` (${releaseYear(latest)})` : ""}${latest.label ? ` on ${latest.label}` : ""}.`
+    : "";
+
+  const catalogLine = releases.length > 1
+    ? `The catalog includes ${joinWords(releases.slice(1, 4).map((r) => `"${r.title}"${releaseYear(r) ? ` (${releaseYear(r)})` : ""}`))}.`
+    : "";
+  const collabLine = inputs.pastCollaborations ? `Collaborations: ${inputs.pastCollaborations.replace(/\.$/, "")}.` : "";
+  const perfLine = inputs.performances ? `Performances: ${inputs.performances.replace(/\.$/, "")}.` : "";
+  const headline = inputs.artistIdentity && wordCount(inputs.artistIdentity) <= 14 ? inputs.artistIdentity : undefined;
+  // A short identity line becomes the pull-quote headline, so it is not repeated in the bio body.
+  const identityLine = inputs.artistIdentity && !headline ? inputs.artistIdentity.replace(/([^.!?])$/, "$1.") : "";
+  const themeLine = inputs.musicTheme ? inputs.musicTheme.replace(/([^.!?])$/, "$1.") : "";
+  const influenceLine = inputs.influences ? `Influences include ${inputs.influences.replace(/\.$/, "")}.` : "";
+
+  const draft = inputs.draftBio?.trim();
+  const factShort = [who, latestLine || since].filter(Boolean).join(" ");
+  const shortBio = truncateWords(draft || factShort, 50);
+
+  const standardBio = draft || [
+    [who, themeLine].filter(Boolean).join(" "),
+    [since, catalogLine, collabLine, perfLine].filter(Boolean).join(" "),
+    [latestLine, identityLine].filter(Boolean).join(" "),
+  ].filter(Boolean).join("\n\n");
+
+  const longBio = draft
+    ? [draft, [themeLine && !draft.includes(themeLine) ? themeLine : "", influenceLine].filter(Boolean).join(" ")].filter(Boolean).join("\n\n")
+    : [standardBio, influenceLine].filter(Boolean).join("\n\n");
+
+  const pressPitch = [`${name} — ${heroTagline(inputs).replace(/\.$/, "")}.`, latestLine, `Booking and press: ${inputs.emailAddress}.`].filter(Boolean).join(" ");
+
+  return {
+    tagline: heroTagline(inputs),
+    headline,
+    shortBio,
+    standardBio,
+    longBio,
+    pressBio: longBio || theme.styleSummary,
+    pressPitch,
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* 10. DESIGN SYSTEM                                                   */
+/* ------------------------------------------------------------------ */
+
+const TEMPLATE_ACCENT: Record<EpkTemplateType, string> = {
+  general: "#FFC61A",     // signal yellow
+  booking: "#38BDF8",     // stage blue
+  media: "#F59E0B",       // editorial amber
+  brand: "#C084FC",       // partnership violet
+  one_sheeter: "#FB7185", // one-sheet rose
+};
+
+function relativeLuminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function contrastRatio(a: string, b: string): number {
+  const [l1, l2] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  return (l1 + 0.05) / (l2 + 0.05);
+}
+
+export function generateDesignSystem(template: EpkTemplateType, _genre: string, accentOverride?: string) {
+  const ink = "#0B0B0C";
+  let accent = TEMPLATE_ACCENT[template] || TEMPLATE_ACCENT.general;
+  // A custom brand accent is used only if it stays legible on the dark page (≥ 3:1 for large UI).
+  if (accentOverride && /^#[0-9a-fA-F]{6}$/.test(accentOverride) && contrastRatio(accentOverride, ink) >= 3) {
+    accent = accentOverride.toUpperCase();
+  }
+  const onAccent = contrastRatio(accent, "#111111") >= contrastRatio(accent, "#FFFFFF") ? "#111111" : "#FFFFFF";
+  return {
+    primaryColor: accent,
+    secondaryColor: ink,
+    accentColor: accent,
+    onAccentColor: onAccent,
+    bgStyle: "dark",
+    fontDisplay: "'Helvetica Neue',Helvetica,Arial,sans-serif · 900 uppercase",
+    fontBody: "'Helvetica Neue',Helvetica,Arial,sans-serif · 400",
+  };
+}
+
+export function createDesignSystemMarkdown(ds: ReturnType<typeof generateDesignSystem>, template: EpkTemplateType): string {
+  return `# EPK Design System v2 — ${template.replace("_", " ")} template
+
+## Color tokens
+| Token | Value | Use |
+|---|---|---|
+| --c-ink | #0b0b0c | page background |
+| --c-ink-2 | #151517 | cards, tiles, stats |
+| --c-paper | #f4efe6 | primary text |
+| --c-body | #d8d3c8 | body copy |
+| --c-muted | #9a958b | labels, meta |
+| --c-accent | ${ds.accentColor} | kicker, stats, CTA, ticker |
+| --c-on-accent | ${ds.onAccentColor} | text on accent |
+| --c-line | rgba(255,255,255,.12) | borders |
+
+Contrast: accent on ink ${contrastRatio(ds.accentColor, "#0B0B0C").toFixed(1)}:1 · on-accent on accent ${contrastRatio(ds.onAccentColor || "#111111", ds.accentColor).toFixed(1)}:1 · muted on ink ${contrastRatio("#9A958B", "#0B0B0C").toFixed(1)}:1.
+
+## Type scale
+display clamp(64px,13vw,170px) 900 · big clamp(34px,6vw,76px) · pull clamp(24px,3vw,34px) 800 · lead clamp(18px,2.4vw,26px) 300 · stat 54px 900 · h3 21px · body 16.5px · small 13.5px · micro 12px · nano 11px. Kicker tracking .32em uppercase.
+
+## Spacing (4-pt)
+4 · 8 · 12 · 16 · 24 · 32 · 48 · 72 · 96
+
+## Shape & motion
+radius 2 / 4 / pill · border 1px, accent rule 2px · transitions .2s / .3s · ticker 38s · all motion off under prefers-reduced-motion.
+
+## Components
+nav (transparent → solid on scroll) · ticker · hero · stat tile · bio block · chip / chip--solid · release card (art, art--mono, art--empty) · discography row · credit · press quote · show row · rider block · link tile · button (primary / outline / dark; hover, focus-visible) · booking band · footer.
+
+## Print
+Letter, @page margin 0, print-color-adjust exact, ticker static, no breaks inside cards or bio paragraphs. Page 1: hero + stats + bio. Page 2: releases, discography, credits, links. Page 3: booking.
+`;
+}
+
+/* ------------------------------------------------------------------ */
+/* 11. GENERATE EPK HTML — EPK Design System v2                        */
+/* ------------------------------------------------------------------ */
+
+function buildCss(accent: string, onAccent: string): string {
+  return `
+:root{
+  --c-ink:#0b0b0c; --c-ink-2:#151517; --c-paper:#f4efe6; --c-body:#d8d3c8;
+  --c-accent:${accent}; --c-on-accent:${onAccent}; --c-muted:#9a958b;
+  --c-line:rgba(255,255,255,.12); --c-nav:rgba(11,11,12,.92); --c-art-bg:#f7f8fb;
+  --c-hero-fade:linear-gradient(180deg,rgba(11,11,12,.35) 0%,rgba(11,11,12,.55) 45%,var(--c-ink) 100%);
+  --c-hero-empty:radial-gradient(120% 90% at 80% 10%,color-mix(in srgb,var(--c-accent) 35%,transparent) 0%,transparent 55%),linear-gradient(160deg,#1d1d20 0%,var(--c-ink) 70%);
+  --font:'Helvetica Neue',Helvetica,Arial,sans-serif;
+  --fs-display:clamp(64px,13vw,170px); --fs-big:clamp(34px,6vw,76px); --fs-pull:clamp(24px,3vw,34px);
+  --fs-lead:clamp(18px,2.4vw,26px); --fs-stat:54px; --fs-h3:21px; --fs-body:16.5px; --fs-small:13.5px; --fs-micro:12px; --fs-nano:11px;
+  --fw-light:300; --fw-bold:700; --fw-heavy:800; --fw-black:900;
+  --tr-kicker:.32em; --tr-label:.14em; --tr-tight:-.03em;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:72px; --s9:96px;
+  --r-sm:2px; --r-md:4px; --r-pill:999px; --bw:1px; --bw-accent:2px;
+  --t-fast:.2s; --t-base:.3s; --ticker-dur:38s;
+  --focus:0 0 0 3px var(--c-accent);
+  --wrap:1120px; --gutter:28px;
+}
+@media (prefers-reduced-motion:reduce){:root{--t-fast:0s;--t-base:0s}.ticker__track{animation:none!important;padding-left:var(--s5)!important}html{scroll-behavior:auto}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--c-ink);color:var(--c-paper);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gutter)}
+.skip{position:absolute;left:-9999px;top:var(--s2);background:var(--c-accent);color:var(--c-on-accent);padding:var(--s2) var(--s4);z-index:100;font-weight:var(--fw-bold)}
+.skip:focus{left:var(--s2)}
+.kicker{color:var(--c-accent);font-size:var(--fs-micro);letter-spacing:var(--tr-kicker);text-transform:uppercase;font-weight:var(--fw-bold)}
+.section{padding:var(--s9) 0}
+.section--tight{padding-top:20px}
+.section__title{margin-bottom:var(--s6)}
+.nav{position:fixed;inset:0 0 auto;z-index:50;padding:18px 0;transition:background var(--t-base)}
+.nav--solid{background:var(--c-nav);backdrop-filter:blur(10px);border-bottom:var(--bw) solid var(--c-line)}
+.nav .wrap{display:flex;justify-content:space-between;align-items:center;gap:var(--s4)}
+.nav__logo{font-weight:var(--fw-black);letter-spacing:.18em;font-size:14px;text-transform:uppercase}.nav__logo b{color:var(--c-accent)}
+.nav__links{display:flex;gap:26px;list-style:none;font-size:var(--fs-micro);letter-spacing:var(--tr-label);text-transform:uppercase}
+.nav__links a{opacity:.75;transition:opacity var(--t-fast),color var(--t-fast)}
+.nav__links a:hover,.nav__links a:focus-visible{opacity:1;color:var(--c-accent)}
+.btn{display:inline-block;font-weight:var(--fw-heavy);font-size:var(--fs-micro);letter-spacing:.18em;text-transform:uppercase;padding:15px 26px;border-radius:var(--r-sm);border:var(--bw) solid transparent;transition:transform var(--t-fast),background var(--t-fast),border-color var(--t-fast),color var(--t-fast)}
+.btn--primary{background:var(--c-accent);color:var(--c-on-accent)}
+.btn--primary:hover{transform:translateY(-2px)}
+.btn--primary:active,.btn--dark:active{transform:translateY(0)}
+.btn--outline{background:none;color:var(--c-paper);border-color:var(--c-line)}
+.btn--outline:hover{border-color:var(--c-accent);color:var(--c-accent)}
+.btn--dark{background:var(--c-on-accent);color:var(--c-accent)}
+.btn:focus-visible{box-shadow:var(--focus)}
+.booking .btn:focus-visible{box-shadow:0 0 0 3px var(--c-on-accent)}
+.btn-row{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:28px}
+.hero{position:relative;min-height:100vh;display:flex;align-items:flex-end;overflow:hidden;background:var(--c-hero-empty)}
+.hero__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 18%;filter:grayscale(1) contrast(1.1)}
+.hero:after{content:"";position:absolute;inset:0;background:var(--c-hero-fade)}
+.hero .wrap{position:relative;z-index:2;padding-bottom:70px;width:100%}
+.hero__name{font-size:var(--fs-display);line-height:.88;font-weight:var(--fw-black);letter-spacing:-.04em;margin:14px 0 18px;text-transform:uppercase;overflow-wrap:anywhere}
+.hero__name--long{font-size:clamp(48px,9vw,120px)}
+.hero__name em{font-style:normal;color:var(--c-accent)}
+.hero__tag{font-size:var(--fs-lead);max-width:640px;font-weight:var(--fw-light)}
+.ticker{background:var(--c-accent);color:var(--c-on-accent);overflow:hidden;white-space:nowrap;font-weight:var(--fw-heavy);font-size:var(--fs-micro);letter-spacing:.2em;text-transform:uppercase;padding:10px 0}
+.ticker__track{display:inline-block;padding-left:100%;animation:tick var(--ticker-dur) linear infinite}
+.ticker__item{margin:0 28px}
+@keyframes tick{to{transform:translateX(-100%)}}
+.stats{display:grid;grid-template-columns:repeat(var(--stat-cols,4),1fr);gap:14px}
+.stat{background:var(--c-ink-2);border:var(--bw) solid var(--c-line);padding:30px var(--s5);border-radius:var(--r-md)}
+.stat__value{display:block;font-size:var(--fs-stat);font-weight:var(--fw-black);line-height:1;color:var(--c-accent);letter-spacing:var(--tr-tight);overflow-wrap:anywhere}
+.stat__label{display:block;margin-top:10px;font-size:var(--fs-micro);letter-spacing:var(--tr-label);text-transform:uppercase;color:var(--c-muted)}
+.bio{display:grid;grid-template-columns:5fr 7fr;gap:56px;align-items:start}
+.bio--solo{grid-template-columns:minmax(0,760px)}
+.bio__img{width:100%;border-radius:var(--r-md);filter:grayscale(1);display:block}
+.bio .bio__pull{color:var(--c-paper);font-size:var(--fs-pull);font-weight:var(--fw-heavy);line-height:1.2;letter-spacing:-.01em;margin:var(--s4) 0 26px}
+.bio p{color:var(--c-body);margin-bottom:var(--s4);font-size:var(--fs-body)}
+.bio .kicker + p{margin-top:var(--s4)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:22px}
+.chip{border:var(--bw) solid var(--c-line);padding:6px 14px;border-radius:var(--r-pill);font-size:var(--fs-micro);letter-spacing:.08em;color:var(--c-muted)}
+.chip--solid{background:var(--c-ink-2);color:var(--c-paper);font-size:13px;letter-spacing:0;padding:var(--s2) var(--s4)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--c-ink-2);border:var(--bw) solid var(--c-line);border-radius:var(--r-md);overflow:hidden;transition:border-color var(--t-fast)}
+.card:hover,.card:focus-within{border-color:var(--c-accent)}
+.card__art{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.card__art--mono{filter:grayscale(1)}
+.card__art--empty{display:flex;align-items:center;justify-content:center;background:var(--c-hero-empty);color:var(--c-accent);font-size:64px;font-weight:var(--fw-black);letter-spacing:-.04em}
+.card__body{padding:20px}
+.card__meta{color:var(--c-accent);font-size:var(--fs-nano);letter-spacing:.2em;text-transform:uppercase;font-weight:var(--fw-bold)}
+.card__title{font-size:var(--fs-h3);margin:6px 0;letter-spacing:-.01em}
+.card__text{font-size:var(--fs-small);color:var(--c-muted)}
+.card__link{display:inline-block;margin-top:var(--s3);font-size:var(--fs-micro);letter-spacing:.12em;text-transform:uppercase;color:var(--c-accent);font-weight:var(--fw-bold)}
+.card__link:hover{text-decoration:underline}
+.disco{border-top:var(--bw) solid var(--c-line);list-style:none}
+.disco__row{display:flex;justify-content:space-between;gap:var(--s4);padding:15px 0;border-bottom:var(--bw) solid var(--c-line);font-size:15px}
+.disco__row span:last-child{color:var(--c-muted);white-space:nowrap}
+.disco__row a:hover{color:var(--c-accent)}
+.credits{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+.credit{border-left:var(--bw-accent) solid var(--c-accent);padding-left:var(--s4)}
+.credit__label{display:block;font-size:var(--fs-nano);letter-spacing:.2em;text-transform:uppercase;color:var(--c-muted);font-weight:600}
+.sub{margin-top:var(--s7);margin-bottom:var(--s3)}
+.quotes{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.quote{border-left:var(--bw-accent) solid var(--c-accent);padding:var(--s2) 0 var(--s2) var(--s5)}
+.quote__text{font-size:var(--fs-pull);font-weight:var(--fw-heavy);line-height:1.25;letter-spacing:-.01em}
+.quote__src{display:block;margin-top:var(--s3);font-size:var(--fs-micro);letter-spacing:var(--tr-label);text-transform:uppercase;color:var(--c-muted)}
+.quote__src a:hover{color:var(--c-accent)}
+.rider{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rider__item{background:var(--c-ink-2);border:var(--bw) solid var(--c-line);padding:var(--s5);border-radius:var(--r-md);font-size:var(--fs-small);color:var(--c-body);white-space:pre-line}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tile{background:var(--c-ink-2);border:var(--bw) solid var(--c-line);padding:26px 20px;border-radius:var(--r-md);transition:border-color var(--t-fast),transform var(--t-fast)}
+.tile:hover,.tile:focus-visible{border-color:var(--c-accent);transform:translateY(-3px)}
+.tile__name{display:block;font-size:17px;font-weight:var(--fw-bold)}
+.tile__handle{font-size:var(--fs-micro);color:var(--c-muted);overflow-wrap:anywhere}
+.booking{background:var(--c-accent);color:var(--c-on-accent);text-align:center}
+.booking .kicker{color:var(--c-on-accent)}
+.booking__title{font-size:var(--fs-big);font-weight:var(--fw-black);letter-spacing:var(--tr-tight);line-height:1;text-transform:uppercase;margin:var(--s4) 0;overflow-wrap:anywhere}
+.booking__text{max-width:560px;margin:0 auto var(--s5);font-size:var(--fs-body)}
+.booking__meta{margin-top:var(--s5);font-size:var(--fs-small)}
+.footer{padding:36px 0;font-size:var(--fs-micro);color:var(--c-muted);letter-spacing:.08em}
+.footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media screen and (max-width:820px){.stats,.tiles{grid-template-columns:1fr 1fr}.bio,.cards,.credits,.quotes,.rider{grid-template-columns:1fr}.nav__links{display:none}:root{--gutter:16px}.btn{padding:14px 18px}}
+@media print{
+ @page{size:Letter;margin:0}
+ :root{--gutter:.5in;--fs-stat:34px;--fs-body:11.5px;--fs-pull:19px;--fs-h3:15px;--fs-small:10.5px}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .nav,.skip{display:none}
+ .ticker__track{animation:none;padding-left:0}
+ .hero{min-height:auto;height:4.4in}.hero .wrap{padding-bottom:36px}.hero__name{font-size:92px}.hero__name--long{font-size:64px}.hero__tag{font-size:16px}.btn-row{margin-top:var(--s4)}.btn{padding:11px 18px}
+ .section{padding:26px 0}.section--tight{padding-top:4px}.stats{gap:10px;margin-top:-6px}.stat{padding:var(--s4)}.stat__label{font-size:9px;margin-top:6px}
+ .bio{gap:28px}.bio p{margin-bottom:9px;line-height:1.5}.bio__img{max-width:2.6in}.bio .bio__pull{margin-bottom:var(--s3)}.chips--bio{display:none}.section__title{margin-bottom:var(--s4)}
+ .page-1{page-break-after:always}.page-break{page-break-before:always;padding-top:.45in}
+ .bio p,.card,.bio .bio__pull,.quote,.rider__item,.disco__row{page-break-inside:avoid}
+ .card__art{aspect-ratio:1.25}.card__art--empty{font-size:40px}.card__body{padding:var(--s3)}.disco__row{padding:var(--s2) 0;font-size:12px}
+ .chip--solid{padding:5px 11px;font-size:10px}.chips{margin-top:var(--s3)}.credits{margin-top:var(--s4)}.sub{margin-top:var(--s5)}
+ .tile{padding:14px}#listen,#shows,#press,#rider,#audience{page-break-inside:avoid}.booking{padding:30px 0;page-break-inside:avoid}.footer{padding:14px 0}
+ .quote__text{font-size:16px}
+}`;
+}
+
+type SectionId = "stats" | "about" | "music" | "press" | "shows" | "rider" | "social" | "listen";
+
+const TEMPLATE_ORDER: Record<EpkTemplateType, SectionId[]> = {
+  general: ["stats", "about", "music", "press", "shows", "rider", "listen"],
+  booking: ["stats", "about", "shows", "rider", "music", "press", "listen"],
+  media: ["stats", "about", "press", "music", "shows", "listen"],
+  brand: ["stats", "about", "social", "music", "press", "listen"],
+  one_sheeter: ["stats", "about", "music", "listen"],
+};
+
+const TEMPLATE_LABEL: Record<EpkTemplateType, string> = {
+  general: "Electronic Press Kit",
+  booking: "Booking Kit",
+  media: "Press Kit",
+  brand: "Partnership Kit",
+  one_sheeter: "One-Sheet",
+};
+
+function pickImage(...candidates: (string | undefined)[]): string | null {
+  for (const c of candidates) {
+    const href = safeHttpsHref(c);
+    if (href) return href;
+  }
+  return null;
+}
+
+function nameMarkup(name: string, tag: "em" | "b"): string {
+  const words = name.trim().split(/\s+/);
+  if (words.length < 2) return escapeHtml(name);
+  const last = words.pop()!;
+  return `${escapeHtml(words.join(" "))} <${tag}>${escapeHtml(last)}</${tag}>`;
+}
+
+function initials(text: string): string {
+  return text.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+}
+
+export function buildStats(inputs: EpkSubmissionInputs, template: EpkTemplateType): EpkHighlight[] {
+  const out: EpkHighlight[] = [...(inputs.highlights || [])];
+  const releases = inputs.releases || [];
+  const add = (value: string, label: string) => { if (!out.some((s) => s.label === label)) out.push({ value, label }); };
+
+  if (template === "brand") {
+    for (const s of inputs.socialStats || []) if (s.followers && s.followers > 0) add(compactNumber(s.followers), `${s.platform} followers`);
+  }
+  if (releases.length >= 2) add(String(releases.length), "Releases");
+  if (inputs.yearStarted) add(inputs.yearStarted, "Releasing music since");
+  const biggest = [...releases].filter((r) => (r.trackCount || 0) > 1).sort((a, b) => (b.trackCount || 0) - (a.trackCount || 0))[0];
+  if (biggest) add(String(biggest.trackCount), `Tracks on "${biggest.title}"`);
+  if ((inputs.shows || []).length >= 2) add(String(inputs.shows!.length), "Shows listed");
+  const platforms = PLATFORM_LINKS.filter(([key, , kind]) => kind === "music" && safeHttpsHref(inputs[key] as string | undefined)).length;
+  if (platforms >= 2) add(String(platforms), "Streaming platforms");
+  if (template !== "brand") {
+    for (const s of inputs.socialStats || []) if (s.followers && s.followers >= 1000) add(compactNumber(s.followers), `${s.platform} followers`);
+  }
+  return out.slice(0, 4);
+}
+
+function buildTicker(inputs: EpkSubmissionInputs, releases: EpkRelease[]): string[] {
+  const items: string[] = [];
+  const credit = releases.find((r) => r.credits)?.credits;
+  if (credit) items.push(credit);
+  for (const r of releases.slice(0, 3)) {
+    const when = formatDate(r.date) || releaseYear(r);
+    items.push(`"${r.title}"${when ? ` — ${when}` : ""}`);
+  }
+  const platforms = PLATFORM_LINKS.filter(([key, , kind]) => kind === "music" && safeHttpsHref(inputs[key] as string | undefined)).map(([, n]) => n);
+  if (platforms.length >= 2) items.push(`On ${platforms.join(" · ")}`);
+  if (inputs.labelName) items.push(inputs.labelName);
+  const city = cityShort(inputs.currentCity);
+  if (city) items.push(city);
+  return items.length >= 3 ? items : [];
+}
+
 export function generateEpkHtml(
   inputs: EpkSubmissionInputs,
   template: EpkTemplateType,
-  bios: { tagline: string; shortBio: string; pressBio: string },
+  bios: EpkCompiledPackage["bios"],
+  _tracks: DiscographyTrack[],
+  socials: SocialMediaStats[],
+  press: { outlet: string; quote: string; url: string }[],
+  ds: ReturnType<typeof generateDesignSystem>,
+  engagement?: EpkEngagement,
+): { html: string; pdfHtml: string } {
+  const e = escapeHtml;
+  const nameText = inputs.artistName;
+  const name = e(nameText);
+  const label = TEMPLATE_LABEL[template];
+  const genres = genreList(inputs);
+  const releases = [...(inputs.releases || [])].sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
+  const pro = verifiedPro(inputs);
+  const legal = inputs.legalName && inputs.legalName !== nameText ? inputs.legalName : undefined;
+  const year = new Date().getFullYear();
+
+  const heroImg = pickImage(inputs.heroImageUrl, inputs.coverUrl, inputs.photoUrls?.[0], inputs.avatarUrl);
+  const bioImg = pickImage(inputs.bioImageUrl, inputs.avatarUrl, inputs.photoUrls?.[1], inputs.photoUrls?.[0] && inputs.photoUrls[0] !== inputs.heroImageUrl ? inputs.photoUrls[0] : undefined);
+  const mailto = safeMailtoHref(inputs.emailAddress, `Booking inquiry — ${nameText}`);
+  const listenHref = PLATFORM_LINKS.some(([key, , kind]) => kind === "music" && safeHttpsHref(inputs[key] as string | undefined));
+
+  /* ---- sections ---- */
+  const sections: Partial<Record<SectionId, string>> = {};
+  const navItems: [string, string][] = [];
+
+  const stats = buildStats(inputs, template);
+  if (stats.length >= 2) {
+    sections.stats = `<section class="section" style="padding-top:70px" aria-label="Key facts"><div class="wrap">
+<div class="stats" style="--stat-cols:${stats.length}">
+${stats.map((s) => `<div class="stat"><b class="stat__value">${e(s.value)}</b><span class="stat__label">${e(s.label)}</span></div>`).join("\n")}
+</div></div></section>`;
+  }
+
+  const bioText = template === "one_sheeter" ? bios.standardBio || bios.shortBio : bios.longBio || bios.pressBio;
+  const bioParas = bioText.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  const chips = [cityShort(inputs.currentCity), ...inputs.artistType.map(roleChip), ...genres].filter((c): c is string => !!c);
+  sections.about = `<section class="section section--tight" id="about"><div class="wrap bio${bioImg ? "" : " bio--solo"}">
+${bioImg ? `<img class="bio__img" src="${bioImg}" alt="${name}, artist photo">` : ""}
+<div>
+<h2 class="kicker">About</h2>
+${bios.headline ? `<p class="bio__pull">${e(bios.headline)}</p>` : ""}
+${bioParas.map((p) => `<p>${e(p)}</p>`).join("\n")}
+${chips.length ? `<div class="chips chips--bio">${chips.map((c) => `<span class="chip">${e(c)}</span>`).join("")}</div>` : ""}
+</div></div></section>`;
+  navItems.push(["about", "About"]);
+
+  // Music: featured cards + remaining discography + popular tracks + credits
+  // Featured: the newest release, then the strongest projects (albums/EPs, then ones with cover art).
+  const weight = (r: EpkRelease) => (/album|ep|mixtape/i.test(r.type || "") ? 2 : 0) + (safeHttpsHref(r.coverUrl) ? 1 : 0);
+  const featured = releases.length ? [releases[0], ...releases.slice(1)
+    .map((r, i) => ({ r, i })).sort((a, b) => weight(b.r) - weight(a.r) || a.i - b.i).slice(0, 2).map((x) => x.r)] : [];
+  const rest = template === "one_sheeter" ? [] : releases.filter((r) => !featured.includes(r));
+  const credits: EpkHighlight[] = [{ label: "Artist", value: nameText }];
+  if (legal) credits.push({ label: "Legal name", value: legal });
+  for (const c of inputs.credits || []) credits.push(c);
+  if (inputs.labelName) credits.push({ label: "Label", value: inputs.labelName });
+  if (pro) credits.push({ label: "P.R.O.", value: pro });
+  if (inputs.managerName) credits.push({ label: "Management", value: inputs.managerName });
+  const musicParts: string[] = [];
+  if (featured.length) {
+    musicParts.push(`<h2 class="kicker section__title">${featured.length > 1 ? "Featured releases" : "Latest release"}</h2>
+<div class="cards">
+${featured.map((r, i) => {
+      const cover = safeHttpsHref(r.coverUrl);
+      const href = safeHttpsHref(r.url);
+      const meta = [i === 0 && featured.length > 1 ? "Latest" : "", r.type, releaseYear(r)].filter(Boolean).join(" · ");
+      const facts = [formatDate(r.date), r.trackCount && r.trackCount > 1 ? `${r.trackCount} tracks` : "", r.duration, r.label].filter(Boolean).join(" · ");
+      const text = [facts ? `${facts}.` : "", r.credits ? `${r.credits.replace(/\.$/, "")}.` : "", r.notes || ""].filter(Boolean).join(" ");
+      return `<article class="card">${cover
+        ? `<img class="card__art" src="${cover}" alt="${e(r.title)} cover art">`
+        : `<div class="card__art card__art--empty" aria-hidden="true">${e(initials(r.title))}</div>`}<div class="card__body">${meta ? `<p class="card__meta">${e(meta)}</p>` : ""}<h3 class="card__title">${e(r.title)}</h3>${text ? `<p class="card__text">${e(text)}</p>` : ""}${href ? `<a class="card__link" href="${href}">${e(linkVerb(r.url))} →</a>` : ""}</div></article>`;
+    }).join("\n")}
+</div>`);
+  }
+  if (rest.length) {
+    musicParts.push(`<h3 class="kicker sub">Discography</h3>
+<ul class="disco">
+${rest.map((r) => {
+      const href = safeHttpsHref(r.url);
+      const title = href ? `<a href="${href}">${e(r.title)}</a>` : e(r.title);
+      return `<li class="disco__row"><span>${title}</span><span>${e([r.type, releaseYear(r)].filter(Boolean).join(" · "))}</span></li>`;
+    }).join("\n")}
+</ul>`);
+  }
+  if (inputs.popularTracks?.length) {
+    musicParts.push(`<h3 class="kicker sub">Popular tracks</h3>
+<div class="chips" style="margin-top:0">${inputs.popularTracks.map((t) => `<span class="chip chip--solid">${e(t)}</span>`).join("")}</div>`);
+  }
+  if (credits.length > 1) {
+    musicParts.push(`<div class="credits">
+${credits.slice(0, 6).map((c) => `<div class="credit"><span class="credit__label">${e(c.label)}</span>${e(c.value)}</div>`).join("")}
+</div>`);
+  }
+  if (musicParts.length) {
+    sections.music = `<section class="section" id="music"><div class="wrap">
+${musicParts.join("\n")}
+</div></section>`;
+    navItems.push(["music", "Music"]);
+  }
+
+  const quotes = press.filter((p) => p.quote && p.outlet);
+  const coverage = press.filter((p) => !p.quote && safeHttpsHref(p.url));
+  if (quotes.length || coverage.length) {
+    sections.press = `<section class="section" id="press"><div class="wrap">
+<h2 class="kicker section__title">Press</h2>
+${quotes.length ? `<div class="quotes">${quotes.map((q) => {
+      const href = safeHttpsHref(q.url);
+      return `<figure class="quote"><blockquote class="quote__text">“${e(q.quote)}”</blockquote><figcaption class="quote__src">${href ? `<a href="${href}">${e(q.outlet)}</a>` : e(q.outlet)}</figcaption></figure>`;
+    }).join("")}</div>` : ""}
+${coverage.length ? `<ul class="disco"${quotes.length ? ' style="margin-top:var(--s6)"' : ""}>${coverage.map((p) => `<li class="disco__row"><span><a href="${safeHttpsHref(p.url)}">${e(p.outlet)}</a></span><span>Read →</span></li>`).join("")}</ul>` : ""}
+</div></section>`;
+    navItems.push(["press", "Press"]);
+  } else {
+    sections.press = "<!-- PRESS QUOTES: add when available -->";
+  }
+
+  if (inputs.shows?.length) {
+    sections.shows = `<section class="section" id="shows"><div class="wrap">
+<h2 class="kicker section__title">Shows</h2>
+<ul class="disco">${inputs.shows.map((sh) => {
+      const href = safeHttpsHref(sh.url);
+      const venue = href ? `<a href="${href}">${e(sh.venue)}</a>` : e(sh.venue);
+      return `<li class="disco__row"><span>${venue}${sh.city ? ` · ${e(sh.city)}` : ""}</span><span>${e(formatDate(sh.date) || sh.date)}</span></li>`;
+    }).join("")}</ul>
+</div></section>`;
+    navItems.push(["shows", "Shows"]);
+  } else {
+    sections.shows = "<!-- SHOWS: add when available -->";
+  }
+
+  const riders = ([["Technical", inputs.technicalRider], ["Performance", inputs.performanceRider], ["Hospitality", inputs.hospitalityRider]] as const)
+    .filter(([, v]) => v?.trim());
+  if (riders.length) {
+    sections.rider = `<section class="section" id="rider"><div class="wrap">
+<h2 class="kicker section__title">Live show &amp; rider</h2>
+<div class="rider">${riders.map(([k, v]) => `<div class="rider__item"><span class="credit__label">${k}</span>${e(v!)}</div>`).join("")}</div>
+</div></section>`;
+    navItems.push(["rider", "Rider"]);
+  }
+
+  if (engagement?.status === "scored" && engagement.score != null) {
+    sections.social = `<section class="section" id="audience"><div class="wrap">
+<h2 class="kicker section__title">Audience &amp; engagement</h2>
+<div class="stats" style="--stat-cols:${Math.min(4, engagement.inputs.length + 1)}">
+<div class="stat"><b class="stat__value">${engagement.score}</b><span class="stat__label">Engagement score / 100</span></div>
+${engagement.inputs.slice(0, 3).map((r) => `<div class="stat"><b class="stat__value">${(r.engagementRate * 100).toFixed(1)}%</b><span class="stat__label">${e(r.platform)} engagement · ${e(compactNumber(r.followers))} followers</span></div>`).join("\n")}
+</div>
+<p class="card__text" style="margin-top:var(--s4)">Score from artist-reported recent-post averages. ${e(engagement.method)}</p>
+</div></section>`;
+    navItems.push(["audience", "Audience"]);
+  }
+
+  const tiles = PLATFORM_LINKS.flatMap(([key, platform]) => {
+    const url = inputs[key] as string | undefined;
+    const href = safeHttpsHref(url);
+    if (!href) return [];
+    const social = socials.find((s) => s.platform === platform);
+    const handle = social?.followers && social.followers !== "Not provided"
+      ? `${linkHandle(url!, platform, nameText)} · ${social.followers}`
+      : linkHandle(url!, platform, nameText);
+    return [`<a class="tile" href="${href}"><span class="tile__name">${e(platform)}</span><span class="tile__handle">${e(handle)}</span></a>`];
+  });
+  if (tiles.length) {
+    sections.listen = `<section class="section" id="listen"><div class="wrap">
+<h2 class="kicker section__title">Listen &amp; follow</h2>
+<div class="tiles">
+${tiles.join("\n")}
+</div></div></section>`;
+    navItems.push(["listen", "Listen"]);
+  }
+  navItems.push(["book", "Booking"]);
+
+  /* ---- hero + ticker ---- */
+  const ticker = template === "one_sheeter" ? [] : buildTicker(inputs, releases);
+  const tickerHtml = ticker.length
+    ? `<div class="ticker" aria-hidden="true"><div class="ticker__track">${[...ticker, ...ticker].map((t) => `<span class="ticker__item">${e(t)}</span>`).join("★")}</div></div>`
+    : "";
+  const kicker = [label, genres.join(" / ")].filter(Boolean).map(e).join(" &nbsp;·&nbsp; ");
+  const roles = inputs.artistType.map(roleProse);
+  const bookingWork = joinWords(["shows", "features", ...(roles.includes("producer") ? ["production work"] : [])]);
+
+  const order = TEMPLATE_ORDER[template] || TEMPLATE_ORDER.general;
+  const page1 = order.filter((id) => id === "stats" || id === "about");
+  const after = order.filter((id) => id !== "stats" && id !== "about");
+  const navOrder = navItems.sort((a, b) => {
+    const idx = (id: string) => { const i = order.indexOf((id === "audience" ? "social" : id) as SectionId); return i === -1 ? 99 : i; };
+    return idx(a[0]) - idx(b[0]);
+  });
+
+  const description = `${label} for ${nameText}${genres.length ? `, ${genres.join(", ")}` : ""}${inputs.currentCity ? ` from ${inputs.currentCity}` : ""}: music, links and booking contact.`;
+  const ogImage = heroImg ? `\n<meta property="og:image" content="${heroImg}">` : "";
+
+  const html = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${name} — ${e(label)}</title>
+<meta name="description" content="${e(description)}">
+<meta property="og:title" content="${name} — ${e(label)}">
+<meta property="og:description" content="${e(bios.tagline)}">
+<meta property="og:type" content="website">${ogImage}
+<style>${buildCss(ds.accentColor, ds.onAccentColor || "#111111")}</style></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<nav class="nav" id="nav" aria-label="Primary"><div class="wrap"><div class="nav__logo">${nameMarkup(nameText, "b")}</div><ul class="nav__links">${navOrder.map(([id, text]) => `<li><a href="#${id}">${text}</a></li>`).join("")}</ul></div></nav>
+
+<main id="main">
+<div class="page-1">
+<header class="hero">${heroImg ? `<img class="hero__img" src="${heroImg}" alt="${name}, press photo">` : ""}
+<div class="wrap">
+<p class="kicker">${kicker}</p>
+<h1 class="hero__name${nameText.length > 14 ? " hero__name--long" : ""}">${nameMarkup(nameText, "em")}</h1>
+<p class="hero__tag">${e(bios.tagline)}</p>
+<div class="btn-row">${listenHref ? `<a class="btn btn--primary" href="#listen">Listen to the music</a>` : ""}<a class="btn ${listenHref ? "btn--outline" : "btn--primary"}" href="#book">Book ${name}</a></div>
+</div></header>
+${tickerHtml}
+${page1.map((id) => sections[id] || "").join("\n")}
+</div>
+<div class="page-break">
+${after.map((id) => sections[id] || "").join("\n")}
+</div>
+
+<section class="section booking" id="book"><div class="wrap">
+<h2 class="kicker">Booking &amp; contact</h2>
+<p class="booking__title">Book ${name}</p>
+<p class="booking__text">For ${e(bookingWork)}, email with the date, city and budget.</p>
+${mailto ? `<a class="btn btn--dark" href="${mailto}">Email ${e(inputs.emailAddress)}</a>` : ""}
+${inputs.managerName || inputs.managerContact ? `<p class="booking__meta">Management: ${e([inputs.managerName, inputs.managerContact].filter(Boolean).join(" · "))}</p>` : ""}
+${inputs.labelContact ? `<p class="booking__meta">Label: ${e([inputs.labelName, inputs.labelContact].filter(Boolean).join(" · "))}</p>` : ""}
+${inputs.showPhone && inputs.phoneNumber ? `<p class="booking__meta">Phone: ${e(inputs.phoneNumber)}</p>` : ""}
+</div></section>
+</main>
+
+<footer class="footer"><div class="wrap"><span>© ${year} ${name}${legal ? ` / ${e(legal)}` : ""}</span><span>${e(label)} · Built with Artispreneur</span></div></footer>
+<script>(function(){var n=document.getElementById('nav');if(!n)return;addEventListener('scroll',function(){n.classList.toggle('nav--solid',scrollY>40)});})();</script>
+</body></html>`;
+
+  // The print stylesheet inside the HTML handles the 3-page Letter PDF.
+  return { html, pdfHtml: html };
+}
+
+/** Last-resort render used only if the main template throws. Always valid, never fabricated. */
+function renderMinimalHtml(inputs: EpkSubmissionInputs, bios: EpkCompiledPackage["bios"]): string {
+  const e = escapeHtml;
+  const mailto = safeMailtoHref(inputs.emailAddress, `Booking inquiry — ${inputs.artistName}`);
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(inputs.artistName)} — Electronic Press Kit</title>
+<style>body{background:#0b0b0c;color:#f4efe6;font-family:Helvetica,Arial,sans-serif;line-height:1.6;margin:0;padding:48px 16px}main{max-width:760px;margin:0 auto}h1{font-size:56px;line-height:1;text-transform:uppercase}a{color:#ffc61a}</style></head>
+<body><main><p>Electronic Press Kit</p><h1>${e(inputs.artistName)}</h1><p>${e(bios.tagline)}</p>${bios.shortBio ? `<p>${e(bios.shortBio)}</p>` : ""}${mailto ? `<p><a href="${mailto}">Email ${e(inputs.emailAddress)}</a></p>` : ""}</main></body></html>`;
+}
+
+/* ------------------------------------------------------------------ */
+/* 12. QUALITY GATES                                                   */
+/* ------------------------------------------------------------------ */
+
+export function runQualityGates(
+  inputs: EpkSubmissionInputs,
+  html: string,
+  ctx: { bios: EpkCompiledPackage["bios"]; engagement: EpkEngagement; ds: ReturnType<typeof generateDesignSystem>; template: EpkTemplateType; usedFallbackRender: boolean },
+): EpkQaReport {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const assumptions: string[] = [];
+  const checks: EpkQaReport["checks"] = [];
+  const check = (name: string, ok: boolean, detail?: string) => { checks.push({ name, ok, detail }); return ok; };
+
+  for (const field of missingRequiredFields(inputs)) errors.push(`Missing required field: ${field}.`);
+
+  const leftover = html.match(/\{\{[^}]{1,40}\}\}|__[A-Z][A-Z0-9_]{1,30}__|\[CONFIRM[^\]]*\]|[>"]\s*(?:undefined|null|NaN)\s*[<"]/);
+  if (!check("No template placeholders or empty values", !leftover, leftover?.[0])) errors.push(`Rendered page contains "${leftover![0]}".`);
+  const zero = /\b0 (followers|monthly listeners|streams|subscribers)\b/i.test(html);
+  if (!check("No zero-follower vanity numbers", !zero)) errors.push("A zero audience number is displayed; remove it.");
+  check("Booking email is a real mailto link", /href="mailto:/.test(html));
+  check("Skip link, lang, meta description and OG tags present",
+    /class="skip"/.test(html) && /<html lang="en"/.test(html) && /name="description"/.test(html) && /og:title/.test(html));
+  const images = html.match(/<img\b[^>]*>/g) || [];
+  if (!check("Every image has alt text", images.every((img) => /\balt="[^"]+"/.test(img)))) errors.push("An image is missing alt text.");
+  check("Reduced-motion and print stylesheets present", /prefers-reduced-motion/.test(html) && /@media print/.test(html));
+  const accentContrast = contrastRatio(ctx.ds.accentColor, "#0B0B0C");
+  const onAccentContrast = contrastRatio(ctx.ds.onAccentColor || "#111111", ctx.ds.accentColor);
+  check("Accent contrast ≥ 3:1 on page, text on accent ≥ 4.5:1", accentContrast >= 3 && onAccentContrast >= 4.5,
+    `${accentContrast.toFixed(1)}:1 / ${onAccentContrast.toFixed(1)}:1`);
+  if (ctx.usedFallbackRender) warnings.push("The full template could not render; a minimal page was produced instead. Rebuild after checking inputs.");
+
+  if (!inputs.heroImageUrl && !inputs.coverUrl && !inputs.photoUrls?.length && !inputs.avatarUrl) {
+    warnings.push("No press photo supplied. The hero uses a color gradient — add a high-res photo (https link) for booking use.");
+  } else if (!pickImage(inputs.heroImageUrl, inputs.coverUrl, inputs.photoUrls?.[0], inputs.avatarUrl)) {
+    warnings.push("Photo links must be full https:// URLs; the supplied photo was not used.");
+  } else {
+    assumptions.push("Photo usage rights are assumed to belong to the artist — confirm before sharing.");
+  }
+  if (!inputs.releases?.length) warnings.push("No releases entered, so there are no release cards. Add at least the latest release (title, year, link).");
+  if (!PLATFORM_LINKS.some(([key, , kind]) => kind === "music" && safeHttpsHref(inputs[key] as string | undefined))) {
+    warnings.push("No streaming link supplied. Bookers expect at least one place to listen.");
+  }
+  if (!inputs.draftBio && wordCount(ctx.bios.standardBio || "") < 40) {
+    warnings.push("The bio is short because few facts were supplied. Add bio notes, collaborations or performances for a fuller story.");
+  }
+  if (hasFillerLanguage(inputs.draftBio)) warnings.push("The bio draft uses filler language (e.g. \"passionate\", \"unique journey\"). Replace it with a specific fact.");
+  if (buildStats(inputs, ctx.template).length < 2) warnings.push("Fewer than two verifiable stats, so the stats row is hidden. Add a start year, releases or highlights.");
+  if (ctx.engagement.status === "insufficient_data" && (inputs.socialStats?.length || 0) > 0) {
+    warnings.push("Engagement score needs follower counts plus recent-post averages on at least 2 platforms; it is kept out of the EPK.");
+  }
+  if ((inputs.pressLinks?.length || 0) > 0 && !(inputs.pressQuotes?.length)) {
+    assumptions.push("Press links are listed as coverage only. Add the exact quote and outlet to feature a pull quote.");
+  }
+  if (inputs.emailAddress && /@artispreneur\.com$/i.test(inputs.emailAddress)) {
+    warnings.push("The booking email is an Artispreneur address, not the artist's. Replace it before sharing.");
+  }
+  if (inputs.phoneNumber && !inputs.showPhone) assumptions.push("Phone number kept private (not printed). Set showPhone to include it.");
+  if (inputs.dateOfBirth) assumptions.push("Date of birth is stored in master.md only and is never printed.");
+  if (ctx.ds.accentColor !== (inputs.accentColor || "").toUpperCase() && inputs.accentColor) {
+    warnings.push(`Custom accent ${inputs.accentColor} was too dark to read on the page; the template accent was used.`);
+  }
+
+  return { passed: errors.length === 0, errors, warnings, assumptions, checks };
+}
+
+/* ------------------------------------------------------------------ */
+/* 8. COMPILE enhanced.md + build prompt                               */
+/* ------------------------------------------------------------------ */
+
+export function compileEnhancedData(
+  inputs: EpkSubmissionInputs,
+  masterMd: string,
   tracks: DiscographyTrack[],
   socials: SocialMediaStats[],
   press: { outlet: string; quote: string; url: string }[],
-  ds: ReturnType<typeof generateDesignSystem>
-): { html: string; pdfHtml: string } {
-  const name = escapeHtml(inputs.artistName);
-  const genre = escapeHtml(inputs.genreMain);
-  const city = escapeHtml(inputs.currentCity || inputs.birthCity || "Location not provided");
-  const email = escapeHtml(inputs.emailAddress);
-  const mailto = safeMailtoHref(inputs.emailAddress);
-  const bookingSubject = encodeURIComponent(`Booking Inquiry: ${inputs.artistName}`);
-  const bookingSubjectLong = encodeURIComponent(`Booking Inquiry for ${inputs.artistName}`);
-  const pro = inputs.proRegistered?.trim();
-  const verifiedPro = pro && !/^(not sure|unknown|none|n\/a)$/i.test(pro) ? escapeHtml(pro) : undefined;
-
-  const html = `<!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${name} — Official Electronic Press Kit (EPK)</title>
-  <meta name="description" content="Official Electronic Press Kit for ${name} (${genre}). Artist information, links, and booking contact.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --primary: ${ds.primaryColor};
-      --primary-light: ${ds.accentColor};
-      --bg: #09090b;
-      --card: #121215;
-      --card-border: #27272a;
-      --text: #fafafa;
-      --text-muted: #a1a1aa;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-    .container { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      background: rgba(225, 29, 72, 0.12); color: var(--primary-light);
-      padding: 0.35rem 0.85rem; border-radius: 9999px; font-size: 0.75rem;
-      font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
-    }
-    header { padding: 4rem 0 3rem; border-bottom: 1px solid var(--card-border); }
-    h1 { font-size: 3.5rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; margin: 1rem 0 0.5rem; }
-    .tagline { font-size: 1.25rem; color: var(--text-muted); max-width: 750px; }
-    .nav-actions { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 1rem; }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 0.85rem 1.75rem; border-radius: 0.5rem; font-size: 0.95rem; font-weight: 600;
-      text-decoration: none; transition: all 0.2s ease; cursor: pointer;
-    }
-    .btn-primary { background: var(--primary); color: #fff; border: 1px solid var(--primary); }
-    .btn-primary:hover { background: #be123c; }
-    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--card-border); }
-    .btn-outline:hover { border-color: var(--text); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; margin: 3rem 0; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin: 2rem 0; }
-    .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 0.75rem; padding: 1.75rem; }
-    .card h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; }
-    .stat-val { font-size: 2.25rem; font-weight: 800; color: var(--text); }
-    .stat-lbl { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
-    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
-    th { text-align: left; padding: 0.75rem 1rem; background: rgba(255,255,255,0.03); color: var(--text-muted); border-bottom: 1px solid var(--card-border); }
-    td { padding: 1rem; border-bottom: 1px solid var(--card-border); }
-    .quote-box { border-left: 3px solid var(--primary); padding-left: 1.25rem; margin-bottom: 1.5rem; font-style: italic; color: #e4e4e7; }
-    .audio-player-mock {
-      background: #18181b; border: 1px solid var(--card-border); border-radius: 0.5rem;
-      padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-      margin-top: 1rem;
-    }
-    footer { border-top: 1px solid var(--card-border); padding: 3rem 0; text-align: center; color: var(--text-muted); font-size: 0.85rem; }
-    @media print {
-      body { background: #fff !important; color: #000 !important; }
-      .btn, .nav-actions { display: none !important; }
-      .card { border: 1px solid #ccc !important; background: #fff !important; color: #000 !important; }
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <header>
-      <span class="badge">Official Press Kit · ${escapeHtml(template.replace("_", " ").toUpperCase())}</span>
-      <h1>${name}</h1>
-      <p class="tagline">${escapeHtml(bios.tagline)}</p>
-      <div class="nav-actions">
-        ${mailto ? `<a href="${mailto}?subject=${bookingSubject}" class="btn btn-primary">Book ${name}</a>` : ""}
-        ${inputs.spotifyLink || inputs.appleMusicLink || inputs.soundcloudLink || inputs.youtubeLink ? `<a href="#discography" class="btn btn-outline">Music Links</a>` : ""}
-        ${inputs.technicalRider || inputs.performanceRider || inputs.hospitalityRider ? `<a href="#rider" class="btn btn-outline">Rider</a>` : ""}
-      </div>
-    </header>
-
-    <main>
-      <!-- Stats & Quick Facts -->
-      <section class="grid-3">
-        <div class="card">
-          <div class="stat-lbl">Primary Genre</div>
-          <div class="stat-val" style="font-size: 1.5rem; margin-top: 0.5rem;">${genre}</div>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">Location: ${city}</p>
-        </div>
-        ${verifiedPro ? `<div class="card"><div class="stat-lbl">P.R.O.</div><div class="stat-val">${verifiedPro}</div></div>` : ""}
-        ${socials.length ? `<div class="card"><div class="stat-lbl">Social links</div><div class="stat-val">${socials.length}</div></div>` : ""}
-      </section>
-
-      <!-- Biography Section -->
-      <section class="grid-2">
-        <div class="card">
-          <h3>Artist Biography</h3>
-          <p style="white-space: pre-line; color: #d4d4d8; font-size: 0.95rem;">${escapeHtml(bios.pressBio)}</p>
-        </div>
-        <div class="card">
-          <h3>Sonic Identity & Themes</h3>
-          <p style="color: #d4d4d8; font-size: 0.95rem;">${escapeHtml(inputs.musicTheme || bios.shortBio)}</p>
-          
-          ${inputs.influences ? `<h4 style="margin-top: 1.5rem; font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted);">Influences</h4><p>${escapeHtml(inputs.influences)}</p>` : ""}
-
-          <h4 style="margin-top: 1.5rem; font-size: 0.9rem; text-transform: uppercase; color: var(--text-muted);">Social Links</h4>
-          <div style="margin-top: 0.5rem;">
-            ${socials.map((s) => { const href = safeHttpsHref(s.url); return href ? `<div style="display: flex; justify-content: space-between; font-size: 0.85rem; padding: 0.35rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);"><span>${escapeHtml(s.platform)}</span><span style="font-weight: 700; color: #fff;"><a href="${href}" style="color: #fff;">Visit</a></span></div>` : ""; }).join("")}
-          </div>
-        </div>
-      </section>
-
-      <!-- Only provided links and rider details are shown. -->
-      ${inputs.spotifyLink || inputs.appleMusicLink || inputs.soundcloudLink || inputs.youtubeLink ? `<section id="discography" class="card" style="margin-bottom: 3rem;"><h3>Music Links</h3>
-        ${([ ["Spotify", inputs.spotifyLink], ["Apple Music", inputs.appleMusicLink], ["SoundCloud", inputs.soundcloudLink], ["YouTube", inputs.youtubeLink] ] as const).map(([label, url]) => { const href = safeHttpsHref(url); return href ? `<p><a href="${href}">${label}</a></p>` : ""; }).join("")}
-      </section>` : ""}
-      ${press.length ? `<section class="card"><h3>Press Links</h3>${press.map((p) => { const href = safeHttpsHref(p.url); return href ? `<p><a href="${href}">${escapeHtml(p.url)}</a></p>` : ""; }).join("")}</section>` : ""}
-      ${inputs.technicalRider || inputs.performanceRider || inputs.hospitalityRider ? `<section class="card" id="rider"><h3>Live Show & Rider</h3>
-        ${inputs.technicalRider ? `<p><strong>Technical:</strong> ${escapeHtml(inputs.technicalRider)}</p>` : ""}
-        ${inputs.performanceRider ? `<p><strong>Performance:</strong> ${escapeHtml(inputs.performanceRider)}</p>` : ""}
-        ${inputs.hospitalityRider ? `<p><strong>Hospitality:</strong> ${escapeHtml(inputs.hospitalityRider)}</p>` : ""}
-      </section>` : ""}
-
-      <!-- Direct Booking Card -->
-      <section class="card" style="text-align: center; padding: 3rem 1.5rem; margin: 3rem 0; background: linear-gradient(180deg, #18181b 0%, #121215 100%);">
-        <h2 style="font-size: 2rem; font-weight: 800;">Book ${name} For Your Next Event</h2>
-        <p style="max-width: 600px; margin: 0.5rem auto 1.5rem; color: var(--text-muted); font-size: 0.95rem;">
-          For booking inquiries, use the contact below.
-        </p>
-        ${mailto ? `<a href="${mailto}?subject=${bookingSubjectLong}" class="btn btn-primary" style="font-size: 1.1rem; padding: 1rem 2.5rem;">Inquire: ${email}</a>` : `<p>Contact: ${email}</p>`}
-      </section>
-    </main>
-
-    <footer>
-      <p>© ${new Date().getFullYear()} ${name} · Powered by Artispreneur Sovereign Artist Platform</p>
-    </footer>
-  </div>
-</body>
-</html>`;
-
-  // Print-ready PDF version (optimized with clean white background and crisp contrast)
-  const pdfHtml = html
-    .replace('background-color: var(--bg);', 'background-color: #ffffff; color: #111827;')
-    .replace('--card: #121215;', '--card: #ffffff;')
-    .replace('--text: #fafafa;', '--text: #111827;')
-    .replace('--card-border: #27272a;', '--card-border: #e5e7eb;')
-    .replace('--text-muted: #a1a1aa;', '--text-muted: #4b5563;');
-
-  return { html, pdfHtml };
+  theme: { styleSummary: string; moodKeywords: string[]; sonicComparison: string },
+  extra?: { bios?: EpkCompiledPackage["bios"]; engagement?: EpkEngagement; designSystemMarkdown?: string },
+): string {
+  const sections = [
+    `# EPK DOSSIER — ${inputs.artistName.toUpperCase()}`,
+    masterMd,
+  ];
+  if (extra?.bios) {
+    const b = extra.bios;
+    sections.push([
+      "## BIOS",
+      `**Tagline:** ${b.tagline}`,
+      b.headline ? `**Headline:** ${b.headline}` : "",
+      `### Short (≤50 words)\n${b.shortBio}`,
+      b.standardBio ? `### Standard\n${b.standardBio}` : "",
+      b.longBio ? `### Long\n${b.longBio}` : "",
+      b.pressPitch ? `### Press pitch\n${b.pressPitch}` : "",
+    ].filter(Boolean).join("\n\n"));
+  } else {
+    sections.push(`## ARTIST BIO\n${inputs.draftBio?.trim() || "No bio supplied. Add verified details before sharing."}`);
+  }
+  sections.push(`## MUSIC ANALYSIS (builder analysis, not artist-stated)\n**Style:** ${theme.styleSummary}\n**Genre keywords:** ${theme.moodKeywords.join(", ") || "Not provided"}\n**Influences:** ${theme.sonicComparison}`);
+  if (tracks.length) sections.push(`## DISCOGRAPHY\n${createDiscographyMarkdown(tracks)}`);
+  if (socials.length) sections.push(`## SOCIAL LINKS\n${socials.map((s) => `- ${s.platform} (${s.handle}): ${s.url}${s.followers !== "Not provided" ? ` · ${s.followers} followers` : ""}`).join("\n")}`);
+  if (extra?.engagement) {
+    const en = extra.engagement;
+    sections.push(`## ENGAGEMENT SCORE\n${en.status === "scored" ? `**${en.score}/100**` : "**Insufficient data** — not shown in the EPK."}\n\n${en.inputs.map((r) => `- ${r.platform}: ${r.followers} followers · ${(r.engagementRate * 100).toFixed(2)}% engagement · score ${r.score}`).join("\n")}\n\n_Method:_ ${en.method}`);
+  }
+  if (press.length) sections.push(`## PRESS\n${press.map((p) => p.quote ? `- ${p.outlet}: "${p.quote}"${p.url ? ` — ${p.url}` : ""}` : `- Coverage: ${p.outlet} — ${p.url}`).join("\n")}`);
+  if (extra?.designSystemMarkdown) sections.push(extra.designSystemMarkdown);
+  return sections.join("\n\n---\n\n") + "\n";
 }
 
-/**
- * MASTER PIPELINE EXECUTION
- * Executes all 11 subskills in sequence and returns complete EPK package
- */
-export async function executeEpkBuilderPipeline(
+export function createBuildPrompt(
   inputs: EpkSubmissionInputs,
-  template: EpkTemplateType = "general"
+  template: EpkTemplateType,
+  ctx: { stats: EpkHighlight[]; tracks: DiscographyTrack[]; press: { quote: string }[] },
+): string {
+  const order = TEMPLATE_ORDER[template];
+  return [
+    `Build a ${TEMPLATE_LABEL[template]} for ${inputs.artistName} using EPK Design System v2 (accent per ${template} template).`,
+    `Section order: nav → ${template === "one_sheeter" ? "" : "ticker → "}hero → ${order.join(" → ")} → booking → footer.`,
+    `Stats: ${ctx.stats.map((s) => `${s.value} ${s.label}`).join("; ") || "none (hide row)"}.`,
+    `Releases: ${ctx.tracks.map((t) => t.title).join("; ") || "none"}.`,
+    `Press quotes: ${ctx.press.filter((p) => p.quote).length} supplied (only real quotes).`,
+    `Images: hero ${inputs.heroImageUrl || inputs.coverUrl || inputs.photoUrls?.[0] ? "supplied" : "gradient fallback"}.`,
+    "Rules: escape all text, https links only, no invented numbers, alt text on every image, print to 3 Letter pages.",
+  ].join("\n");
+}
+
+/* ------------------------------------------------------------------ */
+/* MASTER PIPELINE                                                     */
+/* ------------------------------------------------------------------ */
+
+export async function executeEpkBuilderPipeline(
+  rawInputs: EpkSubmissionInputs,
+  rawTemplate: EpkTemplateType = "general"
 ): Promise<EpkCompiledPackage> {
-  // 1. Format Inputs
-  const masterMarkdown = formatInputs(inputs);
+  // Normalize defensively so saved v1/v2 intakes and chat-tool payloads all build.
+  const inputs = normalizeEpkInputs(rawInputs);
+  const template: EpkTemplateType = EPK_TEMPLATES.includes(rawTemplate) ? rawTemplate : "general";
+  if (!inputs.artistName) inputs.artistName = "Untitled Artist";
 
-  // 2. Extract Music Metadata
-  const discography = extractMusicMetadata(inputs);
+  const masterMarkdown = formatInputs(inputs);                       // 1
+  const discography = extractMusicMetadata(inputs);                  // 2
+  const theme = analyzeMusicTheme(inputs);                           // 3
+  const engagement = calculateEngagement(inputs);                    // 5
+  const { socials, overallScore } = extractSocialMediaData(inputs);  // 4
+  const press = analyzeLinkContents(inputs);                         // 6
+  const discographyCsv = createDiscographyCsv(discography);          // 7
+  const bios = generateBios(inputs, theme);                          // 9
+  const designSystem = generateDesignSystem(template, inputs.genreMain, inputs.accentColor); // 10
+  const designSystemMarkdown = createDesignSystemMarkdown(designSystem, template);
+  const enhancedMarkdown = compileEnhancedData(inputs, masterMarkdown, discography, socials, press, theme,
+    { bios, engagement, designSystemMarkdown });                     // 8
+  const buildPrompt = createBuildPrompt(inputs, template, { stats: buildStats(inputs, template), tracks: discography, press });
 
-  // 3. Analyze Music Theme
-  const theme = analyzeMusicTheme(inputs);
+  let html: string;
+  let pdfHtml: string;
+  let usedFallbackRender = false;
+  try {                                                              // 11
+    ({ html, pdfHtml } = generateEpkHtml(inputs, template, bios, discography, socials, press, designSystem, engagement));
+  } catch (error) {
+    console.error("[EpkBuild] template render failed, using minimal page", error);
+    html = pdfHtml = renderMinimalHtml(inputs, bios);
+    usedFallbackRender = true;
+  }
 
-  // 4 & 5. Extract Social Media Data & Engagement Score
-  const { socials, overallScore } = extractSocialMediaData(inputs);
+  const qa = runQualityGates(inputs, html, { bios, engagement, ds: designSystem, template, usedFallbackRender }); // 12
 
-  // 6. Analyze Link Contents
-  const press = analyzeLinkContents(inputs);
-
-  // 8. Compile Data into enhanced.md
-  const enhancedMarkdown = compileEnhancedData(
-    inputs,
-    masterMarkdown,
-    discography,
-    socials,
-    press,
-    theme
-  );
-
-  // 9. Generate Bios
-  const bios = generateBios(inputs, theme);
-
-  // 10. Generate Design System
-  const designSystem = generateDesignSystem(template, inputs.genreMain);
-
-  // 11. Generate EPK Output (HTML & PDF)
-  const { html, pdfHtml } = generateEpkHtml(
-    inputs,
-    template,
-    bios,
-    discography,
-    socials,
-    press,
-    designSystem
-  );
-
-  const epkId = `epk-${Date.now()}`;
-  const deployedSlug = inputs.artistName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const id8 = randomId8();
+  const slug = slugify(inputs.artistName);
+  const base = `${slug}_${id8}`;
 
   return {
-    id: epkId,
-    generationVersion: 2,
+    id: `epk-${Date.now()}-${id8}`,
+    generationVersion: EPK_GENERATION_VERSION,
     templateType: template,
     inputs,
     masterMarkdown,
     enhancedMarkdown,
     discography,
+    discographyCsv,
     socials,
     overallEngagementScore: overallScore,
+    engagement,
     pressSummaries: press,
     bios,
     designSystem,
+    designSystemMarkdown,
+    buildPrompt,
     htmlOutput: html,
     pdfPrintableHtml: pdfHtml,
+    qa,
+    fileNames: {
+      html: `${base}_epk.html`,
+      pdf: `${base}_epk.pdf`,
+      master: `${base}_master.md`,
+      enhanced: `${base}_enhanced.md`,
+      discography: `${base}_discography.csv`,
+      designSystem: `${base}_design-system.md`,
+      data: `${base}_data.json`,
+    },
     createdAt: new Date().toISOString(),
-    deployedSlug,
+    deployedSlug: slug,
   };
 }

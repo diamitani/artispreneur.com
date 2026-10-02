@@ -1,0 +1,125 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  EPK_TEMPLATES,
+  executeEpkBuilderPipeline,
+  missingRequiredFields,
+  normalizeEpkInputs,
+  type EpkSubmissionInputs,
+} from "../../lib/epk/epk-builder-engine";
+import { FULL_ARTIST, SPARSE_ARTIST } from "./fixtures";
+
+const PLACEHOLDER = /\{\{[^}]+\}\}|__[A-Z]+__|\[CONFIRM/;
+
+test("full artist builds every section with no placeholders and passes QA", async () => {
+  const epk = await executeEpkBuilderPipeline(FULL_ARTIST, "general");
+  const html = epk.htmlOutput;
+  assert.equal(epk.qa?.passed, true, JSON.stringify(epk.qa?.errors));
+  assert.doesNotMatch(html, PLACEHOLDER);
+  for (const id of ["about", "music", "press", "shows", "rider", "listen", "book"]) {
+    assert.match(html, new RegExp(`id="${id}"`), `missing section #${id}`);
+  }
+  assert.equal((html.match(/class="card"/g) || []).length, 3, "three featured release cards");
+  assert.equal((html.match(/class="stat"/g) || []).length, 4, "four stat tiles");
+  assert.match(html, /class="ticker"/);
+  assert.match(html, /Nova <em>Reyes<\/em>/);
+  assert.match(html, /mailto:booking@novareyes\.example\?subject=/);
+  assert.match(html, /Watch on YouTube →/);
+  assert.doesNotMatch(html, /555-0100/, "phone stays private by default");
+  assert.ok(epk.discography.length === 5 && epk.discography[0].title === "Go West Young Man", "newest release first");
+  assert.match(epk.discographyCsv || "", /^title,type,release_date/);
+  assert.ok(epk.bios.shortBio.split(/\s+/).length <= 50);
+  assert.match(epk.enhancedMarkdown, /## BIOS/);
+  assert.ok(epk.fileNames?.html.endsWith("_epk.html"));
+});
+
+test("sparse artist (name + genre + email) still builds a clean kit and explains what's missing", async () => {
+  const epk = await executeEpkBuilderPipeline(SPARSE_ARTIST, "general");
+  assert.equal(epk.qa?.passed, true);
+  assert.doesNotMatch(epk.htmlOutput, PLACEHOLDER);
+  assert.doesNotMatch(epk.htmlOutput, /class="stat"/, "no vanity stats when nothing is verifiable");
+  assert.doesNotMatch(epk.htmlOutput, /class="ticker"/);
+  assert.doesNotMatch(epk.htmlOutput, /<img/);
+  assert.match(epk.htmlOutput, /<!-- PRESS QUOTES: add when available -->/);
+  const warnings = epk.qa!.warnings.join(" ");
+  assert.match(warnings, /press photo/);
+  assert.match(warnings, /No releases/);
+  assert.match(warnings, /streaming link/);
+});
+
+test("every template renders and passes QA", async () => {
+  for (const t of EPK_TEMPLATES) {
+    const epk = await executeEpkBuilderPipeline(FULL_ARTIST, t);
+    assert.equal(epk.templateType, t);
+    assert.equal(epk.qa?.passed, true, `${t}: ${epk.qa?.errors.join("; ")}`);
+    assert.doesNotMatch(epk.htmlOutput, PLACEHOLDER);
+  }
+});
+
+test("hostile input is escaped and unsafe links dropped", async () => {
+  const epk = await executeEpkBuilderPipeline({
+    ...SPARSE_ARTIST,
+    artistName: `<script>alert(1)</script>"x`,
+    spotifyLink: "javascript:alert(1)",
+    heroImageUrl: "http://insecure.example/a.jpg",
+    releases: [{ title: "<img src=x onerror=alert(1)>", url: "data:text/html,hi", coverUrl: "https://ok.example/a.jpg\" onerror=\"x" }],
+  }, "general");
+  assert.doesNotMatch(epk.htmlOutput, /<script>alert/);
+  assert.doesNotMatch(epk.htmlOutput, /<img src=x/);
+  assert.doesNotMatch(epk.htmlOutput, /javascript:|data:text|http:\/\/insecure/);
+  assert.doesNotMatch(epk.htmlOutput, /" onerror="/);
+});
+
+test("required-field gate catches missing name, genre and bad email", () => {
+  assert.deepEqual(missingRequiredFields(normalizeEpkInputs({})), ["artistName", "genreMain", "emailAddress"]);
+  assert.deepEqual(missingRequiredFields(normalizeEpkInputs({ artistName: "A", genreMain: "Pop", emailAddress: "not-an-email" })), ["emailAddress"]);
+});
+
+test("missing email is reported as a QA error rather than replaced with a placeholder", async () => {
+  const epk = await executeEpkBuilderPipeline({ ...SPARSE_ARTIST, emailAddress: "" }, "general");
+  assert.equal(epk.qa?.passed, false);
+  assert.match(epk.qa!.errors.join(" "), /emailAddress/);
+  assert.doesNotMatch(epk.htmlOutput, /artispreneur\.com/);
+});
+
+test("engagement score: never shows zero followers; needs two platforms", async () => {
+  const one = await executeEpkBuilderPipeline({
+    ...FULL_ARTIST,
+    socialStats: [{ platform: "Instagram", followers: 0, avgLikes: 10 }, { platform: "TikTok", followers: 5000, avgLikes: 200, avgComments: 20 }],
+  }, "brand");
+  assert.equal(one.engagement?.status, "insufficient_data");
+  assert.doesNotMatch(one.htmlOutput, /\b0 followers/);
+  assert.doesNotMatch(one.htmlOutput, /id="audience"/);
+
+  const two = await executeEpkBuilderPipeline({
+    ...FULL_ARTIST,
+    socialStats: [
+      { platform: "Instagram", followers: 12000, avgLikes: 600, avgComments: 40, postsLast30Days: 12 },
+      { platform: "TikTok", followers: 30000, avgLikes: 900, avgComments: 30, avgShares: 50 },
+    ],
+  }, "brand");
+  assert.equal(two.engagement?.status, "scored");
+  assert.ok(two.engagement!.score! > 0 && two.engagement!.score! <= 100);
+  assert.match(two.htmlOutput, /id="audience"/);
+  assert.match(two.htmlOutput, /12K/);
+});
+
+test("garbage-typed JSON never throws", async () => {
+  const garbage = {
+    artistName: 42, genreMain: ["x"], artistType: "Producer, DJ", releases: "nope",
+    pressQuotes: [{ quote: "" }], shows: [null], socialStats: [{ platform: "IG", followers: "-5" }],
+    photoUrls: "https://a.example/1.jpg", emailAddress: "a@b.co", accentColor: "red",
+  } as unknown as EpkSubmissionInputs;
+  const epk = await executeEpkBuilderPipeline(garbage, "nonsense" as never);
+  assert.equal(epk.templateType, "general");
+  assert.deepEqual(epk.inputs.artistType, ["Producer", "DJ"]);
+  assert.ok(epk.htmlOutput.startsWith("<!DOCTYPE html>"));
+});
+
+test("custom accent is used only when legible", async () => {
+  const good = await executeEpkBuilderPipeline({ ...SPARSE_ARTIST, accentColor: "#22d3ee" }, "general");
+  assert.equal(good.designSystem.accentColor, "#22D3EE");
+  const dark = await executeEpkBuilderPipeline({ ...SPARSE_ARTIST, accentColor: "#111111" }, "general");
+  assert.equal(dark.designSystem.accentColor, "#FFC61A");
+  assert.match(dark.qa!.warnings.join(" "), /too dark/);
+});

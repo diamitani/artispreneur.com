@@ -25,8 +25,10 @@ import {
 import {
   EpkCompiledPackage,
   EpkSubmissionInputs,
+  EpkRelease,
   EpkTemplateType,
   executeEpkBuilderPipeline,
+  missingRequiredFields,
 } from "@/lib/epk/epk-builder-engine";
 
 const STORAGE_KEY = "artispreneur.epk_packages.v1";
@@ -119,6 +121,8 @@ export default function EpkManagerDashboard() {
   });
 
   const [chosenTemplate, setChosenTemplate] = useState<EpkTemplateType>("general");
+  const [latestRelease, setLatestRelease] = useState<EpkRelease>({ title: "", type: "Single", year: "", url: "", coverUrl: "" });
+  const [buildError, setBuildError] = useState("");
 
   const [storageError, setStorageError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -179,34 +183,40 @@ export default function EpkManagerDashboard() {
 
   const handleRunBuilder = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formInputs.artistName.trim() || !formInputs.emailAddress.trim()) {
-      alert("Please provide at least Artist Name and Booking Email.");
+    const submission: EpkSubmissionInputs = {
+      ...formInputs,
+      releases: latestRelease.title.trim() ? [latestRelease] : [],
+    };
+    const missing = missingRequiredFields(submission);
+    if (missing.length) {
+      const labels: Record<string, string> = { artistName: "Artist name", genreMain: "Main genre", emailAddress: "a valid booking email" };
+      setBuildError(`Please add ${missing.map((m) => labels[m] || m).join(", ")}.`);
+      setWizardStep(missing.includes("genreMain") && !missing.includes("artistName") && !missing.includes("emailAddress") ? 2 : 1);
       return;
     }
 
+    setBuildError("");
     setIsBuilding(true);
     try {
-      const res = await fetch("/api/epk/build", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          ...formInputs,
-          template: chosenTemplate,
-        }),
-      });
-
-      const data = await res.json();
-      if (data.success && data.epk) {
-        await saveEpk(data.epk);
-        setIsWizardOpen(false);
-        setWizardStep(1);
-      } else {
-        // Fallback local execution
-        const fallbackPkg = await executeEpkBuilderPipeline(formInputs, chosenTemplate);
-        await saveEpk(fallbackPkg);
-        setIsWizardOpen(false);
-        setWizardStep(1);
-      }
+      let pkg: EpkCompiledPackage | null = null;
+      try {
+        const res = await fetch("/api/epk/build", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ ...submission, template: chosenTemplate }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success && data.epk) pkg = data.epk;
+        else if (res.status === 422) {
+          setBuildError(`Missing: ${(data.missing || []).join(", ")}`);
+          return;
+        }
+      } catch { /* network error — build locally below */ }
+      // Same engine runs in the browser when the server is rate-limited or offline.
+      if (!pkg) pkg = await executeEpkBuilderPipeline(submission, chosenTemplate);
+      await saveEpk(pkg);
+      setIsWizardOpen(false);
+      setWizardStep(1);
     } catch (err) {
       console.error(err);
       setStorageError(err instanceof Error ? err.message : "Could not save EPK");
@@ -236,7 +246,18 @@ export default function EpkManagerDashboard() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${selectedEpk.inputs.artistName.toLowerCase().replace(/\s+/g, "-")}-epk.html`;
+    link.download = selectedEpk.fileNames?.html || `${selectedEpk.inputs.artistName.toLowerCase().replace(/\s+/g, "-")}-epk.html`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadCsv = () => {
+    if (!selectedEpk?.discographyCsv) return;
+    const blob = new Blob([selectedEpk.discographyCsv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = selectedEpk.fileNames?.discography || "discography.csv";
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -409,11 +430,28 @@ export default function EpkManagerDashboard() {
                   <span>Download PDF</span>
                 </button>
 
+                {selectedEpk.discographyCsv && selectedEpk.discography.length > 0 && <button
+                  type="button"
+                  onClick={handleDownloadCsv}
+                  className="flex items-center gap-1.5 rounded-ap border border-line bg-muted/60 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
+                >
+                  <DownloadSimple className="h-3.5 w-3.5" />
+                  <span>Discography CSV</span>
+                </button>}
+
 
               </div>}
             </div>
 
             {!isOldEpk(selectedEpk) && <>
+            {selectedEpk.qa && (selectedEpk.qa.errors.length + selectedEpk.qa.warnings.length + selectedEpk.qa.assumptions.length) > 0 && (
+              <div className={`rounded-ap border p-4 text-sm ${selectedEpk.qa.passed ? "border-amber-500/60 bg-amber-500/5" : "border-red-500 bg-red-500/5"}`}>
+                <p className="font-bold text-ink">{selectedEpk.qa.passed ? "Ready to share — a few things to improve or confirm:" : "Fix before sharing:"}</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-soft">
+                  {[...selectedEpk.qa.errors, ...selectedEpk.qa.warnings, ...selectedEpk.qa.assumptions].map((item) => <li key={item}>{item}</li>)}
+                </ul>
+              </div>
+            )}
             {/* View Mode Switcher */}
             <div className="flex items-center gap-2 border-b border-line pb-3">
               <button
@@ -554,9 +592,20 @@ export default function EpkManagerDashboard() {
                     />
                   </div>
 
+                  <div>
+                    <label className="block text-xs font-semibold text-ink">Legal Name (if different)</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Jason Rivers"
+                      value={formInputs.legalName || ""}
+                      onChange={(e) => setFormInputs({ ...formInputs, legalName: e.target.value })}
+                      className="mt-1 w-full rounded border border-line bg-muted/40 px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none"
+                    />
+                  </div>
+
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-ink">Current City *</label>
+                      <label className="block text-xs font-semibold text-ink">Current City</label>
                       <input
                         type="text"
                         placeholder="e.g. Chicago, IL"
@@ -751,6 +800,84 @@ export default function EpkManagerDashboard() {
                     </div>
                   </div>
 
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-ink">YouTube Link</label>
+                      <input
+                        type="url"
+                        placeholder="https://youtube.com/@..."
+                        value={formInputs.youtubeLink || ""}
+                        onChange={(e) => setFormInputs({ ...formInputs, youtubeLink: e.target.value })}
+                        className="mt-1 w-full rounded border border-line bg-muted/40 px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-ink">SoundCloud Link</label>
+                      <input
+                        type="url"
+                        placeholder="https://soundcloud.com/..."
+                        value={formInputs.soundcloudLink || ""}
+                        onChange={(e) => setFormInputs({ ...formInputs, soundcloudLink: e.target.value })}
+                        className="mt-1 w-full rounded border border-line bg-muted/40 px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-ink">Press Photo Link (https)</label>
+                    <input
+                      type="url"
+                      placeholder="https://… link to a high-res photo"
+                      value={formInputs.heroImageUrl || ""}
+                      onChange={(e) => setFormInputs({ ...formInputs, heroImageUrl: e.target.value })}
+                      className="mt-1 w-full rounded border border-line bg-muted/40 px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none"
+                    />
+                  </div>
+
+                  <fieldset className="rounded border border-line p-3">
+                    <legend className="px-1 text-xs font-semibold text-ink">Latest Release (optional)</legend>
+                    <div className="grid grid-cols-2 gap-3">
+                      <input
+                        type="text"
+                        placeholder="Title"
+                        value={latestRelease.title}
+                        onChange={(e) => setLatestRelease({ ...latestRelease, title: e.target.value })}
+                        className="w-full rounded border border-line bg-muted/40 px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none"
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <select
+                          value={latestRelease.type}
+                          onChange={(e) => setLatestRelease({ ...latestRelease, type: e.target.value })}
+                          className="w-full rounded border border-line bg-muted/40 px-2 py-2 text-sm text-ink focus:border-brand focus:outline-none"
+                        >
+                          {["Single", "EP", "Album", "Mixtape"].map((t) => <option key={t}>{t}</option>)}
+                        </select>
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          placeholder="Year"
+                          value={latestRelease.year}
+                          onChange={(e) => setLatestRelease({ ...latestRelease, year: e.target.value })}
+                          className="w-full rounded border border-line bg-muted/40 px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none"
+                        />
+                      </div>
+                      <input
+                        type="url"
+                        placeholder="Listen link (https)"
+                        value={latestRelease.url}
+                        onChange={(e) => setLatestRelease({ ...latestRelease, url: e.target.value })}
+                        className="w-full rounded border border-line bg-muted/40 px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none"
+                      />
+                      <input
+                        type="url"
+                        placeholder="Cover art link (https)"
+                        value={latestRelease.coverUrl}
+                        onChange={(e) => setLatestRelease({ ...latestRelease, coverUrl: e.target.value })}
+                        className="w-full rounded border border-line bg-muted/40 px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none"
+                      />
+                    </div>
+                  </fieldset>
+
                   <div>
                     <label className="block text-xs font-semibold text-ink">Technical Rider (Gear & Stage)</label>
                     <input
@@ -766,7 +893,7 @@ export default function EpkManagerDashboard() {
                     <label className="block text-xs font-semibold text-ink">Artist Bio Draft (Optional)</label>
                     <textarea
                       rows={3}
-                      placeholder="Leave blank to let Artie generate all 3 bio versions automatically..."
+                      placeholder="Leave blank and Artie writes the bios from your answers (facts only)..."
                       value={formInputs.draftBio}
                       onChange={(e) => setFormInputs({ ...formInputs, draftBio: e.target.value })}
                       className="mt-1 w-full rounded border border-line bg-muted/40 px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none"
@@ -801,10 +928,12 @@ export default function EpkManagerDashboard() {
                   </div>
 
                   <div className="rounded-ap border border-brand/20 bg-brand/5 p-4 text-xs text-ink-soft">
-                    <span className="font-semibold text-brand">Pipeline Execution:</span> When you click &quot;Generate EPK&quot;, Artie will compile your <code className="font-mono text-ink">master.md</code>, extract streaming metadata, calculate engagement scores, generate 3 bio variants, and output standalone HTML and print-ready PDF files.
+                    <span className="font-semibold text-brand">Pipeline Execution:</span> When you click &quot;Generate EPK&quot;, Artie compiles your <code className="font-mono text-ink">master.md</code>, builds your discography, writes short, standard and long bios from your answers, runs quality checks, and outputs a standalone HTML page and a 3-page print-ready PDF. Nothing is invented — only what you entered appears.
                   </div>
                 </div>
               )}
+
+              {buildError && <p role="alert" className="rounded border border-red-500 p-2 text-xs text-red-600">{buildError}</p>}
 
               {/* Modal Step Navigation Controls */}
               <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
