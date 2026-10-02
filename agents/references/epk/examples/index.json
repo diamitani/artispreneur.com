@@ -1,0 +1,39 @@
+{
+  "about": "EPK design example library. The EPK builder agent reads this before designing or redesigning a template. Add a new entry every time you find or make an EPK design worth learning from. See README.md.",
+  "examples": [
+    {
+      "id": "signal-v2",
+      "name": "Signal (EPK Design System v2)",
+      "status": "in-engine",
+      "path": "signal-v2/example.html",
+      "notes": "signal-v2/notes.md",
+      "best_for": ["general", "booking", "media", "brand", "one_sheeter"],
+      "look": "Dark, black-and-white photography, one loud accent color, huge uppercase name, scrolling ticker",
+      "engine_template": "lib/epk/epk-builder-engine.ts → generateEpkHtml"
+    },
+    {
+      "id": "showcase-general",
+      "name": "Artispreneur showcase — General",
+      "status": "reference",
+      "path": "../../../../public/epk-showcase/general.html",
+      "best_for": ["general"],
+      "look": "Artispreneur design system, marketing-site showcase"
+    },
+    {
+      "id": "showcase-booking",
+      "name": "Artispreneur showcase — Booking",
+      "status": "reference",
+      "path": "../../../../public/epk-showcase/booking.html",
+      "best_for": ["booking"],
+      "look": "Artispreneur design system, live/booking emphasis"
+    },
+    {
+      "id": "showcase-partnerships",
+      "name": "Artispreneur showcase — Partnerships",
+      "status": "reference",
+      "path": "../../../../public/epk-showcase/partnerships.html",
+      "best_for": ["brand"],
+      "look": "Artispreneur design system, brand/sponsor emphasis"
+    }
+  ]
+}

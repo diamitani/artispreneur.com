@@ -348,7 +348,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
     description:
       "Build and save the artist's full Electronic Press Kit (EPK Design System v2: hero, stats, bio, release cards, discography, press, shows, rider, listen links, booking CTA; standalone HTML + 3-page print PDF + master/enhanced markdown + discography CSV). " +
       "Use when the artist asks to build, compile, or generate their EPK. Pass ONLY facts the artist gave or that are in their profile — never invent releases, numbers, quotes or shows. " +
-      "After it runs, tell the artist the qa.warnings in plain language (what to add or confirm) and point them to /app/epk.",
+      "After it runs, give the readiness stage/score, then the top readiness.nextActions and qa.warnings in plain language (what to add or confirm), and point them to /app/epk.",
     inputSchema: z.object({
       artistName: z.string().describe("The artist or stage name"),
       legalName: z.string().optional().describe("Legal name if different from stage name"),
@@ -421,6 +421,15 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
       }
       const epkPackage = await executeEpkBuilderPipeline(normalized, template);
 
+      // Jev System One quality gate on the compiled dossier (falls back to
+      // deterministic checks without TYPESAFE_API_KEY). Advisory: never blocks a save.
+      let jevQuality: { tier: string; passesGate: boolean; improvements: string[] } | null = null;
+      try {
+        const { evaluateDeliverableQuality } = await import("@/lib/agent/jev-quality");
+        const q = await evaluateDeliverableQuality("epk", epkPackage.enhancedMarkdown, normalized.artistName);
+        jevQuality = { tier: q.tier, passesGate: q.passesGate, improvements: q.improvements };
+      } catch { /* quality gate is advisory */ }
+
       // A chat-generated EPK must land in the same private account library as
       // the EPK dashboard. Never claim it is ready on a failed write.
       if (JSON.stringify({ package: epkPackage }).length > 500_000) {
@@ -470,6 +479,8 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
         social_engagement_score: epkPackage.engagement?.status === "scored"
           ? `${epkPackage.overallEngagementScore}/100` : "insufficient data (not shown in EPK)",
         qa: epkPackage.qa,
+        readiness: epkPackage.qa?.readiness,
+        jev_quality: jevQuality,
         summary: `Built the ${inputs.template.replace("_", " ")} EPK for ${inputs.artistName}: standalone HTML, 3-page print PDF, master/enhanced markdown and discography CSV.`,
         next_actions: [
           "Open 'My EPKs' (/app/epk) in your dashboard to preview and download",

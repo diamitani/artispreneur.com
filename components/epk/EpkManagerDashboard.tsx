@@ -444,6 +444,26 @@ export default function EpkManagerDashboard() {
             </div>
 
             {!isOldEpk(selectedEpk) && <>
+            {selectedEpk.qa?.readiness && (
+              <div className="rounded-ap border border-line bg-card p-4 text-sm shadow-ap">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-bold text-ink">
+                    Readiness: {selectedEpk.qa.readiness.score}/100 · {selectedEpk.qa.readiness.tier}
+                  </p>
+                  <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">
+                    Stage {selectedEpk.qa.readiness.stage}{selectedEpk.qa.readiness.stage === "0" ? " · foundation incomplete" : selectedEpk.qa.readiness.stage === "1" ? " · whole kit" : selectedEpk.qa.readiness.stage === "100" ? " · ready for this audience" : " · multiplying"}
+                  </span>
+                </div>
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                  <div className="h-full bg-brand" style={{ width: `${selectedEpk.qa.readiness.score}%` }} />
+                </div>
+                {selectedEpk.qa.readiness.nextActions.length > 0 && (
+                  <ol className="mt-3 list-decimal space-y-1 pl-5 text-ink-soft">
+                    {selectedEpk.qa.readiness.nextActions.map((a) => <li key={a}>{a}</li>)}
+                  </ol>
+                )}
+              </div>
+            )}
             {selectedEpk.qa && (selectedEpk.qa.errors.length + selectedEpk.qa.warnings.length + selectedEpk.qa.assumptions.length) > 0 && (
               <div className={`rounded-ap border p-4 text-sm ${selectedEpk.qa.passed ? "border-amber-500/60 bg-amber-500/5" : "border-red-500 bg-red-500/5"}`}>
                 <p className="font-bold text-ink">{selectedEpk.qa.passed ? "Ready to share — a few things to improve or confirm:" : "Fix before sharing:"}</p>

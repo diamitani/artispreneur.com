@@ -188,8 +188,24 @@ export interface EpkEngagement {
   method: string;
 }
 
+/**
+ * One Must Act readiness (Jev principles): 0 = intake incomplete, 1 = a whole,
+ * shareable kit, 2–99 = multipliers added on purpose, 100 = ready for the
+ * template's audience. "You cannot multiply a fraction": until the kit is a 1,
+ * nextActions lists only foundation items.
+ */
+export interface EpkReadiness {
+  stage: "0" | "1" | "2-99" | "100";
+  score: number; // 0–100
+  tier: "Label-Grade" | "Professional" | "Adequate" | "Needs Work" | "Not Ready";
+  foundation: { item: string; done: boolean }[];
+  multipliers: { item: string; done: boolean }[];
+  nextActions: string[];
+}
+
 export interface EpkQaReport {
   passed: boolean;
+  readiness?: EpkReadiness;
   errors: string[];
   warnings: string[];
   assumptions: string[];
@@ -752,7 +768,8 @@ export function createDiscographyCsv(tracks: DiscographyTrack[]): string {
 /* 9. GENERATE BIOS                                                    */
 /* ------------------------------------------------------------------ */
 
-const FILLER = /\b(passionate|unique journey|one[- ]of[- ]a[- ]kind|next big thing|taking the (music )?(world|industry) by storm|like no other|genre[- ]defying|world[- ]class|legendary|iconic|unparalleled|game[- ]changer)\b/i;
+// Mirrors the Jev anti-slop markers in lib/agent/jev-quality.ts (kept local so this runs in the browser too).
+const FILLER = /\b(passionate|dedicated|talented|amazing|incredible|phenomenal|extraordinary|unique journey|one[- ]of[- ]a[- ]kind|next big thing|taking the (music )?(world|industry) by storm|like no other|genre[- ]defying|world[- ]class|legendary|iconic|unparalleled|game[- ]?chang\w*|delve|tapestry|cutting[- ]edge|state[- ]of[- ]the[- ]art|as an AI|language model)\b/i;
 
 export function hasFillerLanguage(text: string | undefined): boolean {
   return !!text && FILLER.test(text);
@@ -1425,7 +1442,61 @@ export function runQualityGates(
     warnings.push(`Custom accent ${inputs.accentColor} was too dark to read on the page; the template accent was used.`);
   }
 
-  return { passed: errors.length === 0, errors, warnings, assumptions, checks };
+  const readiness = assessReadiness(inputs, ctx.template, ctx.engagement, ctx.bios);
+  return { passed: errors.length === 0, readiness, errors, warnings, assumptions, checks };
+}
+
+/** Score the kit on the One Must Act ladder and pick the next actions in priority order (NPAO). */
+export function assessReadiness(
+  inputs: EpkSubmissionInputs,
+  template: EpkTemplateType,
+  engagement: EpkEngagement,
+  bios: EpkCompiledPackage["bios"],
+): EpkReadiness {
+  const hasPhoto = !!pickImage(inputs.heroImageUrl, inputs.coverUrl, inputs.photoUrls?.[0], inputs.avatarUrl);
+  const hasListen = PLATFORM_LINKS.some(([key, , kind]) => kind === "music" && safeHttpsHref(inputs[key] as string | undefined));
+  const bioWords = wordCount(bios.standardBio || bios.pressBio || "");
+  const foundation = [
+    { item: "Artist name, genre and a real booking email", done: missingRequiredFields(inputs).length === 0, action: "Add the artist name, main genre and the artist's own booking email." },
+    { item: "Press photo", done: hasPhoto, action: "Add a high-res press photo (https link)." },
+    { item: "Latest release", done: (inputs.releases?.length || 0) > 0, action: "Add the latest release: title, type, year and a listen link." },
+    { item: "A place to listen", done: hasListen, action: "Add at least one streaming link (Spotify, Apple Music, YouTube or SoundCloud)." },
+    { item: "A real bio (40+ words, no filler)", done: bioWords >= 40 && !hasFillerLanguage(inputs.draftBio), action: "Add bio notes: where you're from, what makes the sound different, one big moment." },
+  ];
+  const stats = buildStats(inputs, template).length;
+  const riders = !!(inputs.technicalRider || inputs.performanceRider || inputs.hospitalityRider);
+  const multipliers = [
+    { item: "3+ verifiable stats", done: stats >= 3, weight: 10, action: "Add verifiable highlights (start year, release count, shows played)." },
+    { item: "Press quote with outlet", done: (inputs.pressQuotes?.length || 0) > 0, weight: template === "media" ? 14 : 8, action: "Add a real press quote and the outlet that published it." },
+    { item: "Shows", done: (inputs.shows?.length || 0) > 0, weight: template === "booking" ? 12 : 6, action: "List past or upcoming shows (date, venue, city)." },
+    { item: "Rider", done: riders, weight: template === "booking" ? 10 : 3, action: "Add a technical rider (inputs, mics, monitors)." },
+    { item: "3+ releases", done: (inputs.releases?.length || 0) >= 3, weight: 6, action: "Add more releases so the discography shows a body of work." },
+    { item: "Engagement score (2+ platforms)", done: engagement.status === "scored", weight: template === "brand" ? 14 : 4, action: "Add follower counts and recent-post averages for two platforms." },
+    { item: "Collaborations or credits", done: !!(inputs.pastCollaborations || inputs.credits?.length), weight: 4, action: "Add collaborations or production credits." },
+    { item: "Second photo for the bio", done: !!pickImage(inputs.bioImageUrl, inputs.photoUrls?.[1]), weight: 2, action: "Add a second photo for the bio section." },
+  ];
+  const foundationDone = foundation.filter((f) => f.done).length;
+  const isOne = foundationDone === foundation.length;
+  const multWeight = multipliers.reduce((sum, m) => sum + m.weight, 0);
+  const multScore = multipliers.filter((m) => m.done).reduce((sum, m) => sum + m.weight, 0) / multWeight;
+  // A fraction can't be multiplied: multipliers only count once the foundation is whole.
+  const score = Math.round(foundationDone * 10 + (isOne ? multScore * 50 : 0));
+  const audienceReady = isOne && stats >= 3 && (
+    template === "booking" ? (inputs.shows?.length || 0) > 0 && riders
+      : template === "media" ? (inputs.pressQuotes?.length || 0) > 0
+      : template === "brand" ? engagement.status === "scored"
+      : (inputs.pressQuotes?.length || 0) > 0 || (inputs.shows?.length || 0) > 0);
+  const stage: EpkReadiness["stage"] = !isOne ? "0" : audienceReady && score >= 90 ? "100" : score > 50 ? "2-99" : "1";
+  const tier: EpkReadiness["tier"] = score >= 90 ? "Label-Grade" : score >= 75 ? "Professional" : score >= 55 ? "Adequate" : score >= 30 ? "Needs Work" : "Not Ready";
+  const nextActions = (isOne
+    ? multipliers.filter((m) => !m.done).sort((a, b) => b.weight - a.weight).map((m) => m.action)
+    : foundation.filter((f) => !f.done).map((f) => f.action)).slice(0, 3);
+  return {
+    stage, score, tier,
+    foundation: foundation.map(({ item, done }) => ({ item, done })),
+    multipliers: multipliers.map(({ item, done }) => ({ item, done })),
+    nextActions,
+  };
 }
 
 /* ------------------------------------------------------------------ */

@@ -123,3 +123,25 @@ test("custom accent is used only when legible", async () => {
   assert.equal(dark.designSystem.accentColor, "#FFC61A");
   assert.match(dark.qa!.warnings.join(" "), /too dark/);
 });
+
+test("One Must Act readiness: sparse kit is stage 0 with foundation actions; full kit multiplies", async () => {
+  const sparse = await executeEpkBuilderPipeline(SPARSE_ARTIST, "general");
+  const r0 = sparse.qa!.readiness!;
+  assert.equal(r0.stage, "0");
+  assert.ok(r0.score <= 50, "multipliers can't count before the foundation is whole");
+  assert.match(r0.nextActions[0], /press photo/);
+
+  const full = await executeEpkBuilderPipeline(FULL_ARTIST, "general");
+  const r1 = full.qa!.readiness!;
+  assert.ok(["2-99", "100"].includes(r1.stage), r1.stage);
+  assert.ok(r1.foundation.every((f) => f.done));
+  assert.ok(r1.score > 75, String(r1.score));
+
+  const booking = await executeEpkBuilderPipeline({ ...FULL_ARTIST, shows: [], technicalRider: undefined }, "booking");
+  assert.match(booking.qa!.readiness!.nextActions.join(" "), /shows|rider/i, "booking kit prioritizes shows and rider");
+});
+
+test("Jev anti-slop words in a bio draft are flagged", async () => {
+  const epk = await executeEpkBuilderPipeline({ ...SPARSE_ARTIST, draftBio: "Solis is a talented artist on a unique journey to delve into a tapestry of sound." }, "general");
+  assert.match(epk.qa!.warnings.join(" "), /filler/);
+});
