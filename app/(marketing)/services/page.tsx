@@ -2,20 +2,21 @@ import Link from "next/link";
 import { DownloadSimple, Lightning, Robot, Stack } from "@phosphor-icons/react/dist/ssr";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
 import { getSkillCategories } from "@/lib/skills/catalog";
-import { FLAGSHIP_COUNT, getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
+import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
+import { PROMPT_COUNT } from "@/lib/prompts";
 import { DESKS, DESK_KINDS } from "@/lib/desks/config";
 
 export const metadata = {
-  title: "Artist Shop — flagship skills for your music business",
+  title: "Artist Shop — every skill for your music business",
   description:
-    "Weekend launch flagship skills for independent artists: EIN, LLC, PRO registration, EPKs, bios, release plans, and more. Run them in your Artispreneur Workspace desks. Lab skills coming next.",
+    "Every skill an independent artist needs: EIN, LLC, PRO registration, EPKs, bios, release plans, PR, booking, budgets and more — plus a library of ready-to-use prompts. Run them free in your Artispreneur Workspace.",
 };
 
 const WAYS = [
   {
     icon: Lightning,
     title: "Run it free",
-    body: "Every flagship skill is free for signed-in members. The agent runs it with you in the right desk and the finished deliverable lands in your Library.",
+    body: "Every skill is free for signed-in members. The agent runs it with you in the right desk and the finished deliverable lands in your Library.",
     foot: "Free · for members",
   },
   {
@@ -48,11 +49,9 @@ function toShop(s: ReturnType<typeof getFlagshipSkills>[number], lab?: boolean):
 }
 
 export default function ArtistShop() {
-  const flagship = getFlagshipSkills();
-  const lab = getLabSkills();
-  const shop = flagship.map((s) => toShop(s));
-  const labShop = lab.map((s) => toShop(s, true));
-  const lowest = flagship.reduce((m, s) => Math.min(m, s.amountCents), Infinity) / 100;
+  // Featured (flagship) skills lead; every other skill follows. All are runnable.
+  const all = [...getFlagshipSkills(), ...getLabSkills()];
+  const shop = all.map((s) => toShop(s));
 
   return (
     <div>
@@ -71,15 +70,16 @@ export default function ArtistShop() {
             Start the business. Ship the music.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft sm:text-xl">
-            {FLAGSHIP_COUNT} flagship skills for weekend launch — EIN, LLC, PRO, EPK, bio, release plan, and more.
-            Each one opens in the right Workspace desk agent. Lab holds the rest. Soft marketplace: request a skill — no third-party sellers.
+            {all.length} skills for every part of your music business — EIN, LLC, PRO, EPK, bio, release plan, PR,
+            booking, budgets, and more. Each one opens in the right Workspace desk agent, and the result is saved to
+            your Library. Plus <Link href="/prompts" className="font-semibold text-brand hover:underline">{PROMPT_COUNT} ready-to-use prompts</Link>.
           </p>
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
             {[
-              [String(FLAGSHIP_COUNT), "flagship skills"],
-              [String(getSkillCategories().length), "categories in catalog"],
-              [`$${lowest}`, "starting price"],
-              [String(lab.length), "in Lab"],
+              [String(all.length), "skills"],
+              [String(getSkillCategories().length), "categories"],
+              [String(PROMPT_COUNT), "prompts"],
+              ["Free", "for members"],
             ].map(([v, l]) => (
               <div key={l}>
                 <dt className="sr-only">{l}</dt>
@@ -111,8 +111,8 @@ export default function ArtistShop() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6" aria-label="Flagship skills">
-        <SkillShop skills={shop} labSkills={labShop} />
+      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6" aria-label="All skills">
+        <SkillShop skills={shop} />
       </section>
 
       <section className="border-y border-line bg-ink text-white">
@@ -120,10 +120,10 @@ export default function ArtistShop() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold">How it works</p>
             <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
-              One agent. Flagship skills. The right desk every time.
+              One agent. Every skill. The right desk every time.
             </h2>
             <p className="mt-4 max-w-lg leading-relaxed text-white/70">
-              Your agent routes each flagship skill to the desk that owns it — Press, Release, Booking, Content,
+              Your agent routes each skill to the desk that owns it — Press, Release, Booking, Content,
               Business, or Main. Workspace is desks plus Library: where the business actually runs.
             </p>
             <Link
@@ -141,14 +141,14 @@ export default function ArtistShop() {
                 <div key={k} className="rounded-lg border border-white/10 bg-white/[0.06] px-2 py-2 text-center text-xs font-semibold">
                   {DESKS[k].name.replace(" Desk", "")}
                   <span className="mt-0.5 block text-[10px] font-normal text-white/50">
-                    {flagship.filter((s) => s.desk === k).length} flagship
+                    {all.filter((s) => s.desk === k).length} skills
                   </span>
                 </div>
               ))}
             </div>
             <div className="mx-auto h-6 w-px bg-white/20" />
             <div className="flex flex-wrap justify-center gap-1.5">
-              {flagship.map((s) => (
+              {getFlagshipSkills().map((s) => (
                 <span key={s.slug} className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-white/80">
                   {s.name}
                 </span>
@@ -164,14 +164,14 @@ export default function ArtistShop() {
             {
               name: "Skills",
               price: "Free",
-              note: "Every flagship skill free for signed-in members. Keep the deliverable and the package.",
-              cta: "Browse flagship",
-              href: "/services",
+              note: "Every skill and every prompt, free for signed-in members. Keep the deliverable and the package.",
+              cta: "Browse prompts",
+              href: "/prompts",
             },
             {
               name: "All-Access",
               price: "$99/year",
-              note: `All 6 desk agents, 5× token capacity, directory CSV export, the full Academy — plus every flagship skill free for members. Token usage billed separately.`,
+              note: `All 6 desk agents, 5× token capacity, directory CSV export, the full Academy — plus every skill free for members. Token usage billed separately.`,
               cta: "Go All-Access",
               href: "/pricing",
               featured: true,

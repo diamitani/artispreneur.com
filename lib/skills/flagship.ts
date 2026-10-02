@@ -1,17 +1,8 @@
 /**
- * Weekend launch (WL-2): curated flagship skills.
- *
- * Full catalog stays in lib/products.ts + lib/skills/catalog.ts (33 skills).
- * Only FLAGSHIP_SLUGS appear in the primary Artist Shop grid with working
- * "Run it" deep-links to the correct desk. Everything else is Lab / coming —
- * pages stay reachable so old links don't soft-404 as "Service not found",
- * but CTAs do not open a runnable desk skill yet.
- *
- * Paid gate: All-Access unlocks every flagship skill under its configured
- * terms. One-time purchase remains available per skill. Lab skills are not
- * purchasable/runnable for weekend launch — request via Lab CTA.
- *
- * Do not invent Stripe products here. Workspace = desks + Library.
+ * Featured ("flagship") skills: the curated start path shown first in the
+ * Artist Shop and used by First Session. Every other catalog skill is equally
+ * runnable — this list only decides order and emphasis, never access.
+ * Full catalog: lib/products.ts + lib/skills/catalog.ts (+ packages-extended.ts).
  */
 
 import { getSkill, getSkills, type Skill } from "./catalog";
@@ -45,7 +36,7 @@ export function getFlagshipSkills(): Skill[] {
   return FLAGSHIP_SLUGS.map((slug) => getSkill(slug)).filter((s): s is Skill => Boolean(s));
 }
 
-/** Non-flagship catalog skills — Lab / coming for weekend launch. */
+/** Every other catalog skill (runnable; listed after the featured ones). */
 export function getLabSkills(): Skill[] {
   return getSkills().filter((s) => !FLAGSHIP_SET.has(s.slug));
 }

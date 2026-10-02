@@ -1,9 +1,10 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { DEFAULT_PREVIEW_QUOTA } from "@/lib/products";
+import { DEFAULT_PREVIEW_QUOTA, getProduct, isFreeSkillProduct } from "@/lib/products";
 import { asTier, tierAtLeast } from "@/lib/tiers";
 import { authorizeServiceRun } from "@/lib/entitlements";
 import { getSkills } from "./catalog";
+import { skillAccessFor } from "./access-rules";
 
 /**
  * How a user can use each skill:
@@ -12,7 +13,8 @@ import { getSkills } from "./catalog";
  *   preview      — free preview left (consumed when a deliverable is saved)
  *   locked       — needs a purchase or subscription
  */
-export type SkillAccess = "subscription" | "owned" | "preview" | "locked";
+export type { SkillAccess } from "./access-rules";
+import type { SkillAccess } from "./access-rules";
 
 /** Every skill's access for one user, in three queries. Fails closed. */
 export async function getSkillAccessMap(sb: SupabaseClient, userId: string): Promise<Record<string, SkillAccess>> {
@@ -28,10 +30,14 @@ export async function getSkillAccessMap(sb: SupabaseClient, userId: string): Pro
 
   const map: Record<string, SkillAccess> = {};
   for (const s of getSkills()) {
-    if (subscribed) map[s.slug] = "subscription";
-    else if (owned.has(s.slug)) map[s.slug] = "owned";
-    else if (previewsOk && DEFAULT_PREVIEW_QUOTA - (used.get(s.slug) ?? 0) > 0) map[s.slug] = "preview";
-    else map[s.slug] = "locked";
+    map[s.slug] = skillAccessFor({
+      product: getProduct(s.slug),
+      isFree: isFreeSkillProduct,
+      subscribed,
+      owned: owned.has(s.slug),
+      previewsLeft: DEFAULT_PREVIEW_QUOTA - (used.get(s.slug) ?? 0),
+      previewsKnown: previewsOk,
+    });
   }
   return map;
 }

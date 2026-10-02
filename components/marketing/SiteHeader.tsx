@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 const NAV = [
   { label: "How it works", href: "/#operating-model" },
   { label: "Skills", href: "/#skills-marketplace" },
+  { label: "Prompts", href: "/prompts" },
   { label: "Artists", href: "/artists" },
   { label: "Directory", href: "/directory" },
   { label: "Academy", href: "/academy" },

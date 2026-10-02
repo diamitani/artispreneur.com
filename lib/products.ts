@@ -24,7 +24,7 @@ export interface Product {
   group: string;
   /**
    * Department label. For marketplace skills this is the group name (the
-   * 33 skills predate the label-department model); subscriptions use their
+   * original skills predate the label-department model); subscriptions use their
    * own group.
    */
   department: string;
@@ -111,7 +111,7 @@ const DIRECTORY_DOWNLOAD: Product = {
 };
 
 /* ------------------------------------------------------------------ */
-/* The 33 marketplace skills (one-time purchases)                      */
+/* The marketplace skills (one-time purchases)                         */
 /* ------------------------------------------------------------------ */
 /* Slugs, names, prices, and blurbs match the frozen marketplace       */
 /* source (LABEL-SERVICES-MARKETPLACE.md, 2026-09-12). DO NOT reprice  */
@@ -163,6 +163,22 @@ export const PRODUCTS: Product[] = [
   // Outreach
   { slug: "add-music-to-collaborative-playlist", name: "Playlist Pitching", group: "Outreach", department: "Outreach", blurb: "Get your music onto collaborative playlists.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
   // Meta
+  /* Promoted from the agent library (agents/skills) on 2026-10-02 */
+  { slug: "artist-profile", name: "Artist Profile", group: "Career", department: "Career", blurb: "Your artist record, set up once for every agent and skill.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  { slug: "artist-goals", name: "Goal Setting", group: "Career", department: "Career", blurb: "Turn big ambitions into 1–3 dated, measurable goals.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  { slug: "weekly-win-plan", name: "Weekly Win Plan", group: "Career", department: "Career", blurb: "Your top 3 moves this week, ranked by impact.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  { slug: "brand-positioning", name: "Brand Positioning", group: "Studio", department: "Studio", blurb: "The one true thing about you no one else can say.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  { slug: "pr-campaign", name: "PR Campaign", group: "Outreach", department: "Outreach", blurb: "A 5-email press sequence built on a real hook.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  { slug: "media-outreach", name: "Media Pitching", group: "Outreach", department: "Outreach", blurb: "Personal pitch emails for every outlet on your list.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  { slug: "playlist-outreach", name: "Playlist Curator Pitching", group: "Outreach", department: "Outreach", blurb: "Short pitches matched to curators in your genre.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  { slug: "booking-outreach", name: "Booking Outreach", group: "Outreach", department: "Outreach", blurb: "Venue and promoter outreach for your cities and dates.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  { slug: "directory-search", name: "Industry Contact Finder", group: "Outreach", department: "Outreach", blurb: "The right blogs, playlists, press and venues for your sound.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  { slug: "distribution-readiness", name: "Distribution Readiness", group: "Release & DSP", department: "Release & DSP", blurb: "Everything checked before you upload, plus the right distributor.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  { slug: "royalty-readiness", name: "Royalty Readiness", group: "Publishing & PRO", department: "Publishing & PRO", blurb: "Make sure every royalty you're owed can find you.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  { slug: "budget-planning", name: "Budget & Runway", group: "Finance", department: "Finance", blurb: "A plain-language budget for your release, tour, or year.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  { slug: "contract-intake", name: "Contract Explainer", group: "Contracts", department: "Contracts", blurb: "Understand any music contract before you sign.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  { slug: "legal-business-checklist", name: "Business Setup Checklist", group: "Legal entity", department: "Legal entity", blurb: "Entity, copyright, licensing and PRO basics, in order.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  { slug: "knowledge-ingestion", name: "Teach Your Agent", group: "Meta", department: "Meta", blurb: "Turn your bios, contracts and old EPKs into facts your agent remembers.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
   { slug: "build-an-agent", name: "Build an Agent", group: "Meta", department: "Meta", blurb: "Build your own AI agent on the platform.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
   { slug: "build-a-skill", name: "Build a Skill", group: "Meta", department: "Meta", blurb: "Turn your workflow into a sellable skill.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
   // Directory — one-time export (not an Artist Shop skill; shown on /pricing + /directory).
@@ -192,7 +208,7 @@ export function getOneTimeProducts(): Product[] {
   return PRODUCTS.filter((p) => p.billingModel === "one-time");
 }
 
-/** The 33 marketplace skills only — Artist Shop + pricing skills grid. */
+/** Every marketplace skill — Artist Shop + pricing skills grid. */
 export function getMarketplaceSkillProducts(): Product[] {
   return PRODUCTS.filter(isMarketplaceSkillProduct);
 }
@@ -221,6 +237,10 @@ export const MARKETING_SLUG_MAP: Record<string, string> = {
   "release-engine": "release-music-with-dsp",
   // Bio Writer === "Artist Bio Writer" ($12 marketplace skill).
   "bio-writer": "create-an-artist-bio",
+  // Agent-library duplicates (lib/skills/packages-extended.ts SKILL_ALIASES).
+  "epk-build": "create-an-epk",
+  "content-calendar": "create-content-calendar",
+  "release-plan": "release-music-with-dsp",
   // Artist Business Plan === "Business Plan" ($39 marketplace skill).
   "business-plan": "write-a-business-plan",
   // Royalty Registration walkthrough === "PRO Registration" ($15 skill).
@@ -234,3 +254,6 @@ export function resolveProductSlug(slug: string): string {
 
 /** Free preview runs granted per product per user before a purchase is needed. */
 export const DEFAULT_PREVIEW_QUOTA = 1;
+
+/** Number of Artist Shop skills — use this instead of hard-coding a count in copy. */
+export const MARKETPLACE_SKILL_COUNT = getMarketplaceSkillProducts().length;
