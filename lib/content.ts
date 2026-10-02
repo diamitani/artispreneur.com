@@ -626,7 +626,7 @@ export const START_PATH_LINE_ITEMS: StartPathLineItem[] = [
   {
     id: "all-access",
     label: "Artispreneur All-Access",
-    costLabel: "$9.99/mo",
+    costLabel: "$99/year",
     inSoftwareCeiling: true,
     detail:
       `Unlimited flagship desk skills, all 6 desks, Academy, and the ${DIRECTORY_TOTAL_LABEL}-contact directory. Token usage for AI runs is billed separately on top (typically a few dollars a month for light use).`,

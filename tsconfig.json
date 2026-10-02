@@ -25,9 +25,7 @@
   "exclude": [
     "node_modules",
     "paperclip-master",
-    "irs-ein-registration",
-    "irs-ein-registration-main",
-    "jev-backend-qa-main",
+    "ops",
     "artispreneur-music-contract-skill"
   ]
 }

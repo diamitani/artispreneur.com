@@ -424,7 +424,7 @@ export function FlagshipSkillsShowcase({ skills }: FlagshipSkillsShowcaseProps) 
               href="/pricing"
               className="rounded-ap border border-line bg-card px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-ink/40"
             >
-              View All-Access Pass ($9.99/mo)
+              View All-Access Pass ($99/year)
             </Link>
           </div>
         </div>
@@ -768,7 +768,7 @@ function SkillDetailModal({
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-muted/30 px-6 py-4">
           <div className="text-xs text-ink-soft">
             <span>Runs in <strong>{meta?.deskName}</strong></span> ·{" "}
-            <span>Single purchase {skill.price} or All-Access ($9.99/mo)</span>
+            <span>Single purchase {skill.price} or All-Access ($99/year)</span>
           </div>
           <div className="flex items-center gap-2">
             <Link

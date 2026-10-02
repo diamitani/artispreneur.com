@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Artispreneur
 
-## Getting Started
+AI-powered business platform for independent music artists: AI manager desks, catalogue and rights management (Catana), EPK builder, academy, industry directory, and a services marketplace. Live at [www.artispreneur.com](https://www.artispreneur.com).
 
-First, run the development server:
+**Start here:** [`docs/00-game-plan-one-must-act.md`](docs/00-game-plan-one-must-act.md) is the master plan: where the product is today, what "working and ready to scale" means, and the ordered list of engineering work.
+
+## Stack
+
+- Next.js 14 (App Router). Route groups: `(marketing)`, `(app)`, `(epk)`, plus `api/`
+- Supabase (Postgres, Auth, row-level security). Migrations are in `supabase/migrations/`
+- Stripe (web payments) and RevenueCat (mobile) for billing. Prices live in `lib/tiers.ts`
+- Vercel AI Gateway for AI calls
+- Sentry (errors), PostHog (analytics), Resend (email)
+
+## Run it locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then fill in the values (see below)
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Useful checks (the same ones CI runs):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npx tsc --noEmit   # typecheck
+npm run lint
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+## Environment variables
 
-## Learn More
+Every variable is documented in [`.env.example`](.env.example). The minimum to boot the app is the three Supabase keys. Billing, AI, email, and monitoring features each need their own keys. Never commit real keys; `.env*` files are git-ignored.
 
-To learn more about Next.js, take a look at the following resources:
+Before going live, make sure these secrets are set in Vercel: `STRIPE_WEBHOOK_SECRET`, `REVENUECAT_WEBHOOK_SECRET`, `CATANA_WEBHOOK_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+The app is built for Vercel (see `vercel.json`). CI runs lint, typecheck, and build on every pull request to `main`. Before the first production launch, follow [`docs/v1-launch-checklist.md`](docs/v1-launch-checklist.md) (apply database migrations, Stripe setup, cross-account security test). Operations and incident steps are in [`docs/22-runbook.md`](docs/22-runbook.md).
 
-## Deploy on Vercel
+## Where things are
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Path | What it is |
+| --- | --- |
+| `app/` | Pages and API routes |
+| `components/` | UI components |
+| `lib/` | Business logic: tiers, rate limiting, Catana (catalogue), AI helpers |
+| `supabase/migrations/` | Database schema, in order |
+| `agents/` | AI manager agent definitions and deployment adapters |
+| `docs/` | PRD, architecture, roadmap, runbook, launch checklist |
+| `tests/` | Test harness |
+| `ops/` | Operational scripts and archived non-app files (not part of the build) |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+## Docs index
+
+- [`docs/00-game-plan-one-must-act.md`](docs/00-game-plan-one-must-act.md): master plan and scorecard
+- [`docs/01-prd.md`](docs/01-prd.md): product requirements
+- [`docs/03-system-architecture.md`](docs/03-system-architecture.md): system architecture
+- [`docs/05-roadmap.md`](docs/05-roadmap.md): roadmap
+- [`docs/07-catana-catalogue-architecture.md`](docs/07-catana-catalogue-architecture.md): catalogue system
+- [`docs/v1-launch-checklist.md`](docs/v1-launch-checklist.md): launch checklist
+- [`docs/22-runbook.md`](docs/22-runbook.md): runbook

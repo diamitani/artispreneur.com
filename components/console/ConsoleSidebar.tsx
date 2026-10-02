@@ -42,59 +42,43 @@ interface NavItem {
 
 const SECTIONS: { label: string; items: NavItem[] }[] = [
   {
-    label: "Agent",
+    label: "Core",
     items: [
-      { href: "/app", label: "Chat", icon: ChatsCircle, match: (p) => p === "/app" },
-      {
-        href: "/app/desks",
-        label: "Desks",
-        icon: Stack,
-        match: (p) => p.startsWith("/app/desks"),
-      },
-      {
-        href: "/app/projects",
-        label: "Projects",
-        icon: FolderSimple,
-        match: (p) => p.startsWith("/app/projects"),
-      },
-    ],
-  },
-  {
-    label: "Learn",
-    items: [
-      {
-        href: "/academy/dashboard",
-        label: "My learning",
-        icon: GraduationCap,
-        match: (p) =>
-          p.startsWith("/academy/dashboard") || p.startsWith("/learn"),
-      },
-      {
-        href: "/academy",
-        label: "Courses",
-        icon: BookOpen,
-        match: (p) =>
-          p === "/academy" ||
-          (p.startsWith("/academy/") &&
-            !p.startsWith("/academy/dashboard") &&
-            !p.startsWith("/academy/certificate")),
-      },
-    ],
-  },
-  {
-    label: "Studio",
-    items: [
+      { href: "/app", label: "Home", icon: ChatsCircle, match: (p) => p === "/app" },
       {
         href: "/app/overview",
-        label: "Overview",
+        label: "Workspace",
         icon: SquaresFour,
         match: (p) => p === "/app/overview",
       },
       {
-        href: "/app/profile",
-        label: "Artist profile",
-        icon: User,
-        match: (p) => p.startsWith("/app/profile"),
+        href: "/app/agent-services",
+        label: "Marketplace",
+        icon: Sparkle,
+        match: (p) => p.startsWith("/app/agent-services"),
+      },
+      {
+        href: "/app/desks",
+        label: "Agents",
+        icon: Stack,
+        match: (p) => p.startsWith("/app/desks"),
+      },
+      {
+        href: "/app/settings",
+        label: "Settings",
+        icon: GearSix,
+        match: (p) => p.startsWith("/app/settings"),
+      },
+    ],
+  },
+  {
+    label: "Workspace Hub",
+    items: [
+      {
+        href: "/app/projects",
+        label: "Living Projects",
+        icon: FolderSimple,
+        match: (p) => p.startsWith("/app/projects"),
       },
       {
         href: "/app/epk",
@@ -103,10 +87,10 @@ const SECTIONS: { label: string; items: NavItem[] }[] = [
         match: (p) => p.startsWith("/app/epk"),
       },
       {
-        href: "/app/agent-services",
-        label: "Services",
-        icon: Sparkle,
-        match: (p) => p.startsWith("/app/agent-services"),
+        href: "/app/catalog",
+        label: "Master Catalog",
+        icon: VinylRecord,
+        match: (p) => p.startsWith("/app/catalog"),
       },
       {
         href: "/directory",
@@ -115,21 +99,11 @@ const SECTIONS: { label: string; items: NavItem[] }[] = [
         match: (p) => p.startsWith("/directory"),
       },
       {
-        href: "/app/connections",
-        label: "Connections",
-        icon: PlugsConnected,
-        match: (p) => p.startsWith("/app/connections"),
-      },
-    ],
-  },
-  {
-    label: "Library",
-    items: [
-      {
-        href: "/app/catalog",
-        label: "Catalog",
-        icon: VinylRecord,
-        match: (p) => p.startsWith("/app/catalog"),
+        href: "/academy/dashboard",
+        label: "Academy & Lessons",
+        icon: GraduationCap,
+        match: (p) =>
+          p.startsWith("/academy/dashboard") || p.startsWith("/learn") || p === "/academy",
       },
     ],
   },
@@ -445,17 +419,18 @@ export function ConsoleTopBar({
   const pathname = usePathname();
   const router = useRouter();
   const title = (() => {
-    if (pathname === "/app") return "Chat";
-    if (pathname.startsWith("/app/desks")) return "Desks";
-    if (pathname.startsWith("/app/projects")) return "Projects";
-    if (pathname.startsWith("/app/overview")) return "Overview";
-    if (pathname.startsWith("/app/profile")) return "Artist profile";
-    if (pathname.startsWith("/app/agent-services")) return "Services";
-    if (pathname.startsWith("/app/catalog")) return "Catalog";
+    if (pathname === "/app") return "Home";
+    if (pathname.startsWith("/app/desks")) return "Agents";
+    if (pathname.startsWith("/app/projects")) return "Living Projects";
+    if (pathname.startsWith("/app/overview")) return "Workspace";
+    if (pathname.startsWith("/app/profile")) return "Artist Profile";
+    if (pathname.startsWith("/app/agent-services")) return "Marketplace";
+    if (pathname.startsWith("/app/catalog")) return "Master Catalog";
+    if (pathname.startsWith("/app/epk")) return "Electronic Press Kits";
     if (pathname.startsWith("/app/connections")) return "Connections";
     if (pathname.startsWith("/app/settings")) return "Settings";
     if (pathname.startsWith("/academy/dashboard") || pathname.startsWith("/learn"))
-      return "My learning";
+      return "My Learning";
     if (pathname.startsWith("/academy")) return "Academy";
     if (pathname.startsWith("/directory")) return "Directory";
     return "Console";
