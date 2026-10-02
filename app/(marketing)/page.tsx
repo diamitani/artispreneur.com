@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { DirectoryShowcase } from "@/components/marketing/DirectoryShowcase";
-import { PlatformPillars } from "@/components/marketing/PlatformPillars";
 import {
   HERO_HEADLINE,
   HERO_SUBHEAD,
@@ -83,11 +82,6 @@ export default function MarketingHome() {
               </div>
             </div>
           </div>
-        </div>
-
-        {/* 3 Pillars of Artispreneur (Screen 1) */}
-        <div className="border-t border-line/60 bg-muted/20">
-          <PlatformPillars />
         </div>
 
         {/* 5 Core Brand Values & Live Reference EPK (HubSpot for Artists) */}
