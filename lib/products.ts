@@ -51,10 +51,8 @@ export function formatPriceCents(amountCents: number): string {
 /* Subscriptions — Patrick's locked pricing (2026-09-18)               */
 /* ------------------------------------------------------------------ */
 /* Free $0 (artist ID: profile, business-reg wizard, directory,        */
-/* Academy previews, all 33 skills) needs no product row. The two paid  */
-/* tiers:                                                               */
-/*   All-Access $9.99/mo — 5x token budget, 78K-contact directory with  */
-/*   CSV export, full Academy, every new service included.               */
+/* Academy previews) needs no product row. The two paid tiers:         */
+/*   All-Access $9.99/mo — every skill + AI manager, unlimited runs.   */
 /*   Label $99/mo PER ARTIST SEAT — roster dashboard, team seats,      */
 /*   consolidated royalty analytics. Seat count syncs the Stripe       */
 /*   subscription quantity (see Phase 3 workspaces).                   */
@@ -62,11 +60,16 @@ export function formatPriceCents(amountCents: number): string {
 /* reappear in code, copy, or Stripe.                                 */
 
 export const ALL_ACCESS_SLUG = "all-access";
-export const ALL_ACCESS_PRICE_CENTS = 999;
+/** $99/year upfront — annual only, no monthly plan. */
+export const ALL_ACCESS_PRICE_CENTS = 9900;
 
 export const LABEL_SLUG = "label";
 /** $99/month per artist seat. */
 export const LABEL_PRICE_CENTS = 9900;
+
+/** One-time full directory CSV / verified contact export (founder: $19.99). */
+export const DIRECTORY_DOWNLOAD_SLUG = "directory-download";
+export const DIRECTORY_DOWNLOAD_PRICE_CENTS = 1999;
 
 const ALL_ACCESS: Product = {
   slug: ALL_ACCESS_SLUG,
@@ -74,7 +77,7 @@ const ALL_ACCESS: Product = {
   group: "Subscriptions",
   department: "Subscriptions",
   blurb:
-    "5x token budget for AI runs, the 78K-contact directory with CSV export, the full Academy, and every new service we ship. Token usage billed separately. Cancel anytime.",
+    "Full Agent Access — $99/year upfront (annual only, no monthly plan). All 6 desk agents, 5× token capacity, directory CSV export, and the full Academy. Every Artist Shop skill is free for signed-in members. Token usage billed separately.",
   billingModel: "subscription",
   amountCents: ALL_ACCESS_PRICE_CENTS,
   currency: "usd",
@@ -94,13 +97,28 @@ const LABEL: Product = {
   stripePriceId: null,
 };
 
+const DIRECTORY_DOWNLOAD: Product = {
+  slug: DIRECTORY_DOWNLOAD_SLUG,
+  name: "Directory download",
+  group: "Directory",
+  department: "Directory",
+  blurb:
+    "One-time CSV / verified contact export of the industry directory. Unlock contacts and bulk export without a subscription.",
+  billingModel: "one-time",
+  amountCents: DIRECTORY_DOWNLOAD_PRICE_CENTS,
+  currency: "usd",
+  stripePriceId: null,
+};
+
 /* ------------------------------------------------------------------ */
-/* The 33 marketplace skills (free for members)                        */
+/* The 33 marketplace skills (one-time purchases)                      */
 /* ------------------------------------------------------------------ */
-/* Slugs, names, and blurbs match the frozen marketplace source        */
-/* (LABEL-SERVICES-MARKETPLACE.md, 2026-09-12). 2026-10-01: Patrick     */
-/* made every skill free for signed-in members — amountCents is 0 and  */
-/* stays 0. Skills are no longer sold; see lib/entitlements.ts.        */
+/* Slugs, names, prices, and blurbs match the frozen marketplace       */
+/* source (LABEL-SERVICES-MARKETPLACE.md, 2026-09-12). DO NOT reprice  */
+/* here — price changes are a Stripe + Patrick decision, not a code    */
+/* edit. NOTE: the three $9 Catalogue skills (metadata extractor,     */
+/* lyric transcriber, catalog upload) are intentionally below-COGS;    */
+/* they stay $9 until Patrick says otherwise.                          */
 
 export const PRODUCTS: Product[] = [
   // Studio
@@ -147,6 +165,8 @@ export const PRODUCTS: Product[] = [
   // Meta
   { slug: "build-an-agent", name: "Build an Agent", group: "Meta", department: "Meta", blurb: "Build your own AI agent on the platform.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
   { slug: "build-a-skill", name: "Build a Skill", group: "Meta", department: "Meta", blurb: "Turn your workflow into a sellable skill.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  // Directory — one-time export (not an Artist Shop skill; shown on /pricing + /directory).
+  DIRECTORY_DOWNLOAD,
   // Subscription(s) — kept LAST so group order in derived views is stable.
   ALL_ACCESS,
   LABEL,
@@ -157,9 +177,24 @@ export function getProduct(slug: string): Product | undefined {
   return PRODUCTS.find((p) => p.slug === slug);
 }
 
-/** One-time products only (the 33 marketplace skills) — for the pricing page. */
+/** True for Artist Shop marketplace skills (excludes directory one-time export). */
+export function isMarketplaceSkillProduct(p: Product): boolean {
+  return p.billingModel === "one-time" && p.slug !== DIRECTORY_DOWNLOAD_SLUG;
+}
+
+/** True when a marketplace skill costs nothing — free for signed-in members. */
+export function isFreeSkillProduct(p: Product): boolean {
+  return isMarketplaceSkillProduct(p) && p.amountCents === 0;
+}
+
+/** All one-time products (skills + directory download). */
 export function getOneTimeProducts(): Product[] {
   return PRODUCTS.filter((p) => p.billingModel === "one-time");
+}
+
+/** The 33 marketplace skills only — Artist Shop + pricing skills grid. */
+export function getMarketplaceSkillProducts(): Product[] {
+  return PRODUCTS.filter(isMarketplaceSkillProduct);
 }
 
 /** Subscription products only (All-Access, Label) — for the pricing page. */

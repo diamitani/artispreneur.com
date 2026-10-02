@@ -3,12 +3,13 @@ import { z } from "zod";
 import { getStripe, STRIPE_CONFIGURED } from "@/lib/stripe";
 import { getRequestUser } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
+import { trackAndFlush } from "@/lib/analytics/posthog-server";
 // Product allowlist (Worker C owns lib/products.ts):
 //   resolveProductSlug(slug) -> canonical slug (marketing slugs map to products)
 //   getProduct(slug) -> Product | undefined
 //   Product: { slug, name, billingModel: "one-time" | "subscription",
 //              stripePriceId: string | null, amountCents, currency }
-import { getProduct, resolveProductSlug } from "@/lib/products";
+import { getProduct, isFreeSkillProduct, resolveProductSlug, ALL_ACCESS_SLUG } from "@/lib/products";
 
 /**
  * POST /api/billing/checkout — create a Stripe Checkout Session for a product.
@@ -65,8 +66,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // Free skills (all 33 marketplace skills since 2026-10-01) are not sold.
-  if (product.billingModel === "one-time" && product.amountCents === 0) {
+  // --- Free marketplace skills: no checkout — run from the workspace ---
+  if (isFreeSkillProduct(product)) {
     return NextResponse.json(
       { error: "This skill is free for members — run it from your workspace." },
       { status: 400 },
@@ -84,6 +85,7 @@ export async function POST(req: NextRequest) {
 
   const isSubscription = product.billingModel === "subscription";
   const mode = isSubscription ? "subscription" : "payment";
+  const recurringInterval: "year" | "month" = product.slug === ALL_ACCESS_SLUG ? "year" : "month";
 
   const lineItem = product.stripePriceId
     ? { price: product.stripePriceId, quantity: 1 }
@@ -92,6 +94,7 @@ export async function POST(req: NextRequest) {
           currency: (product.currency ?? "usd").toLowerCase(),
           product_data: { name: product.name },
           unit_amount: product.amountCents,
+          ...(isSubscription ? { recurring: { interval: recurringInterval } } : {}),
         },
         quantity: 1,
       };
@@ -106,6 +109,12 @@ export async function POST(req: NextRequest) {
       ...(user.email ? { customer_email: user.email } : {}),
       success_url: `${origin}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/billing/cancel`,
+    });
+    await trackAndFlush(user.id, "checkout_started", {
+      product_slug: product.slug,
+      mode,
+      amount_cents: product.amountCents ?? null,
+      currency: (product.currency ?? "usd").toLowerCase(),
     });
     return NextResponse.json({ url: session.url });
   } catch (err) {

@@ -11,6 +11,7 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
     heading: "Free skills",
     body: [
       "All 33 Artist Shop skills are free for signed-in members, so there's nothing to refund on them. If a skill fails to run because of a problem on our end, tell us anyway — it helps us fix it for everyone.",
+      "The one-time directory download ($19.99) is refundable within 7 days of purchase, as long as you haven't exported the CSV yet. Once the export is downloaded, the purchase is final.",
     ],
   },
   {

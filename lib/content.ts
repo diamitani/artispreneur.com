@@ -11,7 +11,12 @@ import coursesRaw from "../data/courses.json";
 import directoryRaw from "../data/directory-sample.json";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { PRODUCTS, formatPriceCents } from "./products";
+import {
+  PRODUCTS,
+  formatPriceCents,
+  isMarketplaceSkillProduct,
+} from "./products";
+import { DIRECTORY_TOTAL_LABEL } from "./directory-stats";
 
 /* ------------------------------------------------------------------ */
 /* Courses                                                             */
@@ -466,15 +471,16 @@ export interface MarketplaceSkill {
  * ANTI-DRIFT: this list is DERIVED from lib/products.ts (PRODUCTS), the
  * single canonical catalog. Edit prices, names, slugs, or blurbs THERE —
  * this transform stays mechanical. Dev-time assertion below guarantees the
- * shop still renders exactly the 33 free marketplace skills, in group
- * order, with no duplicate slugs. The All-Access and Label subscriptions are
- * products too, but they belong on /pricing, not in this shop grid.
+ * shop still renders exactly the 33 one-time marketplace skills, in group
+ * order, with no duplicate slugs. All-Access, Label, and the directory
+ * one-time download belong on /pricing, not in this shop grid.
  */
 export const MARKETPLACE_GROUPS: { name: string; skills: MarketplaceSkill[] }[] =
   (() => {
     const groups: { name: string; skills: MarketplaceSkill[] }[] = [];
     for (const p of PRODUCTS) {
-      if (p.billingModel !== "one-time") continue; // subscriptions -> /pricing
+      // subscriptions + directory-download -> /pricing (not Artist Shop)
+      if (!isMarketplaceSkillProduct(p)) continue;
       let group = groups.find((g) => g.name === p.group);
       if (!group) {
         group = { name: p.group, skills: [] };
@@ -569,8 +575,67 @@ export const FREE_PACKAGE_STEPS: FreePackageStep[] = [
 /* ------------------------------------------------------------------ */
 
 export const TAGLINE = "Art Means Business.";
-export const HERO_HEADLINE = "Learn everything the industry never taught you.";
+/** Founder lock (AP-QW-1) — updated per new design mockup. */
+export const HERO_HEADLINE = "Turn Your Art Into A Business";
+/** Founder lock (AP-QW-1) — updated per new design mockup. */
 export const HERO_SUBHEAD =
-  "Artispreneur is the academy + toolkit for independent artists who run their career like a business. Watch a course, find your people, then hand the busywork to an AI service that does it with you.";
+  "AI agents. Real industry tools. One platform to grow your music career.";
 export const FLYWHEEL_LINE =
-  "Learn it in the Academy. Find who in the Directory. Automate it in Services. Run it all from your workspace.";
+  "Learn it in the Academy. Find who in the Directory. Automate it in Services. Run it all from your Workspace.";
+/** Founder lock (AP-QW-1) — second section headline. */
+export const TEAM_SECTION_HEADLINE =
+  "Every artist is an entrepreneur. And every entrepreneur needs a team.";
+export const TEAM_SECTION_BODY =
+  "Your Workspace is the ops center for your music business — desks for Release, Press, Booking, Business, and Content, each with an agent that helps you do the work.";
+
+/* ------------------------------------------------------------------ */
+/* $100 path — public ≤$100 music-business start (WL-3)               */
+/* ------------------------------------------------------------------ */
+
+export interface StartPathLineItem {
+  id: string;
+  label: string;
+  costLabel: string;
+  /** true = counts toward the “software + federal EIN ≤ $100” ceiling */
+  inSoftwareCeiling: boolean;
+  detail: string;
+}
+
+/**
+ * Honest cost checklist for /start. State LLC is always called out separately
+ * so we never claim “everything under $100 including formation.”
+ */
+export const START_PATH_LINE_ITEMS: StartPathLineItem[] = [
+  {
+    id: "ein",
+    label: "EIN (federal tax ID)",
+    costLabel: "$0",
+    inSoftwareCeiling: true,
+    detail:
+      "Apply at IRS.gov — the IRS charges nothing for an EIN. Guided walkthrough on the Free Package; paid agent assist is optional and labeled on Services / All-Access.",
+  },
+  {
+    id: "llc",
+    label: "LLC formation",
+    costLabel: "State fee only",
+    inSoftwareCeiling: false,
+    detail:
+      "You pay your Secretary of State directly — filing fees vary by state. Artispreneur does not add a middleman admin fee. Guided setup is free; paid LLC filing assist is labeled separately.",
+  },
+  {
+    id: "all-access",
+    label: "Artispreneur All-Access",
+    costLabel: "$9.99/mo",
+    inSoftwareCeiling: true,
+    detail:
+      `Unlimited flagship desk skills, all 6 desks, Academy, and the ${DIRECTORY_TOTAL_LABEL}-contact directory. Token usage for AI runs is billed separately on top (typically a few dollars a month for light use).`,
+  },
+  {
+    id: "pro",
+    label: "PRO registration (ASCAP / BMI / SESAC)",
+    costLabel: "Guide free",
+    inSoftwareCeiling: true,
+    detail:
+      "Walkthroughs are free. You file with ASCAP, BMI, or SESAC yourself — their membership terms apply. Paid PRO setup as a billed agent service is optional and labeled on Pricing / Services.",
+  },
+];
