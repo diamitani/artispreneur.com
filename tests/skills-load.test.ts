@@ -1,0 +1,95 @@
+import assert from "node:assert/strict";
+import { getSkills, getSkill, skillsForDesk, Skill } from "../lib/skills/catalog";
+import { PRODUCTS, isMarketplaceSkillProduct } from "../lib/products";
+import { canRunSkill } from "../lib/skills/access-rules";
+
+console.log("=======================================================");
+console.log("   ARTISPRENEUR SKILLS LOAD & CATALOG INTEGRITY TEST   ");
+console.log("=======================================================");
+
+const skills = getSkills();
+console.log(`▶ Total skills loaded: ${skills.length}`);
+assert.equal(skills.length, 33, "Exactly 33 Artist Shop skills must be loaded in the catalog");
+
+// Test 1: Every marketplace skill in PRODUCTS has a matching package
+const marketplaceProducts = PRODUCTS.filter(isMarketplaceSkillProduct);
+console.log(`▶ Total marketplace products in products.ts: ${marketplaceProducts.length}`);
+assert.equal(marketplaceProducts.length, 33, "Marketplace products count must equal 33");
+
+for (const product of marketplaceProducts) {
+  const skill = getSkill(product.slug);
+  assert.ok(skill, `Skill package must exist for product slug: ${product.slug}`);
+  assert.equal(skill.name, product.name, `Skill name must match product name for ${product.slug}`);
+  assert.equal(skill.amountCents, product.amountCents, `Price cents must match for ${product.slug}`);
+  assert.ok(skill.deliverables.length > 0, `Deliverables must not be empty for ${product.slug}`);
+  assert.ok(skill.inputs.length > 0, `Inputs must not be empty for ${product.slug}`);
+  assert.ok(skill.steps.length > 0, `Steps must not be empty for ${product.slug}`);
+  assert.ok(skill.guardrails.length > 0, `Guardrails must not be empty for ${product.slug}`);
+  assert.ok(skill.playbook.length > 50, `Playbook must have substantial instructions for ${product.slug}`);
+  assert.ok(skill.starter.length > 10, `Starter prompt must be non-empty for ${product.slug}`);
+}
+console.log("  ✅ [PASS] All 33 skills have complete packages, playbooks, and match products.ts");
+
+// Test 2: Desk coverage
+const desks = ["main", "business", "press", "release", "booking", "content"] as const;
+for (const desk of desks) {
+  const deskSkills = skillsForDesk(desk);
+  console.log(`  ℹ️ Desk '${desk}': ${deskSkills.length} skills assigned`);
+  if (desk !== "main") {
+    assert.ok(deskSkills.length > 0, `Desk ${desk} must have at least one specialized skill`);
+  }
+}
+console.log("  ✅ [PASS] All operational desks have assigned specialized skills");
+
+// Test 3: Skill access rule verification across all entitlement states
+for (const skill of skills) {
+  // All-Access subscriber
+  const subAccess = canRunSkill({
+    tier: "all_access",
+    purchasedSlugs: [],
+    runsRemaining: 0,
+    skillSlug: skill.slug,
+  });
+  assert.equal(subAccess, "subscription", `All-Access must unlock ${skill.slug}`);
+
+  // Individual purchase
+  const ownedAccess = canRunSkill({
+    tier: "free",
+    purchasedSlugs: [skill.slug],
+    runsRemaining: 0,
+    skillSlug: skill.slug,
+  });
+  assert.equal(ownedAccess, "owned", `Purchased skill ${skill.slug} must be owned`);
+
+  // For naturally free skills (all 33 shop skills for signed-in members), unpurchased returns "free"
+  const memberAccess = canRunSkill({
+    tier: "free",
+    purchasedSlugs: [],
+    runsRemaining: 1,
+    skillSlug: skill.slug,
+  });
+  assert.equal(memberAccess, "free", `Free skill ${skill.slug} must be free for members`);
+}
+
+// Test preview and locked behavior on a paid product slug
+const paidPreviewAccess = canRunSkill({
+  tier: "free",
+  purchasedSlugs: [],
+  runsRemaining: 1,
+  skillSlug: "directory-download", // paid product
+});
+assert.equal(paidPreviewAccess, "preview", "Unpurchased paid product with remaining quota must return preview");
+
+const paidLockedAccess = canRunSkill({
+  tier: "free",
+  purchasedSlugs: [],
+  runsRemaining: 0,
+  skillSlug: "directory-download", // paid product
+});
+assert.equal(paidLockedAccess, "locked", "Unpurchased paid product with 0 remaining quota must return locked");
+
+console.log("  ✅ [PASS] Entitlement rules verified across all 33 skills (subscription, owned, free, preview, locked)");
+
+console.log("=======================================================");
+console.log("   ALL SKILL INTEGRITY TESTS PASSED SUCCESSFULLY!      ");
+console.log("=======================================================");

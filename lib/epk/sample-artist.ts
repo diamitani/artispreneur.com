@@ -4,7 +4,7 @@
  * Keep in sync with the DATA blocks that originally shipped in
  * public/epk-showcase/*.html — the hydrate script expands those in place.
  */
-export const EPK_SLUGS = ["general", "booking", "partnerships", "profile"] as const;
+export const EPK_SLUGS = ["general", "booking", "partnerships", "profile", "pat-dia"] as const;
 export type EpkSlug = (typeof EPK_SLUGS)[number];
 
 export function isEpkSlug(value: string): value is EpkSlug {
@@ -946,5 +946,9 @@ export const EPK_META: Record<EpkSlug, { title: string; description: string }> =
   profile: {
     title: "Artist Public Profile & EPK",
     description: "Verified artist public profile, bio, streaming statistics, and press kit showcase.",
+  },
+  "pat-dia": {
+    title: "Pat Dia — Electronic Press Kit (Label-Grade Reference)",
+    description: "Official Label-Grade reference EPK for Pat Dia (Patrick Diamitani) — Chicago producer and songwriter. Score: 94/100 Label-Ready.",
   },
 };
