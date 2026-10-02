@@ -6,7 +6,7 @@
  * Free skills ($0) never block and never lock after the first run.
  */
 
-import { PRODUCTS } from "@/lib/products";
+import { PRODUCTS, type Product } from "@/lib/products";
 import { tierAtLeast, type Tier } from "@/lib/tiers";
 
 export interface SkillAccessParams {
@@ -54,5 +54,22 @@ export function canRunSkill(params: SkillAccessParams): ComputedAccess {
   }
 
   // 5. Otherwise locked
+  return "locked";
+}
+
+export type SkillAccess = "subscription" | "owned" | "preview" | "locked";
+
+/** One skill's access for one user (pure, no I/O). Used by lib/skills/access.ts. */
+export function skillAccessFor(input: {
+  product: Product | undefined;
+  isFree: (p: Product) => boolean;
+  subscribed: boolean;
+  owned: boolean;
+  previewsLeft: number;
+  previewsKnown: boolean;
+}): SkillAccess {
+  if (input.subscribed) return "subscription";
+  if (input.owned || (input.product && input.isFree(input.product))) return "owned";
+  if (input.previewsKnown && input.previewsLeft > 0) return "preview";
   return "locked";
 }
