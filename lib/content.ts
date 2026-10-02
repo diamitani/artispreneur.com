@@ -577,10 +577,9 @@ export const FREE_PACKAGE_STEPS: FreePackageStep[] = [
 
 export const TAGLINE = "Art Means Business.";
 /** Founder lock (AP-QW-1) — updated per new design mockup. */
-export const HERO_HEADLINE = "Turn Your Art Into A Business";
+export const HERO_HEADLINE = "Run your music business with AI";
 /** Founder lock (AP-QW-1) — updated per new design mockup. */
-export const HERO_SUBHEAD =
-  "AI agents. Real industry tools. One platform to grow your music career.";
+export const HERO_SUBHEAD = "";
 export const FLYWHEEL_LINE =
   "Learn it in the Academy. Find who in the Directory. Automate it in Services. Run it all from your Workspace.";
 /** Founder lock (AP-QW-1) — second section headline. */

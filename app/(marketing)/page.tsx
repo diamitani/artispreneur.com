@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { DirectoryShowcase } from "@/components/marketing/DirectoryShowcase";
-import { PlatformPillars } from "@/components/marketing/PlatformPillars";
 import {
   HERO_HEADLINE,
-  HERO_SUBHEAD,
   TAGLINE,
   TEAM_SECTION_HEADLINE,
   TEAM_SECTION_BODY,
@@ -51,9 +49,6 @@ export default function MarketingHome() {
             <h1 className="mt-4 font-display text-5xl font-bold leading-[1.05] text-ink sm:text-6xl">
               {HERO_HEADLINE}
             </h1>
-            <p className="mx-auto mt-6 max-w-2xl text-xl leading-relaxed text-ink-soft">
-              {HERO_SUBHEAD}
-            </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
                 href="/intake"
@@ -83,11 +78,6 @@ export default function MarketingHome() {
               </div>
             </div>
           </div>
-        </div>
-
-        {/* 3 Pillars of Artispreneur (Screen 1) */}
-        <div className="border-t border-line/60 bg-muted/20">
-          <PlatformPillars />
         </div>
 
         {/* 5 Core Brand Values & Live Reference EPK (HubSpot for Artists) */}
