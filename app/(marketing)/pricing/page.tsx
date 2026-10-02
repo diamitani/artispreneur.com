@@ -13,6 +13,7 @@ import {
 } from "@/lib/products";
 import { getCourses } from "@/lib/content";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
+import { MARKETPLACE_SKILL_COUNT } from "@/lib/products";
 
 export const metadata = {
   title: "Pricing — Free, All-Access & Label",
@@ -251,7 +252,7 @@ export default function PricingPage() {
         <SectionHeading
           eyebrow="Artist Shop skills"
           title="Every skill free for members."
-          sub="All 33 Artist Shop skills are free for signed-in members — no per-skill purchase, no preview limits. Sign in and run them from your workspace."
+          sub={`All ${MARKETPLACE_SKILL_COUNT} Artist Shop skills are free for signed-in members — no per-skill purchase, no preview limits. Sign in and run them from your workspace.`}
           align="center"
           className="mb-10"
         />

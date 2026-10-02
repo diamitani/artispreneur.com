@@ -20,7 +20,9 @@ relevant code; every finding below was checked in the repo, not assumed.
 | Backend | Locked-skill note quoted "$9.99/mo" | Medium | **Fixed** |
 | QA | Tests existed but did not run in CI | High | **Fixed** (`npm test` in CI) |
 | QA | No end-to-end test of sign-up → skill → saved output | High | Open (Phase 1) |
-| Product | Skills defined in 4 places (catalog 33, products 36, registry 51, folders 52); 18 exist only outside the live catalog | High | Open — decision needed |
+| Product | Skills defined in 4 places; 18 existed only outside the live catalog | High | **Fixed** — 15 promoted, 3 aliased; CI fails on drift |
+| Product | Only 12 "flagship" skills were runnable; 21 showed "Lab — coming soon" with no working Run button | **Critical** | **Fixed** — all 48 runnable |
+| Funnel | Project tasks linked to `/app/overview?starter=`, which nothing reads | Medium | **Fixed** — now `/app?seed=` |
 | Funnel | Prices disagree: `lib/tiers.ts` $99/year vs `lib/products.ts`, `lib/content.ts`, `/start` page $9.99/mo; brand skill lists $9.99/$29.99 | High | Open — decision needed |
 | UX | 12+ sidebar items; EPK, projects and desk items live in different places | Medium | Open (Phase 2 nav + workspace) |
 | UX | Loading and error screens | — | OK (`app/(app)/loading.tsx`, `app/error.tsx`, `global-error.tsx` exist) |
@@ -37,7 +39,7 @@ relevant code; every finding below was checked in the repo, not assumed.
 **Fixed in this round:** free-skill lock · stale price in agent note · tests in CI · EPK live preview.
 
 **Next, in order:**
-1. Decide prices and the 18 registry-only skills (Patrick).
+1. Decide prices (Patrick). Skills decision made: all in.
 2. Deploy and run Gate 1 in production (2 skills save for a test account).
 3. Build the end-to-end skill runner.
 4. Migration 019 + unified library.

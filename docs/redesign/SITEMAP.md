@@ -4,7 +4,7 @@
 `/` · `/pricing` · `/services` and `/services/[slug]` (public marketplace) · `/academy`,
 `/academy/[slug]`, `/academy/certificate/[code]` · `/directory`, `/directory/[id]` ·
 `/artists`, `/artists/[slug]`, `/artist/[slug]` · `/epk/[slug]` (public EPK) · `/audit` ·
-`/start` · `/free` · `/first-session` · `/for-managers` · `/intake` · `/login` · `/signup` ·
+`/prompts` (new: 257-prompt library) · `/start` · `/free` · `/first-session` · `/for-managers` · `/intake` · `/login` · `/signup` ·
 `/legal/privacy`, `/legal/terms`, `/legal/refunds` · `/billing/success`, `/billing/cancel`
 
 ## App: 12+ menu items → 5

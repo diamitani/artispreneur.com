@@ -10,7 +10,10 @@ Mark a row ✅ only when it passes its acceptance test and the five-value check
 | 3 | Free skills never lock in chat | ✅ | `tests/skills-load.test.ts` | All 33 skills were locking after one save |
 | 4 | Tests run in CI | ✅ | `.github/workflows/ci.yml` runs `npm test` | 20 tests |
 | 5 | omaskill + calculator | ✅ | 5 tests | Portable skill |
-| 6 | One skill catalog (promote/archive 18 registry-only skills) | ⏳ | — | Needs decision |
+| 6 | One skill catalog: 15 agent-library skills promoted, 3 duplicates aliased (48 skills) | ✅ | `tests/skills-load.test.ts` (every folder + registry entry loads) | Patrick: "use all of them" |
+| 6b | All skills runnable (removed "Lab — coming soon" blocks in shop, skill pages, desk launcher) | ✅ | Browser check: 0 Lab blockers; `/services/pr-campaign` shows Run CTA | Flagship = featured order only |
+| 6c | Prompt Library: 257 prompts, 20 categories, `/prompts`, Run with Artie / Copy | ✅ | Prompt test; browser search check | Source: `agents/prompts/prompt-library.md` |
+| 6d | Brand values one-pager → `lib/brand.ts` + agent five-question test | ✅ | Typecheck | `docs/brand/` |
 | 7 | End-to-end skill runner on fixtures | ⏳ | — | Needs AI key in CI |
 | 8 | Price strings match `lib/tiers.ts` | ⏳ | — | Needs decision ($99/yr vs $9.99/mo) |
 | 9 | Production check: 2 skills save for a test account | ⏳ | — | **Gate 1** |

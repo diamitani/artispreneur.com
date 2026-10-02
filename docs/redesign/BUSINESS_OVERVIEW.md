@@ -16,14 +16,17 @@ business. *Art Means Business.*
 - **It is trusted by the industry.** Bookers, labels and press can rely on what it produces.
 - **Agent of Record:** the agents act *for* the artist, on the record, with the artist's approval for anything public, paid or binding.
 
-## Core values (what we are to artists)
+## Core values (from the Brand Values One-Pager)
 | Value | Promise to the artist | How we prove it in the product |
 |---|---|---|
-| **Quality** | Every output is world-class | Structured engines, QA gates, readiness score ≥ 90 to be "Label-Grade" |
-| **Professionalism** | You look like a pro, and we deliver like one | Premium design system, real booking emails, no placeholders, no hype |
-| **Accessible** | The industry, brought closer and made understandable | Plain language, Academy and resources woven into every skill, WCAG 2.2 AA, free tier |
-| **Effective** | It produces a result, not just more content | Every skill ends in a saved, usable deliverable and a next action; we measure outcomes, not output volume |
-| **Fun** | It's already hard out here; this part should feel good | Live previews, visible progress and milestones, celebratory moments, zero busywork |
+| **Quality** | Outputs worth putting your name on. | Structured engines, QA gates, readiness score ≥ 90 to be "Label-Grade" |
+| **Professionalism** | Delivered and presented like a real label. | Premium design system, real booking emails, no placeholders, no hype |
+| **Accessible** | The industry, brought closer. | Plain English, Academy and resources inside every skill, WCAG 2.2 AA, free tier |
+| **Effective** | Built to produce results, not noise. | Outcomes tracked (royalties registered, shows booked, press placed), not output volume |
+| **Fun** | It is already hard out here. | Live previews, quick wins, visible progress and milestones, zero busywork |
+
+**Our promise:** A business that works as hard as you do. **Ship test:** quality work?
+professional? usable by any artist? produces a result? enjoyable to use?
 
 ## Problem
 Independent artists run a small business with no staff. Their facts, files, contacts

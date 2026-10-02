@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MARKETPLACE_SKILL_COUNT } from "@/lib/products";
 import {
   ArrowRight,
   GraduationCap,
@@ -38,7 +39,7 @@ const PILLARS: Pillar[] = [
     href: "/services",
     ctaText: "Browse Skills",
     icon: Storefront,
-    badge: "33 Skills",
+    badge: `${MARKETPLACE_SKILL_COUNT} Skills`,
   },
 ];
 

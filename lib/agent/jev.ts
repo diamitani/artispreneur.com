@@ -413,7 +413,7 @@ const CANONICAL_SKILL_PATTERNS: Array<{
 ];
 
 /**
- * Fast System One evaluation for matching artist prompt to one of the 33 canonical skills.
+ * Fast System One evaluation for matching artist prompt to one of the canonical skills.
  */
 export async function evaluateSkillIntent(
   userMessage: string

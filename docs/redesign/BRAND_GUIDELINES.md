@@ -1,13 +1,39 @@
 # Brand Guidelines & Design System — Artispreneur App
 
 ## Brand identity
+Source: `docs/brand/Artispreneur_Brand_Values_One_Pager.pdf`. In code: `lib/brand.ts`
+(the agent's instructions read from it, so the copy never drifts).
+
 | | |
 |---|---|
 | Name | Artispreneur |
 | Tagline | *Art Means Business.* |
-| Positioning | The System of Record and Agent of Record for independent artists, labels and managers — the number one in the world |
-| Values | **Quality · Professionalism · Accessible · Effective · Fun** |
+| Headline | **The system of record for every independent career.** |
+| Positioning | Artispreneur is the Agent of Record for independent artists, labels, and managers: one place where the business of music is organized, executed, and owned. It is built to be the best in the world at that job. |
+| Promise | **A business that works as hard as you do.** Log in, meet your agent, and run your career like an on-demand label, from first release to full catalog. |
 | Voice | An experienced industry mentor: credible, direct, on the artist's side. Celebrate real wins; no hype. |
+
+### The five values
+| # | Value | Line | What it means | Principle |
+|---|---|---|---|---|
+| 01 | **Quality** | Outputs worth putting your name on. | Every EPK, contract, release plan, and campaign is built to a standard an industry insider would respect on first read. | Premium by default, never a template that looks like a template. |
+| 02 | **Professionalism** | Delivered and presented like a real label. | How the work arrives matters as much as the work. Artists should look credible to every manager, booker, and PR contact they meet. | Clean documents, precise language, consistent branding. |
+| 03 | **Accessible** | The industry, brought closer. | Constant immersion in resources, guides, contacts, and plain-English explanations so artists understand how the business works. | No gatekeeping. No jargon without an explanation. |
+| 04 | **Effective** | Built to produce results, not noise. | We measure ourselves by outcomes: royalties registered, shows booked, press placed. We do not exist to flood the market with more content. | Fewer, better actions that actually move a career. |
+| 05 | **Fun** | It is already hard out here. | The process should feel like momentum. Ease of use, quick wins, and a product artists look forward to opening every day. | Joy in the workflow, so the work gets done. |
+
+### The five-question test for everything we ship
+1. Is it quality work? 2. Does it look professional? 3. Can any artist use it?
+4. Does it produce a result? 5. Is it enjoyable to use?
+
+Every feature, page and agent deliverable must answer yes to all five. The agent runs this
+test before handing over any deliverable (`brandValuesPrompt()` in `lib/brand.ts`).
+
+### One-pager layout (reference for branded documents)
+Red top and bottom bars with a thin gold rule · logo (red A in gold laurel) top left, tagline
+in italic serif top right · serif headline · value cards on parchment (`#F9F6EF`) with a red
+left rule, gold numerals, red one-line promise, italic principle · promise box in gold tint
+(`#FFF8D6`) with a gold border · footer: tagline left, values right.
 
 ### Voice by value
 | Value | Sounds like | Never sounds like |

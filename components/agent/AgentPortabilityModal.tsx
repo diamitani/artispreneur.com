@@ -16,6 +16,7 @@ import {
 } from "@phosphor-icons/react";
 import { DESKS, DESK_KINDS, type DeskKind } from "@/lib/desks/config";
 import { cn } from "@/lib/utils";
+import { MARKETPLACE_SKILL_COUNT } from "@/lib/products";
 
 interface AgentPortabilityModalProps {
   isOpen: boolean;
@@ -317,10 +318,10 @@ export function AgentPortabilityModal({
                 </button>
               </div>
 
-              {/* Secondary Download: All 33+ Skills */}
+              {/* Secondary Download: every skill */}
               <div className="rounded-xl border border-line bg-muted/20 p-4 flex items-center justify-between gap-4">
                 <div className="text-xs">
-                  <p className="font-bold text-ink">Complete 33+ Skill Catalog</p>
+                  <p className="font-bold text-ink">Complete {MARKETPLACE_SKILL_COUNT}-Skill Catalog</p>
                   <p className="text-ink-soft">Download every music business skill in standard SKILL.md format.</p>
                 </div>
                 <button

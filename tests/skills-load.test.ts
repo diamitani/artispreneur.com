@@ -37,3 +37,31 @@ test("paid skills still lock when nothing is left", () => {
   assert.equal(skillAccessFor({ product: paid, isFree: () => false, subscribed: false, owned: false, previewsLeft: 0, previewsKnown: true }), "locked");
   assert.equal(skillAccessFor({ product: paid, isFree: () => false, subscribed: true, owned: false, previewsLeft: 0, previewsKnown: true }), "subscription");
 });
+
+test("every agent-library skill folder and registry entry loads from the live catalog", async () => {
+  const { readdirSync, existsSync, readFileSync } = await import("node:fs");
+  const folders = readdirSync("agents/skills").filter((f) => existsSync(`agents/skills/${f}/SKILL.md`));
+  const registry = JSON.parse(readFileSync("lib/rostr/skill-registry.json", "utf8"));
+  const regSlugs: string[] = (Array.isArray(registry) ? registry : registry.skills ?? Object.values(registry))
+    .map((s: { id?: string; slug?: string; skill_id?: string }) => s.id ?? s.slug ?? s.skill_id)
+    .filter(Boolean);
+  for (const slug of Array.from(new Set([...folders, ...regSlugs]))) {
+    assert.ok(getSkill(slug), `${slug}: in agents/skills or the registry but not loadable by use_skill`);
+  }
+});
+
+test("aliases load the shop skill they duplicate", () => {
+  assert.equal(getSkill("epk-build")?.slug, "create-an-epk");
+  assert.equal(getSkill("release-plan")?.slug, "release-music-with-dsp");
+  assert.equal(getSkill("content-calendar")?.slug, "create-content-calendar");
+});
+
+test("prompt library loads every prompt with a title, category, agent and text", async () => {
+  const { PROMPTS, getPromptCategories } = await import("../lib/prompts");
+  assert.ok(PROMPTS.length >= 257, `only ${PROMPTS.length} prompts`);
+  assert.ok(getPromptCategories().length >= 20);
+  for (const p of PROMPTS) {
+    assert.ok(p.title && p.category && p.agent && p.prompt.length > 100, `prompt ${p.id} incomplete`);
+  }
+  assert.equal(new Set(PROMPTS.map((p) => p.id)).size, PROMPTS.length, "duplicate prompt ids");
+});

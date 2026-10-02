@@ -15,7 +15,8 @@
     "test:epk:render": "tsx tests/epk/render-check.ts",
     "test:oma": "tsx --test tests/one-must-act.test.ts",
     "test": "tsx --test tests/epk/epk-builder.test.ts tests/one-must-act.test.ts tests/skills-load.test.ts",
-    "epk:preview": "tsx scripts/build-epk-preview.ts"
+    "epk:preview": "tsx scripts/build-epk-preview.ts",
+    "prompts:build": "tsx scripts/build-prompt-library.ts"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.81",
