@@ -12,7 +12,8 @@
     "rag:export": "tsx scripts/rag/export-corpus.ts",
     "rag:eval": "tsx scripts/rag/eval-rag.ts",
     "test:epk": "tsx --test tests/epk/epk-builder.test.ts",
-    "test:epk:render": "tsx tests/epk/render-check.ts"
+    "test:epk:render": "tsx tests/epk/render-check.ts",
+    "test:oma": "tsx --test tests/one-must-act.test.ts"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.81",
