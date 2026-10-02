@@ -579,7 +579,8 @@ export const TAGLINE = "Art Means Business.";
 /** Founder lock (AP-QW-1) — updated per new design mockup. */
 export const HERO_HEADLINE = "Run your music business with AI";
 /** Founder lock (AP-QW-1) — updated per new design mockup. */
-export const HERO_SUBHEAD = "";
+export const HERO_SUBHEAD =
+  "Artispreneur empowers artists to become entrepreneurs. We equip you with a custom AI Manager to help you navigate the music industry and a Label workspace to organize your work and generate income off your assets.";
 export const FLYWHEEL_LINE =
   "Learn it in the Academy. Find who in the Directory. Automate it in Services. Run it all from your Workspace.";
 /** Founder lock (AP-QW-1) — second section headline. */
