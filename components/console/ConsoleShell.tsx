@@ -47,7 +47,13 @@ export function ConsoleShell({
   }, []);
 
   return (
-    <div className="min-h-screen bg-bg text-ink">
+    <div className="min-h-screen bg-muted text-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-ap focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Skip to content
+      </a>
       <ConsoleSidebar collapsed={collapsed} email={email} />
       <div
         className={cn(
@@ -56,8 +62,13 @@ export function ConsoleShell({
         )}
       >
         <MobileConsoleNav email={email} />
-        <ConsoleTopBar collapsed={collapsed} onToggle={toggle} email={email} />
-        <main id="main-content" className="min-h-[calc(100dvh-3.5rem)]">{children}</main>
+        {/* Inset panel (shadcn sidebar-08 layout): content floats on the muted frame. */}
+        <div className="lg:p-3 lg:pl-0">
+          <div className="min-h-screen overflow-hidden bg-bg lg:min-h-[calc(100dvh-1.5rem)] lg:rounded-xl lg:border lg:border-line lg:shadow-ap">
+            <ConsoleTopBar collapsed={collapsed} onToggle={toggle} email={email} />
+            <main id="main-content" className="min-h-[calc(100dvh-3.5rem)]">{children}</main>
+          </div>
+        </div>
       </div>
     </div>
   );

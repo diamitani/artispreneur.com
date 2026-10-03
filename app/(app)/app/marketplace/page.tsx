@@ -1,0 +1,47 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { BookOpen, ChatText, Handshake, Lightning } from "@phosphor-icons/react/dist/ssr";
+import type { Icon } from "@phosphor-icons/react";
+import AgentSkillsMarketplace from "@/components/marketplace/AgentSkillsMarketplace";
+import { PROMPT_COUNT } from "@/lib/prompts";
+import { MARKETPLACE_SKILL_COUNT } from "@/lib/products";
+
+export const metadata: Metadata = {
+  title: "Marketplace",
+  description: "Skills, prompts, courses and services for every part of your music career.",
+};
+
+const SHELVES: { icon: Icon; name: string; body: string; href?: string; cta: string }[] = [
+  { icon: Lightning, name: "Skills", body: `${MARKETPLACE_SKILL_COUNT} skills that finish one job and save the result. Free for members.`, href: "#skills", cta: "Browse below" },
+  { icon: ChatText, name: "Prompts", body: `${PROMPT_COUNT} ready-to-run prompts. Run one with Artie or copy it anywhere.`, href: "/prompts", cta: "Open prompts" },
+  { icon: BookOpen, name: "Academy", body: "Courses and lessons that explain how the industry actually works.", href: "/academy", cta: "Open Academy" },
+  { icon: Handshake, name: "Services", body: "A human expert for what agents can't do. Request one and we'll set it up.", href: "/services#request-skill", cta: "Request a service" },
+];
+
+export default function MarketplacePage() {
+  return (
+    <div>
+      <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">Marketplace</p>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {SHELVES.map((s) => (
+            <li key={s.name}>
+              <Link href={s.href ?? "#"} className="group flex h-full flex-col rounded-ap border border-line bg-card p-4 shadow-ap transition hover:border-brand/60">
+                <s.icon className="h-6 w-6 text-brand" weight="duotone" aria-hidden />
+                <span className="mt-2 font-display text-lg font-bold text-ink">{s.name}</span>
+                <span className="mt-1 flex-1 text-sm text-ink-soft">{s.body}</span>
+                <span className="mt-3 text-sm font-semibold text-brand group-hover:underline">{s.cta}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div id="skills">
+        <AgentSkillsMarketplace
+          title="Skills"
+          subtitle="Pick a job. The right agent runs it with you and saves the finished work to your workspace."
+        />
+      </div>
+    </div>
+  );
+}

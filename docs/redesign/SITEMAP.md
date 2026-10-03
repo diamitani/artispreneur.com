@@ -19,6 +19,11 @@
 
 Academy dashboard (`/academy/dashboard`) moves under Marketplace → Academy shelf.
 
+## Shipped (October 2, 2026)
+`/app/home`, `/app/workspace?tab=library|record|projects|contacts|catalog`, `/app/marketplace` and
+`GET /api/library` are live in code. `/app/overview`, `/app/agent-services` and `/app/profile`
+forward to them (temporary redirects). `/app/epk`, `/app/catalog`, `/app/projects` and `/app/desks` still work directly.
+
 ## Route details (new and changed)
 | Route | Access | Purpose | Key components |
 |---|---|---|---|

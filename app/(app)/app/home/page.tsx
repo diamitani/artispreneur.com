@@ -1,0 +1,140 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, CheckCircle, Circle } from "@phosphor-icons/react/dist/ssr";
+import { createServerAuthClient, createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { asIntakeProfile } from "@/lib/intake";
+import { listLibrary } from "@/lib/library/server";
+import type { LibraryItem } from "@/lib/library/map";
+import { buildHome, factsFromLibrary } from "@/lib/home";
+import { getSkill } from "@/lib/skills/catalog";
+import { EmptyState, PageHeader, Panel, ProgressBar, StatTile } from "@/components/console/kit";
+
+export const metadata: Metadata = {
+  title: "Home",
+  description: "Where your career stands and your next three moves.",
+};
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  let library: LibraryItem[] = [];
+  let artistName = "";
+  let hasRecord = false;
+
+  if (isSupabaseConfigured()) {
+    try {
+      const {
+        data: { user },
+      } = await createServerAuthClient().auth.getUser();
+      if (user) {
+        const sb = createServiceClient();
+        const [lib, profile] = await Promise.all([
+          listLibrary(sb, user.id),
+          sb.from("profiles").select("intake").eq("user_id", user.id).maybeSingle(),
+        ]);
+        library = lib;
+        const intake = asIntakeProfile((profile.data as { intake?: unknown } | null)?.intake);
+        artistName = intake?.artistName?.trim() ?? "";
+        hasRecord = Boolean(artistName);
+      }
+    } catch {
+      /* show the starter view rather than an error page */
+    }
+  }
+
+  const view = buildHome(factsFromLibrary(library, hasRecord));
+  const doneCount = view.foundation.filter((f) => f.done).length;
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+      <PageHeader
+        eyebrow={view.stageLabel}
+        title={artistName ? `Welcome back, ${artistName}` : "Welcome to your workspace"}
+        subtitle={
+          view.wholeness === 1
+            ? "Your foundation is complete. Now add what multiplies it: outreach, press and bookings."
+            : "Finish your foundation first. Everything you add later multiplies it, so it comes first."
+        }
+      />
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <StatTile value={`${doneCount} of ${view.foundation.length}`} label="foundation steps done" />
+        <StatTile value={library.length} label="saved outputs" />
+        <StatTile value={view.nextActions.length} label="next moves ready" />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-5">
+        <Panel title="Your next moves" className="lg:col-span-3">
+          <ol className="space-y-3">
+            {view.nextActions.map((a, i) => (
+              <li key={a.skill}>
+                <Link
+                  href={`/app/desks/go?skill=${a.skill}`}
+                  className="group flex items-center gap-4 rounded-ap border border-line bg-bg p-4 transition hover:border-brand/60"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-soft font-display text-base font-bold text-brand">
+                    {i + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-ink">{a.title}</span>
+                    <span className="block text-sm text-ink-soft">{a.why}</span>
+                    <span className="mt-1 block text-xs text-ink-faint">
+                      About {a.minutes} min · {getSkill(a.skill)?.name ?? a.skill} · free
+                    </span>
+                  </span>
+                  <ArrowRight className="h-5 w-5 shrink-0 text-ink-faint transition group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </Panel>
+
+        <Panel title="Your foundation" className="lg:col-span-2">
+          <ProgressBar value={view.wholeness * 100} label="Foundation complete" />
+          <ul className="mt-4 space-y-2.5">
+            {view.foundation.map((f) => (
+              <li key={f.key} className="flex items-start gap-3 text-sm">
+                {f.done ? (
+                  <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" weight="fill" aria-label="Done" />
+                ) : (
+                  <Circle className="mt-0.5 h-5 w-5 shrink-0 text-ink-faint" aria-label="Not done yet" />
+                )}
+                <span>
+                  <span className={f.done ? "font-semibold text-ink" : "font-semibold text-ink-soft"}>{f.label}</span>
+                  <span className="block text-xs text-ink-faint">{f.why}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      </div>
+
+      <Panel
+        title="Recent work"
+        action={library.length > 0 ? <Link href="/app/workspace" className="text-sm font-semibold text-brand hover:underline">Open workspace</Link> : undefined}
+      >
+        {library.length === 0 ? (
+          <EmptyState
+            title="Nothing saved yet"
+            body="Run your first skill and the finished work lands here, saved and ready to reuse."
+            href="/app/marketplace"
+            cta="Browse skills"
+          />
+        ) : (
+          <ul className="divide-y divide-line">
+            {library.slice(0, 5).map((i) => (
+              <li key={i.id}>
+                <Link href={i.href} className="flex items-center gap-3 py-2.5 text-sm transition hover:text-brand">
+                  <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-soft">{i.typeLabel}</span>
+                  <span className="min-w-0 flex-1 truncate font-medium text-ink">{i.title}</span>
+                  <time className="shrink-0 text-xs text-ink-faint" dateTime={i.updatedAt}>
+                    {new Date(i.updatedAt).toLocaleDateString()}
+                  </time>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+    </div>
+  );
+}

@@ -6,25 +6,18 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Bell,
-  BookOpen,
   CaretDown,
-  ChatsCircle,
   FileText,
   Fire,
-  FolderSimple,
+  FolderOpen,
+  House,
+  Storefront,
   GearSix,
   GraduationCap,
   List,
   PencilSimple,
-  PlugsConnected,
   Robot,
   Sidebar as SidebarIcon,
-  Sparkle,
-  SquaresFour,
-  Stack,
-  User,
-  Users,
-  VinylRecord,
   X,
   type Icon,
 } from "@phosphor-icons/react";
@@ -40,7 +33,12 @@ interface NavItem {
   match: (path: string) => boolean;
 }
 
-const SECTIONS: { label: string; items: NavItem[] }[] = [
+/**
+ * Primary navigation — five doors (HubSpot-for-artists model):
+ * Home · Workspace · Marketplace · Agents, with Settings in the secondary group.
+ * Old routes still work; `match` keeps the right door lit on them.
+ */
+const PRIMARY: NavItem[] = [
   {
     label: "Core",
     items: [
@@ -108,6 +106,55 @@ const SECTIONS: { label: string; items: NavItem[] }[] = [
     ],
   },
 ];
+
+const SECONDARY: NavItem[] = [
+  {
+    href: "/academy/dashboard",
+    label: "My learning",
+    icon: GraduationCap,
+    match: (p) => p.startsWith("/academy/dashboard") || p.startsWith("/learn"),
+  },
+  {
+    href: "/app/settings",
+    label: "Settings",
+    icon: GearSix,
+    match: (p) => p.startsWith("/app/settings") || p.startsWith("/app/connections"),
+  },
+];
+
+/** Recent saved outputs (sidebar-08's "projects" group). Hides itself on any error. */
+function RecentOutputs({ onNavigate }: { onNavigate?: () => void }) {
+  const [items, setItems] = useState<{ id: string; title: string; typeLabel: string; href: string }[]>([]);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/library")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (live && d?.items) setItems(d.items.slice(0, 4)); })
+      .catch(() => null);
+    return () => { live = false; };
+  }, []);
+  if (!items.length) return null;
+  return (
+    <div>
+      <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-faint">Recent</p>
+      <ul className="mt-2 space-y-0.5">
+        {items.map((i) => (
+          <li key={i.id}>
+            <Link
+              href={i.href}
+              onClick={onNavigate}
+              className="flex items-center gap-2 rounded-ap px-3 py-1.5 text-sm text-ink-soft transition hover:bg-muted hover:text-ink"
+            >
+              <FileText className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="min-w-0 flex-1 truncate">{i.title}</span>
+              <span className="shrink-0 text-[10px] uppercase tracking-wide text-ink-faint">{i.typeLabel}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function BrandMark({ collapsed }: { collapsed: boolean }) {
   return (
@@ -292,42 +339,22 @@ function SidebarBody({
       </div>
 
       <div className="mt-4 flex-1 overflow-y-auto">
-        <nav className={cn("space-y-6", collapsed ? "px-2" : "px-4")}>
-          {SECTIONS.map((section) => (
-            <div key={section.label}>
-              {!collapsed && (
-                <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-faint">
-                  {section.label}
-                </p>
-              )}
-              <ul className={cn("space-y-0.5", !collapsed && "mt-2")}>
-                {section.items.map((item) => (
-                  <NavItemRow
-                    key={item.href}
-                    item={item}
-                    collapsed={collapsed}
-                    onNavigate={onNavigate}
-                  />
-                ))}
-              </ul>
-            </div>
-          ))}
+        <nav aria-label="Primary" className={cn("space-y-6", collapsed ? "px-2" : "px-4")}>
+          <ul className="space-y-0.5">
+            {PRIMARY.map((item) => (
+              <NavItemRow key={item.href} item={item} collapsed={collapsed} onNavigate={onNavigate} />
+            ))}
+          </ul>
+          {!collapsed && <RecentOutputs onNavigate={onNavigate} />}
         </nav>
       </div>
 
       <div className={cn("mt-4 space-y-3 border-t border-line pt-4", collapsed ? "px-2" : "px-4")}>
         <XpCard collapsed={collapsed} />
-        <ul className="space-y-0.5">
-          <NavItemRow
-            collapsed={collapsed}
-            onNavigate={onNavigate}
-            item={{
-              href: "/app/settings",
-              label: "Settings",
-              icon: GearSix,
-              match: (p) => p === "/app/settings",
-            }}
-          />
+        <ul className="space-y-0.5" aria-label="Secondary">
+          {SECONDARY.map((item) => (
+            <NavItemRow key={item.href} item={item} collapsed={collapsed} onNavigate={onNavigate} />
+          ))}
         </ul>
         <div className={cn(!collapsed && "px-1")}>
           {collapsed ? (
@@ -358,7 +385,7 @@ export function ConsoleSidebar({
   return (
     <aside
       className={cn(
-        "fixed inset-y-0 left-0 z-40 hidden border-r border-line bg-elevated transition-[width] duration-200 lg:block",
+        "fixed inset-y-0 left-0 z-40 hidden bg-muted transition-[width] duration-200 lg:block",
         collapsed ? "w-[76px]" : "w-72",
       )}
     >
