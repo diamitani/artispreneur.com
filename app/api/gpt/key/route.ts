@@ -12,7 +12,7 @@ async function guard() {
   if (!user) return { res: NextResponse.json({ error: "Sign in required" }, { status: 401 }) };
   const secret = keySecret();
   if (!isSupabaseConfigured() || !secret) return { res: NextResponse.json({ error: "Storage not configured" }, { status: 503 }) };
-  const limit = checkEndpointRateLimit(user.id, "gpt-key");
+  const limit = await checkEndpointRateLimit(user.id, "gpt-key");
   if (!limit.allowed) {
     return { res: NextResponse.json({ error: "Too many tries. Wait a minute." }, { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }) };
   }

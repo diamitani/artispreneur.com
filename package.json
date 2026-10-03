@@ -17,7 +17,8 @@
     "test:oma": "tsx --test tests/one-must-act.test.ts",
     "epk:preview": "tsx scripts/build-epk-preview.ts",
     "prompts:build": "tsx scripts/build-prompt-library.ts",
-    "export:build": "tsx scripts/build-portable-skills.ts"
+    "export:build": "tsx scripts/build-portable-skills.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.81",
@@ -49,6 +50,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@playwright/test": "^1.49.1",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",

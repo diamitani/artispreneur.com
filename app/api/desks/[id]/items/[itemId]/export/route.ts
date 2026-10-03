@@ -51,7 +51,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string;
   if (!parsed.success) return NextResponse.json({ error: "Unknown export target" }, { status: 422 });
   const target = parsed.data.target;
 
-  const rate = checkEndpointRateLimit(user.id, "services-run");
+  const rate = await checkEndpointRateLimit(user.id, "services-run");
   if (!rate.allowed) {
     return NextResponse.json({ error: `Too many exports. Try again in ${rate.retryAfterSeconds}s.` }, { status: 429 });
   }

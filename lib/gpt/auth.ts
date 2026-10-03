@@ -31,7 +31,7 @@ export async function gptContext(req: Request): Promise<GptCtx | NextResponse> {
   if (error || !data?.user || current !== parsed.epoch) {
     return NextResponse.json({ error: "This connection key was revoked. Make a new one in Settings." }, { status: 401 });
   }
-  const limit = checkEndpointRateLimit(parsed.userId, "gpt");
+  const limit = await checkEndpointRateLimit(parsed.userId, "gpt");
   if (!limit.allowed) {
     return NextResponse.json(
       { error: "Too many requests. Please wait a moment." },

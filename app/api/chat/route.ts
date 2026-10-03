@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
       { status: 401 },
     );
   }
-  const rate = checkEndpointRateLimit(user.id, "chat");
+  const rate = await checkEndpointRateLimit(user.id, "chat");
   if (!rate.allowed) {
     return NextResponse.json(
       {

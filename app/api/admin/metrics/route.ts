@@ -7,27 +7,19 @@
  * - Desk usage (sessions, skills executed)
  * - AI token spend
  *
- * Auth: requires authenticated user with operator email (hardcoded allowlist).
+ * Auth: requires admin role (lib/admin.ts).
+ *
  * This is a temporary superadmin check for pre-funding; replace with
  * a proper role system post-Series A.
  */
 import { NextResponse } from "next/server";
-import { getRequestUser } from "@/lib/supabase/server";
+import { requireAdmin } from "@/lib/admin";
 import { isSupabaseConfigured, createServiceClient } from "@/lib/supabase/server";
-
-// Operator email allowlist — replace with a proper role system
-const OPERATOR_EMAILS = [
-  "patrick@artispreneur.com",
-  "patrick@diamitani.com",
-  // Add more as needed
-];
 
 export async function GET() {
   // --- Auth ---
-  const user = await getRequestUser();
-  if (!user?.email || !OPERATOR_EMAILS.includes(user.email.toLowerCase())) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
+  const forbidden = await requireAdmin();
+  if (forbidden) return forbidden;
 
   if (!isSupabaseConfigured()) {
     return NextResponse.json({

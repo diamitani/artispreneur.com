@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
       { status: 401 },
     );
   }
-  const rate = checkEndpointRateLimit(user.id, "billing-checkout");
+  const rate = await checkEndpointRateLimit(user.id, "billing-checkout");
   if (!rate.allowed) {
     return NextResponse.json(
       {

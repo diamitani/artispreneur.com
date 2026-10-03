@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "unknown_skill" }, { status: 404 });
   }
   // Reserving a run is bounded even though no worker or user credit is spent.
-  const rate = checkEndpointRateLimit(user.id, "services-run");
+  const rate = await checkEndpointRateLimit(user.id, "services-run");
   if (!rate.allowed) return NextResponse.json({ error: "rate_limited" }, {
     status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) },
   });

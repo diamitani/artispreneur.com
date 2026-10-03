@@ -20,7 +20,7 @@ export async function POST(_req: NextRequest, { params }: { params: { runId: str
     return NextResponse.json({ error: "harness_not_enabled" }, { status: 503 });
   if (!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(params.runId))
     return NextResponse.json({ error: "invalid_run_id" }, { status: 400 });
-  const rate = checkEndpointRateLimit(user.id, "services-run");
+  const rate = await checkEndpointRateLimit(user.id, "services-run");
   if (!rate.allowed) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   let hub;
   try { hub = hubForUser(user.id); }

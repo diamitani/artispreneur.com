@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
   if (!ip || !isIP(ip)) {
     return NextResponse.json({ success: false, error: "Client address unavailable" }, { status: 400 });
   }
-  const rate = takeToken({ key: `epk-build:${ip}`, capacity: 3, refillPerSecond: 3 / 3600 });
+  const rate = await takeToken({ key: `epk-build:${ip}`, capacity: 3, refillPerSecond: 3 / 3600 });
   if (!rate.allowed) {
     return NextResponse.json({ success: false, error: "Too many EPK builds" }, {
       status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) },

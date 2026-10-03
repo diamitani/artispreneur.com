@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
       { status: 401 },
     );
   }
-  const rate = checkEndpointRateLimit(user.id, "integrations-connect");
+  const rate = await checkEndpointRateLimit(user.id, "integrations-connect");
   if (!rate.allowed) {
     return NextResponse.json(
       {

@@ -28,7 +28,7 @@ export async function DELETE(
       { status: 401 },
     );
   }
-  const rate = checkEndpointRateLimit(user.id, "integrations");
+  const rate = await checkEndpointRateLimit(user.id, "integrations");
   if (!rate.allowed) {
     return NextResponse.json(
       {
