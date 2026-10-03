@@ -21,7 +21,7 @@ const BodySchema = z.object({
   next: z.string().startsWith("/").max(200).optional(),
 });
 
-function safeNext(value: string | undefined, fallback = "/app"): string {
+function safeNext(value: string | undefined, fallback = "/app/home"): string {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
     return fallback;
   }
@@ -53,7 +53,7 @@ export async function POST(req: NextRequest) {
   }
 
   const { email, password, mode } = parsed.data;
-  const next = safeNext(parsed.data.next, mode === "signup" ? "/intake" : "/app");
+  const next = safeNext(parsed.data.next, mode === "signup" ? "/intake" : "/app/home");
 
   try {
     const cookieStore = cookies();

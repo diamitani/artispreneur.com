@@ -1,0 +1,100 @@
+import type { Metadata } from "next";
+import { createServerAuthClient, createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { ITEM_TYPES } from "@/lib/desks/config";
+import { getSection } from "@/lib/ia";
+import { PageHeader, SubNav } from "@/components/ui/primitives";
+import { ButtonLink } from "@/components/ui/button";
+import LibraryClient, { type LibraryEntry } from "@/components/library/LibraryClient";
+
+export const metadata: Metadata = {
+  title: "Library",
+  description: "Every deliverable you have saved on Artispreneur: docs, bios, pitches, plans and EPKs.",
+};
+
+export const dynamic = "force-dynamic";
+
+const MAX_ITEMS = 300;
+
+async function loadLibrary(): Promise<{ entries: LibraryEntry[]; error: string | null }> {
+  if (!isSupabaseConfigured()) return { entries: [], error: "Storage isn’t configured in this environment." };
+  try {
+    const {
+      data: { user },
+    } = await createServerAuthClient().auth.getUser();
+    if (!user) return { entries: [], error: "Sign in to see your Library." };
+    const sb = createServiceClient();
+
+    const [itemsRes, desksRes, epkRes] = await Promise.all([
+      sb
+        .from("desk_items")
+        .select("id,desk_id,type,title,body,status,source,updated_at")
+        .eq("user_id", user.id)
+        .order("updated_at", { ascending: false })
+        .limit(MAX_ITEMS),
+      sb.from("desks").select("id,name").eq("user_id", user.id),
+      sb.from("epk_packages").select("id,package,updated_at").eq("user_id", user.id).order("updated_at", { ascending: false }).limit(100),
+    ]);
+
+    const deskNames = new Map<string, string>((desksRes.data ?? []).map((d) => [d.id as string, d.name as string]));
+    const entries: LibraryEntry[] = [];
+
+    for (const row of itemsRes.data ?? []) {
+      const type = row.type as string;
+      entries.push({
+        id: `item-${row.id as string}`,
+        title: (row.title as string) || "Untitled",
+        type,
+        typeLabel: (ITEM_TYPES as Record<string, string>)[type] ?? "Doc",
+        status: (row.status as "draft" | "review" | "final") ?? "draft",
+        source: (row.source as string) ?? "manual",
+        where: deskNames.get(row.desk_id as string) ?? "Desk",
+        excerpt: String(row.body ?? "").replace(/[#*_>`-]/g, "").replace(/\s+/g, " ").trim().slice(0, 180),
+        updatedAt: row.updated_at as string,
+        href: `/app/desks/${row.desk_id as string}`,
+      });
+    }
+
+    for (const row of epkRes.data ?? []) {
+      const pkg = (row.package ?? {}) as {
+        inputs?: { artistName?: string };
+        templateType?: string;
+        bios?: { tagline?: string };
+      };
+      entries.push({
+        id: `epk-${row.id as string}`,
+        title: `${pkg.inputs?.artistName ?? "Artist"} EPK`,
+        type: "epk",
+        typeLabel: "EPK",
+        status: "final",
+        source: "agent",
+        where: `${pkg.templateType ?? "General"} template`,
+        excerpt: pkg.bios?.tagline ?? "",
+        updatedAt: row.updated_at as string,
+        href: "/app/epk",
+      });
+    }
+
+    entries.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+    const failed = itemsRes.error && epkRes.error;
+    return { entries, error: failed ? "Your Library couldn’t be loaded right now. Refresh in a minute." : null };
+  } catch {
+    return { entries: [], error: "Your Library couldn’t be loaded right now. Refresh in a minute." };
+  }
+}
+
+export default async function LibraryPage() {
+  const { entries, error } = await loadLibrary();
+  const section = getSection("library");
+  return (
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+      <PageHeader
+        eyebrow="Library"
+        title="Everything you’ve made"
+        description="Every skill run and every edit saves here, versioned by date. Open one to update it, export it or share it."
+        actions={<ButtonLink href="/app/marketplace">Make something new</ButtonLink>}
+      />
+      <SubNav label="Library pages" active="/app/library" items={section.links.map((l) => ({ href: l.href, label: l.label, count: l.href === "/app/library" ? entries.length : undefined }))} />
+      <LibraryClient entries={entries} error={error} />
+    </div>
+  );
+}

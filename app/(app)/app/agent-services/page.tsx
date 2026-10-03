@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
-import AgentSkillsMarketplace from "@/components/marketplace/AgentSkillsMarketplace";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Agent Skills & Services",
-  description: "Hire AI agents to get real music business work done across PR, Booking, Distribution, Legal, and Brand.",
-};
-
-export default function ServicesPage() {
-  return <AgentSkillsMarketplace />;
+/** IA v2: the marketplace moved to /app/marketplace. Old links redirect. */
+export default function AgentServicesPage() {
+  redirect("/app/marketplace");
 }

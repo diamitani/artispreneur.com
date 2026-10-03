@@ -1,0 +1,140 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight, ChatCircleDots, Lightning } from "@phosphor-icons/react/dist/ssr";
+import { createServerAuthClient, createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { ensureDefaultDesks } from "@/lib/desks/server";
+import { DESKS, DESK_KINDS, deskDefinition, type DeskKind } from "@/lib/desks/config";
+import { skillsForDesk } from "@/lib/skills/catalog";
+import { getSection } from "@/lib/ia";
+import { Badge, Notice, PageHeader, SubNav } from "@/components/ui/primitives";
+import { ButtonLink } from "@/components/ui/button";
+
+export const metadata: Metadata = {
+  title: "Agents",
+  description: "Artie, your main agent, and six specialist desks for business, press, release, booking and content.",
+};
+
+export const dynamic = "force-dynamic";
+
+interface DeskRow {
+  id: string;
+  kind: string;
+  base_kind: string;
+  name: string;
+  tagline: string | null;
+}
+
+async function loadDesks(): Promise<{ desks: DeskRow[]; error: string | null }> {
+  if (!isSupabaseConfigured()) return { desks: [], error: "Desks aren’t configured in this environment." };
+  try {
+    const {
+      data: { user },
+    } = await createServerAuthClient().auth.getUser();
+    if (!user) return { desks: [], error: null };
+    const sb = createServiceClient();
+    await ensureDefaultDesks(sb, user.id);
+    const { data, error } = await sb
+      .from("desks")
+      .select("id,kind,base_kind,name,tagline")
+      .eq("user_id", user.id)
+      .order("position", { ascending: true });
+    if (error) return { desks: [], error: "Your desks couldn’t be loaded right now." };
+    return { desks: (data ?? []) as DeskRow[], error: null };
+  } catch {
+    return { desks: [], error: "Your desks couldn’t be loaded right now." };
+  }
+}
+
+export default async function AgentsPage() {
+  const { desks, error } = await loadDesks();
+  const section = getSection("agents");
+  // Fall back to the built-in definitions so the page always explains the team.
+  const rows =
+    desks.length > 0
+      ? desks
+      : DESK_KINDS.map((k) => ({ id: "", kind: k, base_kind: k, name: DESKS[k].name, tagline: DESKS[k].tagline }));
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
+      <PageHeader
+        eyebrow="Agents"
+        title="Your label team, on demand"
+        description="Artie runs your business from your record. Each desk is a specialist that knows its side of the industry."
+        actions={<ButtonLink href="/app/desks" variant="secondary">Manage desks</ButtonLink>}
+      />
+      <SubNav label="Agent pages" active="/app/agents" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
+
+      {/* Artie */}
+      <section className="ap-stage overflow-hidden rounded-[20px] p-6 text-white sm:p-10">
+        <div className="grid gap-8 md:grid-cols-[1.3fr_1fr] md:items-center">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-gold">Main agent</p>
+            <h2 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Meet Artie.</h2>
+            <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-[#e9e4da]">
+              Ask for anything — a pitch, a rollout plan, a contract check. Artie reads your record, picks the right skill,
+              drafts first and saves the result to your Library.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <ButtonLink href="/app" variant="gold">
+                <ChatCircleDots className="h-4 w-4" weight="fill" /> Ask Artie
+              </ButtonLink>
+              <ButtonLink href="/app/marketplace" variant="secondary" className="border-transparent">
+                Browse skills
+              </ButtonLink>
+            </div>
+          </div>
+          <ul className="space-y-2 text-sm">
+            {["“Build my booking EPK for Chicago venues.”", "“Draft a split sheet for my new single.”", "“Plan a 6-week rollout for my EP.”"].map((p) => (
+              <li key={p} className="rounded-xl border border-[rgba(255,255,255,0.14)] bg-[rgba(255,255,255,0.06)] px-4 py-3 text-[#f3efe6]">
+                {p}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {error && <Notice tone="warn">{error}</Notice>}
+
+      <section aria-labelledby="desks-title">
+        <h2 id="desks-title" className="mb-4 font-display text-xl font-bold text-ink">Specialist desks</h2>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {rows.map((d) => {
+            const def = deskDefinition(d.base_kind);
+            const skillCount = skillsForDesk(d.base_kind as DeskKind).length;
+            const href = d.id ? `/app/desks/${d.id}` : "/app/desks";
+            return (
+              <li key={`${d.kind}-${d.id}`}>
+                <Link href={href} className="ap-card ap-card-interactive flex h-full flex-col p-5">
+                  <div className="flex items-center justify-between">
+                    <span
+                      className="grid h-11 w-11 place-items-center rounded-xl font-display text-lg font-bold text-white"
+                      style={{ background: def.accent }}
+                      aria-hidden="true"
+                    >
+                      {d.name.charAt(0)}
+                    </span>
+                    {skillCount > 0 && (
+                      <Badge>
+                        <Lightning className="h-3 w-3" weight="fill" /> {skillCount} {skillCount === 1 ? "skill" : "skills"}
+                      </Badge>
+                    )}
+                  </div>
+                  <p className="mt-4 font-display text-lg font-bold text-ink">{d.name}</p>
+                  <p className="mt-1 text-sm text-ink-soft">{d.tagline || def.tagline}</p>
+                  <ul className="mt-4 space-y-1 text-[13px] text-ink-soft">
+                    {def.starters.slice(0, 2).map((s) => (
+                      <li key={s.title} className="truncate">· {s.title}</li>
+                    ))}
+                  </ul>
+                  <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-brand">
+                    Open desk <ArrowRight className="h-4 w-4" />
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </div>
+  );
+}

@@ -525,7 +525,7 @@ export function DirectoryClient({
                     aria-pressed={saved.has(r.id)}
                     className={cn(
                       "text-xl leading-none transition-colors",
-                      saved.has(r.id) ? "text-gold" : "text-ink-faint hover:text-gold",
+                      saved.has(r.id) ? "text-gold-ink" : "text-ink-faint hover:text-gold-ink",
                     )}
                   >
                     ★
@@ -703,7 +703,7 @@ export function DirectoryClient({
                       aria-pressed={saved.has(r.id)}
                       className={cn(
                         "text-xl transition-colors",
-                        saved.has(r.id) ? "text-gold" : "text-ink-faint hover:text-gold",
+                        saved.has(r.id) ? "text-gold-ink" : "text-ink-faint hover:text-gold-ink",
                       )}
                     >
                       ★

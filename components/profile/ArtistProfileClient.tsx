@@ -231,7 +231,7 @@ export default function ArtistProfileClient() {
               <span className="text-sm font-semibold text-ink">What should the agent know about this file?</span>
               <textarea value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={500} rows={3} placeholder="Example: final press bio approved May 2026; use its credits, not the old EPK." className="mt-2 w-full resize-y rounded-ap border border-line bg-bg px-3 py-2.5 text-sm text-ink placeholder:text-ink-faint" />
             </label>
-            <p className="flex gap-2 text-xs leading-relaxed text-ink-faint"><WarningCircle className="mt-0.5 h-4 w-4 shrink-0 text-gold" />Do not upload SSNs, government IDs, bank logins, full tax returns, or anything you would not want an assistant to reference.</p>
+            <p className="flex gap-2 text-xs leading-relaxed text-ink-faint"><WarningCircle className="mt-0.5 h-4 w-4 shrink-0 text-gold-ink" />Do not upload SSNs, government IDs, bank logins, full tax returns, or anything you would not want an assistant to reference.</p>
             <button type="submit" disabled={uploading} className="inline-flex w-full items-center justify-center gap-2 rounded-ap bg-ink px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand disabled:opacity-60">
               {uploading ? <SpinnerGap className="h-4 w-4 animate-spin" /> : <CloudArrowUp className="h-4 w-4" />}
               {uploading ? "Adding private source…" : "Add to private artist library"}

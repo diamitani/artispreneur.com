@@ -1,69 +1,64 @@
 import Link from "next/link";
-import Image from "next/image";
 import { TAGLINE } from "@/lib/content";
 import { CONTACT_EMAIL } from "@/lib/contact";
+import { BrandLockup } from "@/components/ui/primitives";
 
 const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: string }> }> = [
+  {
+    heading: "Platform",
+    links: [
+      { label: "How it works", href: "/#how" },
+      { label: "Marketplace", href: "/services" },
+      { label: "Pricing", href: "/pricing" },
+      { label: "For managers & labels", href: "/for-managers" },
+    ],
+  },
   {
     heading: "Learn",
     links: [
       { label: "Academy", href: "/academy" },
-      { label: "Start ≤$100", href: "/start" },
-      { label: "First Session", href: "/first-session" },
-      { label: "Business Audit", href: "/audit" },
-      { label: "Free Package", href: "/free" },
+      { label: "Free business package", href: "/free" },
+      { label: "Business audit", href: "/audit" },
+      { label: "Start for under $100", href: "/start" },
     ],
   },
   {
     heading: "Connect",
     links: [
-      { label: "Industry Directory", href: "/directory" },
-      { label: "Pricing & Plans", href: "/pricing" },
+      { label: "Industry directory", href: "/directory" },
+      { label: "Artists", href: "/artists" },
       { label: "Contact", href: `mailto:${CONTACT_EMAIL}` },
     ],
   },
   {
-    heading: "Build",
+    heading: "Legal",
     links: [
-      { label: "Services", href: "/services" },
-      { label: "Pricing", href: "/pricing" },
-      { label: "Sign up", href: "/signup" },
-      { label: "For managers & labels", href: "/for-managers" },
+      { label: "Terms", href: "/legal/terms" },
+      { label: "Privacy", href: "/legal/privacy" },
+      { label: "Refunds", href: "/legal/refunds" },
     ],
   },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-elevated">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="bg-[#141414] text-[#d9d4c9]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.5fr_repeat(4,1fr)]">
         <div>
-          <Image
-            src="/artispreneur-logo.png"
-            alt="Artispreneur"
-            width={160}
-            height={40}
-            className="h-10 w-auto"
-          />
-          <p className="mt-2 font-display text-lg italic text-brand">{TAGLINE}</p>
-          <p className="mt-4 max-w-sm text-sm text-ink-soft">
-            The academy + toolkit for independent artists who run their career
-            like a business. Learn it in the Academy. Find who in the Directory.
-            Automate it in Services.
+          <BrandLockup tone="dark" size={40} />
+          <p className="mt-4 font-display text-2xl italic text-gold">{TAGLINE}</p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#b9b3a6]">
+            The system of record for independent artists. One record, an agent team that works from it, and every
+            deliverable saved.
           </p>
         </div>
         {COLUMNS.map((col) => (
           <div key={col.heading}>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-ink-faint">
-              {col.heading}
-            </p>
-            <ul className="mt-3 space-y-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8f897c]">{col.heading}</p>
+            <ul className="mt-4 space-y-2.5">
               {col.links.map((l) => (
                 <li key={l.label}>
-                  <Link
-                    href={l.href}
-                    className="text-sm text-ink-soft hover:text-brand"
-                  >
+                  <Link href={l.href} className="text-sm text-[#d9d4c9] transition-colors hover:text-gold">
                     {l.label}
                   </Link>
                 </li>
@@ -72,16 +67,12 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-ink-faint sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© 2026 Artispreneur. {TAGLINE}</p>
-          <p>
-            <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-brand">
-              {CONTACT_EMAIL}
-            </a>
-            {" · "}
-            Built for independent artists who mean business.
-          </p>
+      <div className="border-t border-[rgba(255,255,255,0.08)]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-[#8f897c] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p>© {new Date().getFullYear()} Artispreneur, Inc. {TAGLINE}</p>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-gold">
+            {CONTACT_EMAIL}
+          </a>
         </div>
       </div>
     </footer>

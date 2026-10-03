@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { List, X } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
+import { BrandLockup } from "@/components/ui/primitives";
+import { cn } from "@/lib/utils";
 
+/** Public navigation (IA v2). Mirrors the app's sections in public terms. */
 const NAV = [
   { label: "How it works", href: "/#operating-model" },
   { label: "Skills", href: "/#skills-marketplace" },
@@ -12,106 +15,95 @@ const NAV = [
   { label: "Artists", href: "/artists" },
   { label: "Directory", href: "/directory" },
   { label: "Academy", href: "/academy" },
+  { label: "Artists", href: "/artists" },
   { label: "Pricing", href: "/pricing" },
 ];
 
 export function SiteHeader() {
+  const pathname = usePathname() ?? "/";
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onScroll);
     };
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
   }, []);
 
-  const closeMenu = () => setMenuOpen(false);
+  useEffect(() => setMenuOpen(false), [pathname]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-bg/90 backdrop-blur">
+    <header
+      className={cn(
+        "sticky top-0 z-50 border-b transition-colors duration-200",
+        scrolled || menuOpen ? "border-line bg-[rgba(255,255,255,0.94)] backdrop-blur" : "border-transparent bg-bg",
+      )}
+    >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-3" onClick={closeMenu}>
-          <Image
-            src="/artispreneur-logo.png"
-            alt="Artispreneur"
-            width={160}
-            height={40}
-            className="h-10 w-auto"
-            priority
-          />
-          <span className="hidden text-xs font-semibold uppercase tracking-[0.18em] text-ink-faint sm:inline">
-            Art Means Business.
-          </span>
-        </Link>
-        <nav className="hidden items-center gap-5 lg:flex" aria-label="Primary">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="text-sm font-medium text-ink-soft transition-colors hover:text-brand"
-            >
-              {item.label}
-            </Link>
-          ))}
+        <BrandLockup size={34} />
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          {NAV.map((item) => {
+            const on = item.href !== "/#how" && pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={on ? "page" : undefined}
+                className={cn(
+                  "rounded-full px-3 py-2 text-sm font-medium transition-colors",
+                  on ? "text-brand" : "text-ink-soft hover:text-ink",
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <Link
-            href="/login"
-            className="hidden text-sm font-medium text-ink-soft transition-colors hover:text-brand md:inline"
-          >
+        <div className="flex items-center gap-2">
+          <Link href="/login" className="hidden rounded-full px-3 py-2 text-sm font-semibold text-ink-soft transition-colors hover:text-ink md:inline">
             Log in
           </Link>
           <Link
             href="/intake"
-            className="rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+            className="inline-flex h-10 items-center rounded-[10px] bg-brand px-4 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
           >
-            Get my roadmap
+            <span className="sm:hidden">Start free</span>
+            <span className="hidden sm:inline">Get my free roadmap</span>
           </Link>
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-ap border border-line text-ink transition hover:border-brand hover:text-brand lg:hidden"
+            className="grid h-10 w-10 place-items-center rounded-full text-ink transition hover:bg-muted lg:hidden"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-primary-navigation"
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={() => setMenuOpen((o) => !o)}
           >
             {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <List className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
       {menuOpen && (
-        <nav
-          id="mobile-primary-navigation"
-          className="border-t border-line bg-card px-4 py-4 shadow-ap lg:hidden"
-          aria-label="Mobile primary"
-        >
-          <div className="mx-auto grid max-w-6xl gap-1">
+        <nav id="mobile-primary-navigation" className="border-t border-line bg-card px-4 pb-5 pt-2 lg:hidden" aria-label="Mobile primary">
+          <ul className="mx-auto grid max-w-6xl">
             {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={closeMenu}
-                className="rounded-ap px-3 py-3 text-sm font-semibold text-ink-soft transition hover:bg-muted hover:text-brand"
-              >
-                {item.label}
-              </Link>
+              <li key={item.href}>
+                <Link href={item.href} className="block border-b border-line py-3.5 font-display text-lg font-semibold text-ink">
+                  {item.label}
+                </Link>
+              </li>
             ))}
-            <Link
-              href="/login"
-              onClick={closeMenu}
-              className="rounded-ap px-3 py-3 text-sm font-semibold text-ink-soft transition hover:bg-muted hover:text-brand md:hidden"
-            >
-              Log in
-            </Link>
-            <Link
-              href="/services"
-              onClick={closeMenu}
-              className="rounded-ap px-3 py-3 text-sm font-semibold text-ink-soft transition hover:bg-muted hover:text-brand"
-            >
-              Browse skills
-            </Link>
-          </div>
+            <li>
+              <Link href="/login" className="block py-3.5 text-sm font-semibold text-ink-soft">
+                Log in
+              </Link>
+            </li>
+          </ul>
         </nav>
       )}
     </header>

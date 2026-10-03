@@ -49,7 +49,7 @@ export default function HumanServicesStub() {
       aria-label="Human help waitlist"
     >
       <div className="border-b border-line bg-ink px-6 py-6 text-white sm:px-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">Human help</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-ink">Human help</p>
         <h2 className="mt-2 font-display text-2xl font-bold sm:text-3xl">
           Bookable help types — waitlist for soft launch
         </h2>
