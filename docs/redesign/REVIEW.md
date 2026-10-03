@@ -23,7 +23,7 @@ relevant code; every finding below was checked in the repo, not assumed.
 | Product | Skills defined in 4 places; 18 existed only outside the live catalog | High | **Fixed** — 15 promoted, 3 aliased; CI fails on drift |
 | Product | Only 12 "flagship" skills were runnable; 21 showed "Lab — coming soon" with no working Run button | **Critical** | **Fixed** — all 48 runnable |
 | Funnel | Project tasks linked to `/app/overview?starter=`, which nothing reads | Medium | **Fixed** — now `/app?seed=` |
-| Funnel | Prices disagree: `lib/tiers.ts` $99/year vs `lib/products.ts`, `lib/content.ts`, `/start` page $9.99/mo; brand skill lists $9.99/$29.99 | High | Open — decision needed |
+| Funnel | Prices disagreed across the code | High | **Fixed** — All-Access is $9.99/month everywhere (Patrick, Oct 3); the external brand skill still lists old tiers |
 | UX | 12+ sidebar items; EPK, projects and desk items live in different places | Medium | Open (Phase 2 nav + workspace) |
 | UX | Loading and error screens | — | OK (`app/(app)/loading.tsx`, `app/error.tsx`, `global-error.tsx` exist) |
 | Design | 104 raw hex colors in `.tsx` files instead of `--ap-*` tokens | Medium | Open (sweep during Phase 2 page rebuilds) |

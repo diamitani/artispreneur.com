@@ -48,7 +48,7 @@ export function formatPriceCents(amountCents: number): string {
 }
 
 /* ------------------------------------------------------------------ */
-/* Subscriptions — Patrick's locked pricing (2026-09-18)               */
+/* Subscriptions — Patrick's pricing (updated 2026-10-03)              */
 /* ------------------------------------------------------------------ */
 /* Free $0 (artist ID: profile, business-reg wizard, directory,        */
 /* Academy previews) needs no product row. The two paid tiers:         */
@@ -60,8 +60,8 @@ export function formatPriceCents(amountCents: number): string {
 /* reappear in code, copy, or Stripe.                                 */
 
 export const ALL_ACCESS_SLUG = "all-access";
-/** $99/year upfront — annual only, no monthly plan. */
-export const ALL_ACCESS_PRICE_CENTS = 9900;
+/** $9.99 per month for artists — monthly, cancel anytime (set by Patrick, 2026-10-03). */
+export const ALL_ACCESS_PRICE_CENTS = 999;
 
 export const LABEL_SLUG = "label";
 /** $99/month per artist seat. */
@@ -77,7 +77,7 @@ const ALL_ACCESS: Product = {
   group: "Subscriptions",
   department: "Subscriptions",
   blurb:
-    "Full Agent Access — $99/year upfront (annual only, no monthly plan). All 6 desk agents, 5× token capacity, directory CSV export, and the full Academy. Every Artist Shop skill is free for signed-in members. Token usage billed separately.",
+    "Full Agent Access — $9.99/month, cancel anytime. All 6 desk agents, 5× token capacity, directory CSV export, and the full Academy. Every Artist Shop skill is free for signed-in members. Token usage billed separately.",
   billingModel: "subscription",
   amountCents: ALL_ACCESS_PRICE_CENTS,
   currency: "usd",

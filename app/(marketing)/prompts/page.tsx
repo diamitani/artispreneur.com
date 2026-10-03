@@ -27,6 +27,24 @@ export default function PromptsPage() {
             <Link href="/services" className="font-semibold text-brand hover:underline">{MARKETPLACE_SKILL_COUNT} skills</Link>.
           </p>
         </div>
+        <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
+          <p className="text-sm font-semibold text-ink">Take them with you</p>
+          <p className="mt-1 text-sm text-ink-soft">
+            Download all {PROMPT_COUNT} prompts to use in ChatGPT, Claude, Notion or a spreadsheet. No sign-in needed.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[["md", "Markdown"], ["csv", "Spreadsheet (CSV)"], ["json", "JSON"]].map(([f, label]) => (
+              <a
+                key={f}
+                href={`/api/prompts/export?format=${f}`}
+                download
+                className="rounded-ap border border-line bg-card px-4 py-2 text-sm font-semibold text-ink transition hover:border-ink/30"
+              >
+                {label}
+              </a>
+            ))}
+          </div>
+        </div>
       </section>
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <PromptLibrary prompts={PROMPTS} categories={categories} />

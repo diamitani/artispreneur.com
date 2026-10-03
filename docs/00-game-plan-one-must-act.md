@@ -64,7 +64,7 @@ Most software companies sell for 5–15× revenue. A 50× price only happens whe
 - Academy (courses, quizzes, certificates), Directory (industry contacts), Catalog (Catana), EPK builder, Intake roadmap, Services marketplace.
 - Payments wired: Stripe checkout + webhook, RevenueCat webhook, entitlements by tier.
 - Ops: CI (lint → typecheck → build), Sentry, PostHog, Resend email, admin console, runbook.
-- Pricing locked by Patrick on 2026-09-18 (`lib/tiers.ts`): **Free**, **All-Access $99/year**, **Label $99/month per seat**.
+- Pricing locked by Patrick on 2026-09-18 (`lib/tiers.ts`): **Free**, **All-Access $9.99/month** (updated 2026-10-03), **Label $99/month per seat**.
 
 ### Health check run today
 

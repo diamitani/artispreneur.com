@@ -40,70 +40,32 @@ interface NavItem {
  */
 const PRIMARY: NavItem[] = [
   {
-    label: "Core",
-    items: [
-      { href: "/app", label: "Home", icon: ChatsCircle, match: (p) => p === "/app" },
-      {
-        href: "/app/overview",
-        label: "Workspace",
-        icon: SquaresFour,
-        match: (p) => p === "/app/overview",
-      },
-      {
-        href: "/app/agent-services",
-        label: "Marketplace",
-        icon: Sparkle,
-        match: (p) => p.startsWith("/app/agent-services"),
-      },
-      {
-        href: "/app/desks",
-        label: "Agents",
-        icon: Stack,
-        match: (p) => p.startsWith("/app/desks"),
-      },
-      {
-        href: "/app/settings",
-        label: "Settings",
-        icon: GearSix,
-        match: (p) => p.startsWith("/app/settings"),
-      },
-    ],
+    href: "/app/home",
+    label: "Home",
+    icon: House,
+    match: (p) => p.startsWith("/app/home") || p.startsWith("/app/overview"),
   },
   {
-    label: "Workspace Hub",
-    items: [
-      {
-        href: "/app/projects",
-        label: "Living Projects",
-        icon: FolderSimple,
-        match: (p) => p.startsWith("/app/projects"),
-      },
-      {
-        href: "/app/epk",
-        label: "My EPKs",
-        icon: FileText,
-        match: (p) => p.startsWith("/app/epk"),
-      },
-      {
-        href: "/app/catalog",
-        label: "Master Catalog",
-        icon: VinylRecord,
-        match: (p) => p.startsWith("/app/catalog"),
-      },
-      {
-        href: "/directory",
-        label: "Directory",
-        icon: Users,
-        match: (p) => p.startsWith("/directory"),
-      },
-      {
-        href: "/academy/dashboard",
-        label: "Academy & Lessons",
-        icon: GraduationCap,
-        match: (p) =>
-          p.startsWith("/academy/dashboard") || p.startsWith("/learn") || p === "/academy",
-      },
-    ],
+    href: "/app/workspace",
+    label: "Workspace",
+    icon: FolderOpen,
+    match: (p) =>
+      p.startsWith("/app/workspace") || p.startsWith("/app/projects") || p.startsWith("/app/profile") ||
+      p.startsWith("/app/epk") || p.startsWith("/app/catalog"),
+  },
+  {
+    href: "/app/marketplace",
+    label: "Marketplace",
+    icon: Storefront,
+    match: (p) =>
+      p.startsWith("/app/marketplace") || p.startsWith("/app/agent-services") ||
+      p === "/academy" || (p.startsWith("/academy/") && !p.startsWith("/academy/dashboard") && !p.startsWith("/academy/certificate")),
+  },
+  {
+    href: "/app",
+    label: "Agents",
+    icon: Robot,
+    match: (p) => p === "/app" || p.startsWith("/app/desks"),
   },
 ];
 

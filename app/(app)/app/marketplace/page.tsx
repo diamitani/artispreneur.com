@@ -36,6 +36,23 @@ export default function MarketplacePage() {
           ))}
         </ul>
       </div>
+      <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+        <div className="flex flex-col gap-3 rounded-ap border border-gold/60 bg-gold-soft/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-display text-lg font-bold text-ink">Take it with you</p>
+            <p className="text-sm text-ink-soft">
+              Download every skill and prompt, with ready-made setups for ChatGPT, Claude, Cursor and more.
+            </p>
+          </div>
+          <a
+            href="/api/skills/export-all"
+            download
+            className="inline-flex shrink-0 items-center justify-center rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep"
+          >
+            Download everything (.zip)
+          </a>
+        </div>
+      </div>
       <div id="skills">
         <AgentSkillsMarketplace
           title="Skills"

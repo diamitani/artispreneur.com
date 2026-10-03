@@ -18,7 +18,7 @@ import { MARKETPLACE_SKILL_COUNT } from "@/lib/products";
 export const metadata = {
   title: "Pricing — Free, All-Access & Label",
   description:
-    "Simple pricing: start free, go All-Access at $99/year upfront (annual only, no monthly plan) for unlimited everything, or run your roster on Label at $99/mo per artist. Token usage billed separately on top. No hidden fees.",
+    "Simple pricing: start free, go All-Access at $9.99/month (cancel anytime) for unlimited everything, or run your roster on Label at $99/mo per artist. Token usage billed separately on top. No hidden fees.",
 };
 
 function allAccessIncludes(courseCount: number) {
@@ -58,8 +58,8 @@ const FAQS = [
     a: "Label is $99/month per artist seat. Invite artists to your roster from the dashboard — each seat added raises your Stripe subscription quantity, each seat removed lowers it, prorated automatically. No contracts, no seat minimums.",
   },
   {
-    q: "Why is there no monthly plan for the Agent?",
-    a: "Artispreneur agents manage long-term music business assets: copyright splits, catalog metadata, PRO registrations, and release rollouts. An upfront annual commitment ($99/year) ensures your catalog, contracts, and autonomous desks remain operational throughout your release cycle without monthly billing friction.",
+    q: "Can I cancel All-Access anytime?",
+    a: "Yes. All-Access is $9.99 a month with no contract. Cancel from your settings and you keep full access until the end of the month you've paid for. Your saved work stays in your workspace either way.",
   },
   {
     q: "Do I need an account for the free stuff?",
@@ -151,13 +151,13 @@ export default function PricingPage() {
           </h2>
           <p className="mt-4 font-display text-5xl font-bold text-ink">
             {allAccessPrice}
-            <span className="text-xl font-semibold text-ink-soft">/year</span>
+            <span className="text-xl font-semibold text-ink-soft">/month</span>
           </p>
           <span className="inline-block mt-2 self-start rounded-full bg-brand/10 text-brand px-3 py-1 text-xs font-semibold">
-            Upfront annual only · No monthly plan
+            Monthly · Cancel anytime
           </span>
           <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            The full music business operating system: all 6 desks, every skill, and directory access. Under $8.25/mo equivalent, billed upfront annually.
+            The full music business operating system: all 6 desks, every skill, and directory access. Billed monthly, with no contract.
           </p>
           <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
             {allAccessIncludesList.map((item) => (

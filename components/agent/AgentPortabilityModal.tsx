@@ -321,8 +321,8 @@ export function AgentPortabilityModal({
               {/* Secondary Download: every skill */}
               <div className="rounded-xl border border-line bg-muted/20 p-4 flex items-center justify-between gap-4">
                 <div className="text-xs">
-                  <p className="font-bold text-ink">Complete {MARKETPLACE_SKILL_COUNT}-Skill Catalog</p>
-                  <p className="text-ink-soft">Download every music business skill in standard SKILL.md format.</p>
+                  <p className="font-bold text-ink">Everything: {MARKETPLACE_SKILL_COUNT} skills + prompts</p>
+                  <p className="text-ink-soft">Every skill and prompt, plus setup for ChatGPT, Claude, Cursor and more.</p>
                 </div>
                 <button
                   type="button"
