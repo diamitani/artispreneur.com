@@ -1,41 +1,44 @@
 /**
- * Artispreneur design tokens.
+ * Artispreneur Design System v2 — "Laurel".
  *
- * THEME: "signal" — modern SaaS white (Patrick's call 2026-09-16:
- * white background instead of peach; unicorn-grade SaaS polish.
- * Design is the moat). All-sans type system (DM Sans, tight tracking),
- * single press-red accent, hairline borders, restrained shadow.
+ * Built from the artispreneur-brand skill (2026-10-02 redesign):
+ *   Artispreneur Red  #C0272D — headlines, primary actions, the "A"
+ *   Artispreneur Gold #F5C100 — laurel, borders, premium accents (never body text)
+ *   Charcoal #1A1A1A · Warm Gray #4A4A4A · Parchment #F9F6EF · Gold Tint #FFF8D6
+ * Type: Playfair Display (display/headings) + Inter (UI/body).
+ * Every text token below passes WCAG 2.2 AA (4.5:1) on white and parchment.
+ * Token NAMES are unchanged from v1 ("signal") so every existing screen
+ * re-skins automatically; only values changed.
  */
 
 :root,
+[data-theme="laurel"],
 [data-theme="signal"] {
   --ap-bg: #ffffff;
   --ap-bg-elevated: #ffffff;
-  --ap-bg-muted: #f5f6f8;
-  --ap-ink: #0d0d12; /* neutral near-black */
-  --ap-ink-soft: #53545e;
-  --ap-ink-faint: #9a9ba5;
-  --ap-brand: #c0272d; /* press red */
-  --ap-brand-deep: #961c21;
-  --ap-gold: #d97706; /* refined amber — stars, callouts, highlights */
-  --ap-gold-soft: #fdf3df;
-  --ap-line: #e8e9ed; /* hairline */
+  --ap-bg-muted: #f9f6ef; /* parchment */
+  --ap-ink: #1a1a1a; /* charcoal */
+  --ap-ink-soft: #4a4a4a; /* warm gray */
+  --ap-ink-faint: #6b665c; /* 5.7:1 on white, 5.3:1 on parchment */
+  --ap-brand: #c0272d; /* artispreneur red */
+  --ap-brand-deep: #9a1f24;
+  --ap-gold: #f5c100; /* artispreneur gold — fills, borders, laurel only */
+  --ap-gold-soft: #fff8d6; /* gold tint */
+  --ap-gold-ink: #7a5c00; /* readable gold for text/icons: 6.3:1 on white */
+  --ap-line: #e8e1d3; /* warm hairline */
   --ap-card: #ffffff;
   --ap-success: #15803d;
   --ap-warn: #b45309;
-  --ap-danger: #dc2626;
-  --ap-radius: 12px;
-  --ap-radius-sm: 4px; /* inputs, chips */
-  --ap-radius-md: 8px; /* buttons */
+  --ap-danger: #b91c1c;
+  --ap-radius: 14px;
+  --ap-radius-sm: 6px; /* inputs, chips */
+  --ap-radius-md: 10px; /* buttons */
   --ap-radius-full: 9999px; /* pills, badges */
-  --ap-shadow: 0 1px 2px rgb(13 13 18 / 0.05),
-    0 12px 32px -16px rgb(13 13 18 / 0.16);
-  --ap-shadow-sm: 0 1px 3px rgb(13 13 18 / 0.08);
-  --ap-shadow-lg: 0 4px 20px rgb(13 13 18 / 0.12);
-  --ap-shadow-xl: 0 8px 40px rgb(13 13 18 / 0.16);
-  /* Structural scales adopted from the Artispreneur design-system bundles
-     (Patrick's inbox, 2026-09-16): spacing, type, radius, shadow, z-index,
-     and motion — recolored/reset to the approved signal tokens. */
+  --ap-shadow: 0 1px 2px rgb(26 26 26 / 0.05),
+    0 12px 32px -18px rgb(60 40 10 / 0.22);
+  --ap-shadow-sm: 0 1px 3px rgb(26 26 26 / 0.08);
+  --ap-shadow-lg: 0 6px 24px -6px rgb(60 40 10 / 0.18);
+  --ap-shadow-xl: 0 24px 60px -24px rgb(60 40 10 / 0.35);
   --ap-space-1: 4px;
   --ap-space-2: 8px;
   --ap-space-3: 12px;
@@ -45,28 +48,28 @@
   --ap-space-12: 48px;
   --ap-space-16: 64px;
   --ap-space-24: 96px;
-  --ap-text-xs: 11px;
-  --ap-text-sm: 13px;
+  --ap-text-xs: 12px;
+  --ap-text-sm: 14px;
   --ap-text-base: 16px;
   --ap-text-lg: 18px;
-  --ap-text-xl: 20px;
-  --ap-text-2xl: 24px;
-  --ap-text-3xl: 32px;
-  --ap-text-4xl: 40px;
-  --ap-text-5xl: 52px;
-  --ap-leading-tight: 1.2;
+  --ap-text-xl: 22px;
+  --ap-text-2xl: 28px;
+  --ap-text-3xl: 36px;
+  --ap-text-4xl: 48px;
+  --ap-text-5xl: 60px;
+  --ap-leading-tight: 1.15;
   --ap-leading-snug: 1.35;
-  --ap-leading-normal: 1.5;
+  --ap-leading-normal: 1.55;
   --ap-leading-loose: 1.7;
   --ap-z-raised: 10;
   --ap-z-overlay: 100;
   --ap-z-modal: 1000;
   --ap-z-toast: 2000;
-  --ap-transition-fast: 100ms ease;
+  --ap-transition-fast: 120ms ease;
   --ap-transition-base: 200ms ease;
   --ap-transition-slow: 350ms ease;
-  --ap-font-display: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --ap-font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --ap-font-display: var(--font-display), "Playfair Display", Georgia, serif;
+  --ap-font-sans: var(--font-sans), "Inter", Arial, ui-sans-serif, system-ui, sans-serif;
 }
 
 @tailwind base;
@@ -138,7 +141,8 @@ html { scroll-behavior: smooth; }
 
 .font-display {
   font-family: var(--ap-font-display);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.012em;
+  font-feature-settings: "lnum" 1;
 }
 
 /* Adopted type utilities from the design-system bundles (signal-mapped). */
@@ -167,7 +171,8 @@ html { scroll-behavior: smooth; }
 }
 
 ::selection {
-  background: #fbd5d7;
+  background: var(--ap-gold-soft);
+  color: var(--ap-ink);
 }
 
 /* SaaS hygiene: visible keyboard focus everywhere. */
@@ -238,3 +243,69 @@ html { scroll-behavior: smooth; }
   }
 }
 
+
+/* ------------------------------------------------------------------------
+ * Design System v2 ("Laurel") utilities
+ * ---------------------------------------------------------------------- */
+
+/* Eyebrow label: small caps in red, used above every section title. */
+.ap-eyebrow {
+  font-family: var(--ap-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ap-brand);
+}
+
+/* Gold laurel rule: a short gold bar used under display headings. */
+.ap-rule {
+  display: block;
+  width: 48px;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--ap-gold);
+}
+
+/* Parchment paper surface with a faint editorial grain. */
+.ap-paper {
+  background-color: var(--ap-bg-muted);
+  background-image: radial-gradient(rgb(122 92 0 / 0.06) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Premium card: white, warm hairline, gold edge on hover/focus-within. */
+.ap-card {
+  background: var(--ap-card);
+  border: 1px solid var(--ap-line);
+  border-radius: var(--ap-radius);
+  box-shadow: var(--ap-shadow-sm);
+  transition: border-color var(--ap-transition-base), box-shadow var(--ap-transition-base), transform var(--ap-transition-base);
+}
+.ap-card-interactive:hover,
+.ap-card-interactive:focus-within {
+  border-color: rgb(245 193 0 / 0.75);
+  box-shadow: var(--ap-shadow-lg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ap-card-interactive:hover { transform: translateY(-2px); }
+}
+
+/* Dark charcoal stage for hero product shots. */
+.ap-stage {
+  background:
+    radial-gradient(1200px 400px at 80% -10%, rgb(192 39 45 / 0.35), transparent 60%),
+    radial-gradient(800px 300px at 0% 110%, rgb(245 193 0 / 0.18), transparent 60%),
+    #141414;
+}
+
+/* Progress ring helper (conic) for record completeness. */
+.ap-ring {
+  --pct: 0;
+  background: conic-gradient(var(--ap-brand) calc(var(--pct) * 1%), var(--ap-line) 0);
+  border-radius: 9999px;
+}
+
+/* Hide scrollbars on horizontal chip rows while keeping them scrollable. */
+.ap-no-scrollbar { scrollbar-width: none; }
+.ap-no-scrollbar::-webkit-scrollbar { display: none; }

@@ -246,7 +246,7 @@ export function SetupRequired({ message, detail }: { message: string; detail?: s
   return (
     <div className="mx-auto max-w-2xl px-6 py-16">
       <div className="rounded-2xl border border-line bg-card p-8 shadow-ap">
-        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gold-soft text-gold">
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gold-soft text-gold-ink">
           <Database className="h-6 w-6" weight="duotone" aria-hidden />
         </span>
         <h1 className="mt-5 font-display text-2xl font-bold text-ink">Desks need a one-time setup</h1>

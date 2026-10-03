@@ -118,7 +118,7 @@ export default function ArtistShop() {
       <section className="border-y border-line bg-ink text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold">How it works</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-ink">How it works</p>
             <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
               One agent. Flagship skills. The right desk every time.
             </h2>

@@ -26,10 +26,10 @@ export async function handleAuthCallback(
   req: NextRequest,
 ): Promise<NextResponse> {
   const url = new URL(req.url);
-  const rawNext = url.searchParams.get("next") ?? "/app";
+  const rawNext = url.searchParams.get("next") ?? "/app/home";
   const next = rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.includes("\\")
     ? rawNext
-    : "/app";
+    : "/app/home";
   const code = url.searchParams.get("code");
   const tokenHash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type");
