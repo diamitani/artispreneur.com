@@ -54,7 +54,7 @@ export async function GET(req: NextRequest) {
     }
 
     const param = req.nextUrl.searchParams.get("date");
-    const target = param === "today" ? ctDate(new Date()) : param || ctDate(Date.now() - 86400000);
+    const target = param === "today" ? ctDate(new Date()) : param || ctDate(new Date(Date.now() - 86400000));
     if (!/^\d{4}-\d{2}-\d{2}$/.test(target)) {
       return NextResponse.json({ error: "bad date" }, { status: 400 });
     }
