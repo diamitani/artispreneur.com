@@ -95,7 +95,7 @@ async function main(): Promise<void> {
       product: product.id,
       unit_amount: p.amount_cents,
       currency: p.currency,
-      ...(recurring ? { recurring: { interval: "month" } } : {}),
+      ...(recurring ? { recurring: { interval: p.slug === "all-access" ? "year" : "month" } } : {}),
       metadata: { slug: p.slug },
     });
 

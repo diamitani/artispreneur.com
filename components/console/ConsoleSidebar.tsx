@@ -40,32 +40,70 @@ interface NavItem {
  */
 const PRIMARY: NavItem[] = [
   {
-    href: "/app/home",
-    label: "Home",
-    icon: House,
-    match: (p) => p.startsWith("/app/home") || p.startsWith("/app/overview"),
+    label: "Core",
+    items: [
+      { href: "/app", label: "Home", icon: ChatsCircle, match: (p) => p === "/app" },
+      {
+        href: "/app/overview",
+        label: "Workspace",
+        icon: SquaresFour,
+        match: (p) => p === "/app/overview",
+      },
+      {
+        href: "/app/agent-services",
+        label: "Marketplace",
+        icon: Sparkle,
+        match: (p) => p.startsWith("/app/agent-services"),
+      },
+      {
+        href: "/app/desks",
+        label: "Agents",
+        icon: Stack,
+        match: (p) => p.startsWith("/app/desks"),
+      },
+      {
+        href: "/app/settings",
+        label: "Settings",
+        icon: GearSix,
+        match: (p) => p.startsWith("/app/settings"),
+      },
+    ],
   },
   {
-    href: "/app/workspace",
-    label: "Workspace",
-    icon: FolderOpen,
-    match: (p) =>
-      p.startsWith("/app/workspace") || p.startsWith("/app/projects") || p.startsWith("/app/profile") ||
-      p.startsWith("/app/epk") || p.startsWith("/app/catalog"),
-  },
-  {
-    href: "/app/marketplace",
-    label: "Marketplace",
-    icon: Storefront,
-    match: (p) =>
-      p.startsWith("/app/marketplace") || p.startsWith("/app/agent-services") ||
-      p === "/academy" || (p.startsWith("/academy/") && !p.startsWith("/academy/dashboard") && !p.startsWith("/academy/certificate")),
-  },
-  {
-    href: "/app",
-    label: "Agents",
-    icon: Robot,
-    match: (p) => p === "/app" || p.startsWith("/app/desks"),
+    label: "Workspace Hub",
+    items: [
+      {
+        href: "/app/projects",
+        label: "Living Projects",
+        icon: FolderSimple,
+        match: (p) => p.startsWith("/app/projects"),
+      },
+      {
+        href: "/app/epk",
+        label: "My EPKs",
+        icon: FileText,
+        match: (p) => p.startsWith("/app/epk"),
+      },
+      {
+        href: "/app/catalog",
+        label: "Master Catalog",
+        icon: VinylRecord,
+        match: (p) => p.startsWith("/app/catalog"),
+      },
+      {
+        href: "/directory",
+        label: "Directory",
+        icon: Users,
+        match: (p) => p.startsWith("/directory"),
+      },
+      {
+        href: "/academy/dashboard",
+        label: "Academy & Lessons",
+        icon: GraduationCap,
+        match: (p) =>
+          p.startsWith("/academy/dashboard") || p.startsWith("/learn") || p === "/academy",
+      },
+    ],
   },
 ];
 
@@ -408,20 +446,18 @@ export function ConsoleTopBar({
   const pathname = usePathname();
   const router = useRouter();
   const title = (() => {
-    if (pathname === "/app") return "Agents";
-    if (pathname.startsWith("/app/home")) return "Home";
-    if (pathname.startsWith("/app/workspace")) return "Workspace";
-    if (pathname.startsWith("/app/marketplace")) return "Marketplace";
-    if (pathname.startsWith("/app/desks")) return "Desks";
-    if (pathname.startsWith("/app/projects")) return "Projects";
-    if (pathname.startsWith("/app/overview")) return "Overview";
-    if (pathname.startsWith("/app/profile")) return "Artist profile";
+    if (pathname === "/app") return "Home";
+    if (pathname.startsWith("/app/desks")) return "Agents";
+    if (pathname.startsWith("/app/projects")) return "Living Projects";
+    if (pathname.startsWith("/app/overview")) return "Workspace";
+    if (pathname.startsWith("/app/profile")) return "Artist Profile";
     if (pathname.startsWith("/app/agent-services")) return "Marketplace";
-    if (pathname.startsWith("/app/catalog")) return "Catalog";
+    if (pathname.startsWith("/app/catalog")) return "Master Catalog";
+    if (pathname.startsWith("/app/epk")) return "Electronic Press Kits";
     if (pathname.startsWith("/app/connections")) return "Connections";
     if (pathname.startsWith("/app/settings")) return "Settings";
     if (pathname.startsWith("/academy/dashboard") || pathname.startsWith("/learn"))
-      return "My learning";
+      return "My Learning";
     if (pathname.startsWith("/academy")) return "Academy";
     if (pathname.startsWith("/directory")) return "Directory";
     return "Console";

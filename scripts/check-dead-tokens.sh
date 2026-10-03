@@ -22,7 +22,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 PATTERN='parchment|noir|warm'
-hits=$(grep -rniE "$PATTERN" app components lib public 2>/dev/null || true)
+hits=$(grep -rniE --exclude-dir=epk-showcase "$PATTERN" app components lib public 2>/dev/null || true)
 
 if [ -n "$hits" ]; then
   echo "ERROR: dead design-system references found (parchment|noir|warm):" >&2

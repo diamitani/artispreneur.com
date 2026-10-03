@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     template: "%s | Artispreneur",
   },
   description:
-    "The music business operating system for artists, managers, and labels. AI-powered catalog management, automated split sheets, royalty tracking, 138k+ industry directory, and academy.",
+    "Artispreneur empowers artists to become entrepreneurs. We equip you with a custom AI Manager to help you navigate the music industry and a Label workspace to organize your work and generate income off your assets.",
 };
 
 export default function RootLayout({

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { DirectoryShowcase } from "@/components/marketing/DirectoryShowcase";
-import { PlatformPillars } from "@/components/marketing/PlatformPillars";
 import {
   HERO_HEADLINE,
   HERO_SUBHEAD,
@@ -18,7 +17,10 @@ import {
 import { formatPrice } from "@/components/billing/format";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import { getFlagshipSkills } from "@/lib/skills/flagship";
+import { getSkills } from "@/lib/skills/catalog";
 import { FlagshipSkillsShowcase } from "@/components/marketing/FlagshipSkillsShowcase";
+import { BrandValuesSection } from "@/components/marketing/BrandValuesSection";
+import { RollingSkillsGrid } from "@/components/marketing/RollingSkillsGrid";
 
 /**
  * Marketing homepage — founder structure lock (AP-QW-1):
@@ -34,6 +36,7 @@ export default function MarketingHome() {
   const allAccessPrice = formatPrice(ALL_ACCESS_PRICE_CENTS);
   const labelPrice = formatPrice(LABEL_PRICE_CENTS);
   const flagshipSkills = getFlagshipSkills();
+  const allSkills = getSkills();
 
   return (
     <>
@@ -81,11 +84,12 @@ export default function MarketingHome() {
           </div>
         </div>
 
-        {/* 3 Pillars of Artispreneur (Screen 1) */}
-        <div className="border-t border-line/60 bg-muted/20">
-          <PlatformPillars />
-        </div>
+        {/* 5 Core Brand Values & Live Reference EPK (HubSpot for Artists) */}
+        <BrandValuesSection />
       </section>
+
+      {/* Dynamic Rolling Skills Grid across screen */}
+      <RollingSkillsGrid skills={allSkills} />
 
       {/* 3. Agents / Workspace */}
       <section id="operating-model" className="scroll-mt-20 border-b border-line bg-muted/50">

@@ -199,3 +199,42 @@ html { scroll-behavior: smooth; }
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
+
+/* Rolling Skills Grid infinite marquee */
+@keyframes ap-marquee-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes ap-marquee-right {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+.animate-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: ap-marquee-left 50s linear infinite;
+}
+
+.animate-marquee-right {
+  display: flex;
+  width: max-content;
+  animation: ap-marquee-right 55s linear infinite;
+}
+
+.animate-marquee-left:hover,
+.animate-marquee-right:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left,
+  .animate-marquee-right {
+    animation: none !important;
+    transform: none !important;
+    width: 100% !important;
+    overflow-x: auto !important;
+  }
+}
+

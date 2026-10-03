@@ -5,7 +5,10 @@ import { cookies } from "next/headers";
 import type { EmailOtpType } from "@supabase/supabase-js";
 
 function env(name: string): string {
-  const v = process.env[name];
+  const v =
+    process.env[name] ||
+    (name === "SUPABASE_URL" ? process.env.NEXT_PUBLIC_SUPABASE_URL : undefined) ||
+    (name === "SUPABASE_ANON_KEY" ? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY : undefined);
   if (!v) throw new Error(`${name} is not configured`);
   return v;
 }

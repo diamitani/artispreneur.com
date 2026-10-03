@@ -338,6 +338,15 @@ export default function EpkManagerDashboard() {
             <span>Create New EPK</span>
           </button>
           <Link
+            href="/epk/pat-dia"
+            target="_blank"
+            className="flex items-center gap-2 rounded-ap border border-brand/50 bg-brand/5 px-4 py-2.5 text-sm font-semibold text-brand shadow-ap transition-colors hover:bg-brand/10"
+            title="Inspect the 94/100 Label-Grade reference EPK for Pat Dia"
+          >
+            <FileText className="h-4 w-4" />
+            <span>Reference Kit (Pat Dia)</span>
+          </Link>
+          <Link
             href="/directory"
             className="flex items-center gap-2 rounded-ap border border-line bg-card px-4 py-2.5 text-sm font-semibold text-ink shadow-ap transition-colors hover:border-brand"
           >

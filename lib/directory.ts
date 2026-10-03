@@ -281,7 +281,9 @@ export async function getDirectoryFacets(
   const states = new Map<string, number>();
   const genres = new Map<string, number>();
 
-  const CHUNK = 10000;
+  // Must not exceed PostgREST's max-rows (1000 on Supabase): a capped page
+  // shorter than CHUNK would end the loop after the first 1000 rows.
+  const CHUNK = 1000;
   let from = 0;
   for (;;) {
     const { data, error } = await sb
