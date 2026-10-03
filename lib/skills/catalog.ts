@@ -10,6 +10,7 @@
  */
 import { PRODUCTS, formatPriceCents, type Product } from "@/lib/products";
 import type { DeskKind } from "@/lib/desks/config";
+import { EXTENDED_PACKAGES, SKILL_ALIASES } from "./packages-extended";
 
 export type SkillTool =
   | "create_document"
@@ -687,7 +688,9 @@ const PACKAGES: SkillPackage[] = [
   },
 ];
 
-export const SKILL_PACKAGES: Record<string, SkillPackage> = Object.fromEntries(PACKAGES.map((p) => [p.slug, p]));
+export const SKILL_PACKAGES: Record<string, SkillPackage> = Object.fromEntries(
+  [...PACKAGES, ...EXTENDED_PACKAGES].map((p) => [p.slug, p]),
+);
 
 export interface Skill extends SkillPackage {
   name: string;
@@ -709,6 +712,8 @@ export function getSkills(): Skill[] {
 }
 
 export function getSkill(slug: string): Skill | undefined {
+  // Agent-library aliases (e.g. "epk-build") load the shop skill they duplicate.
+  slug = SKILL_ALIASES[slug] ?? slug;
   const p = PRODUCTS.find((x) => x.slug === slug);
   const pkg = SKILL_PACKAGES[slug];
   return p && pkg ? toSkill(p, pkg) : undefined;

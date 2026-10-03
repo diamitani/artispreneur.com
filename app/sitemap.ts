@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/academy",
     "/directory",
     "/services",
+    "/prompts",
     "/free",
     "/start",
     "/pricing",

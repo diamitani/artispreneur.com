@@ -45,10 +45,10 @@ export default async function ConnectionsPage({
             it just isn&apos;t switched on.
           </p>
           <Link
-            href="/app/overview"
+            href="/app/home"
             className="mt-6 inline-block rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep"
           >
-            Back to overview
+            Back to home
           </Link>
         </section>
       </div>

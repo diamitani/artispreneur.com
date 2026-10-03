@@ -456,7 +456,7 @@ export default function AsanaProjectWorkspace() {
                           </select>
 
                           <Link
-                            href={`/app/overview?starter=${encodeURIComponent(task.starterPrompt)}`}
+                            href={`/app?seed=${encodeURIComponent(task.starterPrompt)}`}
                             className="inline-flex items-center gap-1 rounded bg-brand/10 px-2 py-0.5 text-[10px] font-semibold text-brand hover:bg-brand hover:text-white"
                           >
                             <span>Run with Artie</span>
@@ -557,7 +557,7 @@ export default function AsanaProjectWorkspace() {
                     <td className="px-4 py-3 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-2">
                         <Link
-                          href={`/app/overview?starter=${encodeURIComponent(task.starterPrompt)}`}
+                          href={`/app?seed=${encodeURIComponent(task.starterPrompt)}`}
                           className="rounded-ap bg-brand/10 px-3 py-1 text-xs font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
                         >
                           Execute

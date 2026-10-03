@@ -73,7 +73,7 @@ export default function SkillShop({
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder={`Search ${skills.length} flagship skills — EIN, EPK, PRO, release…`}
+            placeholder={`Search ${skills.length} skills — EIN, EPK, PRO, release, booking…`}
             aria-label="Search skills"
             className="w-full rounded-2xl border border-line bg-card py-3.5 pl-12 pr-11 text-base text-ink shadow-sm outline-none transition placeholder:text-ink-faint focus:border-brand/50 focus:shadow-ap"
           />
@@ -89,7 +89,7 @@ export default function SkillShop({
           )}
         </label>
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-          <Chip active={cat === "All"} onClick={() => setCat("All")} label="Flagship" count={skills.length} />
+          <Chip active={cat === "All"} onClick={() => setCat("All")} label="All" count={skills.length} />
           {categories.map(([c, n]) => (
             <Chip key={c} active={cat === c} onClick={() => setCat(c)} label={c} count={n} accent={categoryAccent(c)} />
           ))}
@@ -98,14 +98,15 @@ export default function SkillShop({
 
       <p className="mt-6 text-sm text-ink-faint" aria-live="polite">
         {shown.length === skills.length
-          ? `${skills.length} flagship skills for weekend launch`
-          : `${shown.length} of ${skills.length} flagship skills`}
+          ? `${skills.length} skills — every one runs in your Workspace`
+          : `${shown.length} of ${skills.length} skills`}
       </p>
       {shown.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-line p-12 text-center">
-          <p className="font-display text-lg font-bold text-ink">No flagship skills match “{q}”.</p>
+          <p className="font-display text-lg font-bold text-ink">No skills match “{q}”.</p>
           <p className="mt-1 text-sm text-ink-soft">
-            Try “EIN”, “EPK”, or “PRO” — or browse Lab skills below.
+            Try “EIN”, “EPK”, or “PRO” — or search the{" "}
+            <Link href="/prompts" className="font-semibold text-brand hover:underline">prompt library</Link>.
           </p>
         </div>
       ) : (
@@ -119,9 +120,9 @@ export default function SkillShop({
             <li className="lg:col-span-3 xl:col-span-3">
               <div className="flex h-full flex-col justify-center gap-4 rounded-2xl border border-dashed border-line bg-muted/50 p-6 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="font-display text-lg font-bold text-ink">Need a skill we haven&apos;t shipped yet?</p>
+                  <p className="font-display text-lg font-bold text-ink">Need something more specific?</p>
                   <p className="mt-1 max-w-md text-sm leading-relaxed text-ink-soft">
-                    Soft launch is first-party only — no seller marketplace. Request a skill and we prioritize Lab drops.
+                    Browse the prompt library for hundreds of ready-to-run prompts, or request a new skill and we&apos;ll build it.
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
@@ -131,13 +132,12 @@ export default function SkillShop({
                   >
                     Request a skill
                   </a>
-                  <button
-                    type="button"
-                    onClick={() => setShowLab(true)}
+                  <Link
+                    href="/prompts"
                     className="rounded-ap border border-line bg-card px-4 py-2 text-sm font-semibold text-ink transition hover:border-ink/30"
                   >
-                    Browse Lab
-                  </button>
+                    Browse prompts
+                  </Link>
                 </div>
               </div>
             </li>

@@ -1,158 +1,140 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Clock, Lightning, Sparkle } from "@phosphor-icons/react/dist/ssr";
-import { loadRecordForPage, formatRelative } from "@/lib/record-page";
-import { getFlagshipSkills } from "@/lib/skills/flagship";
-import { skillRunHref } from "@/lib/skills/run";
-import { Badge, Card, EmptyState, Notice, ProgressRing, SectionTitle, StatTile } from "@/components/ui/primitives";
-import { ButtonLink } from "@/components/ui/button";
+import { ArrowRight, CheckCircle, Circle } from "@phosphor-icons/react/dist/ssr";
+import { createServerAuthClient, createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { asIntakeProfile } from "@/lib/intake";
+import { listLibrary } from "@/lib/library/server";
+import type { LibraryItem } from "@/lib/library/map";
+import { buildHome, factsFromLibrary } from "@/lib/home";
+import { getSkill } from "@/lib/skills/catalog";
+import { EmptyState, PageHeader, Panel, ProgressBar, StatTile } from "@/components/console/kit";
 
 export const metadata: Metadata = {
   title: "Home",
-  description: "Your next moves, career progress and latest work on Artispreneur.",
+  description: "Where your career stands and your next three moves.",
 };
-
 export const dynamic = "force-dynamic";
 
-function greeting(): string {
-  const h = new Date().getUTCHours() - 5; // Central time; good enough for a greeting
-  const hour = (h + 24) % 24;
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
-}
-
 export default async function HomePage() {
-  const { record } = await loadRecordForPage();
-  const quickRun = getFlagshipSkills().slice(0, 6);
-  const name = record?.artistName;
-  const count = (n: number | null | undefined) => (n === null || n === undefined ? "—" : n);
+  let library: LibraryItem[] = [];
+  let artistName = "";
+  let hasRecord = false;
+
+  if (isSupabaseConfigured()) {
+    try {
+      const {
+        data: { user },
+      } = await createServerAuthClient().auth.getUser();
+      if (user) {
+        const sb = createServiceClient();
+        const [lib, profile] = await Promise.all([
+          listLibrary(sb, user.id),
+          sb.from("profiles").select("intake").eq("user_id", user.id).maybeSingle(),
+        ]);
+        library = lib;
+        const intake = asIntakeProfile((profile.data as { intake?: unknown } | null)?.intake);
+        artistName = intake?.artistName?.trim() ?? "";
+        hasRecord = Boolean(artistName);
+      }
+    } catch {
+      /* show the starter view rather than an error page */
+    }
+  }
+
+  const view = buildHome(factsFromLibrary(library, hasRecord));
+  const doneCount = view.foundation.filter((f) => f.done).length;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
-      {/* Hero: greeting + record completeness */}
-      <section className="ap-card overflow-hidden">
-        <div className="grid gap-8 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
-          <div>
-            <p className="ap-eyebrow">{greeting()}</p>
-            <h1 className="mt-2 font-display text-3xl font-bold leading-tight text-ink sm:text-[2.6rem]">
-              {name ? <>{name}, here’s your next move.</> : <>Let’s build your business.</>}
-            </h1>
-            <span className="ap-rule mt-4" />
-            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft">
-              {record?.profile
-                ? `Career stage: ${record.profile.careerStage || "not set"}. Goal: ${record.profile.primaryGoal || "not set"}.`
-                : "Set up your artist record once. Every agent reads it, every deliverable builds from it."}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              <ButtonLink href={record?.nextActions[0]?.href ?? "/intake"}>
-                {record?.nextActions[0]?.cta ?? "Start setup"} <ArrowRight className="h-4 w-4" />
-              </ButtonLink>
-              <ButtonLink href="/app/record" variant="secondary">
-                View my record
-              </ButtonLink>
-            </div>
-          </div>
-          <div className="flex items-center gap-5 md:flex-col md:items-center md:text-center">
-            <ProgressRing value={record?.completeness ?? 0} size={112} label="Artist record completeness" />
-            <div>
-              <p className="text-sm font-semibold text-ink">Record strength</p>
-              <p className="text-xs text-ink-soft">
-                {record ? `${record.filledFields}/${record.totalFields} profile facts` : "Sign-in data unavailable"}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+      <PageHeader
+        eyebrow={view.stageLabel}
+        title={artistName ? `Welcome back, ${artistName}` : "Welcome to your workspace"}
+        subtitle={
+          view.wholeness === 1
+            ? "Your foundation is complete. Now add what multiplies it: outreach, press and bookings."
+            : "Finish your foundation first. Everything you add later multiplies it, so it comes first."
+        }
+      />
 
-      {!record && <Notice tone="warn">We couldn’t load your record right now. Your data is safe; try refreshing in a minute.</Notice>}
-
-      {/* Next actions */}
-      <section>
-        <SectionTitle title="Next actions" action={<Link href="/app/marketplace" className="text-sm font-semibold text-brand hover:underline">All skills</Link>} />
-        <ol className="grid gap-3 md:grid-cols-2">
-          {(record?.nextActions ?? []).map((a, i) => (
-            <li key={a.id}>
-              <Link href={a.href} className="ap-card ap-card-interactive flex h-full items-start gap-4 p-5">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink font-display text-sm font-bold text-gold">
-                  {i + 1}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold text-ink">{a.title}</span>
-                  <span className="mt-1 block text-sm text-ink-soft">{a.why}</span>
-                  <span className="mt-3 flex items-center gap-3 text-xs">
-                    <span className="font-semibold text-brand">{a.cta} →</span>
-                    {a.minutes && (
-                      <span className="inline-flex items-center gap-1 text-ink-faint">
-                        <Clock className="h-3.5 w-3.5" /> ~{a.minutes} min
-                      </span>
-                    )}
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Record snapshot */}
-      <section>
-        <SectionTitle title="Your record" />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatTile label="Tracks in catalog" value={count(record?.counts.tracks)} href="/app/catalog" />
-          <StatTile label="Saved outputs" value={count(record?.counts.outputs)} href="/app/library" />
-          <StatTile label="EPKs" value={count(record?.counts.epks)} href="/app/epk" />
-          <StatTile label="Private materials" value={count(record?.counts.materials)} href="/app/profile" />
-        </div>
-      </section>
-
-      <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
-        {/* Recent outputs */}
-        <section>
-          <SectionTitle title="Recent work" action={<Link href="/app/library" className="text-sm font-semibold text-brand hover:underline">Open Library</Link>} />
-          {record && record.recent.length > 0 ? (
-            <Card className="divide-y divide-[var(--ap-line)]">
-              {record.recent.map((r) => (
-                <Link key={`${r.kind}-${r.id}`} href={r.href} className="flex items-center gap-3 px-5 py-4 transition-colors hover:bg-muted">
-                  <Badge tone={r.kind === "epk" ? "red" : "neutral"}>{r.typeLabel}</Badge>
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{r.title}</span>
-                  <span className="shrink-0 text-xs text-ink-faint">{formatRelative(r.updatedAt)}</span>
-                </Link>
-              ))}
-            </Card>
-          ) : (
-            <EmptyState
-              icon={<Sparkle className="h-5 w-5" weight="fill" />}
-              title="Nothing saved yet"
-              description="Run your first skill. The finished deliverable lands here automatically."
-              action={<ButtonLink href={skillRunHref("create-an-artist-bio")} size="sm">Write my bio</ButtonLink>}
-            />
-          )}
-        </section>
-
-        {/* Quick run */}
-        <section>
-          <SectionTitle title="Quick run" />
-          <Card className="p-2">
-            <ul>
-              {quickRun.map((s) => (
-                <li key={s.slug}>
-                  <Link href={skillRunHref(s.slug)} className="flex items-center gap-3 rounded-xl px-3 py-3 transition-colors hover:bg-muted">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gold-soft text-gold-ink">
-                      <Lightning className="h-4 w-4" weight="fill" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-ink">{s.name}</span>
-                      <span className="block truncate text-xs text-ink-soft">~{s.minutes} min · {s.price === "$0" || s.amountCents === 0 ? "Free" : s.price}</span>
-                    </span>
-                    <ArrowRight className="h-4 w-4 text-ink-faint" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Card>
-        </section>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <StatTile value={`${doneCount} of ${view.foundation.length}`} label="foundation steps done" />
+        <StatTile value={library.length} label="saved outputs" />
+        <StatTile value={view.nextActions.length} label="next moves ready" />
       </div>
+
+      <div className="grid gap-6 lg:grid-cols-5">
+        <Panel title="Your next moves" className="lg:col-span-3">
+          <ol className="space-y-3">
+            {view.nextActions.map((a, i) => (
+              <li key={a.skill}>
+                <Link
+                  href={`/app/desks/go?skill=${a.skill}`}
+                  className="group flex items-center gap-4 rounded-ap border border-line bg-bg p-4 transition hover:border-brand/60"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold-soft font-display text-base font-bold text-brand">
+                    {i + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold text-ink">{a.title}</span>
+                    <span className="block text-sm text-ink-soft">{a.why}</span>
+                    <span className="mt-1 block text-xs text-ink-faint">
+                      About {a.minutes} min · {getSkill(a.skill)?.name ?? a.skill} · free
+                    </span>
+                  </span>
+                  <ArrowRight className="h-5 w-5 shrink-0 text-ink-faint transition group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </Panel>
+
+        <Panel title="Your foundation" className="lg:col-span-2">
+          <ProgressBar value={view.wholeness * 100} label="Foundation complete" />
+          <ul className="mt-4 space-y-2.5">
+            {view.foundation.map((f) => (
+              <li key={f.key} className="flex items-start gap-3 text-sm">
+                {f.done ? (
+                  <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" weight="fill" aria-label="Done" />
+                ) : (
+                  <Circle className="mt-0.5 h-5 w-5 shrink-0 text-ink-faint" aria-label="Not done yet" />
+                )}
+                <span>
+                  <span className={f.done ? "font-semibold text-ink" : "font-semibold text-ink-soft"}>{f.label}</span>
+                  <span className="block text-xs text-ink-faint">{f.why}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      </div>
+
+      <Panel
+        title="Recent work"
+        action={library.length > 0 ? <Link href="/app/workspace" className="text-sm font-semibold text-brand hover:underline">Open workspace</Link> : undefined}
+      >
+        {library.length === 0 ? (
+          <EmptyState
+            title="Nothing saved yet"
+            body="Run your first skill and the finished work lands here, saved and ready to reuse."
+            href="/app/marketplace"
+            cta="Browse skills"
+          />
+        ) : (
+          <ul className="divide-y divide-line">
+            {library.slice(0, 5).map((i) => (
+              <li key={i.id}>
+                <Link href={i.href} className="flex items-center gap-3 py-2.5 text-sm transition hover:text-brand">
+                  <span className="rounded bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-soft">{i.typeLabel}</span>
+                  <span className="min-w-0 flex-1 truncate font-medium text-ink">{i.title}</span>
+                  <time className="shrink-0 text-xs text-ink-faint" dateTime={i.updatedAt}>
+                    {new Date(i.updatedAt).toLocaleDateString()}
+                  </time>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
     </div>
   );
 }

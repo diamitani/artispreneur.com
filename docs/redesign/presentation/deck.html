@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Artispreneur — The System of Record for Every Independent Career</title>
+<style>
+:root{
+  --red:#C0272D; --red-deep:#961C21; --gold:#F5C100; --gold-tint:#FFF8D6;
+  --ink:#1A1A1A; --gray:#4A4A4A; --parch:#F9F6EF; --line:#E8E1CF; --white:#fff;
+  --serif:Georgia,'Playfair Display','Liberation Serif','DejaVu Serif',serif;
+  --sans:Arial,'Lato','Inter','Liberation Sans',Helvetica,sans-serif;
+}
+@page{size:13.333in 7.5in;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:13.333in;background:#fff;color:var(--ink);font-family:var(--sans);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.slide{position:relative;width:13.333in;height:7.5in;overflow:hidden;page-break-after:always;break-after:page;background:#fff;padding:.62in .75in .7in}
+.slide:last-child{page-break-after:auto;break-after:auto}
+/* chrome */
+.bar-top{position:absolute;left:0;right:0;top:0;height:.16in;background:var(--red);border-bottom:.04in solid var(--gold)}
+.foot{position:absolute;left:.75in;right:.75in;bottom:.26in;display:flex;justify-content:space-between;align-items:center;font-size:10.5pt;color:var(--gray);letter-spacing:.04em}
+.foot em{font-family:var(--serif);color:var(--red);font-size:12pt}
+.foot .n{font-variant-numeric:tabular-nums}
+.kicker{font-size:11.5pt;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--red)}
+h1,h2,h3{font-family:var(--serif)}
+h2{font-size:36pt;line-height:1.08;letter-spacing:-.01em;margin:.1in 0 .18in;max-width:11.4in}
+.lead{font-size:18pt;line-height:1.45;color:var(--gray);max-width:10.8in}
+b,strong{color:var(--ink)}
+.rule{height:.04in;width:1.1in;background:var(--gold);margin:.14in 0 .2in}
+/* cover + dark */
+.cover{background:var(--red);color:#fff;padding:0}
+.cover .gold-rule{position:absolute;left:0;right:0;top:0;height:.16in;background:var(--gold)}
+.cover .gold-rule.b{top:auto;bottom:0}
+.cover .logo{position:absolute;left:.8in;top:.85in;width:1.5in;height:1.5in;background:#fff;border-radius:50%;padding:.1in}
+.cover .logo img{width:100%;height:100%;object-fit:contain}
+.cover h1{position:absolute;left:.8in;top:2.75in;width:10.5in;font-size:50pt;line-height:1.04;letter-spacing:-.01em}
+.cover .sub{position:absolute;left:.8in;top:5.05in;width:9.8in;font-size:17pt;line-height:1.42;color:#fff;opacity:.95}
+.cover .tag{position:absolute;left:.8in;bottom:.62in;font-family:var(--serif);font-style:italic;font-size:21pt;color:var(--gold)}
+.cover .meta{position:absolute;right:.8in;bottom:.68in;font-size:11.5pt;letter-spacing:.12em;text-transform:uppercase;color:#fff;opacity:.9}
+.dark{background:var(--red);color:#fff}
+.dark h2,.dark>b{color:#fff}.dark .card b,.dark .card h3{color:var(--ink)}.dark .lead b{color:#fff}.dark .kicker{color:var(--gold)}.dark .lead{color:#fff;opacity:.95}
+.dark .foot{color:#fff}.dark .foot em{color:var(--gold)}
+.dark .bar-top{background:var(--gold);border-bottom-color:#fff}
+/* cards */
+.grid{display:grid;gap:.2in}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+.card{background:var(--parch);border-left:.06in solid var(--red);border-radius:.08in;padding:.26in .28in}
+.card h3{font-size:20pt;margin-bottom:.08in}
+.card p,.card li{font-size:14.5pt;line-height:1.42;color:var(--gray)}
+.card .big{font-family:var(--serif);font-size:30pt;color:var(--red);line-height:1;margin-bottom:.06in}
+.snug .card{padding:.15in .26in}.snug .card h3{margin-bottom:.03in}.snug .card p{font-size:13.5pt}.tight td{padding:.075in .16in;font-size:13pt}.stat .card{padding:.14in .24in}.stat .big{font-size:26pt;margin-bottom:.02in}.stat .card p{font-size:13pt}
+.num{font-family:var(--serif);color:var(--red);font-size:30pt;font-weight:700;border-bottom:.04in solid var(--gold);display:inline-block;margin-bottom:.08in;line-height:1.1}
+.tint{background:var(--gold-tint);border:.03in solid var(--gold);border-radius:.1in;padding:.22in .28in}
+.tint .q{font-family:var(--serif);font-size:26pt;color:var(--red);line-height:1.2}
+.pill{display:inline-block;white-space:nowrap;border:.025in solid var(--gold);border-radius:99px;padding:.04in .09in;font-size:10.5pt;font-weight:700;color:var(--ink);background:#fff}
+table{width:100%;border-collapse:collapse;font-size:14pt}
+th{text-align:left;font-size:10.5pt;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--red);padding:.09in .14in}
+td{padding:.13in .16in;border-bottom:.02in solid var(--line);vertical-align:top;line-height:1.35;color:var(--gray)}
+td:first-child{font-weight:700;color:var(--ink)}
+tr:nth-child(even) td{background:var(--parch)}
+.ok{color:#15803D;font-weight:700}.todo{color:var(--red);font-weight:700}
+ul.t{list-style:none}ul.t li{padding-left:.22in;position:relative;margin-bottom:.07in}
+ul.t li:before{content:"";position:absolute;left:0;top:.09in;width:.09in;height:.09in;background:var(--gold);border:.02in solid var(--red);border-radius:50%}
+/* flow diagrams */
+.flow{display:flex;align-items:center;gap:.12in}
+.node{flex:1;background:#fff;border:.025in solid var(--red);border-radius:.1in;padding:.18in .12in;text-align:center;font-size:15pt;font-weight:700;min-height:1.1in;display:flex;flex-direction:column;justify-content:center}
+.node small{display:block;font-weight:400;font-size:12pt;color:var(--gray);margin-top:.03in}
+.node.hot{background:var(--gold-tint);border-color:var(--gold);border-width:.04in}
+.arrow{color:var(--red);font-size:20pt;font-weight:700}
+.record{margin-top:.2in;background:var(--red);color:#fff;border-radius:.1in;padding:.2in .3in;text-align:center;border-bottom:.06in solid var(--gold)}
+.record b{color:#fff;font-family:var(--serif);font-size:24pt}.record p{font-size:15pt;margin-top:.04in;opacity:.95}
+.phase{border-top:.07in solid var(--red);background:var(--parch);border-radius:.06in;padding:.24in .24in;min-height:4.3in}
+.phase .when{font-size:10.5pt;letter-spacing:.14em;text-transform:uppercase;color:var(--red);font-weight:700}
+.phase h3{font-size:19pt;margin:.05in 0 .1in}
+.phase li{font-size:15pt;line-height:1.4;color:var(--gray);margin-bottom:.06in}
+.phase .gate{margin-top:.14in;padding-top:.12in;border-top:.02in solid var(--gold);font-size:13pt;color:var(--ink)}
+.ring{display:grid;grid-template-columns:1fr 1.5in 1fr;grid-template-rows:auto auto;gap:.18in .3in;align-items:center}
+</style></head><body>
+
+<!-- 1. COVER -->
+<section class="slide cover">
+  <div class="gold-rule"></div><div class="gold-rule b"></div>
+  <div class="logo"><img src="../../../public/artispreneur-logo.png" alt="Artispreneur logo: red A in a gold laurel wreath"></div>
+  <h1>The system of record for every independent career.</h1>
+  <p class="sub">The redesign plan: one artist record, a marketplace of skills that finish the job, and agents that act for the artist.</p>
+  <p class="tag">Art Means Business.</p>
+  <p class="meta">Redesign plan · October 2026</p>
+</section>
+
+<!-- 2. POSITIONING -->
+<section class="slide">
+  <div class="bar-top"></div>
+  <p class="kicker">Where we're going</p>
+  <h2>Artispreneur is the Agent of Record for independent artists, labels and managers.</h2>
+  <div class="rule"></div>
+  <p class="lead">One place where the business of music is organized, executed and owned. Like HubSpot's contact record, every tool reads and writes one <b>artist record</b>, so agents never ask twice and outputs never go stale.</p>
+  <div class="tint" style="margin-top:.26in;max-width:9.6in;padding:.16in .26in">
+    <p class="kicker" style="color:var(--gray);font-size:10.5pt">Our promise to artists</p>
+    <p class="q" style="margin-top:.06in">A business that works as hard as you do.</p>
+    <p style="font-size:15pt;color:var(--gray);margin-top:.08in;line-height:1.4">Log in, meet your agent, and run your career like an on-demand label, from first release to full catalog.</p>
+  </div>
+  <div class="grid g4 stat" style="margin-top:.26in">
+    <div class="card"><div class="big">48</div><p>skills that finish the job</p></div>
+    <div class="card"><div class="big">257</div><p>prompts for every career task</p></div>
+    <div class="card"><div class="big">6</div><p>desk agents on one record</p></div>
+    <div class="card"><div class="big">1</div><p>record the artist owns</p></div>
+  </div>
+  <div class="foot"><em>Art Means Business.</em><span class="n">2</span></div>
+</section>
+
+<!-- 3. VALUES -->
+<section class="slide">
+  <div class="bar-top"></div>
+  <p class="kicker">Brand values</p>
+  <h2>Five values decide everything we ship.</h2>
+  <div class="grid g5" style="margin-top:.26in">
+    <div class="card"><div class="num">01</div><h3>Quality</h3><p><b>Outputs worth putting your name on.</b> Premium by default, never a template that looks like a template.</p></div>
+    <div class="card"><div class="num">02</div><h3>Professionalism</h3><p><b>Delivered like a real label.</b> Clean documents, precise language, consistent branding.</p></div>
+    <div class="card"><div class="num">03</div><h3>Accessible</h3><p><b>The industry, brought closer.</b> No gatekeeping. No jargon without an explanation.</p></div>
+    <div class="card"><div class="num">04</div><h3>Effective</h3><p><b>Results, not noise.</b> Fewer, better actions that actually move a career.</p></div>
+    <div class="card"><div class="num">05</div><h3>Fun</h3><p><b>It is already hard out here.</b> Joy in the workflow, so the work gets done.</p></div>
+  </div>
+  <div class="tint" style="margin-top:.3in">
+    <p class="kicker" style="color:var(--gray);font-size:10.5pt;margin-bottom:.08in">The five-question test for everything we ship</p>
+    <div style="display:flex;gap:.1in;flex-wrap:nowrap;justify-content:space-between;gap:.06in">
+      <span class="pill">1 · Is it quality work?</span><span class="pill">2 · Does it look professional?</span><span class="pill">3 · Can any artist use it?</span><span class="pill">4 · Does it produce a result?</span><span class="pill">5 · Is it enjoyable to use?</span>
+    </div>
+  </div>
+  <div class="foot"><em>Art Means Business.</em><span class="n">3</span></div>
+</section>
+
+<!-- 4. THE 0 -->
+<section class="slide">
+  <div class="bar-top"></div>
+  <p class="kicker">One Must Act · the 0</p>
+  <h2>Where we are today: the parts exist, but they don't yet work as one system.</h2>
+  <div class="grid g2" style="margin-top:.2in;grid-template-columns:1.25fr 1fr">
+    <table>
+      <tr><th>Area</th><th>Today</th></tr>
+      <tr><td>App</td><td>43 pages, 60 API routes, 6 desk agents, EPK builder, Academy, directory</td></tr>
+      <tr><td>Skills</td><td>Defined in 4 separate lists that disagreed</td></tr>
+      <tr><td>Access bug</td><td>All free skills read "locked" after one saved result</td></tr>
+      <tr><td>Navigation</td><td>12+ menu items; outputs split across two libraries</td></tr>
+      <tr><td>Prices</td><td>Were inconsistent; now set: All-Access $9.99/month</td></tr>
+      <tr><td>Tests</td><td>Existed, but did not run automatically</td></tr>
+    </table>
+    <div class="card" style="align-self:start">
+      <h3>What this means</h3>
+      <p style="font-size:14pt;line-height:1.5">The 1 is close. A new artist still can't move from <b>"I need X"</b> to <b>"X is done and saved in my workspace"</b> without hitting a fork, a duplicate or a lock.</p>
+      <p style="margin-top:.14in;font-size:12pt">Audited from the code on October 2, 2026.</p>
+    </div>
+  </div>
+  <div class="foot"><em>Art Means Business.</em><span class="n">4</span></div>
+</section>
+
+<!-- 5. SCORECARD -->
+<section class="slide">
+  <div class="bar-top"></div>
+  <p class="kicker">One Must Act · the scorecard</p>
+  <h2>The 100, the 1 and the multipliers.</h2>
+  <div class="grid g2 snug" style="margin-top:.12in;grid-template-columns:1fr 1fr">
+    <div class="card"><div class="big">100</div><h3>The goal (90-day review)</h3>
+      <ul class="t"><li>100 artists each finish 3+ deliverables</li><li>40 return in week 4</li><li>10 become paying artists</li><li>Accepted "99": 85 / 34 / 8</li></ul></div>
+    <div class="card"><div class="big">1</div><h3>The whole</h3>
+      <p>One artist signs up, picks a skill, the skill loads, the agent finishes it, it saves to their workspace, and they can reopen, update and share it the next day. <b>All 48 skills must pass this path.</b></p></div>
+  </div>
+  <table class="tight" style="margin-top:.2in">
+    <tr><th>Multiplier</th><th>What it adds</th><th>Joins</th></tr>
+    <tr><td>Artist record + library</td><td>Every fact and output in one place</td><td>With the 1</td></tr>
+    <tr><td>Marketplace with saved outputs</td><td>Skills, workflows, services people can find and run</td><td>With the 1</td></tr>
+    <tr><td>Agents, living projects, sharing</td><td>Agents that know the artist; outputs that update; links that bring new artists</td><td>After the 1</td></tr>
+    <tr><td>Voice, ads, new connectors</td><td>Reach, before the foundation is whole</td><td>Deferred</td></tr>
+  </table>
+  <div class="foot"><em>Art Means Business.</em><span class="n">5</span></div>
+</section>
+
+<!-- 6. PRODUCT MODEL -->
+<section class="slide">
+  <div class="bar-top"></div>
+  <p class="kicker">Product model</p>
+  <h2>Everything connects to one artist record.</h2>
+  <div class="flow" style="margin-top:.3in">
+    <div class="node">Marketplace<small>Skills, workflows, services</small></div><span class="arrow">→</span>
+    <div class="node">Agents<small>Desks that run the job</small></div><span class="arrow">→</span>
+    <div class="node">Library<small>Every output, saved and versioned</small></div><span class="arrow">→</span>
+    <div class="node">Share<small>Public links, views, downloads</small></div>
+  </div>
+  <div class="record"><b>Artist record: the system of record</b><p>Facts, links, releases, contacts, goals. When a fact changes, every output that uses it shows an update.</p></div>
+  <p class="lead" style="margin-top:.28in;font-size:15pt">Agents are a feature inside this system, not the whole product. The record and the library are what make an artist stay.</p>
+  <div class="foot"><em>Art Means Business.</em><span class="n">6</span></div>
+</section>
+
+<!-- 7. FLOW + NAV -->
+<section class="slide">
+  <div class="bar-top"></div>
+  <p class="kicker">Site flow</p>
+  <h2>One loop, five doors: 12+ menu items become 5.</h2>
+  <div class="flow" style="margin-top:.4in">
+    <div class="node">Visit<small>or open a shared EPK</small></div><span class="arrow">→</span>
+    <div class="node">Sign up</div><span class="arrow">→</span>
+    <div class="node">Pick a goal</div><span class="arrow">→</span>
+    <div class="node">Run a skill</div><span class="arrow">→</span>
+    <div class="node hot">Saved to Workspace</div><span class="arrow">→</span>
+    <div class="node">Share or update</div><span class="arrow">→</span>
+    <div class="node">Next action</div>
+  </div>
+  <div class="grid g5" style="margin-top:.5in">
+    <div class="card"><h3>Home</h3><p>Goal and progress, next 3 actions, stage checklist</p></div>
+    <div class="card"><h3>Workspace</h3><p>Artist record, saved outputs, projects, contacts, catalog</p></div>
+    <div class="card"><h3>Marketplace</h3><p>Skills, workflows, services, Academy</p></div>
+    <div class="card"><h3>Agents</h3><p>Chat, desks, sub-agents, directory search</p></div>
+    <div class="card"><h3>Settings</h3><p>Account, billing, connections, data and privacy</p></div>
+  </div>
+  <div class="foot"><em>Art Means Business.</em><span class="n">7</span></div>
+</section>
+
+<!-- 8. MARKETPLACE -->
+<section class="slide dark">
+  <div class="bar-top"></div>
+  <p class="kicker">Marketplace</p>
+  <h2>48 skills and 257 prompts, all runnable today.</h2>
+  <div class="grid g3" style="margin-top:.22in">
+    <div class="card" style="background:#fff"><div class="big">48</div><h3>Skills</h3><p>One job, one saved deliverable: EPK, bio, split sheet, EIN, LLC, PR campaign, booking, budgets, contract explainer and more. Free for signed-in members.</p></div>
+    <div class="card" style="background:#fff"><div class="big">257</div><h3>Prompts</h3><p>20 categories from brand and songwriting to royalties and sync. Copy anywhere, or <b>Run with Artie</b> and the agent fills in your details from your record.</p></div>
+    <div class="card" style="background:#fff"><div class="big">3</div><h3>Shelves</h3><p><b>Skills</b> finish one job. <b>Workflows</b> chain skills toward a goal. <b>Services</b> book a human expert, saved to the same library.</p></div>
+  </div>
+  <p class="lead" style="margin-top:.34in;font-size:15pt">Every card shows what you get, the time it takes, what you need ready, and one button: <b>Run it.</b> Before this change only 12 skills could actually run.</p>
+  <div class="foot"><em>Art Means Business.</em><span class="n">8</span></div>
+</section>
+
+<!-- 9. LIVING PROJECTS -->
+<section class="slide">
+  <div class="bar-top"></div>
+  <p class="kicker">Living projects · the EPK model</p>
+  <h2>An output is a project that updates, not a file you redo.</h2>
+  <div class="grid g2" style="margin-top:.2in;grid-template-columns:1.1fr .9fr">
+    <div>
+      <div class="grid snug" style="gap:.1in">
+        <div class="card"><h3>1 · Saved automatically</h3><p>Tagged with the skill, date and version.</p></div>
+        <div class="card"><h3>2 · Built from the artist record</h3><p>Name, links and latest release fill in on their own.</p></div>
+        <div class="card"><h3>3 · Updatable</h3><p>New release? "2 updates available." One click rebuilds it; the old version is kept.</p></div>
+        <div class="card"><h3>4 · Shareable and scored</h3><p>Public link with view counts, downloads, and a readiness score with next actions.</p></div>
+      </div>
+    </div>
+    <div class="tint" style="align-self:start">
+      <p class="kicker" style="color:var(--gray);font-size:10.5pt">Already live: the EPK builder</p>
+      <ul class="t" style="margin-top:.12in;font-size:15pt;line-height:1.42;color:var(--gray)">
+        <li>Design System v2 template, 5 audience types</li>
+        <li>Live preview before you build</li>
+        <li>Readiness score 0–100, "Label-Grade" at 90+</li>
+        <li>Facts only: no invented stats, quotes or contacts</li>
+        <li>Web page + 3-page print PDF</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><em>Art Means Business.</em><span class="n">9</span></div>
+</section>
+
+<!-- 10. DESIRE LOOPS -->
+<section class="slide">
+  <div class="bar-top"></div>
+  <p class="kicker">Desire and incentive</p>
+  <h2>People return because it moves their career forward, not because it nags.</h2>
+  <div class="grid g2" style="margin-top:.2in">
+    <div class="card"><h3>Personal loop: progress</h3>
+      <p style="font-size:15pt">Finish a deliverable → <b>progress rises</b> (score and stage) → <b>the next action is clear</b> → run the next skill.</p></div>
+    <div class="card"><h3>Growth loop: sharing</h3>
+      <p style="font-size:15pt">Finish a deliverable → <b>share the link</b> (EPK, profile, one-sheet) → <b>others view and join</b> → new artists sign up.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:.24in">
+    <div><p class="kicker" style="margin-bottom:.1in">Incentives that build desire</p>
+      <ul class="t" style="font-size:15pt;line-height:1.42;color:var(--gray)"><li>Visible progress and career stage</li><li>Milestones tied to real actions: "First EPK shared"</li><li>Proof it works: "Your EPK was viewed 14 times"</li><li>Referral credit only after a referred artist saves work</li></ul></div>
+    <div><p class="kicker" style="margin-bottom:.1in">Rules that keep it positive</p>
+      <ul class="t" style="font-size:15pt;line-height:1.42;color:var(--gray)"><li>No streak-shaming, fake countdowns or guilt</li><li>At most one email a week unless the artist wants more</li><li>Rewards come from progress, not time in the app</li><li>Every number shown is real</li></ul></div>
+  </div>
+  <div class="foot"><em>Art Means Business.</em><span class="n">10</span></div>
+</section>
+
+<!-- 11. SKILLS WORK -->
+<section class="slide">
+  <div class="bar-top"></div>
+  <p class="kicker">Priority one</p>
+  <h2>The skills must work and load. Every time.</h2>
+  <table style="margin-top:.18in">
+    <tr><th>Check</th><th>What it guarantees</th><th>Status</th></tr>
+    <tr><td>One skill catalog</td><td>Skills defined once; folders and registry can't drift (CI fails if they do)</td><td class="ok">Done</td></tr>
+    <tr><td>One access rule</td><td>Billing and chat agree: free skills never lock</td><td class="ok">Done</td></tr>
+    <tr><td>Every skill complete</td><td>Product, playbook, starter, inputs and deliverables present</td><td class="ok">Done</td></tr>
+    <tr><td>All skills runnable</td><td>No "coming soon" blocks; 48 of 48 open their desk</td><td class="ok">Done</td></tr>
+    <tr><td>Tests in CI</td><td>23 tests run on every pull request before the build</td><td class="ok">Done</td></tr>
+    <tr><td>End-to-end runner</td><td>Each skill runs on a sample artist and saves an output</td><td class="todo">Next</td></tr>
+    <tr><td>Live health check</td><td>Admin view of each skill's failure rate</td><td class="todo">Next</td></tr>
+  </table>
+  <div class="foot"><em>Art Means Business.</em><span class="n">11</span></div>
+</section>
+
+<!-- 12. BUILD PLAN -->
+<section class="slide">
+  <div class="bar-top"></div>
+  <p class="kicker">Build plan</p>
+  <h2>Four phases. Each ends at a gate before the next begins.</h2>
+  <div class="grid g4" style="margin-top:.2in">
+    <div class="phase"><div class="when">Phase 1 · Oct 2026</div><h3>Skills work</h3><ul class="t"><li>Access fix, tests in CI</li><li>One catalog, all runnable</li><li>End-to-end runner</li></ul><div class="gate"><b>Gate:</b> 48 of 48 skills pass in production</div></div>
+    <div class="phase"><div class="when">Phase 2 · Nov 2026</div><h3>Workspace + marketplace</h3><ul class="t"><li>Artist record, unified library</li><li>Marketplace shelves with previews</li><li>5-item navigation</li></ul><div class="gate"><b>Gate:</b> first saved output in under 10 minutes</div></div>
+    <div class="phase"><div class="when">Phase 3 · Dec 2026</div><h3>Agents + living projects</h3><ul class="t"><li>Agents read the record</li><li>"Updates available"</li><li>First workflow: release rollout</li></ul><div class="gate"><b>Gate:</b> 4-step rollout saves all 4 outputs</div></div>
+    <div class="phase"><div class="when">Phase 4 · Q1 2027</div><h3>Desire + sharing</h3><ul class="t"><li>Share links with view counts</li><li>Milestones</li><li>Referral credit</li></ul><div class="gate"><b>Gate:</b> week-4 return rises, no spam</div></div>
+  </div>
+  <div class="foot"><em>Art Means Business.</em><span class="n">12</span></div>
+</section>
+
+<!-- 13. SHIPPED -->
+<section class="slide">
+  <div class="bar-top"></div>
+  <p class="kicker">Progress</p>
+  <h2>Already built and tested.</h2>
+  <div class="grid g3" style="margin-top:.2in">
+    <div class="card"><h3>EPK builder v3</h3><p>Design System v2, five templates, readiness score, quality gates, live preview, 3-page PDF. 11 engine tests.</p></div>
+    <div class="card"><h3>48 skills, all open</h3><p>15 skills promoted from the agent library, 3 duplicates aliased, free-skill lock fixed, counts generated automatically.</p></div>
+    <div class="card"><h3>Prompt library</h3><p>257 prompts at /prompts: search, filter, copy, or run with Artie.</p></div>
+    <div class="card"><h3>One Must Act</h3><p>The theory as a portable skill plus a calculator with tests; applied inside the EPK readiness score.</p></div>
+    <div class="card"><h3>Brand in the product</h3><p>Brand values in code; the agent runs the five-question test before handing over work.</p></div>
+    <div class="card"><h3>Architecture package</h3><p>11 documents in the repo: PRD, sitemap, spec, architecture, brand, setup, build log, review.</p></div>
+  </div>
+  <p class="lead" style="margin-top:.42in;font-size:16pt"><b>23 automated tests pass</b> and run on every pull request. Typecheck and lint are clean.</p>
+  <div class="foot"><em>Art Means Business.</em><span class="n">13</span></div>
+</section>
+
+<!-- 14. DECISIONS -->
+<section class="slide">
+  <div class="bar-top"></div>
+  <p class="kicker">What we need from you</p>
+  <h2>Pricing is set. Two decisions and one action.</h2>
+  <div class="grid g3" style="margin-top:.2in">
+    <div class="card"><div class="num">&#10003;</div><h3>Pricing is set</h3><p>All-Access is $9.99/month for artists. Label is $99/month per seat.</p></div>
+    <div class="card"><div class="num">1</div><h3>Review the new navigation</h3><p>Home, Workspace, Marketplace, Agents, Settings: built; check it signed in.</p></div>
+    <div class="card"><div class="num">2</div><h3>Confirm the 100 targets</h3><p>100 artists, 3+ deliverables each, 40 return, 10 pay.</p></div>
+  </div>
+  <div class="tint" style="margin-top:.6in">
+    <p class="kicker" style="color:var(--gray);font-size:10.5pt">The one next action</p>
+    <p class="q" style="margin-top:.06in;font-size:20pt">Deploy the skill fixes, then run a test account through two skills in production.</p>
+    <p style="font-size:13pt;color:var(--gray);margin-top:.08in">Owner: Patrick · Due: October 5, 2026 · Proof: both deliverables appear in the account's library.</p>
+  </div>
+  <div class="foot"><em>Art Means Business.</em><span class="n">14</span></div>
+</section>
+
+<!-- 15. CLOSE -->
+<section class="slide cover">
+  <div class="gold-rule"></div><div class="gold-rule b"></div>
+  <div class="logo" style="top:.85in"><img src="../../../public/artispreneur-logo.png" alt="Artispreneur logo"></div>
+  <h1 style="top:2.9in;font-size:44pt">A business that works as hard as you do.</h1>
+  <p class="sub" style="top:4.45in">Quality · Professionalism · Accessible · Effective · Fun</p>
+  <p class="tag">Art Means Business.</p>
+  <p class="meta">artispreneur.com</p>
+</section>
+
+</body></html>

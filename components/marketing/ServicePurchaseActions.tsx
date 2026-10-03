@@ -9,7 +9,6 @@ import {
 import { CheckoutButton } from "@/components/billing/CheckoutButton";
 import { formatPrice } from "@/components/billing/format";
 import { getSkill } from "@/lib/skills/catalog";
-import { isFlagshipSkill } from "@/lib/skills/flagship";
 
 interface ServicePurchaseActionsProps {
   serviceSlug: string;
@@ -83,23 +82,8 @@ export async function ServicePurchaseActions({
     );
   }
 
-  // WL-2: Lab skills stay visible but do not deep-link a runnable desk.
-  if (getSkill(product.slug) && !isFlagshipSkill(product.slug)) {
-    return (
-      <div className={s.wrapper}>
-        <span className={`${s.primary} pointer-events-none opacity-70`}>Coming soon in Lab</span>
-        <Link href={`/services#request-skill`} className={s.secondary}>
-          Request this skill
-        </Link>
-        <Link href="/services" className={s.secondary}>
-          Browse flagship
-        </Link>
-      </div>
-    );
-  }
-
   const priceLabel = formatPrice(product.amountCents, product.currency);
-  // Flagship only: open the desk that runs the skill, with the starter queued.
+  // Every catalog skill: open the desk that runs it, with the starter queued.
   const runHref = getSkill(product.slug) ? `/app/desks/go?skill=${product.slug}` : "/app";
   const signinHref = `/login?next=${encodeURIComponent(`/services/${serviceSlug}`)}`;
   const freeSkill = isFreeSkillProduct(product);

@@ -112,6 +112,9 @@ const ENDPOINT_LIMITS: Record<string, { minute: number; hour: number }> = {
   // Integration status checks and connect/disconnect actions.
   integrations: { minute: 30, hour: 300 },
   "integrations-connect": { minute: 10, hour: 100 },
+  // Custom GPT connection: reads and saves of documents.
+  gpt: { minute: 30, hour: 300 },
+  "gpt-key": { minute: 5, hour: 20 },
 };
 
 export interface EndpointRateCheck {

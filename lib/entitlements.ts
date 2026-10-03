@@ -3,7 +3,7 @@
  *
  * Tier model (Phase 2 — Patrick's locked pricing 2026-09-18):
  *   free       $0            — previews, directory, Academy previews
- *   all_access $99/year      — unlimited service runs, CSV export, 5x token budget (annual only)
+ *   all_access $9.99/month   — unlimited service runs, CSV export, 5x token budget (monthly)
  *   label      $99/mo/seat   — all of All-Access + roster dashboard, team
  *                              seats, consolidated royalty analytics
  *

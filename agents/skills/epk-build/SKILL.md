@@ -2,46 +2,47 @@
 skill_id: epk-build
 title: EPK Build
 owner_agent: epk-builder
-version: 1.0
+version: 2.0
 output_schema: schemas/agent-output.schema.json
 ---
 
 # SKILL.md — EPK Build
 
 ## Purpose
-Assemble a complete, submission-ready electronic press kit from artist assets, story, and brand positioning.
+Assemble a complete, submission-ready electronic press kit from artist assets, story, and brand positioning — rendered with EPK Design System v2 as a standalone web page and a 3-page print PDF.
+
+Implements `agents/skills/create-an-epk/references/epk-agent.SKILL.md` and `epk-generator.SKILL.md` via `lib/epk/epk-builder-engine.ts`.
 
 ## When to use
-New EPK needed, or existing EPK needs a refresh for a specific campaign (release, booking, press).
+New EPK needed, or an existing EPK needs a refresh for a specific campaign (release, booking, press, brand).
 
 ## Inputs
-- `artist_context`: ArtistContext (brand positioning if available)
-- `assets`: list of available links/files (photos, music, socials)
-- `purpose`: enum: release | booking | press | general
+- Required: `artistName`, `genreMain`, `emailAddress` (the artist's real booking address)
+- Recommended: `heroImageUrl` (https), latest release (`releases[]`), at least one streaming link, `currentCity`, `yearStarted`, `artistType[]`
+- Optional: `legalName`, `draftBio`, `artistIdentity`, `releases[]`, `popularTracks[]`, `pressQuotes[]` (exact quote + outlet), `pressLinks[]`, `shows[]`, `highlights[]`, `socialStats[]`, riders, manager/label, `accentColor`
+- `template`: `general` | `booking` | `media` | `brand` | `one_sheeter`
 
 ## Steps
-1. Pull brand positioning from ArtistContext; if missing, flag and suggest routing to brand-strategist first.
-2. Draft 3 bio lengths: 1-sentence, 1-paragraph, full bio.
-3. Build asset checklist: press photo (high-res), logo, music links, socials, press quotes, tour dates if relevant — mark each present/missing.
-4. Draft the one-sheet summary combining bio + highlights + links.
-5. Save as a Project record (type=epk) with checklist and assets array.
-6. Flag missing high-priority assets as the next_action.
+1. Pull brand positioning from ArtistContext; if missing, suggest routing to brand-strategist first.
+2. Gather only confirmed facts. If the three required fields are missing, ask for exactly those.
+3. Call `build_complete_epk` with every confirmed fact.
+4. Read `qa`: fix any `errors`, then tell the artist each `warning` and `assumption` in plain words.
+5. Point the artist to My EPKs (`/app/epk`) to preview, download HTML/PDF/CSV and share.
+6. Set `next_action` to the highest-priority QA warning (usually press photo or latest release).
 
 ## Output fields
-- `structured_result`: Project object (type=epk) with bios, checklist, one-sheet text
-- `next_action`: highest priority missing asset or approval step
-
-## References
-- schemas/project.schema.json
+- `structured_result`: saved EPK id, template, qa report
+- `next_action`: the top QA warning, or "Review and share your EPK" when there are none
 
 ## Example
 
 **Input:**
 ```
-purpose=booking; assets=[spotify link, 2 photos, no logo]
+template=booking; artistName='Solis'; genreMain='Indie R&B'; emailAddress='solis@example.com'
 ```
 
 **Output:**
 ```
-{checklist: [{item:'logo', done:false}, ...], next_action: 'Upload a logo/press photo — currently missing'}
+{saved:true, qa:{passed:true, warnings:['No press photo supplied…','No releases entered…']},
+ next_action:'Add a high-res press photo link'}
 ```

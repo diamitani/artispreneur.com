@@ -1,7 +1,7 @@
 # ============================================================================
 # Artispreneur CI — quality gate on every push and pull request.
 #
-# Pipeline: install → lint → typecheck → build
+# Pipeline: install → lint → typecheck → tests → build
 # Runs on: every push to main, every PR targeting main
 # Caching: node_modules keyed on lockfile hash (~60s restore vs ~90s install)
 #
@@ -24,7 +24,7 @@ env:
 
 jobs:
   quality:
-    name: Lint → Typecheck → Build
+    name: Lint → Typecheck → Tests → Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -46,6 +46,9 @@ jobs:
 
       - name: Typecheck
         run: npx tsc --noEmit
+
+      - name: Tests (skills load, EPK engine, One Must Act)
+        run: npm test
 
       - name: Build
         run: npm run build

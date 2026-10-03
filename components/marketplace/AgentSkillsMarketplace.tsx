@@ -141,7 +141,7 @@ export default function AgentSkillsMarketplace({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {filteredSkills.map((skill) => {
           const isFlagship = isFlagshipSkill(skill.slug);
-          const isRunnable = Boolean(getSkill(skill.slug) && isFlagship);
+          const isRunnable = Boolean(getSkill(skill.slug));
           const isFree = skill.amountCents === 0 || skill.blurb.toLowerCase().includes("free") || skill.slug.includes("ein");
           const priceLabel = isFree ? "Free" : `$${(skill.amountCents / 100).toFixed(0)}`;
 

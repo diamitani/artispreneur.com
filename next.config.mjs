@@ -23,11 +23,19 @@ const nextConfig = {
       "business-plan": "write-a-business-plan",
       "royalty-registration": "register-with-pro",
     };
-    return Object.entries(map).map(([from, to]) => ({
+    const services = Object.entries(map).map(([from, to]) => ({
       source: `/services/${from}`,
       destination: `/services/${to}`,
       permanent: true,
     }));
+    // Console: 12+ menu items became 5 doors. Old routes forward (temporary, so
+    // they are easy to reverse); /app/epk, /app/catalog and /app/projects still work directly.
+    const console = [
+      { source: "/app/overview", destination: "/app/home" },
+      { source: "/app/agent-services", destination: "/app/marketplace" },
+      { source: "/app/profile", destination: "/app/workspace?tab=record" },
+    ].map((r) => ({ ...r, permanent: false }));
+    return [...services, ...console];
   },
   webpack: (config, { isServer, webpack }) => {
     if (!isServer) {

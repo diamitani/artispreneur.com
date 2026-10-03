@@ -1,68 +1,64 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, GraduationCap, Handshake, UsersThree } from "@phosphor-icons/react/dist/ssr";
-import { getSkills } from "@/lib/skills/catalog";
-import { isFlagshipSkill, FLAGSHIP_SLUGS } from "@/lib/skills/flagship";
-import { skillRunHref, skillRunLabel } from "@/lib/skills/run";
-import { getSection } from "@/lib/ia";
-import { PageHeader, SubNav } from "@/components/ui/primitives";
-import MarketplaceClient, { type MarketSkill } from "@/components/marketplace/MarketplaceClient";
+import { BookOpen, ChatText, Handshake, Lightning } from "@phosphor-icons/react/dist/ssr";
+import type { Icon } from "@phosphor-icons/react";
+import AgentSkillsMarketplace from "@/components/marketplace/AgentSkillsMarketplace";
+import { PROMPT_COUNT } from "@/lib/prompts";
+import { MARKETPLACE_SKILL_COUNT } from "@/lib/products";
 
 export const metadata: Metadata = {
   title: "Marketplace",
-  description: "Run a skill and get a finished, saved deliverable — EPKs, bios, split sheets, EIN, PRO registration and more.",
+  description: "Skills, prompts, courses and services for every part of your music career.",
 };
 
+const SHELVES: { icon: Icon; name: string; body: string; href?: string; cta: string }[] = [
+  { icon: Lightning, name: "Skills", body: `${MARKETPLACE_SKILL_COUNT} skills that finish one job and save the result. Free for members.`, href: "#skills", cta: "Browse below" },
+  { icon: ChatText, name: "Prompts", body: `${PROMPT_COUNT} ready-to-run prompts. Run one with Artie or copy it anywhere.`, href: "/prompts", cta: "Open prompts" },
+  { icon: BookOpen, name: "Academy", body: "Courses and lessons that explain how the industry actually works.", href: "/academy", cta: "Open Academy" },
+  { icon: Handshake, name: "Services", body: "A human expert for what agents can't do. Request one and we'll set it up.", href: "/services#request-skill", cta: "Request a service" },
+];
+
 export default function MarketplacePage() {
-  const order = new Map<string, number>(FLAGSHIP_SLUGS.map((s, i) => [s, i]));
-  const skills: MarketSkill[] = getSkills()
-    .map((s) => ({
-      slug: s.slug,
-      name: s.name,
-      tagline: s.tagline,
-      category: s.category,
-      icon: s.icon,
-      minutes: s.minutes,
-      deliverables: s.deliverables.slice(0, 3),
-      price: s.amountCents === 0 ? "Free" : s.price,
-      flagship: isFlagshipSkill(s.slug),
-      runHref: skillRunHref(s.slug),
-      runLabel: skillRunLabel(s.slug),
-      detailHref: `/services/${s.slug}`,
-    }))
-    .sort((a, b) => (order.get(a.slug) ?? 99) - (order.get(b.slug) ?? 99));
-
-  const section = getSection("marketplace");
-  const shelves = [
-    { href: "/services", icon: Handshake, title: "Human services", body: "Book an expert for a mix review, legal check or PR campaign." },
-    { href: "/directory", icon: UsersThree, title: "Industry directory", body: "Find curators, venues, press and labels. Contacts free when signed in." },
-    { href: "/academy", icon: GraduationCap, title: "Academy", body: "Short lessons on the business behind every skill." },
-  ];
-
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10">
-      <PageHeader
-        eyebrow="Marketplace"
-        title="Pick a job. Get it done."
-        description="Every skill ends in a finished deliverable saved to your Library, built from your artist record."
-      />
-      <SubNav label="Marketplace pages" active="/app/marketplace" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
-      <MarketplaceClient skills={skills} />
-      <section aria-labelledby="more-shelves" className="pt-2">
-        <h2 id="more-shelves" className="mb-4 font-display text-xl font-bold text-ink">More ways to get it done</h2>
-        <div className="grid gap-3 md:grid-cols-3">
-          {shelves.map((s) => (
-            <Link key={s.href} href={s.href} className="ap-card ap-card-interactive flex flex-col p-5">
-              <s.icon className="h-6 w-6 text-brand" />
-              <p className="mt-3 font-semibold text-ink">{s.title}</p>
-              <p className="mt-1 text-sm text-ink-soft">{s.body}</p>
-              <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">
-                Open <ArrowRight className="h-4 w-4" />
-              </span>
-            </Link>
+    <div>
+      <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">Marketplace</p>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {SHELVES.map((s) => (
+            <li key={s.name}>
+              <Link href={s.href ?? "#"} className="group flex h-full flex-col rounded-ap border border-line bg-card p-4 shadow-ap transition hover:border-brand/60">
+                <s.icon className="h-6 w-6 text-brand" weight="duotone" aria-hidden />
+                <span className="mt-2 font-display text-lg font-bold text-ink">{s.name}</span>
+                <span className="mt-1 flex-1 text-sm text-ink-soft">{s.body}</span>
+                <span className="mt-3 text-sm font-semibold text-brand group-hover:underline">{s.cta}</span>
+              </Link>
+            </li>
           ))}
+        </ul>
+      </div>
+      <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+        <div className="flex flex-col gap-3 rounded-ap border border-gold/60 bg-gold-soft/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-display text-lg font-bold text-ink">Take it with you</p>
+            <p className="text-sm text-ink-soft">
+              Download every skill and prompt, with ready-made setups for ChatGPT, Claude, Cursor and more.
+            </p>
+          </div>
+          <a
+            href="/api/skills/export-all"
+            download
+            className="inline-flex shrink-0 items-center justify-center rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep"
+          >
+            Download everything (.zip)
+          </a>
         </div>
-      </section>
+      </div>
+      <div id="skills">
+        <AgentSkillsMarketplace
+          title="Skills"
+          subtitle="Pick a job. The right agent runs it with you and saves the finished work to your workspace."
+        />
+      </div>
     </div>
   );
 }

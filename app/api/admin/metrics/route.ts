@@ -115,7 +115,7 @@ export async function GET() {
 
     // MRR estimate
     const mrr =
-      (tiers.all_access || 0) * (99 / 12) + // $99/year = $8.25/mo
+      (tiers.all_access || 0) * 9.99 + // $9.99/month (earlier annual subscribers are approximated at the same rate)
       (tiers.label || 0) * 99; // $99/mo/seat
 
     return NextResponse.json({

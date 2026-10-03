@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SectionHeading } from "@/components/marketing/SectionHeading";
+import { DirectoryShowcase } from "@/components/marketing/DirectoryShowcase";
 import {
   ArrowRight,
   Books,
@@ -122,6 +124,9 @@ export default function MarketingHome() {
             </div>
           </div>
         </div>
+
+        {/* 5 Core Brand Values & Live Reference EPK (HubSpot for Artists) */}
+        <BrandValuesSection />
       </section>
 
       {/* ───────────────────────── Proof strip ───────────────────────── */}
