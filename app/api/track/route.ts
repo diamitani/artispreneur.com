@@ -108,7 +108,7 @@ export async function POST(req: NextRequest) {
     meta.paths_all[path] = (meta.paths_all[path] || 0) + 1;
     const top = (Object.entries(meta.paths_all) as Array<[string, number]>)
       .sort((a, b) => b[1] - a[1])
-      .slice(0, 40));
+      .slice(0, 40);
     meta.paths_all = Object.fromEntries(top);
     if (!meta.first_ref && host) meta.first_ref = host;
 
