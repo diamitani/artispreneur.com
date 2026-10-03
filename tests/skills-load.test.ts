@@ -9,12 +9,12 @@ console.log("=======================================================");
 
 const skills = getSkills();
 console.log(`▶ Total skills loaded: ${skills.length}`);
-assert.equal(skills.length, 33, "Exactly 33 Artist Shop skills must be loaded in the catalog");
+assert.ok(skills.length >= 33, "At least the 33 launch Artist Shop skills must be loaded in the catalog");
 
 // Test 1: Every marketplace skill in PRODUCTS has a matching package
 const marketplaceProducts = PRODUCTS.filter(isMarketplaceSkillProduct);
 console.log(`▶ Total marketplace products in products.ts: ${marketplaceProducts.length}`);
-assert.equal(marketplaceProducts.length, 33, "Marketplace products count must equal 33");
+assert.equal(marketplaceProducts.length, skills.length, "Marketplace products count must equal loaded skills count");
 
 for (const product of marketplaceProducts) {
   const skill = getSkill(product.slug);
@@ -28,7 +28,7 @@ for (const product of marketplaceProducts) {
   assert.ok(skill.playbook.length > 50, `Playbook must have substantial instructions for ${product.slug}`);
   assert.ok(skill.starter.length > 10, `Starter prompt must be non-empty for ${product.slug}`);
 }
-console.log("  ✅ [PASS] All 33 skills have complete packages, playbooks, and match products.ts");
+console.log(`  ✅ [PASS] All ${marketplaceProducts.length} skills have complete packages, playbooks, and match products.ts`);
 
 // Test 2: Desk coverage
 const desks = ["main", "business", "press", "release", "booking", "content"] as const;
@@ -88,7 +88,7 @@ const paidLockedAccess = canRunSkill({
 });
 assert.equal(paidLockedAccess, "locked", "Unpurchased paid product with 0 remaining quota must return locked");
 
-console.log("  ✅ [PASS] Entitlement rules verified across all 33 skills (subscription, owned, free, preview, locked)");
+console.log(`  ✅ [PASS] Entitlement rules verified across all ${skills.length} skills (subscription, owned, free, preview, locked)`);
 
 console.log("=======================================================");
 console.log("   ALL SKILL INTEGRITY TESTS PASSED SUCCESSFULLY!      ");
