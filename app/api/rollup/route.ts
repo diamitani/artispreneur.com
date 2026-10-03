@@ -68,12 +68,12 @@ export async function GET(req: NextRequest) {
     };
 
     // Pull visitors active on/after the target day (paginated; table is small).
-    let rows: Array<{ first_seen: string; last_seen: string; meta: any }> = [];
+    let rows: Array<{ visitor_id: string; first_seen: string; last_seen: string; meta: any }> = [];
     let offset = 0;
     const limit = 2000;
     for (;;) {
       const url =
-        `${SUPABASE_URL}/rest/v1/visitors?select=first_seen,last_seen,meta` +
+        `${SUPABASE_URL}/rest/v1/visitors?select=visitor_id,first_seen,last_seen,meta` +
         `&last_seen=gte.${encodeURIComponent(start.toISOString())}` +
         `&order=last_seen.asc&limit=${limit}&offset=${offset}`;
       const res = await fetch(url, { headers });
@@ -95,6 +95,7 @@ export async function GET(req: NextRequest) {
     const refs: Record<string, number> = {};
 
     for (const r of rows) {
+      if (r.visitor_id && r.visitor_id.startsWith("test-")) continue; // synthetic beacons
       const firstDay = ctDate(r.first_seen);
       const lastDay = ctDate(r.last_seen);
       if (firstDay === target) newVisitors += 1;
