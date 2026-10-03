@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "precommit": "bash scripts/check-dead-tokens.sh",
-    "test": "tsx --conditions=react-server tests/catana-dsp-e2e.ts && tsx --conditions=react-server scripts/qa/catana-qa.ts && node tests/harness/hub.test.mjs && tsx --test tests/epk/epk-builder.test.ts tests/one-must-act.test.ts tests/skills-load.test.ts tests/library-home.test.ts",
+    "test": "tsx --conditions=react-server tests/catana-dsp-e2e.ts && tsx --conditions=react-server scripts/qa/catana-qa.ts && node tests/harness/hub.test.mjs && tsx --test tests/epk/epk-builder.test.ts tests/one-must-act.test.ts tests/skills-load.test.ts tests/library-home.test.ts tests/export-pack.test.ts",
     "evals": "tsx scripts/evals/run.ts",
     "rag:export": "tsx scripts/rag/export-corpus.ts",
     "rag:eval": "tsx scripts/rag/eval-rag.ts",
@@ -16,7 +16,8 @@
     "test:epk:render": "tsx tests/epk/render-check.ts",
     "test:oma": "tsx --test tests/one-must-act.test.ts",
     "epk:preview": "tsx scripts/build-epk-preview.ts",
-    "prompts:build": "tsx scripts/build-prompt-library.ts"
+    "prompts:build": "tsx scripts/build-prompt-library.ts",
+    "export:build": "tsx scripts/build-portable-skills.ts"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.81",

@@ -24,6 +24,8 @@ Academy dashboard (`/academy/dashboard`) moves under Marketplace → Academy she
 `GET /api/library` are live in code. `/app/overview`, `/app/agent-services` and `/app/profile`
 forward to them (temporary redirects). `/app/epk`, `/app/catalog`, `/app/projects` and `/app/desks` still work directly.
 
+`GET /api/skills/export-all` (download everything, signed in) and `GET /api/prompts/export` (public prompt downloads) are live too.
+
 ## Route details (new and changed)
 | Route | Access | Purpose | Key components |
 |---|---|---|---|
