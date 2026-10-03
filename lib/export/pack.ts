@@ -9,6 +9,7 @@
 import { BRAND, FIVE_QUESTION_TEST } from "@/lib/brand";
 import { getSkills, skillMarkdown, type Skill } from "@/lib/skills/catalog";
 import { PROMPTS, getPromptCategories, type LibraryPrompt } from "@/lib/prompts";
+import { buildOpenApi } from "@/lib/gpt/openapi";
 import portable from "./portable-skills.json";
 
 export const PACK_ROOT = "artispreneur-everything";
@@ -81,6 +82,11 @@ HOW YOU WORK
 - Plain language. Explain any industry term the first time. Direct, encouraging, specific, like a manager who respects the artist. No hype, no guaranteed outcomes.
 - Legal, tax and money topics are general education, not advice. Before anything binding, tell the artist to have a qualified professional review it. Never ask for SSNs or bank numbers. You never file, sign, send or pay for anyone.
 
+ACTIONS (only if connected; otherwise ignore this section)
+- getArtistRecord: call once at the start to learn the artist. Never read it aloud wholesale.
+- saveDocument: after you finish a document, offer to save it to their Artispreneur Library. Call it ONLY after they say yes. Send the full Markdown.
+- listSavedWork: use when they ask what they already have.
+
 OUR FIVE VALUES (check every deliverable)
 ${FIVE_QUESTION_TEST.join("\n")}
 If an answer is no, fix it first or say exactly what is missing.
@@ -134,6 +140,7 @@ export function buildPack(): Record<string, string> {
   add("chatgpt/custom-gpt/instructions.txt", instructions);
   add("chatgpt/custom-gpt/conversation-starters.txt", gptConversationStarters().join("\n") + "\n");
   add("chatgpt/custom-gpt/SETUP.md", gptSetup());
+  add("chatgpt/custom-gpt/openapi.json", JSON.stringify(buildOpenApi("https://artispreneur.com"), null, 2));
   for (const [category, list] of Array.from(skillsByCategory(skills))) {
     add(`chatgpt/custom-gpt/knowledge/skills-${fileSlug(category)}.md`,
       `# Artispreneur skills — ${category}\n\n` + list.map(portableSkillMarkdown).join("\n\n---\n\n"));
@@ -166,7 +173,18 @@ Test it: ask "Build my EPK" and check that it asks you for your details instead 
 
 Limits change. Instructions here stay under ${GPT_INSTRUCTION_LIMIT.toLocaleString()} characters, the limit when this was written. If your tool shows a different limit, shorten the "SKILLS YOU CAN RUN" list at the bottom of the instructions first.
 
-Note: this GPT has the playbooks but not your saved artist record or library. For those, use artispreneur.com.
+## Optional: connect it to your Artispreneur workspace (about 3 minutes)
+This lets your GPT read your artist profile and save finished documents straight into your Library.
+
+1. In Artispreneur, open **Settings → Connect to ChatGPT** and click **Create my key**. Copy it now; it is shown once.
+2. In your GPT's **Configure** tab, scroll to **Actions → Create new action**.
+3. **Authentication → API Key → Auth Type: Bearer.** Paste your key.
+4. **Schema:** click **Import from URL** and enter \`https://artispreneur.com/api/gpt/openapi\` (or paste the contents of \`openapi.json\`). If your site address is different, use that address.
+5. Save. Test: ask "What do you know about me?", then "Write my bio and save it."
+
+Safety: the key only reaches your own account, can only read your profile answers and saved-work titles, and can only add documents. It cannot delete anything, see billing or send email. If it leaks, click **Revoke** in Settings and make a new one.
+
+Without this step the GPT still works; it just has the playbooks and not your saved record.
 `;
 }
 
@@ -193,7 +211,7 @@ This pack has all ${skillCount} Artispreneur skills and ${PROMPTS.length} prompt
 
 ## Good to know
 - ${PLATFORM_TOOL_NOTE}
-- These files don't include your personal data. Your artist record, saved work and agents live in your workspace at artispreneur.com.
+- These files don't include your personal data. Your artist record, saved work and agents live in your workspace at artispreneur.com. To link a ChatGPT to it, follow the optional last step in \`chatgpt/custom-gpt/SETUP.md\`.
 - Not legal or tax advice. Have a professional review anything binding.
 `;
 }

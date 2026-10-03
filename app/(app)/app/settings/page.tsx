@@ -4,6 +4,7 @@ import { createServerAuthClient } from "@/lib/supabase/server";
 import { getTier } from "@/lib/entitlements";
 import { tierDisplayName } from "@/lib/tiers";
 import { SignOutButton } from "@/components/auth/SignOutButton";
+import { GptConnectionCard } from "@/components/settings/GptConnectionCard";
 import { PortalButton } from "@/components/billing/PortalButton";
 
 export const metadata: Metadata = {
@@ -78,6 +79,8 @@ export default async function SettingsPage() {
             Download everything (.zip)
           </a>
         </section>
+
+        <GptConnectionCard />
 
         <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
           <h2 className="font-display text-lg">Connections</h2>

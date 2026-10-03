@@ -28,3 +28,9 @@ Mark a row ✅ only when it passes its acceptance test and the five-value check
 | 13 | `/app/marketplace` (shelves + all skills) | ✅ | Browser screenshot | Run page live preview still to do |
 | 14 | 5-item navigation + redirects (`/app/overview`, `/app/agent-services`, `/app/profile`) | ✅ | curl on production build: 307s correct | Old pages still reachable |
 | 15 | Final agent team review on Phase 2 | ⏳ | — | **Gate 2** |
+
+## October 3, 2026: Custom GPT connection
+- Personal connection key (Settings → Connect to ChatGPT). Stateless signed key; revoking changes a counter on the user, so every older key stops working. No database change.
+- Three calls only: read artist profile, list saved-work titles, save a document. Saves go to the main desk's Library tagged `custom_gpt`. Cannot delete, cannot see email or billing.
+- OpenAPI schema served at `/api/gpt/openapi` and shipped in the download pack (`chatgpt/custom-gpt/openapi.json`) with setup steps.
+- Tested: 7 unit tests; live routes against a fake database (valid key 200, revoked key 401, bad input 422, 30/min limit 429, saved row owned by the key's user). Not tested: a real ChatGPT calling the real site.
