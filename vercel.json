@@ -43,15 +43,5 @@
       ],
       "source": "/(.*)"
     }
-  ],
-  "crons": [
-    {
-      "path": "/api/rollup",
-      "schedule": "50 11 * * *"
-    },
-    {
-      "path": "/api/rollup?date=today",
-      "schedule": "50 1 * * *"
-    }
   ]
 }

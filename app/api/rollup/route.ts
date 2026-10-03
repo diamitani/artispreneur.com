@@ -45,8 +45,12 @@ type DayBucket = { s: number; v: number; paths: Record<string, number>; refs: Re
 
 export async function GET(req: NextRequest) {
   try {
+    // Auth: Vercel Cron (auto-provisioned CRON_SECRET) or the CEO digest key.
     const auth = req.headers.get("authorization") || "";
-    if (!process.env.CRON_SECRET || auth !== `Bearer ${process.env.CRON_SECRET}`) {
+    const digestKey = req.headers.get("x-digest-key") || "";
+    const cronOk = !!process.env.CRON_SECRET && auth === `Bearer ${process.env.CRON_SECRET}`;
+    const keyOk = !!process.env.DIGEST_KEY && digestKey === process.env.DIGEST_KEY;
+    if (!cronOk && !keyOk) {
       return NextResponse.json({ error: "unauthorized" }, { status: 401 });
     }
     if (!SUPABASE_URL || !SERVICE_KEY) {
