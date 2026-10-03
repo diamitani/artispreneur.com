@@ -219,7 +219,7 @@ export default function MarketingHome() {
           <div className="mt-12 grid gap-4 lg:grid-cols-3">
             {[
               { name: "Free", price: "$0", per: "forever", body: "Your artist record, the business setup wizard, directory browsing and Academy previews.", cta: "Start free", href: "/intake", featured: false },
-              { name: "All-Access", price: allAccess, per: "per year", body: "All six desk agents, 5× agent capacity, directory CSV export and the full Academy.", cta: "Get All-Access", href: "/pricing", featured: true },
+              { name: "All-Access", price: allAccess, per: "per month", body: "All six desk agents, 5× agent capacity, directory CSV export and the full Academy.", cta: "Get All-Access", href: "/pricing", featured: true },
               { name: "Label", price: label, per: "per artist seat / month", body: "Everything in All-Access plus a multi-artist roster, team seats and consolidated analytics.", cta: "Talk to us", href: "/for-managers", featured: false },
             ].map((p) => (
               <div key={p.name} className={p.featured ? "ap-stage relative rounded-ap p-7 text-white shadow-ap-xl" : "ap-card p-7"}>
