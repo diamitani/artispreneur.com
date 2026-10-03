@@ -54,11 +54,11 @@ world-class deliverables in minutes, and a clear next move — without hiring a 
 | Tier | Price | Includes |
 |---|---|---|
 | Free | $0 | Profile, business-registration wizard, directory browsing, Academy previews, Artist Shop skills for signed-in members |
-| All-Access | $99/year upfront | All 6 desk agents, 5× token capacity, directory CSV export, full Academy |
+| All-Access | $9.99/month, cancel anytime | All 6 desk agents, 5× token capacity, directory CSV export, full Academy |
 | Label | $99/month per seat | Everything in All-Access + multi-artist roster, team seats, consolidated analytics |
 
-Token usage is billed separately. **Open:** the brand skill and 3 code locations still
-say $9.99/mo; confirm `lib/tiers.ts` is final (see REVIEW.md).
+Token usage is billed separately. **Decided October 3, 2026:** All-Access is $9.99/month for
+artists, cancel anytime; Label stays $99/month per seat.
 
 ## Competition
 | Competitor | Strengths | Weaknesses | Our advantage |

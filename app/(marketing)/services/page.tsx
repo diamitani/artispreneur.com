@@ -23,7 +23,7 @@ const WAYS = [
     icon: Robot,
     title: "Add it to your agent",
     body: "All-Access adds all 6 desk agents, 5× token capacity, directory CSV export, and the full Academy — one agent that knows your whole career and grows with it.",
-    foot: "$99/year · annual only",
+    foot: "$9.99/month · cancel anytime",
   },
   {
     icon: DownloadSimple,
@@ -170,7 +170,7 @@ export default function ArtistShop() {
             },
             {
               name: "All-Access",
-              price: "$99/year",
+              price: "$9.99/mo",
               note: `All 6 desk agents, 5× token capacity, directory CSV export, the full Academy — plus every skill free for members. Token usage billed separately.`,
               cta: "Go All-Access",
               href: "/pricing",

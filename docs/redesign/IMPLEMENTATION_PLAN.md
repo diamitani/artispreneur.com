@@ -44,7 +44,7 @@ decision is listed under "Not in this pass" so nothing is claimed that isn't tru
 |---|---|
 | Migration `019_library.sql` (versions, "updates available", share links) | Changes the database; the unified library works from existing tables, so it is not needed to ship the new flow. Do it in Phase 3 with your go-ahead to apply it |
 | End-to-end skill runner (each skill actually runs with the AI) | Needs an AI key in CI |
-| Price strings ($99/year vs $9.99/month) | Your decision. Pricing copy is untouched |
+| ~~Price strings~~ | **Done October 3, 2026:** All-Access is $9.99/month everywhere (code, checkout interval, copy, emails, agent instructions) |
 | Workflows shelf, human Services checkout | Later phases per the plan |
 | Share links, milestones, referral credit | Phase 4 |
 
