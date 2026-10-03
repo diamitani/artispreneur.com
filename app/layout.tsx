@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
+import TrackBeacon from "@/components/TrackBeacon";
 import { RevenueCatProvider } from "@/components/billing/RevenueCatProvider";
 import { PostHogProvider } from "@/lib/analytics/posthog-provider";
 import "./globals.css";
@@ -55,6 +56,7 @@ export default function RootLayout({
           </RevenueCatProvider>
         </PostHogProvider>
         <Analytics />
+        <TrackBeacon />
       </body>
     </html>
   );
