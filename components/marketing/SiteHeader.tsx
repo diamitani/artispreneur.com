@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 
 /** Public navigation (IA v2). Mirrors the app's sections in public terms. */
 const NAV = [
-  { label: "How it works", href: "/#operating-model" },
-  { label: "Skills", href: "/#skills-marketplace" },
+  { label: "How it works", href: "/#how" },
+  { label: "Skills", href: "/services" },
   { label: "Prompts", href: "/prompts" },
   { label: "Artists", href: "/artists" },
   { label: "Directory", href: "/directory" },

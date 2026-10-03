@@ -4,8 +4,6 @@ import { DirectoryShowcase } from "@/components/marketing/DirectoryShowcase";
 import {
   ArrowRight,
   Books,
-  CheckCircle,
-  Clock,
   IdentificationCard,
   Robot,
   ShareNetwork,
@@ -15,17 +13,15 @@ import { HERO_HEADLINE, TAGLINE } from "@/lib/content";
 import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS } from "@/lib/products";
 import { formatPrice } from "@/components/billing/format";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
-import { getFlagshipSkills } from "@/lib/skills/flagship";
 import { getSkills } from "@/lib/skills/catalog";
 import { DESKS, DESK_KINDS } from "@/lib/desks/config";
-import { SkillIconTile } from "@/components/skills/SkillIcon";
-import { Badge, Eyebrow } from "@/components/ui/primitives";
+import { Eyebrow } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
 
 /**
  * Marketing homepage — Design System v2 ("Laurel") + IA v2 ("Artist Record").
- * Hero → proof → how it works (the loop) → four pillars → skills →
- * agent team → values → pricing → closing CTA.
+ * Hero → proof → how it works (the loop) → four pillars →
+ * pricing → closing CTA.
  * Every number on this page comes from code or founder-stated facts.
  */
 
@@ -36,16 +32,7 @@ const LOOP = [
   { n: "04", icon: ShareNetwork, title: "Share and keep it current", body: "Send a link, export a PDF. When your facts change, update once and rebuild." },
 ];
 
-const VALUES = [
-  { title: "Quality", body: "World-class outputs. No invented press, stats or credits — ever." },
-  { title: "Professionalism", body: "You look like a pro, and we deliver like one." },
-  { title: "Accessible", body: "The industry brought closer, in plain language, with a real free tier." },
-  { title: "Effective", body: "Every skill ends in a saved deliverable and a next action." },
-  { title: "Fun", body: "It’s hard out here. This part should feel good." },
-];
-
 export default function MarketingHome() {
-  const flagship = getFlagshipSkills().slice(0, 6);
   const skillCount = getSkills().length;
   const allAccess = formatPrice(ALL_ACCESS_PRICE_CENTS);
   const label = formatPrice(LABEL_PRICE_CENTS);
@@ -124,9 +111,6 @@ export default function MarketingHome() {
             </div>
           </div>
         </div>
-
-        {/* 5 Core Brand Values & Live Reference EPK (HubSpot for Artists) */}
-        <BrandValuesSection />
       </section>
 
       {/* ───────────────────────── Proof strip ───────────────────────── */}
@@ -221,70 +205,6 @@ export default function MarketingHome() {
                 ))}
               </div>
             </article>
-          </div>
-        </div>
-      </section>
-
-      {/* ───────────────────────── Skills ───────────────────────── */}
-      <section id="skills">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-2xl">
-              <Eyebrow>Start here</Eyebrow>
-              <h2 className="mt-3 font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">Real jobs. Finished deliverables.</h2>
-            </div>
-            <Link href="/services" className="inline-flex items-center gap-1 font-semibold text-brand hover:underline">
-              All {skillCount} skills <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {flagship.map((s) => (
-              <li key={s.slug}>
-                <Link href={`/services/${s.slug}`} className="ap-card ap-card-interactive flex h-full flex-col p-6">
-                  <div className="flex items-start justify-between">
-                    <SkillIconTile icon={s.icon} category={s.category} />
-                    <Badge tone={s.amountCents === 0 ? "green" : "neutral"}>{s.amountCents === 0 ? "Free" : s.price}</Badge>
-                  </div>
-                  <h3 className="mt-5 font-display text-xl font-bold text-ink">{s.name}</h3>
-                  <p className="mt-1.5 text-sm text-ink-soft">{s.tagline}</p>
-                  <ul className="mt-4 space-y-1.5 text-[13px] text-ink-soft">
-                    {s.deliverables.slice(0, 2).map((d) => (
-                      <li key={d} className="flex gap-2">
-                        <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-success" weight="fill" />
-                        {d}
-                      </li>
-                    ))}
-                  </ul>
-                  <span className="mt-auto flex items-center justify-between pt-5 text-sm">
-                    <span className="inline-flex items-center gap-1 text-ink-faint">
-                      <Clock className="h-4 w-4" /> ~{s.minutes} min
-                    </span>
-                    <span className="font-semibold text-brand">See the skill →</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* ───────────────────────── Values ───────────────────────── */}
-      <section className="border-y border-line bg-card">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <div className="grid gap-10 lg:grid-cols-[1fr_2fr]">
-            <div>
-              <Eyebrow>What we promise</Eyebrow>
-              <h2 className="mt-3 font-display text-4xl font-bold leading-tight text-ink">Five standards. Every feature.</h2>
-              <p className="mt-4 text-ink-soft">Nothing ships unless it passes all five.</p>
-            </div>
-            <dl className="grid gap-6 sm:grid-cols-2">
-              {VALUES.map((v) => (
-                <div key={v.title} className="border-t-2 border-gold pt-4">
-                  <dt className="font-display text-xl font-bold text-ink">{v.title}</dt>
-                  <dd className="mt-1.5 text-sm leading-relaxed text-ink-soft">{v.body}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </div>
       </section>
