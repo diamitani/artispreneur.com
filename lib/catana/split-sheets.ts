@@ -245,7 +245,7 @@ export function generateSplitSheetHtml(draft: SplitSheetDraft): string {
   <div class="header">
     <div>
       <div class="title">Musical Work & Master Split Sheet</div>
-      <div class="subtitle">Artispreneur Catana Music Catalogue & Rights Register</div>
+      <div class="subtitle">Artispreneur Music Catalogue & Rights Register</div>
     </div>
     <div class="doc-meta">
       <div>Ref ID: ${draft.id}</div>

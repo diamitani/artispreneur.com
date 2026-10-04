@@ -325,7 +325,7 @@ export default function TrackUploadModal({
                 Track Successfully Registered & Enriched
               </h3>
               <p className="mt-1 text-xs text-ink-soft">
-                &ldquo;{uploadedTrack.title}&rdquo; is now live in your Catana catalogue.
+                &ldquo;{uploadedTrack.title}&rdquo; is now live in your Artispreneur catalogue.
               </p>
             </div>
 
@@ -500,7 +500,7 @@ export default function TrackUploadModal({
                   {step === "uploading_storage" && "Storing audio in Supabase vault..."}
                   {step === "extracting_audio" && "Extracting audio headers & tags..."}
                   {step === "evaluating_ai" && "Running TypeSafe AI rights & sync audit..."}
-                  {step === "persisting" && "Saving to Catana catalogue..."}
+                  {step === "persisting" && "Saving to Artispreneur catalogue..."}
                 </span>
               </div>
             )}
@@ -536,7 +536,7 @@ export default function TrackUploadModal({
                 <span>Audio File URL (Direct Vault Ingestion)</span>
               </div>
               <p className="text-xs text-ink-soft">
-                Enter any public HTTPS link to a master WAV, MP3, or FLAC audio file. Catana downloads the stream, calculates the SHA-256 hash, parses audio headers, and stores the master safely in your vault.
+                Enter any public HTTPS link to a master WAV, MP3, or FLAC audio file. Artispreneur downloads the stream, calculates the SHA-256 hash, parses audio headers, and stores the master safely in your vault.
               </p>
 
               <div>
@@ -623,7 +623,7 @@ export default function TrackUploadModal({
                 <span>Paste Streaming Track URL</span>
               </div>
               <p className="text-xs text-ink-soft">
-                Catana extracts title, artist, cover artwork, and runs TypeSafe AI PRO royalty opportunity detection via oEmbed.
+                Artispreneur extracts title, artist, cover artwork, and runs TypeSafe AI PRO royalty opportunity detection via oEmbed.
               </p>
 
               <div className="relative">
