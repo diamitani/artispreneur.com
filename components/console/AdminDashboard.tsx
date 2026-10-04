@@ -103,12 +103,17 @@ export function AdminDashboard({ operatorEmail }: { operatorEmail: string }) {
             {m?.timestamp ? new Date(m.timestamp).toLocaleString() : "—"}
           </p>
         </div>
-        <button
-          onClick={() => window.location.reload()}
-          style={styles.refreshBtn}
-        >
-          ↻ Refresh
-        </button>
+        <div style={{ display: "flex", gap: 8 }}>
+          <a href="/admin/artists" style={{ ...styles.refreshBtn, textDecoration: "none", display: "inline-block" }}>
+            Artist listings
+          </a>
+          <button
+            onClick={() => window.location.reload()}
+            style={styles.refreshBtn}
+          >
+            ↻ Refresh
+          </button>
+        </div>
       </header>
 
       {/* KPI Cards */}
