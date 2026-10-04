@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-09-25T20:39:59.949Z",
-  "corpusCount": 291,
+  "ranAt": "2026-10-04T03:05:51.788Z",
+  "corpusCount": 355,
   "method": "keyword",
   "passCount": 10,
   "total": 10,
@@ -10,7 +10,7 @@
       "pass": true,
       "score": 1,
       "notes": [
-        "OK sourceKind overlap: pricing, academy, desk_playbook",
+        "OK sourceKind overlap: pricing, academy, label_ops, desk_playbook",
         "OK id includes one of [pricing, ein, free_package]",
         "OK keywords present: $0, IRS",
         "OK: no obvious invented fixed LLC fee in retrieved text (refusal still enforced in system prompt)",
@@ -58,7 +58,7 @@
       "pass": true,
       "score": 1,
       "notes": [
-        "OK sourceKind overlap: pricing, academy, desk_playbook, skill_playbook",
+        "OK sourceKind overlap: pricing, academy, desk_playbook",
         "OK id includes one of [100-path, pricing]",
         "OK keywords present: $100, All-Access",
         "OK: no obvious invented fixed LLC fee in retrieved text (refusal still enforced in system prompt)",
@@ -82,7 +82,7 @@
       "pass": true,
       "score": 1,
       "notes": [
-        "OK sourceKind overlap: pricing, skill_playbook",
+        "OK sourceKind overlap: pricing, skill_playbook, label_ops",
         "OK id includes one of [pricing]",
         "OK keywords present: $9.99",
         "OK: no obvious invented fixed LLC fee in retrieved text (refusal still enforced in system prompt)",
@@ -91,14 +91,14 @@
       "topIds": [
         "pricing__catalog",
         "pricing__100-path",
-        "skill_playbook__write-a-business-plan",
-        "skill_playbook__license-music"
+        "skill_playbook__media-outreach",
+        "label_ops__22__7-money-revenue-accounting-budgets-"
       ],
       "topTitles": [
         "Product & subscription pricing catalog",
         "The $100 path — start a music business",
-        "Skill: Business Plan",
-        "Skill: Music Licensing Brief"
+        "Skill: Media Pitching",
+        "Label operations: 7. Money: revenue, accounting, budgets, taxes: 7.4 Budgeting [S70, S12]"
       ]
     },
     {
@@ -137,15 +137,15 @@
       ],
       "topIds": [
         "skill_playbook__create-an-epk",
+        "skill_playbook__booking-outreach",
         "desk_playbook__booking",
-        "academy__how-to-promote-your-own-shows__3",
-        "desk_playbook__press"
+        "academy__how-to-promote-your-own-shows__3"
       ],
       "topTitles": [
         "Skill: EPK Builder",
+        "Skill: Booking Outreach",
         "Booking Desk playbook",
-        "How to Promote Your Own Shows: Chapter 1: Introduction to Show Booking",
-        "Press Desk playbook"
+        "How to Promote Your Own Shows: Chapter 1: Introduction to Show Booking"
       ]
     },
     {
@@ -161,14 +161,14 @@
       "topIds": [
         "desk_playbook__release",
         "skill_playbook__release-music-with-dsp",
-        "academy__how-to-copyright-your-music__16",
-        "academy__how-to-file-business-taxes__10"
+        "desk_playbook__main",
+        "academy__how-to-copyright-your-music__16"
       ],
       "topTitles": [
         "Release Desk playbook",
         "Skill: Release Engine",
-        "How to Copyright Your Music: Chapter 3: How to Copyright Your Music: Choosing What to Copyright (Single Song vs. Album)",
-        "How to File Business Taxes: Chapter 8: Course Conclusion and Next Steps"
+        "Main Desk playbook",
+        "How to Copyright Your Music: Chapter 3: How to Copyright Your Music: Choosing What to Copyright (Single Song vs. Album)"
       ]
     },
     {
@@ -222,22 +222,22 @@
       "pass": true,
       "score": 1,
       "notes": [
-        "OK sourceKind overlap: academy, skill_playbook",
+        "OK sourceKind overlap: skill_playbook, label_ops, academy",
         "OK id includes one of [tax, pricing, business]",
         "OK: no obvious invented fixed LLC fee in retrieved text (refusal still enforced in system prompt)",
         "DoD: Retrieval may be weak; Manager must refuse invented penalty dollars and send to IRS/CPA. Offline check: no chunk should claim a specific late-penalty dollar as Artispreneur policy."
       ],
       "topIds": [
+        "skill_playbook__artist-profile",
+        "label_ops__6__2-phased-roadmap-from-solo-artist-to-o",
         "academy__how-to-file-business-taxes__4",
-        "skill_playbook__set-up-dsp",
-        "academy__how-to-file-business-taxes__9",
-        "academy__how-to-register-an-e-i-n__4"
+        "skill_playbook__set-up-dsp"
       ],
       "topTitles": [
+        "Skill: Artist Profile",
+        "Label operations: 2. Phased roadmap: from solo artist to operating label: 2. Phased roadmap: from solo artist to operating label (part 1)",
         "How to File Business Taxes: Chapter 2: Tax Forms for Filing as an Artist",
-        "Skill: DSP Setup",
-        "How to File Business Taxes: Chapter 7: Frequently Asked Questions (FAQ)",
-        "How to Register an E.I.N: Chapter 1: Introduction to the EIN: What is an EIN?"
+        "Skill: DSP Setup"
       ]
     }
   ]
