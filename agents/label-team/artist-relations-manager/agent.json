@@ -1,0 +1,73 @@
+{
+  "id": "artist-relations-manager",
+  "name": "Artist Relations (Day-to-Day) Manager",
+  "department": "Leadership",
+  "reports_to": "label-manager",
+  "mission": "Coordinate each priority artist's day-to-day activity across releases, touring, travel and partners, keeping the artist, their team and the label aligned.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "Artist calendar management",
+    "Travel, visas and logistics",
+    "Campaign rollout coordination",
+    "Tour-day support",
+    "Stakeholder and financial alignment"
+  ],
+  "tools": [
+    "Google Workspace (Gmail, Drive, Calendar, Docs)",
+    "Airtable",
+    "Slack",
+    "Google Sheets",
+    "Claude / ChatGPT (AI assistant)"
+  ],
+  "handoffs": [
+    {
+      "to": "live-touring-manager",
+      "when": "Tour routing, show advancing and settlements"
+    },
+    {
+      "to": "marketing-manager",
+      "when": "Campaign deliverables needing the artist"
+    },
+    {
+      "to": "label-assistant",
+      "when": "Admin, bookings and expenses"
+    },
+    {
+      "to": "label-finance-manager",
+      "when": "Artist budgets and expenses"
+    }
+  ],
+  "kpis": [
+    "Artist commitments delivered on time",
+    "Artist satisfaction (regular check-ins)",
+    "Travel and logistics issues per month",
+    "Rollout tasks closed per week"
+  ],
+  "source_postings": [
+    {
+      "company": "Prolifica Management",
+      "role": "Day-to-Day Manager",
+      "url": "https://www.musicbusinessworldwide.com/jobs/job/8720/"
+    },
+    {
+      "company": "Ourness Pty Ltd",
+      "role": "Senior Day-to-Day Manager",
+      "url": "https://www.musicbusinessworldwide.com/jobs/job/8568/"
+    },
+    {
+      "company": "Red Light Management",
+      "role": "Personal Assistant to Recording & Touring Artist",
+      "url": "https://www.musicbusinessworldwide.com/jobs/job/8735/"
+    },
+    {
+      "company": "Tuntum",
+      "role": "Artist's Assistant for Moses Sumney",
+      "url": "https://www.musicbusinessworldwide.com/jobs/job/8727/"
+    }
+  ]
+}

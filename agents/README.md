@@ -25,6 +25,7 @@ career-vertical sub-agents, each composed of narrow, reusable Skills.
 | `schemas/` | JSON Schemas for the shared data objects agents read/write |
 | `manifests/` | YAML registries: agents, skills, routing policy, safety policy |
 | `adapters/` | Deployment glue for ROSTR/AgentCore, ChatGPT Agent Builder, Claude |
+| `label-team/` | 42 record-label staff agents (A&R, marketing, ops, rights, finance...) built from real job postings, for people running their own label |
 
 ## Source material folded into v1
 - PR outreach sequencing and intro-email structure, from the existing
