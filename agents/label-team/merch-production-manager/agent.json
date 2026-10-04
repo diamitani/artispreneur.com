@@ -1,0 +1,76 @@
+{
+  "id": "merch-production-manager",
+  "name": "Merch Production Manager",
+  "department": "Direct-to-Fan, Merch & Live",
+  "reports_to": "merch-brand-manager",
+  "mission": "Manage merch manufacturing end to end: vendors, purchase orders, samples, production schedules, shipping and invoices.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "Vendor sourcing and scorecards",
+    "Purchase orders and schedule",
+    "Sample and proof review",
+    "Shipping and delivery",
+    "Invoices and returns",
+    "Pop-up logistics"
+  ],
+  "tools": [
+    "Google Sheets",
+    "Asana",
+    "QuickBooks Online",
+    "Printful (print-on-demand merch)",
+    "ShipStation",
+    "Square POS"
+  ],
+  "handoffs": [
+    {
+      "to": "physical-supply-chain-manager",
+      "when": "Warehouse receiving and inventory"
+    },
+    {
+      "to": "label-finance-manager",
+      "when": "Vendor payments"
+    },
+    {
+      "to": "merch-brand-manager",
+      "when": "Design or quantity changes"
+    }
+  ],
+  "kpis": [
+    "Orders delivered on time",
+    "Defect and reprint rate",
+    "Cost per unit vs. budget",
+    "Invoices matched to POs"
+  ],
+  "source_postings": [
+    {
+      "company": "Warner Music Group (WMX)",
+      "role": "Manager, Merchandise Production",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGUS/job/USA---Los-Angeles---777-S-Santa-Fe-Ave/Manager--Merchandise-Production_R-028292"
+    },
+    {
+      "company": "Sony Music (The Merch Collective)",
+      "role": "Coordinator, Production",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8728599002"
+    },
+    {
+      "company": "Sony Music (Ceremony of Roses)",
+      "role": "Strategic Partnerships Coordinator",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8833857002"
+    },
+    {
+      "company": "Equal Vision Records",
+      "role": "T-Shirt Print Shop",
+      "url": "https://app.trinethire.com/companies/953569-equal-vision-records-inc/jobs/121648-t-shirt-print-shop"
+    },
+    {
+      "company": "Warner Music Group (WMX UK)",
+      "role": "Senior Brand and Artist Operations and Logistics PM",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGGLOBAL/job/GBR---27-Wrights-Lane---London/Senior-Brand-and-Artist-Operations-and-Logistics-Project-Manager_R-028376-1"
+    }
+  ]
+}

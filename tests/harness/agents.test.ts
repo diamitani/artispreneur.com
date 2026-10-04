@@ -12,7 +12,7 @@ const good = {
 };
 
 test("every agents/<slug>/ folder compiles to a valid, no-tool review agent", () => {
-  assert.deepEqual([...TEXT_WORKER_SKILLS].sort(),
+  assert.deepEqual(Array.from(TEXT_WORKER_SKILLS).sort(),
     ["create-an-artist-bio", "generate-social-media-content", "write-music-video-treatment"]);
   for (const agent of ROSTR_AGENTS) {
     assert.doesNotThrow(() => validateAgentManifest(agent.manifest, known), agent.slug);

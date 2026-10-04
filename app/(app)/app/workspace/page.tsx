@@ -5,6 +5,7 @@ import { listLibrary } from "@/lib/library/server";
 import type { LibraryItem, LibraryKind } from "@/lib/library/map";
 import ArtistProfileClient from "@/components/profile/ArtistProfileClient";
 import AsanaProjectWorkspace from "@/components/projects/AsanaProjectWorkspace";
+import ContactsClient from "@/components/contacts/ContactsClient";
 import { EmptyState, PageHeader, TabLinks } from "@/components/console/kit";
 
 export const metadata: Metadata = {
@@ -49,16 +50,7 @@ export default async function WorkspacePage({ searchParams }: { searchParams: { 
       {tab === "library" && <LibraryTab kind={kind} />}
       {tab === "record" && <ArtistProfileClient />}
       {tab === "projects" && <AsanaProjectWorkspace />}
-      {tab === "contacts" && (
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-          <EmptyState
-            title="Find the people who book, play and publish your music"
-            body="Search the industry directory by channel, genre and city, then pitch with one of the outreach skills."
-            href="/directory"
-            cta="Open the directory"
-          />
-        </div>
-      )}
+      {tab === "contacts" && <ContactsClient />}
       {tab === "catalog" && (
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
           <EmptyState

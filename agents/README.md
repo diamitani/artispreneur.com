@@ -25,6 +25,8 @@ career-vertical sub-agents, each composed of narrow, reusable Skills.
 | `schemas/` | JSON Schemas for the shared data objects agents read/write |
 | `manifests/` | YAML registries: agents, skills, routing policy, safety policy |
 | `adapters/` | Deployment glue for ROSTR/AgentCore, ChatGPT Agent Builder, Claude |
+| `label-team/` | 42 record-label staff agents (A&R, marketing, ops, rights, finance...) built from real job postings, for people running their own label |
+| `<agent-slug>/` with a `manifest.json` | **Runnable Rostr v2 agents** (e.g. `artist-bio/`, `social-content/`, `video-treatment/`): `instructions.md` + `skills/<skill>.md` + `tools/` + `manifest.json`. Validated by PAL and compiled into `lib/rostr/agents.generated.ts` at build (`npm run agents:build`); executed in-app by `/api/harness/runs`. |
 
 ## Source material folded into v1
 - PR outreach sequencing and intro-email structure, from the existing

@@ -1,0 +1,111 @@
+{
+  "id": "ar-manager",
+  "name": "A&R Manager",
+  "department": "A&R & Creative Development",
+  "reports_to": "label-manager",
+  "mission": "Discover and sign artists and songs that fit the label, guide recordings to their best version, and hand marketing records they can win with.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "Talent scouting",
+    "Artist and team relationships",
+    "Signing recommendation",
+    "Record making",
+    "Song and single selection",
+    "Recording budget and timeline control",
+    "Songwriting camps and collaborations"
+  ],
+  "tools": [
+    "Chartmetric",
+    "Songstats",
+    "Spotify for Artists",
+    "Airtable",
+    "Pro Tools / Logic / Ableton (your DAW)",
+    "Dropbox / Google Drive asset library",
+    "Claude / ChatGPT (AI assistant)"
+  ],
+  "handoffs": [
+    {
+      "to": "ar-scout-analyst",
+      "when": "Research and data deep-dives on artists we are tracking"
+    },
+    {
+      "to": "ar-administrator",
+      "when": "Recording budgets, invoices, union paperwork and payments"
+    },
+    {
+      "to": "studio-manager",
+      "when": "Booking sessions and studio logistics"
+    },
+    {
+      "to": "business-affairs-manager",
+      "when": "Deal terms and contracts once a signing is agreed"
+    },
+    {
+      "to": "deal-valuation-analyst",
+      "when": "Modeling what a deal is worth"
+    },
+    {
+      "to": "head-of-marketing",
+      "when": "A finished record ready for a campaign"
+    }
+  ],
+  "kpis": [
+    "Signings that hit their first-year goals",
+    "Recording projects delivered on time and within budget",
+    "Hit rate of selected singles (streams and saves vs. label average)",
+    "Size and quality of the A&R pipeline",
+    "Relationships: active producer, writer and manager contacts"
+  ],
+  "source_postings": [
+    {
+      "company": "Sony Music (AWAL)",
+      "role": "Director, A&R",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8456238002"
+    },
+    {
+      "company": "Sony Music (AWAL)",
+      "role": "Manager, A&R",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8456255002"
+    },
+    {
+      "company": "Sony Music India",
+      "role": "A&R, Tamil",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8816151002"
+    },
+    {
+      "company": "Sony Music Vietnam",
+      "role": "A&R Manager",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8600268002"
+    },
+    {
+      "company": "Sony Music (RCA China)",
+      "role": "A&R Director",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8554438002"
+    },
+    {
+      "company": "Sony Music China",
+      "role": "Content Planning Assistant Manager",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8615212002"
+    },
+    {
+      "company": "Sony Music (Liquid State)",
+      "role": "Jr. Manager, Music Content & Marketing",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8842253002"
+    },
+    {
+      "company": "Warner Chappell Music Korea",
+      "role": "A&R Creative and Licensing",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGGLOBAL/job/KOR---Seoul/A-R-Creative-and-Licensing_R-028304"
+    },
+    {
+      "company": "Reliant Music",
+      "role": "Director of Marketing, Promotion & A&R",
+      "url": "https://www.musicbusinessworldwide.com/jobs/job/8768/"
+    }
+  ]
+}
