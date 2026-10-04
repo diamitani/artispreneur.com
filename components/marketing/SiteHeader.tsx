@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 /** Public navigation (IA v2). Mirrors the app's sections in public terms. */
 const NAV = [
   { label: "How it works", href: "/#how" },
-  { label: "Skills", href: "/services" },
+  { label: "Tools", href: "/services" },
   { label: "Prompts", href: "/prompts" },
   { label: "Artists", href: "/artists" },
   { label: "Directory", href: "/directory" },
@@ -72,8 +72,7 @@ export function SiteHeader() {
             href="/intake"
             className="inline-flex h-10 items-center rounded-[10px] bg-brand px-4 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
           >
-            <span className="sm:hidden">Start free</span>
-            <span className="hidden sm:inline">Get my free roadmap</span>
+            Start free
           </Link>
           <button
             type="button"
