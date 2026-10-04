@@ -2,8 +2,9 @@
  * tracked agents/manifests/skill-registry.yaml entries. This is NOT a runnable
  * worker or permission for the instructions contained in SKILL.md packages. */
 import registry from "./skill-registry.json";
-import { getProduct } from "@/lib/products";
+import { getProduct, isFreeSkillProduct } from "@/lib/products";
 import { getSkill } from "@/lib/skills/catalog";
+import { agentForSkill } from "./agents";
 import type { Manifest } from "./types";
 
 export type SkillKind = "shop" | "internal";
@@ -51,7 +52,9 @@ const contracts: RostrSkillContract[] = registry.map((entry) => {
     availability: !entry.sourcePresent || !entry.schemaPresent ||
       (shop && (!product || !getSkill(entry.id))) ? "artifact_missing" : "queued_only",
     entitlement: shop ? "product_or_subscription_or_preview" : "subscription_only",
-    criteria: CRITERIA[entry.id] ?? ["Produce a checkable result, mark unknowns, and do not claim external work was completed"],
+    // An agents/<slug>/manifest.json is the contract for skills that have one.
+    criteria: agentForSkill(entry.id)?.manifest.completionCriteria ?? CRITERIA[entry.id] ??
+      ["Produce a checkable result, mark unknowns, and do not claim external work was completed"],
   };
 });
 
@@ -75,19 +78,24 @@ export const MUSIC_CONTRACT_FINDER = {
   reason: "A distinct music contract skill finder package was not present in the checked repository",
 };
 
+export type RostrAccessReason = "free" | "purchase" | "subscription" | "preview" | "none";
+
 /** Internal skills never inherit shop purchases or previews. The artist's
- * active All-Access/Label subscription is the only current product grant. */
+ * active All-Access/Label subscription is the only current product grant.
+ * Free marketplace skills ($0 products) run for every signed-in member,
+ * mirroring authorizeServiceRun — they never consume a preview. */
 export async function checkRostrSkillAccess(
   sb: import("@supabase/supabase-js").SupabaseClient,
   userId: string,
   contract: RostrSkillContract,
-): Promise<{ allowed: boolean; reason: "purchase" | "subscription" | "preview" | "none" }> {
+): Promise<{ allowed: boolean; reason: RostrAccessReason }> {
   const { hasPurchase, hasTierAtLeast, getPreviewsLeft } = await import("@/lib/entitlements");
   if (contract.availability !== "queued_only") return { allowed: false, reason: "none" };
   if (await hasTierAtLeast(sb, userId, "all_access")) return { allowed: true, reason: "subscription" };
   if (contract.kind === "internal") return { allowed: false, reason: "none" };
   const product = getProduct(contract.id);
   if (!product || !getSkill(contract.id)) return { allowed: false, reason: "none" };
+  if (isFreeSkillProduct(product)) return { allowed: true, reason: "free" };
   if (await hasPurchase(sb, userId, product.slug)) return { allowed: true, reason: "purchase" };
   if (await getPreviewsLeft(sb, userId, product.slug) > 0) return { allowed: true, reason: "preview" };
   return { allowed: false, reason: "none" };

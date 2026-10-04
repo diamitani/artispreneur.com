@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "tsx scripts/build-agents.ts",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
     "precommit": "bash scripts/check-dead-tokens.sh",
-    "test": "tsx --conditions=react-server tests/catana-dsp-e2e.ts && tsx --conditions=react-server scripts/qa/catana-qa.ts && tsx tests/harness/hub.test.mjs && tsx --test tests/epk/epk-builder.test.ts tests/one-must-act.test.ts tests/skills-load.test.ts tests/library-home.test.ts tests/export-pack.test.ts tests/gpt-connection.test.ts",
+    "test": "tsx --conditions=react-server tests/catana-dsp-e2e.ts && tsx --conditions=react-server scripts/qa/catana-qa.ts && tsx tests/harness/hub.test.mjs && tsx scripts/build-agents.ts --check && node --experimental-test-module-mocks --conditions=react-server --import tsx --test tests/harness/execute-route.test.mts && tsx --test tests/harness/agents.test.ts tests/epk/epk-builder.test.ts tests/one-must-act.test.ts tests/skills-load.test.ts tests/library-home.test.ts tests/export-pack.test.ts tests/gpt-connection.test.ts",
     "evals": "tsx scripts/evals/run.ts",
     "rag:export": "tsx scripts/rag/export-corpus.ts",
     "rag:eval": "tsx scripts/rag/eval-rag.ts",
@@ -18,7 +19,9 @@
     "epk:preview": "tsx scripts/build-epk-preview.ts",
     "prompts:build": "tsx scripts/build-prompt-library.ts",
     "export:build": "tsx scripts/build-portable-skills.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "agents:build": "tsx scripts/build-agents.ts",
+    "test:ledger-sql": "bash tests/harness/ledger-sql.test.sh"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.81",
