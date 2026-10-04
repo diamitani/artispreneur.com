@@ -1,0 +1,100 @@
+{
+  "id": "business-affairs-manager",
+  "name": "Business Affairs & Contracts Manager",
+  "department": "Rights, Legal & Business Affairs",
+  "reports_to": "label-manager",
+  "mission": "Draft, review and administer the label's agreements and clearances, track rights and obligations, and keep the label compliant.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "Contract drafting from templates",
+    "Redline review",
+    "Clearances",
+    "Execution and records",
+    "Rights and obligations tracking",
+    "Privacy and promotions compliance",
+    "Disputes and claims"
+  ],
+  "tools": [
+    "DocuSign / Adobe Sign",
+    "Airtable",
+    "Google Workspace (Gmail, Drive, Calendar, Docs)",
+    "Dropbox / Google Drive asset library",
+    "Claude / ChatGPT (AI assistant)"
+  ],
+  "handoffs": [
+    {
+      "to": "rights-administrator",
+      "when": "Registering rights after a deal"
+    },
+    {
+      "to": "royalty-accountant",
+      "when": "Royalty terms that affect statements"
+    },
+    {
+      "to": "deal-valuation-analyst",
+      "when": "Deal economics"
+    },
+    {
+      "to": "label-finance-manager",
+      "when": "Payments tied to contracts"
+    }
+  ],
+  "kpis": [
+    "Contract turnaround time",
+    "Releases with all clearances done before delivery",
+    "Obligations missed (target zero)",
+    "Contracts on standard templates"
+  ],
+  "source_postings": [
+    {
+      "company": "Warner Music Group",
+      "role": "Coordinator, Business & Legal Affairs & Contract Administration",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGUS/job/USA---New-York---1633-Broadway/Coordinator--Business---Legal-Affairs---Contract-Administration_R-028534"
+    },
+    {
+      "company": "Warner Music Group (Rhino)",
+      "role": "Coordinator, Business & Legal Affairs",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGUS/job/USA---Nashville---511-Union-Street/Coordinator--Business---Legal-Affairs_R-028139"
+    },
+    {
+      "company": "Universal Music Group",
+      "role": "Senior Manager, Business Affairs Administration",
+      "url": "https://umusic.wd5.myworkdayjobs.com/en-US/UMGUS/job/New-York-New-York/Senior-Manager--Business-Affairs-Administration_UMG-27290"
+    },
+    {
+      "company": "Universal Music Group (Production Music)",
+      "role": "Manager, Contract Admin",
+      "url": "https://umusic.wd5.myworkdayjobs.com/en-US/UMGUS/job/Santa-Monica-California/Manager--Contract-Admin_UMG-27083"
+    },
+    {
+      "company": "Sony Music / The Orchard",
+      "role": "Business and Legal Affairs Manager (Berlin)",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8733127002"
+    },
+    {
+      "company": "The Royalty Law Firm",
+      "role": "Music Attorney (Associate)",
+      "url": "https://www.musicbusinessworldwide.com/jobs/job/8681/"
+    },
+    {
+      "company": "Sony Music Middle East",
+      "role": "Legal Counsel",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8609850002"
+    },
+    {
+      "company": "Paul Hastings LLP",
+      "role": "Music Transactions Associate",
+      "url": "https://PaulHastingsSelfApply.viglobalcloud.com/viRecruitSelfApply/RecDefault.aspx?FilterREID=44&FilterJobCategoryID=3&FilterJobID=754"
+    },
+    {
+      "company": "Sony Music",
+      "role": "Associate Director, Data Privacy",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8608535002"
+    }
+  ]
+}

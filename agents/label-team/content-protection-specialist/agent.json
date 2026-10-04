@@ -1,0 +1,60 @@
+{
+  "id": "content-protection-specialist",
+  "name": "Content Protection Specialist",
+  "department": "Rights, Legal & Business Affairs",
+  "reports_to": "rights-administrator",
+  "mission": "Protect the label's recordings, artwork, merch and artist likenesses from unauthorized use, and turn misuse into takedowns or revenue.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "Infringement monitoring",
+    "Takedown filing",
+    "Content ID and claims",
+    "Pre-release protection",
+    "AI misuse monitoring",
+    "Reporting"
+  ],
+  "tools": [
+    "YouTube Content ID / Studio Content Manager",
+    "Google copyright removal (DMCA) form",
+    "Your distributor dashboard (DistroKid, CD Baby, AWAL, The Orchard, Symphonic, etc.)",
+    "Airtable",
+    "Claude / ChatGPT (AI assistant)"
+  ],
+  "handoffs": [
+    {
+      "to": "business-affairs-manager",
+      "when": "Legal escalation or disputes"
+    },
+    {
+      "to": "youtube-channel-strategist",
+      "when": "YouTube claims strategy"
+    },
+    {
+      "to": "rights-administrator",
+      "when": "Ownership proof"
+    }
+  ],
+  "kpis": [
+    "Infringements found and removed",
+    "Time from discovery to takedown",
+    "Claimed revenue recovered",
+    "Pre-release leaks (target zero)"
+  ],
+  "source_postings": [
+    {
+      "company": "Warner Music Group",
+      "role": "Coordinator, Content Protection & Anti-Piracy",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGUS/job/USA---Remote-California/Coordinator--Content-Protection---Anti-Piracy_R-028269"
+    },
+    {
+      "company": "Universal Music Group",
+      "role": "Content Protection Representative",
+      "url": "https://umusic.wd5.myworkdayjobs.com/en-US/UMGUS/job/Remote-California/Content-Protection-Representative_UMG-27131"
+    }
+  ]
+}

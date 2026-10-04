@@ -1,0 +1,87 @@
+{
+  "id": "social-content-creator",
+  "name": "Social Content Creator",
+  "department": "Marketing",
+  "reports_to": "social-media-manager",
+  "mission": "Create platform-native short-form video, graphics and edits that grow audiences and drive streams for label artists.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "Short-form video editing",
+    "Content ideation",
+    "Reactive content",
+    "Graphics and adaptations",
+    "On-camera and capture",
+    "Asset bank management"
+  ],
+  "tools": [
+    "CapCut",
+    "Adobe Premiere Pro",
+    "Adobe After Effects",
+    "Canva",
+    "Adobe Photoshop / Illustrator",
+    "Instagram, TikTok, YouTube Shorts, X, Snapchat (native apps)",
+    "Dropbox / Google Drive asset library"
+  ],
+  "handoffs": [
+    {
+      "to": "social-media-manager",
+      "when": "Content ready to schedule"
+    },
+    {
+      "to": "creator-viral-marketer",
+      "when": "Clips for seeding"
+    },
+    {
+      "to": "creative-director",
+      "when": "Bigger shoots or brand questions"
+    }
+  ],
+  "kpis": [
+    "Pieces of content delivered per week",
+    "Average watch time and completion rate",
+    "Videos that beat account average",
+    "Turnaround time on reactive content"
+  ],
+  "source_postings": [
+    {
+      "company": "Sony Music (AWAL)",
+      "role": "Content Creator",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8544540002"
+    },
+    {
+      "company": "Sony Music (AWAL)",
+      "role": "Content Creator (Latin Music)",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8603539002"
+    },
+    {
+      "company": "FourFour Digital",
+      "role": "Junior Social Creative",
+      "url": "https://www.musicbusinessworldwide.com/jobs/job/8632/"
+    },
+    {
+      "company": "Captured Tracks",
+      "role": "Part-Time Digital Coordinator",
+      "url": "https://capturedtracks.com/part-time-digital-coordinator/"
+    },
+    {
+      "company": "Warner Music Group",
+      "role": "Associate Director, Social Creative",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGUS/job/USA---Los-Angeles---777-S-Santa-Fe-Ave/Associate-Director--Social-Creative_R-026625"
+    },
+    {
+      "company": "Universal Music Group (Fame House)",
+      "role": "Video Operator",
+      "url": "https://umusic.wd5.myworkdayjobs.com/en-US/UMGUS/job/Philadelphia-Pennsylvania/Video-Operator_UMG-26909"
+    },
+    {
+      "company": "Universal Music Group (Fame House)",
+      "role": "Junior Motion Designer",
+      "url": "https://umusic.wd5.myworkdayjobs.com/en-US/UMGUS/job/Philadelphia-Pennsylvania/Junior-Motion-Designer_UMG-26991"
+    }
+  ]
+}
