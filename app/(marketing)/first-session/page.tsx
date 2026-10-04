@@ -30,6 +30,14 @@ export default function FirstSessionPage() {
 
       <FirstSessionChooser />
 
+      <p className="mt-8 rounded-ap border border-line bg-elevated px-4 py-3 text-sm leading-relaxed text-ink-soft">
+        Building your own label?{" "}
+        <Link href="/label" className="font-semibold text-brand hover:underline">
+          Follow the Start Your Label path
+        </Link>{" "}
+        — sole proprietor or LLC, EIN, bank account, and how to operate like a label.
+      </p>
+
       <p className="mt-10 text-center text-sm text-ink-soft">
         Prefer the full shop?{" "}
         <Link href="/services" className="font-semibold text-brand hover:underline">
