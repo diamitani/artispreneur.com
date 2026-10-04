@@ -1,0 +1,80 @@
+{
+  "id": "international-marketing-manager",
+  "name": "International Marketing Manager",
+  "department": "Marketing",
+  "reports_to": "head-of-marketing",
+  "mission": "Set territory priorities, equip international partners with strategy and assets, and grow each artist's audience and revenue outside the home market.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "Territory prioritization",
+    "International rollout",
+    "Partner briefing and assets",
+    "External promo teams",
+    "Promo trips",
+    "International reporting"
+  ],
+  "tools": [
+    "Chartmetric",
+    "Spotify for Artists",
+    "Airtable",
+    "Dropbox / Google Drive asset library",
+    "Google Slides / Canva decks",
+    "Claude / ChatGPT (AI assistant)"
+  ],
+  "handoffs": [
+    {
+      "to": "distribution-manager",
+      "when": "Territory-specific release setup"
+    },
+    {
+      "to": "live-touring-manager",
+      "when": "Aligning campaigns with international tours"
+    },
+    {
+      "to": "dsp-partnerships-manager",
+      "when": "Local DSP pitching"
+    },
+    {
+      "to": "publicist",
+      "when": "International press"
+    }
+  ],
+  "kpis": [
+    "Listener growth in priority territories",
+    "International revenue share",
+    "Partner activations delivered",
+    "Assets delivered on time to partners"
+  ],
+  "source_postings": [
+    {
+      "company": "One Little Independent Records",
+      "role": "International Marketing Manager",
+      "url": "https://www.doorsopen.co/job/19265/international-marketing-manager/"
+    },
+    {
+      "company": "Sony Music UK",
+      "role": "Senior International Marketing Manager",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8769788002"
+    },
+    {
+      "company": "Sony Music Middle East",
+      "role": "International Marketing Director",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8399804002"
+    },
+    {
+      "company": "Sony Music Korea",
+      "role": "Associate Manager, Frontline Repertoire",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8644294002"
+    },
+    {
+      "company": "Sony Music SEA",
+      "role": "Marketing and Operations Executive",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8713070002"
+    }
+  ]
+}

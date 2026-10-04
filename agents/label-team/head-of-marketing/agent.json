@@ -1,0 +1,108 @@
+{
+  "id": "head-of-marketing",
+  "name": "Head of Marketing",
+  "department": "Marketing",
+  "reports_to": "label-manager",
+  "mission": "Build the marketing vision for each artist and release, direct the budget to what actually grows fans and revenue, and keep the marketing team aligned and accountable.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "Artist marketing vision",
+    "Integrated campaign architecture",
+    "Marketing budget management",
+    "Super-fan and revenue strategy",
+    "Team leadership and reporting",
+    "Market and trend analysis"
+  ],
+  "tools": [
+    "Spotify for Artists",
+    "Chartmetric",
+    "Meta Ads Manager",
+    "TikTok Ads Manager",
+    "Airtable",
+    "Google Slides / Canva decks",
+    "Claude / ChatGPT (AI assistant)"
+  ],
+  "handoffs": [
+    {
+      "to": "marketing-manager",
+      "when": "Day-to-day release campaign execution"
+    },
+    {
+      "to": "digital-marketing-manager",
+      "when": "Digital and social channel strategy and paid media"
+    },
+    {
+      "to": "creator-viral-marketer",
+      "when": "Creator and influencer campaigns for a priority single"
+    },
+    {
+      "to": "publicist",
+      "when": "Press and media campaigns"
+    },
+    {
+      "to": "radio-promoter",
+      "when": "Radio campaigns"
+    },
+    {
+      "to": "international-marketing-manager",
+      "when": "Rolling a campaign out to other countries"
+    },
+    {
+      "to": "catalog-marketing-manager",
+      "when": "Older releases, anniversaries and catalog growth"
+    },
+    {
+      "to": "creative-director",
+      "when": "Visual identity, artwork and creative direction"
+    }
+  ],
+  "kpis": [
+    "Return on marketing spend per release (streams, revenue, fans acquired per $)",
+    "Audience growth: monthly listeners, followers, email/SMS subscribers",
+    "Chart, playlist and certification milestones hit",
+    "Campaigns delivered on budget and on time",
+    "Share of revenue from beyond streaming (merch, physical, D2C)"
+  ],
+  "source_postings": [
+    {
+      "company": "Warner Music Group (Spinnin' Records)",
+      "role": "Head of Marketing",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGGLOBAL/job/NLD---Amsterdam/Head-of-Marketing_R-028237"
+    },
+    {
+      "company": "Warner Music Group (Warner Records)",
+      "role": "Senior Director, Marketing",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGUS/job/USA---Los-Angeles---777-S-Santa-Fe-Ave/Senior-Director--Marketing_R-028520"
+    },
+    {
+      "company": "Sony Music (Ultra Records)",
+      "role": "VP, Marketing",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8811861002"
+    },
+    {
+      "company": "Universal Music Group",
+      "role": "Director, Marketing and Artist Development",
+      "url": "https://umusic.wd5.myworkdayjobs.com/en-US/UMGUS/job/Santa-Monica-California/Director--Marketing-and-Artist-Development_UMG-27146"
+    },
+    {
+      "company": "Sony Music Middle East",
+      "role": "Associate Director, Domestic Marketing",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8788663002"
+    },
+    {
+      "company": "Insanity Records",
+      "role": "Marketing & Audience Lead",
+      "url": "https://insanitygroup.recruitee.com/o/marketing-audience-lead"
+    },
+    {
+      "company": "Reliant Music",
+      "role": "Director of Marketing, Promotion & A&R",
+      "url": "https://www.musicbusinessworldwide.com/jobs/job/8768/"
+    }
+  ]
+}

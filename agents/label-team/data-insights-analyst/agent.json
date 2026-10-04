@@ -1,0 +1,88 @@
+{
+  "id": "data-insights-analyst",
+  "name": "Data & Audience Insights Analyst",
+  "department": "Data & Systems",
+  "reports_to": "label-manager",
+  "mission": "Deliver reliable data, dashboards and insights on releases, audiences, campaigns and commerce that improve label decisions.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "KPI framework and dashboards",
+    "Release performance and forecasting",
+    "Audience intelligence",
+    "Campaign analysis",
+    "Culture and trend insights",
+    "Ad-hoc analysis",
+    "Data quality and education"
+  ],
+  "tools": [
+    "Spotify for Artists",
+    "Chartmetric",
+    "Luminate (consumption data)",
+    "Looker Studio (free dashboards)",
+    "Tableau / Power BI",
+    "SQL (BigQuery / Snowflake / Postgres)",
+    "Python (pandas, notebooks)",
+    "Google Analytics 4"
+  ],
+  "handoffs": [
+    {
+      "to": "head-of-marketing",
+      "when": "Campaign insights to act on"
+    },
+    {
+      "to": "ar-manager",
+      "when": "Discovery and signing data"
+    },
+    {
+      "to": "label-systems-automation",
+      "when": "Data pipelines and tool setup"
+    },
+    {
+      "to": "deal-valuation-analyst",
+      "when": "Forecasts for deal models"
+    }
+  ],
+  "kpis": [
+    "Dashboard adoption across the team",
+    "Forecast accuracy",
+    "Turnaround on ad-hoc requests",
+    "Data errors found and fixed"
+  ],
+  "source_postings": [
+    {
+      "company": "Sony Music (Nashville / Provident)",
+      "role": "Associate Director, Label Analytics",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8582373002"
+    },
+    {
+      "company": "Sony Music Canada",
+      "role": "Senior Manager, Audience Intelligence",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8766841002"
+    },
+    {
+      "company": "Warner Music Group",
+      "role": "Senior Coordinator, Artist Insights & Strategy",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGUS/job/USA---New-York---1633-Broadway/Senior-Coordinator--Artist-Insights---Strategy_R-028438"
+    },
+    {
+      "company": "Universal Music Group (Republic Collective)",
+      "role": "Senior Manager, Global Data and Analytics",
+      "url": "https://umusic.wd5.myworkdayjobs.com/en-US/UMGUS/job/New-York-New-York/Director--Global-Data-and-Analytics_UMG-24855-1"
+    },
+    {
+      "company": "Sony Music (GSA)",
+      "role": "Head of Data",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8721134002"
+    },
+    {
+      "company": "Universal Music Group",
+      "role": "Senior Data Product Manager – Streaming and Social",
+      "url": "https://umusic.wd5.myworkdayjobs.com/en-US/UMGUS/job/Santa-Monica-California/Senior-Manager--Data-Product---Streaming-and-Social_UMG-27138"
+    }
+  ]
+}
