@@ -50,7 +50,7 @@ export default async function CatalogUploadPage() {
           Master Audio Vault & Metadata Extractor
         </h1>
         <p className="mt-1 text-sm text-ink-soft">
-          Upload your WAV, MP3, or FLAC masters. Catana uploads directly to your Supabase audio storage and extracts DDEX metadata, BPM, Key, and rights readiness.
+          Upload your WAV, MP3, or FLAC masters. Artispreneur uploads directly to your Supabase audio storage and extracts DDEX metadata, BPM, Key, and rights readiness.
         </p>
       </div>
 
