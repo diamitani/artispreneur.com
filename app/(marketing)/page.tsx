@@ -62,7 +62,7 @@ export default function MarketingHome() {
             </h1>
             <span className="ap-rule mt-6" />
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
-              Artispreneur helps artists become entrepreneurs. Built for independent artists, producers and songwriters.
+              Artispreneur helps artists become entrepreneurs. Built for independent musicians.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/intake" size="lg">
