@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
     .eq("user_id", user.id);
 
   if ((count ?? 0) >= 24) {
-    return NextResponse.json({ error: "You have reached the maximum of 24 desks." }, { status: 422 });
+    return NextResponse.json({ error: "You have reached the maximum of 24 teams." }, { status: 422 });
   }
 
   // Create custom desk
@@ -69,7 +69,7 @@ export async function POST(req: NextRequest) {
     .single();
 
   if (deskErr || !newDesk) {
-    return dbError(deskErr || { message: "Failed to create imported desk." }, "import agent");
+    return dbError(deskErr || { message: "Failed to create imported team." }, "import agent");
   }
 
   // If there are initial artifacts or items in the agent package, save them into desk_items
@@ -104,6 +104,6 @@ export async function POST(req: NextRequest) {
     deskId: newDesk.id,
     name: newDesk.name,
     url: `/app/desks/${newDesk.id}`,
-    message: `Successfully imported "${newDesk.name}" as an autonomous desk.`,
+    message: `Successfully imported "${newDesk.name}" as an autonomous team.`,
   });
 }

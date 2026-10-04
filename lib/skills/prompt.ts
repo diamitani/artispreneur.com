@@ -31,7 +31,7 @@ ${lines.join("\n")}`;
 /** Desk (sub-agent) specialization, appended to the desk brief. */
 export function buildDeskSkillFocus(baseKind: string, mission?: string | null): string {
   const skills = skillsForDesk(baseKind);
-  const focus = skills.length ? `\n- This desk's specialist skills: ${skills.map((s) => s.slug).join(", ")}.` : "";
+  const focus = skills.length ? `\n- This team's specialist skills: ${skills.map((s) => s.slug).join(", ")}.` : "";
   const why = mission ? `\n- This sub-agent's mission: ${mission}` : "";
   return focus + why;
 }

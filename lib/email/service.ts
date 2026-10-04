@@ -164,7 +164,7 @@ export async function sendFirstValueEmail(to: string, name?: string) {
         </tr>
       </table>
       <a href="https://artispreneur.com/app/desks" style="display:inline-block;padding:12px 28px;background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;font-size:15px;font-weight:600;text-decoration:none;border-radius:8px;">
-        Open Your Desks →
+        Open Your Teams →
       </a>
     `),
     text: `${greeting}, your first AI skill is waiting! Visit https://artispreneur.com/app/desks to try "Get Your EIN" — it's free and takes 5 minutes.`,

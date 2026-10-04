@@ -10,7 +10,7 @@ export async function GET() {
   const { sb, user } = ctx;
 
   const provisionErr = await ensureDefaultDesks(sb, user.id);
-  if (provisionErr) return dbError(provisionErr, "set up your desks");
+  if (provisionErr) return dbError(provisionErr, "set up your teams");
 
   const [desksRes, itemsRes, convRes] = await Promise.all([
     sb
@@ -22,7 +22,7 @@ export async function GET() {
     sb.from("desk_items").select("desk_id, status").eq("user_id", user.id),
     sb.from("desk_conversations").select("desk_id").eq("user_id", user.id),
   ]);
-  if (desksRes.error) return dbError(desksRes.error, "load your desks");
+  if (desksRes.error) return dbError(desksRes.error, "load your teams");
 
   const items = new Map<string, { total: number; final: number }>();
   for (const r of itemsRes.data ?? []) {
@@ -44,7 +44,7 @@ export async function GET() {
 }
 
 const CreateSchema = z.object({
-  name: z.string().trim().min(1, "Name your desk").max(60),
+  name: z.string().trim().min(1, "Name your team").max(60),
   tagline: z.string().trim().max(140).optional(),
   base_kind: z.enum(DESK_KINDS).default("main"),
 });
@@ -57,14 +57,14 @@ export async function POST(req: NextRequest) {
 
   const parsed = CreateSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid desk" }, { status: 422 });
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid team" }, { status: 422 });
   }
   const { count } = await sb
     .from("desks")
     .select("id", { count: "exact", head: true })
     .eq("user_id", user.id);
   if ((count ?? 0) >= 24) {
-    return NextResponse.json({ error: "You can have up to 24 desks." }, { status: 422 });
+    return NextResponse.json({ error: "You can have up to 24 teams." }, { status: 422 });
   }
 
   const { data, error } = await sb
@@ -79,6 +79,6 @@ export async function POST(req: NextRequest) {
     })
     .select("id")
     .single();
-  if (error) return dbError(error, "create the desk");
+  if (error) return dbError(error, "create the team");
   return NextResponse.json({ id: data.id }, { status: 201 });
 }

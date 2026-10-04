@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
 
   const { data: desk, error: deskErr } = await getOwnedDesk(sb, user.id, f.desk_id);
   if (deskErr) return dbError(deskErr, "save your feedback");
-  if (!desk) return NextResponse.json({ error: "Desk not found" }, { status: 404 });
+  if (!desk) return NextResponse.json({ error: "Team not found" }, { status: 404 });
 
   const { error } = await sb.from("desk_feedback").insert({
     user_id: user.id,

@@ -11,15 +11,15 @@ export const metadata: Metadata = {
 const POINTS = [
   {
     title: "Same Workspace concept — multi-artist UI",
-    body: "Artists get six desks with agents. Managers and labels get the same underlying Workspace, surfaced as a roster you can run like a project board — not a single-artist chat.",
+    body: "Artists get six teams with agents. Managers and labels get the same underlying Workspace, surfaced as a roster you can run like a project board — not a single-artist chat.",
   },
   {
     title: "Kanban / project-manager surface",
-    body: "Columns and cards for each artist’s pipeline: Intake → active desks → deliverables in Library. Move work across the roster the way you already run projects — tasks, owners, and status at a glance.",
+    body: "Columns and cards for each artist’s pipeline: Intake → active teams → deliverables in Library. Move work across the roster the way you already run projects — tasks, owners, and status at a glance.",
   },
   {
     title: "Start now; roster board ships next",
-    body: "Today: sign up, set up a Workspace, run desks for the artists you manage. Label pricing ($99/mo per artist seat) is on /pricing. Full multi-artist roster kanban / PM UI is a follow-up (alongside artist ops boards in AP-A1) — this page is the honest setup entry, not a fake board.",
+    body: "Today: sign up, set up a Workspace, run teams for the artists you manage. Label pricing ($99/mo per artist seat) is on /pricing. Full multi-artist roster kanban / PM UI is a follow-up (alongside artist ops boards in AP-A1) — this page is the honest setup entry, not a fake board.",
   },
 ];
 
@@ -29,7 +29,7 @@ export default function ForManagersPage() {
       <SectionHeading
         eyebrow="Managers & labels"
         title="Run a roster like a project board."
-        sub="Artispreneur Workspace for managers and labels: multiple artists, one place, kanban-style pipeline — desks and agents under the hood, project-manager UX on top."
+        sub="Artispreneur Workspace for managers and labels: multiple artists, one place, kanban-style pipeline — teams and agents under the hood, project-manager UX on top."
         className="mb-10"
       />
 
@@ -50,7 +50,7 @@ export default function ForManagersPage() {
           Set up your Workspace
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-white/90">
-          Create an account and open desks for the first artist. The roster
+          Create an account and open teams for the first artist. The roster
           kanban / PM board is the next build — start with signup so you&apos;re
           ready when it lands.
         </p>
