@@ -35,7 +35,9 @@ const nextConfig = {
       { source: "/app/agent-services", destination: "/app/marketplace" },
       { source: "/app/profile", destination: "/app/workspace?tab=record" },
     ].map((r) => ({ ...r, permanent: false }));
-    return [...services, ...console];
+    // /epk/profile used to be a hardcoded demo artist. Real pages live at /artists/<slug>.
+    const epk = [{ source: "/epk/profile", destination: "/artists", permanent: false }];
+    return [...services, ...console, ...epk];
   },
   webpack: (config, { isServer, webpack }) => {
     if (!isServer) {
