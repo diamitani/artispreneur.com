@@ -8,7 +8,7 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
     heading: "Platform",
     links: [
       { label: "How it works", href: "/#how" },
-      { label: "Marketplace", href: "/services" },
+      { label: "Tools", href: "/services" },
       { label: "Pricing", href: "/pricing" },
       { label: "For managers & labels", href: "/for-managers" },
     ],
@@ -48,8 +48,8 @@ export function SiteFooter() {
           <BrandLockup tone="dark" size={40} />
           <p className="mt-4 font-display text-2xl italic text-gold">{TAGLINE}</p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#b9b3a6]">
-            The system of record for independent artists. One record, an agent team that works from it, and every
-            deliverable saved.
+            Your music career, organized in one place. Contracts, press kits, lessons and contacts for independent
+            artists.
           </p>
         </div>
         {COLUMNS.map((col) => (

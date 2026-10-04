@@ -1,35 +1,47 @@
 import Link from "next/link";
-import { SectionHeading } from "@/components/marketing/SectionHeading";
-import { DirectoryShowcase } from "@/components/marketing/DirectoryShowcase";
 import {
+  AddressBook,
   ArrowRight,
-  Books,
+  FileText,
+  FolderOpen,
+  GraduationCap,
   IdentificationCard,
+  ListChecks,
+  Newspaper,
+  PaperPlaneTilt,
   Robot,
   ShareNetwork,
-  Storefront,
+  Wrench,
 } from "@phosphor-icons/react/dist/ssr";
 import { HERO_HEADLINE, TAGLINE } from "@/lib/content";
 import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS } from "@/lib/products";
 import { formatPrice } from "@/components/billing/format";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import { getSkills } from "@/lib/skills/catalog";
-import { DESKS, DESK_KINDS } from "@/lib/desks/config";
 import { Eyebrow } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
 
 /**
  * Marketing homepage — Design System v2 ("Laurel") + IA v2 ("Artist Record").
- * Hero → proof → how it works (the loop) → four pillars →
- * pricing → closing CTA.
+ * Written for independent artists who may be new to business software:
+ * plain words, no SaaS/AI jargon up front, show the product instead of naming it.
+ * Hero → trust strip → what it is → how it works → everything in one place →
+ * "AI that works for you" → pricing → closing CTA.
  * Every number on this page comes from code or founder-stated facts.
  */
 
+const TRUST = [
+  { icon: FileText, title: "Music Contracts", body: "Split sheets, agreements and licenses" },
+  { icon: Newspaper, title: "Music Press Kits", body: "Bio, photos and links in one page" },
+  { icon: PaperPlaneTilt, title: "Music Outreach", body: "Pitches to venues, press and playlists" },
+  { icon: GraduationCap, title: "Business Education", body: "Short lessons in plain English" },
+];
+
 const LOOP = [
-  { n: "01", icon: IdentificationCard, title: "Build your record", body: "Answer eleven questions, add your catalog and materials. One record, read by every agent." },
-  { n: "02", icon: Storefront, title: "Run a skill", body: "Pick a job — EPK, bio, split sheet, EIN. A form and an agent finish it with you, using your facts." },
-  { n: "03", icon: Books, title: "Save to your Library", body: "Every deliverable saves automatically, dated and versioned. Nothing lives in a chat you can’t find." },
-  { n: "04", icon: ShareNetwork, title: "Share and keep it current", body: "Send a link, export a PDF. When your facts change, update once and rebuild." },
+  { n: "01", icon: IdentificationCard, title: "Tell us about your music", body: "Answer 11 quick questions: who you are, what you’ve released, what you want next. This becomes your artist profile." },
+  { n: "02", icon: ListChecks, title: "Get your to-do list", body: "We put the next steps in order: register your songs, make a press kit, set up your business. No guessing what comes first." },
+  { n: "03", icon: Robot, title: "Get help doing it", body: "Pick a task. Your assistant writes the first draft using your info. You read it, change it, and approve it." },
+  { n: "04", icon: ShareNetwork, title: "Keep it all in one place", body: "Everything you make is saved. Send a link or download a PDF. Update your info once and it updates everywhere." },
 ];
 
 export default function MarketingHome() {
@@ -50,18 +62,20 @@ export default function MarketingHome() {
             </h1>
             <span className="ap-rule mt-6" />
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
-              Artispreneur is the on-demand label you control: one record of your career, an agent team that works from
-              it, and every deliverable saved — ready to update and share.
+              Built for independent artists, producers and songwriters. Keep your songs, contracts, press kit and contacts
+              together. Get help with the paperwork. Learn what you need to know. Find the right people.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <ButtonLink href="/intake" size="lg">
-                Get my free roadmap <ArrowRight className="h-4 w-4" />
+                Get my free career plan <ArrowRight className="h-4 w-4" />
               </ButtonLink>
-              <ButtonLink href="/services" size="lg" variant="secondary">
-                Browse {skillCount} skills
+              <ButtonLink href="/#how" size="lg" variant="secondary">
+                See how it works
               </ButtonLink>
             </div>
-            <p className="mt-4 text-sm text-ink-faint">Free to start. No card needed.</p>
+            <p className="mt-4 text-sm text-ink-faint">
+              Answer 11 quick questions and get a step-by-step to-do list for your music career. Free. No card needed.
+            </p>
           </div>
 
           {/* Product composition: a sample artist record (clearly labeled) */}
@@ -70,7 +84,7 @@ export default function MarketingHome() {
               <div className="rounded-2xl bg-card p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Artist record · sample</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Your home base · example</p>
                     <p className="mt-1 font-display text-2xl font-bold text-ink">Nova Reyes</p>
                     <p className="text-sm text-ink-soft">R&amp;B · Chicago · Releasing</p>
                   </div>
@@ -78,11 +92,12 @@ export default function MarketingHome() {
                     <div className="grid h-[52px] w-[52px] place-items-center rounded-full bg-card font-display text-base font-bold">82%</div>
                   </div>
                 </div>
-                <div className="mt-5 space-y-2">
+                <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Up next for you</p>
+                <div className="mt-2 space-y-2">
                   {[
-                    { t: "Build your booking EPK", m: "25 min", on: true },
-                    { t: "Register with a PRO", m: "15 min", on: false },
-                    { t: "Draft split sheet · “Midnight Line”", m: "10 min", on: false },
+                    { t: "Make your press kit for booking shows", m: "25 min", on: true },
+                    { t: "Register your songs so you get paid", m: "15 min", on: false },
+                    { t: "Write a split sheet · “Midnight Line”", m: "10 min", on: false },
                   ].map((a, i) => (
                     <div key={a.t} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
                       <span className="grid h-7 w-7 place-items-center rounded-full bg-ink font-display text-xs font-bold text-gold">{i + 1}</span>
@@ -94,9 +109,9 @@ export default function MarketingHome() {
               </div>
               <div className="mt-3 grid grid-cols-3 gap-3">
                 {[
-                  { k: "Tracks", v: "14" },
-                  { k: "Saved outputs", v: "23" },
-                  { k: "EPK views", v: "41" },
+                  { k: "Songs", v: "14" },
+                  { k: "Saved files", v: "23" },
+                  { k: "Press kit views", v: "41" },
                 ].map((s) => (
                   <div key={s.k} className="rounded-xl border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.06)] p-3 text-white">
                     <p className="text-[10px] uppercase tracking-[0.12em] text-[#cfc8b8]">{s.k}</p>
@@ -106,44 +121,78 @@ export default function MarketingHome() {
               </div>
             </div>
             <div className="absolute -bottom-5 -left-3 hidden rotate-[-2deg] rounded-xl border border-line bg-card px-4 py-3 shadow-ap-lg sm:block">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-success">Saved to Library</p>
-              <p className="text-sm font-semibold text-ink">Press bio · 400 words</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-success">Saved for you</p>
+              <p className="text-sm font-semibold text-ink">Artist bio · ready to send</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ───────────────────────── Proof strip ───────────────────────── */}
+      {/* ───────────────────────── Trust strip ───────────────────────── */}
       <section className="border-y border-line bg-card">
-        <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-y-6 px-4 py-8 sm:px-6 md:grid-cols-4">
-          {[
-            { v: "10 yrs", k: "building artist careers" },
-            { v: "500+", k: "artists served" },
-            { v: DIRECTORY_TOTAL_LABEL, k: "industry contacts in the directory" },
-            { v: String(skillCount), k: "skills you can run today" },
-          ].map((s) => (
-            <div key={s.k} className="text-center md:border-l md:border-line md:first:border-l-0">
-              <dt className="sr-only">{s.k}</dt>
-              <dd>
-                <span className="block font-display text-3xl font-bold text-ink sm:text-4xl">{s.v}</span>
-                <span className="mt-1 block text-sm text-ink-soft">{s.k}</span>
-              </dd>
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+          <p className="text-center font-display text-2xl font-bold text-ink sm:text-3xl">
+            Trusted by independent and signed artists alike
+          </p>
+          <ul className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
+            {TRUST.map((t) => (
+              <li key={t.title} className="text-center">
+                <t.icon className="mx-auto h-7 w-7 text-brand" aria-hidden="true" />
+                <span className="mt-3 block font-display text-lg font-bold text-ink">{t.title}</span>
+                <span className="mt-1 block text-sm text-ink-soft">{t.body}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ───────────────────────── What is Artispreneur ───────────────────────── */}
+      <section>
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
+          <div className="max-w-2xl">
+            <Eyebrow>What is Artispreneur?</Eyebrow>
+            <h2 className="mt-3 font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">
+              Right now, your music business is scattered.
+            </h2>
+            <p className="mt-4 text-lg text-ink-soft">
+              A contract in your email. A bio in your notes app. Contacts buried in your DMs. Artispreneur puts it all in
+              one place, so you always know what’s done, what’s next, and where to find it.
+            </p>
+          </div>
+          <div className="mt-10 grid gap-4 md:grid-cols-2">
+            <div className="ap-card p-7">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Without it</p>
+              <ul className="mt-4 space-y-2.5 text-ink-soft">
+                <li>Not sure if your songs are registered to get paid</li>
+                <li>Rewriting your bio every time someone asks for it</li>
+                <li>Searching old emails for that one agreement</li>
+                <li>Googling who to pitch, then losing the list</li>
+              </ul>
             </div>
-          ))}
-        </dl>
+            <div className="ap-stage rounded-ap p-7 text-white">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold">With Artispreneur</p>
+              <ul className="mt-4 space-y-2.5 text-[#e9e4da]">
+                <li>A clear to-do list that tells you what to do next</li>
+                <li>One bio and one press kit, ready to send in seconds</li>
+                <li>Every contract and file saved and easy to find</li>
+                <li>A searchable list of {DIRECTORY_TOTAL_LABEL} industry contacts</li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* ───────────────────────── How it works ───────────────────────── */}
-      <section id="how" className="scroll-mt-20">
+      <section id="how" className="ap-paper scroll-mt-20 border-y border-line">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
           <div className="max-w-2xl">
             <Eyebrow>How it works</Eyebrow>
             <h2 className="mt-3 font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">
-              One record. One loop. Your whole career, organized.
+              Four steps. About as hard as filling out a form.
             </h2>
             <p className="mt-4 text-lg text-ink-soft">
-              Like a CRM for your music business: every tool reads and writes the same artist record, so agents never ask
-              twice and your materials never go stale.
+              You tell us about your music once. After that, every tool already knows your story, so you never start from
+              a blank page.
             </p>
           </div>
           <ol className="mt-14 grid gap-px overflow-hidden rounded-[20px] border border-line bg-line md:grid-cols-4">
@@ -159,52 +208,105 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* ───────────────────────── Four pillars (bento) ───────────────────────── */}
-      <section className="ap-paper border-y border-line">
+      {/* ───────────────────────── Everything in one place (bento) ───────────────────────── */}
+      <section>
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
           <div className="max-w-2xl">
-            <Eyebrow>The platform</Eyebrow>
-            <h2 className="mt-3 font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">Everything a label does. You keep control.</h2>
+            <Eyebrow>Everything in one place</Eyebrow>
+            <h2 className="mt-3 font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">
+              Your home base for the business side of music.
+            </h2>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-6">
             <article className="ap-card p-7 md:col-span-4">
               <IdentificationCard className="h-7 w-7 text-brand" />
-              <h3 className="mt-4 font-display text-2xl font-bold text-ink">Record</h3>
+              <h3 className="mt-4 font-display text-2xl font-bold text-ink">Your artist profile</h3>
               <p className="mt-2 max-w-md text-ink-soft">
-                Your profile, goals, catalog, splits and private materials in one place — the source every agent and every
-                document builds from.
+                Your story, your goals, your songs and who owns what. Everything else on the site starts from here, so you
+                only type it once.
               </p>
               <div className="mt-6 grid gap-2 sm:grid-cols-3">
-                {["Profile & goals", "Catalog & splits", "Private materials"].map((x) => (
+                {["Bio & goals", "Songs & splits", "Private notes & files"].map((x) => (
                   <div key={x} className="rounded-xl border border-line bg-muted px-3 py-2.5 text-sm font-semibold text-ink">{x}</div>
                 ))}
               </div>
             </article>
             <article className="ap-card p-7 md:col-span-2">
-              <Books className="h-7 w-7 text-brand" />
-              <h3 className="mt-4 font-display text-2xl font-bold text-ink">Library</h3>
-              <p className="mt-2 text-ink-soft">Every bio, pitch, plan and EPK — saved, dated, searchable and shareable.</p>
-            </article>
-            <article className="ap-card p-7 md:col-span-2">
-              <Storefront className="h-7 w-7 text-brand" />
-              <h3 className="mt-4 font-display text-2xl font-bold text-ink">Marketplace</h3>
-              <p className="mt-2 text-ink-soft">{skillCount} skills, human services and lessons. Pick the job, get the deliverable.</p>
+              <FolderOpen className="h-7 w-7 text-brand" />
+              <h3 className="mt-4 font-display text-2xl font-bold text-ink">Your files</h3>
+              <p className="mt-2 text-ink-soft">Every bio, contract, pitch and press kit you make, saved, dated and easy to find.</p>
             </article>
             <article className="ap-stage rounded-ap p-7 text-white md:col-span-4">
               <Robot className="h-7 w-7 text-gold" />
-              <h3 className="mt-4 font-display text-2xl font-bold">Agents</h3>
+              <h3 className="mt-4 font-display text-2xl font-bold">Your assistant</h3>
               <p className="mt-2 max-w-md text-[#e9e4da]">
-                Artie, your main agent, plus specialist desks for business, press, release, booking and content. Draft first,
-                confirm with you, save the result.
+                Ask for a bio, a split sheet or a pitch email and get a first draft in minutes. Think of it as a helper for
+                the boring stuff, so you have more time for the music.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
-                {DESK_KINDS.map((k) => (
+                {["Writes the first draft", "You edit and approve", "Nothing goes out without you"].map((k) => (
                   <span key={k} className="rounded-full border border-[rgba(255,255,255,0.18)] px-3 py-1 text-xs font-semibold text-[#f3efe6]">
-                    {DESKS[k].name}
+                    {k}
                   </span>
                 ))}
               </div>
             </article>
+            <article className="ap-card p-7 md:col-span-2">
+              <Wrench className="h-7 w-7 text-brand" />
+              <h3 className="mt-4 font-display text-2xl font-bold text-ink">Tools</h3>
+              <p className="mt-2 text-ink-soft">
+                {skillCount} ready-made tools for jobs like press kits, bios and contracts. Pick one and get it done.
+              </p>
+              <Link href="/services" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
+                See the tools <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </article>
+            <article className="ap-card p-7 md:col-span-3">
+              <GraduationCap className="h-7 w-7 text-brand" />
+              <h3 className="mt-4 font-display text-2xl font-bold text-ink">Academy</h3>
+              <p className="mt-2 text-ink-soft">
+                Not sure what a split sheet is, or how royalties work? Short lessons explain it in plain English, right
+                when you need it.
+              </p>
+              <Link href="/academy" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
+                Start learning <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </article>
+            <article className="ap-card p-7 md:col-span-3">
+              <AddressBook className="h-7 w-7 text-brand" />
+              <h3 className="mt-4 font-display text-2xl font-bold text-ink">Contacts</h3>
+              <p className="mt-2 text-ink-soft">
+                Find venues, labels, publishers, playlists and press. A directory of {DIRECTORY_TOTAL_LABEL} industry
+                contacts you can search.
+              </p>
+              <Link href="/directory" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
+                Search the directory <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────────────────────── AI that works for you ───────────────────────── */}
+      <section className="ap-paper border-y border-line">
+        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
+          <div className="max-w-2xl">
+            <Eyebrow>Not sure about AI? Fair.</Eyebrow>
+            <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-ink sm:text-4xl">
+              It helps you do the work. It doesn’t do your job.
+            </h2>
+          </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {[
+              { t: "You’re the artist", b: "The music, the sound and the decisions are yours. The assistant only handles the paperwork around them." },
+              { t: "You approve everything", b: "It writes a draft from your own info. You read it, change what you want, and decide what gets sent." },
+              { t: "Real lessons, real people", b: "Pair it with the Academy and human services when you want a person to look at something." },
+            ].map((x) => (
+              <div key={x.t} className="ap-card p-6">
+                <h3 className="font-display text-xl font-bold text-ink">{x.t}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{x.b}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -214,13 +316,13 @@ export default function MarketingHome() {
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
           <div className="mx-auto max-w-2xl text-center">
             <Eyebrow>Pricing</Eyebrow>
-            <h2 className="mt-3 font-display text-4xl font-bold text-ink sm:text-5xl">Start free. Grow into a label.</h2>
+            <h2 className="mt-3 font-display text-4xl font-bold text-ink sm:text-5xl">Start free. Upgrade when you’re ready.</h2>
           </div>
           <div className="mt-12 grid gap-4 lg:grid-cols-3">
             {[
-              { name: "Free", price: "$0", per: "forever", body: "Your artist record, the business setup wizard, directory browsing and Academy previews.", cta: "Start free", href: "/intake", featured: false },
-              { name: "All-Access", price: allAccess, per: "per month", body: "All six desk agents, 5× agent capacity, directory CSV export and the full Academy.", cta: "Get All-Access", href: "/pricing", featured: true },
-              { name: "Label", price: label, per: "per artist seat / month", body: "Everything in All-Access plus a multi-artist roster, team seats and consolidated analytics.", cta: "Talk to us", href: "/for-managers", featured: false },
+              { name: "Free", price: "$0", per: "forever", body: "Your artist profile, the step-by-step business setup guide, directory browsing and Academy previews.", cta: "Start free", href: "/intake", featured: false },
+              { name: "All-Access", price: allAccess, per: "per month", body: "All six assistants, 5× more assistant use, contact list downloads and the full Academy.", cta: "Get All-Access", href: "/pricing", featured: true },
+              { name: "Label", price: label, per: "per artist seat / month", body: "Everything in All-Access, plus multiple artists, team seats and shared stats. For managers and labels.", cta: "Talk to us", href: "/for-managers", featured: false },
             ].map((p) => (
               <div key={p.name} className={p.featured ? "ap-stage relative rounded-ap p-7 text-white shadow-ap-xl" : "ap-card p-7"}>
                 {p.featured && <span className="absolute -top-3 left-7 rounded-full bg-gold px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-ink">Most popular</span>}
@@ -235,7 +337,7 @@ export default function MarketingHome() {
             ))}
           </div>
           <p className="mt-6 text-center text-sm text-ink-faint">
-            Agent usage is billed separately on paid plans. <Link href="/pricing" className="font-semibold text-brand hover:underline">See full pricing</Link>
+            Assistant usage is billed separately on paid plans. <Link href="/pricing" className="font-semibold text-brand hover:underline">See full pricing</Link>
           </p>
         </div>
       </section>
@@ -245,14 +347,14 @@ export default function MarketingHome() {
         <div className="mx-auto flex max-w-4xl flex-col items-center px-4 py-20 text-center sm:px-6 lg:py-24">
           <p className="font-display text-2xl italic text-gold">{TAGLINE}</p>
           <h2 className="mt-4 font-display text-4xl font-bold leading-tight text-white sm:text-5xl">
-            Run your career like the business it is.
+            Your music deserves a business behind it.
           </h2>
           <p className="mt-4 max-w-xl text-lg text-[#e9e4da]">
-            Answer eleven questions. Get a ranked roadmap and start your first deliverable today.
+            Answer 11 quick questions. Get a step-by-step plan and finish your first task today.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <ButtonLink href="/intake" size="lg" variant="gold">
-              Get my free roadmap
+              Get my free career plan
             </ButtonLink>
             <ButtonLink href="/login" size="lg" variant="secondary" className="border-transparent">
               Log in
