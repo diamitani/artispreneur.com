@@ -461,7 +461,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
             userId: desk.userId,
             deskId: desk.deskId,
             conversationId: desk.conversationId,
-            type: "doc",
+            type: "epk",
             title: `${inputs.artistName} — Official EPK (${inputs.template})`,
             body: epkPackage.enhancedMarkdown,
           });
