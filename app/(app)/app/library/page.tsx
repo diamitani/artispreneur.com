@@ -67,7 +67,7 @@ async function loadLibrary(): Promise<{ entries: LibraryEntry[]; error: string |
         typeLabel: "EPK",
         status: "final",
         source: "agent",
-        where: `${pkg.templateType ?? "General"} template`,
+        where: pkg.templateType === "kit" ? "Complete kit (4 views)" : `${pkg.templateType ?? "General"} template`,
         excerpt: pkg.bios?.tagline ?? "",
         updatedAt: row.updated_at as string,
         href: "/app/epk",

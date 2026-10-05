@@ -7,6 +7,7 @@ import {
   normalizeEpkInputs,
   type EpkSubmissionInputs,
 } from "../../lib/epk/epk-builder-engine";
+import { EPK_BRIEF_HEADINGS, EPK_VIEWS, checkEpkContract, executeEpkKitPipeline } from "../../lib/epk/epk-kit";
 import { FULL_ARTIST, SPARSE_ARTIST } from "./fixtures";
 
 const PLACEHOLDER = /\{\{[^}]+\}\}|__[A-Z]+__|\[CONFIRM/;
@@ -172,4 +173,101 @@ test("photos are CSS backgrounds: a broken link never shows browser error text, 
   assert.match(html, /role="img" aria-label="Nova Reign, press photo" style="background-image:url\('https:\/\/img\.example\/a%20b%27%28x%29\.jpg'\)"/);
   assert.match(html, /url\('https:\/\/img\.example\/c\.jpg\?x=1&amp;y=2'\)/);
   assert.match(html, /class="card__art card__art--empty"><span aria-hidden="true">SB<\/span><div class="card__img"/, "initials sit behind the cover as a fallback");
+/* ---- EPK Agent output contract: one kit, four views, brief, CSV, claims audit ---- */
+
+const VIEW_IDS = EPK_VIEWS.map((v) => v.id);
+
+test("kit: one file with four routed views, unique ids and a switcher", async () => {
+  const epk = await executeEpkKitPipeline(FULL_ARTIST);
+  const html = epk.htmlOutput;
+  assert.equal(epk.templateType, "kit");
+  assert.deepEqual(epk.kit?.views, VIEW_IDS);
+  for (const v of VIEW_IDS) {
+    assert.match(html, new RegExp(`<div class="view" id="${v}"`), `missing #${v} view`);
+    assert.match(html, new RegExp(`href="#${v}" data-view="${v}"`), `missing #${v} tab`);
+    assert.match(html, new RegExp(`id="${v}-book"`), `${v} booking anchor is not namespaced`);
+    assert.match(html, new RegExp(`href="#${v}-book"`), `${v} booking link is not namespaced`);
+  }
+  const ids = (html.match(/\sid="([^"]+)"/g) || []).map((m) => m.slice(5, -1));
+  assert.equal(ids.length, new Set(ids).size, "no duplicate ids across views");
+  assert.equal((html.match(/<script>/g) || []).length, 1, "only the router script");
+  assert.match(html, /addEventListener\('hashchange'/);
+  assert.match(html, /id="kit-main"/);
+  assert.doesNotMatch(html, PLACEHOLDER);
+  assert.equal(epk.qa?.passed, true, JSON.stringify(epk.qa?.errors));
+  assert.equal(epk.kit && Object.keys(epk.kit).join(), "views", "saved packages do not carry per-view HTML copies");
+});
+
+test("kit: one design system — every view shares one accent", async () => {
+  const html = (await executeEpkKitPipeline(FULL_ARTIST)).htmlOutput;
+  assert.equal((html.match(/<style>/g) || []).length, 1);
+  assert.equal((html.match(/--c-accent:/g) || []).length, 1);
+});
+
+test("kit: brief has the seven sections in order and sources every link", async () => {
+  const epk = await executeEpkKitPipeline(FULL_ARTIST);
+  const brief = epk.briefMarkdown!;
+  let at = -1;
+  for (const h of EPK_BRIEF_HEADINGS) {
+    const i = brief.indexOf(`## ${h}`);
+    assert.ok(i > at, `section "${h}" missing or out of order`);
+    at = i;
+  }
+  assert.match(brief, /Proof: .*press\.example\.com/);
+  assert.match(brief, /\| Too Original \| Album \| Dec 25, 2020/);
+  assert.match(brief, /No audio was measured/);
+  assert.match(brief, /Insufficient data/);
+  assert.match(brief, /- Spotify profile: https:\/\/open\.spotify\.com/);
+  assert.equal(epk.fileNames?.brief, "nova-reyes_brief.md");
+  assert.equal(epk.fileNames?.pdf_booking, "nova-reyes_epk_booking.pdf");
+  assert.equal(epk.fileNames?.html, "nova-reyes_epk.html");
+  assert.equal((brief.match(/Claims audit \(warn\): The standard bio/g) || []).length, 1, "no duplicate open items");
+});
+
+test("kit: contract passes with every file and names exactly what is missing", async () => {
+  const epk = await executeEpkKitPipeline(FULL_ARTIST);
+  const good = { html: epk.htmlOutput, brief: epk.briefMarkdown, csv: epk.discographyCsv, pdfBytes: { general: 5e4, booking: 5e4, media: 5e4, brand: 5e4 } };
+  assert.deepEqual(checkEpkContract(good, { views: VIEW_IDS, requirePdfs: true }), []);
+  const broken = checkEpkContract({ ...good, brief: "# only a title", csv: "", pdfBytes: { general: 5e4 } }, { views: VIEW_IDS, requirePdfs: true });
+  assert.match(broken.join("\n"), /PDF for the booking view/);
+  assert.match(broken.join("\n"), /Brief is missing the section “1\. Storyline”/);
+  assert.match(broken.join("\n"), /Discography CSV/);
+  assert.match(checkEpkContract({}, { views: VIEW_IDS, requirePdfs: false }).join("\n"), /HTML kit/);
+});
+
+test("kit: sparse artist still gets every file, with beats and sections listed as open items", async () => {
+  const epk = await executeEpkKitPipeline(SPARSE_ARTIST);
+  assert.deepEqual(checkEpkContract({ html: epk.htmlOutput, brief: epk.briefMarkdown, csv: epk.discographyCsv }, { views: VIEW_IDS, requirePdfs: false }), []);
+  assert.match(epk.briefMarkdown!, /Storyline beat “Proof” needs/);
+  assert.match(epk.briefMarkdown!, /Press section is omitted/);
+  assert.notEqual(epk.audit?.verdict, "BLOCK");
+});
+
+test("claims audit: banned phrases block the kit and fail QA", async () => {
+  const epk = await executeEpkKitPipeline({ ...SPARSE_ARTIST, draftBio: "Solis is an award-winning singer with 40 million streams and a legendary live show in Atlanta." });
+  assert.equal(epk.audit?.verdict, "BLOCK");
+  const rules = epk.audit!.findings.map((f) => f.rule);
+  assert.ok(rules.includes("banned-phrase"));
+  assert.equal(epk.qa?.passed, false);
+  assert.match(epk.qa!.errors.join(" "), /Claims audit/);
+});
+
+test("claims audit: numbers the artist supplied are accepted, clean kits are UNADJUDICATED, never PASS", async () => {
+  const epk = await executeEpkKitPipeline({ ...FULL_ARTIST, draftBio: undefined });
+  assert.ok(!epk.audit!.findings.some((f) => f.rule === "number-has-source"));
+  assert.ok(["WARN", "UNADJUDICATED"].includes(epk.audit!.verdict));
+});
+
+test("kit: hostile input stays escaped in all four views", async () => {
+  const epk = await executeEpkKitPipeline({ ...SPARSE_ARTIST, artistName: `<script>alert(1)</script>"x` });
+  assert.doesNotMatch(epk.htmlOutput, /<script>alert/);
+  assert.equal((epk.htmlOutput.match(/<script>/g) || []).length, 1);
+});
+
+test("single-view templates still emit the brief and CSV", async () => {
+  const epk = await executeEpkKitPipeline(FULL_ARTIST, "booking");
+  assert.equal(epk.templateType, "booking");
+  assert.equal(epk.kit, undefined);
+  assert.ok(epk.briefMarkdown?.includes("## 7. Sources"));
+  assert.equal(epk.fileNames?.pdf, "nova-reyes_epk_booking.pdf");
 });

@@ -24,13 +24,15 @@
  */
 
 export type EpkTemplateType =
+  | "kit"
   | "one_sheeter"
   | "general"
   | "booking"
   | "media"
   | "brand";
 
-export const EPK_TEMPLATES: EpkTemplateType[] = ["one_sheeter", "general", "booking", "media", "brand"];
+/** "kit" = ONE file with the general, booking, media and brand views (see lib/epk/epk-kit.ts). */
+export const EPK_TEMPLATES: EpkTemplateType[] = ["kit", "one_sheeter", "general", "booking", "media", "brand"];
 export const EPK_GENERATION_VERSION = 3;
 
 export interface EpkRelease {
@@ -212,6 +214,29 @@ export interface EpkQaReport {
   checks: { name: string; ok: boolean; detail?: string }[];
 }
 
+export type EpkViewId = "general" | "booking" | "media" | "brand";
+
+/** The four audience views rendered into one self-contained kit file. */
+export interface EpkKit {
+  views: EpkViewId[];
+}
+
+export interface EpkAuditFinding {
+  level: "fail" | "warn";
+  rule: string;
+  detail: string;
+}
+
+/**
+ * Claims audit (EPK Agent §10). `verdict` is UNADJUDICATED when the deterministic
+ * checks are clean, because the editorial judgment pass needs a human or model reviewer.
+ */
+export interface EpkClaimsAudit {
+  verdict: "PASS" | "WARN" | "BLOCK" | "UNADJUDICATED";
+  findings: EpkAuditFinding[];
+  checked: string[];
+}
+
 export interface EpkCompiledPackage {
   id: string;
   generationVersion?: number;
@@ -248,6 +273,10 @@ export interface EpkCompiledPackage {
   htmlOutput: string;
   pdfPrintableHtml: string;
   qa?: EpkQaReport;
+  /** EPK Agent output contract (set by executeEpkKitPipeline). */
+  briefMarkdown?: string;
+  kit?: EpkKit;
+  audit?: EpkClaimsAudit;
   fileNames?: Record<string, string>;
   createdAt: string;
   deployedSlug?: string;
@@ -289,7 +318,7 @@ export function escapeHtml(value: string): string {
 }
 
 /** Only absolute HTTPS links are rendered. No relative, script, data or credentials. */
-function safeHttpsHref(raw: string | undefined): string | null {
+export function safeHttpsHref(raw: string | undefined): string | null {
   if (!raw) return null;
   try {
     const url = new URL(raw.trim());
@@ -308,12 +337,12 @@ function safeMailtoHref(raw: string, subject: string): string | null {
   return escapeHtml(`mailto:${raw.trim()}?subject=${encodeURIComponent(subject)}`);
 }
 
-function joinWords(items: string[]): string {
+export function joinWords(items: string[]): string {
   if (items.length <= 1) return items[0] || "";
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
-function wordCount(text: string): number {
+export function wordCount(text: string): number {
   return text.split(/\s+/).filter(Boolean).length;
 }
 
@@ -330,7 +359,7 @@ function truncateWords(text: string, max: number): string {
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-function formatDate(raw: string | undefined): string | undefined {
+export function formatDate(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
   const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (!m) return raw;
@@ -338,11 +367,11 @@ function formatDate(raw: string | undefined): string | undefined {
   return month ? `${month} ${Number(m[3])}, ${m[1]}` : raw;
 }
 
-function releaseYear(r: EpkRelease): string {
+export function releaseYear(r: EpkRelease): string {
   return r.year || r.date?.match(/^(\d{4})/)?.[1] || "";
 }
 
-function sortKey(r: EpkRelease): string {
+export function sortKey(r: EpkRelease): string {
   return r.date || (r.year ? `${r.year}-00-00` : "0000");
 }
 
@@ -353,7 +382,7 @@ function compactNumber(n: number): string {
   return String(n);
 }
 
-function slugify(value: string): string {
+export function slugify(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "artist";
 }
 
@@ -363,7 +392,7 @@ function randomId8(): string {
   return Math.random().toString(16).slice(2, 10).padEnd(8, "0");
 }
 
-function genreList(inputs: EpkSubmissionInputs): string[] {
+export function genreList(inputs: EpkSubmissionInputs): string[] {
   const raw = [inputs.genreMain, inputs.genreAdditional].filter(Boolean).join(",");
   const seen = new Set<string>();
   return raw.split(/[,/|]+/).map((g) => g.trim()).filter((g) => {
@@ -383,7 +412,7 @@ const ROLE_PROSE: Record<string, string> = {
   "vocalist/singer": "singer", "emcee/rapper": "rapper", "dj": "DJ",
 };
 
-function roleProse(r: string): string {
+export function roleProse(r: string): string {
   return ROLE_PROSE[r.toLowerCase()] || r.toLowerCase();
 }
 
@@ -391,11 +420,11 @@ function roleChip(r: string): string {
   return r.split("/")[0].trim();
 }
 
-function cityShort(city: string | undefined): string | undefined {
+export function cityShort(city: string | undefined): string | undefined {
   return city?.split(",")[0].trim() || undefined;
 }
 
-const PLATFORM_LINKS: [key: keyof EpkSubmissionInputs, name: string, kind: "music" | "social" | "web"][] = [
+export const PLATFORM_LINKS: [key: keyof EpkSubmissionInputs, name: string, kind: "music" | "social" | "web"][] = [
   ["spotifyLink", "Spotify", "music"],
   ["appleMusicLink", "Apple Music", "music"],
   ["youtubeLink", "YouTube", "music"],
@@ -769,7 +798,7 @@ export function createDiscographyCsv(tracks: DiscographyTrack[]): string {
 /* ------------------------------------------------------------------ */
 
 // Mirrors the Jev anti-slop markers in lib/agent/jev-quality.ts (kept local so this runs in the browser too).
-const FILLER = /\b(passionate|dedicated|talented|amazing|incredible|phenomenal|extraordinary|unique journey|one[- ]of[- ]a[- ]kind|next big thing|taking the (music )?(world|industry) by storm|like no other|genre[- ]defying|world[- ]class|legendary|iconic|unparalleled|game[- ]?chang\w*|delve|tapestry|cutting[- ]edge|state[- ]of[- ]the[- ]art|as an AI|language model)\b/i;
+const FILLER = /\b(passionate|dedicated|talented|amazing|incredible|phenomenal|extraordinary|unique journey|one[- ]of[- ]a[- ]kind|next big thing|taking the (music )?(world|industry) by storm|like no other|genre[- ]defying|world[- ]class|legendary|iconic|unparalleled|groundbreaking|revolutionary|guaranteed|award[- ]winning|best[- ]selling|rising star|going viral|literally|game[- ]?chang\w*|delve|tapestry|cutting[- ]edge|state[- ]of[- ]the[- ]art|as an AI|language model)\b/i;
 
 export function hasFillerLanguage(text: string | undefined): boolean {
   return !!text && FILLER.test(text);
@@ -843,6 +872,7 @@ export function generateBios(inputs: EpkSubmissionInputs, theme: { styleSummary:
 /* ------------------------------------------------------------------ */
 
 const TEMPLATE_ACCENT: Record<EpkTemplateType, string> = {
+  kit: "#FFC61A",         // shared by all four views of the kit
   general: "#FFC61A",     // signal yellow
   booking: "#38BDF8",     // stage blue
   media: "#F59E0B",       // editorial amber
@@ -1066,6 +1096,7 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
 type SectionId = "stats" | "about" | "music" | "press" | "shows" | "rider" | "social" | "listen";
 
 const TEMPLATE_ORDER: Record<EpkTemplateType, SectionId[]> = {
+  kit: ["stats", "about", "music", "press", "shows", "rider", "listen"],
   general: ["stats", "about", "music", "press", "shows", "rider", "listen"],
   booking: ["stats", "about", "shows", "rider", "music", "press", "listen"],
   media: ["stats", "about", "press", "music", "shows", "listen"],
@@ -1074,6 +1105,7 @@ const TEMPLATE_ORDER: Record<EpkTemplateType, SectionId[]> = {
 };
 
 const TEMPLATE_LABEL: Record<EpkTemplateType, string> = {
+  kit: "Electronic Press Kit",
   general: "Electronic Press Kit",
   booking: "Booking Kit",
   media: "Press Kit",

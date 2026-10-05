@@ -78,7 +78,7 @@ export function mapEpk(row: EpkRow): LibraryItem | null {
   if (!pkg || typeof pkg !== "object") return null;
   const inputs = pkg.inputs as Record<string, unknown> | undefined;
   const name = str(inputs?.artistName);
-  const template = str(pkg.templateType)?.replace("_", " ");
+  const template = str(pkg.templateType) === "kit" ? "complete kit" : str(pkg.templateType)?.replace("_", " ");
   const qa = pkg.qa as { readiness?: { score?: unknown } } | undefined;
   const score = typeof qa?.readiness?.score === "number" ? qa.readiness.score : undefined;
   // v1/v2 kits may contain invented claims; the dashboard disables them, so

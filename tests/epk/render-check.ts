@@ -11,7 +11,8 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import { executeEpkBuilderPipeline, type EpkTemplateType } from "../../lib/epk/epk-builder-engine";
+import type { EpkTemplateType } from "../../lib/epk/epk-builder-engine";
+import { executeEpkKitPipeline } from "../../lib/epk/epk-kit";
 import { FULL_ARTIST, SPARSE_ARTIST } from "./fixtures";
 
 const require = createRequire(import.meta.url);
@@ -31,6 +32,7 @@ async function main() {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
   const failures: string[] = [];
   const cases: [string, typeof FULL_ARTIST, EpkTemplateType][] = [
+    ["full-kit", FULL_ARTIST, "kit"],
     ["full-general", FULL_ARTIST, "general"],
     ["full-booking", FULL_ARTIST, "booking"],
     ["full-one_sheeter", FULL_ARTIST, "one_sheeter"],
@@ -38,7 +40,7 @@ async function main() {
   ];
   try {
     for (const [name, artist, template] of cases) {
-      const epk = await executeEpkBuilderPipeline(artist, template);
+      const epk = await executeEpkKitPipeline(artist, template);
       writeFileSync(join(out, `${name}.html`), epk.htmlOutput);
       for (const [label, width, height] of [["desktop", 1280, 900], ["mobile", 390, 844]] as const) {
         const page = await browser.newPage({ viewport: { width, height } });
