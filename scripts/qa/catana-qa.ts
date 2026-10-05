@@ -259,7 +259,7 @@ async function runTests() {
     MAX_AUDIO_UPLOAD_BYTES,
     isSupportedAudioFile,
   } = await import("../../lib/catana/upload-flow");
-  const { orderAddresses } = await import("../../lib/catana/safe-remote-fetch");
+  const { orderAddresses, pinnedLookup } = await import("../../lib/catana/safe-remote-fetch");
   const { ensureAudioBucket, AudioStorageUnavailableError, ALLOWED_AUDIO_MIMES } = await import("../../lib/catana/storage");
 
   const uid = "11111111-2222-3333-4444-555555555555";
@@ -285,6 +285,40 @@ async function runTests() {
     { address: "2a00:1450::2", family: 6 },
   ]);
   assert(ordered[0].family === 4 && ordered.length === 3, "DNS answers are ordered IPv4-first without losing IPv6 fallbacks");
+
+  // Pinned DNS lookup must answer both Node call shapes ({all:true} array form and the classic form).
+  const lk = pinnedLookup({ address: "93.184.216.34", family: 4 });
+  let allForm: unknown;
+  lk("example.com", { all: true }, (_e, a) => { allForm = a; });
+  let classicAddr: unknown; let classicFamily: number | undefined;
+  lk("example.com", {}, (_e, a, f) => { classicAddr = a; classicFamily = f; });
+  assert(Array.isArray(allForm) && (allForm as { address: string }[])[0].address === "93.184.216.34", "Pinned lookup answers the { all: true } form with an array");
+  assert(classicAddr === "93.184.216.34" && classicFamily === 4, "Pinned lookup answers the classic (address, family) form");
+
+  // Real request through the pinned lookup against a local TLS server (the exact failure seen in production).
+  const httpsMod = await import("node:https");
+  const { execSync } = await import("node:child_process");
+  const os = await import("node:os");
+  const fsMod = await import("node:fs");
+  const dir = fsMod.mkdtempSync(`${os.tmpdir()}/catana-tls-`);
+  try {
+    execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${dir}/k.pem -out ${dir}/c.pem -days 1 -subj "/CN=localtest.example"`, { stdio: "ignore" });
+    const tls = httpsMod.createServer({ key: fsMod.readFileSync(`${dir}/k.pem`), cert: fsMod.readFileSync(`${dir}/c.pem`) }, (_q, r) => r.end("pinned-ok"));
+    await new Promise<void>((r) => tls.listen(0, "127.0.0.1", () => r()));
+    const tlsPort = (tls.address() as { port: number }).port;
+    const body = await new Promise<string>((resolve) => {
+      const req = httpsMod.request(
+        { host: "localtest.example", port: tlsPort, rejectUnauthorized: false, timeout: 5000, lookup: pinnedLookup({ address: "127.0.0.1", family: 4 }) as never },
+        (res) => { let b = ""; res.on("data", (d) => (b += d)); res.on("end", () => resolve(b)); }
+      );
+      req.on("error", (e) => resolve(`ERROR ${e.message}`));
+      req.end();
+    });
+    tls.close();
+    assert(body === "pinned-ok", "HTTPS request through the pinned lookup connects on this Node version", body);
+  } finally {
+    fsMod.rmSync(dir, { recursive: true, force: true });
+  }
 
   // Bucket helper: must throw (not return a bucket that does not exist) when nothing is usable.
   const failingClient = {
