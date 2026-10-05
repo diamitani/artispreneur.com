@@ -6,6 +6,7 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { extractDspMetadata } from "@/lib/catana/dsp-extractor";
+import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { evaluateCatanaTrack } from "@/lib/catana/typesafe";
 
 export const runtime = "nodejs";
@@ -26,6 +27,14 @@ export async function POST(req: NextRequest) {
   const user = await getRequestUser();
   if (!user) {
     return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  }
+
+  const rate = await checkEndpointRateLimit(user.id, "catalog-import");
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: `Too many imports (${rate.window} window). Try again in ${rate.retryAfterSeconds}s.` },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
   }
 
   let body;

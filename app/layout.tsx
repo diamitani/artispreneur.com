@@ -24,11 +24,11 @@ const display = Playfair_Display({
 
 export const metadata: Metadata = {
   title: {
-    default: "Artispreneur — The Music Business Operating System",
+    default: "Artispreneur — Organize and grow your music career",
     template: "%s | Artispreneur",
   },
   description:
-    "Artispreneur empowers artists to become entrepreneurs. We equip you with a custom AI Manager to help you navigate the music industry and a Label workspace to organize your work and generate income off your assets.",
+    "Keep your contracts, press kit and contacts in one place. Get help with everyday music-business tasks, learn what you need to know, and find the right people. Free to start.",
 };
 
 export default function RootLayout({

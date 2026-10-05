@@ -248,6 +248,65 @@ async function runTests() {
   assert(applePlatform === "apple_music", "Identifies Apple Music URL accurately");
 
   // --------------------------------------------------------------------------
+  // Suite 5: Direct upload flow, DNS ordering, bucket handling
+  // --------------------------------------------------------------------------
+  console.log("\nSuite 5: Direct Upload Flow & Storage Safety");
+
+  const {
+    isOwnedStoragePath,
+    SignUploadSchema,
+    CompleteUploadSchema,
+    MAX_AUDIO_UPLOAD_BYTES,
+    isSupportedAudioFile,
+  } = await import("../../lib/catana/upload-flow");
+  const { orderAddresses } = await import("../../lib/catana/safe-remote-fetch");
+  const { ensureAudioBucket, AudioStorageUnavailableError, ALLOWED_AUDIO_MIMES } = await import("../../lib/catana/storage");
+
+  const uid = "11111111-2222-3333-4444-555555555555";
+  assert(isOwnedStoragePath(uid, `${uid}/1700000000-track.wav`), "Accepts a path inside the user's own folder");
+  assert(!isOwnedStoragePath(uid, "99999999-0000-0000-0000-000000000000/track.wav"), "Rejects another user's folder");
+  assert(!isOwnedStoragePath(uid, `${uid}/../other/track.wav`), "Rejects path traversal");
+  assert(!isOwnedStoragePath(uid, `/${uid}/track.wav`), "Rejects absolute paths");
+  assert(!isOwnedStoragePath(uid, `${uid}/`), "Rejects a bare folder path");
+  assert(!isOwnedStoragePath(uid, `${uid}-evil/track.wav`), "Rejects a lookalike folder prefix");
+
+  assert(SignUploadSchema.safeParse({ fileName: "a.wav", fileSize: 50 * 1024 * 1024 }).success, "Sign accepts a 50 MB WAV");
+  assert(!SignUploadSchema.safeParse({ fileName: "a.wav", fileSize: MAX_AUDIO_UPLOAD_BYTES + 1 }).success, "Sign rejects files over 150 MB");
+  assert(!SignUploadSchema.safeParse({ fileName: "a.wav", fileSize: 0 }).success, "Sign rejects empty files");
+  assert(isSupportedAudioFile("mix.FLAC", undefined, ALLOWED_AUDIO_MIMES), "Accepts .FLAC by extension (case-insensitive)");
+  assert(!isSupportedAudioFile("virus.exe", "application/x-msdownload", ALLOWED_AUDIO_MIMES), "Rejects non-audio files");
+
+  assert(CompleteUploadSchema.parse({ path: "p", fileName: "a.wav" }).status === "draft", "Complete defaults status to draft");
+  assert(!CompleteUploadSchema.safeParse({ path: "p", fileName: "a.wav", status: "hacked" }).success, "Complete rejects an invalid status");
+
+  const ordered = orderAddresses([
+    { address: "2a00:1450::1", family: 6 },
+    { address: "142.250.1.1", family: 4 },
+    { address: "2a00:1450::2", family: 6 },
+  ]);
+  assert(ordered[0].family === 4 && ordered.length === 3, "DNS answers are ordered IPv4-first without losing IPv6 fallbacks");
+
+  // Bucket helper: must throw (not return a bucket that does not exist) when nothing is usable.
+  const failingClient = {
+    storage: {
+      getBucket: async () => ({ data: null, error: { message: "Bucket not found" } }),
+      createBucket: async () => ({ data: null, error: { message: "exceeds the maximum allowed size" } }),
+    },
+  } as never;
+  let threw = false;
+  try { await ensureAudioBucket(failingClient); } catch (e) { threw = e instanceof AudioStorageUnavailableError; }
+  assert(threw, "ensureAudioBucket throws a clear error instead of returning a missing bucket");
+
+  const createdClient = {
+    storage: {
+      getBucket: async () => ({ data: null, error: { message: "Bucket not found" } }),
+      createBucket: async (_id: string, opts: { fileSizeLimit?: number }) =>
+        opts.fileSizeLimit ? { data: null, error: { message: "too big" } } : { data: {}, error: null },
+    },
+  } as never;
+  assert((await ensureAudioBucket(createdClient)) === "catalog-audio", "ensureAudioBucket retries with a plain private bucket when limits are rejected");
+
+  // --------------------------------------------------------------------------
   // Summary
   // --------------------------------------------------------------------------
   console.log("\n================================================================");

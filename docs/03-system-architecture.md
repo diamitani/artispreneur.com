@@ -19,8 +19,8 @@ The catalog is why the agent's output is personal instead of generic — it know
 ## Request flows
 
 - **Marketing pages** (`app/(marketing)`): static/ISR where possible. Academy course bodies are MDX; seed data (`seed-courses.json`: 17 courses / 146 modules with HeyGen video URLs; `seed-directory.json`: 42 listings) loaded at build/seed time.
-- **Chat** (`/app`): `/api/chat` → AI SDK + AI Gateway → reads catalog via `/api/catalog`, executes services via Rostr proxy (`/api/services/run`).
-- **Services run**: `/api/services/run` → proxies to Rostr runtime — **mock mode in v1** (real LLM/model keys Patrick-gated, see roadmap).
+- **Chat** (`/app`): `/api/chat` → AI SDK + AI Gateway → reads catalog via `/api/catalog`, runs skills through the in-app Rostr v2 harness (`/api/harness/runs`).
+- **Skill runs**: `/api/harness/runs` (reserve) → `/api/harness/runs/{runId}/execute` (metered, verified). The external rostr-platform runtime is retired; `/api/services/run` returns 410.
 - **Directory search**: `/api/directory` → Supabase; anon gets the `directory_listings_public` view (no contact columns); authenticated gets full table. Export: `/api/directory/export` → Stripe entitlement check → CSV stream.
 - **Free package** (`/free`): EIN/LLC steps run Playwright workers server-side (Vercel Sandbox or small worker) against IRS.gov and Secretary of State sites, during IRS hours. Agent fills, artist reviews and submits.
 

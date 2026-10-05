@@ -654,16 +654,16 @@ const PACKAGES: SkillPackage[] = [
     desk: "main",
     tagline: "Spin up your own sub-agent for a project — with its own skills and memory.",
     minutes: 10,
-    deliverables: ["Agent spec: mission, skills, guardrails", "A new desk (sub-agent) in your workspace", "Starter prompts for the new agent"],
+    deliverables: ["Agent spec: mission, skills, guardrails", "A new team (sub-agent) in your workspace", "Starter prompts for the new agent"],
     inputs: ["The project (tour, album, brand deal, label)", "What success looks like", "Which skills it should lean on"],
-    steps: ["Define the mission", "Choose its skill set", "Create the desk", "Hand off starter prompts"],
+    steps: ["Define the mission", "Choose its skill set", "Create the team", "Hand off starter prompts"],
     guardrails: ["Sub-agents only use skills your account has unlocked"],
     tools: ["create_sub_agent", "create_document"],
     starter: "Build me a sub-agent for a specific project. Ask me what the project is and what success looks like first.",
-    playbook: `Goal: a working project sub-agent (desk).
+    playbook: `Goal: a working project sub-agent (team).
 1. Ask the project, deadline, success criteria, and which areas it covers.
-2. Pick the base desk style that fits (main, business, press, release, booking, content) and the skills it should use.
-3. Write a 1–2 sentence mission (it becomes the desk tagline and guides the agent).
+2. Pick the base team style that fits (main, business, press, release, booking, content) and the skills it should use.
+3. Write a 1–2 sentence mission (it becomes the team tagline and guides the agent).
 4. Call create_sub_agent with name, mission, base_kind.
 5. Give 3 starter prompts for the new desk. Optionally create_document with the agent spec (type "plan").`,
   },

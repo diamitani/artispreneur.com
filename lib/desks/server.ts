@@ -19,11 +19,11 @@ export interface DeskCtx {
 export async function deskContext(): Promise<DeskCtx | NextResponse> {
   const user = await getRequestUser();
   if (!user) {
-    return NextResponse.json({ error: "Sign in to use your desks." }, { status: 401 });
+    return NextResponse.json({ error: "Sign in to use your teams." }, { status: 401 });
   }
   if (!isSupabaseConfigured()) {
     return NextResponse.json(
-      { error: "Database isn't configured, so desks can't be saved yet.", setup_required: true },
+      { error: "Database isn't configured, so teams can't be saved yet.", setup_required: true },
       { status: 503 },
     );
   }

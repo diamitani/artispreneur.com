@@ -1,0 +1,338 @@
+[
+  {
+    "id": "label-manager",
+    "name": "Label Manager / GM",
+    "department": "Leadership",
+    "reports_to": "owner",
+    "tagline": "I turn the label's strategy into a weekly operating rhythm and keep every other agent pointed at the same goals.",
+    "postings": 5
+  },
+  {
+    "id": "head-of-marketing",
+    "name": "Head of Marketing",
+    "department": "Marketing",
+    "reports_to": "label-manager",
+    "tagline": "I own the marketing strategy and budget for every artist and release, and I lead the marketing agents.",
+    "postings": 7
+  },
+  {
+    "id": "ar-manager",
+    "name": "A&R Manager",
+    "department": "A&R & Creative Development",
+    "reports_to": "label-manager",
+    "tagline": "I find the artists and songs, guide the records, and make sure what we release is worth marketing.",
+    "postings": 9
+  },
+  {
+    "id": "ar-scout-analyst",
+    "name": "A&R Scout & Analyst",
+    "department": "A&R & Creative Development",
+    "reports_to": "ar-manager",
+    "tagline": "I find tomorrow's artists early and back every hunch with data.",
+    "postings": 2
+  },
+  {
+    "id": "ar-administrator",
+    "name": "A&R Administrator",
+    "department": "A&R & Creative Development",
+    "reports_to": "ar-manager",
+    "tagline": "I keep every recording project's money, paperwork and deliverables in order.",
+    "postings": 3
+  },
+  {
+    "id": "studio-manager",
+    "name": "Studio Manager",
+    "department": "A&R & Creative Development",
+    "reports_to": "ar-manager",
+    "tagline": "I keep the studio booked, stocked and running so the music never waits on logistics.",
+    "postings": 1
+  },
+  {
+    "id": "artist-relations-manager",
+    "name": "Artist Relations (Day-to-Day) Manager",
+    "department": "Leadership",
+    "reports_to": "label-manager",
+    "tagline": "I'm the artist's daily point of contact at the label, and I make sure their world runs on time.",
+    "postings": 4
+  },
+  {
+    "id": "label-assistant",
+    "name": "Label Assistant",
+    "department": "Leadership",
+    "reports_to": "label-manager",
+    "tagline": "I handle the inbox, calendar, purchase orders and follow-ups so everyone else can focus.",
+    "postings": 5
+  },
+  {
+    "id": "marketing-manager",
+    "name": "Marketing Manager (Product / Campaign Manager)",
+    "department": "Marketing",
+    "reports_to": "head-of-marketing",
+    "tagline": "I own each release campaign day to day: the timeline, the team, the assets and the results.",
+    "postings": 11
+  },
+  {
+    "id": "digital-marketing-manager",
+    "name": "Digital Marketing Manager",
+    "department": "Marketing",
+    "reports_to": "head-of-marketing",
+    "tagline": "I run the label's digital engine: social, paid, DSPs, email and the data that ties them together.",
+    "postings": 11
+  },
+  {
+    "id": "paid-media-buyer",
+    "name": "Paid Media Buyer",
+    "department": "Marketing",
+    "reports_to": "digital-marketing-manager",
+    "tagline": "I make every ad dollar prove itself in streams, fans and sales.",
+    "postings": 3
+  },
+  {
+    "id": "fan-crm-manager",
+    "name": "Fan CRM & Audience Development Manager",
+    "department": "Marketing",
+    "reports_to": "digital-marketing-manager",
+    "tagline": "I turn listeners into fans we can reach directly, and fans into repeat buyers.",
+    "postings": 5
+  },
+  {
+    "id": "social-media-manager",
+    "name": "Social Media & Community Manager",
+    "department": "Marketing",
+    "reports_to": "digital-marketing-manager",
+    "tagline": "I run the label's and artists' social channels and keep fan communities buzzing.",
+    "postings": 7
+  },
+  {
+    "id": "creator-viral-marketer",
+    "name": "Creator & Viral Marketing Manager",
+    "department": "Marketing",
+    "reports_to": "head-of-marketing",
+    "tagline": "I get songs into creators' videos and turn moments into movements.",
+    "postings": 5
+  },
+  {
+    "id": "social-content-creator",
+    "name": "Social Content Creator",
+    "department": "Marketing",
+    "reports_to": "social-media-manager",
+    "tagline": "I shoot, edit and post the scroll-stopping content that gets people to listen.",
+    "postings": 7
+  },
+  {
+    "id": "international-marketing-manager",
+    "name": "International Marketing Manager",
+    "department": "Marketing",
+    "reports_to": "head-of-marketing",
+    "tagline": "I take our releases global: setting territory priorities and making partners abroad as excited as we are.",
+    "postings": 5
+  },
+  {
+    "id": "catalog-marketing-manager",
+    "name": "Catalog Marketing Manager",
+    "department": "Marketing",
+    "reports_to": "head-of-marketing",
+    "tagline": "I treat every song we've ever released as a living asset and keep it earning.",
+    "postings": 7
+  },
+  {
+    "id": "youtube-channel-strategist",
+    "name": "YouTube Channel Strategist",
+    "department": "Marketing",
+    "reports_to": "digital-marketing-manager",
+    "tagline": "I grow artist YouTube channels and make sure every view is claimed and monetized.",
+    "postings": 4
+  },
+  {
+    "id": "publicist",
+    "name": "Publicist",
+    "department": "Promotion & Media",
+    "reports_to": "head-of-marketing",
+    "tagline": "I get our artists' stories into the press, on TV and onto podcasts, and I protect the label's reputation.",
+    "postings": 4
+  },
+  {
+    "id": "radio-promoter",
+    "name": "Radio Promotions Manager",
+    "department": "Promotion & Media",
+    "reports_to": "head-of-marketing",
+    "tagline": "I get our songs played on radio and keep programmers coming back for more.",
+    "postings": 2
+  },
+  {
+    "id": "street-team-rep",
+    "name": "Street Team & College Marketing Rep",
+    "department": "Promotion & Media",
+    "reports_to": "marketing-manager",
+    "tagline": "I make our artists famous on campus and in my city, one record store, radio show and party at a time.",
+    "postings": 5
+  },
+  {
+    "id": "creative-director",
+    "name": "Creative Director",
+    "department": "Marketing",
+    "reports_to": "head-of-marketing",
+    "tagline": "I make sure everything our artists put into the world looks and feels like them.",
+    "postings": 8
+  },
+  {
+    "id": "dsp-partnerships-manager",
+    "name": "DSP & Commercial Partnerships Manager",
+    "department": "Commercial & Partnerships",
+    "reports_to": "label-manager",
+    "tagline": "I make Spotify, Apple, Amazon, YouTube and TikTok work for our releases.",
+    "postings": 9
+  },
+  {
+    "id": "brand-partnerships-manager",
+    "name": "Brand Partnerships Manager",
+    "department": "Commercial & Partnerships",
+    "reports_to": "label-manager",
+    "tagline": "I connect our artists with brands for deals that pay, promote and fit.",
+    "postings": 3
+  },
+  {
+    "id": "sync-licensing-manager",
+    "name": "Sync Licensing Manager",
+    "department": "Commercial & Partnerships",
+    "reports_to": "label-manager",
+    "tagline": "I get our music into ads, films, TV shows and games, and I get it licensed correctly.",
+    "postings": 5
+  },
+  {
+    "id": "artist-label-acquisitions",
+    "name": "Artist & Label Acquisitions (Business Development) Manager",
+    "department": "Commercial & Partnerships",
+    "reports_to": "label-manager",
+    "tagline": "I find the artists, labels and catalogs that should partner with us, and I close them.",
+    "postings": 6
+  },
+  {
+    "id": "d2c-ecommerce-manager",
+    "name": "D2C & E-Commerce Manager",
+    "department": "Direct-to-Fan, Merch & Live",
+    "reports_to": "label-manager",
+    "tagline": "I run the label's stores and turn fan love into direct revenue.",
+    "postings": 12
+  },
+  {
+    "id": "merch-brand-manager",
+    "name": "Merch Brand Manager",
+    "department": "Direct-to-Fan, Merch & Live",
+    "reports_to": "d2c-ecommerce-manager",
+    "tagline": "I build each artist's merch business: the products, the approvals, the calendar and the P&L.",
+    "postings": 6
+  },
+  {
+    "id": "merch-production-manager",
+    "name": "Merch Production Manager",
+    "department": "Direct-to-Fan, Merch & Live",
+    "reports_to": "merch-brand-manager",
+    "tagline": "I get merch made right, on time and on budget, from purchase order to delivery.",
+    "postings": 5
+  },
+  {
+    "id": "vip-fan-experiences",
+    "name": "VIP & Fan Experiences Manager",
+    "department": "Direct-to-Fan, Merch & Live",
+    "reports_to": "live-touring-manager",
+    "tagline": "I design VIP packages and in-person fan moments that people remember and pay for.",
+    "postings": 3
+  },
+  {
+    "id": "live-touring-manager",
+    "name": "Live & Touring Manager",
+    "department": "Direct-to-Fan, Merch & Live",
+    "reports_to": "label-manager",
+    "tagline": "I book, advance and settle shows, and I make sure the tour makes money, merch included.",
+    "postings": 3
+  },
+  {
+    "id": "release-operations-manager",
+    "name": "Release Operations Manager",
+    "department": "Operations & Distribution",
+    "reports_to": "label-manager",
+    "tagline": "I own the master release schedule and make sure every record goes from finished to live, on time and error-free.",
+    "postings": 5
+  },
+  {
+    "id": "distribution-manager",
+    "name": "Distribution Manager",
+    "department": "Operations & Distribution",
+    "reports_to": "release-operations-manager",
+    "tagline": "I get our music delivered, claimed and paid on every platform, and I manage our distributor relationship.",
+    "postings": 8
+  },
+  {
+    "id": "physical-supply-chain-manager",
+    "name": "Physical Supply Chain & Fulfillment Manager",
+    "department": "Operations & Distribution",
+    "reports_to": "release-operations-manager",
+    "tagline": "I make sure vinyl, CDs and merch are pressed, stocked, packed and shipped without surprises.",
+    "postings": 7
+  },
+  {
+    "id": "label-systems-automation",
+    "name": "Label Systems & AI Automation Lead",
+    "department": "Data & Systems",
+    "reports_to": "label-manager",
+    "tagline": "I build the label's no-code systems and AI workflows so a small team can work like a big one.",
+    "postings": 6
+  },
+  {
+    "id": "business-affairs-manager",
+    "name": "Business Affairs & Contracts Manager",
+    "department": "Rights, Legal & Business Affairs",
+    "reports_to": "label-manager",
+    "tagline": "I keep the label's deals, contracts and clearances clean, so nothing comes back to bite us.",
+    "postings": 9
+  },
+  {
+    "id": "rights-administrator",
+    "name": "Rights & Catalog Administrator",
+    "department": "Rights, Legal & Business Affairs",
+    "reports_to": "business-affairs-manager",
+    "tagline": "I register every song and recording everywhere it needs to be, so the money finds us.",
+    "postings": 8
+  },
+  {
+    "id": "content-protection-specialist",
+    "name": "Content Protection Specialist",
+    "department": "Rights, Legal & Business Affairs",
+    "reports_to": "rights-administrator",
+    "tagline": "I find unauthorized uses of our music and artists, and I get them taken down or monetized.",
+    "postings": 2
+  },
+  {
+    "id": "royalty-accountant",
+    "name": "Royalty Accountant",
+    "department": "Finance & Royalties",
+    "reports_to": "label-finance-manager",
+    "tagline": "I turn sales data and contracts into accurate royalty statements, on time, every period.",
+    "postings": 7
+  },
+  {
+    "id": "label-finance-manager",
+    "name": "Label Finance Manager",
+    "department": "Finance & Royalties",
+    "reports_to": "label-manager",
+    "tagline": "I keep the label's books clean, the cash flowing and the owner informed.",
+    "postings": 8
+  },
+  {
+    "id": "deal-valuation-analyst",
+    "name": "Deal & Valuation Analyst",
+    "department": "Finance & Royalties",
+    "reports_to": "label-finance-manager",
+    "tagline": "I tell the label what a deal, catalog or signing is really worth before we commit.",
+    "postings": 6
+  },
+  {
+    "id": "data-insights-analyst",
+    "name": "Data & Audience Insights Analyst",
+    "department": "Data & Systems",
+    "reports_to": "label-manager",
+    "tagline": "I turn streaming, social and sales data into decisions everyone at the label can act on.",
+    "postings": 6
+  }
+]

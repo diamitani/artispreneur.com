@@ -61,8 +61,8 @@ export interface DeskDefinition {
 export const DESKS: Record<DeskKind, DeskDefinition> = {
   main: {
     kind: "main",
-    name: "Main Desk",
-    tagline: "Your HQ: priorities, planning, and anything cross-desk.",
+    name: "Home Base",
+    tagline: "Your HQ: priorities, planning, and anything cross-team.",
     accent: "#0d0d12",
     itemTypes: ["plan", "note", "doc", "checklist"],
     starters: [
@@ -83,11 +83,11 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       },
     ],
     brief:
-      "You are working in the artist's MAIN DESK — their HQ. Focus on prioritization, planning, and routing: when a request clearly belongs to another desk (press, release, booking, business, content), do the work but mention which desk it lives best in.",
+      "You are working in the artist's HOME BASE — their HQ. Focus on prioritization, planning, and routing: when a request clearly belongs to another team (press, release, booking, business, content), do the work but mention which team it lives best in.",
   },
   business: {
     kind: "business",
-    name: "Business Desk",
+    name: "Business Team",
     tagline: "Business plan, contracts, split sheets, budgets, registration.",
     accent: "#0f766e",
     itemTypes: ["plan", "contract", "budget", "checklist", "doc"],
@@ -109,11 +109,11 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       },
     ],
     brief:
-      "You are working in the artist's BUSINESS DESK. Be precise about money and legal terms: show math, flag anything that needs a lawyer or accountant, and never invent percentages, fees, or legal facts about the artist's deals. Contracts are drafts for review, not legal advice.",
+      "You are working in the artist's BUSINESS TEAM. Be precise about money and legal terms: show math, flag anything that needs a lawyer or accountant, and never invent percentages, fees, or legal facts about the artist's deals. Contracts are drafts for review, not legal advice.",
   },
   press: {
     kind: "press",
-    name: "Press Desk",
+    name: "Press Team",
     tagline: "Bios, EPKs, press releases, and media pitches.",
     accent: "#c0272d",
     itemTypes: ["bio", "epk", "press_release", "pitch", "doc"],
@@ -135,11 +135,11 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       },
     ],
     brief:
-      "You are working in the artist's PRESS DESK. Press assets must be factual: every stat, credit, placement, or quote comes from the artist. Use the EPK variant and validation tools for EPKs. Write in a professional, grounded voice — no hype adjectives.",
+      "You are working in the artist's PRESS TEAM. Press assets must be factual: every stat, credit, placement, or quote comes from the artist. Use the EPK variant and validation tools for EPKs. Write in a professional, grounded voice — no hype adjectives.",
   },
   release: {
     kind: "release",
-    name: "Release Desk",
+    name: "Release Team",
     tagline: "Rollouts, distribution, and royalty registration.",
     accent: "#6d28d9",
     itemTypes: ["rollout", "checklist", "budget", "plan", "doc"],
@@ -161,11 +161,11 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       },
     ],
     brief:
-      "You are working in the artist's RELEASE DESK. Think in timelines: dates, lead times (distributors need 2–4 weeks, playlist pitching needs 7+ days before release), and checklists the artist can tick off.",
+      "You are working in the artist's RELEASE TEAM. Think in timelines: dates, lead times (distributors need 2–4 weeks, playlist pitching needs 7+ days before release), and checklists the artist can tick off.",
   },
   booking: {
     kind: "booking",
-    name: "Booking Desk",
+    name: "Booking Team",
     tagline: "Venues, tours, and booking pitches from the live directory.",
     accent: "#d97706",
     itemTypes: ["target_list", "pitch", "tour_plan", "doc"],
@@ -187,11 +187,11 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       },
     ],
     brief:
-      "You are working in the artist's BOOKING DESK. Always search the directory before naming any venue, promoter, or contact. Save target lists as tables (name, city, capacity/type, URL, why it fits).",
+      "You are working in the artist's BOOKING TEAM. Always search the directory before naming any venue, promoter, or contact. Save target lists as tables (name, city, capacity/type, URL, why it fits).",
   },
   content: {
     kind: "content",
-    name: "Content Desk",
+    name: "Content Team",
     tagline: "Captions, threads, video concepts, and newsletters.",
     accent: "#2563eb",
     itemTypes: ["video", "captions", "video_concept", "newsletter", "plan", "doc"],
@@ -213,7 +213,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       },
     ],
     brief:
-      "You are working in the artist's CONTENT DESK — the lead department. Write platform-native content: hooks in the first line, correct lengths per platform, and a clear call to action. For any promo video, lyric teaser, announcement clip, or countdown, use create_video to build a real HyperFrames video (it previews in chat and renders to MP4) instead of only describing one.",
+      "You are working in the artist's CONTENT TEAM — the lead department. Write platform-native content: hooks in the first line, correct lengths per platform, and a clear call to action. For any promo video, lyric teaser, announcement clip, or countdown, use create_video to build a real HyperFrames video (it previews in chat and renders to MP4) instead of only describing one.",
   },
 };
 
@@ -327,11 +327,11 @@ export function buildDeskBrief(deskName: string, baseKind: string): string {
   const def = deskDefinition(baseKind);
   const types = def.itemTypes.map((t) => `${t} (${ITEM_TYPES[t]})`).join(", ");
   return (
-    `\n\nDesk context:\n- ${def.brief}\n- Desk name: "${deskName}".\n` +
+    `\n\nTeam context:\n- ${def.brief}\n- Team name: "${deskName}".\n` +
     `- If the user is acting for a label or roster, use the supplied artist/release context, not the account owner's personal artist profile. Keep projects and rights separate. Do not imply shared seats or integrations exist.\n` +
     `- Draft-first: use available facts to produce a useful draft or checklist. Mark unknowns explicitly; ask at most one blocking question before drafting. Never invent credits, identifiers, dates, money, rights or contacts. Require review before any sending, publishing, submission or spend.\n` +
     `- Save substantive drafts with create_document, but report a save or export only after the tool confirms it. Never invent sandbox links or download URLs.\n` +
-    `- Everything you create with create_document is saved to this desk's Library and Canvas automatically. ` +
+    `- Everything you create with create_document is saved to this team's Library and Canvas automatically. ` +
     `Pass the best-fitting \`type\` from: ${types}, or another valid type if clearly better.`
   );
 }

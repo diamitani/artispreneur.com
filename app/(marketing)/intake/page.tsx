@@ -4,7 +4,7 @@ import IntakeWizard from "@/components/intake/IntakeWizard";
 export const metadata: Metadata = {
   title: "Artist Onboarding & Intake — Artispreneur",
   description:
-    "Personalize your music business workspace: genre, career stage, goals, and desk team setup.",
+    "Personalize your music business workspace: genre, career stage, goals, and team setup.",
 };
 
 export default function IntakePage() {

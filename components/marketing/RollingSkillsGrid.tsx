@@ -29,7 +29,7 @@ export function RollingSkillsGrid({ skills }: RollingSkillsGridProps) {
   const [activeModalSkill, setActiveModalSkill] = useState<Skill | null>(null);
 
   const desks = useMemo(() => {
-    return ["All", "Press Desk", "Release Desk", "Business Desk", "Content Desk", "Main Desk"];
+    return ["All", "Press Team", "Release Team", "Business Team", "Content Team", "Home Base"];
   }, []);
 
   // Split skills into two curated rolling tracks
@@ -38,7 +38,7 @@ export function RollingSkillsGrid({ skills }: RollingSkillsGridProps) {
     if (selectedDesk !== "All") {
       filtered = skills.filter((s) => {
         const meta = SKILL_AGENT_MAP[s.slug];
-        return meta?.deskName === selectedDesk || s.category.toLowerCase().includes(selectedDesk.toLowerCase().replace(" desk", ""));
+        return meta?.deskName === selectedDesk || s.category.toLowerCase().includes(selectedDesk.toLowerCase().replace(" team", ""));
       });
     }
 
@@ -268,7 +268,7 @@ export function RollingSkillsGrid({ skills }: RollingSkillsGridProps) {
                   href={`/app/desks/go?skill=${activeModalSkill.slug}`}
                   className="rounded-ap bg-brand px-4 py-2 text-xs font-semibold text-white shadow-ap hover:bg-brand-deep"
                 >
-                  Run in Desk Now
+                  Run in Team Now
                 </Link>
               </div>
             </div>

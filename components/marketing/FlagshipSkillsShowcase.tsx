@@ -35,73 +35,73 @@ export const SKILL_AGENT_MAP: Record<
   "get-ein": {
     agentId: "legal-business-setup-agent",
     agentName: "Legal & Entity Setup Agent",
-    deskName: "Business Desk",
+    deskName: "Business Team",
     roleHeadline: "IRS .gov form guide & corporate identifier specialist",
   },
   "create-llc": {
     agentId: "legal-business-setup-agent",
     agentName: "Legal & Entity Setup Agent",
-    deskName: "Business Desk",
+    deskName: "Business Team",
     roleHeadline: "State LLC formation & operating agreement architect",
   },
   "open-business-bank-account": {
     agentId: "finance-manager",
     agentName: "Finance Manager",
-    deskName: "Business Desk",
+    deskName: "Business Team",
     roleHeadline: "Artist banking, treasury separation & accounting readiness",
   },
   "register-with-pro": {
     agentId: "legal-business-setup-agent",
     agentName: "Legal & Entity Setup Agent",
-    deskName: "Release Desk",
+    deskName: "Release Team",
     roleHeadline: "ASCAP, BMI & SESAC songwriter registration guide",
   },
   "create-an-epk": {
     agentId: "epk-builder",
     agentName: "EPK Builder",
-    deskName: "Press Desk",
+    deskName: "Press Team",
     roleHeadline: "Audience-targeted electronic press kits with claim verification",
   },
   "create-an-artist-bio": {
     agentId: "brand-strategist",
     agentName: "Brand Strategist",
-    deskName: "Press Desk",
+    deskName: "Press Team",
     roleHeadline: "Multi-format narrative bios (tagline, Spotify, press)",
   },
   "release-music-with-dsp": {
     agentId: "distribution-manager",
     agentName: "Distribution Manager",
-    deskName: "Release Desk",
+    deskName: "Release Team",
     roleHeadline: "6-week rollout scheduling, metadata integrity & delivery checklist",
   },
   "set-up-dsp": {
     agentId: "distribution-manager",
     agentName: "Distribution Manager",
-    deskName: "Release Desk",
+    deskName: "Release Team",
     roleHeadline: "Spotify for Artists, Apple Music & Amazon Music verification",
   },
   "write-a-business-plan": {
     agentId: "career-strategist",
     agentName: "Career Strategist",
-    deskName: "Main Desk",
+    deskName: "Home Base",
     roleHeadline: "Executive roadmaps, revenue streams & 12-month budget modeling",
   },
   "create-split-sheet-agreement": {
     agentId: "contracts-agent",
     agentName: "Contracts Assistant",
-    deskName: "Business Desk",
+    deskName: "Business Team",
     roleHeadline: "100.00% split validation, publishing vs master rights sheets",
   },
   "license-music": {
     agentId: "contracts-agent",
     agentName: "Contracts Assistant",
-    deskName: "Business Desk",
+    deskName: "Business Team",
     roleHeadline: "Sync brief generation, metadata tagging & licensing clearance",
   },
   "add-music-to-collaborative-playlist": {
     agentId: "booking-manager",
     agentName: "Booking & Outreach Manager",
-    deskName: "Booking Desk",
+    deskName: "Booking Team",
     roleHeadline: "Targeted curator matching from 41,810+ directory listings",
   },
 };
@@ -392,9 +392,9 @@ export function FlagshipSkillsShowcase({ skills }: FlagshipSkillsShowcaseProps) 
                       <Link
                         href={`/app/desks/go?skill=${skill.slug}`}
                         className="inline-flex items-center justify-center rounded-lg bg-ink px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand"
-                        title={`Run ${skill.name} in ${meta?.deskName ?? "Desk"}`}
+                        title={`Run ${skill.name} in ${meta?.deskName ?? "Team"}`}
                       >
-                        Run in Desk <ArrowRight className="ml-1 h-3 w-3" />
+                        Run in Team <ArrowRight className="ml-1 h-3 w-3" />
                       </Link>
                     </div>
                   </article>
@@ -553,7 +553,7 @@ function SkillDetailModal({
                     <h4 className="font-display text-base font-bold text-ink">{meta?.agentName}</h4>
                     <p className="mt-0.5 text-xs text-ink-soft">{meta?.roleHeadline}</p>
                     <p className="mt-1 font-mono text-[11px] text-ink-faint">
-                      Agent ID: <span className="text-brand">{meta?.agentId}</span> · Desk: {meta?.deskName}
+                      Agent ID: <span className="text-brand">{meta?.agentId}</span> · Team: {meta?.deskName}
                     </p>
                   </div>
                   <span className="rounded-md border border-line bg-card px-2.5 py-1 text-xs font-semibold text-ink">
@@ -781,7 +781,7 @@ function SkillDetailModal({
               href={`/app/desks/go?skill=${skill.slug}`}
               className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-brand-deep"
             >
-              Run in {meta?.deskName ?? "Desk"} Now <ArrowUpRight className="h-3.5 w-3.5" />
+              Run in {meta?.deskName ?? "Team"} Now <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>

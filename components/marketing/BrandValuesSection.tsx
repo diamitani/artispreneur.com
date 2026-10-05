@@ -37,7 +37,7 @@ const VALUES = [
     num: "04",
     name: "Effective",
     headline: "Built to produce results, not noise.",
-    desc: "No generic AI filler. Every skill and desk ends in a saved, usable deliverable that moves your career forward: land the show, close the deal, clear the splits, or collect the check.",
+    desc: "No generic AI filler. Every skill and team ends in a saved, usable deliverable that moves your career forward: land the show, close the deal, clear the splits, or collect the check.",
     icon: Target,
   },
   {

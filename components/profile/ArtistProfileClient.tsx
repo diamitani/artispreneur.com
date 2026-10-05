@@ -12,6 +12,8 @@ import {
   Waveform,
   WarningCircle,
 } from "@phosphor-icons/react";
+import PublicPageEditor from "@/components/profile/PublicPageEditor";
+import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 import { INTAKE_FIELDS, INTAKE_LABELS, emptyIntakeAnswers, type IntakeAnswers } from "@/lib/intake";
 
 type AssetKind = "press_kit" | "lyrics" | "release_brief" | "bio" | "reference" | "audio" | "artwork";
@@ -159,18 +161,20 @@ export default function ArtistProfileClient() {
         <div className="flex items-center gap-3.5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white"><Waveform className="h-6 w-6" /></span>
           <div>
-            <h3 className="font-display text-base font-bold text-ink">Your private artist profile</h3>
-            <p className="text-xs text-ink-soft">Edits here update your agent context, not a public artist page. Build an EPK separately and export it before sharing.</p>
+            <h3 className="font-display text-base font-bold text-ink">Your artist profile</h3>
+            <p className="text-xs text-ink-soft">Your public page (top) is what the world sees in the artist directory. The sections below are private and only shape your agent.</p>
           </div>
         </div>
         <div className="flex items-center gap-2.5">
           <Link href="/app/epk" className="inline-flex items-center gap-1.5 rounded-ap bg-brand px-4 py-2 text-xs font-semibold text-white"><span>Build an EPK</span><ArrowSquareOut className="h-3.5 w-3.5" /></Link>
-          <Link href="/artists" className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink"><span>Browse artists</span></Link>
+          {ARTIST_DIRECTORY_LISTED ? <Link href="/artists" className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink"><span>Browse artists</span></Link> : null}
         </div>
       </div>
 
       {error ? <p className="mt-6 rounded-ap border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">{error}</p> : null}
       {notice ? <p className="mt-6 rounded-ap border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">{notice}</p> : null}
+
+      <PublicPageEditor />
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.75fr)]">
         <section className="rounded-ap border border-line bg-card p-5 shadow-ap sm:p-7" aria-labelledby="profile-title">

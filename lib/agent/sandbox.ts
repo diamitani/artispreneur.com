@@ -6,14 +6,12 @@
  * 2. Audio Stem & ISRC Inspection
  * 3. Autonomous Computer / Script Execution
  *
- * Fail-safe contract: If running in local dev without Vercel Sandbox tokens,
- * cleanly falls back to in-memory HTML/CSS print generation — never crashes.
+ * SECURITY CONTRACT (deny-by-default): model-written code NEVER executes on
+ * the host. executeComputerTask refuses outright when Vercel Sandbox is not
+ * available — there is no local-exec fallback. Document rendering falls back
+ * to in-memory HTML generation (no code execution involved) and never crashes.
  */
 import { Sandbox } from "@vercel/sandbox";
-import { execFile } from "child_process";
-import { promisify } from "util";
-
-const execFileAsync = promisify(execFile);
 
 export interface SandboxExecutionResult {
   success: boolean;
@@ -21,7 +19,7 @@ export interface SandboxExecutionResult {
   stderr: string;
   exitCode: number;
   durationMs: number;
-  environment: "vercel_sandbox" | "local_dev";
+  environment: "vercel_sandbox" | "unavailable";
 }
 
 export interface DocumentCompilationResult {
@@ -180,7 +178,11 @@ export async function compileDocumentInSandbox(
 }
 
 /**
- * Execute a safe, isolated shell/python script inside Vercel Sandbox.
+ * Execute a shell/python script inside an isolated Vercel Sandbox microVM.
+ *
+ * Deny-by-default: when Sandbox credentials are absent, this REFUSES rather
+ * than executing on the host. Model-written code must never run in the web
+ * process under any configuration.
  */
 export async function executeComputerTask(
   command: string,
@@ -189,61 +191,46 @@ export async function executeComputerTask(
 ): Promise<SandboxExecutionResult> {
   const start = Date.now();
 
-  // If Vercel Sandbox microVM is available (e.g. production/preview on Vercel)
-  if (isSandboxAvailable()) {
-    let sandbox: Sandbox | null = null;
-    try {
-      sandbox = await Sandbox.create({ timeout: timeoutMs });
-      const run = await sandbox.runCommand(command, args);
-      const stdout = await run.stdout();
-      const stderr = await run.stderr();
-
-      return {
-        success: run.exitCode === 0,
-        stdout: stdout.trim(),
-        stderr: stderr.trim(),
-        exitCode: run.exitCode,
-        durationMs: Date.now() - start,
-        environment: "vercel_sandbox",
-      };
-    } catch (err: any) {
-      return {
-        success: false,
-        stdout: "",
-        stderr: err?.message || "Sandbox command execution failed.",
-        exitCode: 1,
-        durationMs: Date.now() - start,
-        environment: "vercel_sandbox",
-      };
-    } finally {
-      if (sandbox) {
-        await sandbox.stop().catch(() => {});
-      }
-    }
+  if (!isSandboxAvailable()) {
+    return {
+      success: false,
+      stdout: "",
+      stderr:
+        "Refused: code execution requires Vercel Sandbox, which is not available " +
+        "in this environment. No host fallback exists by design.",
+      exitCode: 1,
+      durationMs: Date.now() - start,
+      environment: "unavailable",
+    };
   }
 
-  // Local development fallback: run command with strict timeout and buffer limit
+  let sandbox: Sandbox | null = null;
   try {
-    const { stdout, stderr } = await execFileAsync(command, args, {
-      timeout: Math.min(timeoutMs, 10_000),
-      maxBuffer: 1024 * 1024,
-    });
+    sandbox = await Sandbox.create({ timeout: timeoutMs });
+    const run = await sandbox.runCommand(command, args);
+    const stdout = await run.stdout();
+    const stderr = await run.stderr();
+
     return {
-      success: true,
+      success: run.exitCode === 0,
       stdout: stdout.trim(),
       stderr: stderr.trim(),
-      exitCode: 0,
+      exitCode: run.exitCode,
       durationMs: Date.now() - start,
-      environment: "local_dev",
+      environment: "vercel_sandbox",
     };
   } catch (err: any) {
     return {
       success: false,
-      stdout: (err?.stdout || "").trim(),
-      stderr: (err?.stderr || err?.message || "Local command execution failed").trim(),
-      exitCode: typeof err?.code === "number" ? err.code : 1,
+      stdout: "",
+      stderr: err?.message || "Sandbox command execution failed.",
+      exitCode: 1,
       durationMs: Date.now() - start,
-      environment: "local_dev",
+      environment: "vercel_sandbox",
     };
+  } finally {
+    if (sandbox) {
+      await sandbox.stop().catch(() => {});
+    }
   }
 }

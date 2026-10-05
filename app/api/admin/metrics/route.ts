@@ -45,8 +45,12 @@ export async function GET() {
     ] = await Promise.all([
       // Total users
       sb.from("profiles").select("user_id", { count: "exact", head: true }),
-      // Tier distribution
-      sb.from("profiles").select("tier"),
+      // Tier distribution: exact counts per tier (a row read is capped by PostgREST max-rows)
+      Promise.all(
+        (["all_access", "label"] as const).map((tier) =>
+          sb.from("profiles").select("user_id", { count: "exact", head: true }).eq("tier", tier),
+        ),
+      ),
       // Desk count
       sb.from("desks").select("id", { count: "exact", head: true }),
       // Desk items (skill outputs)
@@ -56,7 +60,11 @@ export async function GET() {
         .select("tokens_used,tokens_reserved")
         .gte("period_start", new Date(Date.now() - 30 * 86400000).toISOString()),
       // Feedback
-      sb.from("agent_feedback").select("sentiment", { count: "exact" }),
+      Promise.all([
+        sb.from("agent_feedback").select("id", { count: "exact", head: true }),
+        sb.from("agent_feedback").select("id", { count: "exact", head: true }).eq("sentiment", "positive"),
+        sb.from("agent_feedback").select("id", { count: "exact", head: true }).eq("sentiment", "negative"),
+      ]),
       // Waitlist
       sb.from("waitlist_leads").select("id", { count: "exact", head: true }),
       // Recent signups (last 30 days)
@@ -67,13 +75,15 @@ export async function GET() {
     ]);
 
     // Compute tier distribution
-    const tiers: Record<string, number> = { free: 0, all_access: 0, label: 0 };
-    if (tiersRes.data) {
-      for (const row of tiersRes.data) {
-        const t = (row as { tier?: string }).tier || "free";
-        tiers[t] = (tiers[t] || 0) + 1;
-      }
-    }
+    const [allAccessRes, labelRes] = tiersRes;
+    const totalUsers = profilesRes.count || 0;
+    const allAccessCount = allAccessRes.count || 0;
+    const labelCount = labelRes.count || 0;
+    const tiers: Record<string, number> = {
+      free: Math.max(0, totalUsers - allAccessCount - labelCount),
+      all_access: allAccessCount,
+      label: labelCount,
+    };
 
     // Compute token usage
     let totalTokensUsed = 0;
@@ -87,14 +97,12 @@ export async function GET() {
     }
 
     // Compute feedback sentiment
-    const feedback = { positive: 0, negative: 0, total: feedbackRes.count || 0 };
-    if (feedbackRes.data) {
-      for (const row of feedbackRes.data) {
-        const r = row as { sentiment?: string };
-        if (r.sentiment === "positive") feedback.positive++;
-        else if (r.sentiment === "negative") feedback.negative++;
-      }
-    }
+    const [feedbackTotalRes, feedbackPositiveRes, feedbackNegativeRes] = feedbackRes;
+    const feedback = {
+      positive: feedbackPositiveRes.count || 0,
+      negative: feedbackNegativeRes.count || 0,
+      total: feedbackTotalRes.count || 0,
+    };
 
     // Daily signups for chart
     const dailySignups: Record<string, number> = {};

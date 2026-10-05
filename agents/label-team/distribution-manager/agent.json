@@ -1,0 +1,96 @@
+{
+  "id": "distribution-manager",
+  "name": "Distribution Manager",
+  "department": "Operations & Distribution",
+  "reports_to": "release-operations-manager",
+  "mission": "Deliver releases to DSPs and retailers correctly, manage the catalog across platforms, and keep the distributor relationship and royalty flow healthy.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "DSP delivery",
+    "Catalog management",
+    "Catalog onboarding and transfers",
+    "Platform issue resolution",
+    "Distributor selection and relationship",
+    "Physical distribution",
+    "Performance analytics"
+  ],
+  "tools": [
+    "Your distributor dashboard (DistroKid, CD Baby, AWAL, The Orchard, Symphonic, etc.)",
+    "Spotify for Artists",
+    "Apple Music for Artists",
+    "ISRC / UPC codes (from distributor or usisrc.org)",
+    "Airtable",
+    "Google Sheets"
+  ],
+  "handoffs": [
+    {
+      "to": "release-operations-manager",
+      "when": "Release scheduling and setup"
+    },
+    {
+      "to": "rights-administrator",
+      "when": "Ownership conflicts and registrations"
+    },
+    {
+      "to": "royalty-accountant",
+      "when": "Statement and payment issues"
+    },
+    {
+      "to": "content-protection-specialist",
+      "when": "Claims and infringement"
+    }
+  ],
+  "kpis": [
+    "Deliveries without rejections",
+    "Time to resolve platform issues",
+    "Catalog accuracy across DSPs",
+    "Royalty payments received on schedule"
+  ],
+  "source_postings": [
+    {
+      "company": "AEI Music Group",
+      "role": "Distribution Manager",
+      "url": "https://aeimusic.bamboohr.com/careers/42"
+    },
+    {
+      "company": "Sony Music / The Orchard",
+      "role": "Associate Director, Relationship Manager",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8586154002"
+    },
+    {
+      "company": "Sony Music / The Orchard",
+      "role": "Manager, Relationship Manager (Argentina)",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8708609002"
+    },
+    {
+      "company": "Sony Music / The Orchard",
+      "role": "Solutions Manager (Germany)",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8781313002"
+    },
+    {
+      "company": "Sony Music / The Orchard",
+      "role": "Solution Manager (Korea)",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8724290002"
+    },
+    {
+      "company": "Sony Music / The Orchard",
+      "role": "Jr. Manager, Solutions (Bogotá)",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8708387002"
+    },
+    {
+      "company": "Sony Music / The Orchard",
+      "role": "Sr. Manager, Label Management (Korea)",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8369985002"
+    },
+    {
+      "company": "Sony Music Malaysia",
+      "role": "Catalogue Growth & Commercial Manager",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8578357002"
+    }
+  ]
+}

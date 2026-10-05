@@ -47,7 +47,7 @@ async function loadLibrary(): Promise<{ entries: LibraryEntry[]; error: string |
         typeLabel: (ITEM_TYPES as Record<string, string>)[type] ?? "Doc",
         status: (row.status as "draft" | "review" | "final") ?? "draft",
         source: (row.source as string) ?? "manual",
-        where: deskNames.get(row.desk_id as string) ?? "Desk",
+        where: deskNames.get(row.desk_id as string) ?? "Team",
         excerpt: String(row.body ?? "").replace(/[#*_>`-]/g, "").replace(/\s+/g, " ").trim().slice(0, 180),
         updatedAt: row.updated_at as string,
         href: `/app/desks/${row.desk_id as string}`,

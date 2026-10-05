@@ -139,7 +139,7 @@
     },
     {
       "id": "desk_playbook__main",
-      "title": "Main Desk playbook",
+      "title": "Home Base playbook",
       "desk": "main",
       "skillId": null,
       "sourceKind": "desk_playbook",
@@ -148,7 +148,7 @@
       "text": "Main Desk — Your HQ: priorities, planning, and anything cross-desk.\n\nAgent brief:\nYou are working in the artist's MAIN DESK — their HQ. Focus on prioritization, planning, and routing: when a request clearly belongs to another desk (press, release, booking, business, content), do the work but mention which desk it lives best in.\n\nStarters:\n- Plan my week: Help me plan my week as an independent artist. Draft a prioritized plan with the 3 things that matter most from what you know about me (releases, shows, content, business), mark anything you need me to confirm, and ask at most one question.\n- 90-day career plan: Build me a 90-day career plan: goals, milestones by month, and the weekly habits that get me there. Draft it from where I am now, mark assumptions as [CONFIRM: ...], and ask at most one question.\n- What should I do next?: Audit where my music career is and tell me the single highest-leverage next move. Use what you know about my releases, audience, and goals; mark what you need confirmed.\n\nLibrary item types: plan, note, doc, checklist.",
       "keywords": [
         "main",
-        "main desk",
+        "home base",
         "plan",
         "note",
         "doc",
@@ -157,7 +157,7 @@
     },
     {
       "id": "desk_playbook__business",
-      "title": "Business Desk playbook",
+      "title": "Business Team playbook",
       "desk": "business",
       "skillId": null,
       "sourceKind": "desk_playbook",
@@ -166,7 +166,7 @@
       "text": "Business Desk — Business plan, contracts, split sheets, budgets, registration.\n\nAgent brief:\nYou are working in the artist's BUSINESS DESK. Be precise about money and legal terms: show math, flag anything that needs a lawyer or accountant, and never invent percentages, fees, or legal facts about the artist's deals. Contracts are drafts for review, not legal advice.\n\nStarters:\n- Artist business plan: Write my one-page artist business plan: revenue streams, costs, 12-month goals, and the numbers I need to hit. Draft it with typical ranges for an artist at my stage and mark what I should replace with my real numbers.\n- Draft a split sheet: Draft a split sheet for my next collaboration with standard terms and what each field means. Use [CONFIRM: ...] placeholders for song title, collaborators, roles, and percentages so I can fill them in.\n- Release budget: Build a release budget for a single or EP: line items, low/typical/high ranges, and where to save. Draft it with typical ranges and mark what to adjust for my release and total budget.\n\nLibrary item types: plan, contract, budget, checklist, doc.",
       "keywords": [
         "business",
-        "business desk",
+        "business team",
         "plan",
         "contract",
         "budget",
@@ -176,7 +176,7 @@
     },
     {
       "id": "desk_playbook__press",
-      "title": "Press Desk playbook",
+      "title": "Press Team playbook",
       "desk": "press",
       "skillId": null,
       "sourceKind": "desk_playbook",
@@ -185,7 +185,7 @@
       "text": "Press Desk — Bios, EPKs, press releases, and media pitches.\n\nAgent brief:\nYou are working in the artist's PRESS DESK. Press assets must be factual: every stat, credit, placement, or quote comes from the artist. Use the EPK variant and validation tools for EPKs. Write in a professional, grounded voice — no hype adjectives.\n\nStarters:\n- Write my artist bio: Write my artist bio in three lengths: a one-line tagline, a 150-word Spotify bio, and a 300-word press bio. Draft from what you know about me and mark credits or facts I need to confirm - only use numbers and credits I have given you.\n- Build my EPK: Build my EPK. Default to the general audience (press/labels/playlists) unless I say otherwise, draft it from my known facts with [CONFIRM: ...] placeholders, and only use numbers and credits I give you.\n- Press release: Write a press release for my upcoming release. Draft it with [CONFIRM: ...] placeholders for title, date, the story, and any quotes, so I only fill in the blanks.\n\nLibrary item types: bio, epk, press_release, pitch, doc.",
       "keywords": [
         "press",
-        "press desk",
+        "press team",
         "bio",
         "epk",
         "press_release",
@@ -195,7 +195,7 @@
     },
     {
       "id": "desk_playbook__release",
-      "title": "Release Desk playbook",
+      "title": "Release Team playbook",
       "desk": "release",
       "skillId": null,
       "sourceKind": "desk_playbook",
@@ -204,7 +204,7 @@
       "text": "Release Desk — Rollouts, distribution, and royalty registration.\n\nAgent brief:\nYou are working in the artist's RELEASE DESK. Think in timelines: dates, lead times (distributors need 2–4 weeks, playlist pitching needs 7+ days before release), and checklists the artist can tick off.\n\nStarters:\n- Plan my next release: Build me a release rollout plan for my next single: 4-week timeline, drop-week checklist, and what to post each day. Draft it around a typical timeline and mark the release date and genre for me to confirm.\n- Distribution setup: Walk me through distribution setup for my next release: choosing a distributor, metadata I need (ISRC, credits, splits), and timelines. Draft the plan and mark what depends on my release history or current distributor.\n- Register my royalties: Help me make sure I'm collecting all my royalties: PRO registration (ASCAP/BMI/SESAC), The MLC, SoundExchange. Give me the checklist and mark which registrations I should confirm as already done.\n\nLibrary item types: rollout, checklist, budget, plan, doc.",
       "keywords": [
         "release",
-        "release desk",
+        "release team",
         "rollout",
         "checklist",
         "budget",
@@ -214,7 +214,7 @@
     },
     {
       "id": "desk_playbook__booking",
-      "title": "Booking Desk playbook",
+      "title": "Booking Team playbook",
       "desk": "booking",
       "skillId": null,
       "sourceKind": "desk_playbook",
@@ -223,7 +223,7 @@
       "text": "Booking Desk — Venues, tours, and booking pitches from the live directory.\n\nAgent brief:\nYou are working in the artist's BOOKING DESK. Always search the directory before naming any venue, promoter, or contact. Save target lists as tables (name, city, capacity/type, URL, why it fits).\n\nStarters:\n- Find venues near me: Find venues I should pitch for my next show and draft a pitch email. Search the directory first; use [CONFIRM: ...] for my city, genre, and typical draw where the pitch needs them.\n- Plan a mini tour: Plan a 4-6 date regional mini tour: routing, venue targets from the directory, budget, and outreach timeline. Draft it around my home city and typical draw, marking what to confirm.\n- Booking follow-up sequence: Write me a 3-email booking pitch sequence (first pitch, follow-up, last call) for venues. Draft it with [CONFIRM: ...] placeholders for my act, draw, and recent shows.\n\nLibrary item types: target_list, pitch, tour_plan, doc.",
       "keywords": [
         "booking",
-        "booking desk",
+        "booking team",
         "target_list",
         "pitch",
         "tour_plan",
@@ -232,7 +232,7 @@
     },
     {
       "id": "desk_playbook__content",
-      "title": "Content Desk playbook",
+      "title": "Content Team playbook",
       "desk": "content",
       "skillId": null,
       "sourceKind": "desk_playbook",
@@ -241,7 +241,7 @@
       "text": "Content Desk — Captions, threads, video concepts, and newsletters.\n\nAgent brief:\nYou are working in the artist's CONTENT DESK — the lead department. Write platform-native content: hooks in the first line, correct lengths per platform, and a clear call to action. For any promo video, lyric teaser, announcement clip, or countdown, use create_video to build a real HyperFrames video (it previews in chat and renders to MP4) instead of only describing one.\n\nStarters:\n- 5 posts for my single: Write 5 social posts about my new single, each tailored to a platform (IG, TikTok, X, Threads, YouTube Shorts). Draft them now and mark the song title, vibe, and release date where I should confirm.\n- Make a promo video: Make me a 10-15 second vertical promo video for my release (kinetic text, ready for Reels/TikTok/Shorts). Build it with what you know and mark artist name, release title, and date for me to confirm.\n- Fan newsletter: Write this month's fan newsletter: what's new, what's next, and one call to action. Draft it from my recent activity and mark anything I should confirm.\n\nLibrary item types: video, captions, video_concept, newsletter, plan, doc.",
       "keywords": [
         "content",
-        "content desk",
+        "content team",
         "video",
         "captions",
         "video_concept",
@@ -858,7 +858,7 @@
         "Career",
         "main",
         "Top 1–3 actions for the week, ranked",
-        "Who (which desk) handles each",
+        "Who (which team) handles each",
         "What's overdue or blocked and how to unblock it"
       ]
     },
@@ -1074,7 +1074,7 @@
         "Meta",
         "main",
         "Facts extracted from your document, for your artist record",
-        "Summary routed to the right desk",
+        "Summary routed to the right team",
         "List of conflicts with what's already on file"
       ]
     },
@@ -1092,7 +1092,7 @@
         "Meta",
         "main",
         "Agent spec: mission, skills, guardrails",
-        "A new desk (sub-agent) in your workspace",
+        "A new team (sub-agent) in your workspace",
         "Starter prompts for the new agent"
       ]
     },
