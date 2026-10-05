@@ -30,6 +30,8 @@ interface DirectoryClientProps {
   tier: "public" | "paid";
   /** Optional category from ?category= URL (server-hydrated). */
   initialCategory?: string;
+  /** Where listing detail pages live: /directory (public) or /app/marketplace/directory (in-app). */
+  basePath?: string;
 }
 
 type SortKey = "name" | "category" | "city" | "region";
@@ -102,6 +104,7 @@ export function DirectoryClient({
   facets,
   tier,
   initialCategory,
+  basePath = "/directory",
 }: DirectoryClientProps) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(
@@ -533,7 +536,7 @@ export function DirectoryClient({
                 </div>
 
                 <h3 className="mt-3 font-display text-lg font-bold leading-snug text-ink">
-                  <Link href={`/directory/${r.id}`} className="hover:text-brand hover:underline">
+                  <Link href={`${basePath}/${r.id}`} className="hover:text-brand hover:underline">
                     {r.name}
                   </Link>
                 </h3>
@@ -584,7 +587,7 @@ export function DirectoryClient({
                     </Link>
                   )}
                   <Link
-                    href={`/directory/${r.id}`}
+                    href={`${basePath}/${r.id}`}
                     className="shrink-0 text-xs font-semibold text-ink-soft hover:text-brand"
                   >
                     Details →
@@ -652,7 +655,7 @@ export function DirectoryClient({
                     />
                   </td>
                   <td className="px-4 py-3 font-semibold text-ink">
-                    <Link href={`/directory/${r.id}`} className="hover:text-brand hover:underline">
+                    <Link href={`${basePath}/${r.id}`} className="hover:text-brand hover:underline">
                       {r.name}
                     </Link>
                     {r.verified && (
