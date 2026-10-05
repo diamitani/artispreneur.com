@@ -1,8 +1,9 @@
 ---
 title: Master Music Label Operating Structure
 doc_id: label-operations/master-music-label-operating-structure
-version: 1.0
+version: 1.1
 built: 2026-10-04
+updated: 2026-10-05 (added §3.5 entity formation and governing documents; sources S129–S132)
 audience: Artie (master agent) and sub-agents; Artispreneur artists starting or running a label
 scope: US-first. Independent / DIY / small-label operations. Educational, not legal or tax advice.
 source_index: label-operating-resources.csv (132 sources; cited below as [S#] = the CSV "id" column)
@@ -596,7 +597,7 @@ Artist/recording (or license) agreement; producer agreement; split sheet; work-f
 
 **Open questions for Pat/the product team**
 1. Should the `/label` page link to this doc's sections directly (anchor links) or only to skills and lessons?
-2. Add this file to the RAG corpus export (`scripts/rag/export-corpus.ts`) as a new kind (e.g., `label_ops`) so the in-app agent retrieves it?
+2. ~~Add this file to the RAG corpus export~~ Done: it is exported as the `label_ops` kind (`npm run rag:export` after edits).
 3. Should the app also store per-state DBA / trade-name registration links (DBAs are often filed at the county level, so a state-only directory does not cover them)?
 
 ---
