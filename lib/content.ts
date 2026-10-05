@@ -3,12 +3,10 @@
  *
  * Sources of truth:
  * - data/courses.json — 17 courses / 146 modules seeded from Drive (seed-courses.json)
- * - data/directory-sample.json — 153-listing sample of the industry directory
  * - Launch services below — hardcoded from the v1 blueprint (§3)
  */
 
 import coursesRaw from "../data/courses.json";
-import directoryRaw from "../data/directory-sample.json";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -96,46 +94,6 @@ export function getRelatedCourses(course: Course, count = 3): Course[] {
     (c) => c.slug !== course.slug && c.category !== course.category
   );
   return [...sameCat, ...rest].slice(0, count);
-}
-
-/* ------------------------------------------------------------------ */
-/* Directory (data-platform sample)                                    */
-/* ------------------------------------------------------------------ */
-
-export interface DirectoryListing {
-  name: string;
-  category: string;
-  city: string;
-  state: string;
-  url: string;
-  description: string;
-  verified: boolean;
-  genres: string[];
-}
-
-const directoryListings = directoryRaw as unknown as DirectoryListing[];
-
-export function getDirectoryListings(): DirectoryListing[] {
-  return directoryListings;
-}
-
-export function getDirectoryCategories(): string[] {
-  const seen = new Set<string>();
-  for (const l of directoryListings) seen.add(l.category);
-  return Array.from(seen).sort();
-}
-
-export function getDirectoryStates(): string[] {
-  const seen = new Set<string>();
-  for (const l of directoryListings) if (l.state) seen.add(l.state);
-  return Array.from(seen).sort();
-}
-
-export function getDirectoryGenres(): string[] {
-  const seen = new Set<string>();
-  for (const l of directoryListings)
-    for (const g of l.genres) seen.add(g);
-  return Array.from(seen).sort();
 }
 
 /* ------------------------------------------------------------------ */

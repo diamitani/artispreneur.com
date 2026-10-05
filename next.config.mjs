@@ -35,8 +35,12 @@ const nextConfig = {
       { source: "/app/agent-services", destination: "/app/marketplace" },
       { source: "/app/profile", destination: "/app/workspace?tab=record" },
     ].map((r) => ({ ...r, permanent: false }));
-    // /epk/profile used to be a hardcoded demo artist. Real pages live at /artists/<slug>.
-    const epk = [{ source: "/epk/profile", destination: "/artists", permanent: false }];
+    // Retired sample/demo pages. Real artist pages live at /artists/<slug>;
+    // the EPK templates were sample content, so those URLs send people to the real EPK Builder.
+    const epk = [
+      { source: "/epk/profile", destination: "/artists", permanent: false },
+      { source: "/epk/:template(general|booking|partnerships)", destination: "/services/create-an-epk", permanent: false },
+    ];
     return [...services, ...console, ...epk];
   },
   webpack: (config, { isServer, webpack }) => {

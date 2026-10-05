@@ -78,51 +78,34 @@ export default function MarketingHome() {
             </p>
           </div>
 
-          {/* Product composition: a sample artist record (clearly labeled) */}
+          {/* Product composition: the real to-do list every new artist gets (no invented artist, numbers or stats) */}
           <div className="relative">
             <div className="ap-stage rounded-[24px] p-4 shadow-ap-xl sm:p-6">
               <div className="rounded-2xl bg-card p-5">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Your home base · example</p>
-                    <p className="mt-1 font-display text-2xl font-bold text-ink">Nova Reyes</p>
-                    <p className="text-sm text-ink-soft">R&amp;B · Chicago · Releasing</p>
-                  </div>
-                  <div className="ap-ring grid h-16 w-16 place-items-center" style={{ ["--pct" as string]: 82 }} aria-hidden="true">
-                    <div className="grid h-[52px] w-[52px] place-items-center rounded-full bg-card font-display text-base font-bold">82%</div>
-                  </div>
-                </div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Your home base</p>
+                <p className="mt-1 font-display text-2xl font-bold text-ink">Your career, step by step</p>
+                <p className="text-sm text-ink-soft">Built from your answers. Always shows what to do next.</p>
                 <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Up next for you</p>
                 <div className="mt-2 space-y-2">
                   {[
-                    { t: "Make your press kit for booking shows", m: "25 min", on: true },
-                    { t: "Register your songs so you get paid", m: "15 min", on: false },
-                    { t: "Write a split sheet · “Midnight Line”", m: "10 min", on: false },
-                  ].map((a, i) => (
-                    <div key={a.t} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
+                    "Make your press kit for booking shows",
+                    "Register your songs so you get paid",
+                    "Write a split sheet for a new song",
+                  ].map((t, i) => (
+                    <div key={t} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
                       <span className="grid h-7 w-7 place-items-center rounded-full bg-ink font-display text-xs font-bold text-gold">{i + 1}</span>
-                      <span className="flex-1 text-sm font-semibold text-ink">{a.t}</span>
-                      <span className="text-xs text-ink-faint">{a.m}</span>
+                      <span className="flex-1 text-sm font-semibold text-ink">{t}</span>
                     </div>
                   ))}
                 </div>
               </div>
               <div className="mt-3 grid grid-cols-3 gap-3">
-                {[
-                  { k: "Songs", v: "14" },
-                  { k: "Saved files", v: "23" },
-                  { k: "Press kit views", v: "41" },
-                ].map((s) => (
-                  <div key={s.k} className="rounded-xl border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.06)] p-3 text-white">
-                    <p className="text-[10px] uppercase tracking-[0.12em] text-[#cfc8b8]">{s.k}</p>
-                    <p className="mt-1 font-display text-xl font-bold">{s.v}</p>
+                {["Press kit", "Split sheets", "Contacts"].map((k) => (
+                  <div key={k} className="rounded-xl border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.06)] p-3 text-center text-sm font-semibold text-white">
+                    {k}
                   </div>
                 ))}
               </div>
-            </div>
-            <div className="absolute -bottom-5 -left-3 hidden rotate-[-2deg] rounded-xl border border-line bg-card px-4 py-3 shadow-ap-lg sm:block">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-success">Saved for you</p>
-              <p className="text-sm font-semibold text-ink">Artist bio · ready to send</p>
             </div>
           </div>
         </div>
@@ -132,7 +115,7 @@ export default function MarketingHome() {
       <section className="border-y border-line bg-card">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
           <p className="text-center font-display text-2xl font-bold text-ink sm:text-3xl">
-            Trusted by independent and signed artists alike
+            Everything an independent artist needs to run the business side
           </p>
           <ul className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
             {TRUST.map((t) => (
@@ -325,7 +308,7 @@ export default function MarketingHome() {
               { name: "Label", price: label, per: "per artist seat / month", body: "Everything in All-Access, plus multiple artists, team seats and shared stats. For managers and labels.", cta: "Talk to us", href: "/for-managers", featured: false },
             ].map((p) => (
               <div key={p.name} className={p.featured ? "ap-stage relative rounded-ap p-7 text-white shadow-ap-xl" : "ap-card p-7"}>
-                {p.featured && <span className="absolute -top-3 left-7 rounded-full bg-gold px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-ink">Most popular</span>}
+                {p.featured && <span className="absolute -top-3 left-7 rounded-full bg-gold px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-ink">Recommended</span>}
                 <p className={p.featured ? "font-semibold text-gold" : "font-semibold text-brand"}>{p.name}</p>
                 <p className="mt-3 font-display text-5xl font-bold">{p.price}</p>
                 <p className={p.featured ? "text-sm text-[#cfc8b8]" : "text-sm text-ink-faint"}>{p.per}</p>

@@ -185,7 +185,7 @@ export default function OnboardingWizardStepper() {
               </label>
               <input
                 type="text"
-                placeholder="e.g. Jay Rivers"
+                placeholder="Your artist or stage name"
                 value={artistName}
                 onChange={(e) => setArtistName(e.target.value)}
                 className="w-full rounded-ap border border-line bg-card px-4 py-2.5 text-sm text-ink focus:border-amber-500 focus:outline-none"

@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { EPK_META, EPK_SLUGS, isEpkSlug, SAMPLE_ARTIST } from "@/lib/epk/sample-artist";
+import { EPK_META, EPK_SLUGS, isEpkSlug } from "@/lib/epk/public-epks";
 
 /**
- * Live EPK proof (AP-QW-1).
- * Public URLs: /epk/general · /epk/booking · /epk/partnerships · /epk/pat-dia
- * (Real artist pages live at /artists/<slug>; /epk/profile redirects there.)
+ * Public EPK pages. Only real artists live here (/epk/pat-dia).
+ * Real artist pages are at /artists/<slug>; retired sample URLs redirect (see next.config.mjs).
  */
 
 type Props = { params: { slug: string } };
@@ -30,16 +29,11 @@ export default function EpkPage({ params }: Props) {
   const meta = EPK_META[params.slug];
 
   return (
-    <>
-      <span className="sr-only">
-        Sample artist: {SAMPLE_ARTIST.name} · template: {params.slug} · {meta.title}
-      </span>
-      <iframe
-        src={`/epk-showcase/${params.slug}.html`}
-        title={meta.title}
-        className="fixed inset-0 h-screen w-screen border-0"
-        sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-      />
-    </>
+    <iframe
+      src={`/epk-showcase/${params.slug}.html`}
+      title={meta.title}
+      className="fixed inset-0 h-screen w-screen border-0"
+      sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+    />
   );
 }

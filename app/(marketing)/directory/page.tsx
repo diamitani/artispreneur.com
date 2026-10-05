@@ -9,11 +9,7 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { getDirectoryFacets, searchDirectory } from "@/lib/directory";
-import { getDirectoryListings, getDirectoryCategories } from "@/lib/content";
-import {
-  DIRECTORY_TOTAL,
-  DIRECTORY_TOTAL_LABEL,
-} from "@/lib/directory-stats";
+import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 
 export const metadata = {
   title: `Industry Directory — ${DIRECTORY_TOTAL_LABEL}+ venues & contacts`,
@@ -29,7 +25,7 @@ type PageProps = {
 /**
  * Directory page — server component.
  * Browse for everyone; contacts + CSV for every signed-in account.
- * Falls back to the public sample set when Supabase is offline.
+ * If the database is unreachable we say so — never substitute sample listings.
  */
 export default async function DirectoryPage({ searchParams }: PageProps) {
   const initialCategory =
@@ -45,7 +41,7 @@ export default async function DirectoryPage({ searchParams }: PageProps) {
     states: [] as { value: string; count: number }[],
     genres: [] as { value: string; count: number }[],
   };
-  let usingSample = false;
+  let unavailable = false;
 
   if (isSupabaseConfigured()) {
     try {
@@ -74,41 +70,10 @@ export default async function DirectoryPage({ searchParams }: PageProps) {
       initialTotal = page.total;
       facets = f;
     } catch {
-      usingSample = true;
+      unavailable = true;
     }
   } else {
-    usingSample = true;
-  }
-
-  if (usingSample) {
-    const sample = getDirectoryListings();
-    const filtered = initialCategory
-      ? sample.filter(
-          (l) =>
-            l.category.toLowerCase() === initialCategory.toLowerCase() ||
-            l.category.toLowerCase().includes(initialCategory.toLowerCase()),
-        )
-      : sample;
-    const source = filtered.length > 0 ? filtered : sample;
-    initialResults = source.slice(0, 24).map((l, i) => ({
-      id: `sample-${i}`,
-      name: l.name,
-      category: l.category,
-      city: l.city || null,
-      state: l.state || null,
-      genre: l.genres ?? [],
-      url: l.url || null,
-      description: l.description || null,
-      verified: Boolean(l.verified),
-      verification_status: l.verified ? "verified" : "unverified",
-    }));
-    initialTotal = initialCategory ? source.length : Math.max(sample.length, DIRECTORY_TOTAL);
-    facets = {
-      categories: getDirectoryCategories().map((value) => ({ value, count: 0 })),
-      states: [],
-      genres: [],
-    };
-    usingSample = true;
+    unavailable = true;
   }
 
   const badge = tier === "paid" ? "Contacts + CSV included" : "Sign in for contacts + CSV";
@@ -167,20 +132,19 @@ export default async function DirectoryPage({ searchParams }: PageProps) {
 
       <DirectoryCategoryGrid className="mb-12" />
 
-      {usingSample ? (
-        <p className="mb-6 rounded-ap border border-line bg-muted/60 px-4 py-3 text-sm text-ink-soft">
-          Showing the public sample graph while the live database connects.
-          The product catalogue size is {DIRECTORY_TOTAL_LABEL}+ listings.
+      {unavailable ? (
+        <p className="mb-10 rounded-ap border border-line bg-muted/60 px-4 py-6 text-center text-sm text-ink-soft" role="status">
+          The directory is temporarily unavailable. Please try again in a few minutes.
         </p>
-      ) : null}
-
-      <DirectoryClient
-        initialResults={initialResults as never}
-        initialTotal={initialTotal}
-        facets={facets}
-        tier={tier}
-        initialCategory={initialCategory}
-      />
+      ) : (
+        <DirectoryClient
+          initialResults={initialResults as never}
+          initialTotal={initialTotal}
+          facets={facets}
+          tier={tier}
+          initialCategory={initialCategory}
+        />
+      )}
 
       <HumanServicesStub />
     </div>
