@@ -278,7 +278,7 @@ const KIT_CSS = `
 .views a:hover{color:var(--c-paper)}
 .views a[aria-current="page"]{background:var(--c-accent);color:var(--c-on-accent)}
 @media screen and (max-width:820px){.views a{padding:10px 12px}}
-@media print{.views{display:none}.credits,.credit,.stat,.stats,.tile,.chips,.booking{break-inside:avoid;page-break-inside:avoid}h2,h3{break-after:avoid;page-break-after:avoid}[id$="-listen"],[id$="-shows"],[id$="-press"],[id$="-rider"],[id$="-audience"]{page-break-inside:avoid}}`;
+@media print{.views{display:none}.credits,.credit,.stat,.stats,.tile,.chips,.booking{break-inside:avoid;page-break-inside:avoid}h2,h3{break-after:avoid;page-break-after:avoid}[id$="-listen"],[id$="-shows"],[id$="-press"],[id$="-rider"],[id$="-audience"],[id$="-glance"],[id$="-bios"],[id$="-fit"]{page-break-inside:avoid}}`;
 
 const KIT_JS = `(function(){
 var V=${JSON.stringify(EPK_VIEWS.map((v) => v.id))},L=${JSON.stringify(Object.fromEntries(EPK_VIEWS.map((v) => [v.id, v.label])))},T=document.title.split(' — ')[0];

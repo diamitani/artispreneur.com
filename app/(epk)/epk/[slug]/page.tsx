@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EPK_META, EPK_SLUGS, isEpkSlug } from "@/lib/epk/public-epks";
+import EpkFrame from "@/components/epk/EpkFrame";
 
 /**
  * Public EPK pages. Only real artists live here (/epk/pat-dia).
@@ -28,12 +29,5 @@ export default function EpkPage({ params }: Props) {
 
   const meta = EPK_META[params.slug];
 
-  return (
-    <iframe
-      src={`/epk-showcase/${params.slug}.html`}
-      title={meta.title}
-      className="fixed inset-0 h-screen w-screen border-0"
-      sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-    />
-  );
+  return <EpkFrame src={`/epk-showcase/${params.slug}.html`} title={meta.title} />;
 }

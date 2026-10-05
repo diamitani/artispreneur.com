@@ -15,3 +15,6 @@ __pycache__/
 # EPK kit build output
 epk-out/
 tests/epk/.render/
+content/epk/*/build/*.pdf
+content/epk/*/build/*_epk.html
+content/epk/*/build/*_epk.web.html

@@ -1,6 +1,6 @@
 /**
- * Public, hand-built EPK pages served at /epk/<slug> (static HTML in
- * public/epk-showcase). Real artists only — no sample or template content.
+ * Public EPK kits served at /epk/<slug> (static HTML in public/epk-showcase).
+ * Pat Dia is built from content/epk/pat-dia/intake.json with `npm run epk:pat-dia`. Real artists only — no sample or template content.
  * Every artist's own EPK is built in /app/epk and shared from their page.
  */
 export const EPK_SLUGS = ["pat-dia"] as const;
