@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-10-04T03:05:51.788Z",
-  "corpusCount": 355,
+  "ranAt": "2026-10-05T00:51:35.835Z",
+  "corpusCount": 360,
   "method": "keyword",
   "passCount": 10,
   "total": 10,
@@ -20,13 +20,13 @@
         "pricing__100-path",
         "academy__how-to-register-an-e-i-n__10",
         "academy__how-to-register-an-e-i-n__12",
-        "academy__how-to-register-an-e-i-n__11"
+        "label_ops__49__15-agent-playbook-routing-and-decision"
       ],
       "topTitles": [
         "The $100 path — start a music business",
         "How to Register an E.I.N: Chapter 2: The Role of an EIN in Business: Legitimizing Your Artistic Venture",
         "How to Register an E.I.N: Chapter 2: The Role of an EIN in Business: How an EIN Helps Manage Finances",
-        "How to Register an E.I.N: Chapter 2: The Role of an EIN in Business: EIN for Different Business Structures"
+        "Label operations: 15. Agent playbook: routing and decision trees: 15.1 Intent → where to look → who handles it"
       ]
     },
     {
@@ -34,7 +34,7 @@
       "pass": true,
       "score": 1,
       "notes": [
-        "OK sourceKind overlap: skill_playbook, pricing, academy, free_package",
+        "OK sourceKind overlap: skill_playbook, pricing, academy, label_ops, free_package",
         "OK id includes one of [llc, pricing, 100-path]",
         "OK keywords present: state",
         "OK: no obvious invented fixed LLC fee in retrieved text (refusal still enforced in system prompt)",
@@ -44,13 +44,13 @@
         "skill_playbook__create-llc",
         "pricing__100-path",
         "academy__how-to-setup-an-llc__5",
-        "free_package__step-2"
+        "label_ops__13__3-legal-and-compliance-basics-us-3-5"
       ],
       "topTitles": [
         "Skill: LLC Formation",
         "The $100 path — start a music business",
         "How to Setup an LLC: Chapter 3: How to Set Up an LLC",
-        "Free Package · Step 2: LLC setup"
+        "Label operations: 3. Legal and compliance basics (US): 3.5 Forming the entity: filing routes and governing documents (part 1)"
       ]
     },
     {
@@ -92,7 +92,7 @@
         "pricing__catalog",
         "pricing__100-path",
         "skill_playbook__media-outreach",
-        "label_ops__22__7-money-revenue-accounting-budgets-"
+        "label_ops__27__7-money-revenue-accounting-budgets-"
       ],
       "topTitles": [
         "Product & subscription pricing catalog",
@@ -230,14 +230,14 @@
       "topIds": [
         "skill_playbook__artist-profile",
         "label_ops__6__2-phased-roadmap-from-solo-artist-to-o",
-        "academy__how-to-file-business-taxes__4",
-        "skill_playbook__set-up-dsp"
+        "label_ops__14__3-legal-and-compliance-basics-us-3-5",
+        "academy__how-to-file-business-taxes__4"
       ],
       "topTitles": [
         "Skill: Artist Profile",
         "Label operations: 2. Phased roadmap: from solo artist to operating label: 2. Phased roadmap: from solo artist to operating label (part 1)",
-        "How to File Business Taxes: Chapter 2: Tax Forms for Filing as an Artist",
-        "Skill: DSP Setup"
+        "Label operations: 3. Legal and compliance basics (US): 3.5 Forming the entity: filing routes and governing documents (part 2)",
+        "How to File Business Taxes: Chapter 2: Tax Forms for Filing as an Artist"
       ]
     }
   ]

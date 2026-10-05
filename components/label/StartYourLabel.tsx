@@ -182,10 +182,24 @@ export function StartYourLabel() {
                     })}
                   </ul>
                   <div className="mt-4 flex flex-wrap gap-3">
+                    {step.pageHref && (
+                      <Link
+                        href={step.pageHref}
+                        className="inline-flex items-center gap-2 rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+                      >
+                        {step.pageLabel}
+                        <ArrowRight className="h-4 w-4" aria-hidden />
+                      </Link>
+                    )}
                     {step.skillSlug && (
                       <Link
                         href={skillHref(step.skillSlug)}
-                        className="inline-flex items-center gap-2 rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+                        className={cn(
+                          "inline-flex items-center gap-2 rounded-ap px-4 py-2 text-sm font-semibold transition-colors",
+                          step.pageHref
+                            ? "border border-line text-ink-soft hover:text-ink"
+                            : "bg-brand text-white shadow-ap hover:bg-brand-deep",
+                        )}
                       >
                         {step.skillLabel}
                         <ArrowRight className="h-4 w-4" aria-hidden />

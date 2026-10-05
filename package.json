@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "precommit": "bash scripts/check-dead-tokens.sh",
-    "test": "tsx --conditions=react-server tests/catana-dsp-e2e.ts && tsx --conditions=react-server scripts/qa/catana-qa.ts && tsx tests/harness/hub.test.mjs && tsx --test tests/epk/epk-builder.test.ts tests/one-must-act.test.ts tests/skills-load.test.ts tests/library-home.test.ts tests/start-your-label.test.ts tests/export-pack.test.ts tests/gpt-connection.test.ts",
+    "test": "tsx --conditions=react-server tests/catana-dsp-e2e.ts && tsx --conditions=react-server scripts/qa/catana-qa.ts && tsx tests/harness/hub.test.mjs && tsx --test tests/epk/epk-builder.test.ts tests/one-must-act.test.ts tests/skills-load.test.ts tests/library-home.test.ts tests/start-your-label.test.ts tests/formation.test.ts tests/export-pack.test.ts tests/gpt-connection.test.ts",
     "evals": "tsx scripts/evals/run.ts",
     "rag:export": "tsx scripts/rag/export-corpus.ts",
     "rag:eval": "tsx scripts/rag/eval-rag.ts",
