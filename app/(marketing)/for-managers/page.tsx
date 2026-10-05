@@ -1,25 +1,28 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
+import { CONTACT_EMAIL } from "@/lib/contact";
+import { LABEL_PRICE_CENTS } from "@/lib/products";
+import { formatPrice } from "@/components/billing/format";
 
 export const metadata: Metadata = {
   title: "For managers & labels",
   description:
-    "Artispreneur Workspace for managers and labels — a kanban-style roster board to run multiple artists. Sign up to set up your Workspace.",
+    "Run the business side for the artists you manage. Each artist gets their own Artispreneur Workspace; the Label plan is priced per artist seat.",
 };
 
 const POINTS = [
   {
-    title: "Same Workspace concept — multi-artist UI",
-    body: "Artists get six teams with agents. Managers and labels get the same underlying Workspace, surfaced as a roster you can run like a project board — not a single-artist chat.",
+    title: "One Workspace per artist",
+    body: "Every artist you manage gets their own profile, saved files, press kit, contracts and to-do list, so nothing about one artist leaks into another.",
   },
   {
-    title: "Kanban / project-manager surface",
-    body: "Columns and cards for each artist’s pipeline: Intake → active teams → deliverables in Library. Move work across the roster the way you already run projects — tasks, owners, and status at a glance.",
+    title: "Everything the artist needs, ready to use",
+    body: "Press kits, split sheets, pitches, registration steps, the Academy and the industry contact directory are all included, the same tools independent artists use.",
   },
   {
-    title: "Start now; roster board ships next",
-    body: "Today: sign up, set up a Workspace, run teams for the artists you manage. Label pricing ($99/mo per artist seat) is on /pricing. Full multi-artist roster kanban / PM UI is a follow-up (alongside artist ops boards in AP-A1) — this page is the honest setup entry, not a fake board.",
+    title: "Pay per artist seat",
+    body: `The Label plan is ${formatPrice(LABEL_PRICE_CENTS)} per month per artist seat. See exactly what's included on the pricing page.`,
   },
 ];
 
@@ -28,17 +31,14 @@ export default function ForManagersPage() {
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20">
       <SectionHeading
         eyebrow="Managers & labels"
-        title="Run a roster like a project board."
-        sub="Artispreneur Workspace for managers and labels: multiple artists, one place, kanban-style pipeline — teams and agents under the hood, project-manager UX on top."
+        title="Handle the business side for every artist you manage."
+        sub="Artispreneur gives each artist a Workspace that keeps their songs, contracts, press kit and contacts in one place."
         className="mb-10"
       />
 
       <ul className="space-y-4">
         {POINTS.map((p) => (
-          <li
-            key={p.title}
-            className="rounded-ap border border-line bg-card p-6 shadow-ap"
-          >
+          <li key={p.title} className="rounded-ap border border-line bg-card p-6 shadow-ap">
             <h2 className="font-display text-xl font-bold text-ink">{p.title}</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">{p.body}</p>
           </li>
@@ -46,21 +46,17 @@ export default function ForManagersPage() {
       </ul>
 
       <div className="mt-12 rounded-ap bg-brand p-8 text-center sm:p-10">
-        <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">
-          Set up your Workspace
-        </h2>
+        <h2 className="font-display text-2xl font-bold text-white sm:text-3xl">Managing more than a couple of artists?</h2>
         <p className="mx-auto mt-3 max-w-xl text-white/90">
-          Create an account and open teams for the first artist. The roster
-          kanban / PM board is the next build — start with signup so you&apos;re
-          ready when it lands.
+          Tell us how many artists you work with and we&apos;ll set up your seats and walk you through getting each artist started.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/signup?next=/app/desks"
+          <a
+            href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Label plan: managing multiple artists")}`}
             className="rounded-ap bg-white px-6 py-3 font-semibold text-brand shadow-ap transition-transform hover:-translate-y-0.5"
           >
-            Sign up & set up Workspace →
-          </Link>
+            Email us
+          </a>
           <Link
             href="/pricing"
             className="rounded-ap border border-white/40 px-6 py-3 font-semibold text-white transition-colors hover:bg-white/10"

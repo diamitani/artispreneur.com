@@ -30,7 +30,6 @@ import {
   executeEpkBuilderPipeline,
   missingRequiredFields,
 } from "@/lib/epk/epk-builder-engine";
-import { PREVIEW_ARTIST } from "@/lib/epk/preview-sample";
 
 const STORAGE_KEY = "artispreneur.epk_packages.v1";
 const isOldEpk = (pkg: EpkCompiledPackage) => (pkg.generationVersion ?? 0) < 2;
@@ -127,13 +126,15 @@ export default function EpkManagerDashboard() {
   const [previewHtml, setPreviewHtml] = useState("");
 
   // Live visual preview on the template step: the real engine renders the
-  // artist's answers (or the sample artist until a name is entered).
+  // artist's own answers. With no name yet there is nothing to preview.
   useEffect(() => {
     if (!isWizardOpen || wizardStep !== 4) return;
+    if (!formInputs.artistName.trim()) {
+      setPreviewHtml("");
+      return;
+    }
     let cancelled = false;
-    const source: EpkSubmissionInputs = formInputs.artistName.trim()
-      ? { ...formInputs, releases: latestRelease.title.trim() ? [latestRelease] : [] }
-      : PREVIEW_ARTIST;
+    const source: EpkSubmissionInputs = { ...formInputs, releases: latestRelease.title.trim() ? [latestRelease] : [] };
     executeEpkBuilderPipeline(source, chosenTemplate)
       .then((pkg) => { if (!cancelled) setPreviewHtml(pkg.htmlOutput); })
       .catch(() => { if (!cancelled) setPreviewHtml(""); });
@@ -611,9 +612,6 @@ export default function EpkManagerDashboard() {
                   {wizardStep === 3 && "Music, Socials & Press Links"}
                   {wizardStep === 4 && "Template & Final Assembly"}
                 </h3>
-                <a href="/epk-showcase/v2-preview.html" target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand hover:underline">
-                  See an example EPK
-                </a>
               </div>
               <button
                 type="button"
@@ -633,7 +631,7 @@ export default function EpkManagerDashboard() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Jay Rivers"
+                      placeholder="Your artist or stage name"
                       value={formInputs.artistName}
                       onChange={(e) => setFormInputs({ ...formInputs, artistName: e.target.value })}
                       className="mt-1 w-full rounded border border-line bg-muted/40 px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none"
@@ -977,17 +975,14 @@ export default function EpkManagerDashboard() {
 
                   <div className="overflow-hidden rounded-ap border border-line">
                     <div className="flex items-center justify-between border-b border-line bg-muted/60 px-3 py-2 text-[11px] text-ink-soft">
-                      <span>
-                        Live preview · {formInputs.artistName.trim() ? "your answers" : "sample artist until you add your name"}
-                      </span>
-                      <a href="/epk-showcase/v2-preview.html" target="_blank" rel="noopener noreferrer" className="font-semibold text-brand hover:underline">
-                        Open full-size example
-                      </a>
+                      <span>Live preview · built from your answers</span>
                     </div>
                     {previewHtml ? (
                       <iframe srcDoc={previewHtml} title="EPK template preview" sandbox="" className="h-[420px] w-full border-0 bg-zinc-950" />
                     ) : (
-                      <div className="flex h-[420px] items-center justify-center text-xs text-ink-soft">Rendering preview…</div>
+                      <div className="flex h-[420px] items-center justify-center px-6 text-center text-xs text-ink-soft">
+                        {formInputs.artistName.trim() ? "Rendering preview…" : "Add your artist name in step 1 and your preview appears here."}
+                      </div>
                     )}
                   </div>
 

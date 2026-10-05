@@ -129,7 +129,7 @@ export default function ArtistsDirectoryClient({ artists }: { artists: ArtistLis
           Create your page, or find yourself in the list above and claim it. You edit everything from your profile.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-4">
-          <Link href="/app/profile" className="rounded-ap bg-brand px-6 py-3 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep">Create or edit my page</Link>
+          <Link href="/app/workspace?tab=record#public-page" className="rounded-ap bg-brand px-6 py-3 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep">Create or edit my page</Link>
           <Link href="/signup" className="rounded-ap border border-line bg-card px-6 py-3 text-sm font-semibold text-ink shadow-ap transition-colors hover:border-brand">Create a free account</Link>
         </div>
       </div>

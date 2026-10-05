@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { EPK_META, EPK_SLUGS, isEpkSlug, SAMPLE_ARTIST } from "@/lib/epk/sample-artist";
-import ArtistPublicProfile from "@/components/epk/ArtistPublicProfile";
+import { EPK_META, EPK_SLUGS, isEpkSlug } from "@/lib/epk/public-epks";
 
 /**
- * Live EPK proof (AP-QW-1).
- * Canonical public URLs: /epk/general · /epk/booking · /epk/partnerships · /epk/profile
+ * Public EPK pages. Only real artists live here (/epk/pat-dia).
+ * Real artist pages are at /artists/<slug>; retired sample URLs redirect (see next.config.mjs).
  */
 
 type Props = { params: { slug: string } };
@@ -29,35 +28,12 @@ export default function EpkPage({ params }: Props) {
 
   const meta = EPK_META[params.slug];
 
-  if (params.slug === "profile") {
-    return (
-      <ArtistPublicProfile
-        name="Jay Rivers"
-        genre="R&B"
-        city="Chicago"
-        bio="Jay Rivers is a genre-blending R&B artist from Chicago whose music explores love, loss, and growth. With soulful vocals and raw storytelling, he creates songs that speak to the heart and soul."
-        monthlyListeners="24.8K"
-        listenersDelta="+18%"
-        verified={true}
-        featuredTrack={{
-          title: "Late Nights",
-          duration: "3:42",
-        }}
-      />
-    );
-  }
-
   return (
-    <>
-      <span className="sr-only">
-        Sample artist: {SAMPLE_ARTIST.name} · template: {params.slug} · {meta.title}
-      </span>
-      <iframe
-        src={`/epk-showcase/${params.slug}.html`}
-        title={meta.title}
-        className="fixed inset-0 h-screen w-screen border-0"
-        sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-      />
-    </>
+    <iframe
+      src={`/epk-showcase/${params.slug}.html`}
+      title={meta.title}
+      className="fixed inset-0 h-screen w-screen border-0"
+      sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+    />
   );
 }

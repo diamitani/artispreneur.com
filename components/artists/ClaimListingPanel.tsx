@@ -44,7 +44,7 @@ export default function ClaimListingPanel({ slug, name, signedIn }: { slug: stri
       <div className="rounded-ap border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900" role="status">
         <p className="flex items-center gap-2 font-semibold"><CheckCircle className="h-5 w-5" weight="fill" />This page is yours.</p>
         <p className="mt-1">Your email matched, so it was approved instantly.</p>
-        <Link href="/app/profile#public-page" className="mt-3 inline-block font-semibold text-brand hover:underline">Edit your page →</Link>
+        <Link href="/app/workspace?tab=record#public-page" className="mt-3 inline-block font-semibold text-brand hover:underline">Edit your page →</Link>
       </div>
     );
   }

@@ -60,7 +60,7 @@ export default function ArtistListingProfile({
               </a>
             ) : null}
             {isOwner ? (
-              <Link href="/app/profile#public-page" className="inline-flex items-center gap-2 rounded-ap border border-brand px-4 py-2.5 text-sm font-semibold text-brand transition hover:bg-brand/5">
+              <Link href="/app/workspace?tab=record#public-page" className="inline-flex items-center gap-2 rounded-ap border border-brand px-4 py-2.5 text-sm font-semibold text-brand transition hover:bg-brand/5">
                 <PencilSimple className="h-4 w-4" />Edit profile
               </Link>
             ) : null}

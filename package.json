@@ -16,7 +16,6 @@
     "test:epk": "tsx --test tests/epk/epk-builder.test.ts",
     "test:epk:render": "tsx tests/epk/render-check.ts",
     "test:oma": "tsx --test tests/one-must-act.test.ts",
-    "epk:preview": "tsx scripts/build-epk-preview.ts",
     "prompts:build": "tsx scripts/build-prompt-library.ts",
     "export:build": "tsx scripts/build-portable-skills.ts",
     "test:e2e": "playwright test",

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getCourses, getServiceSlugs } from "@/lib/content";
-import { EPK_SLUGS } from "@/lib/epk/sample-artist";
+import { EPK_SLUGS } from "@/lib/epk/public-epks";
 import { listPublicArtists } from "@/lib/artist-listings";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
