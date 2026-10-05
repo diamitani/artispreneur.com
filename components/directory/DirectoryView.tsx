@@ -1,3 +1,4 @@
+import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 import Link from "next/link";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { DirectoryCategoryGrid } from "@/components/marketing/DirectoryCategoryGrid";
@@ -79,20 +80,24 @@ export async function DirectoryView({ category, inApp = false }: { category?: st
       {/* Directory Switcher Bar (public only — the artist roster is a public page) */}
       {!inApp && (
       <div className="mb-8 flex items-center justify-between border-b border-line pb-4">
-        <div className="flex items-center rounded-ap border border-line bg-muted/60 p-1">
-          <Link
-            href="/directory"
-            className="rounded-ap bg-card px-4 py-2 text-xs font-bold text-ink shadow-ap transition-colors"
-          >
-            Industry Contacts ({DIRECTORY_TOTAL_LABEL}+)
-          </Link>
-          <Link
-            href="/artists"
-            className="rounded-ap px-4 py-2 text-xs font-semibold text-ink-soft transition-colors hover:text-ink"
-          >
-            Independent Artist Roster & EPKs
-          </Link>
-        </div>
+        {ARTIST_DIRECTORY_LISTED ? (
+          <div className="flex items-center rounded-ap border border-line bg-muted/60 p-1">
+            <Link
+              href="/directory"
+              className="rounded-ap bg-card px-4 py-2 text-xs font-bold text-ink shadow-ap transition-colors"
+            >
+              Industry Contacts ({DIRECTORY_TOTAL_LABEL}+)
+            </Link>
+            <Link
+              href="/artists"
+              className="rounded-ap px-4 py-2 text-xs font-semibold text-ink-soft transition-colors hover:text-ink"
+            >
+              Independent Artist Roster & EPKs
+            </Link>
+          </div>
+        ) : (
+          <span className="text-xs font-bold text-ink">Industry Contacts ({DIRECTORY_TOTAL_LABEL}+)</span>
+        )}
         <Link
           href="/app/epk"
           className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
