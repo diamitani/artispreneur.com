@@ -3,11 +3,11 @@ import { isIP } from "node:net";
 import { takeToken } from "@/lib/rate-limit";
 import {
   EPK_TEMPLATES,
-  executeEpkBuilderPipeline,
   EpkTemplateType,
   missingRequiredFields,
   normalizeEpkInputs,
 } from "@/lib/epk/epk-builder-engine";
+import { executeEpkKitPipeline } from "@/lib/epk/epk-kit";
 
 export const runtime = "nodejs";
 
@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
   }
   try {
     const template: EpkTemplateType = EPK_TEMPLATES.includes(body.template as EpkTemplateType)
-      ? (body.template as EpkTemplateType) : "general";
+      ? (body.template as EpkTemplateType) : "kit";
 
     // Normalize the untrusted body, then enforce the EPK Agent phase gate:
     // artist name, genre and a real booking email. We never substitute a
@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: false, error: "Missing required EPK fields", missing }, { status: 422 });
     }
 
-    const compiled = await executeEpkBuilderPipeline(inputs, template);
+    const compiled = await executeEpkKitPipeline(inputs, template);
 
     return NextResponse.json({
       success: true,

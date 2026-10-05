@@ -11,3 +11,7 @@ lead-scrapers/.env
 lead-scrapers/cache/
 lead-scrapers/output/
 __pycache__/
+
+# EPK kit build output
+epk-out/
+tests/epk/.render/

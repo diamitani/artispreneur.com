@@ -358,8 +358,8 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
       currentCity: z.string().optional().describe("City and territory, e.g. 'Chicago, IL'"),
       yearStarted: z.string().optional().describe("Four-digit year they started releasing music"),
       emailAddress: z.string().describe("Official booking/contact email (must be the artist's real address)"),
-      template: z.enum(["one_sheeter", "general", "booking", "media", "brand"]).default("general")
-        .describe("general=default, booking=venues/promoters, media=press, brand=sponsors, one_sheeter=quick send"),
+      template: z.enum(["kit", "one_sheeter", "general", "booking", "media", "brand"]).default("kit")
+        .describe("kit=default (one file with General, Booking, Media and Brand views), or a single view: general, booking=venues/promoters, media=press, brand=sponsors, one_sheeter=quick send"),
       tagline: z.string().optional(),
       artistIdentity: z.string().optional().describe("One-line identity/headline in the artist's words"),
       influences: z.string().optional().describe("Key musical influences"),
@@ -411,7 +411,8 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
         return { locked: true, saved: false, unlock_url: "/services/create-an-epk",
           note: "EPK Builder is locked. Do not present this as a finished EPK." };
       }
-      const { executeEpkBuilderPipeline, missingRequiredFields, normalizeEpkInputs } = await import("@/lib/epk/epk-builder-engine");
+      const { missingRequiredFields, normalizeEpkInputs } = await import("@/lib/epk/epk-builder-engine");
+      const { executeEpkKitPipeline } = await import("@/lib/epk/epk-kit");
       const { template, ...fields } = inputs;
       const normalized = normalizeEpkInputs(fields);
       const missing = missingRequiredFields(normalized);
@@ -419,7 +420,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
         return { saved: false, missing,
           note: `Ask the artist for: ${missing.join(", ")}. A real booking email is required — never use a placeholder.` };
       }
-      const epkPackage = await executeEpkBuilderPipeline(normalized, template);
+      const epkPackage = await executeEpkKitPipeline(normalized, template);
 
       // Jev System One quality gate on the compiled dossier (falls back to
       // deterministic checks without TYPESAFE_API_KEY). Advisory: never blocks a save.
@@ -481,7 +482,8 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
         qa: epkPackage.qa,
         readiness: epkPackage.qa?.readiness,
         jev_quality: jevQuality,
-        summary: `Built the ${inputs.template.replace("_", " ")} EPK for ${inputs.artistName}: standalone HTML, 3-page print PDF, master/enhanced markdown and discography CSV.`,
+        claims_audit: epkPackage.audit?.verdict,
+        summary: `Built the ${inputs.template === "kit" ? "complete" : inputs.template.replace("_", " ")} EPK for ${inputs.artistName}: ${inputs.template === "kit" ? "one HTML file with General, Booking, Media and Brand views, a print PDF per view, " : "standalone HTML, print PDF, "}a generated brief, master/enhanced markdown and discography CSV. Claims audit: ${epkPackage.audit?.verdict ?? "not run"}.`,
         next_actions: [
           "Open 'My EPKs' (/app/epk) in your dashboard to preview and download",
           "Pitch booking venues in your territory using the directory",
