@@ -81,8 +81,8 @@ export const IA_SECTIONS: IaSection[] = [
     owns: ["/app/marketplace", "/app/agent-services", "/learn"],
     links: [
       { href: "/app/marketplace", label: "Skills", description: "Run a skill, get a finished deliverable" },
-      { href: "/services", label: "Services", description: "Book human experts" },
-      { href: "/directory", label: "Industry directory", description: "Curators, venues, press and more" },
+      { href: "/app/marketplace/services", label: "Services", description: "Book human experts" },
+      { href: "/app/marketplace/directory", label: "Industry directory", description: "Curators, venues, press and more" },
     ],
   },
   {

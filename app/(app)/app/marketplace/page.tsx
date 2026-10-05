@@ -15,7 +15,7 @@ const SHELVES: { icon: Icon; name: string; body: string; href?: string; cta: str
   { icon: Lightning, name: "Skills", body: `${MARKETPLACE_SKILL_COUNT} skills that finish one job and save the result. Free for members.`, href: "#skills", cta: "Browse below" },
   { icon: ChatText, name: "Prompts", body: `${PROMPT_COUNT} ready-to-run prompts. Run one with Artie or copy it anywhere.`, href: "/prompts", cta: "Open prompts" },
   { icon: BookOpen, name: "Academy", body: "Courses and lessons that explain how the industry actually works.", href: "/academy", cta: "Open Academy" },
-  { icon: Handshake, name: "Services", body: "A human expert for what agents can't do. Request one and we'll set it up.", href: "/services#request-skill", cta: "Request a service" },
+  { icon: Handshake, name: "Services", body: "A human expert for what agents can't do. Request one and we'll set it up.", href: "/app/marketplace/services", cta: "Request a service" },
 ];
 
 export default function MarketplacePage() {
