@@ -34,6 +34,23 @@ function publicIp(address: string): boolean {
 }
 
 /**
+ * DNS lookup that always answers with the one vetted address. Node 20+ calls
+ * lookup with { all: true } (autoSelectFamily) and expects an array back; older
+ * call shapes expect (err, address, family). Answer both, or the request fails
+ * with "Invalid IP address: undefined".
+ */
+export function pinnedLookup(pinned: { address: string; family: number }) {
+  return (
+    _hostname: string,
+    opts: { all?: boolean } | undefined,
+    callback: (err: Error | null, address: unknown, family?: number) => void
+  ): void => {
+    if (opts && opts.all) callback(null, [{ address: pinned.address, family: pinned.family }]);
+    else callback(null, pinned.address, pinned.family);
+  };
+}
+
+/**
  * Try IPv4 first. Serverless hosts (Vercel) usually have no outbound IPv6, so a
  * pinned IPv6 answer would hang or fail even though the host is reachable.
  */
@@ -73,7 +90,7 @@ export async function safeRemoteFetch(raw: string, options: {
           method: options.method || "GET",
           headers: options.headers,
           timeout: 10000,
-          lookup: (_hostname, _opts, callback) => callback(null, pinned.address, pinned.family),
+          lookup: pinnedLookup(pinned) as never,
         }, (res) => {
           const chunks: Buffer[] = [];
           let size = 0;
