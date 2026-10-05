@@ -30,7 +30,7 @@ export function AgentPortabilityModal({
   isOpen,
   onClose,
   currentDeskId,
-  currentDeskName = "Main Desk Agent",
+  currentDeskName = "Home Base Agent",
   currentDeskKind = "main",
 }: AgentPortabilityModalProps) {
   const router = useRouter();
@@ -224,7 +224,7 @@ export function AgentPortabilityModal({
               {/* Desk Selection */}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-2">
-                  Select Desk / Agent
+                  Select Team / Agent
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {DESK_KINDS.map((k) => (
@@ -433,7 +433,7 @@ export function AgentPortabilityModal({
                         }}
                         className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
                       >
-                        Open New Desk →
+                        Open New Team →
                       </button>
                     )}
                   </div>

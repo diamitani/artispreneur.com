@@ -158,7 +158,7 @@ export async function DirectoryView({ category, inApp = false }: { category?: st
             )}
           </div>
           <Link href={tier === "paid" ? "/app/desks" : "/signup?next=/directory"} className="inline-flex items-center justify-center rounded-ap bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand">
-            {tier === "paid" ? "Open Workspace desks →" : "Sign up free for contacts + CSV →"}
+            {tier === "paid" ? "Open Workspace teams →" : "Sign up free for contacts + CSV →"}
           </Link>
         </div>
       </div>

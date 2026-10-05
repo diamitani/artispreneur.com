@@ -7,7 +7,7 @@ import { SectionHeading } from "@/components/marketing/SectionHeading";
 export const metadata: Metadata = {
   title: "Sign in",
   description:
-    "Sign in to your Artispreneur Workspace — desks, agents, Intake, and the industry directory.",
+    "Sign in to your Artispreneur Workspace — teams, agents, Intake, and the industry directory.",
 };
 
 export default function LoginPage() {

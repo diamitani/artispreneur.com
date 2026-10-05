@@ -57,7 +57,7 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     desk: "main",
     tagline: "Your top 3 moves this week, ranked by what actually moves the needle.",
     minutes: 5,
-    deliverables: ["Top 1–3 actions for the week, ranked", "Who (which desk) handles each", "What's overdue or blocked and how to unblock it"],
+    deliverables: ["Top 1–3 actions for the week, ranked", "Who (which team) handles each", "What's overdue or blocked and how to unblock it"],
     inputs: ["Your current goals (or set them first)", "Open projects and deadlines", "Hours you have this week"],
     steps: ["Review goals and open work", "Find what's overdue or blocked", "Rank by impact vs effort", "Hand off the top action"],
     guardrails: ["Never more than 3 actions — fewer, better actions"],
@@ -68,7 +68,7 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
 2. Ask how many hours they have this week.
 3. Identify overdue items, blocked items (and what unblocks them), and the next step for each goal.
 4. Rank candidates by impact on the top goal vs. effort and time; cap at 3.
-5. For each action: what "done" looks like, the time it takes, and which desk or skill runs it (e.g. Press desk → Create an EPK).
+5. For each action: what "done" looks like, the time it takes, and which team or skill runs it (e.g. Press team → Create an EPK).
 6. Offer to start action #1 right now. Call create_document (type "plan") titled "Weekly win plan — <week>".`,
   },
   /* ------------------------------ Studio ------------------------------ */
@@ -303,7 +303,7 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     desk: "main",
     tagline: "Teach your agent: turn your bios, contracts and past EPKs into facts it remembers.",
     minutes: 10,
-    deliverables: ["Facts extracted from your document, for your artist record", "Summary routed to the right desk", "List of conflicts with what's already on file"],
+    deliverables: ["Facts extracted from your document, for your artist record", "Summary routed to the right team", "List of conflicts with what's already on file"],
     inputs: ["The document (paste the text)", "What it should be used for (EPK, contract, brand, finances)"],
     steps: ["Classify the document", "Extract the facts", "Check for conflicts", "Confirm and save"],
     guardrails: ["You confirm every fact before it's saved", "Sensitive data (SSNs, bank numbers) is never stored"],

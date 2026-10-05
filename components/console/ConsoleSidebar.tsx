@@ -464,7 +464,7 @@ export function ConsoleTopBar({
           <option value="release">Release & DSP Agent</option>
           <option value="business">Legal & Split Sheets</option>
           <option value="booking">Booking & Tour Agent</option>
-          <option value="content">Brand & Content Desk</option>
+          <option value="content">Brand & Content Team</option>
         </select>
         <Robot className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-brand" />
         <CaretDown className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-3 w-3 text-ink-faint" />
