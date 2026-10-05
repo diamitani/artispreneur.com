@@ -23,6 +23,7 @@
     "agents:build": "tsx scripts/build-agents.ts",
     
 "epk:preview": "tsx scripts/build-epk-preview.ts",
+"epk:build": "tsx scripts/build-epk-kit.ts",
     "test:ledger-sql": "bash tests/harness/ledger-sql.test.sh"
   },
   "dependencies": {
