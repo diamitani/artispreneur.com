@@ -3,12 +3,10 @@
  *
  * Sources of truth:
  * - data/courses.json — 17 courses / 146 modules seeded from Drive (seed-courses.json)
- * - data/directory-sample.json — 153-listing sample of the industry directory
  * - Launch services below — hardcoded from the v1 blueprint (§3)
  */
 
 import coursesRaw from "../data/courses.json";
-import directoryRaw from "../data/directory-sample.json";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -96,46 +94,6 @@ export function getRelatedCourses(course: Course, count = 3): Course[] {
     (c) => c.slug !== course.slug && c.category !== course.category
   );
   return [...sameCat, ...rest].slice(0, count);
-}
-
-/* ------------------------------------------------------------------ */
-/* Directory (data-platform sample)                                    */
-/* ------------------------------------------------------------------ */
-
-export interface DirectoryListing {
-  name: string;
-  category: string;
-  city: string;
-  state: string;
-  url: string;
-  description: string;
-  verified: boolean;
-  genres: string[];
-}
-
-const directoryListings = directoryRaw as unknown as DirectoryListing[];
-
-export function getDirectoryListings(): DirectoryListing[] {
-  return directoryListings;
-}
-
-export function getDirectoryCategories(): string[] {
-  const seen = new Set<string>();
-  for (const l of directoryListings) seen.add(l.category);
-  return Array.from(seen).sort();
-}
-
-export function getDirectoryStates(): string[] {
-  const seen = new Set<string>();
-  for (const l of directoryListings) if (l.state) seen.add(l.state);
-  return Array.from(seen).sort();
-}
-
-export function getDirectoryGenres(): string[] {
-  const seen = new Set<string>();
-  for (const l of directoryListings)
-    for (const g of l.genres) seen.add(g);
-  return Array.from(seen).sort();
 }
 
 /* ------------------------------------------------------------------ */
@@ -576,8 +534,8 @@ export const FREE_PACKAGE_STEPS: FreePackageStep[] = [
 /* ------------------------------------------------------------------ */
 
 export const TAGLINE = "Art Means Business.";
-/** Founder lock (AP-QW-1) — updated per new design mockup. */
-export const HERO_HEADLINE = "Run your music business with AI";
+/** Plain-language hero for independent artists (no AI/SaaS jargon up front). */
+export const HERO_HEADLINE = "Your music career, organized in one place.";
 /** Founder lock (AP-QW-1) — updated per new design mockup. */
 export const HERO_SUBHEAD =
   "Artispreneur empowers artists to become entrepreneurs. We equip you with a custom AI Manager to help you navigate the music industry and a Label workspace to organize your work and generate income off your assets.";
@@ -587,7 +545,7 @@ export const FLYWHEEL_LINE =
 export const TEAM_SECTION_HEADLINE =
   "Every artist is an entrepreneur. And every entrepreneur needs a team.";
 export const TEAM_SECTION_BODY =
-  "Your Workspace is the ops center for your music business — desks for Release, Press, Booking, Business, and Content, each with an agent that helps you do the work.";
+  "Your Workspace is the ops center for your music business — teams for Release, Press, Booking, Business, and Content, each with an agent that helps you do the work.";
 
 /* ------------------------------------------------------------------ */
 /* $100 path — public ≤$100 music-business start (WL-3)               */
@@ -629,7 +587,7 @@ export const START_PATH_LINE_ITEMS: StartPathLineItem[] = [
     costLabel: "$9.99/mo",
     inSoftwareCeiling: true,
     detail:
-      `Unlimited flagship desk skills, all 6 desks, Academy, and the ${DIRECTORY_TOTAL_LABEL}-contact directory. Token usage for AI runs is billed separately on top (typically a few dollars a month for light use).`,
+      `Unlimited flagship team skills, all 6 teams, Academy, and the ${DIRECTORY_TOTAL_LABEL}-contact directory. Token usage for AI runs is billed separately on top (typically a few dollars a month for light use).`,
   },
   {
     id: "pro",

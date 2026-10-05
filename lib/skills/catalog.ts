@@ -18,6 +18,7 @@ export type SkillTool =
   | "create_video"
   | "get_epk_variant_spec"
   | "validate_epk"
+  | "build_complete_epk"
   | "create_sub_agent";
 
 export type SkillIcon =
@@ -57,18 +58,20 @@ const PACKAGES: SkillPackage[] = [
     desk: "press",
     tagline: "A press kit built for the person reading it — booker, press, brand, or festival.",
     minutes: 25,
-    deliverables: ["Audience-specific EPK (one-sheet, bio, focus track, links)", "Tech rider stub", "Claim check: every stat sourced or removed"],
+    deliverables: ["Designed EPK web page + 3-page print PDF, saved to My EPKs", "Audience-specific layout (booking, press, brand, general or one-sheet)", "Claim check: every stat sourced or removed"],
     inputs: ["Who the EPK is for (press, booking, brands, festivals, release campaign)", "Artist name, genre, city, and links", "Credits, shows, press, and numbers you can back up"],
-    steps: ["Pick the audience variant and its section order", "Collect facts and sources", "Draft each required section", "Run the claim validator; fix or drop unsourced claims", "Deliver the finished EPK to your Library"],
+    steps: ["Pick the audience variant and its section order", "Collect facts, links, photos and sources", "Run the claim validator; fix or drop unsourced claims", "Build the designed EPK (web page + 3-page PDF)", "Review readiness and fix what's missing in My EPKs"],
     guardrails: ["Never fabricates press, stats, awards, or placements", "Unverified claims are dropped, not estimated"],
-    tools: ["get_epk_variant_spec", "validate_epk", "create_document"],
+    tools: ["get_epk_variant_spec", "validate_epk", "build_complete_epk"],
     starter: "Build my EPK. Ask me which audience it's for first, then gather my facts — only use numbers and credits I give you.",
     playbook: `Goal: a finished, audience-specific EPK.
 1. Ask which audience (general press, booking, partnerships, festival, release campaign). Call get_epk_variant_spec for it.
 2. Collect: artist name, genre, location, links, focus track, credits, shows, press, stats — with a source for every material claim.
-3. Draft every required section in the variant's order. Keep voice professional, active, no hype adjectives.
+   Ask in ONE message for anything that makes the design premium and is missing: a press photo link (https), streaming/social links, releases (title, type, year, link, cover art link), real press quotes with outlet, past shows, rider notes. Never invent any of it.
+3. Write the bio and highlights in the variant's order. Keep voice professional, active, no hype adjectives.
 4. Call validate_epk with the draft. Resolve every missing item; source or remove every flagged claim.
-5. Call create_document with the final EPK (type "epk").`,
+5. Call build_complete_epk with every confirmed fact (and only those). Template: booking → "booking", press/release campaign → "media", partnerships → "brand", quick send → "one_sheeter", anything else → "general". This produces the designed web page + 3-page PDF in My EPKs. Do NOT deliver the EPK with create_document; only use create_document if the artist explicitly asks for plain text.
+6. Tell the artist the readiness stage and the top 3 things to add (from qa warnings / readiness.nextActions) so the next version looks even stronger, and point them to /app/epk.`,
   },
   {
     slug: "create-an-artist-bio",
@@ -654,16 +657,16 @@ const PACKAGES: SkillPackage[] = [
     desk: "main",
     tagline: "Spin up your own sub-agent for a project — with its own skills and memory.",
     minutes: 10,
-    deliverables: ["Agent spec: mission, skills, guardrails", "A new desk (sub-agent) in your workspace", "Starter prompts for the new agent"],
+    deliverables: ["Agent spec: mission, skills, guardrails", "A new team (sub-agent) in your workspace", "Starter prompts for the new agent"],
     inputs: ["The project (tour, album, brand deal, label)", "What success looks like", "Which skills it should lean on"],
-    steps: ["Define the mission", "Choose its skill set", "Create the desk", "Hand off starter prompts"],
+    steps: ["Define the mission", "Choose its skill set", "Create the team", "Hand off starter prompts"],
     guardrails: ["Sub-agents only use skills your account has unlocked"],
     tools: ["create_sub_agent", "create_document"],
     starter: "Build me a sub-agent for a specific project. Ask me what the project is and what success looks like first.",
-    playbook: `Goal: a working project sub-agent (desk).
+    playbook: `Goal: a working project sub-agent (team).
 1. Ask the project, deadline, success criteria, and which areas it covers.
-2. Pick the base desk style that fits (main, business, press, release, booking, content) and the skills it should use.
-3. Write a 1–2 sentence mission (it becomes the desk tagline and guides the agent).
+2. Pick the base team style that fits (main, business, press, release, booking, content) and the skills it should use.
+3. Write a 1–2 sentence mission (it becomes the team tagline and guides the agent).
 4. Call create_sub_agent with name, mission, base_kind.
 5. Give 3 starter prompts for the new desk. Optionally create_document with the agent spec (type "plan").`,
   },

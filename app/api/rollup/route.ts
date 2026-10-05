@@ -116,12 +116,31 @@ export async function GET(req: NextRequest) {
     const topPages = Object.entries(paths).sort((a, b) => b[1] - a[1]).slice(0, 10);
     const topRefs = Object.entries(refs).sort((a, b) => b[1] - a[1]).slice(0, 10);
 
+    // Signups: profiles rows are auto-created by the on_auth_user_created
+    // trigger the moment a user signs up, so counting created_at in the
+    // target window = signups that day. count=exact + limit=1 keeps it cheap.
+    let signups = 0;
+    try {
+      const suRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/profiles?select=user_id` +
+          `&created_at=gte.${encodeURIComponent(start.toISOString())}` +
+          `&created_at=lt.${encodeURIComponent(end.toISOString())}&limit=1`,
+        { headers: { ...headers, Prefer: "count=exact" } },
+      );
+      const cr = suRes.headers.get("content-range") || "";
+      const m = cr.split("/")[1];
+      signups = m && /^\d+$/.test(m) ? parseInt(m, 10) : 0;
+    } catch {
+      signups = 0;
+    }
+
     const digest = {
       date: target,
       generated_at: new Date().toISOString(),
       visitors: { new: newVisitors, returning: returningVisitors },
       sessions,
       pageviews,
+      signups,
       top_pages: topPages.map(([path, views]) => ({ path, views })),
       top_referrers: topRefs.map(([host, views]) => ({ host, views })),
     };

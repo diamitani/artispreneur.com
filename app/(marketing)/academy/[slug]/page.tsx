@@ -55,13 +55,7 @@ export default function AcademyCoursePage({
           title={course.title}
           coverSrc={`/covers/academy/${course.slug}.jpg`}
         />
-      ) : (
-        <div className="overflow-hidden rounded-ap border border-line bg-ink shadow-ap">
-          <div className="flex aspect-video w-full items-center justify-center text-ink-faint">
-            Video coming soon
-          </div>
-        </div>
-      )}
+      ) : null}
       {course.youtube_url && (
         <p className="mt-3 text-center text-sm text-ink-soft">
           <a

@@ -358,8 +358,8 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
       currentCity: z.string().optional().describe("City and territory, e.g. 'Chicago, IL'"),
       yearStarted: z.string().optional().describe("Four-digit year they started releasing music"),
       emailAddress: z.string().describe("Official booking/contact email (must be the artist's real address)"),
-      template: z.enum(["one_sheeter", "general", "booking", "media", "brand"]).default("general")
-        .describe("general=default, booking=venues/promoters, media=press, brand=sponsors, one_sheeter=quick send"),
+      template: z.enum(["kit", "one_sheeter", "general", "booking", "media", "brand"]).default("kit")
+        .describe("kit=default (one file with General, Booking, Media and Brand views), or a single view: general, booking=venues/promoters, media=press, brand=sponsors, one_sheeter=quick send"),
       tagline: z.string().optional(),
       artistIdentity: z.string().optional().describe("One-line identity/headline in the artist's words"),
       influences: z.string().optional().describe("Key musical influences"),
@@ -411,7 +411,8 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
         return { locked: true, saved: false, unlock_url: "/services/create-an-epk",
           note: "EPK Builder is locked. Do not present this as a finished EPK." };
       }
-      const { executeEpkBuilderPipeline, missingRequiredFields, normalizeEpkInputs } = await import("@/lib/epk/epk-builder-engine");
+      const { missingRequiredFields, normalizeEpkInputs } = await import("@/lib/epk/epk-builder-engine");
+      const { executeEpkKitPipeline } = await import("@/lib/epk/epk-kit");
       const { template, ...fields } = inputs;
       const normalized = normalizeEpkInputs(fields);
       const missing = missingRequiredFields(normalized);
@@ -419,7 +420,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
         return { saved: false, missing,
           note: `Ask the artist for: ${missing.join(", ")}. A real booking email is required — never use a placeholder.` };
       }
-      const epkPackage = await executeEpkBuilderPipeline(normalized, template);
+      const epkPackage = await executeEpkKitPipeline(normalized, template);
 
       // Jev System One quality gate on the compiled dossier (falls back to
       // deterministic checks without TYPESAFE_API_KEY). Advisory: never blocks a save.
@@ -460,7 +461,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
             userId: desk.userId,
             deskId: desk.deskId,
             conversationId: desk.conversationId,
-            type: "doc",
+            type: "epk",
             title: `${inputs.artistName} — Official EPK (${inputs.template})`,
             body: epkPackage.enhancedMarkdown,
           });
@@ -481,7 +482,8 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
         qa: epkPackage.qa,
         readiness: epkPackage.qa?.readiness,
         jev_quality: jevQuality,
-        summary: `Built the ${inputs.template.replace("_", " ")} EPK for ${inputs.artistName}: standalone HTML, 3-page print PDF, master/enhanced markdown and discography CSV.`,
+        claims_audit: epkPackage.audit?.verdict,
+        summary: `Built the ${inputs.template === "kit" ? "complete" : inputs.template.replace("_", " ")} EPK for ${inputs.artistName}: ${inputs.template === "kit" ? "one HTML file with General, Booking, Media and Brand views, a print PDF per view, " : "standalone HTML, print PDF, "}a generated brief, master/enhanced markdown and discography CSV. Claims audit: ${epkPackage.audit?.verdict ?? "not run"}.`,
         next_actions: [
           "Open 'My EPKs' (/app/epk) in your dashboard to preview and download",
           "Pitch booking venues in your territory using the directory",
@@ -806,7 +808,7 @@ export function createVideoTool(desk?: DeskSaveContext, gate?: SkillGate) {
 export function createSandboxCompilerTool() {
   return tool({
     description:
-      "Compile an EPK, split sheet, or pitch kit inside an isolated Vercel Sandbox microVM. Generates an executive print-ready formatted deliverable. Call this when the artist asks for a downloadable, printable, or official PDF-styled deliverable.",
+      "Generate a print-ready HTML deliverable (EPK, split sheet, tour rider, pitch kit, press release) with Artispreneur editorial formatting. When Vercel Sandbox is available the file is round-tripped through an isolated microVM; otherwise it is rendered in-process. It does not run code or produce a real PDF. Call this when the artist asks for a downloadable, printable, or official-looking deliverable.",
     inputSchema: z.object({
       title: z.string().describe("Document title, e.g. 'Luna Ray — Official Tour Rider'."),
       docType: z
@@ -830,12 +832,12 @@ export function createSandboxCompilerTool() {
         title,
         docType,
         sourceType: result.sourceType,
-        status: "compiled",
+        status: "rendered",
         downloadableHtml: result.pdfHtml,
         message:
           result.sourceType === "sandbox"
-            ? "Compiled securely inside a Vercel Sandbox microVM."
-            : "Generated using Artispreneur high-resolution document renderer.",
+            ? "Rendered and round-tripped through a Vercel Sandbox microVM."
+            : "Rendered with the Artispreneur document renderer.",
       };
     },
   });
@@ -848,10 +850,11 @@ export function createSandboxCompilerTool() {
 export function createComputerUseTool() {
   return tool({
     description:
-      "Execute code inside an isolated computer sandbox (Linux microVM). " +
+      "Execute code inside an isolated Vercel Sandbox microVM (Linux). " +
       "Use this tool whenever exact calculations or data processing are needed — such as royalty splits, " +
       "recoupment waterfall schedules, distributor fees, sync fee calculations, or streaming analytics parsing. " +
-      "Languages supported: 'javascript', 'python', 'bash'.",
+      "Languages supported: 'javascript', 'python', 'bash'. " +
+      "Refuses when Sandbox is unavailable — code never runs on the host.",
     inputSchema: z.object({
       language: z.enum(["javascript", "python", "bash"]).describe("Runtime to execute: 'javascript', 'python', or 'bash'."),
       code: z.string().min(1).describe("The code or script to execute."),
@@ -930,15 +933,19 @@ export function createUseSkillTool(gate: SkillGate) {
   });
 }
 
-/** Build an Agent: create a project sub-agent (a custom desk). */
+/** Build an Agent: create a dedicated project team workspace (a custom team).
+ * NOTE: this creates a workspace container with starter prompts, not an
+ * autonomous agent loop. The tool name is historical; a rename to
+ * create_project_team is tracked as follow-up (touches UI widgets, catalog,
+ * prompts, and docs). */
 export function createSubAgentTool(gate: SkillGate) {
   return tool({
     description:
-      "Create a sub-agent (a new project desk) for the artist, e.g. 'Summer Tour 2027' or 'Debut Album'. Use when running the build-an-agent skill or when the artist asks for a dedicated agent for a project.",
+      "Create a dedicated project team workspace for the artist, e.g. 'Summer Tour 2027' or 'Debut Album' — a workspace with a mission and starter prompts, not an autonomous agent. Use when running the build-an-agent skill or when the artist asks for a dedicated workspace for a project.",
     inputSchema: z.object({
-      name: z.string().min(1).max(60).describe("Desk name, e.g. 'Summer Tour Desk'."),
+      name: z.string().min(1).max(60).describe("Team name, e.g. 'Summer Tour Team'."),
       mission: z.string().min(1).max(140).describe("One-sentence mission; guides the sub-agent."),
-      base_kind: z.enum(DESK_KINDS).describe("Closest built-in desk style: main, business, press, release, booking, content."),
+      base_kind: z.enum(DESK_KINDS).describe("Closest built-in team style: main, business, press, release, booking, content."),
       skill: skillArg,
     }),
     execute: async ({ name, mission, base_kind, skill }) => {
@@ -948,7 +955,7 @@ export function createSubAgentTool(gate: SkillGate) {
         .from("desks")
         .select("id", { count: "exact", head: true })
         .eq("user_id", gate.userId);
-      if ((count ?? 0) >= 24) return { error: "The artist already has 24 desks (the limit)." };
+      if ((count ?? 0) >= 24) return { error: "The artist already has 24 teams (the limit)." };
       const { data, error } = await gate.sb
         .from("desks")
         .insert({
@@ -961,7 +968,7 @@ export function createSubAgentTool(gate: SkillGate) {
         })
         .select("id")
         .single();
-      if (error || !data) return { error: "Couldn't create the desk. Ask the artist to create it from the Desks page." };
+      if (error || !data) return { error: "Couldn't create the team. Ask the artist to create it from the Teams page." };
       return {
         desk_id: data.id,
         name: name.trim(),

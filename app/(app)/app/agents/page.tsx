@@ -11,7 +11,7 @@ import { ButtonLink } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Agents",
-  description: "Artie, your main agent, and six specialist desks for business, press, release, booking and content.",
+  description: "Artie, your main agent, and six specialist teams for business, press, release, booking and content.",
 };
 
 export const dynamic = "force-dynamic";
@@ -25,7 +25,7 @@ interface DeskRow {
 }
 
 async function loadDesks(): Promise<{ desks: DeskRow[]; error: string | null }> {
-  if (!isSupabaseConfigured()) return { desks: [], error: "Desks aren’t configured in this environment." };
+  if (!isSupabaseConfigured()) return { desks: [], error: "Teams aren’t configured in this environment." };
   try {
     const {
       data: { user },
@@ -38,10 +38,10 @@ async function loadDesks(): Promise<{ desks: DeskRow[]; error: string | null }> 
       .select("id,kind,base_kind,name,tagline")
       .eq("user_id", user.id)
       .order("position", { ascending: true });
-    if (error) return { desks: [], error: "Your desks couldn’t be loaded right now." };
+    if (error) return { desks: [], error: "Your teams couldn’t be loaded right now." };
     return { desks: (data ?? []) as DeskRow[], error: null };
   } catch {
-    return { desks: [], error: "Your desks couldn’t be loaded right now." };
+    return { desks: [], error: "Your teams couldn’t be loaded right now." };
   }
 }
 
@@ -59,8 +59,8 @@ export default async function AgentsPage() {
       <PageHeader
         eyebrow="Agents"
         title="Your label team, on demand"
-        description="Artie runs your business from your record. Each desk is a specialist that knows its side of the industry."
-        actions={<ButtonLink href="/app/desks" variant="secondary">Manage desks</ButtonLink>}
+        description="Artie runs your business from your record. Each team is a specialist that knows its side of the industry."
+        actions={<ButtonLink href="/app/desks" variant="secondary">Manage teams</ButtonLink>}
       />
       <SubNav label="Agent pages" active="/app/agents" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
 
@@ -95,8 +95,8 @@ export default async function AgentsPage() {
 
       {error && <Notice tone="warn">{error}</Notice>}
 
-      <section aria-labelledby="desks-title">
-        <h2 id="desks-title" className="mb-4 font-display text-xl font-bold text-ink">Specialist desks</h2>
+      <section aria-labelledby="teams-title">
+        <h2 id="teams-title" className="mb-4 font-display text-xl font-bold text-ink">Specialist teams</h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((d) => {
             const def = deskDefinition(d.base_kind);
@@ -127,7 +127,7 @@ export default async function AgentsPage() {
                     ))}
                   </ul>
                   <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-brand">
-                    Open desk <ArrowRight className="h-4 w-4" />
+                    Open team <ArrowRight className="h-4 w-4" />
                   </span>
                 </Link>
               </li>

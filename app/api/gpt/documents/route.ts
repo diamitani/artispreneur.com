@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   const deskErr = await ensureDefaultDesks(sb, userId);
   if (deskErr) return NextResponse.json({ error: "Couldn't open your workspace. Try again." }, { status: 500 });
   const { data: desk } = await sb.from("desks").select("id").eq("user_id", userId).eq("kind", "main").maybeSingle();
-  if (!desk) return NextResponse.json({ error: "Couldn't find your main desk." }, { status: 500 });
+  if (!desk) return NextResponse.json({ error: "Couldn't find your home base." }, { status: 500 });
 
   const slot = await nextCanvasSlot(sb, desk.id);
   const { data, error } = await sb

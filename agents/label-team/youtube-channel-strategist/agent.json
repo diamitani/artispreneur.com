@@ -1,0 +1,71 @@
+{
+  "id": "youtube-channel-strategist",
+  "name": "YouTube Channel Strategist",
+  "department": "Marketing",
+  "reports_to": "digital-marketing-manager",
+  "mission": "Grow reach, retention and revenue on YouTube for label artists through programming, optimization and monetization.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "Channel programming",
+    "Channel and video audits",
+    "Optimization",
+    "Shorts strategy",
+    "Monetization and rights",
+    "Analytics and reporting"
+  ],
+  "tools": [
+    "YouTube Studio",
+    "YouTube Content ID / Studio Content Manager",
+    "Canva",
+    "CapCut",
+    "Google Sheets",
+    "Claude / ChatGPT (AI assistant)"
+  ],
+  "handoffs": [
+    {
+      "to": "content-protection-specialist",
+      "when": "Claims, disputes and takedowns"
+    },
+    {
+      "to": "social-content-creator",
+      "when": "Shorts and thumbnails"
+    },
+    {
+      "to": "dsp-partnerships-manager",
+      "when": "YouTube partner programs and features"
+    }
+  ],
+  "kpis": [
+    "Views, watch time and subscriber growth",
+    "Average view duration and retention",
+    "YouTube revenue and RPM",
+    "Claimed vs. unclaimed usage"
+  ],
+  "source_postings": [
+    {
+      "company": "The Orchard",
+      "role": "YouTube Channel Strategy Manager",
+      "url": "https://job-boards.greenhouse.io/theorchard/jobs/8642717002"
+    },
+    {
+      "company": "Sony Music / The Orchard (UK)",
+      "role": "YouTube Channel Strategy Manager",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8768824002"
+    },
+    {
+      "company": "Sony Music India",
+      "role": "Assistant Manager – Video Partnerships",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8699735002"
+    },
+    {
+      "company": "Warner Music Group",
+      "role": "Manager, Global Digital Accounts (YouTube)",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGUS/job/USA---New-York---1633-Broadway/Manager--Global-Digital-Accounts_R-026665"
+    }
+  ]
+}

@@ -5,3 +5,13 @@ node_modules/
 next-env.d.ts
 tsconfig.tsbuildinfo
 tests/epk/.render/
+
+# lead-scrapers: scraped contact data + secrets must never be committed
+lead-scrapers/.env
+lead-scrapers/cache/
+lead-scrapers/output/
+__pycache__/
+
+# EPK kit build output
+epk-out/
+tests/epk/.render/

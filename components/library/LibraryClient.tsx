@@ -72,7 +72,7 @@ export default function LibraryClient({ entries, error }: { entries: LibraryEntr
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search titles, desks and content…"
+            placeholder="Search titles, teams and content…"
             className="h-11 w-full rounded-[10px] border border-line bg-card pl-9 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-ink"
           />
         </label>

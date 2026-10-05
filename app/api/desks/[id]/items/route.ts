@@ -18,14 +18,14 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const ctx = await deskContext();
   if (ctx instanceof NextResponse) return ctx;
   const { sb, user } = ctx;
-  if (!isUuid(params.id)) return NextResponse.json({ error: "Desk not found" }, { status: 404 });
+  if (!isUuid(params.id)) return NextResponse.json({ error: "Team not found" }, { status: 404 });
 
   const parsed = CreateSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Invalid item" }, { status: 422 });
 
   const { data: desk, error: deskErr } = await getOwnedDesk(sb, user.id, params.id);
   if (deskErr) return dbError(deskErr, "add the item");
-  if (!desk) return NextResponse.json({ error: "Desk not found" }, { status: 404 });
+  if (!desk) return NextResponse.json({ error: "Team not found" }, { status: 404 });
 
   const { canvas_x, canvas_y, ...fields } = parsed.data;
   const slot =

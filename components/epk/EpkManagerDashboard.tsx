@@ -27,15 +27,20 @@ import {
   EpkSubmissionInputs,
   EpkRelease,
   EpkTemplateType,
-  executeEpkBuilderPipeline,
   missingRequiredFields,
 } from "@/lib/epk/epk-builder-engine";
-import { PREVIEW_ARTIST } from "@/lib/epk/preview-sample";
+import { EPK_VIEWS, executeEpkKitPipeline } from "@/lib/epk/epk-kit";
 
 const STORAGE_KEY = "artispreneur.epk_packages.v1";
 const isOldEpk = (pkg: EpkCompiledPackage) => (pkg.generationVersion ?? 0) < 2;
 
 const TEMPLATES: { type: EpkTemplateType; label: string; desc: string; icon: typeof FileText }[] = [
+  {
+    type: "kit",
+    label: "Complete EPK Kit (recommended)",
+    desc: "One file with General, Booking, Media and Brand views, a PDF per view, a brief and a discography CSV.",
+    icon: Sparkle,
+  },
   {
     type: "one_sheeter",
     label: "One-Sheeter EPK",
@@ -121,20 +126,22 @@ export default function EpkManagerDashboard() {
     draftBio: "",
   });
 
-  const [chosenTemplate, setChosenTemplate] = useState<EpkTemplateType>("general");
+  const [chosenTemplate, setChosenTemplate] = useState<EpkTemplateType>("kit");
   const [latestRelease, setLatestRelease] = useState<EpkRelease>({ title: "", type: "Single", year: "", url: "", coverUrl: "" });
   const [buildError, setBuildError] = useState("");
   const [previewHtml, setPreviewHtml] = useState("");
 
   // Live visual preview on the template step: the real engine renders the
-  // artist's answers (or the sample artist until a name is entered).
+  // artist's own answers. With no name yet there is nothing to preview.
   useEffect(() => {
     if (!isWizardOpen || wizardStep !== 4) return;
+    if (!formInputs.artistName.trim()) {
+      setPreviewHtml("");
+      return;
+    }
     let cancelled = false;
-    const source: EpkSubmissionInputs = formInputs.artistName.trim()
-      ? { ...formInputs, releases: latestRelease.title.trim() ? [latestRelease] : [] }
-      : PREVIEW_ARTIST;
-    executeEpkBuilderPipeline(source, chosenTemplate)
+    const source: EpkSubmissionInputs = { ...formInputs, releases: latestRelease.title.trim() ? [latestRelease] : [] };
+    executeEpkKitPipeline(source, chosenTemplate)
       .then((pkg) => { if (!cancelled) setPreviewHtml(pkg.htmlOutput); })
       .catch(() => { if (!cancelled) setPreviewHtml(""); });
     return () => { cancelled = true; };
@@ -229,7 +236,7 @@ export default function EpkManagerDashboard() {
         }
       } catch { /* network error — build locally below */ }
       // Same engine runs in the browser when the server is rate-limited or offline.
-      if (!pkg) pkg = await executeEpkBuilderPipeline(submission, chosenTemplate);
+      if (!pkg) pkg = await executeEpkKitPipeline(submission, chosenTemplate);
       await saveEpk(pkg);
       setIsWizardOpen(false);
       setWizardStep(1);
@@ -247,7 +254,7 @@ export default function EpkManagerDashboard() {
     try {
       if (!selectedEpk.inputs?.artistName || !selectedEpk.inputs?.emailAddress) throw new Error("Saved artist answers are incomplete. Create a new EPK instead.");
       // Rebuild from the artist's saved intake, not the old fabricated outputs.
-      const rebuilt = await executeEpkBuilderPipeline(selectedEpk.inputs, selectedEpk.templateType);
+      const rebuilt = await executeEpkKitPipeline(selectedEpk.inputs, selectedEpk.templateType);
       await saveEpk({ ...rebuilt, id: selectedEpk.id, createdAt: selectedEpk.createdAt });
     } catch (error) {
       setStorageError(error instanceof Error ? error.message : "Could not regenerate EPK");
@@ -278,11 +285,26 @@ export default function EpkManagerDashboard() {
     URL.revokeObjectURL(url);
   };
 
-  const handlePrintPdf = () => {
+  const handleDownloadBrief = () => {
+    if (!selectedEpk?.briefMarkdown) return;
+    const blob = new Blob([selectedEpk.briefMarkdown], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = selectedEpk.fileNames?.brief || "epk_brief.md";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // Each audience view prints to its own Letter PDF (choose "Save as PDF").
+  const handlePrintPdf = (view?: string) => {
     if (!selectedEpk || isOldEpk(selectedEpk)) return;
     const printWindow = window.open("", "_blank");
     if (printWindow) {
-      printWindow.document.write(selectedEpk.pdfPrintableHtml);
+      const html = view
+        ? selectedEpk.pdfPrintableHtml.replace("</body>", `<script>location.hash="#${view}"</script></body>`)
+        : selectedEpk.pdfPrintableHtml;
+      printWindow.document.write(html);
       printWindow.document.close();
       printWindow.focus();
       setTimeout(() => {
@@ -347,7 +369,7 @@ export default function EpkManagerDashboard() {
             <span>Reference Kit (Pat Dia)</span>
           </Link>
           <Link
-            href="/directory"
+            href="/app/marketplace/directory"
             className="flex items-center gap-2 rounded-ap border border-line bg-card px-4 py-2.5 text-sm font-semibold text-ink shadow-ap transition-colors hover:border-brand"
           >
             <span>Pitch Venues & Curators</span>
@@ -446,14 +468,35 @@ export default function EpkManagerDashboard() {
                   <span>Download HTML</span>
                 </button>
 
-                <button
+                {selectedEpk.kit
+                  ? EPK_VIEWS.map((v) => (
+                      <button
+                        key={v.id}
+                        type="button"
+                        onClick={() => handlePrintPdf(v.id)}
+                        className="flex items-center gap-1.5 rounded-ap border border-line bg-muted/60 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
+                      >
+                        <DownloadSimple className="h-3.5 w-3.5" />
+                        <span>PDF · {v.label}</span>
+                      </button>
+                    ))
+                  : <button
+                      type="button"
+                      onClick={() => handlePrintPdf()}
+                      className="flex items-center gap-1.5 rounded-ap border border-line bg-muted/60 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
+                    >
+                      <DownloadSimple className="h-3.5 w-3.5" />
+                      <span>Download PDF</span>
+                    </button>}
+
+                {selectedEpk.briefMarkdown && <button
                   type="button"
-                  onClick={handlePrintPdf}
+                  onClick={handleDownloadBrief}
                   className="flex items-center gap-1.5 rounded-ap border border-line bg-muted/60 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
                 >
                   <DownloadSimple className="h-3.5 w-3.5" />
-                  <span>Download PDF</span>
-                </button>
+                  <span>Brief (.md)</span>
+                </button>}
 
                 {selectedEpk.discographyCsv && selectedEpk.discography.length > 0 && <button
                   type="button"
@@ -545,7 +588,7 @@ export default function EpkManagerDashboard() {
                   srcDoc={selectedEpk.htmlOutput}
                   title="EPK Live Preview"
                   className="h-[680px] w-full border-0 bg-zinc-950"
-                  sandbox=""
+                  sandbox="allow-scripts"
                 />
               </div>
             )}
@@ -611,9 +654,6 @@ export default function EpkManagerDashboard() {
                   {wizardStep === 3 && "Music, Socials & Press Links"}
                   {wizardStep === 4 && "Template & Final Assembly"}
                 </h3>
-                <a href="/epk-showcase/v2-preview.html" target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand hover:underline">
-                  See an example EPK
-                </a>
               </div>
               <button
                 type="button"
@@ -633,7 +673,7 @@ export default function EpkManagerDashboard() {
                     <input
                       type="text"
                       required
-                      placeholder="e.g. Jay Rivers"
+                      placeholder="Your artist or stage name"
                       value={formInputs.artistName}
                       onChange={(e) => setFormInputs({ ...formInputs, artistName: e.target.value })}
                       className="mt-1 w-full rounded border border-line bg-muted/40 px-3 py-2 text-sm text-ink focus:border-brand focus:outline-none"
@@ -977,17 +1017,14 @@ export default function EpkManagerDashboard() {
 
                   <div className="overflow-hidden rounded-ap border border-line">
                     <div className="flex items-center justify-between border-b border-line bg-muted/60 px-3 py-2 text-[11px] text-ink-soft">
-                      <span>
-                        Live preview · {formInputs.artistName.trim() ? "your answers" : "sample artist until you add your name"}
-                      </span>
-                      <a href="/epk-showcase/v2-preview.html" target="_blank" rel="noopener noreferrer" className="font-semibold text-brand hover:underline">
-                        Open full-size example
-                      </a>
+                      <span>Live preview · built from your answers</span>
                     </div>
                     {previewHtml ? (
-                      <iframe srcDoc={previewHtml} title="EPK template preview" sandbox="" className="h-[420px] w-full border-0 bg-zinc-950" />
+                      <iframe srcDoc={previewHtml} title="EPK template preview" sandbox="allow-scripts" className="h-[420px] w-full border-0 bg-zinc-950" />
                     ) : (
-                      <div className="flex h-[420px] items-center justify-center text-xs text-ink-soft">Rendering preview…</div>
+                      <div className="flex h-[420px] items-center justify-center px-6 text-center text-xs text-ink-soft">
+                        {formInputs.artistName.trim() ? "Rendering preview…" : "Add your artist name in step 1 and your preview appears here."}
+                      </div>
                     )}
                   </div>
 

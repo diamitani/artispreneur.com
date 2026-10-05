@@ -27,7 +27,8 @@
 | `/api/health` | Health check |
 | `/api/chat` | Chat agent (AI SDK + AI Gateway) — executes services conversationally in /app |
 | `/api/catalog` | Catalog backend — tracks, masters, metadata (ISRC, splits, credits), artwork, lyrics, release status |
-| `/api/services/run` | Service execution — proxies to Rostr runtime (mock mode in v1) |
+| `/api/services/run` | Retired (410) — skill execution moved to `/api/harness/runs` |
+| `/api/harness/runs` | Rostr v2 harness: reserve an entitled run, then `/{runId}/execute` |
 | `/api/directory` | Directory search/filter (public view semantics enforced) |
 | `/api/directory/export` | Bulk CSV export — **entitlement checked via Stripe** |
 
