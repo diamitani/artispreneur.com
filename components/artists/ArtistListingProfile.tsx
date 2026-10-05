@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, CheckCircle, EnvelopeSimple, Globe, MapPin, PencilSimple } from "@phosphor-icons/react/dist/ssr";
 import { LINK_KEYS, LINK_LABELS, type ArtistListing } from "@/lib/artist-listing-shared";
 import ClaimListingPanel from "@/components/artists/ClaimListingPanel";
+import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 
 /** Public artist page. Shows only what the artist (or the operator import) actually provided. */
 export default function ArtistListingProfile({
@@ -18,9 +19,11 @@ export default function ArtistListingProfile({
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <Link href="/artists" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-brand">
-        <ArrowLeft className="h-4 w-4" />All artists
-      </Link>
+      {ARTIST_DIRECTORY_LISTED ? (
+        <Link href="/artists" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-brand">
+          <ArrowLeft className="h-4 w-4" />All artists
+        </Link>
+      ) : null}
 
       {isOwner && !artist.isPublished ? (
         <p className="mt-4 rounded-ap border border-gold/40 bg-gold-soft px-4 py-3 text-sm text-ink" role="status">

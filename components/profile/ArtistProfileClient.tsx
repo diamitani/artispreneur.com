@@ -13,6 +13,7 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react";
 import PublicPageEditor from "@/components/profile/PublicPageEditor";
+import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 import { INTAKE_FIELDS, INTAKE_LABELS, emptyIntakeAnswers, type IntakeAnswers } from "@/lib/intake";
 
 type AssetKind = "press_kit" | "lyrics" | "release_brief" | "bio" | "reference" | "audio" | "artwork";
@@ -166,7 +167,7 @@ export default function ArtistProfileClient() {
         </div>
         <div className="flex items-center gap-2.5">
           <Link href="/app/epk" className="inline-flex items-center gap-1.5 rounded-ap bg-brand px-4 py-2 text-xs font-semibold text-white"><span>Build an EPK</span><ArrowSquareOut className="h-3.5 w-3.5" /></Link>
-          <Link href="/artists" className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink"><span>Browse artists</span></Link>
+          {ARTIST_DIRECTORY_LISTED ? <Link href="/artists" className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3.5 py-2 text-xs font-semibold text-ink"><span>Browse artists</span></Link> : null}
         </div>
       </div>
 
