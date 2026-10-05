@@ -24,6 +24,9 @@ export interface LabelStep {
   /** Existing skill to run with the agent (deep-links into the right desk). */
   skillSlug?: string;
   skillLabel?: string;
+  /** In-app page that goes deeper on this step. */
+  pageHref?: string;
+  pageLabel?: string;
   /** Existing academy lesson to read first. */
   lessonSlug?: string;
   lessonLabel?: string;
@@ -57,6 +60,8 @@ export const LABEL_STEPS: LabelStep[] = [
       "LLC: file with your state's Department of State",
       "Write down the date you'll re-check this decision (see 'When to upgrade')",
     ],
+    pageHref: "/label/entity",
+    pageLabel: "File it + draft your operating agreement or bylaws",
     skillSlug: "create-llc",
     skillLabel: "Walk me through an LLC",
     lessonSlug: "how-to-setup-an-llc",

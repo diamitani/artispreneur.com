@@ -1,17 +1,18 @@
 ---
 title: Master Music Label Operating Structure
 doc_id: label-operations/master-music-label-operating-structure
-version: 1.0
+version: 1.1
 built: 2026-10-04
+updated: 2026-10-05 (added §3.5 entity formation and governing documents; sources S129–S132)
 audience: Artie (master agent) and sub-agents; Artispreneur artists starting or running a label
 scope: US-first. Independent / DIY / small-label operations. Educational, not legal or tax advice.
-source_index: label-operating-resources.csv (128 sources; cited below as [S#] = the CSV "id" column)
+source_index: label-operating-resources.csv (132 sources; cited below as [S#] = the CSV "id" column)
 companion_page: /label (Start Your Label guided path)
 ---
 
 # Master Music Label Operating Structure
 
-This is the knowledge base the master agent reads when an artist asks how to start, structure, or run a record label. It merges 128 scraped and parsed sources into one operating model: what a label is, how to set one up cheaply, how to run it week to week, and where each sub-agent and Artispreneur skill fits.
+This is the knowledge base the master agent reads when an artist asks how to start, structure, or run a record label. It merges 132 scraped and parsed sources into one operating model: what a label is, how to set one up cheaply, how to run it week to week, and where each sub-agent and Artispreneur skill fits.
 
 ## 0. How the agent should use this document
 
@@ -132,6 +133,32 @@ This is the spine of the `/label` page in the app.
 
 ### 3.4 Ownership clarity
 - Keep chain of title clean: who wrote it, who performed it, who owns the master, signed agreements [S66, S109]. A&R evaluates "ownership clarity" as part of the business layer [S12].
+
+### 3.5 Forming the entity: filing routes and governing documents
+
+The app's guided page for this is **`/label/entity`**. It walks an artist through choosing LLC or C corporation, picking a state, filing, and drafting the internal documents.
+
+**Two filing routes** (the artist chooses):
+1. **File directly with the state.** The app links to each state's business-filing office (all 50 states + DC; links were checked on 2026-10-05, and the few that block automated checks or were unreachable are flagged in the UI). The filing is *Articles of Organization* (LLC; some states say *Certificate of Formation*) or *Articles of Incorporation* (C corp; some say *Certificate of Incorporation*). Fees, forms, and processing times differ by state and change, so send people to the state page rather than quoting numbers.
+2. **Use a formation service.** The app lists LegalZoom, Rocket Lawyer, Every (every.io), Bizee (formerly Incfile), ZenBusiness, Northwest Registered Agent, and Stripe Atlas. They are plain links: no affiliate tracking, no endorsement; the artist compares price and scope on the provider's site. Stripe Atlas is aimed at Delaware C corporations for companies planning to raise investor money.
+
+**LLC operating agreement** (internal rulebook):
+- Commonly cited lists name California, Delaware, Maine, Missouri, and New York as states that require an LLC to have an operating agreement; no state requires you to *file* it with the state [S129]. Not every state requires one, but it defines roles, profit distribution, and operations, so have one anyway [S130]. New York is reported to require it in writing within 90 days ⚠ confirm with the state (not verified against the statute here).
+- The starter template in the app covers: formation and purpose; members, contributions, and percentages; management (member-managed or manager-managed); major decisions that need more than one vote; distributions and tax treatment; separate bank account and books; a label-assets article (the company owns the label name, masters, and accounts it creates; members list any catalog they contribute); transfers and right of first refusal; withdrawal, death, and buyout; indemnification; dissolution; governing law; signatures and schedules.
+- Single-member LLCs get a simpler version without a major-decisions block.
+
+**C corporation documents:**
+- *Articles of incorporation* are filed and public; *bylaws* are internal and not filed [search summaries of Rho and Zenind, Tier C].
+- *Initial board consent* (organizational resolutions) typically ratifies the incorporator's actions, adopts the bylaws, elects officers, authorizes the bank account and EIN, and handles other early actions [S131]. The board must approve any stock issuance [S132]; talk to an attorney or CPA about founder vesting and an 83(b) election *before* issuing shares.
+- The app generates **Bylaws** (offices, shareholders, board, officers, stock with optional right of first refusal, indemnification, records, amendments, certificate of adoption) and an **Initial Board Consent** (including a founder stock table).
+
+**How the app generates documents:** plain-language starter templates built in the browser from the artist's answers. Nothing is sent to a server or saved. It validates inputs (percentages total 100%, shares do not exceed authorized shares, required names present), strips control characters, and leaves `[__________]` blanks wherever a real decision is needed.
+
+**Agent rules for this topic:**
+- Present the documents as *starter templates* and say an attorney should review them, especially with partners, investors, or other artists in the company. Never say a template is "legally binding as is" or that it replaces a lawyer.
+- For anything beyond a simple label (outside investors, multiple classes of stock, signed artists as owners, publishing carve-outs), recommend an attorney and route drafting requests to the `music-contract-agent` skill.
+- Never file on the artist's behalf. The artist files with the state or purchases a service themselves.
+- Ask for the state first; use the state's own page for fees and annual-report rules.
 
 ---
 
@@ -519,6 +546,7 @@ Artist/recording (or license) agreement; producer agreement; split sheet; work-f
 |---|---|---|---|
 | "How do I start a label?" / LLC vs sole prop | §2, §3 | `/label` page; skills `create-llc`, `get-ein`, `open-business-bank-account`, `legal-business-checklist` | legal-business-setup-agent |
 | "Do I need an EIN / how?" | §3.1 | `get-ein` | legal-business-setup-agent |
+| "Set up my LLC / C corp, operating agreement, bylaws, file with my state" | §3.5 | `/label/entity`; `create-llc`, `create-c-corp`; `music-contract-agent` for custom drafting | legal-business-setup-agent |
 | "What deal should I offer an artist?" | §5 | `contract-intake`; music-contract-agent for drafting | contracts-agent |
 | "Explain recoupment / this statement" | §5.3, §7 | `royalty-readiness`, `budget-planning` | finance-manager |
 | "Split sheet / producer points" | §5.4 | `create-split-sheet-agreement` | contracts-agent |
@@ -548,11 +576,11 @@ Artist/recording (or license) agreement; producer agreement; split sheet; work-f
 
 ## 16. Source coverage and gaps
 
-- 200 candidate URLs were fetched; 128 unique, substantive pages are in the CSV. Dropped: pages that failed, thin pages under 300 words (mostly JavaScript-rendered homepages), and pages whose text duplicated another page.
+- 200 candidate URLs were fetched; 128 unique, substantive pages were kept in the first pass, and 4 formation sources (S129–S132) were added later, for 132 in the CSV. Dropped: pages that failed, thin pages under 300 words (mostly JavaScript-rendered homepages), and pages whose text duplicated another page.
 - **Failed in this pass** (retry manually): blocked (HTTP 403): BMI, DistroKid help, Disc Makers, Believe, LabelGrid (home and help), LabelWorx help, two Symphonic blog posts, two Soundfly/Flypaper pages. Not found (404): SBA bank-account / tax-ID / insurance subpages, SoundExchange rights-owner page, Copyright Office Circular 92, Symphonic neighboring-rights page, Wikipedia "Synchronization right", plus a few blogs. Certificate/server errors: three Violet Recording guides (526), Zenind (504), CD Baby's DIY Musician blog (proxy).
 - **Too thin to use** (JavaScript pages or navigation-only): USPTO trademark basics, IRS 1099-NEC / W-9 / Schedule C form pages, The Orchard, FUGA, Vydia, DDEX home and knowledge base, Music Biz, IFPI, IMPALA, AIM (UK), PPL (UK), Berklee's label-operations page, Curve's course index, and Wikipedia's "Master recording". Send artists to the official sites directly.
 - Wikipedia "Music distribution" redirected to the "Music industry" page, so it was dropped as a duplicate.
-- **Not covered:** state-specific formation fees and rules; non-U.S. regimes; detailed physical distribution; merch; touring/booking; publishing company operations; AI-music and sampling clearance rules; label insurance specifics.
+- **Not covered:** state-by-state fee and annual-report tables (deliberately not hard-coded because they change; the app links each state's own page); non-U.S. regimes; detailed physical distribution; merch; touring/booking; publishing company operations; AI-music and sampling clearance rules; label insurance specifics.
 - **Heavy reliance on Tier C** for A&R metrics, producer-point ranges, TikTok pricing, growth-stage revenue bands, and marketing allocation. These are rules of thumb, not standards.
 
 ## 17. Known conflicts and open questions
@@ -569,13 +597,13 @@ Artist/recording (or license) agreement; producer agreement; split sheet; work-f
 
 **Open questions for Pat/the product team**
 1. Should the `/label` page link to this doc's sections directly (anchor links) or only to skills and lessons?
-2. Add this file to the RAG corpus export (`scripts/rag/export-corpus.ts`) as a new kind (e.g., `label_ops`) so the in-app agent retrieves it?
-3. Which state(s) should the first state-specific DBA/LLC fee tables cover?
+2. ~~Add this file to the RAG corpus export~~ Done: it is exported as the `label_ops` kind (`npm run rag:export` after edits).
+3. Should the app also store per-state DBA / trade-name registration links (DBAs are often filed at the county level, so a state-only directory does not cover them)?
 
 ---
 
 ## 18. Source index
 
-The full table (id, category, title, URL, description, source type, reliability tier, word count) is `label-operating-resources.csv` in this folder. Category counts: Setup & Business Structure 9, Label Structure & Roles 11, Deals & Contracts 19, Rights/Copyright/Registrations 12, Royalties & Neighboring Rights 12, Finance & Royalty Accounting 8, Distribution & Label Services 8, Metadata/Codes/Delivery 8, Release Planning & Marketing 16, A&R/Data/Discovery 9, Sync/YouTube/Other Revenue 5, Industry Bodies 4, Manufacturing/Physical 5.
+The full table (id, category, title, URL, description, source type, reliability tier, jurisdiction, word count) is `label-operating-resources.csv` in this folder. Category counts: Setup & Business Structure 13, Label Structure & Roles 11, Deals & Contracts 19, Rights/Copyright/Registrations 12, Royalties & Neighboring Rights 12, Finance & Royalty Accounting 8, Distribution & Label Services 8, Metadata/Codes/Delivery 8, Release Planning & Marketing 16, A&R/Data/Discovery 9, Sync/YouTube/Other Revenue 5, Industry Bodies 4, Manufacturing/Physical 5.
 
 *Educational guidance only. Not legal, tax, or accounting advice. Confirm filings, fees, and deadlines with the official agency and a licensed professional for the artist's state.*
