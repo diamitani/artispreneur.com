@@ -13,9 +13,12 @@ export async function GET(_req: NextRequest, { params }: { params: { runId: stri
     return NextResponse.json({ error: "invalid_run_id" }, { status: 400 });
   }
   try {
-    const run = await hubForUser(user.id).getRun("artispreneur", params.runId);
+    const hub = hubForUser(user.id);
+    const run = await hub.getRun("artispreneur", params.runId);
     if (!run) return NextResponse.json({ error: "not_found" }, { status: 404 });
-    return NextResponse.json(run, { headers: { "Cache-Control": "no-store" } });
+    // Phase checkpoints (migration 023); an empty list if not yet applied.
+    const checkpoints = await hub.listCheckpoints("artispreneur", run.id).catch(() => []);
+    return NextResponse.json({ ...run, checkpoints }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "harness_storage_unavailable" }, { status: 503 });
   }

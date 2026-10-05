@@ -195,7 +195,7 @@ export default function ItemEditor({
             className="w-full bg-transparent font-display text-2xl font-bold tracking-tight text-ink outline-none placeholder:text-ink-faint"
           />
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-faint">
-            <span>{item.source === "agent" ? "Made by the desk agent" : "Written by you"}</span>
+            <span>{item.source === "agent" ? "Made by the team agent" : "Written by you"}</span>
             <span>Updated {timeAgo(savedAt ?? item.updated_at)}</span>
             {item.conversation_id && (
               <button

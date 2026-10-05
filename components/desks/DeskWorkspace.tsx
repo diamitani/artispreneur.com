@@ -127,7 +127,7 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
   if (error) {
     return (
       <div className="mx-auto max-w-xl px-6 py-20 text-center">
-        <h1 className="font-display text-2xl font-bold">{error.status === 404 ? "Desk not found" : "Couldn't load this desk"}</h1>
+        <h1 className="font-display text-2xl font-bold">{error.status === 404 ? "Team not found" : "Couldn't load this team"}</h1>
         <p className="mt-2 text-sm text-ink-soft">{error.message}</p>
         <Link href="/app/desks" className="mt-6 inline-block rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep hover:text-white">
           Back to desks
@@ -135,7 +135,7 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
       </div>
     );
   }
-  if (!data) return <Spinner label="Loading desk" />;
+  if (!data) return <Spinner label="Loading team" />;
 
   const { desk, items, conversations } = data;
   const def = deskDefinition(desk.base_kind);
@@ -177,8 +177,8 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
         <Link
           href="/app/desks"
           className="rounded-lg p-1.5 text-ink-faint transition hover:bg-muted hover:text-ink"
-          title="All desks"
-          aria-label="All desks"
+          title="All teams"
+          aria-label="All teams"
         >
           <ArrowLeft className="h-5 w-5" />
         </Link>

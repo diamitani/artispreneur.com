@@ -18,19 +18,19 @@ export default function DesksHome() {
   useEffect(() => {
     deskFetch<{ desks: DeskSummary[] }>("/api/desks")
       .then((d) => setDesks(d.desks))
-      .catch((e) => setError(e instanceof DeskApiError ? e : new DeskApiError("Couldn't load desks", 500, false)));
+      .catch((e) => setError(e instanceof DeskApiError ? e : new DeskApiError("Couldn't load teams", 500, false)));
   }, []);
 
   if (error?.setupRequired) return <SetupRequired message={error.message} detail={error.detail} />;
   if (error) {
     return (
       <div className="mx-auto max-w-xl px-6 py-20 text-center">
-        <h1 className="font-display text-2xl font-bold">Couldn&apos;t load your desks</h1>
+        <h1 className="font-display text-2xl font-bold">Couldn&apos;t load your teams</h1>
         <p className="mt-2 text-sm text-ink-soft">{error.message}</p>
       </div>
     );
   }
-  if (!desks) return <Spinner label="Loading desks" />;
+  if (!desks) return <Spinner label="Loading teams" />;
 
   const main = desks.find((d) => d.kind === "main");
   const others = desks.filter((d) => d.kind !== "main");
@@ -48,7 +48,7 @@ export default function DesksHome() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand">Workspace</p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Your desks</h1>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Your teams</h1>
           <p className="mt-2 max-w-xl text-sm text-ink-soft">
             Each desk runs one side of your music business, with its own agent, a library of finished work,
             and a canvas to lay it all out.
@@ -206,7 +206,7 @@ function NewDeskDialog({ onClose }: { onClose: () => void }) {
       });
       router.push(`/app/desks/${id}`);
     } catch (e2) {
-      setErr(e2 instanceof Error ? e2.message : "Couldn't create the desk");
+      setErr(e2 instanceof Error ? e2.message : "Couldn't create the team");
       setSaving(false);
     }
   };
@@ -218,10 +218,10 @@ function NewDeskDialog({ onClose }: { onClose: () => void }) {
         onSubmit={submit}
         className="animate-message-in relative w-full max-w-lg rounded-t-2xl border border-line bg-card p-6 shadow-ap sm:rounded-2xl"
         role="dialog"
-        aria-label="New desk"
+        aria-label="New team"
       >
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-bold">New desk</h2>
+          <h2 className="font-display text-xl font-bold">New team</h2>
           <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-ink-faint hover:bg-muted" aria-label="Close">
             <X className="h-5 w-5" />
           </button>
@@ -233,7 +233,7 @@ function NewDeskDialog({ onClose }: { onClose: () => void }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={60}
-            placeholder="Sync Desk"
+            placeholder="Sync Team"
             className="mt-1.5 w-full rounded-ap border border-line bg-bg px-3 py-2.5 text-sm text-ink outline-none transition focus:border-brand/60"
           />
         </label>
@@ -260,7 +260,7 @@ function NewDeskDialog({ onClose }: { onClose: () => void }) {
               )}
             >
               <DeskTile kind={k} baseKind={k} size="sm" inverted={baseKind === k} />
-              {DESKS[k].name.replace(" Desk", "")}
+              {DESKS[k].name.replace(" Team", "")}
             </button>
           ))}
         </div>
@@ -274,7 +274,7 @@ function NewDeskDialog({ onClose }: { onClose: () => void }) {
             disabled={!name.trim() || saving}
             className="rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep disabled:opacity-40"
           >
-            {saving ? "Creating…" : "Create desk"}
+            {saving ? "Creating…" : "Create team"}
           </button>
         </div>
       </form>

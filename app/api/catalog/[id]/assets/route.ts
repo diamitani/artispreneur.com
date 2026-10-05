@@ -4,7 +4,12 @@ import {
   getRequestUser,
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
-import { ensureAudioBucket, adjustUserStorageUsed } from "@/lib/catana/storage";
+import {
+  AudioStorageUnavailableError,
+  ensureAudioBucket,
+  adjustUserStorageUsed,
+  getUserStorageQuota,
+} from "@/lib/catana/storage";
 
 export const runtime = "nodejs";
 
@@ -54,13 +59,36 @@ export async function POST(
     return NextResponse.json({ error: "File is required" }, { status: 422 });
   }
 
-  const assetType = (form.get("asset_type") as string) || "contract_pdf";
+  const ASSET_TYPES = [
+    "master_wav", "mp3_preview", "stem_zip", "cover_art",
+    "contract_pdf", "split_sheet_pdf", "lyrics_doc",
+  ];
+  const assetType = (typeof form.get("asset_type") === "string" ? String(form.get("asset_type")) : "") || "contract_pdf";
+  if (!ASSET_TYPES.includes(assetType)) {
+    return NextResponse.json({ error: "Unsupported asset type." }, { status: 422 });
+  }
+  // This route receives the file body, so Vercel's ~4.5 MB request cap applies.
+  if (file.size > 4 * 1024 * 1024) {
+    return NextResponse.json({ error: "Asset files must be 4 MB or smaller." }, { status: 413 });
+  }
+  const assetQuota = await getUserStorageQuota(sb, user.id);
+  if (assetQuota.usedBytes + file.size > assetQuota.limitBytes) {
+    return NextResponse.json({ error: "Storage quota exceeded for your tier." }, { status: 413 });
+  }
   const fileName = file.name || "asset";
   const cleanName = safeFileName(fileName);
   const mimeType = file.type || "application/octet-stream";
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  const bucketName = await ensureAudioBucket(sb);
+  let bucketName: string;
+  try {
+    bucketName = await ensureAudioBucket(sb);
+  } catch (err) {
+    if (err instanceof AudioStorageUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
+    throw err;
+  }
   const storagePath = `${user.id}/assets/${Date.now()}-${cleanName}`;
 
   const { error: uploadError } = await sb.storage.from(bucketName).upload(storagePath, buffer, {

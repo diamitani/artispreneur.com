@@ -210,7 +210,7 @@ export function useDeskDetail(deskId: string) {
       setData(d);
       setError(null);
     } catch (e) {
-      setError(e instanceof DeskApiError ? e : new DeskApiError("Couldn't load the desk", 500, false));
+      setError(e instanceof DeskApiError ? e : new DeskApiError("Couldn't load the team", 500, false));
     }
   }, [deskId]);
 
@@ -249,14 +249,14 @@ export function SetupRequired({ message, detail }: { message: string; detail?: s
         <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gold-soft text-gold-ink">
           <Database className="h-6 w-6" weight="duotone" aria-hidden />
         </span>
-        <h1 className="mt-5 font-display text-2xl font-bold text-ink">Desks need a one-time setup</h1>
+        <h1 className="mt-5 font-display text-2xl font-bold text-ink">Teams need a one-time setup</h1>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">{message}</p>
         <ol className="mt-5 list-decimal space-y-2 pl-5 text-sm text-ink">
           <li>
             Open the Supabase project this site uses → <b>SQL Editor</b> → <b>New query</b>.
           </li>
           <li>Paste the SQL below and click <b>Run</b>.</li>
-          <li>Refresh this page. Your six desks are created automatically.</li>
+          <li>Refresh this page. Your six teams are created automatically.</li>
         </ol>
         <div className="relative mt-4">
           <pre className="overflow-x-auto rounded-lg bg-ink p-4 text-[12px] leading-relaxed text-white/90">{FIX_SQL}</pre>

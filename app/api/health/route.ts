@@ -21,7 +21,7 @@ export async function GET() {
     supabaseProject: supabaseProjectRef(),
     checks: {
       aiGateway: Boolean(process.env.AI_GATEWAY_API_KEY),
-      rostr: Boolean(process.env.ROSTR_API_URL && process.env.ROSTR_API_KEY),
+      harness: process.env.ARTISPRENEUR_HARNESS_ENABLED === "true",
       supabase: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY),
       integrations: Boolean(process.env.COMPOSIO_API_KEY),
       videoRender: Boolean(process.env.HEYGEN_API_KEY || process.env.HYPERFRAMES_API_KEY),

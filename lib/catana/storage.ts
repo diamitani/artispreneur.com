@@ -119,34 +119,51 @@ export async function getUserStorageQuota(
   };
 }
 
+/** Thrown when no usable audio storage bucket exists and none could be created. */
+export class AudioStorageUnavailableError extends Error {
+  constructor(message = "Audio storage is not set up yet. Please try again shortly.") {
+    super(message);
+    this.name = "AudioStorageUnavailableError";
+  }
+}
+
 /**
- * Ensures the audio bucket exists on Supabase.
+ * Ensures the audio bucket exists on Supabase and returns its name.
+ *
+ * Tries the intended limits first, then a plain private bucket (a project-level
+ * file-size cap can reject custom limits). Failures are logged, never swallowed,
+ * and the function throws instead of returning a bucket that does not exist.
  */
 export async function ensureAudioBucket(sb: SupabaseClient): Promise<string> {
-  try {
-    const { data: bucket, error } = await sb.storage.getBucket(CATALOG_AUDIO_BUCKET);
-    if (!error && bucket) {
-      return CATALOG_AUDIO_BUCKET;
+  const exists = async (id: string): Promise<boolean> => {
+    try {
+      const { data, error } = await sb.storage.getBucket(id);
+      return !error && !!data;
+    } catch {
+      return false;
     }
-  } catch {
-    // try to create or fallback
+  };
+
+  if (await exists(CATALOG_AUDIO_BUCKET)) return CATALOG_AUDIO_BUCKET;
+
+  const attempts = [
+    { public: false, fileSizeLimit: 157286400, allowedMimeTypes: ALLOWED_AUDIO_MIMES }, // 150 MB
+    { public: false },
+  ];
+  for (const options of attempts) {
+    try {
+      const { error } = await sb.storage.createBucket(CATALOG_AUDIO_BUCKET, options);
+      if (!error || /already exists/i.test(error.message)) return CATALOG_AUDIO_BUCKET;
+      console.error("[catana/storage] createBucket failed:", error.message);
+    } catch (err) {
+      console.error("[catana/storage] createBucket threw:", err);
+    }
   }
 
-  try {
-    const { error: createErr } = await sb.storage.createBucket(CATALOG_AUDIO_BUCKET, {
-      public: false,
-      fileSizeLimit: 157286400, // 150 MB
-      allowedMimeTypes: ALLOWED_AUDIO_MIMES,
-    });
-    if (!createErr) {
-      return CATALOG_AUDIO_BUCKET;
-    }
-  } catch {
-    // Ignore and fallback
-  }
+  // Last resort: the shared artist-assets bucket, only if it really exists.
+  if (await exists("artist-assets")) return "artist-assets";
 
-  // Fallback to artist-assets bucket if available
-  return "artist-assets";
+  throw new AudioStorageUnavailableError();
 }
 
 /**

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import DesksHome from "@/components/desks/DesksHome";
 
 export const metadata: Metadata = {
-  title: "Desks",
-  description: "Your artist workspaces: Main, Business, Press, Release, Booking, and Content desks.",
+  title: "Teams",
+  description: "Your artist workspaces: Home Base, Business, Press, Release, Booking, and Content teams.",
 };
 
 export default function DesksPage() {

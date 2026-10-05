@@ -267,11 +267,11 @@ export async function POST(req: NextRequest) {
 - Sandbox Compilation: ${jevResult?.needsSandbox ? "RECOMMENDED — call compile_sandbox_deliverable for PDF/printable deliverables" : "STANDARD"}
 - Unverified Claims: ${jevResult?.hasUnverifiedClaims ? "FLAGGED — verify streaming numbers or major press before printing" : "NONE"}
 - Entitlement: ${jevResult?.requiresPro ? "PRO FEATURE" : "STANDARD"} (User tier: ${userTier})
-- Assigned Desk Routing: ${skillResult?.assignedDesk ? skillResult.assignedDesk.toUpperCase() + " DESK" : "MAIN DESK"}
+- Assigned Team Routing: ${skillResult?.assignedDesk ? skillResult.assignedDesk.toUpperCase() + " TEAM" : "HOME BASE"}
 - High-Confidence Skill Match: ${skillResult?.skillSlug ? skillResult.skillSlug : "None detected"}
 - Execution Readiness: ${skillResult?.readyToExecute ? "READY TO EXECUTE" : "GATHER MORE CONTEXT"}
 
-INSTRUCTION: Based on the System One Assessment above, you MUST adopt the persona of the 'Assigned Desk Routing' and immediately execute the 'High-Confidence Skill Match' using your tools if 'Execution Readiness' is 'READY TO EXECUTE'. Do not ask for permission if the skill is matched and ready.`
+INSTRUCTION: Based on the System One Assessment above, you MUST adopt the persona of the 'Assigned Team Routing' and immediately execute the 'High-Confidence Skill Match' using your tools if 'Execution Readiness' is 'READY TO EXECUTE'. Do not ask for permission if the skill is matched and ready.`
       : system;
 
     const tools = {

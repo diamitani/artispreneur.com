@@ -113,11 +113,11 @@ export default function StartHundredPathPage() {
         </h2>
         <ul className="mt-4 space-y-3 text-sm text-ink-soft">
           {[
-            "6 desks with agents: Main, Business, Press, Release, Booking, Content",
+            "6 teams with agents: Home Base, Business, Press, Release, Booking, Content",
             "Free Package guided setup — EIN, LLC, bank checklist, PRO, track claiming",
             `${DIRECTORY_TOTAL_LABEL}-contact industry directory (browse free; contacts/CSV with All-Access)`,
-            "Flagship desk skills on All-Access — paid agent runs labeled; guided setup stays free",
-            "First Session: pick EIN, EPK, or Release plan → Library artifact on the right desk",
+            "Flagship team skills on All-Access — paid agent runs labeled; guided setup stays free",
+            "First Session: pick EIN, EPK, or Release plan → Library artifact on the right team",
           ].map((line) => (
             <li key={line} className="flex gap-3">
               <span className="font-bold text-brand">✓</span>
@@ -126,7 +126,7 @@ export default function StartHundredPathPage() {
           ))}
         </ul>
         <p className="mt-5 text-sm leading-relaxed text-ink-soft">
-          Path C is Workspace-first: desks + Library/Canvas in the browser. No
+          Path C is Workspace-first: teams + Library/Canvas in the browser. No
           local runtime download required to start.
         </p>
       </section>
@@ -138,7 +138,7 @@ export default function StartHundredPathPage() {
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-white/90">
           Sign up free → Intake → First Session (EIN, EPK, or Release plan) →
-          Library artifact on the right desk.
+          Library artifact on the right team.
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link

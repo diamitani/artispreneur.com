@@ -254,7 +254,7 @@ export default function DeskChatPanel({
               compact: true,
               emptyIcon: <DeskTile kind={kind} baseKind={baseKind} size="lg" />,
               emptyTitle: `${deskName} agent`,
-              emptySubtitle: "Ask for anything this desk handles. Finished work saves to your Library and Canvas.",
+              emptySubtitle: "Ask for anything this team handles. Finished work saves to your Library and Canvas.",
               starters,
               placeholder: `Ask the ${deskName.replace(/ Desk$/, "")} agent…`,
             }}

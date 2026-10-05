@@ -6,7 +6,7 @@ import { SectionHeading } from "@/components/marketing/SectionHeading";
 export const metadata: Metadata = {
   title: "First Session — pick one job",
   description:
-    "After Intake: pick EIN guide, EPK, or Release plan. Run it on the right desk — the deliverable lands in Library. Workspace = desks + Library/Canvas.",
+    "After Intake: pick EIN guide, EPK, or Release plan. Run it on the right team — the deliverable lands in Library. Workspace = teams + Library/Canvas.",
 };
 
 export default function FirstSessionPage() {
@@ -15,7 +15,7 @@ export default function FirstSessionPage() {
       <SectionHeading
         eyebrow="First Session"
         title="Pick one job. Leave with a Library artifact."
-        sub="No fake progress meters — you open the right desk, run a flagship skill with the agent, and create_document saves the deliverable to that desk's Library. Path C is Workspace-first: desks + Library/Canvas in the browser."
+        sub="No fake progress meters — you open the right team, run a flagship skill with the agent, and create_document saves the deliverable to that team's Library. Path C is Workspace-first: teams + Library/Canvas in the browser."
         className="mb-8"
       />
 
@@ -29,6 +29,14 @@ export default function FirstSessionPage() {
       </p>
 
       <FirstSessionChooser />
+
+      <p className="mt-8 rounded-ap border border-line bg-elevated px-4 py-3 text-sm leading-relaxed text-ink-soft">
+        Building your own label?{" "}
+        <Link href="/label" className="font-semibold text-brand hover:underline">
+          Follow the Start Your Label path
+        </Link>{" "}
+        — sole proprietor or LLC, EIN, bank account, and how to operate like a label.
+      </p>
 
       <p className="mt-10 text-center text-sm text-ink-soft">
         Prefer the full shop?{" "}
