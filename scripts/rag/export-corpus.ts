@@ -182,6 +182,24 @@ function exportSkillPlaybooks(): RagChunk[] {
   }));
 }
 
+/** Label-operations knowledge base (agents/references/label-operations). */
+function exportLabelOps(): RagChunk[] {
+  const file = join(ROOT, "agents", "references", "label-operations", "master-music-label-operating-structure.md");
+  if (!existsSync(file)) return [];
+  const raw = readFileSync(file, "utf-8").replace(/^---\n[\s\S]*?\n---\n/, "");
+  return splitMarkdown(raw).map((sec, i) => ({
+    id: chunkId("label_ops", String(i + 1), sec.title.slice(0, 40)),
+    title: `Label operations: ${sec.title}`,
+    desk: "business",
+    skillId: null,
+    sourceKind: "label_ops" as const,
+    sourceUrl: "/label",
+    lastUpdated: TODAY,
+    text: sec.text,
+    keywords: ["label", "record label", "llc", "sole proprietor", "ein", "royalties", "recoupment", "distribution", "isrc"],
+  }));
+}
+
 function exportPricing(): RagChunk[] {
   const lines = START_PATH_LINE_ITEMS.map(
     (i) =>
@@ -241,6 +259,7 @@ function main() {
     ...exportDeskPlaybooks(),
     ...exportSkillPlaybooks(),
     ...exportAcademy(),
+    ...exportLabelOps(),
   ];
 
   mkdirSync(OUT_DIR, { recursive: true });

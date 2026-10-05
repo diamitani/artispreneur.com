@@ -18,6 +18,7 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
     links: [
       { label: "Academy", href: "/academy" },
       { label: "Free business package", href: "/free" },
+      { label: "Start your label", href: "/label" },
       { label: "Business audit", href: "/audit" },
       { label: "Start for under $100", href: "/start" },
     ],

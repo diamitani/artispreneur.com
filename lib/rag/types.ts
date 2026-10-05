@@ -8,7 +8,8 @@ export type RagSourceKind =
   | "free_package"
   | "desk_playbook"
   | "skill_playbook"
-  | "pricing";
+  | "pricing"
+  | "label_ops";
 
 export interface RagChunk {
   id: string;
