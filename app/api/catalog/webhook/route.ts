@@ -6,6 +6,7 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { dispatchCatalogueWebhook } from "@/lib/catana/webhook";
+import { checkEndpointRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -31,6 +32,14 @@ export async function POST(req: NextRequest) {
   const user = await getRequestUser();
   if (!user) {
     return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  }
+
+  const rate = await checkEndpointRateLimit(user.id, "catalog-webhook");
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: `Too many requests (${rate.window} window). Try again in ${rate.retryAfterSeconds}s.` },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
   }
 
   let body;

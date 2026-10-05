@@ -5,7 +5,9 @@ import {
   getRequestUser,
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
-import { ingestCatalogueFileByUrl, CatalogueIngestInput } from "@/lib/catana/ingest";
+import { ingestCatalogueFileByUrl, CatalogueIngestInput, IngestInputError } from "@/lib/catana/ingest";
+import { AudioStorageUnavailableError } from "@/lib/catana/storage";
+import { checkEndpointRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -57,6 +59,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   }
 
+  const rate = await checkEndpointRateLimit(user.id, "catalog-ingest");
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: `Too many requests (${rate.window} window). Try again in ${rate.retryAfterSeconds}s.` },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
   let body;
   try {
     body = await req.json();
@@ -77,6 +87,12 @@ export async function POST(req: NextRequest) {
     const result = await ingestCatalogueFileByUrl(sb, user.id, parsed.data as CatalogueIngestInput);
     return NextResponse.json(result, { status: 201 });
   } catch (err) {
+    if (err instanceof IngestInputError) {
+      return NextResponse.json({ error: err.message }, { status: 422 });
+    }
+    if (err instanceof AudioStorageUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
     const message = err instanceof Error ? err.message : "Ingestion failed";
     console.error("[catana/ingest] Error:", err);
     return NextResponse.json({ error: message }, { status: 500 });

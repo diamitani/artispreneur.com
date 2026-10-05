@@ -33,6 +33,14 @@ function publicIp(address: string): boolean {
   return false;
 }
 
+/**
+ * Try IPv4 first. Serverless hosts (Vercel) usually have no outbound IPv6, so a
+ * pinned IPv6 answer would hang or fail even though the host is reachable.
+ */
+export function orderAddresses<T extends { family: number }>(addresses: T[]): T[] {
+  return [...addresses].sort((a, b) => (a.family === 4 ? 0 : 1) - (b.family === 4 ? 0 : 1));
+}
+
 export interface SafeRemoteResponse { status: number; headers: Record<string, string | string[] | undefined>; body: Buffer }
 
 export async function safeRemoteFetch(raw: string, options: {
@@ -57,28 +65,43 @@ export async function safeRemoteFetch(raw: string, options: {
       throw new Error("Remote host has non-public IP address");
     }
     // Pin a vetted DNS answer; https.request keeps SNI and certificate verification on the hostname.
-    const pinned = addresses[0];
-    const result = await new Promise<SafeRemoteResponse>((resolve, reject) => {
-      const req = request(url, {
-        method: options.method || "GET",
-        headers: options.headers,
-        timeout: 10000,
-        lookup: (_hostname, _opts, callback) => callback(null, pinned.address, pinned.family),
-      }, (res) => {
-        const chunks: Buffer[] = [];
-        let size = 0;
-        res.on("data", (chunk: Buffer) => {
-          size += chunk.length;
-          if (size > maxBytes) { req.destroy(new Error("Remote response too large")); return; }
-          chunks.push(chunk);
+    // Every address was already checked as public. Try them in order (IPv4 first) and
+    // only move on when a connection fails, never after a response has started.
+    const send = (pinned: { address: string; family: number }) =>
+      new Promise<SafeRemoteResponse>((resolve, reject) => {
+        const req = request(url, {
+          method: options.method || "GET",
+          headers: options.headers,
+          timeout: 10000,
+          lookup: (_hostname, _opts, callback) => callback(null, pinned.address, pinned.family),
+        }, (res) => {
+          const chunks: Buffer[] = [];
+          let size = 0;
+          res.on("data", (chunk: Buffer) => {
+            size += chunk.length;
+            if (size > maxBytes) { req.destroy(new Error("Remote response too large")); return; }
+            chunks.push(chunk);
+          });
+          res.on("end", () => resolve({ status: res.statusCode || 0, headers: res.headers, body: Buffer.concat(chunks) }));
+          res.on("error", reject);
         });
-        res.on("end", () => resolve({ status: res.statusCode || 0, headers: res.headers, body: Buffer.concat(chunks) }));
-        res.on("error", reject);
+        req.on("timeout", () => req.destroy(new Error("Remote request timed out")));
+        req.on("error", reject);
+        req.end(options.body);
       });
-      req.on("timeout", () => req.destroy(new Error("Remote request timed out")));
-      req.on("error", reject);
-      req.end(options.body);
-    });
+
+    let result: SafeRemoteResponse | undefined;
+    let lastError: unknown;
+    for (const pinned of orderAddresses(addresses)) {
+      try {
+        result = await send(pinned);
+        break;
+      } catch (err) {
+        lastError = err;
+        if (err instanceof Error && err.message === "Remote response too large") throw err;
+      }
+    }
+    if (!result) throw lastError instanceof Error ? lastError : new Error("Remote request failed");
     if ([301, 302, 303, 307, 308].includes(result.status) && result.headers.location) {
       if (hop >= (options.maxRedirects ?? 3)) throw new Error("Too many redirects");
       // Never forward signed POST bodies to an untrusted redirect destination.
