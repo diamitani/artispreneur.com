@@ -306,6 +306,40 @@ async function runTests() {
   } as never;
   assert((await ensureAudioBucket(createdClient)) === "catalog-audio", "ensureAudioBucket retries with a plain private bucket when limits are rejected");
 
+  // Head reader: must never hang or download the whole file, whether or not the server honors Range.
+  const http = await import("node:http");
+  const { readObjectHead } = await import("../../lib/catana/read-head");
+  const BIG = 7 * 1024 * 1024;
+  const server = http.createServer((req, res) => {
+    const honorRange = req.url === "/range";
+    if (honorRange && req.headers.range) {
+      const end = Number(/bytes=0-(\d+)/.exec(String(req.headers.range))![1]);
+      res.writeHead(206, { "Content-Range": `bytes 0-${end}/${BIG}`, "Content-Length": String(end + 1) });
+      res.end(Buffer.alloc(end + 1, 1));
+    } else {
+      // Ignores Range: streams the whole body slowly and never ends quickly.
+      res.writeHead(200, { "Content-Length": String(BIG) });
+      let sent = 0;
+      const t = setInterval(() => {
+        if (res.destroyed || sent >= BIG) { clearInterval(t); if (!res.destroyed) res.end(); return; }
+        res.write(Buffer.alloc(256 * 1024, 2)); sent += 256 * 1024;
+      }, 40);
+      res.on("close", () => clearInterval(t));
+    }
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
+  const port = (server.address() as { port: number }).port;
+  const HEAD = 2 * 1024 * 1024;
+
+  let t0 = Date.now();
+  const viaRange = await readObjectHead(`http://127.0.0.1:${port}/range`, HEAD);
+  assert(!!viaRange && viaRange.size === BIG && viaRange.head.length === HEAD, "Head reader: honors Range (2 MB head, full size reported)");
+  t0 = Date.now();
+  const viaStream = await readObjectHead(`http://127.0.0.1:${port}/noRange`, HEAD);
+  assert(!!viaStream && viaStream.size === BIG && viaStream.head.length === HEAD && Date.now() - t0 < 5000, "Head reader: stops at 2 MB when server ignores Range, without hanging");
+  server.closeAllConnections?.();
+  server.close();
+
   // --------------------------------------------------------------------------
   // Summary
   // --------------------------------------------------------------------------

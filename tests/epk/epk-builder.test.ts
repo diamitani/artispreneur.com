@@ -173,6 +173,8 @@ test("photos are CSS backgrounds: a broken link never shows browser error text, 
   assert.match(html, /role="img" aria-label="Nova Reign, press photo" style="background-image:url\('https:\/\/img\.example\/a%20b%27%28x%29\.jpg'\)"/);
   assert.match(html, /url\('https:\/\/img\.example\/c\.jpg\?x=1&amp;y=2'\)/);
   assert.match(html, /class="card__art card__art--empty"><span aria-hidden="true">SB<\/span><div class="card__img"/, "initials sit behind the cover as a fallback");
+});
+
 /* ---- EPK Agent output contract: one kit, four views, brief, CSV, claims audit ---- */
 
 const VIEW_IDS = EPK_VIEWS.map((v) => v.id);
