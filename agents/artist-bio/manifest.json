@@ -1,0 +1,13 @@
+{
+  "projectId": "artispreneur",
+  "skillName": "create-an-artist-bio",
+  "allowedTools": [],
+  "maxSteps": 12,
+  "completionCriteria": [
+    "Draft is non-empty and within the 12,000-character limit",
+    "Draft claims no sent, saved, published or verified action",
+    "Every factual number in the draft appears in the artist's supplied facts",
+    "Artist reviews and approves the draft before using it"
+  ],
+  "needsApproval": []
+}

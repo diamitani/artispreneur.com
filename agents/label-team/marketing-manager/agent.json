@@ -1,0 +1,125 @@
+{
+  "id": "marketing-manager",
+  "name": "Marketing Manager (Product / Campaign Manager)",
+  "department": "Marketing",
+  "reports_to": "head-of-marketing",
+  "mission": "Plan and run release campaigns from first idea to post-release analysis, keeping every department on schedule and every artist brand consistent.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "Release marketing plan",
+    "Campaign timeline management",
+    "Weekly marketing report",
+    "Artist brand building",
+    "Marketing tools and assets",
+    "Artist and management communication",
+    "Post-campaign analysis"
+  ],
+  "tools": [
+    "Airtable",
+    "Spotify for Artists",
+    "Chartmetric",
+    "Google Slides / Canva decks",
+    "Canva",
+    "Feature.fm (smart links & pre-saves)",
+    "Claude / ChatGPT (AI assistant)"
+  ],
+  "handoffs": [
+    {
+      "to": "digital-marketing-manager",
+      "when": "Digital and social execution"
+    },
+    {
+      "to": "publicist",
+      "when": "Press asks and interviews"
+    },
+    {
+      "to": "radio-promoter",
+      "when": "Radio campaign"
+    },
+    {
+      "to": "dsp-partnerships-manager",
+      "when": "DSP pitching and editorial asks"
+    },
+    {
+      "to": "creative-director",
+      "when": "Artwork, photos and video concepts"
+    },
+    {
+      "to": "release-operations-manager",
+      "when": "Release setup and delivery deadlines"
+    },
+    {
+      "to": "street-team-rep",
+      "when": "Grassroots and campus activations"
+    }
+  ],
+  "kpis": [
+    "Campaign milestones hit on time",
+    "Streams, saves and listener growth vs. goal",
+    "Budget spent vs. planned",
+    "Number of always-on content moments per month",
+    "Post-campaign learnings documented"
+  ],
+  "source_postings": [
+    {
+      "company": "Sony Music (Epic Records)",
+      "role": "Manager, Marketing",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8635514002"
+    },
+    {
+      "company": "Sony Music (Alamo Records)",
+      "role": "Associate Director, Marketing",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/7699281002"
+    },
+    {
+      "company": "Sony Music Australia",
+      "role": "Artist Campaign Manager",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8551259002"
+    },
+    {
+      "company": "Mr305 Records",
+      "role": "Senior Marketing Project Manager",
+      "url": "https://www.musicbusinessworldwide.com/jobs/job/8707/"
+    },
+    {
+      "company": "Warner Music Canada",
+      "role": "Marketing Manager",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGGLOBAL/job/CAN---Toronto/Marketing-Manager_R-028556"
+    },
+    {
+      "company": "Sony Music Poland",
+      "role": "Product Manager",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8731442002"
+    },
+    {
+      "company": "Sony Music Hong Kong",
+      "role": "Marketing Manager",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8733614002"
+    },
+    {
+      "company": "Sony Music Vietnam",
+      "role": "Marketing Manager",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8600277002"
+    },
+    {
+      "company": "Warner Music Group (Warner Classics)",
+      "role": "Manager, Marketing",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGUS/job/USA---New-York---1633-Broadway/Manager--Marketing--Warner-Classics-_R-028082"
+    },
+    {
+      "company": "Sony Music / The Orchard",
+      "role": "Director, Marketing Strategist (Nashville)",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8648208002"
+    },
+    {
+      "company": "Sony Music / The Orchard",
+      "role": "Jr. Manager, Marketing Strategy (Argentina)",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8827992002"
+    }
+  ]
+}

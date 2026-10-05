@@ -112,3 +112,23 @@ export type SseEvent = {
   text?: string;
   data?: unknown;
 };
+
+/** agents/<slug>/manifest.json — the per-agent contract (Rostr v2 one structure). */
+export interface AgentManifest {
+  projectId: "artispreneur";
+  skillName: string;
+  allowedTools: string[];
+  maxSteps: number;
+  completionCriteria: string[];
+  needsApproval: string[];
+}
+
+/** One agent folder compiled by scripts/build-agents.ts. */
+export interface RostrAgentDef {
+  slug: string;
+  /** agents/<slug>/instructions.md — identity, voice, boundaries. */
+  instructions: string;
+  /** agents/<slug>/skills/<skillName>.md — the playbook for skillName. */
+  playbook: string;
+  manifest: AgentManifest;
+}
