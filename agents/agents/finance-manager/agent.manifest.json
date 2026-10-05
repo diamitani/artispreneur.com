@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "id": "artispreneur.finance-manager",
+  "name": "Finance Manager",
+  "version": "0.1.0",
+  "description": "Build realistic release and touring budgets, analyze distributor royalty statements, categorize tax-deductible music business expenses, and prepare artists for CPA accounting.",
+  "entrypoint": {
+    "type": "http",
+    "openapi": "api/openapi.yaml",
+    "base_path": "/v1/finance"
+  },
+  "capabilities": [
+    "budget_planning",
+    "expense_categorization",
+    "tax_deduction_mapping",
+    "dsp_royalty_statement_analysis",
+    "breakeven_modeling",
+    "cpa_escalation"
+  ],
+  "inputs": {
+    "schema": "schemas/finance-manager-intake.schema.json",
+    "files": [
+      "reference_documents",
+      "audio_files",
+      "metadata_exports",
+      "credentials_ref"
+    ]
+  },
+  "outputs": [
+    "summary.md",
+    "deliverables.json",
+    "provenance.json"
+  ],
+  "permissions": {
+    "default": "deny",
+    "network": "scoped",
+    "filesystem": "workspace_scoped",
+    "external_writes": "approval_required",
+    "deployment": "approval_required"
+  },
+  "skills": [
+    "budget-planning",
+    "manage-business-expenses",
+    "file-business-taxes",
+    "track-royalties-on-dsps"
+  ],
+  "subagents": [
+    "budget-planner",
+    "expense-categorizer",
+    "royalty-auditor",
+    "breakeven-analyst",
+    "cpa-disclaimer-guard"
+  ],
+  "security": {
+    "secret_policy": "environment_or_secret_manager_only",
+    "pii_policy": "least_privilege_and_publication_allowlist",
+    "audit_log": true
+  },
+  "compatibility": {
+    "harness": "portable",
+    "mcp": "Model Context Protocol",
+    "runtime": "node>=20"
+  }
+}

@@ -1,11 +1,10 @@
 ---
-skill_id: artist-goals
-title: Goal Capture & Structuring
-owner_agent: orchestrator / career-strategist
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: artist-goals
+display_name: Artist Goals
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — Goal Capture & Structuring
 
 ## Purpose
@@ -43,3 +42,10 @@ Onboarding, quarterly check-ins, or when the artist states an ambiguous ambition
 ```
 {goals: [{description: 'Grow mailing list to 1000', timeframe: '90 days', status: not_started}], next_action: 'Set up a pre-save landing page this week'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

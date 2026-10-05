@@ -1,25 +1,10 @@
 ---
 name: transcribe-lyrics
-title: "Lyric Transcriber"
-owner_agent: content-producer
-desk: content
-category: "Catalogue"
-price: "$9"
-minutes: 10
-version: "1.0.0"
-output_schema: schemas/agent-output.schema.json
-tools:
-  - create_document
-gateway_model: openai/gpt-4o-mini
-jev_evaluation:
-  department: content_creation
-  intent_confidence_threshold: 0.80
-  needs_sandbox: false
-  has_unverified_claims: false
-  requires_pro: false
-  system_one_prompt: "Does the user prompt intend to execute lyric transcriber (transcribe-lyrics)?"
+display_name: Transcribe Lyrics
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # Lyric Transcriber — Artispreneur Skill Package
 
 > **Tagline:** Clean, formatted lyrics ready for DSPs, videos, and liner notes.  
@@ -138,3 +123,10 @@ The agent executes the required tool call (e.g. `create_document`), linking the 
 
 ---
 *Artispreneur Skill Specification · Version 1.0.0 · Art Means Business.*
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

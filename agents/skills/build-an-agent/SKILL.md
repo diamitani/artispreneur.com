@@ -1,26 +1,10 @@
 ---
 name: build-an-agent
-title: "Build an Agent"
-owner_agent: artist-success-orchestrator
-desk: main
-category: "Meta"
-price: "$29"
-minutes: 10
-version: "1.0.0"
-output_schema: schemas/project.schema.json
-tools:
-  - create_sub_agent
-  - create_document
-gateway_model: openai/gpt-4o-mini
-jev_evaluation:
-  department: general_inquiry
-  intent_confidence_threshold: 0.80
-  needs_sandbox: false
-  has_unverified_claims: false
-  requires_pro: false
-  system_one_prompt: "Does the user prompt intend to execute build an agent (build-an-agent)?"
+display_name: Build An Agent
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # Build an Agent — Artispreneur Skill Package
 
 > **Tagline:** Spin up your own sub-agent for a project — with its own skills and memory.  
@@ -139,3 +123,10 @@ The agent executes the required tool call (e.g. `create_document`), linking the 
 
 ---
 *Artispreneur Skill Specification · Version 1.0.0 · Art Means Business.*
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

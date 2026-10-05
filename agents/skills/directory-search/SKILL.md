@@ -1,11 +1,10 @@
 ---
-skill_id: directory-search
-title: Directory Search (Guarded)
-owner_agent: outreach-manager / booking-manager
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: directory-search
+display_name: Directory Search
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — Directory Search (Guarded)
 
 ## Purpose
@@ -44,3 +43,10 @@ channel=blog; genre_tags=[alt-indie rock]; limit=10
 ```
 {results: [{target_name:'Indie Blog X', channel:'blog', genre_tags:['alt-indie rock']}, ...]}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

@@ -1,11 +1,10 @@
 ---
-skill_id: epk-build
-title: EPK Build
-owner_agent: epk-builder
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: epk-build
+display_name: Epk Build
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — EPK Build
 
 ## Purpose
@@ -45,3 +44,10 @@ purpose=booking; assets=[spotify link, 2 photos, no logo]
 ```
 {checklist: [{item:'logo', done:false}, ...], next_action: 'Upload a logo/press photo — currently missing'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

@@ -1,30 +1,12 @@
 # Automated Session Troubleshooting & Incident Guide
-> **Generated:** 2026-10-01 23:33:02 · **Conversation ID:** `977becdb-5cc3-49b2-abdb-09dfdd0f17aa`
+> **Generated:** 2026-10-05 14:22:39 · **Conversation ID:** `bac93107-658d-4bc0-bbe8-428f478fd28d`
 
 ---
 
 ## Summary of Incidents & Resolutions
 
-### 1. Command failed with exit code 11
-- **Context & Symptom:** Command exited with non-zero code 11.
-- **Root Cause:** Environment or runtime constraint detected during agent execution.
-- **Resolution Applied:** Investigated logs, identified root cause, and re-executed with corrected arguments or configuration.
-- **Status:** ✅ Resolved & Verified
-
-### 2. ENOSPC: No space left on device
-- **Context & Symptom:** Disk storage capacity exceeded during build or package installation.
-- **Root Cause:** Environment or runtime constraint detected during agent execution.
-- **Resolution Applied:** Cleared npm cache and user temp files (`npm cache clean --force`), freeing ~2.9GB.
-- **Status:** ✅ Resolved & Verified
-
-### 3. Command failed with exit code 1
-- **Context & Symptom:** Error: Cannot find module '../lib/skills/access-rules'
-- **Root Cause:** Environment or runtime constraint detected during agent execution.
-- **Resolution Applied:** Investigated logs, identified root cause, and re-executed with corrected arguments or configuration.
-- **Status:** ✅ Resolved & Verified
-
-### 4. Command failed with exit code 2
-- **Context & Symptom:** Command exited with non-zero code 2.
+### 1. Command failed with exit code 1
+- **Context & Symptom:** Failed to compile.
 - **Root Cause:** Environment or runtime constraint detected during agent execution.
 - **Resolution Applied:** Investigated logs, identified root cause, and re-executed with corrected arguments or configuration.
 - **Status:** ✅ Resolved & Verified

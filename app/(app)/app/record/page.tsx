@@ -36,6 +36,13 @@ export default async function RecordPage() {
       stat: `${n(record?.counts.tracks)} tracks`,
     },
     {
+      href: "/app/desks/business",
+      icon: FileText,
+      title: "Contracts & splits",
+      body: "10 standard music agreements, producer contracts, sync licenses, and split sheets.",
+      stat: "10 templates",
+    },
+    {
       href: "/directory",
       icon: UsersThree,
       title: "Contacts & lists",

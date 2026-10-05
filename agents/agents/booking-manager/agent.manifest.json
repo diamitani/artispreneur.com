@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "id": "artispreneur.booking-manager",
+  "name": "Booking Manager",
+  "version": "0.1.0",
+  "description": "Find, evaluate, and pitch live music venues, festivals, and showcases from the 41k directory, matching room capacity to artist drawing power and calculating viable tour routes.",
+  "entrypoint": {
+    "type": "http",
+    "openapi": "api/openapi.yaml",
+    "base_path": "/v1/booking"
+  },
+  "capabilities": [
+    "venue_discovery_and_filtering",
+    "booking_pitch_drafting",
+    "tour_routing_calculation",
+    "hold_request_composition",
+    "tech_rider_delivery",
+    "deal_structure_assessment"
+  ],
+  "inputs": {
+    "schema": "schemas/booking-manager-intake.schema.json",
+    "files": [
+      "reference_documents",
+      "audio_files",
+      "metadata_exports",
+      "credentials_ref"
+    ]
+  },
+  "outputs": [
+    "summary.md",
+    "deliverables.json",
+    "provenance.json"
+  ],
+  "permissions": {
+    "default": "deny",
+    "network": "scoped",
+    "filesystem": "workspace_scoped",
+    "external_writes": "approval_required",
+    "deployment": "approval_required"
+  },
+  "skills": [
+    "booking-outreach",
+    "directory-search"
+  ],
+  "subagents": [
+    "venue-scout",
+    "pitch-architect",
+    "route-optimizer",
+    "rider-coordinator",
+    "booking-safety-reviewer"
+  ],
+  "security": {
+    "secret_policy": "environment_or_secret_manager_only",
+    "pii_policy": "least_privilege_and_publication_allowlist",
+    "audit_log": true
+  },
+  "compatibility": {
+    "harness": "portable",
+    "mcp": "Model Context Protocol",
+    "runtime": "node>=20"
+  }
+}

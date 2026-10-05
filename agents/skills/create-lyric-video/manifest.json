@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "id": "artispreneur.skill.create-lyric-video",
+  "name": "Create Lyric Video",
+  "version": "0.1.0",
+  "entrypoint": {
+    "type": "tool",
+    "name": "create-lyric-video"
+  },
+  "input_contract": "../../schemas/agent-output.schema.json",
+  "output_contract": {
+    "type": "object",
+    "required": [
+      "job_id",
+      "status",
+      "artifacts",
+      "provenance",
+      "warnings"
+    ]
+  },
+  "permissions": {
+    "network": "scoped_read",
+    "writes": "job_artifacts_only",
+    "side_effects": "denied"
+  }
+}

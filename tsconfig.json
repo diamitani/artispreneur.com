@@ -28,6 +28,8 @@
     "irs-ein-registration",
     "irs-ein-registration-main",
     "jev-backend-qa-main",
-    "artispreneur-music-contract-skill"
+    "artispreneur-music-contract-skill",
+    "agents/agents",
+    "artispreneur-epk-agent"
   ]
 }

@@ -1,25 +1,10 @@
 ---
 name: analyze-social-media-engagement
-title: "Engagement Audit"
-owner_agent: pr-manager
-desk: content
-category: "Content & marketing"
-price: "$19"
-minutes: 15
-version: "1.0.0"
-output_schema: schemas/agent-output.schema.json
-tools:
-  - create_document
-gateway_model: openai/gpt-4o-mini
-jev_evaluation:
-  department: promotion_pr
-  intent_confidence_threshold: 0.80
-  needs_sandbox: false
-  has_unverified_claims: true
-  requires_pro: false
-  system_one_prompt: "Does the user prompt intend to execute engagement audit (analyze-social-media-engagement)?"
+display_name: Analyze Social Media Engagement
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # Engagement Audit — Artispreneur Skill Package
 
 > **Tagline:** See what's working, what's not, and what to post next.  
@@ -138,3 +123,10 @@ The agent executes the required tool call (e.g. `create_document`), linking the 
 
 ---
 *Artispreneur Skill Specification · Version 1.0.0 · Art Means Business.*
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

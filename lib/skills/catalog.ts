@@ -723,33 +723,62 @@ export function skillsForDesk(kind: string): Skill[] {
   return getSkills().filter((s) => s.desk === kind);
 }
 
-/** The SKILL.md file shipped in the downloadable package. */
+/** The strict YAML frontmatter + ROSTR runtime SKILL.md shipped in downloadable packages. */
 export function skillMarkdown(s: Skill): string {
+  const yamlList = (xs: string[]) => xs.map((x) => `  - "${x.replace(/"/g, '\\"')}"`).join("\n");
   const bullet = (xs: string[]) => xs.map((x) => `- ${x}`).join("\n");
   return `---
-name: ${s.slug}
-description: ${s.tagline} Use when an independent artist asks to ${s.name.toLowerCase()}.
+name: "${s.slug}"
+version: "2.0.0"
+title: "${s.name}"
+description: "${s.tagline.replace(/"/g, '\\"')}"
+desk: "${s.desk}"
+category: "${s.category}"
+author: "Artispreneur / ROSTR Runtime"
+license: "Personal & Commercial Use License for Artists"
+execution_mode: "autonomous_with_review"
+inputs:
+${yamlList(s.inputs)}
+deliverables:
+${yamlList(s.deliverables)}
+tools:
+${yamlList(s.tools)}
+guardrails:
+${yamlList(s.guardrails)}
+compatibility:
+  - "Artispreneur Artie Orchestrator"
+  - "ROSTR Runtime v2"
+  - "Claude Code & Claude Desktop (.claude/skills)"
+  - "Cursor & Windsurf (.agents/skills)"
+  - "OpenAI Agents & LangChain"
 ---
 
 # ${s.name}
 
 ${s.blurb}
 
-## Deliverables
+## System Overview
+- **Desk Specialization:** \`${s.desk}\`
+- **Typical Runtime:** ~${s.minutes} minutes
+- **Execution Engine:** ROSTR Runtime / Artie Multi-Agent Ecosystem
+
+## Verified Deliverables
 ${bullet(s.deliverables)}
 
-## Ask the artist first
+## Required Inputs
 ${bullet(s.inputs)}
 
-## Playbook
+## Autonomous Playbook
 ${s.playbook}
 
-## Guardrails
+## Quality Guardrails & Security
 ${bullet(s.guardrails)}
-- Never invent facts about the artist (names, credits, numbers, links). Ask.
-- Never collect or store SSNs or other sensitive personal data.
+- Never invent facts about the artist (names, credits, numbers, links).
+- Never collect, store, or output SSNs, EINs, or sensitive banking credentials in prompts.
+- All split sheets, contracts, and filings require verified artist approval.
 
 ---
-Artispreneur skill package · artispreneur.com/services/${s.slug} · Art Means Business.
+*Artispreneur Skill Specification · https://artispreneur.com/services/${s.slug} · Art Means Business.*
 `;
 }
+

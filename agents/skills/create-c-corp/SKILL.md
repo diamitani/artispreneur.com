@@ -1,25 +1,10 @@
 ---
 name: create-c-corp
-title: "C-Corp Formation"
-owner_agent: legal-business-setup-agent
-desk: legal
-category: "Legal entity"
-price: "$79"
-minutes: 30
-version: "1.0.0"
-output_schema: schemas/project.schema.json
-tools:
-  - create_document
-gateway_model: openai/gpt-4o-mini
-jev_evaluation:
-  department: business_legal
-  intent_confidence_threshold: 0.80
-  needs_sandbox: false
-  has_unverified_claims: false
-  requires_pro: false
-  system_one_prompt: "Does the user prompt intend to execute c-corp formation (create-c-corp)?"
+display_name: Create C Corp
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # C-Corp Formation — Artispreneur Skill Package
 
 > **Tagline:** Incorporate for investors, a label, or scale — with eyes open.  
@@ -140,3 +125,10 @@ The agent executes the required tool call (e.g. `create_document`), linking the 
 
 ---
 *Artispreneur Skill Specification · Version 1.0.0 · Art Means Business.*
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

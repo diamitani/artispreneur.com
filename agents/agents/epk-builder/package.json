@@ -1,0 +1,33 @@
+{
+  "name": "@artispreneur/epk-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "package:skills": "tsx scripts/package-skills.ts",
+    "validate:manifests": "tsx scripts/validate-manifests.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.0.0",
+    "@vercel/blob": "^0.27.0",
+    "ajv": "^8.17.1",
+    "archiver": "^7.0.1",
+    "csv-stringify": "^6.5.2",
+    "fastify": "^5.0.0",
+    "handlebars": "^4.7.8",
+    "p-limit": "^6.1.0",
+    "playwright": "^1.50.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "eslint": "^9.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  }
+}

@@ -1,25 +1,10 @@
 ---
 name: set-up-merch-drop-shipping
-title: "Merch Fulfillment"
-owner_agent: brand-strategist
-desk: merch
-category: "Merch"
-price: "$25"
-minutes: 20
-version: "1.0.0"
-output_schema: schemas/project.schema.json
-tools:
-  - create_document
-gateway_model: openai/gpt-4o-mini
-jev_evaluation:
-  department: business_legal
-  intent_confidence_threshold: 0.80
-  needs_sandbox: false
-  has_unverified_claims: false
-  requires_pro: false
-  system_one_prompt: "Does the user prompt intend to execute merch fulfillment (set-up-merch-drop-shipping)?"
+display_name: Set Up Merch Drop Shipping
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # Merch Fulfillment — Artispreneur Skill Package
 
 > **Tagline:** Print-on-demand merch with zero inventory risk.  
@@ -139,3 +124,10 @@ The agent executes the required tool call (e.g. `create_document`), linking the 
 
 ---
 *Artispreneur Skill Specification · Version 1.0.0 · Art Means Business.*
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

@@ -31,6 +31,8 @@ import {
   createCatalogueIngestTool,
   createSplitSheetTool,
   createCatalogueExportTool,
+  CONTRACT_TOOL_NAME,
+  createContractTool,
 } from "./tools";
 import { evaluateArtistIntent, evaluateSkillIntent } from "@/lib/agent/jev";
 import { getTier } from "@/lib/entitlements";
@@ -293,6 +295,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       [CATALOGUE_INGEST_TOOL_NAME]: createCatalogueIngestTool(desk ?? undefined, skillGate ?? undefined),
       [CATALOGUE_SPLITS_TOOL_NAME]: createSplitSheetTool(desk ?? undefined, skillGate ?? undefined),
       [CATALOGUE_EXPORT_TOOL_NAME]: createCatalogueExportTool(skillGate ?? undefined),
+      [CONTRACT_TOOL_NAME]: createContractTool(desk ?? undefined, skillGate ?? undefined),
       ...(skillGate
         ? {
             [USE_SKILL_TOOL_NAME]: createUseSkillTool(skillGate),

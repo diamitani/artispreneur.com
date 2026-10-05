@@ -4,3 +4,6 @@ node_modules/
 .DS_Store
 next-env.d.ts
 tsconfig.tsbuildinfo
+.env.local
+.env*.local
+supabase/.temp/
