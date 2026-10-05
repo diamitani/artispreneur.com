@@ -259,7 +259,7 @@ async function runTests() {
     MAX_AUDIO_UPLOAD_BYTES,
     isSupportedAudioFile,
   } = await import("../../lib/catana/upload-flow");
-  const { orderAddresses, pinnedLookup } = await import("../../lib/catana/safe-remote-fetch");
+  const { orderAddresses, pinnedLookup, isPublicIp } = await import("../../lib/catana/safe-remote-fetch");
   const { ensureAudioBucket, AudioStorageUnavailableError, ALLOWED_AUDIO_MIMES } = await import("../../lib/catana/storage");
 
   const uid = "11111111-2222-3333-4444-555555555555";
@@ -285,6 +285,15 @@ async function runTests() {
     { address: "2a00:1450::2", family: 6 },
   ]);
   assert(ordered[0].family === 4 && ordered.length === 3, "DNS answers are ordered IPv4-first without losing IPv6 fallbacks");
+
+  // Public-IP filter: block private/reserved space, allow real public hosts (incl. Google's 2001:4860::/32).
+  assert(isPublicIp("142.251.150.4") && isPublicIp("93.184.216.34"), "Public IPv4 addresses are allowed");
+  assert(isPublicIp("2607:f8b0:4004:c1b::8a") && isPublicIp("2a00:1450:4001:82a::200e"), "Public IPv6 addresses are allowed");
+  assert(isPublicIp("2001:4860:4802:32::78"), "Google's 2001:4860::/32 IPv6 space is allowed");
+  assert(isPublicIp("2001:200::1"), "RIR-allocated 2001:200::/23 space is allowed");
+  assert(!isPublicIp("2001:db8::1") && !isPublicIp("2001::1") && !isPublicIp("2001:2::1"), "Documentation, Teredo and benchmarking IPv6 are blocked");
+  assert(!isPublicIp("127.0.0.1") && !isPublicIp("10.1.2.3") && !isPublicIp("172.16.0.1") && !isPublicIp("192.168.1.1") && !isPublicIp("169.254.169.254") && !isPublicIp("100.64.0.1"), "Private, loopback, link-local and CGNAT IPv4 are blocked");
+  assert(!isPublicIp("::1") && !isPublicIp("fe80::1") && !isPublicIp("fd00::1") && !isPublicIp("::ffff:10.0.0.1") && !isPublicIp("2002:c000:204::1"), "Loopback, link-local, ULA, mapped-private and 6to4 IPv6 are blocked");
 
   // Pinned DNS lookup must answer both Node call shapes ({all:true} array form and the classic form).
   const lk = pinnedLookup({ address: "93.184.216.34", family: 4 });

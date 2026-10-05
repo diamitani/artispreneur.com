@@ -4,7 +4,7 @@ import { lookup } from "node:dns/promises";
 import { request } from "node:https";
 import { isIP } from "node:net";
 
-function publicIp(address: string): boolean {
+export function isPublicIp(address: string): boolean {
   const family = isIP(address);
   if (family === 4) {
     const octets = address.split(".").map(Number);
@@ -22,12 +22,19 @@ function publicIp(address: string): boolean {
     const normalized = address.toLowerCase();
     // Node normalizes addresses from DNS. Mapped IPv4 addresses must obey IPv4 rules.
     const mapped = /::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(normalized);
-    if (mapped) return publicIp(mapped[1]);
+    if (mapped) return isPublicIp(mapped[1]);
     if (normalized === "::" || normalized === "::1") return false;
-    const first = parseInt(normalized.split(":")[0] || "0", 16);
-    // Only global unicast 2000::/3, excluding 2001::/32 special-purpose,
-    // 2001:db8::/32 documentation and 2002::/16 6to4 tunnels.
-    if (first < 0x2000 || first > 0x3fff || first === 0x2002 || normalized.startsWith("2001:")) return false;
+    // Only global unicast 2000::/3, excluding 6to4 tunnels (2002::/16) and the 2001::
+    // special-purpose blocks: 2001::/23 (Teredo, benchmarking, ORCHID...) and 2001:db8::/32
+    // (documentation). Other 2001: space is ordinary routable RIR allocation (Google uses
+    // 2001:4860::/32), so it must stay reachable.
+    const parts = normalized.split(":");
+    const first = parseInt(parts[0] || "0", 16);
+    if (first < 0x2000 || first > 0x3fff || first === 0x2002) return false;
+    if (first === 0x2001) {
+      const second = parseInt(parts[1] || "0", 16);
+      if (second < 0x0200 || second === 0x0db8) return false;
+    }
     return true;
   }
   return false;
@@ -78,8 +85,8 @@ export async function safeRemoteFetch(raw: string, options: {
       throw new Error("Unsafe remote URL");
     }
     const addresses = await lookup(url.hostname, { all: true, verbatim: true });
-    if (!addresses.length || addresses.some((entry) => !publicIp(entry.address))) {
-      throw new Error("Remote host has non-public IP address");
+    if (!addresses.length || addresses.some((entry) => !isPublicIp(entry.address))) {
+      throw new Error(`Remote host has non-public IP address (${addresses.find((entry) => !isPublicIp(entry.address))?.address ?? "unknown"})`);
     }
     // Pin a vetted DNS answer; https.request keeps SNI and certificate verification on the hostname.
     // Every address was already checked as public. Try them in order (IPv4 first) and
