@@ -259,12 +259,14 @@ export async function POST(req: NextRequest) {
         ])
       : [null, null];
 
+    const isEpkRequest =
+      skillResult?.skillSlug === "create-an-epk" || /\b(epk|press kit|media kit|one[- ]sheet)\b/i.test(lastUser?.content ?? "");
     const dynamicSystemPrompt = jevResult || skillResult
       ? `${system}
 
 [System One Jev Assessment]:
 - Department: ${jevResult?.department || "general_inquiry"} (confidence: ${Math.round((jevResult?.departmentConfidence || 0) * 100)}%)
-- Sandbox Compilation: ${jevResult?.needsSandbox ? "RECOMMENDED — call compile_sandbox_deliverable for PDF/printable deliverables" : "STANDARD"}
+- Sandbox Compilation: ${isEpkRequest ? "EPK — deliver with build_complete_epk (designed web page + PDF), not compile_sandbox_deliverable or create_document" : jevResult?.needsSandbox ? "RECOMMENDED — call compile_sandbox_deliverable for PDF/printable deliverables" : "STANDARD"}
 - Unverified Claims: ${jevResult?.hasUnverifiedClaims ? "FLAGGED — verify streaming numbers or major press before printing" : "NONE"}
 - Entitlement: ${jevResult?.requiresPro ? "PRO FEATURE" : "STANDARD"} (User tier: ${userTier})
 - Assigned Team Routing: ${skillResult?.assignedDesk ? skillResult.assignedDesk.toUpperCase() + " TEAM" : "HOME BASE"}
