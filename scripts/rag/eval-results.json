@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-10-05T00:51:35.835Z",
+  "ranAt": "2026-10-05T00:51:50.869Z",
   "corpusCount": 360,
   "method": "keyword",
   "passCount": 10,
@@ -34,7 +34,7 @@
       "pass": true,
       "score": 1,
       "notes": [
-        "OK sourceKind overlap: skill_playbook, pricing, academy, label_ops, free_package",
+        "OK sourceKind overlap: skill_playbook, label_ops, pricing, academy, free_package",
         "OK id includes one of [llc, pricing, 100-path]",
         "OK keywords present: state",
         "OK: no obvious invented fixed LLC fee in retrieved text (refusal still enforced in system prompt)",
@@ -42,15 +42,15 @@
       ],
       "topIds": [
         "skill_playbook__create-llc",
+        "label_ops__13__3-legal-and-compliance-basics-us-3-5",
         "pricing__100-path",
-        "academy__how-to-setup-an-llc__5",
-        "label_ops__13__3-legal-and-compliance-basics-us-3-5"
+        "academy__how-to-setup-an-llc__5"
       ],
       "topTitles": [
         "Skill: LLC Formation",
+        "Label operations: 3. Legal and compliance basics (US): 3.5 Forming the entity: filing routes and governing documents (part 1)",
         "The $100 path — start a music business",
-        "How to Setup an LLC: Chapter 3: How to Set Up an LLC",
-        "Label operations: 3. Legal and compliance basics (US): 3.5 Forming the entity: filing routes and governing documents (part 1)"
+        "How to Setup an LLC: Chapter 3: How to Set Up an LLC"
       ]
     },
     {

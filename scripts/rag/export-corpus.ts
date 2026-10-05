@@ -196,7 +196,7 @@ function exportLabelOps(): RagChunk[] {
     sourceUrl: "/label",
     lastUpdated: TODAY,
     text: sec.text,
-    keywords: ["label", "record label", "llc", "sole proprietor", "ein", "royalties", "recoupment", "distribution", "isrc"],
+    keywords: ["label", "record label", "llc", "c corp", "sole proprietor", "ein", "operating agreement", "bylaws", "articles of organization", "incorporation", "legalzoom", "rocket lawyer", "secretary of state", "royalties", "recoupment", "distribution", "isrc"],
   }));
 }
 
