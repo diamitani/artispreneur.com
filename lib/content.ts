@@ -587,7 +587,7 @@ export const FLYWHEEL_LINE =
 export const TEAM_SECTION_HEADLINE =
   "Every artist is an entrepreneur. And every entrepreneur needs a team.";
 export const TEAM_SECTION_BODY =
-  "Your Workspace is the ops center for your music business — desks for Release, Press, Booking, Business, and Content, each with an agent that helps you do the work.";
+  "Your Workspace is the ops center for your music business — teams for Release, Press, Booking, Business, and Content, each with an agent that helps you do the work.";
 
 /* ------------------------------------------------------------------ */
 /* $100 path — public ≤$100 music-business start (WL-3)               */
@@ -629,7 +629,7 @@ export const START_PATH_LINE_ITEMS: StartPathLineItem[] = [
     costLabel: "$9.99/mo",
     inSoftwareCeiling: true,
     detail:
-      `Unlimited flagship desk skills, all 6 desks, Academy, and the ${DIRECTORY_TOTAL_LABEL}-contact directory. Token usage for AI runs is billed separately on top (typically a few dollars a month for light use).`,
+      `Unlimited flagship team skills, all 6 teams, Academy, and the ${DIRECTORY_TOTAL_LABEL}-contact directory. Token usage for AI runs is billed separately on top (typically a few dollars a month for light use).`,
   },
   {
     id: "pro",

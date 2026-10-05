@@ -220,7 +220,7 @@ export default function ArtistPublicProfile({
               </div>
               <div className="flex justify-between">
                 <span className="text-neutral-400">Verified by</span>
-                <span className="font-semibold text-amber-400">Artispreneur Press Desk</span>
+                <span className="font-semibold text-amber-400">Artispreneur Press Team</span>
               </div>
             </div>
           </div>

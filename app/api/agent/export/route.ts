@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
   const deskId = searchParams.get("deskId");
   const format = searchParams.get("format") || "json";
 
-  let agentName = "Main Desk Agent";
+  let agentName = "Home Base Agent";
   let tagline: string | null = DESKS.main.tagline;
   let kind = "main";
   let baseKind: DeskKind = "main";

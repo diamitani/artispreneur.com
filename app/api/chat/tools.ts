@@ -934,11 +934,11 @@ export function createUseSkillTool(gate: SkillGate) {
 export function createSubAgentTool(gate: SkillGate) {
   return tool({
     description:
-      "Create a sub-agent (a new project desk) for the artist, e.g. 'Summer Tour 2027' or 'Debut Album'. Use when running the build-an-agent skill or when the artist asks for a dedicated agent for a project.",
+      "Create a sub-agent (a new project team) for the artist, e.g. 'Summer Tour 2027' or 'Debut Album'. Use when running the build-an-agent skill or when the artist asks for a dedicated agent for a project.",
     inputSchema: z.object({
-      name: z.string().min(1).max(60).describe("Desk name, e.g. 'Summer Tour Desk'."),
+      name: z.string().min(1).max(60).describe("Team name, e.g. 'Summer Tour Team'."),
       mission: z.string().min(1).max(140).describe("One-sentence mission; guides the sub-agent."),
-      base_kind: z.enum(DESK_KINDS).describe("Closest built-in desk style: main, business, press, release, booking, content."),
+      base_kind: z.enum(DESK_KINDS).describe("Closest built-in team style: main, business, press, release, booking, content."),
       skill: skillArg,
     }),
     execute: async ({ name, mission, base_kind, skill }) => {
@@ -948,7 +948,7 @@ export function createSubAgentTool(gate: SkillGate) {
         .from("desks")
         .select("id", { count: "exact", head: true })
         .eq("user_id", gate.userId);
-      if ((count ?? 0) >= 24) return { error: "The artist already has 24 desks (the limit)." };
+      if ((count ?? 0) >= 24) return { error: "The artist already has 24 teams (the limit)." };
       const { data, error } = await gate.sb
         .from("desks")
         .insert({
@@ -961,7 +961,7 @@ export function createSubAgentTool(gate: SkillGate) {
         })
         .select("id")
         .single();
-      if (error || !data) return { error: "Couldn't create the desk. Ask the artist to create it from the Desks page." };
+      if (error || !data) return { error: "Couldn't create the team. Ask the artist to create it from the Teams page." };
       return {
         desk_id: data.id,
         name: name.trim(),

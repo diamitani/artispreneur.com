@@ -16,13 +16,13 @@ const WAYS = [
   {
     icon: Lightning,
     title: "Run it free",
-    body: "Every skill is free for signed-in members. The agent runs it with you in the right desk and the finished deliverable lands in your Library.",
+    body: "Every skill is free for signed-in members. The agent runs it with you in the right team and the finished deliverable lands in your Library.",
     foot: "Free · for members",
   },
   {
     icon: Robot,
     title: "Add it to your agent",
-    body: "All-Access adds all 6 desk agents, 5× token capacity, directory CSV export, and the full Academy — one agent that knows your whole career and grows with it.",
+    body: "All-Access adds all 6 team agents, 5× token capacity, directory CSV export, and the full Academy — one agent that knows your whole career and grows with it.",
     foot: "$9.99/month · cancel anytime",
   },
   {
@@ -71,7 +71,7 @@ export default function ArtistShop() {
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft sm:text-xl">
             {all.length} skills for every part of your music business — EIN, LLC, PRO, EPK, bio, release plan, PR,
-            booking, budgets, and more. Each one opens in the right Workspace desk agent, and the result is saved to
+            booking, budgets, and more. Each one opens in the right Workspace team agent, and the result is saved to
             your Library. Plus <Link href="/prompts" className="font-semibold text-brand hover:underline">{PROMPT_COUNT} ready-to-use prompts</Link>.
           </p>
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
@@ -120,17 +120,17 @@ export default function ArtistShop() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-ink">How it works</p>
             <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
-              One agent. Every skill. The right desk every time.
+              One agent. Every skill. The right team every time.
             </h2>
             <p className="mt-4 max-w-lg leading-relaxed text-white/70">
-              Your agent routes each skill to the desk that owns it — Press, Release, Booking, Content,
-              Business, or Main. Workspace is desks plus Library: where the business actually runs.
+              Your agent routes each skill to the team that owns it — Press, Release, Booking, Content,
+              Business, or Home Base. Workspace is teams plus Library: where the business actually runs.
             </p>
             <Link
               href="/app/desks"
               className="mt-7 inline-flex items-center gap-2 rounded-ap bg-white px-5 py-3 font-semibold text-ink transition hover:bg-gold-soft"
             >
-              <Stack className="h-5 w-5" aria-hidden /> Open your desks
+              <Stack className="h-5 w-5" aria-hidden /> Open your teams
             </Link>
           </div>
           <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6" aria-hidden>
@@ -139,7 +139,7 @@ export default function ArtistShop() {
             <div className="grid grid-cols-3 gap-2">
               {DESK_KINDS.map((k) => (
                 <div key={k} className="rounded-lg border border-white/10 bg-white/[0.06] px-2 py-2 text-center text-xs font-semibold">
-                  {DESKS[k].name.replace(" Desk", "")}
+                  {DESKS[k].name.replace(" Team", "")}
                   <span className="mt-0.5 block text-[10px] font-normal text-white/50">
                     {all.filter((s) => s.desk === k).length} skills
                   </span>
@@ -171,7 +171,7 @@ export default function ArtistShop() {
             {
               name: "All-Access",
               price: "$9.99/mo",
-              note: `All 6 desk agents, 5× token capacity, directory CSV export, the full Academy — plus every skill free for members. Token usage billed separately.`,
+              note: `All 6 team agents, 5× token capacity, directory CSV export, the full Academy — plus every skill free for members. Token usage billed separately.`,
               cta: "Go All-Access",
               href: "/pricing",
               featured: true,

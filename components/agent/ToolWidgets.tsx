@@ -198,7 +198,7 @@ function DocumentCard({
         <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-xs">
           <span className="flex items-center gap-1.5 text-ink-soft">
             <CheckCircle className="size-3.5 text-green-700" weight="fill" />
-            Saved to {deskName ?? "your desk"} as a draft
+            Saved to {deskName ?? "your team"} as a draft
           </span>
           {desk?.onOpenItem && (
             <button
@@ -278,7 +278,7 @@ function VideoCard({ result, running }: { result?: VideoResult; running: boolean
         <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-2.5 text-xs">
           <span className="flex items-center gap-1.5 text-ink-soft">
             <CheckCircle className="size-3.5 text-green-700" weight="fill" />
-            Saved to {result.desk_name ?? "your desk"}
+            Saved to {result.desk_name ?? "your team"}
           </span>
           {desk?.onOpenItem && (
             <button
@@ -398,7 +398,7 @@ export const SubAgentToolUI = makeAssistantToolUI<{ name?: string; mission?: str
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-sm font-bold text-ink">{result?.name ?? args?.name ?? "New sub-agent"}</p>
             <p className="truncate text-xs text-ink-faint">
-              {running ? "Creating your sub-agent…" : result?.error ?? `Sub-agent desk · based on ${result?.based_on ?? "Main Desk"}`}
+              {running ? "Creating your sub-agent…" : result?.error ?? `Sub-agent team · based on ${result?.based_on ?? "Home Base"}`}
             </p>
           </div>
           {result?.url && (

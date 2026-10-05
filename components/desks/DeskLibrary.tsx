@@ -78,7 +78,7 @@ export default function DeskLibrary({ items, accent, collections, onOpen, onCrea
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search this desk…"
+              placeholder="Search this team…"
               className="w-full rounded-ap border border-line bg-bg py-2 pl-9 pr-3 text-sm outline-none transition focus:border-brand/60"
             />
           </label>
@@ -116,7 +116,7 @@ export default function DeskLibrary({ items, accent, collections, onOpen, onCrea
               </p>
               <p className="mt-1 max-w-xs text-sm text-ink-soft">
                 {items.length === 0
-                  ? "Ask the desk agent for a deliverable. It saves here as a draft you can edit, approve, and export."
+                  ? "Ask the team agent for a deliverable. It saves here as a draft you can edit, approve, and export."
                   : "Try a different collection, status, or search."}
               </p>
             </div>

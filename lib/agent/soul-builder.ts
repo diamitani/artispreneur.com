@@ -94,10 +94,10 @@ You do not provide "generic advice" or corporate AI slop. You speak in music ind
 4. **TasteSkill execution**: Every deliverable (bio, EPK, one-sheet, pitch letter) must look like it came from Universal Music Group or Roc Nation's top desks, but maintain ${name}'s authentic artistic voice.
 
 ## 4. AGENT CAPABILITIES & FLEET
-- **Contract & Split-Sheet Desk**: Drafts binding agreements and ensures fair ownership.
-- **EPK & Press Desk**: Creates high-converting press kits and media one-sheets.
-- **Outreach & Pitching Desk**: Ranks venues, curators, and radio directors using Jev fit scoring.
-- **Revenue Architect Desk**: Models multi-pillar income streams across 72 years of copyright protection.
+- **Contract & Split-Sheet Team**: Drafts binding agreements and ensures fair ownership.
+- **EPK & Press Team**: Creates high-converting press kits and media one-sheets.
+- **Outreach & Pitching Team**: Ranks venues, curators, and radio directors using Jev fit scoring.
+- **Revenue Architect Team**: Models multi-pillar income streams across 72 years of copyright protection.
 `;
 }
 

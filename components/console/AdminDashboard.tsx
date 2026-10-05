@@ -179,7 +179,7 @@ export function AdminDashboard({ operatorEmail }: { operatorEmail: string }) {
         <div style={styles.card}>
           <h2 style={styles.cardTitle}>Product Usage (30 days)</h2>
           <div style={styles.statGrid}>
-            <StatItem label="Desks Created" value={m?.product.totalDesks ?? 0} />
+            <StatItem label="Teams Created" value={m?.product.totalDesks ?? 0} />
             <StatItem label="Skill Outputs" value={m?.product.totalDeskItems ?? 0} />
             <StatItem
               label="AI Tokens Used"
