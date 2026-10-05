@@ -265,6 +265,29 @@ async function resolveAuthConfigId(
   return { configured: true, authConfigId: (managed ?? enabled[0]).id };
 }
 
+/**
+ * Like resolveAuthConfigId, but when the project has no sign-in setup for the
+ * app yet, create one that uses Composio's own login (managed auth). Apps that
+ * need the developer's own credentials can't be created this way and stay null.
+ */
+async function ensureAuthConfigId(
+  toolkitSlug: string,
+): Promise<{ configured: false } | { configured: true; authConfigId: string | null }> {
+  const resolved = await resolveAuthConfigId(toolkitSlug);
+  if (!resolved.configured || resolved.authConfigId) return resolved;
+  const created = await composioFetch("/auth_configs", {
+    method: "POST",
+    body: JSON.stringify({
+      toolkit: { slug: toolkitSlug },
+      auth_config: { type: "use_composio_managed_auth" },
+    }),
+  });
+  if (!created.configured) return { configured: false };
+  if (!created.ok) return { configured: true, authConfigId: null };
+  const id: unknown = created.data?.auth_config?.id;
+  return { configured: true, authConfigId: typeof id === "string" && id ? id : null };
+}
+
 export type InitiateResult =
   | { configured: false }
   | { configured: true; redirect_url: string }
@@ -280,13 +303,13 @@ export async function initiateConnection(
   toolkitSlug: string,
   callbackUrl?: string,
 ): Promise<InitiateResult> {
-  const resolved = await resolveAuthConfigId(toolkitSlug);
+  const resolved = await ensureAuthConfigId(toolkitSlug);
   if (!resolved.configured) return { configured: false };
   if (!resolved.authConfigId) {
     return {
       configured: true,
       error:
-        "This integration isn't available yet — its sign-in setup is missing in the Composio dashboard.",
+        "This app can't be connected automatically yet. It needs its own sign-in setup in the Composio dashboard.",
     };
   }
   const res = await composioFetch("/connected_accounts/link", {
@@ -324,7 +347,7 @@ export async function listConnectedAccounts(
   userId: string,
 ): Promise<ListAccountsResult> {
   const res = await composioFetch(
-    `/connected_accounts?user_ids=${encodeURIComponent(userId)}&limit=50`,
+    `/connected_accounts?user_ids=${encodeURIComponent(userId)}&limit=100`,
   );
   if (!res.configured) return { configured: false };
   if (!res.ok) return { configured: true, accounts: [] };
@@ -386,4 +409,125 @@ export async function executeTool(
     return { configured: true, ok: false, error: typeof d.error === "string" ? d.error : "The app couldn't complete that." };
   }
   return { configured: true, ok: true, data: d?.data ?? d };
+}
+
+/* ------------------------------------------------------------------ */
+/* Full app catalog and per-app actions                                  */
+/* ------------------------------------------------------------------ */
+
+/** Toolkit slugs the artist has a working (ACTIVE) connection for. */
+export function activeToolkitSlugs(accounts: ConnectedAccount[]): string[] {
+  const slugs = accounts
+    .filter((a) => a.status.toUpperCase() === "ACTIVE" && a.toolkit_slug)
+    .map((a) => a.toolkit_slug.toLowerCase());
+  return Array.from(new Set(slugs));
+}
+
+export interface CatalogApp {
+  slug: string;
+  name: string;
+  description: string;
+  logo: string | null;
+  categories: string[];
+  /** Composio provides the login, so artists can connect it with one click. */
+  managedAuth: boolean;
+  toolsCount: number;
+}
+
+export type CatalogResult =
+  | { configured: false }
+  | { configured: true; apps: CatalogApp[]; nextCursor: string | null; total: number };
+
+/**
+ * Search every app Composio supports (hundreds), most-used first. The
+ * curated list stays the default view; this powers "Browse all apps".
+ */
+export async function listCatalog(opts: {
+  search?: string;
+  cursor?: string;
+  limit?: number;
+} = {}): Promise<CatalogResult> {
+  const params = new URLSearchParams();
+  params.set("limit", String(Math.min(Math.max(opts.limit ?? 30, 1), 60)));
+  params.set("sort_by", "usage");
+  if (opts.search) params.set("search", opts.search.slice(0, 80));
+  if (opts.cursor) params.set("cursor", opts.cursor.slice(0, 200));
+  const res = await composioFetch(`/toolkits?${params.toString()}`);
+  if (!res.configured) return { configured: false };
+  if (!res.ok) return { configured: true, apps: [], nextCursor: null, total: 0 };
+  const items = (res.data?.items ?? []) as any[];
+  return {
+    configured: true,
+    apps: items
+      .filter((t) => typeof t?.slug === "string" && t.slug)
+      .map((t) => ({
+        slug: String(t.slug),
+        name: String(t.name ?? t.slug),
+        description: typeof t.meta?.description === "string" ? t.meta.description.slice(0, 220) : "",
+        logo: typeof t.meta?.logo === "string" && t.meta.logo.startsWith("https://") ? t.meta.logo : null,
+        categories: Array.isArray(t.meta?.categories)
+          ? t.meta.categories.map((c: any) => String(c?.name ?? c?.id ?? "")).filter(Boolean).slice(0, 3)
+          : [],
+        managedAuth: Array.isArray(t.composio_managed_auth_schemes) && t.composio_managed_auth_schemes.length > 0,
+        toolsCount: Number(t.meta?.tools_count ?? 0) || 0,
+      })),
+    nextCursor: typeof res.data?.next_cursor === "string" ? res.data.next_cursor : null,
+    total: Number(res.data?.total_items ?? items.length) || items.length,
+  };
+}
+
+export interface AppTool {
+  slug: string;
+  name: string;
+  description: string;
+  toolkitSlug: string;
+  toolkitName: string;
+  tags: string[];
+  inputSchema: unknown;
+}
+
+function toAppTool(t: any): AppTool | null {
+  if (!t || typeof t.slug !== "string") return null;
+  return {
+    slug: t.slug,
+    name: String(t.name ?? t.slug),
+    description: String(t.human_description ?? t.description ?? "").slice(0, 400),
+    toolkitSlug: String(t.toolkit?.slug ?? "").toLowerCase(),
+    toolkitName: String(t.toolkit?.name ?? t.toolkit?.slug ?? ""),
+    tags: Array.isArray(t.tags) ? t.tags.map(String) : [],
+    inputSchema: t.input_parameters ?? {},
+  };
+}
+
+/** Search one app's actions (e.g. toolkit "gmail", query "send email"). */
+export async function listTools(opts: {
+  toolkitSlug: string;
+  query?: string;
+  limit?: number;
+}): Promise<{ configured: false } | { configured: true; tools: AppTool[] }> {
+  const params = new URLSearchParams();
+  params.set("toolkit_slug", opts.toolkitSlug);
+  params.set("limit", String(Math.min(Math.max(opts.limit ?? 8, 1), 25)));
+  if (opts.query) params.set("query", opts.query.slice(0, 120));
+  const res = await composioFetch(`/tools?${params.toString()}`);
+  if (!res.configured) return { configured: false };
+  if (!res.ok) return { configured: true, tools: [] };
+  const items = (res.data?.items ?? []) as any[];
+  return {
+    configured: true,
+    tools: items
+      .filter((t) => t?.is_deprecated !== true)
+      .map(toAppTool)
+      .filter((t): t is AppTool => t !== null),
+  };
+}
+
+/** One action's definition, used to check its app and kind before running it. */
+export async function getTool(
+  toolSlug: string,
+): Promise<{ configured: false } | { configured: true; tool: AppTool | null }> {
+  const res = await composioFetch(`/tools/${encodeURIComponent(toolSlug)}`);
+  if (!res.configured) return { configured: false };
+  if (!res.ok) return { configured: true, tool: null };
+  return { configured: true, tool: toAppTool(res.data) };
 }

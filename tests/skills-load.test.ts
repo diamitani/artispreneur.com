@@ -31,7 +31,7 @@ for (const product of marketplaceProducts) {
 console.log(`  ✅ [PASS] All ${marketplaceProducts.length} skills have complete packages, playbooks, and match products.ts`);
 
 // Test 2: Desk coverage
-const desks = ["main", "business", "press", "release", "booking", "content"] as const;
+const desks = ["main", "business", "press", "release", "booking", "content", "outreach"] as const;
 for (const desk of desks) {
   const deskSkills = skillsForDesk(desk);
   console.log(`  ℹ️ Desk '${desk}': ${deskSkills.length} skills assigned`);

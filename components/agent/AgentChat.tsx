@@ -20,6 +20,7 @@ import {
   SubAgentToolUI,
   UseSkillToolUI,
 } from "./ToolWidgets";
+import { ContactsToolUI, FindAppActionsToolUI, RunAppActionToolUI } from "./AppActionWidgets";
 
 interface AgentChatProps {
   initialMessages?: StoredMessage[];
@@ -114,6 +115,9 @@ export default function AgentChat({
         <CreateVideoToolUI />
         <UseSkillToolUI />
         <SubAgentToolUI />
+        <FindAppActionsToolUI />
+        <RunAppActionToolUI />
+        <ContactsToolUI />
         {onMessagesChange ? <PersistenceBridge onMessagesChange={onMessagesChange} /> : null}
         {seed ? <SeedBridge seed={seed} /> : null}
         <ArtispreneurThread

@@ -11,7 +11,7 @@ import { ButtonLink } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Agents",
-  description: "Artie, your main agent, and six specialist teams for business, press, release, booking and content.",
+  description: "Artie, your main agent, and seven specialist teams for business, press, release, booking, outreach and content.",
 };
 
 export const dynamic = "force-dynamic";

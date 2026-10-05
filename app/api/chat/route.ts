@@ -32,6 +32,15 @@ import {
   createSplitSheetTool,
   createCatalogueExportTool,
 } from "./tools";
+import {
+  CONTACTS_TOOL_NAME,
+  FIND_APP_ACTIONS_TOOL_NAME,
+  RUN_APP_ACTION_TOOL_NAME,
+  createContactsTool,
+  createFindAppActionsTool,
+  createRunAppActionTool,
+} from "./app-tools";
+import { isConfigured as appsConfigured } from "@/lib/composio";
 import { evaluateArtistIntent, evaluateSkillIntent } from "@/lib/agent/jev";
 import { getTier } from "@/lib/entitlements";
 import { logRun, safeTokens } from "@/lib/cost";
@@ -274,6 +283,11 @@ export async function POST(req: NextRequest) {
 INSTRUCTION: Based on the System One Assessment above, you MUST adopt the persona of the 'Assigned Team Routing' and immediately execute the 'High-Confidence Skill Match' using your tools if 'Execution Readiness' is 'READY TO EXECUTE'. Do not ask for permission if the skill is matched and ready.`
       : system;
 
+    const appCtx = {
+      userId: user.id,
+      sb: desk?.sb ?? skillGate?.sb ?? toolCtx?.sb ?? null,
+      deskId: desk?.deskId ?? null,
+    };
     const tools = {
       ...(toolCtx ? { [DIRECTORY_TOOL_NAME]: createDirectorySearchTool(toolCtx) } : {}),
       // Document creation always available: this is how services deliver.
@@ -297,6 +311,16 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         ? {
             [USE_SKILL_TOOL_NAME]: createUseSkillTool(skillGate),
             [SUB_AGENT_TOOL_NAME]: createSubAgentTool(skillGate),
+            // The contacts CRM: the system of record for outreach.
+            [CONTACTS_TOOL_NAME]: createContactsTool({ sb: skillGate.sb, userId: user.id }),
+          }
+        : {}),
+      // Connected apps (Gmail, Drive, Calendar, socials...). Reads run now;
+      // anything outward waits for the artist's Approve press.
+      ...(appsConfigured()
+        ? {
+            [FIND_APP_ACTIONS_TOOL_NAME]: createFindAppActionsTool(appCtx),
+            [RUN_APP_ACTION_TOOL_NAME]: createRunAppActionTool(appCtx),
           }
         : {}),
     };
@@ -305,7 +329,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       system: dynamicSystemPrompt,
       messages,
       tools,
-      stopWhen: stepCountIs(6),
+      stopWhen: stepCountIs(10),
       telemetry: { functionId: deskKind },
       // Fired when the stream finishes; the AI SDK awaits this before closing
       // the response, so the rows land reliably.

@@ -8,6 +8,7 @@ import type { LibraryItem } from "@/lib/library/map";
 import { buildHome, factsFromLibrary } from "@/lib/home";
 import { getSkill } from "@/lib/skills/catalog";
 import { EmptyState, PageHeader, Panel, ProgressBar, StatTile } from "@/components/console/kit";
+import { QuickConnect } from "@/components/integrations/QuickConnect";
 
 export const metadata: Metadata = {
   title: "Home",
@@ -61,6 +62,8 @@ export default async function HomePage() {
         <StatTile value={library.length} label="saved outputs" />
         <StatTile value={view.nextActions.length} label="next moves ready" />
       </div>
+
+      <QuickConnect />
 
       <div className="grid gap-6 lg:grid-cols-5">
         <Panel title="Your next moves" className="lg:col-span-3">

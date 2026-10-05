@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const POINTS = [
   {
     title: "Same Workspace concept — multi-artist UI",
-    body: "Artists get six teams with agents. Managers and labels get the same underlying Workspace, surfaced as a roster you can run like a project board — not a single-artist chat.",
+    body: "Artists get seven teams with agents. Managers and labels get the same underlying Workspace, surfaced as a roster you can run like a project board — not a single-artist chat.",
   },
   {
     title: "Kanban / project-manager surface",

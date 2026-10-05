@@ -163,7 +163,7 @@ export async function evaluateArtistIntent(
 export interface TaskPriorityEvaluation {
   priority: "High" | "Medium" | "Low";
   priorityScore: number;
-  assignedDesk: "main" | "business" | "press" | "release" | "booking" | "content";
+  assignedDesk: "main" | "business" | "press" | "release" | "booking" | "content" | "outreach";
   isActionBlocked: boolean;
   isMock: boolean;
 }
@@ -183,7 +183,8 @@ export async function evaluateTaskPriority(
     const isHigh = lower.includes("press") || lower.includes("urgent") || lower.includes("release") || lower.includes("overdue");
     const isLow = lower.includes("review") || lower.includes("optional") || lower.includes("archive");
     let desk: TaskPriorityEvaluation["assignedDesk"] = "main";
-    if (lower.includes("press") || lower.includes("bio") || lower.includes("epk")) desk = "press";
+    if (lower.includes("pitch") || lower.includes("outreach") || lower.includes("follow up") || lower.includes("follow-up") || lower.includes("submission")) desk = "outreach";
+    else if (lower.includes("press") || lower.includes("bio") || lower.includes("epk")) desk = "press";
     else if (lower.includes("playlist") || lower.includes("venue") || lower.includes("tour")) desk = "booking";
     else if (lower.includes("distro") || lower.includes("release") || lower.includes("single")) desk = "release";
     else if (lower.includes("royalty") || lower.includes("contract") || lower.includes("ein") || lower.includes("split")) desk = "business";
@@ -220,6 +221,7 @@ export async function evaluateTaskPriority(
           business: "Split sheets, LLC, contracts, royalty tracking, accounting",
           booking: "Tour booking, venue outreach, playlist pitching",
           content: "Social media calendar, video treatments, lyrics, merch",
+          outreach: "Pitch emails to venues, press and brands, follow-ups, submissions",
           main: "General planning, cross-functional tasks, weekly strategy",
         }),
         is_blocked: noul(
@@ -344,7 +346,7 @@ export interface SkillIntentEvaluation {
   skillSlug: string | null;
   skillName: string | null;
   confidence: number;
-  assignedDesk: "main" | "business" | "press" | "release" | "booking" | "content";
+  assignedDesk: "main" | "business" | "press" | "release" | "booking" | "content" | "outreach";
   readyToExecute: boolean;
   missingInputsDetected: boolean;
   isMock: boolean;
