@@ -1,26 +1,10 @@
 ---
 name: create-lyric-video
-title: "Lyric Video"
-owner_agent: content-producer
-desk: content
-category: "Content & marketing"
-price: "$19"
-minutes: 15
-version: "1.0.0"
-output_schema: schemas/campaign.schema.json
-tools:
-  - create_video
-  - create_document
-gateway_model: openai/gpt-4o-mini
-jev_evaluation:
-  department: content_creation
-  intent_confidence_threshold: 0.80
-  needs_sandbox: true
-  has_unverified_claims: false
-  requires_pro: false
-  system_one_prompt: "Does the user prompt intend to execute lyric video (create-lyric-video)?"
+display_name: Create Lyric Video
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # Lyric Video — Artispreneur Skill Package
 
 > **Tagline:** A kinetic lyric video, rendered to MP4 — no editor needed.  
@@ -139,3 +123,10 @@ The agent executes the required tool call (e.g. `create_document`), linking the 
 
 ---
 *Artispreneur Skill Specification · Version 1.0.0 · Art Means Business.*
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

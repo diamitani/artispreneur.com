@@ -1,11 +1,10 @@
 ---
-skill_id: contract-intake
-title: Contract Intake & Explanation
-owner_agent: contracts-agent
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: contract-intake
+display_name: Contract Intake
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — Contract Intake & Explanation
 
 ## Purpose
@@ -43,3 +42,10 @@ Artist receives or needs to prepare any music-industry agreement (management, bo
 ```
 {red_flags: ['no term/end date is unusual — most management deals run 1-3 years'], next_action: 'Ask for a fixed term before signing; have an attorney review'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

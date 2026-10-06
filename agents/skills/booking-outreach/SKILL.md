@@ -1,11 +1,10 @@
 ---
-skill_id: booking-outreach
-title: Booking Outreach
-owner_agent: booking-manager
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: booking-outreach
+display_name: Booking Outreach
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — Booking Outreach
 
 ## Purpose
@@ -43,3 +42,10 @@ target_market='Chicago'; date_range='October'
 ```
 {contacts: [{target_name:'The Hideout', status:'sent'}], next_action: 'Follow up with 3 venues next week'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

@@ -1,0 +1,25 @@
+{
+  "name": "@artispreneur/career-strategist",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "package:skills": "tsx scripts/package-skills.ts",
+    "validate:manifests": "tsx scripts/validate-manifests.ts"
+  },
+  "dependencies": {
+    "fastify": "^5.0.0",
+    "zod": "^3.24.1",
+    "ajv": "^8.17.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0",
+    "tsx": "^4.19.0",
+    "vitest": "^2.1.0"
+  }
+}

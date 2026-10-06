@@ -1,0 +1,132 @@
+openapi: 3.1.0
+info:
+  title: Booking Manager API
+  version: 0.1.0
+  description: Tenant-scoped asynchronous API for Booking Manager. Operations require authentication and bound permissions.
+servers:
+  - url: https://api.artispreneur.com
+paths:
+  /v1/booking/jobs:
+    post:
+      operationId: createJob
+      summary: Create a new Booking Manager job
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobCreateRequest'
+      responses:
+        '201':
+          description: Job created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '400':
+          $ref: '#/components/responses/Problem'
+  /v1/booking/jobs/{jobId}:
+    get:
+      operationId: getJob
+      summary: Retrieve job status and artifacts
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Job details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+        '404':
+          $ref: '#/components/responses/Problem'
+  /v1/booking/jobs/{jobId}/run:
+    post:
+      operationId: runJob
+      summary: Queue execution pipeline
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '202':
+          description: Pipeline execution queued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+  /v1/booking/jobs/{jobId}/artifacts:
+    get:
+      operationId: listArtifacts
+      summary: List deliverables produced by this job
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Artifacts list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Artifact'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Problem:
+      description: Error response
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            properties:
+              type: { type: string }
+              title: { type: string }
+              status: { type: integer }
+              detail: { type: string }
+  schemas:
+    JobCreateRequest:
+      type: object
+      required: [tenant_id, artist_id, intake]
+      properties:
+        tenant_id: { type: string }
+        artist_id: { type: string }
+        intake: { type: object }
+        idempotency_key: { type: string }
+    Job:
+      type: object
+      required: [id, status]
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [draft, queued, running, completed, failed, needs_approval] }
+        artifacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Artifact'
+        warnings:
+          type: array
+          items: { type: string }
+    Artifact:
+      type: object
+      required: [type, uri, checksum, visibility]
+      properties:
+        type: { type: string }
+        uri: { type: string }
+        checksum: { type: string }
+        visibility: { type: string, enum: [private, public] }
+        version: { type: integer }

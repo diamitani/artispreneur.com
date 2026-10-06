@@ -1,11 +1,10 @@
 ---
-skill_id: release-plan
-title: Release Plan Build
-owner_agent: distribution-manager
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: release-plan
+display_name: Release Plan
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — Release Plan Build
 
 ## Purpose
@@ -43,3 +42,10 @@ release_date=2026-09-20; release_type=single; current_status='mixed, not mastere
 ```
 {timeline:[{week:-4,label:'mastering deadline'},...], next_action: 'Book mastering this week — deadline in 4 weeks'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

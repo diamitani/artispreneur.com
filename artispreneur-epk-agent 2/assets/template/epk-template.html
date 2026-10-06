@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- Artispreneur EPK Agent · kit shell v1 (section contract v1, spec v1.0).
+     scripts/render.py fills every {{TOKEN}}. By hand: paste the theme CSS (assets/themes/<theme>.css) followed by
+     assets/themes/base.css into {{THEME_CSS}}, and build each view from references/templates-and-sections.md.
+     No {{ }} may remain in a delivered kit. -->
+<html lang="{{LANG}}"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{META_DESCRIPTION}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{META_DESCRIPTION}}">
+<meta property="og:type" content="website">
+<meta name="generator" content="Artispreneur EPK Agent 1.0 · epk.v1">
+{{FONTS_LINK}}
+<style>
+{{THEME_CSS}}
+</style></head><body class="theme-{{THEME}}{{FIT}}">
+<a class="skip" href="#main">Skip to content</a>
+{{DRAFT_BLOCK}}
+{{VIEWBAR_BLOCK}}
+<main id="main" class="views">
+{{VIEWS_BLOCK}}
+</main>
+{{FOOTER_BLOCK}}
+</body></html>

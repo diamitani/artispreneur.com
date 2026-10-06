@@ -1325,3 +1325,49 @@ export function createCatalogueExportTool(gate?: SkillGate) {
   });
 }
 
+export const CONTRACT_TOOL_NAME = "create_contract";
+
+export function createContractTool(desk?: DeskSaveContext, gate?: SkillGate) {
+  return tool({
+    description:
+      "Generate a legally vetted music contract or agreement (split-sheet-agreement, master-sync-license, producer-work-for-hire, artist-management-agreement, live-performance-contract, mechanical-license, side-artist-release, music-video-work-for-hire, music-collaboration-nda, exclusive-distribution-agreement).",
+    inputSchema: z.object({
+      slug: z.string().describe("Contract template slug"),
+      variables: z.record(z.string(), z.string()).optional().describe("Key-value variables for the contract"),
+    }),
+    execute: async ({ slug, variables = {} }) => {
+      try {
+        const { buildContract } = await import("@/lib/contracts/engine");
+        const audit = buildContract(slug, variables);
+        if (!audit) {
+          return { error: `Contract template '${slug}' not found.` };
+        }
+
+        // Save to desk library if desk context is provided
+        if (desk?.sb && desk.userId && desk.deskId) {
+          await saveAgentItem(desk.sb, {
+            userId: desk.userId,
+            deskId: desk.deskId,
+            conversationId: desk.conversationId,
+            type: "contract",
+            title: audit.template.title,
+            body: audit.markdown,
+          });
+        }
+
+        return {
+          title: audit.template.title,
+          slug: audit.template.slug,
+          isComplete: audit.isComplete,
+          validationScore: audit.validationScore,
+          warnings: audit.warnings,
+          previewMarkdown: audit.markdown.slice(0, 500) + "\n...",
+          summary: `Generated '${audit.template.title}' with a validation score of ${audit.validationScore}/100.`,
+        };
+      } catch (err) {
+        return { error: err instanceof Error ? err.message : "Contract generation failed." };
+      }
+    },
+  });
+}
+

@@ -1,25 +1,10 @@
 ---
 name: create-merch-designs
-title: "Merch Designs"
-owner_agent: brand-strategist
-desk: merch
-category: "Merch"
-price: "$25"
-minutes: 15
-version: "1.0.0"
-output_schema: schemas/project.schema.json
-tools:
-  - create_document
-gateway_model: openai/gpt-4o-mini
-jev_evaluation:
-  department: content_creation
-  intent_confidence_threshold: 0.80
-  needs_sandbox: false
-  has_unverified_claims: false
-  requires_pro: false
-  system_one_prompt: "Does the user prompt intend to execute merch designs (create-merch-designs)?"
+display_name: Create Merch Designs
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # Merch Designs — Artispreneur Skill Package
 
 > **Tagline:** Merch your fans actually want to wear.  
@@ -139,3 +124,10 @@ The agent executes the required tool call (e.g. `create_document`), linking the 
 
 ---
 *Artispreneur Skill Specification · Version 1.0.0 · Art Means Business.*
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

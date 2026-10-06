@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "id": "artispreneur.career-strategist",
+  "name": "Career Strategist",
+  "version": "0.1.0",
+  "description": "Benchmark artist career stage, formulate actionable 30/60/90-day milestone roadmaps, diagnose growth bottlenecks, and write comprehensive music business plans.",
+  "entrypoint": {
+    "type": "http",
+    "openapi": "api/openapi.yaml",
+    "base_path": "/v1/career"
+  },
+  "capabilities": [
+    "milestone_roadmapping",
+    "bottleneck_diagnosis",
+    "weekly_win_structuring",
+    "music_business_plan_authoring",
+    "career_stage_benchmarking"
+  ],
+  "inputs": {
+    "schema": "schemas/career-strategist-intake.schema.json",
+    "files": [
+      "reference_documents",
+      "audio_files",
+      "metadata_exports",
+      "credentials_ref"
+    ]
+  },
+  "outputs": [
+    "summary.md",
+    "deliverables.json",
+    "provenance.json"
+  ],
+  "permissions": {
+    "default": "deny",
+    "network": "scoped",
+    "filesystem": "workspace_scoped",
+    "external_writes": "approval_required",
+    "deployment": "approval_required"
+  },
+  "skills": [
+    "weekly-win-plan",
+    "artist-goals",
+    "write-a-business-plan"
+  ],
+  "subagents": [
+    "roadmap-architect",
+    "bottleneck-diagnostician",
+    "business-plan-writer",
+    "weekly-priority-coach",
+    "quality-reviewer"
+  ],
+  "security": {
+    "secret_policy": "environment_or_secret_manager_only",
+    "pii_policy": "least_privilege_and_publication_allowlist",
+    "audit_log": true
+  },
+  "compatibility": {
+    "harness": "portable",
+    "mcp": "Model Context Protocol",
+    "runtime": "node>=20"
+  }
+}

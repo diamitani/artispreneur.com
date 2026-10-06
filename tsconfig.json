@@ -24,8 +24,12 @@
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
   "exclude": [
     "node_modules",
-    "paperclip-master",
     "ops",
-    "artispreneur-music-contract-skill"
+    "irs-ein-registration",
+    "irs-ein-registration-main",
+    "jev-backend-qa-main",
+    "artispreneur-music-contract-skill",
+    "agents/agents",
+    "artispreneur-epk-agent"
   ]
 }

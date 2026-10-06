@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "id": "artispreneur.legal-business-setup-agent",
+  "name": "Legal & Entity Setup Agent",
+  "version": "0.1.0",
+  "description": "Guide artists through LLC formation, $0 IRS EIN registration, PRO affiliation (ASCAP/BMI/SESAC), and royalty recovery without charging middleman markups.",
+  "entrypoint": {
+    "type": "http",
+    "openapi": "api/openapi.yaml",
+    "base_path": "/v1/legal-business"
+  },
+  "capabilities": [
+    "ein_registration_guidance",
+    "llc_formation_guidance",
+    "c_corp_guidance",
+    "pro_affiliation_guidance",
+    "track_registration",
+    "unclaimed_royalty_recovery",
+    "business_bank_account_setup"
+  ],
+  "inputs": {
+    "schema": "schemas/legal-business-setup-agent-intake.schema.json",
+    "files": [
+      "reference_documents",
+      "audio_files",
+      "metadata_exports",
+      "credentials_ref"
+    ]
+  },
+  "outputs": [
+    "summary.md",
+    "deliverables.json",
+    "provenance.json"
+  ],
+  "permissions": {
+    "default": "deny",
+    "network": "scoped",
+    "filesystem": "workspace_scoped",
+    "external_writes": "approval_required",
+    "deployment": "approval_required"
+  },
+  "skills": [
+    "legal-business-checklist",
+    "get-ein",
+    "create-llc",
+    "create-c-corp",
+    "register-with-pro",
+    "register-tracks-with-pro",
+    "claim-tracks-with-pro",
+    "open-business-bank-account"
+  ],
+  "subagents": [
+    "entity-formation-navigator",
+    "ein-guidance-specialist",
+    "pro-affiliation-counsel",
+    "catalog-royalty-safeguard",
+    "banking-compliance-advisor"
+  ],
+  "security": {
+    "secret_policy": "environment_or_secret_manager_only",
+    "pii_policy": "least_privilege_and_publication_allowlist",
+    "audit_log": true
+  },
+  "compatibility": {
+    "harness": "portable",
+    "mcp": "Model Context Protocol",
+    "runtime": "node>=20"
+  }
+}

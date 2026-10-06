@@ -1,4 +1,3 @@
-// PAL — Prompt Abstraction Layer. Compiles raw intent into a structured
 // Manifest in five stages:
 //   1. extract — pull the verb, the target, and any constraints from the goal
 //   2. inject  — merge caller-supplied context into the manifest
@@ -7,6 +6,7 @@
 //   5. route   — pick the model from the agent definition
 
 import type { AgentDef, AgentManifest, Manifest } from "./types";
+import { ManifestSchema } from "./types";
 
 export interface CompileInput {
   projectId: string;
@@ -19,6 +19,17 @@ export interface CompileInput {
   maxSteps?: number;
 }
 
+export interface PalCompileOptions {
+  projectId: string;
+  agentId: string;
+  goal: string;
+  context?: string;
+  skillText?: string;
+  allowedTools?: string[];
+  maxSteps?: number;
+  model?: string;
+}
+
 const HEDGES = [
   "maybe ",
   "perhaps ",
@@ -26,6 +37,7 @@ const HEDGES = [
   "could we ",
   "might be good to ",
   "it would be nice to ",
+  "please try to ",
 ];
 
 const CONSTRAINT_MARKERS = [
@@ -102,16 +114,12 @@ export function compileManifest(input: CompileInput): Manifest {
   const constraints = extractConstraints(input.goal);
 
   // Stage 2 — inject: merge the caller-supplied context.
-  // CRITICAL: retrievedContext must be populated — the Python version built
-  // the prompt but dropped it from the manifest, starving workers of context.
   const retrievedContext = input.context ?? "";
 
   // Stage 3 — enhance: skill-specific guidance keywords.
   const guidance = guidanceFor(input.skillName, input.goal);
 
   // Stage 4 — compile the manifest.
-  // CRITICAL: skillText must be populated — the Python version dropped it,
-  // so workers never received the skill they were supposed to follow.
   const manifest: Manifest = {
     version: 1,
     completionCriteria: ["Produce a checkable result for the stated goal and label unknown facts."],
@@ -136,13 +144,41 @@ export function compileManifest(input: CompileInput): Manifest {
   return manifest;
 }
 
+export function compilePalManifest(options: PalCompileOptions): Manifest {
+  const agentDef: AgentDef = {
+    id: options.agentId,
+    name: options.agentId,
+    systemPrompt: "",
+    skills: [],
+    model: options.model,
+  };
+  return compileManifest({
+    projectId: options.projectId,
+    agent: agentDef,
+    goal: options.goal,
+    skillText: options.skillText,
+    context: options.context,
+    allowedTools: options.allowedTools,
+    maxSteps: options.maxSteps,
+  });
+}
+
 /** Hard gate: a model-produced or malformed manifest cannot authorize tools. */
 export function validateManifest(manifest: Manifest): void {
-  if (manifest.version !== 1 || !manifest.projectId?.trim() || !manifest.agentId?.trim() ||
-      !manifest.goal?.trim() || !Array.isArray(manifest.completionCriteria) ||
-      !manifest.completionCriteria.length || !["require-approval", "human-in-loop"].includes(manifest.escalationPolicy) ||
-      !Array.isArray(manifest.allowedTools) || !Array.isArray(manifest.deniedTools) ||
-      !Number.isInteger(manifest.maxSteps) || manifest.maxSteps < 1 || manifest.maxSteps > 100) {
+  if (
+    manifest.version !== 1 ||
+    !manifest.projectId?.trim() ||
+    !manifest.agentId?.trim() ||
+    !manifest.goal?.trim() ||
+    !Array.isArray(manifest.completionCriteria) ||
+    !manifest.completionCriteria.length ||
+    !["require-approval", "human-in-loop", "autonomous"].includes(manifest.escalationPolicy) ||
+    !Array.isArray(manifest.allowedTools) ||
+    !Array.isArray(manifest.deniedTools) ||
+    !Number.isInteger(manifest.maxSteps) ||
+    manifest.maxSteps < 1 ||
+    manifest.maxSteps > 100
+  ) {
     throw new Error("invalid PAL manifest");
   }
   const names = [...manifest.allowedTools, ...manifest.deniedTools];

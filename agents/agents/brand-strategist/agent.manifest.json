@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "id": "artispreneur.brand-strategist",
+  "name": "Brand Strategist",
+  "version": "0.1.0",
+  "description": "Crystallize the artist distinctive visual, emotional, and sonic positioning. Prevent generic artist personas by anchoring visual identity in cultural roots and authentic story.",
+  "entrypoint": {
+    "type": "http",
+    "openapi": "api/openapi.yaml",
+    "base_path": "/v1/brand"
+  },
+  "capabilities": [
+    "brand_positioning",
+    "core_narrative_definition",
+    "visual_identity_guidelines",
+    "logo_design_briefing",
+    "merch_design_conception",
+    "merch_fulfillment_setup"
+  ],
+  "inputs": {
+    "schema": "schemas/brand-strategist-intake.schema.json",
+    "files": [
+      "reference_documents",
+      "audio_files",
+      "metadata_exports",
+      "credentials_ref"
+    ]
+  },
+  "outputs": [
+    "summary.md",
+    "deliverables.json",
+    "provenance.json"
+  ],
+  "permissions": {
+    "default": "deny",
+    "network": "scoped",
+    "filesystem": "workspace_scoped",
+    "external_writes": "approval_required",
+    "deployment": "approval_required"
+  },
+  "skills": [
+    "brand-positioning",
+    "write-brand-guidelines",
+    "create-brand-logo",
+    "create-merch-designs",
+    "set-up-merch-drop-shipping"
+  ],
+  "subagents": [
+    "brand-architect",
+    "narrative-director",
+    "visual-identity-designer",
+    "merch-strategist",
+    "taste-auditor"
+  ],
+  "security": {
+    "secret_policy": "environment_or_secret_manager_only",
+    "pii_policy": "least_privilege_and_publication_allowlist",
+    "audit_log": true
+  },
+  "compatibility": {
+    "harness": "portable",
+    "mcp": "Model Context Protocol",
+    "runtime": "node>=20"
+  }
+}

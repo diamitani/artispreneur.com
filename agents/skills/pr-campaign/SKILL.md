@@ -1,11 +1,10 @@
 ---
-skill_id: pr-campaign
-title: PR Campaign Build
-owner_agent: pr-manager
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: pr-campaign
+display_name: Pr Campaign
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — PR Campaign Build
 
 ## Purpose
@@ -45,3 +44,10 @@ release_or_milestone='new single Firelight'; target_channels=[blog, podcast]
 ```
 {timeline:[{week:1,label:'intro',action:'send intro email'}, {week:2,label:'follow_up',...}], next_action: 'Build blog target list via outreach-manager'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "id": "artispreneur.skill.knowledge-ingestion",
+  "name": "Knowledge Ingestion",
+  "version": "0.1.0",
+  "entrypoint": {
+    "type": "tool",
+    "name": "knowledge-ingestion"
+  },
+  "input_contract": "../../schemas/artist-success-orchestrator-intake.schema.json",
+  "output_contract": {
+    "type": "object",
+    "required": [
+      "job_id",
+      "status",
+      "artifacts",
+      "provenance",
+      "warnings"
+    ]
+  },
+  "permissions": {
+    "network": "scoped_read",
+    "writes": "job_artifacts_only",
+    "side_effects": "denied"
+  }
+}

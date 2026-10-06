@@ -1,0 +1,148 @@
+{
+  "status": "ready",
+  "gates": {
+    "G1": "pass",
+    "G2": "pass",
+    "G3": "pass",
+    "G4": "pass",
+    "G5": "pass",
+    "G6": "pass",
+    "G7": "pass"
+  },
+  "verdict": "PASS",
+  "readiness": {
+    "foundation": [
+      {
+        "item": "Identity + confirmed booking email",
+        "ok": true,
+        "evidence": "Nova Reyes · nova.reyes@fixtures.artistepks.com · confirmed=True"
+      },
+      {
+        "item": "Press photo",
+        "ok": true,
+        "evidence": "landscape photo supplied"
+      },
+      {
+        "item": "Latest release",
+        "ok": true,
+        "evidence": "Coral Static · 2026-08-22"
+      },
+      {
+        "item": "A place to listen",
+        "ok": true,
+        "evidence": "2 streaming link(s)"
+      },
+      {
+        "item": "Real bio (artist's words + audited copy)",
+        "ok": true,
+        "evidence": "G3 pass; statement/facts ok"
+      }
+    ],
+    "foundation_W": 1.0,
+    "multipliers": {
+      "stats": true,
+      "press": true,
+      "live": true,
+      "rider": true,
+      "discography": true,
+      "engagement": true,
+      "credits": true,
+      "portrait": true,
+      "sound": true
+    },
+    "multipliers_counted": true,
+    "views": {
+      "booking": {
+        "score": 100,
+        "tier": "Label-Grade",
+        "audience_requirement": "real shows (Q-PERF or highlights) and a complete technical rider",
+        "audience_requirement_met": true,
+        "capped_at_89": false
+      },
+      "media": {
+        "score": 100,
+        "tier": "Label-Grade",
+        "audience_requirement": "a real press quote",
+        "audience_requirement_met": true,
+        "capped_at_89": false
+      },
+      "brand": {
+        "score": 100,
+        "tier": "Label-Grade",
+        "audience_requirement": "an Engagement Score (2+ platforms with data)",
+        "audience_requirement_met": true,
+        "capped_at_89": false
+      },
+      "general": {
+        "score": 100,
+        "tier": "Label-Grade",
+        "audience_requirement": "a real press quote or real shows",
+        "audience_requirement_met": true,
+        "capped_at_89": false
+      }
+    },
+    "next_actions": [],
+    "all_actions": []
+  },
+  "pdf_pages": {
+    "booking": 4,
+    "media": 4,
+    "brand": 4,
+    "general": 3
+  },
+  "jev": {
+    "verdict": "PASS",
+    "reason": "no confirmed findings above threshold",
+    "judge": "none-needed",
+    "priors_verdict": "PASS",
+    "blockers": [],
+    "warnings": [],
+    "minors": [],
+    "adjudicated": [],
+    "checked": [
+      "G7 seven files",
+      "G7 hex colours within theme tokens",
+      "G7 contrast AA",
+      "content: placeholders",
+      "content: banned words",
+      "content: zero numbers",
+      "content: alt text, https links",
+      "content: head + a11y basics",
+      "content: private data stays private",
+      "G4 counts in kit == state",
+      "G5 printed score == state score",
+      "G1 contact",
+      "G7 390 px, all views",
+      "G7 PDF pages per view"
+    ],
+    "not_checked": [
+      "G7 links return 200 (run with --check-links where the network allows)"
+    ],
+    "reverification_log": [],
+    "statement": "Verified: G7 seven files, G7 hex colours within theme tokens, G7 contrast AA, content: placeholders, content: banned words, content: zero numbers, content: alt text, https links, content: head + a11y basics, content: private data stays private, G4 counts in kit == state, G5 printed score == state score, G1 contact, G7 390 px, all views, G7 PDF pages per view. Not checked: G7 links return 200 (run with --check-links where the network allows)"
+  },
+  "inspect_images": [
+    "../examples/nova-reyes-fixture/output/inspect/mobile-booking.png",
+    "../examples/nova-reyes-fixture/output/inspect/mobile-media.png",
+    "../examples/nova-reyes-fixture/output/inspect/mobile-brand.png",
+    "../examples/nova-reyes-fixture/output/inspect/mobile-general.png",
+    "../examples/nova-reyes-fixture/output/inspect/pdf-booking-1.png",
+    "../examples/nova-reyes-fixture/output/inspect/pdf-booking-2.png",
+    "../examples/nova-reyes-fixture/output/inspect/pdf-booking-3.png",
+    "../examples/nova-reyes-fixture/output/inspect/pdf-booking-4.png",
+    "../examples/nova-reyes-fixture/output/inspect/pdf-media-1.png",
+    "../examples/nova-reyes-fixture/output/inspect/pdf-media-2.png",
+    "../examples/nova-reyes-fixture/output/inspect/pdf-media-3.png",
+    "../examples/nova-reyes-fixture/output/inspect/pdf-media-4.png",
+    "../examples/nova-reyes-fixture/output/inspect/pdf-brand-1.png",
+    "../examples/nova-reyes-fixture/output/inspect/pdf-brand-2.png",
+    "../examples/nova-reyes-fixture/output/inspect/pdf-brand-3.png",
+    "../examples/nova-reyes-fixture/output/inspect/pdf-brand-4.png",
+    "../examples/nova-reyes-fixture/output/inspect/pdf-general-1.png",
+    "../examples/nova-reyes-fixture/output/inspect/pdf-general-2.png",
+    "../examples/nova-reyes-fixture/output/inspect/pdf-general-3.png"
+  ],
+  "not_checked": [
+    "G7 links return 200 (run with --check-links where the network allows)"
+  ]
+}

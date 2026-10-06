@@ -1,0 +1,70 @@
+{
+ "name": "artispreneur",
+ "label": "Artispreneur",
+ "official": true,
+ "description": "Official Artispreneur kit theme (spec v1): white and parchment, red primary action, gold marks, Playfair Display / Inter.",
+ "bg": "#FFFFFF",
+ "accent": "#C0272D",
+ "on_accent": "#FFFFFF",
+ "palette": [
+  "#C0272D",
+  "#F5C100",
+  "#FFFFFF",
+  "#1A1A1A",
+  "#4A4A4A",
+  "#F9F6EF",
+  "#FFF8D6"
+ ],
+ "fonts_href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Playfair+Display:wght@400;700&display=swap",
+ "logo": "assets/brand/artispreneur_logo_primary.png",
+ "contrast_pairs": [
+  [
+   "#1A1A1A",
+   "#FFFFFF",
+   4.5,
+   "Body text on white"
+  ],
+  [
+   "#4A4A4A",
+   "#FFFFFF",
+   4.5,
+   "Gray text on white"
+  ],
+  [
+   "#4A4A4A",
+   "#F9F6EF",
+   4.5,
+   "Gray text on parchment"
+  ],
+  [
+   "#1A1A1A",
+   "#FFF8D6",
+   4.5,
+   "Ink on gold tint"
+  ],
+  [
+   "#FFFFFF",
+   "#C0272D",
+   4.5,
+   "White on red button"
+  ],
+  [
+   "#FFFFFF",
+   "#1A1A1A",
+   4.5,
+   "White on ink booking band"
+  ],
+  [
+   "#C0272D",
+   "#FFFFFF",
+   4.5,
+   "Red labels and links on white"
+  ],
+  [
+   "#C0272D",
+   "#F9F6EF",
+   4.5,
+   "Red labels and links on parchment"
+  ]
+ ]
+}
