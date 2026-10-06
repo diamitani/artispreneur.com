@@ -329,6 +329,50 @@ async function runTests() {
     fsMod.rmSync(dir, { recursive: true, force: true });
   }
 
+  // Storage usage must come from the real rows (the counter used to double count the first upload).
+  const { computeStorageUsedBytes, adjustUserStorageUsed, getUserStorageQuota } = await import("../../lib/catana/storage");
+  function fakeDb(data: { tracks: Record<string, unknown>[]; assets: Record<string, unknown>[]; profile?: Record<string, unknown> | null }, opts: { failRows?: boolean } = {}) {
+    const updates: Record<string, unknown>[] = [];
+    const rows = (table: string) => (table === "catalog_tracks" ? data.tracks : table === "catalog_assets" ? data.assets : []);
+    const client = {
+      updates,
+      from: (table: string) => ({
+        select: () => ({
+          eq: () => ({
+            limit: async () => (opts.failRows ? { data: null, error: { message: "boom" } } : { data: rows(table), error: null }),
+            maybeSingle: async () => ({ data: table === "profiles" ? data.profile ?? null : null, error: null }),
+          }),
+        }),
+        update: (patch: Record<string, unknown>) => ({ eq: async () => { updates.push(patch); return { error: null }; } }),
+      }),
+    };
+    return client as never as import("@supabase/supabase-js").SupabaseClient & { updates: Record<string, unknown>[] };
+  }
+
+  const MB = 1024 * 1024;
+  const oneTrack = fakeDb({
+    tracks: [{ audio_file_url: "u/a.wav", audio_file_size: 864044 }],
+    assets: [{ file_url: "u/a.wav", file_size_bytes: 864044 }], // the master's own asset row
+    profile: { tier: "free", storage_used_bytes: 0 },
+  });
+  assert((await computeStorageUsedBytes(oneTrack, "u")) === 864044, "One track plus its own master asset row counts once, not twice");
+
+  const withExtras = fakeDb({
+    tracks: [{ audio_file_url: "u/a.wav", audio_file_size: 3 * MB }, { audio_file_url: null, audio_file_size: null }],
+    assets: [{ file_url: "u/a.wav", file_size_bytes: 3 * MB }, { file_url: "u/assets/contract.pdf", file_size_bytes: 1 * MB }],
+  });
+  assert((await computeStorageUsedBytes(withExtras, "u")) === 4 * MB, "Extra assets (contracts, artwork) add to usage; link-only tracks add nothing");
+
+  const emptied = fakeDb({ tracks: [], assets: [], profile: { tier: "free", storage_used_bytes: 864044 } });
+  assert((await getUserStorageQuota(emptied, "u")).usedBytes === 0, "A stale counter heals to 0 once every track is deleted");
+
+  const persisted = fakeDb({ tracks: [{ audio_file_url: "u/a.wav", audio_file_size: 864044 }], assets: [], profile: { tier: "free", storage_used_bytes: 0 } });
+  const returnedUsed = await adjustUserStorageUsed(persisted, "u", 864044);
+  assert(returnedUsed === 864044 && persisted.updates[0]?.storage_used_bytes === 864044, "Refresh ignores the delta and saves the real total (no double count on first upload)");
+
+  const unreadable = fakeDb({ tracks: [], assets: [], profile: { tier: "free", storage_used_bytes: 5 * MB } }, { failRows: true });
+  assert((await computeStorageUsedBytes(unreadable, "u")) === null && (await getUserStorageQuota(unreadable, "u")).usedBytes === 5 * MB, "If rows cannot be read, the stored counter is used as a fallback");
+
   // Bucket helper: must throw (not return a bucket that does not exist) when nothing is usable.
   const failingClient = {
     storage: {
