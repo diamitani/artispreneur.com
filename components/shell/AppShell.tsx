@@ -14,9 +14,9 @@ import { CommandPalette, type PaletteSkill } from "./CommandPalette";
 /**
  * App Shell v2 — the frame around every signed-in page.
  *
- * Desktop: left rail with the five IA sections; the active section expands
+ * Desktop: left rail with the four IA sections; the active section expands
  * to show its pages. Top bar: section name, ⌘K search, "Ask Artie".
- * Mobile: compact top bar + a bottom tab bar with the same five sections
+ * Mobile: compact top bar + a bottom tab bar with the same four sections
  * (thumb-reachable, 390px-safe).
  */
 export function AppShell({
@@ -124,7 +124,7 @@ export function AppShell({
       {!immersive && (
       <nav
         aria-label="Primary"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         {IA_SECTIONS.map((s) => {
           const Icon = SECTION_ICONS[s.id];
@@ -137,7 +137,7 @@ export function AppShell({
               className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold", on ? "text-brand" : "text-ink-faint")}
             >
               <Icon className="h-6 w-6" weight={on ? "fill" : "regular"} />
-              {s.label}
+              {s.shortLabel}
             </Link>
           );
         })}
@@ -170,7 +170,7 @@ function SidebarBody({
 
       <div className="px-3 pb-2">
         <Link
-          href="/app/marketplace"
+          href="/app/shop"
           className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-brand text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
         >
           Run a skill

@@ -12,6 +12,7 @@ import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 const ALL_NAV = [
   { label: "How it works", href: "/#how" },
   { label: "Tools", href: "/services" },
+  { label: "Contracts", href: "/contracts" },
   { label: "Prompts", href: "/prompts" },
   { label: "Artists", href: "/artists" },
   { label: "Directory", href: "/directory" },

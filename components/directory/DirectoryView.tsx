@@ -15,7 +15,7 @@ import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 export type DirectoryAccessTier = "public" | "paid";
 
 export const PUBLIC_DIRECTORY_PATH = "/directory";
-export const APP_DIRECTORY_PATH = "/app/marketplace/directory";
+export const APP_DIRECTORY_PATH = "/app/shop/directory";
 
 /**
  * Industry directory — shared server component.
@@ -23,7 +23,7 @@ export const APP_DIRECTORY_PATH = "/app/marketplace/directory";
  * If the database is unreachable we say so — never substitute sample listings.
  *
  * Rendered in two places: the public marketing page (/directory) and inside
- * the signed-in app shell (/app/marketplace/directory), so artists never
+ * the signed-in app shell (/app/shop/directory), so artists never
  * leave the sidebar. `inApp` swaps links to stay inside the app.
  */
 export async function DirectoryView({ category, inApp = false }: { category?: string; inApp?: boolean }) {

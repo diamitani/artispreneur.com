@@ -78,7 +78,7 @@ export default async function AgentsPage() {
               <ButtonLink href="/app" variant="gold">
                 <ChatCircleDots className="h-4 w-4" weight="fill" /> Ask Artie
               </ButtonLink>
-              <ButtonLink href="/app/marketplace" variant="secondary" className="border-transparent">
+              <ButtonLink href="/app/shop" variant="secondary" className="border-transparent">
                 Browse skills
               </ButtonLink>
             </div>

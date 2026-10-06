@@ -10,6 +10,7 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
     links: [
       { label: "How it works", href: "/#how" },
       { label: "Tools", href: "/services" },
+      { label: "Contract templates", href: "/contracts" },
       { label: "Pricing", href: "/pricing" },
       { label: "For managers & labels", href: "/for-managers" },
     ],

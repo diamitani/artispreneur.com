@@ -161,6 +161,10 @@ const ENDPOINT_LIMITS: Record<string, { minute: number; hour: number }> = {
   "catalog-import": { minute: 10, hour: 100 },
   "catalog-ingest": { minute: 10, hour: 100 },
   "catalog-webhook": { minute: 5, hour: 30 },
+  // The Artist Vault: contract saves and signed-copy uploads, and the
+  // AI "Draft with Artie" pass (a model call per request, so much tighter).
+  "vault-contracts": { minute: 20, hour: 200 },
+  "vault-contracts-ai": { minute: 3, hour: 20 },
 };
 
 /**
