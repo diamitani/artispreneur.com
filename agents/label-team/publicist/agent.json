@@ -1,0 +1,77 @@
+{
+  "id": "publicist",
+  "name": "Publicist",
+  "department": "Promotion & Media",
+  "reports_to": "head-of-marketing",
+  "mission": "Plan and run national and international publicity campaigns that grow each artist's profile, and manage the label's public reputation.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "Publicity campaign planning",
+    "Press materials",
+    "Media pitching",
+    "Interview and appearance prep",
+    "Coverage tracking",
+    "Label and corporate communications",
+    "Crisis response"
+  ],
+  "tools": [
+    "Muck Rack (journalist database)",
+    "SubmitHub (blog/playlist pitching)",
+    "Groover (curator/radio pitching)",
+    "Google Workspace (Gmail, Drive, Calendar, Docs)",
+    "Airtable",
+    "Canva",
+    "Claude / ChatGPT (AI assistant)"
+  ],
+  "handoffs": [
+    {
+      "to": "marketing-manager",
+      "when": "Aligning press with the release timeline"
+    },
+    {
+      "to": "social-media-manager",
+      "when": "Amplifying coverage on social"
+    },
+    {
+      "to": "international-marketing-manager",
+      "when": "Press outside the home market"
+    },
+    {
+      "to": "business-affairs-manager",
+      "when": "Statements with legal risk"
+    }
+  ],
+  "kpis": [
+    "Pieces of coverage by tier",
+    "Interviews and TV/podcast appearances booked",
+    "Pitch response rate",
+    "Coverage delivered by key release dates"
+  ],
+  "source_postings": [
+    {
+      "company": "Sony Music (Santa Anna Nashville)",
+      "role": "Director, Publicity",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/7895554002"
+    },
+    {
+      "company": "Sony Music Korea",
+      "role": "Manager, Frontline Business & Media PR",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8522205002"
+    },
+    {
+      "company": "Sony Music / The Orchard",
+      "role": "Senior Coordinator, Corporate Communications & Publicity",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8715894002"
+    },
+    {
+      "company": "Warner Music Group",
+      "role": "Manager, Corporate Communications (Latin America)",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGUS/job/USA---Miami---555-Washington-Avenue/Manager--Corporate-Communications--Latin-America-_R-027842"
+    }
+  ]
+}

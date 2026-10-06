@@ -126,7 +126,7 @@ export default function CatalogClient({
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              Catana Music Catalogue
+              Artispreneur Music Catalogue
             </h1>
             <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">
               {totalTracks} Tracks
@@ -305,7 +305,7 @@ export default function CatalogClient({
           </h3>
           <p className="mx-auto mt-1 max-w-sm text-xs text-ink-soft">
             {tracks.length === 0
-              ? "Upload your master audio files (WAV, MP3, FLAC). Catana will extract all metadata, calculate completeness, and check sync readiness automatically."
+              ? "Upload your master audio files (WAV, MP3, FLAC). Artispreneur will extract all metadata, calculate completeness, and check sync readiness automatically."
               : "Try adjusting your search query or filters to find what you are looking for."}
           </p>
           {tracks.length === 0 && (

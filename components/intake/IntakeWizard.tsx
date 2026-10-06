@@ -670,7 +670,7 @@ export default function IntakeWizard() {
   /* ------------------------------- ROADMAP ------------------------------ */
   if (stage === "roadmap") {
     const moves = buildMoves(answers);
-    const saveHref = saveState === "saved" ? "/app/overview" : "/signup?next=/intake";
+    const saveHref = saveState === "saved" ? "/app/home" : "/signup?next=/intake";
     const name = answers[0];
 
     return (

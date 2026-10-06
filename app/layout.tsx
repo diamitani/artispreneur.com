@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
+import TrackBeacon from "@/components/TrackBeacon";
 import { RevenueCatProvider } from "@/components/billing/RevenueCatProvider";
 import { PostHogProvider } from "@/lib/analytics/posthog-provider";
 import "./globals.css";
@@ -23,11 +24,11 @@ const display = Playfair_Display({
 
 export const metadata: Metadata = {
   title: {
-    default: "Artispreneur — The Music Business Operating System",
+    default: "Artispreneur — Organize and grow your music career",
     template: "%s | Artispreneur",
   },
   description:
-    "The music business operating system for artists, managers, and labels. AI-powered catalog management, automated split sheets, royalty tracking, 138k+ industry directory, and academy.",
+    "Keep your contracts, press kit and contacts in one place. Get help with everyday music-business tasks, learn what you need to know, and find the right people. Free to start.",
 };
 
 export default function RootLayout({
@@ -55,6 +56,7 @@ export default function RootLayout({
           </RevenueCatProvider>
         </PostHogProvider>
         <Analytics />
+        <TrackBeacon />
       </body>
     </html>
   );

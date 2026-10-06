@@ -17,6 +17,7 @@ import StorageQuotaGauge from "@/components/catalog/StorageQuotaGauge";
 import { StorageQuota, CatalogTrack } from "@/components/catalog/types";
 import { parseFilenameHeuristics } from "@/lib/catana/audio-parser";
 import { identifyDspPlatform } from "@/lib/catana/dsp-platform";
+import { uploadCatalogAudio } from "@/lib/catana/client-upload";
 
 interface DedicatedUploadClientProps {
   storageQuota: StorageQuota | null;
@@ -99,42 +100,29 @@ export default function DedicatedUploadClient({
     setErrorMessage(null);
     setStep("uploading_storage");
 
-    const formData = new FormData();
-    formData.append("file", file);
-    if (title.trim()) formData.append("title", title.trim());
-    if (artist.trim()) formData.append("artist", artist.trim());
-    formData.append("status", status);
-    if (isrc.trim()) formData.append("isrc", isrc.trim());
-
-    const t1 = setTimeout(() => setStep("extracting_audio"), 900);
-    const t2 = setTimeout(() => setStep("evaluating_ai"), 1800);
-    const t3 = setTimeout(() => setStep("persisting"), 2700);
+    const timers: ReturnType<typeof setTimeout>[] = [];
 
     try {
-      const response = await fetch("/api/catalog/upload", {
-        method: "POST",
-        body: formData,
-      });
+      const data = await uploadCatalogAudio(
+        file,
+        { title: title.trim(), artist: artist.trim(), isrc: isrc.trim(), status },
+        {
+          onUploaded: () => {
+            setStep("extracting_audio");
+            timers.push(setTimeout(() => setStep("evaluating_ai"), 900));
+            timers.push(setTimeout(() => setStep("persisting"), 1800));
+          },
+        }
+      );
 
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Upload failed");
-      }
-
-      setUploadedTrack(data.track);
-      if (data.storage) setQuota(data.storage);
+      setUploadedTrack(data.track as unknown as typeof uploadedTrack);
+      if (data.storage) setQuota(data.storage as unknown as typeof quota);
       setStep("success");
     } catch (err) {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
       setStep("error");
       setErrorMessage(err instanceof Error ? err.message : "Upload and extraction failed.");
+    } finally {
+      timers.forEach(clearTimeout);
     }
   };
 
@@ -226,7 +214,7 @@ export default function DedicatedUploadClient({
                 Track Registered & Saved to Catalogue
               </h3>
               <p className="mt-1 text-sm text-ink-soft">
-                &ldquo;{uploadedTrack.title}&rdquo; is now stored and analyzed in Catana.
+                &ldquo;{uploadedTrack.title}&rdquo; is now stored and analyzed in your Artispreneur catalogue.
               </p>
             </div>
 
@@ -390,7 +378,7 @@ export default function DedicatedUploadClient({
                   <span>
                     {step === "uploading_storage" && "1/4 Storing audio master into Supabase storage..."}
                     {step === "extracting_audio" && "2/4 Extracting audio headers, duration, BPM, Key..."}
-                    {step === "evaluating_ai" && "3/4 Catana TypeSafe AI evaluating completeness & sync rights..."}
+                    {step === "evaluating_ai" && "3/4 TypeSafe AI evaluating completeness & sync rights..."}
                     {step === "persisting" && "4/4 Persisting track & linking catalog assets..."}
                   </span>
                 </div>
@@ -416,7 +404,7 @@ export default function DedicatedUploadClient({
                 <span>Paste Streaming Track URL</span>
               </div>
               <p className="text-xs text-ink-soft">
-                Enter any public SoundCloud, YouTube, or Spotify link. Catana automatically extracts the title, artist, cover art, and checks for uncollected PRO royalties.
+                Enter any public SoundCloud, YouTube, or Spotify link. Artispreneur automatically extracts the title, artist, cover art, and checks for uncollected PRO royalties.
               </p>
 
               <div className="relative pt-1">

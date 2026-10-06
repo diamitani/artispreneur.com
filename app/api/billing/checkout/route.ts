@@ -9,7 +9,7 @@ import { trackAndFlush } from "@/lib/analytics/posthog-server";
 //   getProduct(slug) -> Product | undefined
 //   Product: { slug, name, billingModel: "one-time" | "subscription",
 //              stripePriceId: string | null, amountCents, currency }
-import { getProduct, isFreeSkillProduct, resolveProductSlug, ALL_ACCESS_SLUG } from "@/lib/products";
+import { getProduct, isFreeSkillProduct, resolveProductSlug } from "@/lib/products";
 
 /**
  * POST /api/billing/checkout — create a Stripe Checkout Session for a product.
@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
       { status: 401 },
     );
   }
-  const rate = checkEndpointRateLimit(user.id, "billing-checkout");
+  const rate = await checkEndpointRateLimit(user.id, "billing-checkout");
   if (!rate.allowed) {
     return NextResponse.json(
       {
@@ -85,7 +85,8 @@ export async function POST(req: NextRequest) {
 
   const isSubscription = product.billingModel === "subscription";
   const mode = isSubscription ? "subscription" : "payment";
-  const recurringInterval: "year" | "month" = product.slug === ALL_ACCESS_SLUG ? "year" : "month";
+  // Every subscription bills monthly: All-Access $9.99/mo, Label $99/mo per seat.
+  const recurringInterval = "month" as const;
 
   const lineItem = product.stripePriceId
     ? { price: product.stripePriceId, quantity: 1 }

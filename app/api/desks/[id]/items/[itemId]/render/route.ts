@@ -20,7 +20,7 @@ export async function POST(_req: NextRequest, { params }: Params) {
   if (ctx instanceof NextResponse) return ctx;
   const { sb, user } = ctx;
 
-  const rate = checkEndpointRateLimit(user.id, "services-run");
+  const rate = await checkEndpointRateLimit(user.id, "services-run");
   if (!rate.allowed) {
     return NextResponse.json({ error: `Too many renders. Try again in ${rate.retryAfterSeconds}s.` }, { status: 429 });
   }

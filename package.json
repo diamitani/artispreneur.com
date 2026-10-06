@@ -4,14 +4,27 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "tsx scripts/build-agents.ts",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
     "precommit": "bash scripts/check-dead-tokens.sh",
-    "test": "tsx --conditions=react-server tests/catana-dsp-e2e.ts && tsx --conditions=react-server scripts/qa/catana-qa.ts && node tests/harness/hub.test.mjs && tsx tests/skills-load.test.ts",
+    "test": "tsx --conditions=react-server tests/catana-dsp-e2e.ts && tsx --conditions=react-server scripts/qa/catana-qa.ts && tsx tests/harness/hub.test.mjs && tsx scripts/build-agents.ts --check && node --experimental-test-module-mocks --conditions=react-server --import tsx --test tests/harness/execute-route.test.mts && tsx --test tests/harness/agents.test.ts tests/epk/epk-builder.test.ts tests/one-must-act.test.ts tests/skills-load.test.ts tests/library-home.test.ts tests/start-your-label.test.ts tests/export-pack.test.ts tests/gpt-connection.test.ts tests/contacts.test.ts tests/artist-listings.test.ts tests/formation.test.ts",
     "evals": "tsx scripts/evals/run.ts",
+    "evals:runtime": "tsx scripts/evals/runtime.ts",
     "rag:export": "tsx scripts/rag/export-corpus.ts",
-    "rag:eval": "tsx scripts/rag/eval-rag.ts"
+    "rag:eval": "tsx scripts/rag/eval-rag.ts",
+    "test:epk": "tsx --test tests/epk/epk-builder.test.ts",
+    "test:epk:render": "tsx tests/epk/render-check.ts",
+    "test:oma": "tsx --test tests/one-must-act.test.ts",
+    "prompts:build": "tsx scripts/build-prompt-library.ts",
+    "export:build": "tsx scripts/build-portable-skills.ts",
+    "test:e2e": "playwright test",
+    "agents:build": "tsx scripts/build-agents.ts",
+    
+"epk:preview": "tsx scripts/build-epk-preview.ts",
+"epk:build": "tsx scripts/build-epk-kit.ts",
+    "test:ledger-sql": "bash tests/harness/ledger-sql.test.sh"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.81",
@@ -43,6 +56,7 @@
     "zod": "^4.6.5"
   },
   "devDependencies": {
+    "@playwright/test": "^1.49.1",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",

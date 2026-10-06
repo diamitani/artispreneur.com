@@ -12,7 +12,7 @@ import {
 import { getService, getServiceSlugs, getCourse } from "@/lib/content";
 import { MARKETING_SLUG_MAP } from "@/lib/products";
 import { getSkill, getSkills, skillMarkdown, type Skill } from "@/lib/skills/catalog";
-import { getFlagshipSkills, isFlagshipSkill } from "@/lib/skills/flagship";
+import { getFlagshipSkills } from "@/lib/skills/flagship";
 import { DESKS } from "@/lib/desks/config";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { CourseCard } from "@/components/marketing/CourseCard";
@@ -61,9 +61,10 @@ function Block({ icon: I, title, children }: { icon: typeof CheckCircle; title: 
 function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: boolean }) {
   const accent = categoryAccent(skill.category);
   const desk = DESKS[skill.desk];
-  const flagship = isFlagshipSkill(skill.slug);
-  const related = (flagship ? getFlagshipSkills() : getSkills())
-    .filter((s) => s.category === skill.category && s.slug !== skill.slug && (flagship ? isFlagshipSkill(s.slug) : true))
+  // Every catalog skill is runnable; related = same category, featured first.
+  const related = [...getFlagshipSkills(), ...getSkills()]
+    .filter((s, i, all) => all.findIndex((x) => x.slug === s.slug) === i)
+    .filter((s) => s.category === skill.category && s.slug !== skill.slug)
     .slice(0, 3);
 
   return (
@@ -73,23 +74,7 @@ function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: bo
           Artist Shop
         </Link>{" "}
         / <span style={{ color: accent }}>{skill.category}</span>
-        {!flagship && (
-          <>
-            {" "}
-            / <span className="font-semibold text-amber-800">Lab</span>
-          </>
-        )}
       </nav>
-
-      {!flagship && (
-        <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <strong>Lab — coming soon.</strong> Not in the weekend flagship set and not runnable from &quot;Run it&quot; yet.{" "}
-          <Link href="/services#request-skill" className="font-semibold underline">
-            Request this skill
-          </Link>{" "}
-          so we prioritize the next Lab drop — or browse the 12 flagship skills.
-        </p>
-      )}
 
       {lockedDownload && (
         <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">

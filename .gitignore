@@ -4,6 +4,18 @@ node_modules/
 .DS_Store
 next-env.d.ts
 tsconfig.tsbuildinfo
+
+# Environment & Supabase
 .env.local
 .env*.local
 supabase/.temp/
+
+# Lead scrapers & Python cache
+lead-scrapers/.env
+lead-scrapers/cache/
+lead-scrapers/output/
+__pycache__/
+
+# EPK build & render output
+epk-out/
+tests/epk/.render/

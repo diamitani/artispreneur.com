@@ -5,6 +5,7 @@ import { routeWithJev } from "@/lib/rostr/jev";
 import { compileManifest, validateManifest } from "@/lib/rostr/pal";
 import { hubForUser } from "@/lib/rostr/hub";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
+import { textWorkerEligible } from "@/lib/rostr/text-worker";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "unknown_skill" }, { status: 404 });
   }
   // Reserving a run is bounded even though no worker or user credit is spent.
-  const rate = checkEndpointRateLimit(user.id, "services-run");
+  const rate = await checkEndpointRateLimit(user.id, "services-run");
   if (!rate.allowed) return NextResponse.json({ error: "rate_limited" }, {
     status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) },
   });
@@ -70,8 +71,12 @@ export async function POST(req: NextRequest) {
       allowedTools: [], maxSteps: 12,
     }), routing.skill);
     validateManifest(manifest);
-    const run = await hubForUser(user.id).createRun("artispreneur", agent, goal, routing.skill.id, manifest);
-    return NextResponse.json({ run_id: run.id, status: run.status, skill: routing.skill.id, routing_model: routing.model, execution: "unavailable" }, { status: 201 });
+    const hub = hubForUser(user.id);
+    const run = await hub.createRun("artispreneur", agent, goal, routing.skill.id, manifest);
+    await hub.checkpoint("artispreneur", run.id, "reserved", { skill: routing.skill.id }).catch(() => undefined);
+    // "available" = POST /api/harness/runs/{run_id}/execute will run it now.
+    const execution = textWorkerEligible(routing.skill, manifest) ? "available" : "unavailable";
+    return NextResponse.json({ run_id: run.id, status: run.status, skill: routing.skill.id, routing_model: routing.model, execution }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "harness_storage_unavailable" }, { status: 503 });
   }

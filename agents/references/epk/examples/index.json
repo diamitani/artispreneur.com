@@ -1,0 +1,21 @@
+{
+  "about": "EPK design example library. The EPK builder agent reads this before designing or redesigning a template. Add a new entry every time you find or make an EPK design worth learning from. See README.md.",
+  "examples": [
+    {
+      "id": "signal-v2",
+      "name": "Signal (EPK Design System v2)",
+      "status": "in-engine",
+      "path": "signal-v2/example.html",
+      "notes": "signal-v2/notes.md",
+      "best_for": [
+        "general",
+        "booking",
+        "media",
+        "brand",
+        "one_sheeter"
+      ],
+      "look": "Dark, black-and-white photography, one loud accent color, huge uppercase name, scrolling ticker",
+      "engine_template": "lib/epk/epk-builder-engine.ts \u2192 generateEpkHtml"
+    }
+  ]
+}

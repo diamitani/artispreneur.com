@@ -4,25 +4,28 @@ import {
   getRequestUser,
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
-import { extractAudioMetadata } from "@/lib/catana/audio-parser";
-import { evaluateCatanaTrack } from "@/lib/catana/typesafe";
+import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import {
+  AudioStorageUnavailableError,
   ensureAudioBucket,
   getUserStorageQuota,
-  adjustUserStorageUsed,
   ALLOWED_AUDIO_MIMES,
 } from "@/lib/catana/storage";
+import { finalizeCatalogUpload } from "@/lib/catana/finalize-upload";
+import {
+  UploadStatusSchema,
+  isSupportedAudioFile,
+  safeUploadFileName,
+} from "@/lib/catana/upload-flow";
 
 export const runtime = "nodejs";
 
-function safeFileName(name: string): string {
-  return name
-    .normalize("NFKD")
-    .replace(/[^a-zA-Z0-9._-]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 100) || "audio-track";
-}
-
+/**
+ * POST /api/catalog/upload — legacy multipart upload, for small files only.
+ * Vercel rejects request bodies above ~4.5 MB, so the app uses the direct flow
+ * (/api/catalog/upload/sign + /complete) for real masters. Kept for API clients
+ * that already post multipart/form-data.
+ */
 export async function POST(req: NextRequest) {
   if (!isSupabaseConfigured()) {
     return NextResponse.json(
@@ -34,6 +37,14 @@ export async function POST(req: NextRequest) {
   const user = await getRequestUser();
   if (!user) {
     return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+  }
+
+  const rate = await checkEndpointRateLimit(user.id, "catalog-upload");
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: `Too many uploads (${rate.window} window). Try again in ${rate.retryAfterSeconds}s.` },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
   }
 
   let form: FormData;
@@ -51,29 +62,24 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Audio file is required." }, { status: 422 });
   }
 
-  const userTitle = typeof form.get("title") === "string" ? String(form.get("title")).trim() : "";
-  const userArtist = typeof form.get("artist") === "string" ? String(form.get("artist")).trim() : "";
-  const userStatus = (form.get("status") as "draft" | "unreleased" | "released") || "draft";
-  const userIsrc = typeof form.get("isrc") === "string" ? String(form.get("isrc")).trim() : "";
+  const text = (key: string) => (typeof form.get(key) === "string" ? String(form.get(key)).trim() : "");
+  const statusParse = UploadStatusSchema.safeParse(text("status") || "draft");
+  if (!statusParse.success) {
+    return NextResponse.json({ error: "Status must be draft, unreleased or released." }, { status: 422 });
+  }
 
   const mimeType = file.type || "audio/mpeg";
   const fileName = file.name || "track.mp3";
-  const extension = fileName.split(".").pop()?.toLowerCase() || "mp3";
 
-  // Check valid audio extension & mime
-  const validExtensions = ["mp3", "wav", "flac", "aiff", "aif", "m4a", "ogg", "aac"];
-  if (!validExtensions.includes(extension) && !ALLOWED_AUDIO_MIMES.includes(mimeType)) {
+  if (!isSupportedAudioFile(fileName, mimeType, ALLOWED_AUDIO_MIMES)) {
     return NextResponse.json(
-      {
-        error: `Unsupported audio format (.${extension}). Please upload MP3, WAV, FLAC, AIFF, or M4A.`,
-      },
+      { error: "Unsupported audio format. Please upload MP3, WAV, FLAC, AIFF, or M4A." },
       { status: 415 }
     );
   }
 
   const sb = createServiceClient();
 
-  // 1. Quota Check for user's account & free tier limit
   const quota = await getUserStorageQuota(sb, user.id);
   if (quota.usedBytes + file.size > quota.limitBytes) {
     return NextResponse.json(
@@ -85,41 +91,23 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // 2. Read file buffer
-  const arrayBuffer = await file.arrayBuffer();
-  const buffer = Buffer.from(arrayBuffer);
+  let bucketName: string;
+  try {
+    bucketName = await ensureAudioBucket(sb);
+  } catch (err) {
+    if (err instanceof AudioStorageUnavailableError) {
+      return NextResponse.json({ error: err.message }, { status: 503 });
+    }
+    throw err;
+  }
 
-  // 3. Audio Metadata Extractor (ID3, WAV, duration, BPM, Key, genre)
-  const extracted = extractAudioMetadata(buffer, fileName, mimeType);
-
-  const title = userTitle || extracted.title || fileName.replace(/\.[^/.]+$/, "");
-  const artist = userArtist || extracted.artist || "Independent Artist";
-  const isrc = userIsrc || extracted.isrc || null;
-
-  // 4. TypeSafe AI (Jev System One) Metadata & Rights Evaluation
-  const aiEvaluation = await evaluateCatanaTrack({
-    title,
-    artist,
-    isrc,
-    hasAudioFile: true,
-    audioFormat: extracted.audioFormat,
-    bpm: extracted.bpm || null,
-    musicalKey: extracted.musicalKey || null,
-    genre: extracted.genre || null,
-    splits: [],
-    status: userStatus,
-  });
-
-  // 5. Upload to Supabase Storage Bucket
-  const bucketName = await ensureAudioBucket(sb);
-  const cleanName = safeFileName(fileName);
-  const storagePath = `${user.id}/${Date.now()}-${cleanName}`;
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const storagePath = `${user.id}/${Date.now()}-${safeUploadFileName(fileName)}`;
 
   const { error: uploadError } = await sb.storage.from(bucketName).upload(storagePath, buffer, {
     contentType: mimeType,
     upsert: false,
   });
-
   if (uploadError) {
     console.error("[catana/upload] Storage error:", uploadError);
     return NextResponse.json(
@@ -128,90 +116,27 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // 6. Persist to catalog_tracks database
-  const { data: track, error: insertError } = await sb
-    .from("catalog_tracks")
-    .insert({
-      user_id: user.id,
-      title,
-      isrc,
-      status: userStatus,
-      duration_seconds: extracted.durationSeconds || null,
-      bpm: extracted.bpm || null,
-      musical_key: extracted.musicalKey || null,
-      primary_genre: aiEvaluation.primaryGenre || extracted.genre || "Hip-Hop / Rap",
-      sub_genres: extracted.album ? [extracted.album] : [],
-      audio_file_url: storagePath,
-      audio_file_size: file.size,
-      audio_format: extracted.audioFormat,
-      completeness_score: aiEvaluation.completenessScorePercent,
-      sync_ready: aiEvaluation.isSyncReady,
-      copyright_alert: aiEvaluation.hasCopyrightRisk,
-      metadata: {
-        artist,
-        album: extracted.album || null,
-        year: extracted.year || null,
-        sample_rate: extracted.sampleRate,
-        bit_depth: extracted.bitDepth,
-        channels: extracted.channels,
-        storage_bucket: bucketName,
-        storage_path: storagePath,
-        mime_type: mimeType,
-        ai_evaluation: {
-          completeness_tier: aiEvaluation.completenessTier,
-          sync_suitability: aiEvaluation.syncSuitability,
-          pro_opportunity_probability: aiEvaluation.proClaimingOpportunityProbability,
-          has_pro_opportunity: aiEvaluation.hasProOpportunity,
-          recommendations: aiEvaluation.recommendations,
-          is_mock: aiEvaluation.isMock,
-        },
-      },
-    })
-    .select(
-      "id,user_id,title,isrc,status,duration_seconds,bpm,musical_key,primary_genre,sub_genres,audio_file_url,audio_file_size,audio_format,completeness_score,sync_ready,copyright_alert,metadata,created_at"
-    )
-    .single();
+  const result = await finalizeCatalogUpload({
+    sb,
+    userId: user.id,
+    bucketName,
+    storagePath,
+    fileName,
+    mimeType,
+    sizeBytes: file.size,
+    head: buffer.subarray(0, 2 * 1024 * 1024),
+    title: text("title"),
+    artist: text("artist"),
+    isrc: text("isrc"),
+    status: statusParse.data,
+    quota,
+  });
 
-  if (insertError) {
-    console.error("[catana/upload] DB insert error:", insertError);
-    await sb.storage.from(bucketName).remove([storagePath]);
-    return NextResponse.json(
-      { error: `Failed to record track in catalog: ${insertError.message}` },
-      { status: 502 }
-    );
+  if (!result.ok) {
+    return NextResponse.json({ error: result.error }, { status: result.status });
   }
-
-  // 7. Record asset in catalog_assets
-  try {
-    await sb.from("catalog_assets").insert({
-      track_id: track.id,
-      user_id: user.id,
-      asset_type: extracted.audioFormat === "wav" ? "master_wav" : "mp3_preview",
-      file_name: cleanName,
-      file_url: storagePath,
-      file_size_bytes: file.size,
-      mime_type: mimeType,
-    });
-  } catch (assetErr) {
-    console.warn("[catana/upload] Non-fatal asset record error:", assetErr);
-  }
-
-  // 8. Adjust user's storage quota used in profiles
-  const updatedUsed = await adjustUserStorageUsed(sb, user.id, file.size);
-  const updatedQuota = {
-    ...quota,
-    usedBytes: updatedUsed,
-    remainingBytes: Math.max(0, quota.limitBytes - updatedUsed),
-  };
-
   return NextResponse.json(
-    {
-      success: true,
-      track,
-      storage: updatedQuota,
-      metadata: extracted,
-      aiEvaluation,
-    },
+    { success: true, track: result.track, storage: result.storage, metadata: result.metadata, aiEvaluation: result.aiEvaluation },
     { status: 201 }
   );
 }

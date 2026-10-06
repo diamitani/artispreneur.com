@@ -3,14 +3,14 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Refund Policy",
   description:
-    "Artispreneur refund policy: all 33 Artist Shop skills are free for members; subscriptions cancel anytime with no prorated refunds; how to request a refund.",
+    "Artispreneur refund policy: all Artist Shop skills are free for members; subscriptions cancel anytime with no prorated refunds; how to request a refund.",
 };
 
 const SECTIONS: Array<{ heading: string; body: string[] }> = [
   {
     heading: "Free skills",
     body: [
-      "All 33 Artist Shop skills are free for signed-in members, so there's nothing to refund on them. If a skill fails to run because of a problem on our end, tell us anyway — it helps us fix it for everyone.",
+      "All Artist Shop skills are free for signed-in members, so there's nothing to refund on them. If a skill fails to run because of a problem on our end, tell us anyway — it helps us fix it for everyone.",
       "The one-time directory download ($19.99) is refundable within 7 days of purchase, as long as you haven't exported the CSV yet. Once the export is downloaded, the purchase is final.",
     ],
   },
@@ -24,7 +24,7 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
   {
     heading: "Free tier",
     body: [
-      "The free tier — profiles, the business-registration wizard, directory browsing, Academy previews, and all 33 skills — costs nothing, so there's nothing to refund. If something in the free tier didn't work, tell us anyway — it helps us fix it for everyone.",
+      "The free tier — profiles, the business-registration wizard, directory browsing, Academy previews, and all Artist Shop skills — costs nothing, so there's nothing to refund. If something in the free tier didn't work, tell us anyway — it helps us fix it for everyone.",
     ],
   },
   {
@@ -53,7 +53,7 @@ export default function RefundsPage() {
       </h1>
       <p className="mt-3 text-sm text-ink-faint">Last updated: October 2026</p>
       <p className="mt-4 leading-relaxed text-ink-soft">
-        Short version: all 33 Artist Shop skills are free for members;
+        Short version: all Artist Shop skills are free for members;
         subscriptions cancel anytime with access through the end of your
         paid period.
       </p>

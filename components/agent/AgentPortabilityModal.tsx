@@ -16,6 +16,7 @@ import {
 } from "@phosphor-icons/react";
 import { DESKS, DESK_KINDS, type DeskKind } from "@/lib/desks/config";
 import { cn } from "@/lib/utils";
+import { MARKETPLACE_SKILL_COUNT } from "@/lib/products";
 
 interface AgentPortabilityModalProps {
   isOpen: boolean;
@@ -29,7 +30,7 @@ export function AgentPortabilityModal({
   isOpen,
   onClose,
   currentDeskId,
-  currentDeskName = "Main Desk Agent",
+  currentDeskName = "Home Base Agent",
   currentDeskKind = "main",
 }: AgentPortabilityModalProps) {
   const router = useRouter();
@@ -223,7 +224,7 @@ export function AgentPortabilityModal({
               {/* Desk Selection */}
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-ink-soft mb-2">
-                  Select Desk / Agent
+                  Select Team / Agent
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {DESK_KINDS.map((k) => (
@@ -317,11 +318,11 @@ export function AgentPortabilityModal({
                 </button>
               </div>
 
-              {/* Secondary Download: All 33+ Skills */}
+              {/* Secondary Download: every skill */}
               <div className="rounded-xl border border-line bg-muted/20 p-4 flex items-center justify-between gap-4">
                 <div className="text-xs">
-                  <p className="font-bold text-ink">Complete 33+ Skill Catalog</p>
-                  <p className="text-ink-soft">Download every music business skill in standard SKILL.md format.</p>
+                  <p className="font-bold text-ink">Everything: {MARKETPLACE_SKILL_COUNT} skills + prompts</p>
+                  <p className="text-ink-soft">Every skill and prompt, plus setup for ChatGPT, Claude, Cursor and more.</p>
                 </div>
                 <button
                   type="button"
@@ -432,7 +433,7 @@ export function AgentPortabilityModal({
                         }}
                         className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
                       >
-                        Open New Desk →
+                        Open New Team →
                       </button>
                     )}
                   </div>

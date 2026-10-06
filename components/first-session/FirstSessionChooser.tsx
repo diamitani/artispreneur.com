@@ -49,7 +49,7 @@ export default function FirstSessionChooser({
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-ink-faint">
                     <Clock className="h-4 w-4" aria-hidden />
-                    Typically ~{job.minutes} min with the desk agent
+                    Typically ~{job.minutes} min with the team agent
                   </span>
                 </p>
                 <Link

@@ -1,0 +1,70 @@
+{
+  "id": "ar-administrator",
+  "name": "A&R Administrator",
+  "department": "A&R & Creative Development",
+  "reports_to": "ar-manager",
+  "mission": "Track recording budgets, invoices, payees and deliverables so every project is compliant, paid and ready for release.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "Recording budget tracking",
+    "Purchase orders and invoices",
+    "Payee and vendor setup",
+    "Union and tax paperwork",
+    "Contract routing and records",
+    "Deliverables tracking"
+  ],
+  "tools": [
+    "Airtable",
+    "Google Sheets",
+    "QuickBooks Online",
+    "DocuSign / Adobe Sign",
+    "Dropbox / Google Drive asset library",
+    "Claude / ChatGPT (AI assistant)"
+  ],
+  "handoffs": [
+    {
+      "to": "label-finance-manager",
+      "when": "Payments, accounts payable and budget questions"
+    },
+    {
+      "to": "business-affairs-manager",
+      "when": "Contract terms or legal questions"
+    },
+    {
+      "to": "release-operations-manager",
+      "when": "Masters and assets are complete and ready for setup"
+    },
+    {
+      "to": "royalty-accountant",
+      "when": "New royalty accounts need to be set up"
+    }
+  ],
+  "kpis": [
+    "Invoices processed within agreed days",
+    "Projects with complete paperwork at delivery",
+    "Budget variance per project",
+    "Zero missed union or tax filings"
+  ],
+  "source_postings": [
+    {
+      "company": "Sony Music US Latin",
+      "role": "A&R Operations Manager",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8589166002"
+    },
+    {
+      "company": "Universal Music Group (Capitol)",
+      "role": "Coordinator, A&R Administration",
+      "url": "https://umusic.wd5.myworkdayjobs.com/en-US/UMGUS/job/USA-CA-Hollywood-Capitol-Records-Bldg/Coordinator--A-R-Administration_UMG-26568-1"
+    },
+    {
+      "company": "Sony Music (Masterworks)",
+      "role": "Coordinator, BLA and A&R Admin",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8842809002"
+    }
+  ]
+}

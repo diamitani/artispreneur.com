@@ -23,11 +23,25 @@ const nextConfig = {
       "business-plan": "write-a-business-plan",
       "royalty-registration": "register-with-pro",
     };
-    return Object.entries(map).map(([from, to]) => ({
+    const services = Object.entries(map).map(([from, to]) => ({
       source: `/services/${from}`,
       destination: `/services/${to}`,
       permanent: true,
     }));
+    // Console: 12+ menu items became 5 doors. Old routes forward (temporary, so
+    // they are easy to reverse); /app/epk, /app/catalog and /app/projects still work directly.
+    const console = [
+      { source: "/app/overview", destination: "/app/home" },
+      { source: "/app/agent-services", destination: "/app/marketplace" },
+      { source: "/app/profile", destination: "/app/workspace?tab=record" },
+    ].map((r) => ({ ...r, permanent: false }));
+    // Retired sample/demo pages. Real artist pages live at /artists/<slug>;
+    // the EPK templates were sample content, so those URLs send people to the real EPK Builder.
+    const epk = [
+      { source: "/epk/profile", destination: "/artists", permanent: false },
+      { source: "/epk/:template(general|booking|partnerships)", destination: "/services/create-an-epk", permanent: false },
+    ];
+    return [...services, ...console, ...epk];
   },
   webpack: (config, { isServer, webpack }) => {
     if (!isServer) {

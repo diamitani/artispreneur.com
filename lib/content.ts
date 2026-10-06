@@ -3,18 +3,17 @@
  *
  * Sources of truth:
  * - data/courses.json — 17 courses / 146 modules seeded from Drive (seed-courses.json)
- * - data/directory-sample.json — 153-listing sample of the industry directory
  * - Launch services below — hardcoded from the v1 blueprint (§3)
  */
 
 import coursesRaw from "../data/courses.json";
-import directoryRaw from "../data/directory-sample.json";
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import {
   PRODUCTS,
   formatPriceCents,
   isMarketplaceSkillProduct,
+  getMarketplaceSkillProducts,
 } from "./products";
 import { DIRECTORY_TOTAL_LABEL } from "./directory-stats";
 
@@ -95,46 +94,6 @@ export function getRelatedCourses(course: Course, count = 3): Course[] {
     (c) => c.slug !== course.slug && c.category !== course.category
   );
   return [...sameCat, ...rest].slice(0, count);
-}
-
-/* ------------------------------------------------------------------ */
-/* Directory (data-platform sample)                                    */
-/* ------------------------------------------------------------------ */
-
-export interface DirectoryListing {
-  name: string;
-  category: string;
-  city: string;
-  state: string;
-  url: string;
-  description: string;
-  verified: boolean;
-  genres: string[];
-}
-
-const directoryListings = directoryRaw as unknown as DirectoryListing[];
-
-export function getDirectoryListings(): DirectoryListing[] {
-  return directoryListings;
-}
-
-export function getDirectoryCategories(): string[] {
-  const seen = new Set<string>();
-  for (const l of directoryListings) seen.add(l.category);
-  return Array.from(seen).sort();
-}
-
-export function getDirectoryStates(): string[] {
-  const seen = new Set<string>();
-  for (const l of directoryListings) if (l.state) seen.add(l.state);
-  return Array.from(seen).sort();
-}
-
-export function getDirectoryGenres(): string[] {
-  const seen = new Set<string>();
-  for (const l of directoryListings)
-    for (const g of l.genres) seen.add(g);
-  return Array.from(seen).sort();
 }
 
 /* ------------------------------------------------------------------ */
@@ -471,7 +430,7 @@ export interface MarketplaceSkill {
  * ANTI-DRIFT: this list is DERIVED from lib/products.ts (PRODUCTS), the
  * single canonical catalog. Edit prices, names, slugs, or blurbs THERE —
  * this transform stays mechanical. Dev-time assertion below guarantees the
- * shop still renders exactly the 33 one-time marketplace skills, in group
+ * shop still renders exactly the one-time marketplace skills, in group
  * order, with no duplicate slugs. All-Access, Label, and the directory
  * one-time download belong on /pricing, not in this shop grid.
  */
@@ -499,13 +458,13 @@ export const MARKETPLACE_GROUPS: { name: string; skills: MarketplaceSkill[] }[] 
 
 if (process.env.NODE_ENV !== "production") {
   const slugs = MARKETPLACE_GROUPS.flatMap((g) => g.skills.map((s) => s.slug));
-  // Exactly the 33 frozen marketplace skills, no dupes, no marketing-slug
+  // Exactly the marketplace skills in PRODUCTS, no dupes, no marketing-slug
   // collisions (epk-builder lives only in SERVICES; the product is
   // create-an-epk — see MARKETING_SLUG_MAP).
   const marketingSlugs = new Set(SERVICES.map((s) => s.slug));
   const dupes = slugs.filter((s, i) => slugs.indexOf(s) !== i);
   const collisions = slugs.filter((s) => marketingSlugs.has(s));
-  if (slugs.length !== 33 || dupes.length > 0 || collisions.length > 0) {
+  if (slugs.length !== getMarketplaceSkillProducts().length || dupes.length > 0 || collisions.length > 0) {
     throw new Error(
       `[content] MARKETPLACE_GROUPS drifted from PRODUCTS: count=${slugs.length}, dupes=${dupes.join(",")}, marketingCollisions=${collisions.join(",")}`,
     );
@@ -575,18 +534,18 @@ export const FREE_PACKAGE_STEPS: FreePackageStep[] = [
 /* ------------------------------------------------------------------ */
 
 export const TAGLINE = "Art Means Business.";
-/** Founder lock (AP-QW-1) — updated per new design mockup. */
-export const HERO_HEADLINE = "Turn Your Art Into A Business";
+/** Plain-language hero for independent artists (no AI/SaaS jargon up front). */
+export const HERO_HEADLINE = "Your music career, organized in one place.";
 /** Founder lock (AP-QW-1) — updated per new design mockup. */
 export const HERO_SUBHEAD =
-  "AI agents. Real industry tools. One platform to grow your music career.";
+  "Artispreneur empowers artists to become entrepreneurs. We equip you with a custom AI Manager to help you navigate the music industry and a Label workspace to organize your work and generate income off your assets.";
 export const FLYWHEEL_LINE =
   "Learn it in the Academy. Find who in the Directory. Automate it in Services. Run it all from your Workspace.";
 /** Founder lock (AP-QW-1) — second section headline. */
 export const TEAM_SECTION_HEADLINE =
   "Every artist is an entrepreneur. And every entrepreneur needs a team.";
 export const TEAM_SECTION_BODY =
-  "Your Workspace is the ops center for your music business — desks for Release, Press, Booking, Business, and Content, each with an agent that helps you do the work.";
+  "Your Workspace is the ops center for your music business — teams for Release, Press, Booking, Business, and Content, each with an agent that helps you do the work.";
 
 /* ------------------------------------------------------------------ */
 /* $100 path — public ≤$100 music-business start (WL-3)               */
@@ -625,10 +584,10 @@ export const START_PATH_LINE_ITEMS: StartPathLineItem[] = [
   {
     id: "all-access",
     label: "Artispreneur All-Access",
-    costLabel: "$99/year",
+    costLabel: "$9.99/mo",
     inSoftwareCeiling: true,
     detail:
-      `Unlimited flagship desk skills, all 6 desks, Academy, and the ${DIRECTORY_TOTAL_LABEL}-contact directory. Token usage for AI runs is billed separately on top (typically a few dollars a month for light use).`,
+      `Unlimited flagship team skills, all 6 teams, Academy, and the ${DIRECTORY_TOTAL_LABEL}-contact directory. Token usage for AI runs is billed separately on top (typically a few dollars a month for light use).`,
   },
   {
     id: "pro",

@@ -1,0 +1,86 @@
+{
+  "id": "physical-supply-chain-manager",
+  "name": "Physical Supply Chain & Fulfillment Manager",
+  "department": "Operations & Distribution",
+  "reports_to": "release-operations-manager",
+  "mission": "Run physical product from manufacturing to the fan's door: pressing, inventory, warehousing, fulfillment and freight.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "Manufacturing coordination",
+    "Inventory management",
+    "Reorder planning",
+    "Fulfillment operations",
+    "Freight and invoices",
+    "Retail replenishment"
+  ],
+  "tools": [
+    "Vinyl/CD pressing plant or broker portal",
+    "ShipStation",
+    "Shopify",
+    "Google Sheets",
+    "QuickBooks Online",
+    "AtVenu (tour merch inventory & settlements)"
+  ],
+  "handoffs": [
+    {
+      "to": "release-operations-manager",
+      "when": "Manufacturing timelines vs. release dates"
+    },
+    {
+      "to": "d2c-ecommerce-manager",
+      "when": "Stock levels for drops"
+    },
+    {
+      "to": "label-finance-manager",
+      "when": "Inventory valuation and freight costs"
+    }
+  ],
+  "kpis": [
+    "Orders shipped on time and error-free",
+    "Inventory accuracy",
+    "Days of stock on hand for top SKUs",
+    "Freight cost per order"
+  ],
+  "source_postings": [
+    {
+      "company": "Partisan Records",
+      "role": "Manager, Physical Supply Chain",
+      "url": "https://www.musicbusinessworldwide.com/jobs/job/8664/"
+    },
+    {
+      "company": "Warner Music Group",
+      "role": "Manager, Inventory Operations",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGUS/job/USA---Nashville---511-Union-Street/Manager--Inventory-Operations_R-027610"
+    },
+    {
+      "company": "Sony Music France",
+      "role": "Chef de Projet VMI (Vendor Managed Inventory)",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8742305002"
+    },
+    {
+      "company": "Warner Music Group (Homemade / WMX)",
+      "role": "Fulfillment Associate",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGUS/job/USA---Commerce---2933-Supply-Ave/Fulfillment-Associate_R-026272"
+    },
+    {
+      "company": "Secretly Group",
+      "role": "Warehouse Shipping Assistant",
+      "url": "https://sgservices.bamboohr.com/careers/236"
+    },
+    {
+      "company": "Equal Vision Records",
+      "role": "Seasonal Warehouse Associate",
+      "url": "https://app.trinethire.com/companies/953569-equal-vision-records-inc/jobs/124941-seasonal-warehouse-associate"
+    },
+    {
+      "company": "Universal Music Group",
+      "role": "Analyst, Transportation",
+      "url": "https://umusic.wd5.myworkdayjobs.com/en-US/UMGUS/job/Woodland-Hills-California/Analyst--Transportation_UMG-27299"
+    }
+  ]
+}

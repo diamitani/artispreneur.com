@@ -8,7 +8,7 @@ import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 export const metadata: Metadata = {
   title: "Sign up",
   description:
-    `Create your Artispreneur Workspace — desks, agents, Intake, and access to ${DIRECTORY_TOTAL_LABEL} industry listings.`,
+    `Create your Artispreneur Workspace — teams, agents, Intake, and access to ${DIRECTORY_TOTAL_LABEL} industry listings.`,
 };
 
 export default function SignupPage() {

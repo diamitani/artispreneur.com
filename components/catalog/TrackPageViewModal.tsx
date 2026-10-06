@@ -1072,7 +1072,7 @@ export default function TrackPageViewModal({
                 <h4 className="font-display text-xs font-bold uppercase tracking-wider text-ink">
                   Supabase Vault Storage Footprint
                 </h4>
-                <p className="mt-1 text-xs text-ink-soft">Stored securely in your private Catana audio vault.</p>
+                <p className="mt-1 text-xs text-ink-soft">Stored securely in your private Artispreneur audio vault.</p>
 
                 <div className="mt-4 space-y-3 text-xs">
                   <div className="flex justify-between border-b border-line/60 pb-2">

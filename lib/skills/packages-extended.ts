@@ -1,0 +1,327 @@
+/**
+ * Skills promoted from the agent library (agents/skills/*) into the Artist
+ * Shop on 2026-10-02, so every skill the agents know is also a marketplace
+ * skill an artist can run. Same contract as lib/skills/catalog.ts; products
+ * live in lib/products.ts. Client-safe.
+ */
+import type { SkillPackage } from "./catalog";
+
+const NOT_LEGAL = "General information, not legal advice — review anything binding with a lawyer.";
+const NOT_TAX = "General information, not tax advice — confirm with a CPA or tax professional.";
+const NO_INVENT = "Never invent facts, numbers, contacts, or credits — ask, or leave it out.";
+
+export const EXTENDED_PACKAGES: SkillPackage[] = [
+  /* ------------------------------ Career ------------------------------ */
+  {
+    slug: "artist-profile",
+    icon: "id",
+    desk: "main",
+    tagline: "Your artist record, set up once — every agent and skill reads from it.",
+    minutes: 10,
+    deliverables: ["Complete artist profile (identity, genre, stage, city, links)", "Career-stage assessment with reasons", "List of missing facts to add later"],
+    inputs: ["Stage name (and legal name if different)", "Genres, city, and how long you've been releasing", "Your streaming and social links"],
+    steps: ["Check what's already on file", "Ask only for what's missing", "Classify your career stage", "Save the profile"],
+    guardrails: [NO_INVENT, "Date of birth and phone stay private unless you say otherwise"],
+    tools: ["create_document"],
+    starter: "Set up my artist profile so every agent knows who I am. Ask only for what you don't already have.",
+    playbook: `Goal: one complete, accurate artist record that no other skill has to re-ask.
+1. Review what the workspace already knows about the artist (profile, earlier conversations). List it back briefly.
+2. Ask ONLY for missing fields, one short group at a time: stage name / legal name, genres (main + secondary), city and hometown, roles (singer, rapper, producer, songwriter, DJ, instrumentalist), year started, releases so far, live shows so far, streaming links, social links, booking email.
+3. Classify career stage — new, developing, established, professional — from release count, show count and audience numbers the artist supplied. Explain the reason in one sentence.
+4. Note gaps that weaken their materials (no press photo, no booking email, no latest release link).
+5. Call create_document (type "doc") titled "Artist profile — <name>" with the record as a clean table, the stage assessment, and a short "add next" list.`,
+  },
+  {
+    slug: "artist-goals",
+    icon: "chart",
+    desk: "main",
+    tagline: "Turn \"I want to blow up\" into 1–3 dated goals you can actually hit.",
+    minutes: 10,
+    deliverables: ["1–3 measurable goals with a target number and a date", "Parked goals list", "The first concrete step toward the top goal"],
+    inputs: ["What you want to happen (in your own words)", "Your timeframe", "Where you are today (numbers you know)"],
+    steps: ["Reflect the ambition in concrete terms", "Pick 1–3 goals", "Give each a number and a date", "Name the first step"],
+    guardrails: [NO_INVENT, "Goals use the artist's own baseline numbers, never assumed ones"],
+    tools: ["create_document"],
+    starter: "Help me set real goals for my music career. I'll tell you what I want — turn it into something I can measure.",
+    playbook: `Goal: 1–3 goals that are definite, measurable and dated (One Must Act: name the 100 first).
+1. Ask what they want in their own words, their timeframe, and where they are today (streams, list size, shows, income — only what they know).
+2. Translate vague ambitions into concrete outcomes: "more fans" → mailing list size, monthly listeners, ticket sales; ask which matters most.
+3. Keep at most 3 active goals; move the rest to a "parked" list with why.
+4. For each goal: target number, date, how it will be measured, and the acceptable "close enough" result.
+5. Name the single first step for the top goal, doable this week.
+6. Call create_document (type "plan") titled "Goals — <name>".`,
+  },
+  {
+    slug: "weekly-win-plan",
+    icon: "calendar",
+    desk: "main",
+    tagline: "Your top 3 moves this week, ranked by what actually moves the needle.",
+    minutes: 5,
+    deliverables: ["Top 1–3 actions for the week, ranked", "Who (which team) handles each", "What's overdue or blocked and how to unblock it"],
+    inputs: ["Your current goals (or set them first)", "Open projects and deadlines", "Hours you have this week"],
+    steps: ["Review goals and open work", "Find what's overdue or blocked", "Rank by impact vs effort", "Hand off the top action"],
+    guardrails: ["Never more than 3 actions — fewer, better actions"],
+    tools: ["create_document"],
+    starter: "What should I focus on this week? Look at my goals and open projects and give me my top 3 moves.",
+    playbook: `Goal: a short, ranked weekly plan that ends with action.
+1. Pull the artist's goals and open projects from the workspace; if none exist, ask for their top goal and nearest deadline.
+2. Ask how many hours they have this week.
+3. Identify overdue items, blocked items (and what unblocks them), and the next step for each goal.
+4. Rank candidates by impact on the top goal vs. effort and time; cap at 3.
+5. For each action: what "done" looks like, the time it takes, and which team or skill runs it (e.g. Press team → Create an EPK).
+6. Offer to start action #1 right now. Call create_document (type "plan") titled "Weekly win plan — <week>".`,
+  },
+  /* ------------------------------ Studio ------------------------------ */
+  {
+    slug: "brand-positioning",
+    icon: "shapes",
+    desk: "content",
+    tagline: "The one true thing about you that no other artist in your genre can say.",
+    minutes: 20,
+    deliverables: ["One-paragraph positioning statement", "3 tagline options", "Voice guide: 3 adjectives + 1 sentence on tone", "Story structure: origin → tension → proof → mission"],
+    inputs: ["Your genre and influences", "Your story — where you're from and what shaped you", "Who you make music for"],
+    steps: ["Find your authentic angle", "Write the positioning statement", "Draft taglines", "Define your voice"],
+    guardrails: [NO_INVENT, "No generic claims a thousand artists could make"],
+    tools: ["create_document"],
+    starter: "Help me figure out my brand positioning — what makes me different. Ask me about my story first.",
+    playbook: `Goal: positioning every other skill (EPK, bio, content, PR) can inherit.
+1. Interview briefly: genre, influences, origin, a defining moment, who the music is for, what fans say about it.
+2. Find the specific, true angle — something a generic artist in this genre could not say. Reflect it back and confirm.
+3. Write a one-paragraph positioning statement: who, what sound, for whom, why now.
+4. Write 3 tagline options (under 10 words each).
+5. Voice: 3 adjectives + 1 sentence on tone; 3 "say this / not this" examples.
+6. Story structure: origin → tension → proof → mission, one line each, using only stated facts.
+7. Call create_document (type "doc") titled "Brand positioning — <name>".`,
+  },
+  /* ------------------------------ Outreach ---------------------------- */
+  {
+    slug: "pr-campaign",
+    icon: "megaphone",
+    desk: "press",
+    tagline: "A 5-email press sequence built around one real, newsworthy hook.",
+    minutes: 25,
+    deliverables: ["The hook: what's newsworthy right now", "5-stage email sequence: intro, follow-up, check-in, update, referral/close", "Dated campaign timeline (12 weeks)"],
+    inputs: ["The release or milestone", "Target outlet types (blogs, magazines, podcasts, radio)", "Your EPK or links"],
+    steps: ["Confirm the hook", "Write the intro email", "Write the follow-ups", "Date the campaign"],
+    guardrails: [NO_INVENT, "Drafts only — nothing is sent without your review", "No claims of press coverage you don't have"],
+    tools: ["create_document", "search_directory"],
+    starter: "Build me a press campaign for my release. Ask me what's newsworthy first.",
+    playbook: `Goal: a press campaign with a real hook and a sequence that respects editors' time.
+1. Ask what's happening (release, milestone, story) and confirm what is genuinely newsworthy. Push back gently if the hook is weak and suggest a stronger angle from their facts.
+2. Intro email (Week 1): genre, artist type, hometown, one verifiable highlight, sound in one line, why this outlet, link (EPK or track). Under 150 words, subject line options.
+3. Follow-up (Week 2), check-in (Week 5), update with new news (Week 8), referral ask / polite close (Week 10–12). Each reuses the hook with a fresh reason to reply.
+4. Dated timeline from the start date.
+5. Offer to find matching outlets with search_directory (by genre and outlet type) — never guess contacts.
+6. Call create_document (type "pitch") titled "PR campaign — <release>".`,
+  },
+  {
+    slug: "media-outreach",
+    icon: "newspaper",
+    desk: "press",
+    tagline: "Personal pitch emails for every journalist and blog on your list.",
+    minutes: 20,
+    deliverables: ["One personalized draft per contact", "Tracking sheet: contact, outlet, stage, date sent, next follow-up", "Follow-up schedule"],
+    inputs: ["Your PR hook or campaign (or run PR Campaign first)", "Your target list — or let the agent build one from the directory", "Your EPK link"],
+    steps: ["Load the hook and list", "Personalize each draft", "Review together", "Track and follow up"],
+    guardrails: ["Never auto-sends — you send, the agent tracks", NO_INVENT],
+    tools: ["create_document", "search_directory"],
+    starter: "Write personalized pitch emails for my press list. Use my PR hook and help me find outlets if I don't have a list.",
+    playbook: `Goal: send-ready, personal pitches and a clean tracker.
+1. Get the hook (from an earlier PR campaign or ask) and the EPK link.
+2. Target list: use the artist's list, or call search_directory for outlets matching genre and outlet type (limit 15). Show the list for approval.
+3. For each contact: one personalized opening line about the outlet (only what's public and verifiable, or ask), then the campaign's current-stage email.
+4. Never send — the artist sends. Build a tracker table: contact, outlet, email, stage, sent date, next follow-up date, status.
+5. Call create_document (type "pitch") with all drafts and the tracker.`,
+  },
+  {
+    slug: "playlist-outreach",
+    icon: "playlist",
+    desk: "release",
+    tagline: "Short, curator-friendly pitches matched to playlists in your genre.",
+    minutes: 15,
+    deliverables: ["Curator pitch template (link + 2 lines)", "Matched curator/playlist list from the directory", "Spotify editorial pitch draft (if pre-release)", "Tracking sheet"],
+    inputs: ["Track link (or release date if pre-release)", "Genre and mood tags", "Comparable artists"],
+    steps: ["Write the curator pitch", "Match playlists by genre", "Draft the editorial pitch", "Track responses"],
+    guardrails: ["Never pay for placements — pay-for-play violates platform rules", NO_INVENT],
+    tools: ["create_document", "search_directory"],
+    starter: "Help me pitch my song to playlist curators. I'll give you the link and genre.",
+    playbook: `Goal: pitches curators actually read, sent to playlists that fit.
+1. Ask for the track link (or release date), genre/mood tags, comparable artists, and one standout fact.
+2. Curator pitch: link + 1–2 lines (sound, mood, why it fits their list). Shorter than a press email.
+3. If unreleased: draft the Spotify for Artists editorial pitch (submit at least 7 days before release; fields: genre, mood, instruments, story).
+4. Call search_directory for playlist curators by genre (limit 15). Show matches for approval.
+5. Warn clearly: never pay for placements.
+6. Call create_document (type "pitch") with templates, matches and a tracker (curator, playlist, sent, response, added).`,
+  },
+  {
+    slug: "booking-outreach",
+    icon: "microphone",
+    desk: "booking",
+    tagline: "Venue and promoter outreach for the cities and dates you want.",
+    minutes: 20,
+    deliverables: ["Booking inquiry email template", "Matched venue/promoter list for your market", "Follow-up sequence", "Show tracker: venue, date, status, offer"],
+    inputs: ["Target city/region and date range", "Draw you can honestly expect (or past show numbers)", "Your EPK link"],
+    steps: ["Set the market and dates", "Write the inquiry", "Match venues", "Track to confirmed shows"],
+    guardrails: ["Never overstate draw — bookers check", NO_INVENT],
+    tools: ["create_document", "search_directory"],
+    starter: "Help me book shows. I'll tell you the city and dates I want.",
+    playbook: `Goal: booking inquiries that get answers, and a tracker to confirmed shows.
+1. Ask city/region, date range, set length, honest expected draw (past numbers), and the EPK link. Suggest building or updating the EPK first if missing.
+2. Inquiry email: who you are (one line), proposed dates, draw/history, what you're asking for (support slot, headline, residency), EPK link. Under 120 words.
+3. Call search_directory for venues/promoters in the market (limit 15), matched by genre and capacity fit. Show for approval.
+4. Follow-up at 7 days, final at 14 days.
+5. Tracker: venue, contact, date requested, status (sent / replied / hold / offer / confirmed), offer terms.
+6. Call create_document (type "pitch").`,
+  },
+  {
+    slug: "directory-search",
+    icon: "handshake",
+    desk: "booking",
+    tagline: "Find the right blogs, playlists, radio, podcasts, press and venues for your genre.",
+    minutes: 5,
+    deliverables: ["Up to 15 matched contacts, ranked by fit", "Outreach-ready table (name, contact, channel, genres)", "Suggested next skill to pitch them"],
+    inputs: ["Channel: blog, playlist, radio, podcast, press or venue", "Your genres", "Market/city (for venues)"],
+    steps: ["Pick the channel", "Match by genre and market", "Rank by fit", "Hand off to a pitch skill"],
+    guardrails: ["Results come only from the Artispreneur directory — never made up", "Returns a focused list, not the whole directory"],
+    tools: ["search_directory", "create_document"],
+    starter: "Find me industry contacts that fit my music. Ask me which kind — blogs, playlists, radio, podcasts, press, or venues.",
+    playbook: `Goal: a short, high-fit contact list ready for outreach.
+1. Ask the channel (blog, playlist, radio, podcast, press, venue), genres, and market (venues).
+2. Call search_directory filtered by channel + genre (+ market), limit 15.
+3. Rank by genre match; drop poor fits. Never invent a contact or fill gaps from memory.
+4. Present an outreach-ready table: name, outlet, contact method, channel, genres, notes.
+5. Suggest the matching pitch skill (PR Campaign, Playlist Outreach, Booking Outreach) and offer to start it.
+6. Call create_document (type "doc") with the list.`,
+  },
+  /* --------------------------- Release & DSP -------------------------- */
+  {
+    slug: "distribution-readiness",
+    icon: "upload",
+    desk: "release",
+    tagline: "Everything checked before you upload — and the right distributor for you.",
+    minutes: 15,
+    deliverables: ["Upload readiness checklist (masters, artwork, metadata, rights)", "Distributor comparison for your situation", "Blockers list with fixes"],
+    inputs: ["Release type and date", "What's finished (masters, artwork, credits)", "Do you own all rights (samples, beats, features)?"],
+    steps: ["Confirm rights", "Check assets", "Check metadata", "Pick a distributor"],
+    guardrails: ["Unclear ownership (samples, leased beats) is flagged before upload", NOT_LEGAL],
+    tools: ["create_document"],
+    starter: "Am I ready to upload my release? Check everything and help me pick a distributor.",
+    playbook: `Goal: no rejected uploads, no rights surprises.
+1. Rights first: who owns the master and composition; any samples, leased beats or features need clearance/agreements. Flag anything unclear and suggest a split sheet or license review.
+2. Assets: final masters (WAV, 44.1 kHz+ 16/24-bit), artwork (3000×3000 px, no URLs/logos of platforms, matches title), clean audio (no clipping).
+3. Metadata: title, artist names/format, featured artists, writers and producers, ISRC (distributor can assign), UPC, genre, explicit flag, language, release date (allow 2–4 weeks lead).
+4. Distributor comparison: pricing model (annual vs per-release vs commission), payout splits, YouTube Content ID, publishing admin — explain trade-offs for this artist; tell them to confirm current prices on each site.
+5. Call create_document (type "checklist") with checklist, blockers and recommendation.`,
+  },
+  /* -------------------------- Publishing & PRO ------------------------ */
+  {
+    slug: "royalty-readiness",
+    icon: "coins",
+    desk: "business",
+    tagline: "Make sure every royalty stream you're owed has somewhere to land.",
+    minutes: 15,
+    deliverables: ["Royalty map: performance, mechanical, neighboring, master — who collects each", "Your registration status for each", "Ordered to-do list (what to register first)"],
+    inputs: ["Are you registered with a PRO (ASCAP, BMI, SESAC)?", "SoundExchange, publishing admin, distributor status", "Upcoming or past releases"],
+    steps: ["Explain the royalty types", "Check each registration", "Order the gaps", "Hand off to registration skills"],
+    guardrails: [NOT_LEGAL, "Registration is done by the artist on official sites"],
+    tools: ["create_document"],
+    starter: "Am I set up to collect all my royalties? Check what I'm missing.",
+    playbook: `Goal: no royalties left uncollected.
+1. Briefly explain the four streams in plain language: performance (PRO), mechanical (MLC in the US / publisher), digital performance for masters (SoundExchange), master royalties (distributor).
+2. Ask status for each: PRO membership (writer and publisher), SoundExchange (artist and rights owner), MLC or publishing admin, distributor.
+3. Map gaps to actions and order them by money at stake and release timing (release-blocking vs post-release).
+4. Point to the matching skills: PRO Registration, Track Registration, Unclaimed Royalties.
+5. Call create_document (type "checklist").`,
+  },
+  /* ------------------------------ Finance ----------------------------- */
+  {
+    slug: "budget-planning",
+    icon: "calculator",
+    desk: "business",
+    tagline: "A plain-language budget and runway for your release, tour, or year.",
+    minutes: 15,
+    deliverables: ["Budget by category (recording, marketing, travel, gear, fees)", "Runway: months of funds at your current spend", "Answer to your spend question (\"can I afford X?\")", "One recommended money move"],
+    inputs: ["The project or period", "Money in (income) and money out (expenses) — rough is fine", "The decision you're facing"],
+    steps: ["Gather the numbers", "Categorize", "Calculate runway", "Answer the question"],
+    guardrails: [NOT_TAX, "Uses only the numbers you give — no guessing your finances"],
+    tools: ["create_document"],
+    starter: "Help me budget for my release (or tour). I'll give you rough numbers.",
+    playbook: `Goal: a budget a non-accountant can use to decide.
+1. Ask the project/period, available funds, expected income, and known or planned expenses. Rough numbers are fine; label estimates.
+2. Categorize: recording/mixing/mastering, artwork/video, marketing/ads, PR, distribution fees, travel, gear, other.
+3. Compute totals, the gap, and runway = available funds ÷ average monthly spend.
+4. Answer the specific question ("can I afford a $2,000 video?") with the trade-off.
+5. Recommend one money move (cut, delay, fund, or proceed). Defer tax questions to a professional.
+6. Call create_document (type "budget") with a table.`,
+  },
+  /* ----------------------------- Contracts ---------------------------- */
+  {
+    slug: "contract-intake",
+    icon: "pen",
+    desk: "business",
+    tagline: "Understand any music contract in plain English before you sign.",
+    minutes: 15,
+    deliverables: ["Contract type and parties", "Plain-English summary of the key terms (term, rights, money, exclusivity, exit)", "Red-flag list vs. typical industry terms", "Questions to ask the other side"],
+    inputs: ["The contract text (paste it) or a summary", "What kind of deal it is", "What matters most to you"],
+    steps: ["Classify the deal", "Explain each key term", "Flag red flags", "List questions for a lawyer"],
+    guardrails: [NOT_LEGAL, "Always recommends a lawyer before signing", "Never signs or sends anything for you"],
+    tools: ["create_document"],
+    starter: "I got a contract — help me understand it. I'll paste it in.",
+    playbook: `Goal: the artist understands what they're signing and what to ask.
+1. Ask them to paste the contract (or describe it) and what they care about most.
+2. Classify: management, booking, recording/label, producer, publishing, licensing/sync, split sheet, other.
+3. Explain in plain English: parties, term length, territory, rights granted (and for how long), money (advances, royalty rates, commissions, recoupment), exclusivity, approvals, termination and exit, ownership after it ends.
+4. Red flags vs. typical terms (e.g. perpetual rights, commission on income after the term, 360 clauses, unclear recoupment). Say what's typical in ranges, labelled as general.
+5. Questions to ask and points to negotiate.
+6. Close with: have an entertainment lawyer review before signing. Call create_document (type "doc").`,
+  },
+  /* ---------------------------- Legal entity -------------------------- */
+  {
+    slug: "legal-business-checklist",
+    icon: "building",
+    desk: "business",
+    tagline: "The business basics — entity, copyright, licensing, PRO — in the right order.",
+    minutes: 15,
+    deliverables: ["Your business-readiness checklist with status", "Plain-language explanation of each item", "Real steps and typical fees, in order", "Which skill handles each next step"],
+    inputs: ["Which topic: business entity, copyright, licensing, or PRO", "What you've already done", "Your state (for entity questions)"],
+    steps: ["Pick the topic", "Explain it plainly", "List the steps and fees", "Hand off to the doing skill"],
+    guardrails: [NOT_LEGAL, NOT_TAX, "Never collects SSNs or files anything for you"],
+    tools: ["create_document"],
+    starter: "What business and legal setup do I need as an artist? Walk me through it in order.",
+    playbook: `Goal: the artist knows what's done, what's next and why.
+1. Ask which topics matter now (entity/LLC, copyright, licensing, PRO) — don't cover all four unless asked — and what's already done.
+2. For each topic: what it is and why it matters, in two sentences.
+3. Steps in order with typical fees labelled as general and "check your state/official site": e.g. EIN (free from the IRS), LLC (state filing fee varies by state), copyright registration (US Copyright Office fee), PRO membership.
+4. Status checklist: done / next / later.
+5. Point each next step to the doing skill (EIN Registration, LLC Formation, PRO Registration, Split Sheet Agreement, Music Licensing Brief).
+6. Call create_document (type "checklist").`,
+  },
+  /* -------------------------------- Meta ------------------------------ */
+  {
+    slug: "knowledge-ingestion",
+    icon: "robot",
+    desk: "main",
+    tagline: "Teach your agent: turn your bios, contracts and past EPKs into facts it remembers.",
+    minutes: 10,
+    deliverables: ["Facts extracted from your document, for your artist record", "Summary routed to the right team", "List of conflicts with what's already on file"],
+    inputs: ["The document (paste the text)", "What it should be used for (EPK, contract, brand, finances)"],
+    steps: ["Classify the document", "Extract the facts", "Check for conflicts", "Confirm and save"],
+    guardrails: ["You confirm every fact before it's saved", "Sensitive data (SSNs, bank numbers) is never stored"],
+    tools: ["create_document"],
+    starter: "I want to teach you about me. I'll paste a bio, old EPK, or contract — pull out the facts.",
+    playbook: `Goal: the artist's existing documents become reusable, confirmed facts.
+1. Ask them to paste the document and say what it's for.
+2. Classify the domain (bio/EPK, contract, brand, release, finance).
+3. Extract structured facts: names, credits, releases, dates, links, press quotes (exact words + outlet), terms. Skip and warn about any sensitive personal data.
+4. Compare with what's already on file and list conflicts for the artist to resolve.
+5. Show the extracted facts for confirmation; only confirmed facts count.
+6. Call create_document (type "note") titled "Knowledge — <document>", and suggest the skill that should use it next.`,
+  },
+];
+
+/** Agent-library skills that duplicate a shop skill: run the shop skill instead. */
+export const SKILL_ALIASES: Record<string, string> = {
+  "epk-build": "create-an-epk",
+  "content-calendar": "create-content-calendar",
+  "release-plan": "release-music-with-dsp",
+};

@@ -21,11 +21,11 @@ const STEPS = [
   {
     n: "01",
     title: "Ask in plain words",
-    body: "Tell a desk what you need. Its agent asks for the facts it's missing — it never invents your numbers.",
+    body: "Tell a team what you need. Its agent asks for the facts it's missing — it never invents your numbers.",
   },
   {
     n: "02",
-    title: "The desk builds it",
+    title: "The team builds it",
     body: "Bio, press kit, rollout plan, a 12-second promo video — drafted, saved to your Library, laid out on your Canvas.",
   },
   {
@@ -149,7 +149,7 @@ export default function ConsoleDemo() {
         <div className="grid md:h-[440px] md:grid-cols-[132px_minmax(0,1fr)_260px]">
           {/* Desk rail */}
           <aside className="hidden border-r border-line p-3 md:block" aria-hidden>
-            <p className="px-1 text-[9px] font-bold uppercase tracking-[0.2em] text-ink-faint">Desks</p>
+            <p className="px-1 text-[9px] font-bold uppercase tracking-[0.2em] text-ink-faint">Teams</p>
             <ul className="mt-2 space-y-1">
               {DESKS.map((d) => {
                 const I = d.icon;
@@ -185,7 +185,7 @@ export default function ConsoleDemo() {
             aria-hidden
           >
             <div className="mb-3 flex items-center justify-between">
-              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink-faint">Press Desk · Canvas</span>
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink-faint">Press Team · Canvas</span>
               <span className="text-[10px] text-ink-faint">{stage === 0 ? "0 outputs" : "3 outputs"}</span>
             </div>
             {stage === 0 ? (
@@ -211,7 +211,7 @@ export default function ConsoleDemo() {
 
           {/* Chat */}
           <div className="flex min-h-[260px] flex-col" aria-hidden>
-            <div className="border-b border-line px-3 py-2 text-[11px] font-semibold text-ink">Press Desk agent</div>
+            <div className="border-b border-line px-3 py-2 text-[11px] font-semibold text-ink">Press Team agent</div>
             <div className="flex flex-1 flex-col justify-end gap-2.5 overflow-hidden p-3 text-[12px] leading-snug">
               <Bubble me delay={0}>I drop “Afterglow” June 12. I need a bio, a promo video, and a deck for a label meeting.</Bubble>
               <Bubble delay={900}>On it. Three facts first: artist name, your biggest credit, and any numbers you can back up?</Bubble>

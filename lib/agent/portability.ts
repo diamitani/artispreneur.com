@@ -77,7 +77,7 @@ export function buildAgentPackage(params: {
 
   const systemPrompt = `${SYSTEM_PROMPT}
 
-[Active Desk Assignment]: ${name} (${kind})
+[Active Team Assignment]: ${name} (${kind})
 [Mission]: ${tagline || deskInfo.tagline}
 [Primary Department]: ${baseKind.toUpperCase()}
 [Installed Skills]: ${relevantSkills.map((s) => s.slug).join(", ")}`;
@@ -135,7 +135,7 @@ export function parseImportedContent(raw: string): {
     return {
       type: "agent",
       name: parsed.agent.name,
-      tagline: parsed.agent.tagline || "Imported autonomous agent desk",
+      tagline: parsed.agent.tagline || "Imported autonomous agent team",
       baseKind: parsed.agent.baseKind,
       content: parsed,
     };

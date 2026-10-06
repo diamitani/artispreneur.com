@@ -13,6 +13,7 @@ the source of truth over general model knowledge.
 | How To Register with a P.R.O..docx | legal-business-setup-agent (royalty-readiness) | references/rights-and-business/how-to-register-with-a-pro.md |
 | How To Incorporate Your Brand.docx | legal-business-setup-agent | references/rights-and-business/how-to-incorporate-your-brand.md |
 | The Artispreneur Guide to Music Streaming.docx | distribution-manager | references/rights-and-business/music-streaming-guide.md |
+| Master Music Label Operating Structure (built from 128 scraped sources) | orchestrator, legal-business-setup-agent, contracts-agent, finance-manager, distribution-manager, pr-manager, outreach-manager | references/label-operations/master-music-label-operating-structure.md (source table: references/label-operations/label-operating-resources.csv) |
 | MUSIC BLOGS / MAGAZINES / PODCASTS / VENUES CSVs | outreach-manager, booking-manager (directory-search) | references/directory-schema.md (import target, not raw dump) |
 
 ## Not yet ingested (add in a later pass)

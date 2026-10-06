@@ -10,7 +10,7 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
   {
     heading: "What you're buying",
     body: [
-      "Artispreneur's 33 Artist Shop skills are free for signed-in members: guided runs of our services (EPKs, bios, release plans, royalty registration help, and similar). What you receive is a digital deliverable produced with you in your workspace — documents, plans, registrations-in-progress, and structured data. Nothing physical is shipped, and no government filing is ever submitted on your behalf: business filings are always reviewed and submitted by you.",
+      "Artispreneur's Artist Shop skills are free for signed-in members: guided runs of our services (EPKs, bios, release plans, royalty registration help, and similar). What you receive is a digital deliverable produced with you in your workspace — documents, plans, registrations-in-progress, and structured data. Nothing physical is shipped, and no government filing is ever submitted on your behalf: business filings are always reviewed and submitted by you.",
       "All-Access and Label are recurring subscriptions that renew each billing period until you cancel. All-Access adds a 5x token budget for AI runs, the 78K-contact directory with CSV export, and the full Academy. Label adds a multi-artist roster dashboard, team seats, and consolidated royalty analytics, billed per artist seat.",
     ],
   },

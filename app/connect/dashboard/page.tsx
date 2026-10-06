@@ -246,6 +246,7 @@ export default function ConnectDashboardPage() {
             <p className="text-slate-400 mt-2 text-sm md:text-base max-w-2xl">
               Onboard artists to Stripe Connect V2, create merchandise & catalogue products,
               charge platform subscriptions using <code className="text-amber-300 font-mono">customer_account</code>, and process direct charges with application fees.
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <Link

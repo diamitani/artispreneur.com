@@ -63,3 +63,29 @@ test('atomic worker RPCs bind owner, project and task identity',async()=>{
     assert.equal(calls[1].body.p_actual_tokens,10000);
   }finally{globalThis.fetch=old;}
 });
+
+test('ledger, checkpoint and preview-claim requests are owner-bound', async () => {
+  const old = globalThis.fetch; const calls = [];
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), method: init.method ?? 'GET', body: init.body ? JSON.parse(init.body) : null, prefer: init.headers.Prefer });
+    // return=minimal → 201 with an empty body must not throw.
+    if (init.headers.Prefer?.includes('return=minimal')) return new Response(null, { status: 201 });
+    if (String(url).includes('rpc/')) return Response.json({ state: 'preview_exhausted' });
+    return Response.json([]);
+  };
+  try {
+    const hub = new SupabaseHub('https://example.test', 'key', uid);
+    const run = '12345678-1234-4234-8234-123456789abc';
+    await hub.checkpoint('artispreneur', run, 'claimed', { entitlement: 'free' });
+    await hub.recordUsage('artispreneur', { runId: run, skill: 'create-an-artist-bio', model: 'm', tokensIn: 1, tokensOut: 2, status: 'done', entitlement: 'free' });
+    assert.deepEqual(await hub.claimRunWithPreview('artispreneur', run, 'create-an-artist-bio', 1), { state: 'preview_exhausted' });
+    assert.deepEqual(await hub.listCheckpoints('artispreneur', run), []);
+    assert.match(calls[0].url, /rostr_run_steps$/);
+    assert.match(calls[1].url, /rostr_usage_ledger\?on_conflict=run_id/);
+    assert.match(calls[1].prefer, /ignore-duplicates/);
+    assert.match(calls[2].url, /rpc\/rostr_claim_run_preview/);
+    assert.equal(calls[2].body.p_quota, 1);
+    assert.ok(calls[3].url.includes(`user_id=eq.${uid}`) && calls[3].url.includes(`run_id=eq.${run}`));
+    for (const c of calls.slice(0, 3)) assert.equal(c.body.user_id ?? c.body.p_user_id, uid);
+  } finally { globalThis.fetch = old; }
+});

@@ -1,18 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getRequestUser, createServiceClient } from "@/lib/supabase/server";
-import { hubForUser } from "@/lib/rostr/hub";
+import { hubForUser, type CheckpointPhase, type ClaimState } from "@/lib/rostr/hub";
 import { rostrSkill, checkRostrSkillAccess } from "@/lib/rostr/skills";
-import { textWorkerEligible, generateReviewDraft } from "@/lib/rostr/text-worker";
-import { verifyCompletion } from "@/lib/rostr/verification";
+import { textWorkerEligible, generateReviewDraft, RUN_TOKEN_RESERVATION } from "@/lib/rostr/text-worker";
+import { verifyCompletion, checkDraft } from "@/lib/rostr/verification";
+import { getProduct, DEFAULT_PREVIEW_QUOTA } from "@/lib/products";
 import { logRun } from "@/lib/cost";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
+// Synchronous by design: one no-tool model call inside the 60-second
+// function cap. Long-running, resumable execution waits for durable workflows.
 export const maxDuration = 60;
 const PROJECT = "artispreneur";
 
-/** One synchronous, no-tool review draft. No preview or purchase credit is consumed;
- * preview-only users are held until an atomic consumption ledger is available. */
+/** One synchronous, no-tool review draft, metered and verified.
+ * Free and subscription runs claim the run's token reservation; preview runs
+ * also consume one preview in the same DB transaction (refunded on failure).
+ * Every phase is checkpointed to rostr_run_steps and every executed run
+ * writes one rostr_usage_ledger row. */
 export async function POST(_req: NextRequest, { params }: { params: { runId: string } }) {
   const user = await getRequestUser();
   if (!user) return NextResponse.json({ error: "authentication_required" }, { status: 401 });
@@ -20,7 +26,7 @@ export async function POST(_req: NextRequest, { params }: { params: { runId: str
     return NextResponse.json({ error: "harness_not_enabled" }, { status: 503 });
   if (!/^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(params.runId))
     return NextResponse.json({ error: "invalid_run_id" }, { status: 400 });
-  const rate = checkEndpointRateLimit(user.id, "services-run");
+  const rate = await checkEndpointRateLimit(user.id, "services-run");
   if (!rate.allowed) return NextResponse.json({ error: "rate_limited" }, { status: 429 });
   let hub;
   try { hub = hubForUser(user.id); }
@@ -38,39 +44,76 @@ export async function POST(_req: NextRequest, { params }: { params: { runId: str
     task.manifest.goal.toLowerCase().replace(/[.!?:]$/, "") !== run.goal.trim().toLowerCase().replace(/[.!?:]$/, "")) {
     return NextResponse.json({ error: "skill_worker_unavailable" }, { status: 503 });
   }
-  try {
-    const access = await checkRostrSkillAccess(createServiceClient(), user.id, skill);
-    if (!access.allowed) return NextResponse.json({ error: "skill_not_entitled" }, { status: 402 });
-    if (access.reason === "preview") return NextResponse.json({ error: "atomic_preview_ledger_required" }, { status: 503 });
-  } catch { return NextResponse.json({ error: "entitlement_unavailable" }, { status: 503 }); }
+  const runId = run.id;
+  // Checkpoints are observability: a failed write never blocks or fails a run.
+  const mark = (phase: CheckpointPhase, detail: Record<string, unknown> = {}) =>
+    hub.checkpoint(PROJECT, runId, phase, detail).catch(() => undefined);
+
+  let access;
+  try { access = await checkRostrSkillAccess(createServiceClient(), user.id, skill); }
+  catch { return NextResponse.json({ error: "entitlement_unavailable" }, { status: 503 }); }
+  // Unpaid: refuse before any model call, claim, or partial output.
+  if (!access.allowed || access.reason === "none")
+    return NextResponse.json({ error: "skill_not_entitled", upgrade: "/pricing" }, { status: 402 });
+  const entitlement = access.reason;
   if (!process.env.AI_GATEWAY_API_KEY) return NextResponse.json({ error: "model_not_configured" }, { status: 503 });
-  let claimed;
-  try { claimed = await hub.claimRun(PROJECT, run.id); }
-  catch { return NextResponse.json({ error: "harness_storage_unavailable" }, { status: 503 }); }
+  await mark("entitled", { reason: entitlement });
+
+  let claimed: { state: ClaimState; record?: { id: string } };
+  try {
+    if (entitlement === "preview") {
+      const product = getProduct(skill.id);
+      if (!product) return NextResponse.json({ error: "skill_not_entitled", upgrade: "/pricing" }, { status: 402 });
+      claimed = await hub.claimRunWithPreview(PROJECT, runId, product.slug, DEFAULT_PREVIEW_QUOTA);
+    } else {
+      claimed = await hub.claimRun(PROJECT, runId);
+    }
+  } catch {
+    return NextResponse.json({ error: entitlement === "preview" ? "preview_ledger_unavailable" : "harness_storage_unavailable" }, { status: 503 });
+  }
+  if (claimed.state === "preview_exhausted") return NextResponse.json({ error: "skill_not_entitled", upgrade: "/pricing" }, { status: 402 });
   if (claimed.state === "budget_exhausted") return NextResponse.json({ error: "daily_token_budget_exhausted" }, { status: 429 });
   if (claimed.state === "budget_unavailable") return NextResponse.json({ error: "budget_unavailable" }, { status: 503 });
-  if (claimed.state !== "claimed" || claimed.record?.id !== run.id)
+  if (claimed.state !== "claimed" || claimed.record?.id !== runId)
     return NextResponse.json({ error: "run_already_claimed" }, { status: 409 });
+  await mark("claimed", { entitlement, reservedTokens: RUN_TOKEN_RESERVATION });
+
+  const criteria = task.manifest.completionCriteria;
   try {
+    await mark("model_started");
     const result = await generateReviewDraft(run.goal, task.manifest);
-    // Model output is real execution, not proof of facts or of a Library artifact.
-    const receipt = verifyCompletion(run.goal, task.manifest.completionCriteria, []);
-    const settled = await hub.settleRun(PROJECT, run.id, task.id, "done", result.text, receipt, result.inputTokens + result.outputTokens);
+    const tokens = result.inputTokens + result.outputTokens;
+    await mark("model_finished", { model: result.model, tokensIn: result.inputTokens, tokensOut: result.outputTokens });
+    // Model output is real execution, not proof of facts or of a Library
+    // artifact. Deterministic checks run against the exact stored output;
+    // human review stays unverified, so the receipt is never complete.
+    const checks = checkDraft(run.goal, result.text, criteria, `rostr_runs:${runId}:tasks/0/output`);
+    const receipt = verifyCompletion(run.goal, criteria, checks);
+    await mark("verified", { complete: receipt.complete, rejected: receipt.rejected, unverified: receipt.unverified });
+    const settled = await hub.settleRun(PROJECT, runId, task.id, "done", result.text, receipt,
+      Math.min(tokens, RUN_TOKEN_RESERVATION));
     if (!settled) return NextResponse.json({ error: "settlement_conflict" }, { status: 409 });
-    const persisted = await hub.getRun(PROJECT, run.id);
+    const persisted = await hub.getRun(PROJECT, runId);
     if (persisted?.status !== "done" || persisted.tasks[0]?.output !== result.text ||
         persisted.receipt?.complete !== false)
-      return NextResponse.json({ error: "readback_not_confirmed", run_id: run.id }, { status: 503 });
+      return NextResponse.json({ error: "readback_not_confirmed", run_id: runId }, { status: 503 });
+    await mark("settled", { status: "done" });
+    await hub.recordUsage(PROJECT, { runId, skill: skill.id, model: result.model,
+      tokensIn: result.inputTokens, tokensOut: result.outputTokens, status: "done", entitlement })
+      .catch(() => undefined);
     await logRun({ endpoint: "/api/harness/runs/execute", service: skill.id,
       userId: user.id, model: result.model, tokensIn: result.inputTokens,
-      tokensOut: result.outputTokens, status: "complete", inputSummary: { runId: run.id } });
-    return NextResponse.json({ run_id: run.id, status: persisted.status,
-      execution: "model_review_draft", verified_complete: false, output: result.text,
-      receipt: persisted.receipt });
+      tokensOut: result.outputTokens, status: "complete", inputSummary: { runId, entitlement } });
+    return NextResponse.json({ run_id: runId, status: persisted.status,
+      execution: "model_review_draft", verified_complete: persisted.receipt.complete,
+      entitlement, output: result.text, receipt: persisted.receipt });
   } catch {
-    const receipt = verifyCompletion(run.goal, task.manifest.completionCriteria, []);
-    try { await hub.settleRun(PROJECT, run.id, task.id, "failed", "Worker execution failed", receipt, 10000); }
+    const receipt = verifyCompletion(run.goal, criteria, []);
+    try { await hub.settleRun(PROJECT, runId, task.id, "failed", "Worker execution failed", receipt, RUN_TOKEN_RESERVATION); }
     catch { /* The running record remains visible for operator recovery. */ }
-    return NextResponse.json({ error: "worker_failed", run_id: run.id }, { status: 503 });
+    await mark("failed", { previewRefunded: entitlement === "preview" });
+    await hub.recordUsage(PROJECT, { runId, skill: skill.id, model: null,
+      tokensIn: 0, tokensOut: 0, status: "failed", entitlement }).catch(() => undefined);
+    return NextResponse.json({ error: "worker_failed", run_id: runId }, { status: 503 });
   }
 }

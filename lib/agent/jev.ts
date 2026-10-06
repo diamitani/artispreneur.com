@@ -214,7 +214,7 @@ export async function evaluateTaskPriority(
             "Urgent: overdue deliverable, immediate contract deadline, or blocking milestone",
           ]
         ),
-        assigned_desk: choice("Which specialized desk should execute this task?", {
+        assigned_desk: choice("Which specialized team should execute this task?", {
           press: "EPK builder, artist bios, press releases, media kits",
           release: "DSP distribution, song release checklists, release rollout",
           business: "Split sheets, LLC, contracts, royalty tracking, accounting",
@@ -303,7 +303,7 @@ export async function evaluateCraftMaturity(input: {
             "Established: scaled enterprise catalogue, label operations, and business team",
           ]
         ),
-        starter_desk: choice("Which desk should be the primary recommended starting point?", {
+        starter_desk: choice("Which team should be the primary recommended starting point?", {
           business: "Business registration, EIN, LLC, split sheets, and PRO registration",
           press: "EPK builder, artist bio, and press kit for outreach",
           release: "Single rollout, DSP distribution setup, and release timeline",
@@ -413,7 +413,7 @@ const CANONICAL_SKILL_PATTERNS: Array<{
 ];
 
 /**
- * Fast System One evaluation for matching artist prompt to one of the 33 canonical skills.
+ * Fast System One evaluation for matching artist prompt to one of the canonical skills.
  */
 export async function evaluateSkillIntent(
   userMessage: string

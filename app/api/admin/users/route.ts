@@ -7,22 +7,15 @@
  *   - tier (optional: "free" | "all_access" | "label")
  *   - search (optional: email substring)
  *
- * Auth: operator email allowlist (same as /api/admin/metrics).
+ * Auth: admin role (lib/admin.ts).
  */
 import { NextRequest, NextResponse } from "next/server";
-import { getRequestUser } from "@/lib/supabase/server";
+import { requireAdmin } from "@/lib/admin";
 import { isSupabaseConfigured, createServiceClient } from "@/lib/supabase/server";
 
-const OPERATOR_EMAILS = [
-  "patrick@artispreneur.com",
-  "patrick@diamitani.com",
-];
-
 export async function GET(req: NextRequest) {
-  const user = await getRequestUser();
-  if (!user?.email || !OPERATOR_EMAILS.includes(user.email.toLowerCase())) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
+  const forbidden = await requireAdmin();
+  if (forbidden) return forbidden;
 
   if (!isSupabaseConfigured()) {
     return NextResponse.json({ users: [], total: 0, page: 1, limit: 50 });

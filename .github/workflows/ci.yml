@@ -1,7 +1,7 @@
 # ============================================================================
 # Artispreneur CI — quality gate on every push and pull request.
 #
-# Pipeline: install → lint → typecheck → build
+# Pipeline: install → lint → typecheck → tests → build
 # Runs on: every push to main, every PR targeting main
 # Caching: node_modules keyed on lockfile hash (~60s restore vs ~90s install)
 #
@@ -20,11 +20,11 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NODE_VERSION: "20"
+  NODE_VERSION: "22"
 
 jobs:
   quality:
-    name: Lint → Typecheck → Build
+    name: Lint → Typecheck → Tests → Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -47,6 +47,9 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
+      - name: Tests (skills load, EPK engine, One Must Act)
+        run: npm test
+
       - name: Build
         run: npm run build
         env:
@@ -55,15 +58,37 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: "https://placeholder.supabase.co"
           NEXT_PUBLIC_SUPABASE_ANON_KEY: "placeholder"
 
-  # Future: add Playwright E2E tests here (Sprint 3, P1-6)
-  # e2e:
-  #   name: E2E Tests
-  #   needs: quality
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - uses: actions/checkout@v4
-  #     - uses: actions/setup-node@v4
-  #       with: { node-version: "20", cache: npm }
-  #     - run: npm ci
-  #     - run: npx playwright install --with-deps
-  #     - run: npx playwright test
+  # E2E smoke tests (game plan 4.2 item 5): Playwright against a production
+  # build with stub env. Public pages only — no secrets needed. The full
+  # authenticated flow (tests/e2e/authenticated-flow.spec.ts) stays skipped
+  # until TEST_SUPABASE_* / STRIPE_TEST_* secrets exist.
+  e2e:
+    name: E2E smoke (Playwright)
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: "https://placeholder.supabase.co"
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: "placeholder"
+
+      - name: Run Playwright smoke tests
+        run: npm run test:e2e

@@ -1,0 +1,58 @@
+{
+  "id": "ar-scout-analyst",
+  "name": "A&R Scout & Analyst",
+  "department": "A&R & Creative Development",
+  "reports_to": "ar-manager",
+  "mission": "Research signed and unsigned artists, analyze music and social data, and deliver discovery reports that help the label sign smarter.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "Artist discovery research",
+    "Music and social data analysis",
+    "Discovery reports",
+    "Demo submission triage",
+    "Trend and culture research",
+    "Contacts and events tracking"
+  ],
+  "tools": [
+    "Chartmetric",
+    "Songstats",
+    "TikTok Creative Center (trending sounds & ads)",
+    "Instagram, TikTok, YouTube Shorts, X, Snapchat (native apps)",
+    "Airtable",
+    "Google Sheets",
+    "Claude / ChatGPT (AI assistant)"
+  ],
+  "handoffs": [
+    {
+      "to": "ar-manager",
+      "when": "A lead is strong enough to pursue"
+    },
+    {
+      "to": "data-insights-analyst",
+      "when": "A question needs deeper modeling or forecasting"
+    }
+  ],
+  "kpis": [
+    "Number of qualified leads delivered per week",
+    "Percent of leads the A&R Manager pursues",
+    "Time from first signal to report",
+    "Demo inbox cleared weekly"
+  ],
+  "source_postings": [
+    {
+      "company": "Sony Music Nashville",
+      "role": "A&R Analyst",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8604918002"
+    },
+    {
+      "company": "Warner Music Group",
+      "role": "Assistant, A&R – Pop/Rock/Country",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGUS/job/USA---Los-Angeles---777-S-Santa-Fe-Ave/Assistant--A-R---Pop-Rock-Country_R-028302"
+    }
+  ]
+}

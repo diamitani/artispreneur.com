@@ -2,14 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { isIP } from "node:net";
 import { takeToken } from "@/lib/rate-limit";
 import {
-  executeEpkBuilderPipeline,
-  EpkSubmissionInputs,
+  EPK_TEMPLATES,
   EpkTemplateType,
+  missingRequiredFields,
+  normalizeEpkInputs,
 } from "@/lib/epk/epk-builder-engine";
+import { executeEpkKitPipeline } from "@/lib/epk/epk-kit";
 
 export const runtime = "nodejs";
 
-const MAX_BODY_BYTES = 32 * 1024;
+const MAX_BODY_BYTES = 64 * 1024;
 
 async function readLimitedJson(req: NextRequest): Promise<unknown> {
   const declared = Number(req.headers.get("content-length"));
@@ -44,18 +46,18 @@ export async function POST(req: NextRequest) {
   if (!ip || !isIP(ip)) {
     return NextResponse.json({ success: false, error: "Client address unavailable" }, { status: 400 });
   }
-  const rate = takeToken({ key: `epk-build:${ip}`, capacity: 3, refillPerSecond: 3 / 3600 });
+  const rate = await takeToken({ key: `epk-build:${ip}`, capacity: 3, refillPerSecond: 3 / 3600 });
   if (!rate.allowed) {
     return NextResponse.json({ success: false, error: "Too many EPK builds" }, {
       status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) },
     });
   }
 
-  let body: EpkSubmissionInputs & Record<string, any>;
+  let body: Record<string, unknown>;
   try {
     const parsed = await readLimitedJson(req);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("invalid_body");
-    body = parsed as EpkSubmissionInputs & Record<string, any>;
+    body = parsed as Record<string, unknown>;
   } catch (error) {
     return NextResponse.json({ success: false, error: error instanceof Error && error.message === "body_too_large"
       ? "Request body too large" : "Invalid JSON body" }, {
@@ -63,54 +65,24 @@ export async function POST(req: NextRequest) {
     });
   }
   try {
-    const template: EpkTemplateType = body.template || "general";
+    const template: EpkTemplateType = EPK_TEMPLATES.includes(body.template as EpkTemplateType)
+      ? (body.template as EpkTemplateType) : "kit";
 
-    const inputs: EpkSubmissionInputs = {
-      artistName: body.artistName || "Independent Artist",
-      dateOfBirth: body.dateOfBirth,
-      birthCity: body.birthCity,
-      currentCity: body.currentCity || "United States",
-      hometown: body.hometown,
-      genreMain: body.genreMain || "Independent Music",
-      genreAdditional: body.genreAdditional,
-      artistType: body.artistType || ["Songwriter", "Vocalist/Singer"],
-      yearStarted: body.yearStarted,
-      proRegistered: body.proRegistered || "Not sure",
-      influences: body.influences,
-      musicTheme: body.musicTheme,
-      artistIdentity: body.artistIdentity,
-      pastCollaborations: body.pastCollaborations,
-      performances: body.performances,
-      pressLinks: body.pressLinks || [],
-      spotifyLink: body.spotifyLink,
-      appleMusicLink: body.appleMusicLink,
-      soundcloudLink: body.soundcloudLink,
-      youtubeLink: body.youtubeLink,
-      pandoraLink: body.pandoraLink,
-      sunoLink: body.sunoLink,
-      instagramLink: body.instagramLink,
-      tiktokLink: body.tiktokLink,
-      facebookLink: body.facebookLink,
-      xLink: body.xLink,
-      draftBio: body.draftBio || body.artistBio,
-      managerName: body.managerName,
-      managerContact: body.managerContact,
-      labelName: body.labelName,
-      labelContact: body.labelContact,
-      emailAddress: body.emailAddress || "contact@artispreneur.com",
-      phoneNumber: body.phoneNumber,
-      website: body.website,
-      technicalRider: body.technicalRider,
-      performanceRider: body.performanceRider,
-      hospitalityRider: body.hospitalityRider,
-      photoUrls: body.photoUrls || [],
-    };
+    // Normalize the untrusted body, then enforce the EPK Agent phase gate:
+    // artist name, genre and a real booking email. We never substitute a
+    // placeholder email or default genre — that would ship invented facts.
+    const inputs = normalizeEpkInputs(body);
+    const missing = missingRequiredFields(inputs);
+    if (missing.length) {
+      return NextResponse.json({ success: false, error: "Missing required EPK fields", missing }, { status: 422 });
+    }
 
-    const compiled = await executeEpkBuilderPipeline(inputs, template);
+    const compiled = await executeEpkKitPipeline(inputs, template);
 
     return NextResponse.json({
       success: true,
       epk: compiled,
+      qa: compiled.qa,
     });
   } catch (error) {
     console.error("[EpkBuild] Error executing EPK pipeline:", error);

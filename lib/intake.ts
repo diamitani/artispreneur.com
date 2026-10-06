@@ -110,3 +110,109 @@ ${lines.join("\n")}
 - Current tools & platforms: ${profile.currentTools || "Not specified"}.
 - Never invent facts about this artist beyond what is listed here or what they supply in chat.`;
 }
+
+// ---------------------------------------------------------------------------
+// IntakeDocument — the versioned, user-owned intake artifact (Rostr v2).
+//
+// The usedBy discipline: every question must justify itself. Each answer maps
+// to at least one downstream consumer (manifest field, tool input, profile
+// attribute, chat context). An answer with no consumer is a dead question.
+// intakeDisciplineViolations() is pinned by evals: it must always be empty.
+// ---------------------------------------------------------------------------
+
+export type IntakeConsumer =
+  | { kind: "manifestField"; field: string }
+  | { kind: "toolInput"; tool: string; input: string }
+  | { kind: "profileAttr"; attr: string }
+  | { kind: "chatContext" };
+
+export const INTAKE_USED_BY: Record<IntakeField, IntakeConsumer[]> = {
+  artistName: [
+    { kind: "chatContext" },
+    { kind: "profileAttr", attr: "artistName" },
+    { kind: "manifestField", field: "artistName" },
+  ],
+  genre: [
+    { kind: "chatContext" },
+    { kind: "profileAttr", attr: "genre" },
+    { kind: "toolInput", tool: "search_directory", input: "genre" },
+  ],
+  city: [
+    { kind: "chatContext" },
+    { kind: "profileAttr", attr: "city" },
+    { kind: "toolInput", tool: "search_directory", input: "city" },
+  ],
+  careerStage: [
+    { kind: "chatContext" },
+    { kind: "profileAttr", attr: "careerStage" },
+    { kind: "manifestField", field: "careerStage" },
+  ],
+  proStatus: [
+    { kind: "profileAttr", attr: "proStatus" },
+    { kind: "manifestField", field: "proStatus" },
+  ],
+  epkStatus: [
+    { kind: "profileAttr", attr: "epkStatus" },
+    { kind: "toolInput", tool: "build_complete_epk", input: "hasEpk" },
+  ],
+  primaryGoal: [
+    { kind: "chatContext" },
+    { kind: "profileAttr", attr: "primaryGoal" },
+    { kind: "manifestField", field: "goal" },
+  ],
+  bottleneck: [
+    { kind: "chatContext" },
+    { kind: "manifestField", field: "bottleneck" },
+  ],
+  dayToDayManager: [
+    { kind: "chatContext" },
+    { kind: "profileAttr", attr: "dayToDayManager" },
+  ],
+  priorityAreas: [
+    { kind: "chatContext" },
+    { kind: "manifestField", field: "priorityAreas" },
+  ],
+  currentTools: [
+    { kind: "chatContext" },
+    { kind: "profileAttr", attr: "currentTools" },
+  ],
+};
+
+/** Fields with no downstream consumer — dead questions. Must be empty. */
+export function intakeDisciplineViolations(): IntakeField[] {
+  return INTAKE_FIELDS.filter((f) => (INTAKE_USED_BY[f] ?? []).length === 0);
+}
+
+export interface IntakeAnswer {
+  questionId: IntakeField;
+  question: string;
+  answer: string;
+  usedBy: IntakeConsumer[];
+}
+
+export interface IntakeDocument {
+  version: 2;
+  completedAt: string;
+  answers: IntakeAnswer[];
+  /** Derived profile attributes; the Hub compounds these across sessions. */
+  profile: Record<string, string>;
+}
+
+/** Compile a profile into the versioned, user-owned IntakeDocument. */
+export function toIntakeDocument(profile: IntakeProfile): IntakeDocument {
+  const answers: IntakeAnswer[] = INTAKE_FIELDS.filter((k) => Boolean(profile[k])).map(
+    (k) => ({
+      questionId: k,
+      question: INTAKE_LABELS[k],
+      answer: profile[k],
+      usedBy: INTAKE_USED_BY[k],
+    }),
+  );
+  const derived: Record<string, string> = {};
+  for (const a of answers) {
+    for (const c of a.usedBy) {
+      if (c.kind === "profileAttr" && !derived[c.attr]) derived[c.attr] = a.answer;
+    }
+  }
+  return { version: 2, completedAt: profile.completedAt, answers, profile: derived };
+}

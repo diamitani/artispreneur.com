@@ -119,6 +119,14 @@ function safeFileName(name: string): string {
  * Ingest audio or media file from a URL, extract technical properties,
  * perform TypeSafe AI audit, store in vault, and update database & webhooks.
  */
+/** The caller supplied something we cannot ingest (bad URL, too large, unreachable file). */
+export class IngestInputError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "IngestInputError";
+  }
+}
+
 export async function ingestCatalogueFileByUrl(
   sb: SupabaseClient,
   userId: string,
@@ -128,7 +136,7 @@ export async function ingestCatalogueFileByUrl(
   const dataQualityIssues: CatalogueIngestResult["data_quality_issues"] = [];
 
   if (!isSafePublicUrl(input.file_url)) {
-    throw new Error("Invalid or blocked source URL. Only public HTTPS file URLs are allowed.");
+    throw new IngestInputError("Invalid or blocked source URL. Only public HTTPS file URLs are allowed.");
   }
 
   // 1. Download through the DNS-pinned fetcher: re-checks every redirect hop
@@ -145,13 +153,13 @@ export async function ingestCatalogueFileByUrl(
   } catch (err) {
     const msg = err instanceof Error ? err.message : "";
     if (msg === "Remote response too large") {
-      throw new Error("File exceeds maximum allowed ingest size of 100 MB.");
+      throw new IngestInputError("File exceeds maximum allowed ingest size of 100 MB.");
     }
-    throw new Error("Invalid or blocked source URL. Only public HTTPS file URLs are allowed.");
+    throw new IngestInputError("Invalid or blocked source URL. Only public HTTPS file URLs are allowed.");
   }
 
   if (response.status < 200 || response.status >= 300) {
-    throw new Error(`Failed to fetch source file (HTTP ${response.status}).`);
+    throw new IngestInputError(`Failed to fetch source file (HTTP ${response.status}).`);
   }
 
   const contentType = response.headers["content-type"];
