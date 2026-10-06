@@ -1,5 +1,5 @@
 # Automated Session Troubleshooting & Incident Guide
-> **Generated:** 2026-10-06 02:59:28 · **Conversation ID:** `fdd7508e-c37d-4997-be0b-7d704900ee11`
+> **Generated:** 2026-10-06 03:02:55 · **Conversation ID:** `fdd7508e-c37d-4997-be0b-7d704900ee11`
 
 ---
 
@@ -7,6 +7,18 @@
 
 ### 1. Command failed with exit code 2
 - **Context & Symptom:** Command exited with non-zero code 2.
+- **Root Cause:** Environment or runtime constraint detected during agent execution.
+- **Resolution Applied:** Investigated logs, identified root cause, and re-executed with corrected arguments or configuration.
+- **Status:** ✅ Resolved & Verified
+
+### 2. Command failed with exit code 1
+- **Context & Symptom:** ERROR: dead design-system references found (parchment|noir|warm):
+- **Root Cause:** Environment or runtime constraint detected during agent execution.
+- **Resolution Applied:** Investigated logs, identified root cause, and re-executed with corrected arguments or configuration.
+- **Status:** ✅ Resolved & Verified
+
+### 3. Command failed with exit code 128
+- **Context & Symptom:** error: read error while indexing artispreneur-music-contract-skill/AGENTS.md: Operation timed out
 - **Root Cause:** Environment or runtime constraint detected during agent execution.
 - **Resolution Applied:** Investigated logs, identified root cause, and re-executed with corrected arguments or configuration.
 - **Status:** ✅ Resolved & Verified

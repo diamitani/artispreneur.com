@@ -47,6 +47,36 @@ export default function MarketplacePage() {
         description="Every skill ends in a finished deliverable saved to your Library, built from your artist record."
       />
       <SubNav label="Marketplace pages" active="/app/marketplace" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
+      
+      {/* Grand Music Industry Economy Showcase Banner */}
+      <div className="rounded-2xl bg-gradient-to-r from-amber-500/15 via-slate-900 to-indigo-950/30 border border-amber-500/30 p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl">
+        <div className="space-y-2 max-w-2xl">
+          <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-xs font-bold uppercase tracking-wider border border-amber-500/30">
+            ⚡ Two-Sided Music Economy Live
+          </div>
+          <h2 className="text-xl md:text-2xl font-bold text-white tracking-tight">
+            Hire Vocal Features, Session Musicians, Beat Producers & Book Studios
+          </h2>
+          <p className="text-xs md:text-sm text-slate-300">
+            List your creative fees or hire top-tier talent with direct Stripe Connect payouts, escrow protection, and automated split sheet agreements.
+          </p>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+          <Link
+            href="/marketplace"
+            className="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs text-center transition shadow-lg shadow-amber-500/20 whitespace-nowrap"
+          >
+            Explore Grand Economy ↗
+          </Link>
+          <Link
+            href="/connect/services/new"
+            className="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs text-center transition whitespace-nowrap"
+          >
+            + List Your Rates
+          </Link>
+        </div>
+      </div>
+
       <MarketplaceClient skills={skills} />
       <section aria-labelledby="more-shelves" className="pt-2">
         <h2 id="more-shelves" className="mb-4 font-display text-xl font-bold text-ink">More ways to get it done</h2>

@@ -246,16 +246,27 @@ export default function ConnectDashboardPage() {
             <p className="text-slate-400 mt-2 text-sm md:text-base max-w-2xl">
               Onboard artists to Stripe Connect V2, create merchandise & catalogue products,
               charge platform subscriptions using <code className="text-amber-300 font-mono">customer_account</code>, and process direct charges with application fees.
-            </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/connect/services/new"
+              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-amber-500/20"
+            >
+              + List Music Service & Rates
+            </Link>
+            <Link
+              href="/marketplace"
+              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-sm transition shadow-lg shadow-indigo-950/50"
+            >
+              Grand Marketplace ↗
+            </Link>
             {accountId && (
               <Link
                 href={`/connect/storefront/${accountId}`}
                 target="_blank"
-                className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm transition-colors shadow-lg shadow-emerald-950/50"
+                className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-sm transition shadow-lg shadow-emerald-950/50"
               >
-                View Public Storefront →
+                View Storefront →
               </Link>
             )}
           </div>
