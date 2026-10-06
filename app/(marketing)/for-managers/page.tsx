@@ -13,8 +13,6 @@ export const metadata: Metadata = {
 
 const POINTS = [
   {
-    title: "Same Workspace concept — multi-artist UI",
-    body: "Artists get seven teams with agents. Managers and labels get the same underlying Workspace, surfaced as a roster you can run like a project board — not a single-artist chat.",
     title: "One Workspace per artist",
     body: "Every artist you manage gets their own profile, saved files, press kit, contracts and to-do list, so nothing about one artist leaks into another.",
   },
