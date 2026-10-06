@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
@@ -28,7 +28,7 @@ interface ProductItem {
   active: boolean;
 }
 
-export default function ConnectDashboardPage() {
+function ConnectDashboardPageContent() {
   const searchParams = useSearchParams();
   const initialAccountId = searchParams.get("accountId") || "";
   const onboardedParam = searchParams.get("onboarded");
@@ -664,5 +664,17 @@ export default function ConnectDashboardPage() {
 
       </div>
     </div>
+  );
+}
+
+/**
+ * useSearchParams() needs a Suspense boundary so the page can be prerendered
+ * (Next.js missing-suspense-with-csr-bailout).
+ */
+export default function ConnectDashboardPage() {
+  return (
+    <Suspense fallback={null}>
+      <ConnectDashboardPageContent />
+    </Suspense>
   );
 }
