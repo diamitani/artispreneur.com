@@ -147,6 +147,34 @@ test("Jev anti-slop words in a bio draft are flagged", async () => {
   assert.match(epk.qa!.warnings.join(" "), /filler/);
 });
 
+test("premium layout: no-photo hero is compact with a watermark, fact sheet fills the about column", async () => {
+  const epk = await executeEpkBuilderPipeline(normalizeEpkInputs({
+    artistName: "Nova Reign", genreMain: "R&B / Soul", currentCity: "Atlanta, GA", yearStarted: "2021",
+    emailAddress: "booking@novareign.example",
+    releases: [{ title: "Slow Bloom", type: "EP", year: "2025" }, { title: "Back Porch", type: "Single", year: "2024" }],
+  }), "general");
+  const html = epk.htmlOutput;
+  assert.match(html, /class="hero hero--noimg"/);
+  assert.match(html, /class="hero__mark" aria-hidden="true">NR</);
+  assert.match(html, /class="hero__meta"><span>Based in <b>Atlanta<\/b><\/span><span>Since <b>2021<\/b><\/span><span>Latest <b>Slow Bloom \(2025\)<\/b>/);
+  assert.match(html, /class="wrap bio bio--facts"/);
+  assert.match(html, /<dt>Booking<\/dt><dd>booking@novareign\.example<\/dd>/);
+  assert.equal(epk.qa?.passed, true, JSON.stringify(epk.qa?.errors));
+});
+
+test("photos are CSS backgrounds: a broken link never shows browser error text, and URLs cannot break out", async () => {
+  const epk = await executeEpkBuilderPipeline(normalizeEpkInputs({
+    artistName: "Nova Reign", genreMain: "R&B", emailAddress: "booking@novareign.example",
+    heroImageUrl: "https://img.example/a b'(x).jpg",
+    releases: [{ title: "Slow Bloom", coverUrl: "https://img.example/c.jpg?x=1&y=2" }],
+  }), "general");
+  const html = epk.htmlOutput;
+  assert.doesNotMatch(html, /<img\b/);
+  assert.match(html, /role="img" aria-label="Nova Reign, press photo" style="background-image:url\('https:\/\/img\.example\/a%20b%27%28x%29\.jpg'\)"/);
+  assert.match(html, /url\('https:\/\/img\.example\/c\.jpg\?x=1&amp;y=2'\)/);
+  assert.match(html, /class="card__art card__art--empty"><span aria-hidden="true">SB<\/span><div class="card__img"/, "initials sit behind the cover as a fallback");
+});
+
 /* ---- EPK Agent output contract: one kit, four views, brief, CSV, claims audit ---- */
 
 const VIEW_IDS = EPK_VIEWS.map((v) => v.id);

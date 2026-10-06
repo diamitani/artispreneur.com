@@ -1,25 +1,10 @@
 ---
 name: set-up-dsp
-title: "DSP Setup"
-owner_agent: distribution-manager
-desk: distribution
-category: "Release & DSP"
-price: "$15"
-minutes: 15
-version: "1.0.0"
-output_schema: schemas/project.schema.json
-tools:
-  - create_document
-gateway_model: openai/gpt-4o-mini
-jev_evaluation:
-  department: release_distribution
-  intent_confidence_threshold: 0.80
-  needs_sandbox: false
-  has_unverified_claims: false
-  requires_pro: false
-  system_one_prompt: "Does the user prompt intend to execute dsp setup (set-up-dsp)?"
+display_name: Set Up Dsp
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # DSP Setup — Artispreneur Skill Package
 
 > **Tagline:** Claim and polish your artist profiles on every streaming service.  
@@ -138,3 +123,10 @@ The agent executes the required tool call (e.g. `create_document`), linking the 
 
 ---
 *Artispreneur Skill Specification · Version 1.0.0 · Art Means Business.*
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

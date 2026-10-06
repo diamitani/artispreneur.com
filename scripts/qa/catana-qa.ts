@@ -259,7 +259,7 @@ async function runTests() {
     MAX_AUDIO_UPLOAD_BYTES,
     isSupportedAudioFile,
   } = await import("../../lib/catana/upload-flow");
-  const { orderAddresses } = await import("../../lib/catana/safe-remote-fetch");
+  const { orderAddresses, pinnedLookup, isPublicIp } = await import("../../lib/catana/safe-remote-fetch");
   const { ensureAudioBucket, AudioStorageUnavailableError, ALLOWED_AUDIO_MIMES } = await import("../../lib/catana/storage");
 
   const uid = "11111111-2222-3333-4444-555555555555";
@@ -286,6 +286,49 @@ async function runTests() {
   ]);
   assert(ordered[0].family === 4 && ordered.length === 3, "DNS answers are ordered IPv4-first without losing IPv6 fallbacks");
 
+  // Public-IP filter: block private/reserved space, allow real public hosts (incl. Google's 2001:4860::/32).
+  assert(isPublicIp("142.251.150.4") && isPublicIp("93.184.216.34"), "Public IPv4 addresses are allowed");
+  assert(isPublicIp("2607:f8b0:4004:c1b::8a") && isPublicIp("2a00:1450:4001:82a::200e"), "Public IPv6 addresses are allowed");
+  assert(isPublicIp("2001:4860:4802:32::78"), "Google's 2001:4860::/32 IPv6 space is allowed");
+  assert(isPublicIp("2001:200::1"), "RIR-allocated 2001:200::/23 space is allowed");
+  assert(!isPublicIp("2001:db8::1") && !isPublicIp("2001::1") && !isPublicIp("2001:2::1"), "Documentation, Teredo and benchmarking IPv6 are blocked");
+  assert(!isPublicIp("127.0.0.1") && !isPublicIp("10.1.2.3") && !isPublicIp("172.16.0.1") && !isPublicIp("192.168.1.1") && !isPublicIp("169.254.169.254") && !isPublicIp("100.64.0.1"), "Private, loopback, link-local and CGNAT IPv4 are blocked");
+  assert(!isPublicIp("::1") && !isPublicIp("fe80::1") && !isPublicIp("fd00::1") && !isPublicIp("::ffff:10.0.0.1") && !isPublicIp("2002:c000:204::1"), "Loopback, link-local, ULA, mapped-private and 6to4 IPv6 are blocked");
+
+  // Pinned DNS lookup must answer both Node call shapes ({all:true} array form and the classic form).
+  const lk = pinnedLookup({ address: "93.184.216.34", family: 4 });
+  let allForm: unknown;
+  lk("example.com", { all: true }, (_e, a) => { allForm = a; });
+  let classicAddr: unknown; let classicFamily: number | undefined;
+  lk("example.com", {}, (_e, a, f) => { classicAddr = a; classicFamily = f; });
+  assert(Array.isArray(allForm) && (allForm as { address: string }[])[0].address === "93.184.216.34", "Pinned lookup answers the { all: true } form with an array");
+  assert(classicAddr === "93.184.216.34" && classicFamily === 4, "Pinned lookup answers the classic (address, family) form");
+
+  // Real request through the pinned lookup against a local TLS server (the exact failure seen in production).
+  const httpsMod = await import("node:https");
+  const { execSync } = await import("node:child_process");
+  const os = await import("node:os");
+  const fsMod = await import("node:fs");
+  const dir = fsMod.mkdtempSync(`${os.tmpdir()}/catana-tls-`);
+  try {
+    execSync(`openssl req -x509 -newkey rsa:2048 -nodes -keyout ${dir}/k.pem -out ${dir}/c.pem -days 1 -subj "/CN=localtest.example"`, { stdio: "ignore" });
+    const tls = httpsMod.createServer({ key: fsMod.readFileSync(`${dir}/k.pem`), cert: fsMod.readFileSync(`${dir}/c.pem`) }, (_q, r) => r.end("pinned-ok"));
+    await new Promise<void>((r) => tls.listen(0, "127.0.0.1", () => r()));
+    const tlsPort = (tls.address() as { port: number }).port;
+    const body = await new Promise<string>((resolve) => {
+      const req = httpsMod.request(
+        { host: "localtest.example", port: tlsPort, rejectUnauthorized: false, timeout: 5000, lookup: pinnedLookup({ address: "127.0.0.1", family: 4 }) as never },
+        (res) => { let b = ""; res.on("data", (d) => (b += d)); res.on("end", () => resolve(b)); }
+      );
+      req.on("error", (e) => resolve(`ERROR ${e.message}`));
+      req.end();
+    });
+    tls.close();
+    assert(body === "pinned-ok", "HTTPS request through the pinned lookup connects on this Node version", body);
+  } finally {
+    fsMod.rmSync(dir, { recursive: true, force: true });
+  }
+
   // Bucket helper: must throw (not return a bucket that does not exist) when nothing is usable.
   const failingClient = {
     storage: {
@@ -305,6 +348,40 @@ async function runTests() {
     },
   } as never;
   assert((await ensureAudioBucket(createdClient)) === "catalog-audio", "ensureAudioBucket retries with a plain private bucket when limits are rejected");
+
+  // Head reader: must never hang or download the whole file, whether or not the server honors Range.
+  const http = await import("node:http");
+  const { readObjectHead } = await import("../../lib/catana/read-head");
+  const BIG = 7 * 1024 * 1024;
+  const server = http.createServer((req, res) => {
+    const honorRange = req.url === "/range";
+    if (honorRange && req.headers.range) {
+      const end = Number(/bytes=0-(\d+)/.exec(String(req.headers.range))![1]);
+      res.writeHead(206, { "Content-Range": `bytes 0-${end}/${BIG}`, "Content-Length": String(end + 1) });
+      res.end(Buffer.alloc(end + 1, 1));
+    } else {
+      // Ignores Range: streams the whole body slowly and never ends quickly.
+      res.writeHead(200, { "Content-Length": String(BIG) });
+      let sent = 0;
+      const t = setInterval(() => {
+        if (res.destroyed || sent >= BIG) { clearInterval(t); if (!res.destroyed) res.end(); return; }
+        res.write(Buffer.alloc(256 * 1024, 2)); sent += 256 * 1024;
+      }, 40);
+      res.on("close", () => clearInterval(t));
+    }
+  });
+  await new Promise<void>((r) => server.listen(0, "127.0.0.1", () => r()));
+  const port = (server.address() as { port: number }).port;
+  const HEAD = 2 * 1024 * 1024;
+
+  let t0 = Date.now();
+  const viaRange = await readObjectHead(`http://127.0.0.1:${port}/range`, HEAD);
+  assert(!!viaRange && viaRange.size === BIG && viaRange.head.length === HEAD, "Head reader: honors Range (2 MB head, full size reported)");
+  t0 = Date.now();
+  const viaStream = await readObjectHead(`http://127.0.0.1:${port}/noRange`, HEAD);
+  assert(!!viaStream && viaStream.size === BIG && viaStream.head.length === HEAD && Date.now() - t0 < 5000, "Head reader: stops at 2 MB when server ignores Range, without hanging");
+  server.closeAllConnections?.();
+  server.close();
 
   // --------------------------------------------------------------------------
   // Summary

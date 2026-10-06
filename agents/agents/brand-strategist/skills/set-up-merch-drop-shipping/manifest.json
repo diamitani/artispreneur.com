@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "id": "artispreneur.skill.set-up-merch-drop-shipping",
+  "name": "Set Up Merch Drop Shipping",
+  "version": "0.1.0",
+  "entrypoint": {
+    "type": "tool",
+    "name": "set-up-merch-drop-shipping"
+  },
+  "input_contract": "../../schemas/brand-strategist-intake.schema.json",
+  "output_contract": {
+    "type": "object",
+    "required": [
+      "job_id",
+      "status",
+      "artifacts",
+      "provenance",
+      "warnings"
+    ]
+  },
+  "permissions": {
+    "network": "scoped_read",
+    "writes": "job_artifacts_only",
+    "side_effects": "denied"
+  }
+}

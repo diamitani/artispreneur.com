@@ -1,11 +1,14 @@
 ---
+name: epk-build
 skill_id: epk-build
 title: EPK Build
+display_name: EPK Build
 owner_agent: epk-builder
 version: 2.0
+category: music-industry/skills
+requires_approval: false
 output_schema: schemas/agent-output.schema.json
 ---
-
 # SKILL.md — EPK Build
 
 ## Purpose
@@ -46,3 +49,10 @@ template=booking; artistName='Solis'; genreMain='Indie R&B'; emailAddress='solis
 {saved:true, qa:{passed:true, warnings:['No press photo supplied…','No releases entered…']},
  next_action:'Add a high-res press photo link'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

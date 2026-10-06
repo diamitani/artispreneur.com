@@ -1,11 +1,10 @@
 ---
-skill_id: playlist-outreach
-title: Playlist Pitch Outreach
-owner_agent: outreach-manager
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: playlist-outreach
+display_name: Playlist Outreach
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — Playlist Pitch Outreach
 
 ## Purpose
@@ -43,3 +42,10 @@ track_link=spotify.com/x; genre_tags=[indie rock]
 ```
 {contacts: [{target_name:'Fresh Indie Finds', status:'queued'}], next_action: 'Send 8 playlist pitches'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

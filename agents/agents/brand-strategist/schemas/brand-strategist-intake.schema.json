@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Brand Strategist Intake Schema",
+  "type": "object",
+  "required": [
+    "tenantId",
+    "artistId",
+    "intent"
+  ],
+  "properties": {
+    "tenantId": {
+      "type": "string"
+    },
+    "artistId": {
+      "type": "string"
+    },
+    "intent": {
+      "type": "string"
+    },
+    "inputs": {
+      "type": "object",
+      "properties": {
+        "parameters": {
+          "type": "object"
+        },
+        "referenceUrls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "uploadedFileUris": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "properties": {
+        "allowExternalLookup": {
+          "type": "boolean",
+          "default": true
+        },
+        "allowDirectorySearch": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    }
+  }
+}

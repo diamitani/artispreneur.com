@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "id": "artispreneur.artist-success-orchestrator",
+  "name": "Artist Success Orchestrator",
+  "version": "0.1.0",
+  "description": "Own the artist relationship end-to-end: maintain durable context, clarify ambiguous ambitions into concrete deliverables, sequence and delegate to vertical specialists, and ensure every session finishes with one single next action.",
+  "entrypoint": {
+    "type": "http",
+    "openapi": "api/openapi.yaml",
+    "base_path": "/v1/orchestrator"
+  },
+  "capabilities": [
+    "artist_onboarding",
+    "profile_synthesis",
+    "goal_prioritization",
+    "pipeline_orchestration",
+    "agent_delegation",
+    "weekly_win_tracking",
+    "single_next_win_enforcement"
+  ],
+  "inputs": {
+    "schema": "schemas/artist-success-orchestrator-intake.schema.json",
+    "files": [
+      "reference_documents",
+      "audio_files",
+      "metadata_exports",
+      "credentials_ref"
+    ]
+  },
+  "outputs": [
+    "summary.md",
+    "deliverables.json",
+    "provenance.json"
+  ],
+  "permissions": {
+    "default": "deny",
+    "network": "scoped",
+    "filesystem": "workspace_scoped",
+    "external_writes": "approval_required",
+    "deployment": "approval_required"
+  },
+  "skills": [
+    "artist-profile",
+    "artist-goals",
+    "weekly-win-plan",
+    "knowledge-ingestion",
+    "build-an-agent",
+    "build-a-skill"
+  ],
+  "subagents": [
+    "onboarding-guide",
+    "career-prioritizer",
+    "pipeline-router",
+    "accountability-coach",
+    "win-synthesizer"
+  ],
+  "security": {
+    "secret_policy": "environment_or_secret_manager_only",
+    "pii_policy": "least_privilege_and_publication_allowlist",
+    "audit_log": true
+  },
+  "compatibility": {
+    "harness": "portable",
+    "mcp": "Model Context Protocol",
+    "runtime": "node>=20"
+  }
+}

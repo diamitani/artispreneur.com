@@ -55,12 +55,14 @@ export async function POST(req: NextRequest) {
   const { url, status } = parsed.data;
 
   // 1. Extract DSP metadata via oEmbed / OpenGraph
-  const dspData = await extractDspMetadata(url);
+  const diagnostics: string[] = [];
+  const dspData = await extractDspMetadata(url, diagnostics);
   if (!dspData) {
     return NextResponse.json(
       {
         error:
           "Could not retrieve metadata from that streaming link. Ensure the track or video is publicly accessible.",
+        reason: diagnostics.slice(0, 3),
       },
       { status: 422 }
     );

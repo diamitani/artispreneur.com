@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "id": "artispreneur.pr-manager",
+  "name": "PR Manager",
+  "version": "0.1.0",
+  "description": "Architect targeted music PR campaigns, draft AP-style press releases, and compose personalized pitches to music journalists, blogs, and playlist curators.",
+  "entrypoint": {
+    "type": "http",
+    "openapi": "api/openapi.yaml",
+    "base_path": "/v1/pr"
+  },
+  "capabilities": [
+    "pr_campaign_architecture",
+    "press_release_composition",
+    "media_pitching",
+    "directory_curator_search",
+    "embargo_management",
+    "collaborative_playlist_pitching",
+    "social_engagement_analytics"
+  ],
+  "inputs": {
+    "schema": "schemas/pr-manager-intake.schema.json",
+    "files": [
+      "reference_documents",
+      "audio_files",
+      "metadata_exports",
+      "credentials_ref"
+    ]
+  },
+  "outputs": [
+    "summary.md",
+    "deliverables.json",
+    "provenance.json"
+  ],
+  "permissions": {
+    "default": "deny",
+    "network": "scoped",
+    "filesystem": "workspace_scoped",
+    "external_writes": "approval_required",
+    "deployment": "approval_required"
+  },
+  "skills": [
+    "pr-campaign",
+    "media-outreach",
+    "add-music-to-collaborative-playlist",
+    "analyze-social-media-engagement"
+  ],
+  "subagents": [
+    "campaign-strategist",
+    "press-release-writer",
+    "media-pitcher",
+    "playlist-curator-matcher",
+    "media-qa-reviewer"
+  ],
+  "security": {
+    "secret_policy": "environment_or_secret_manager_only",
+    "pii_policy": "least_privilege_and_publication_allowlist",
+    "audit_log": true
+  },
+  "compatibility": {
+    "harness": "portable",
+    "mcp": "Model Context Protocol",
+    "runtime": "node>=20"
+  }
+}

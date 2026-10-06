@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "id": "artispreneur.contracts-agent",
+  "name": "Contracts Agent",
+  "version": "0.1.0",
+  "description": "Help artists understand, negotiate, and prepare common music-industry contracts: translate clauses into plain English, flag predatory terms, calculate fair split sheets, and mandate formal attorney review.",
+  "entrypoint": {
+    "type": "http",
+    "openapi": "api/openapi.yaml",
+    "base_path": "/v1/contracts"
+  },
+  "capabilities": [
+    "contract_intake",
+    "clause_breakdown",
+    "red_flag_detection",
+    "split_sheet_calculation",
+    "collaboration_agreements",
+    "licensing_agreements",
+    "attorney_escalation"
+  ],
+  "inputs": {
+    "schema": "schemas/contracts-agent-intake.schema.json",
+    "files": [
+      "reference_documents",
+      "audio_files",
+      "metadata_exports",
+      "credentials_ref"
+    ]
+  },
+  "outputs": [
+    "summary.md",
+    "deliverables.json",
+    "provenance.json"
+  ],
+  "permissions": {
+    "default": "deny",
+    "network": "scoped",
+    "filesystem": "workspace_scoped",
+    "external_writes": "approval_required",
+    "deployment": "approval_required"
+  },
+  "skills": [
+    "contract-intake",
+    "create-split-sheet-agreement",
+    "license-music"
+  ],
+  "subagents": [
+    "intake-classifier",
+    "clause-explainer",
+    "red-flag-auditor",
+    "split-calculator",
+    "agreement-generator",
+    "legal-safety-gate"
+  ],
+  "security": {
+    "secret_policy": "environment_or_secret_manager_only",
+    "pii_policy": "least_privilege_and_publication_allowlist",
+    "audit_log": true
+  },
+  "compatibility": {
+    "harness": "portable",
+    "mcp": "Model Context Protocol",
+    "runtime": "node>=20"
+  }
+}

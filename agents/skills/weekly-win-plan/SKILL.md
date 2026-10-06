@@ -1,11 +1,10 @@
 ---
-skill_id: weekly-win-plan
-title: Weekly Win Plan
-owner_agent: orchestrator / career-strategist
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: weekly-win-plan
+display_name: Weekly Win Plan
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — Weekly Win Plan
 
 ## Purpose
@@ -43,3 +42,10 @@ Goals: grow mailing list, book fall show. Open project: EPK draft incomplete.
 ```
 {plan: ['Finish EPK photo asset (epk-builder)', 'Draft venue outreach (booking-manager)'], next_action: 'Finish EPK photo asset today'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

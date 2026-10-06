@@ -18,6 +18,7 @@ export type SkillTool =
   | "create_video"
   | "get_epk_variant_spec"
   | "validate_epk"
+  | "build_complete_epk"
   | "create_sub_agent";
 
 export type SkillIcon =
@@ -57,18 +58,20 @@ const PACKAGES: SkillPackage[] = [
     desk: "press",
     tagline: "A press kit built for the person reading it — booker, press, brand, or festival.",
     minutes: 25,
-    deliverables: ["Audience-specific EPK (one-sheet, bio, focus track, links)", "Tech rider stub", "Claim check: every stat sourced or removed"],
+    deliverables: ["Designed EPK web page + 3-page print PDF, saved to My EPKs", "Audience-specific layout (booking, press, brand, general or one-sheet)", "Claim check: every stat sourced or removed"],
     inputs: ["Who the EPK is for (press, booking, brands, festivals, release campaign)", "Artist name, genre, city, and links", "Credits, shows, press, and numbers you can back up"],
-    steps: ["Pick the audience variant and its section order", "Collect facts and sources", "Draft each required section", "Run the claim validator; fix or drop unsourced claims", "Deliver the finished EPK to your Library"],
+    steps: ["Pick the audience variant and its section order", "Collect facts, links, photos and sources", "Run the claim validator; fix or drop unsourced claims", "Build the designed EPK (web page + 3-page PDF)", "Review readiness and fix what's missing in My EPKs"],
     guardrails: ["Never fabricates press, stats, awards, or placements", "Unverified claims are dropped, not estimated"],
-    tools: ["get_epk_variant_spec", "validate_epk", "create_document"],
+    tools: ["get_epk_variant_spec", "validate_epk", "build_complete_epk"],
     starter: "Build my EPK. Ask me which audience it's for first, then gather my facts — only use numbers and credits I give you.",
     playbook: `Goal: a finished, audience-specific EPK.
 1. Ask which audience (general press, booking, partnerships, festival, release campaign). Call get_epk_variant_spec for it.
 2. Collect: artist name, genre, location, links, focus track, credits, shows, press, stats — with a source for every material claim.
-3. Draft every required section in the variant's order. Keep voice professional, active, no hype adjectives.
+   Ask in ONE message for anything that makes the design premium and is missing: a press photo link (https), streaming/social links, releases (title, type, year, link, cover art link), real press quotes with outlet, past shows, rider notes. Never invent any of it.
+3. Write the bio and highlights in the variant's order. Keep voice professional, active, no hype adjectives.
 4. Call validate_epk with the draft. Resolve every missing item; source or remove every flagged claim.
-5. Call create_document with the final EPK (type "epk").`,
+5. Call build_complete_epk with every confirmed fact (and only those). Template: booking → "booking", press/release campaign → "media", partnerships → "brand", quick send → "one_sheeter", anything else → "general". This produces the designed web page + 3-page PDF in My EPKs. Do NOT deliver the EPK with create_document; only use create_document if the artist explicitly asks for plain text.
+6. Tell the artist the readiness stage and the top 3 things to add (from qa warnings / readiness.nextActions) so the next version looks even stronger, and point them to /app/epk.`,
   },
   {
     slug: "create-an-artist-bio",
@@ -728,33 +731,62 @@ export function skillsForDesk(kind: string): Skill[] {
   return getSkills().filter((s) => s.desk === kind);
 }
 
-/** The SKILL.md file shipped in the downloadable package. */
+/** The strict YAML frontmatter + ROSTR runtime SKILL.md shipped in downloadable packages. */
 export function skillMarkdown(s: Skill): string {
+  const yamlList = (xs: string[]) => xs.map((x) => `  - "${x.replace(/"/g, '\\"')}"`).join("\n");
   const bullet = (xs: string[]) => xs.map((x) => `- ${x}`).join("\n");
   return `---
-name: ${s.slug}
-description: ${s.tagline} Use when an independent artist asks to ${s.name.toLowerCase()}.
+name: "${s.slug}"
+version: "2.0.0"
+title: "${s.name}"
+description: "${s.tagline.replace(/"/g, '\\"')}"
+desk: "${s.desk}"
+category: "${s.category}"
+author: "Artispreneur / ROSTR Runtime"
+license: "Personal & Commercial Use License for Artists"
+execution_mode: "autonomous_with_review"
+inputs:
+${yamlList(s.inputs)}
+deliverables:
+${yamlList(s.deliverables)}
+tools:
+${yamlList(s.tools)}
+guardrails:
+${yamlList(s.guardrails)}
+compatibility:
+  - "Artispreneur Artie Orchestrator"
+  - "ROSTR Runtime v2"
+  - "Claude Code & Claude Desktop (.claude/skills)"
+  - "Cursor & Windsurf (.agents/skills)"
+  - "OpenAI Agents & LangChain"
 ---
 
 # ${s.name}
 
 ${s.blurb}
 
-## Deliverables
+## System Overview
+- **Desk Specialization:** \`${s.desk}\`
+- **Typical Runtime:** ~${s.minutes} minutes
+- **Execution Engine:** ROSTR Runtime / Artie Multi-Agent Ecosystem
+
+## Verified Deliverables
 ${bullet(s.deliverables)}
 
-## Ask the artist first
+## Required Inputs
 ${bullet(s.inputs)}
 
-## Playbook
+## Autonomous Playbook
 ${s.playbook}
 
-## Guardrails
+## Quality Guardrails & Security
 ${bullet(s.guardrails)}
-- Never invent facts about the artist (names, credits, numbers, links). Ask.
-- Never collect or store SSNs or other sensitive personal data.
+- Never invent facts about the artist (names, credits, numbers, links).
+- Never collect, store, or output SSNs, EINs, or sensitive banking credentials in prompts.
+- All split sheets, contracts, and filings require verified artist approval.
 
 ---
-Artispreneur skill package · artispreneur.com/services/${s.slug} · Art Means Business.
+*Artispreneur Skill Specification · https://artispreneur.com/services/${s.slug} · Art Means Business.*
 `;
 }
+

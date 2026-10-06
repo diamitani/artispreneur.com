@@ -1,11 +1,10 @@
 ---
-skill_id: media-outreach
-title: Media Outreach Execution
-owner_agent: pr-manager / outreach-manager
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: media-outreach
+display_name: Media Outreach
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — Media Outreach Execution
 
 ## Purpose
@@ -42,3 +41,10 @@ campaign_id=pr-042; target_list=[12 blogs from directory-search]
 ```
 {drafts: [{target_name:'IndieBlogX', stage:'intro', draft:'Hi...'}], next_action: 'Review and approve 12 intro drafts'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

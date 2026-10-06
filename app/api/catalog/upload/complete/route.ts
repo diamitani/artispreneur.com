@@ -10,38 +10,13 @@ import {
   isSupportedAudioFile,
 } from "@/lib/catana/upload-flow";
 import { finalizeCatalogUpload } from "@/lib/catana/finalize-upload";
+import { readObjectHead } from "@/lib/catana/read-head";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 const TRACK_COLUMNS =
   "id,user_id,title,isrc,status,duration_seconds,bpm,musical_key,primary_genre,sub_genres,audio_file_url,audio_file_size,audio_format,completeness_score,sync_ready,copyright_alert,metadata,created_at";
-
-/**
- * Reads the first bytes of a stored object through a short-lived signed URL and
- * reports its full size. Never downloads the whole file.
- */
-async function readHead(url: string): Promise<{ head: Buffer; size: number } | null> {
-  const res = await fetch(url, { headers: { Range: `bytes=0-${AUDIO_HEAD_BYTES - 1}` } });
-  if (!res.ok || !res.body) return null;
-
-  const range = res.headers.get("content-range"); // "bytes 0-2097151/12345678"
-  const total = range ? Number(range.split("/")[1]) : Number(res.headers.get("content-length"));
-
-  const reader = res.body.getReader();
-  const chunks: Buffer[] = [];
-  let received = 0;
-  while (received < AUDIO_HEAD_BYTES) {
-    const { done, value } = await reader.read();
-    if (done || !value) break;
-    chunks.push(Buffer.from(value));
-    received += value.length;
-  }
-  await reader.cancel().catch(() => undefined);
-
-  if (!Number.isFinite(total) || total <= 0) return null;
-  return { head: Buffer.concat(chunks).subarray(0, AUDIO_HEAD_BYTES), size: total };
-}
 
 /**
  * POST /api/catalog/upload/complete — step 2 of the direct upload.
@@ -119,9 +94,9 @@ export async function POST(req: NextRequest) {
 
   let headInfo: { head: Buffer; size: number } | null;
   try {
-    headInfo = await readHead(signed.signedUrl);
+    headInfo = await readObjectHead(signed.signedUrl, AUDIO_HEAD_BYTES);
   } catch (err) {
-    console.error("[catana/upload/complete] readHead failed:", err);
+    console.error("[catana/upload/complete] readObjectHead failed:", err);
     headInfo = null;
   }
   if (!headInfo) {

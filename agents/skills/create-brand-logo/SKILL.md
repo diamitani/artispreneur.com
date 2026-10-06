@@ -1,25 +1,10 @@
 ---
 name: create-brand-logo
-title: "Brand Logo"
-owner_agent: brand-strategist
-desk: business
-category: "Studio"
-price: "$19"
-minutes: 15
-version: "1.0.0"
-output_schema: schemas/agent-output.schema.json
-tools:
-  - create_document
-gateway_model: openai/gpt-4o-mini
-jev_evaluation:
-  department: promotion_pr
-  intent_confidence_threshold: 0.80
-  needs_sandbox: false
-  has_unverified_claims: false
-  requires_pro: false
-  system_one_prompt: "Does the user prompt intend to execute brand logo (create-brand-logo)?"
+display_name: Create Brand Logo
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # Brand Logo — Artispreneur Skill Package
 
 > **Tagline:** A logo brief a designer (or Canva) can execute on day one.  
@@ -141,3 +126,10 @@ The agent executes the required tool call (e.g. `create_document`), linking the 
 
 ---
 *Artispreneur Skill Specification · Version 1.0.0 · Art Means Business.*
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

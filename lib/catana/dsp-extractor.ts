@@ -29,14 +29,22 @@ export interface ExtractedDspMetadata {
   description?: string;
 }
 
-async function fetchOembed(url: string): Promise<Record<string, string> | null> {
+/** Short, safe-to-show failure notes (never URLs with tokens, never stack traces). */
+function note(diag: string[] | undefined, message: string): void {
+  if (diag && diag.length < 6) diag.push(message.slice(0, 120));
+}
+
+async function fetchOembed(url: string, diag?: string[]): Promise<Record<string, string> | null> {
   const response = await safeRemoteFetch(url, {
     headers: { "User-Agent": "Artispreneur-Bot/1.0" },
     maxBytes: 128 * 1024,
     maxRedirects: 0,
     allowedHost: allowedDspHost,
   });
-  if (response.status < 200 || response.status >= 300) return null;
+  if (response.status < 200 || response.status >= 300) {
+    note(diag, `oEmbed ${new URL(url).hostname} returned HTTP ${response.status}`);
+    return null;
+  }
   return JSON.parse(response.body.toString("utf8")) as Record<string, string>;
 }
 
@@ -70,10 +78,10 @@ function parseArtistAndTitle(rawTitle: string, rawAuthor?: string): { title: str
 /**
  * Extract metadata from SoundCloud using official oEmbed
  */
-async function extractSoundCloud(url: string): Promise<ExtractedDspMetadata | null> {
+async function extractSoundCloud(url: string, diag?: string[]): Promise<ExtractedDspMetadata | null> {
   try {
     const oembedUrl = `https://soundcloud.com/oembed?url=${encodeURIComponent(url)}&format=json`;
-    const data = await fetchOembed(oembedUrl);
+    const data = await fetchOembed(oembedUrl, diag);
     if (!data) return null;
 
     const { title, artist } = parseArtistAndTitle(data.title || "", data.author_name || "");
@@ -88,6 +96,7 @@ async function extractSoundCloud(url: string): Promise<ExtractedDspMetadata | nu
       embedHtml: data.html || undefined,
     };
   } catch (err) {
+    note(diag, `SoundCloud oEmbed failed: ${err instanceof Error ? err.message : "unknown error"}`);
     console.warn("[dsp-extractor] SoundCloud oEmbed failed:", err);
     return null;
   }
@@ -96,10 +105,10 @@ async function extractSoundCloud(url: string): Promise<ExtractedDspMetadata | nu
 /**
  * Extract metadata from YouTube using official oEmbed
  */
-async function extractYouTube(url: string): Promise<ExtractedDspMetadata | null> {
+async function extractYouTube(url: string, diag?: string[]): Promise<ExtractedDspMetadata | null> {
   try {
     const oembedUrl = `https://www.youtube.com/oembed?url=${encodeURIComponent(url)}&format=json`;
-    const data = await fetchOembed(oembedUrl);
+    const data = await fetchOembed(oembedUrl, diag);
     if (!data) return null;
 
     // Extract video ID from URL
@@ -124,6 +133,7 @@ async function extractYouTube(url: string): Promise<ExtractedDspMetadata | null>
       embedHtml: data.html || undefined,
     };
   } catch (err) {
+    note(diag, `YouTube oEmbed failed: ${err instanceof Error ? err.message : "unknown error"}`);
     console.warn("[dsp-extractor] YouTube oEmbed failed:", err);
     return null;
   }
@@ -132,10 +142,10 @@ async function extractYouTube(url: string): Promise<ExtractedDspMetadata | null>
 /**
  * Extract metadata from Spotify using official oEmbed
  */
-async function extractSpotify(url: string): Promise<ExtractedDspMetadata | null> {
+async function extractSpotify(url: string, diag?: string[]): Promise<ExtractedDspMetadata | null> {
   try {
     const oembedUrl = `https://open.spotify.com/oembed?url=${encodeURIComponent(url)}`;
-    const data = await fetchOembed(oembedUrl);
+    const data = await fetchOembed(oembedUrl, diag);
     if (!data) return null;
 
     const { title, artist } = parseArtistAndTitle(data.title || "", "");
@@ -154,6 +164,7 @@ async function extractSpotify(url: string): Promise<ExtractedDspMetadata | null>
       embedHtml: data.html || undefined,
     };
   } catch (err) {
+    note(diag, `Spotify oEmbed failed: ${err instanceof Error ? err.message : "unknown error"}`);
     console.warn("[dsp-extractor] Spotify oEmbed failed:", err);
     return null;
   }
@@ -162,7 +173,7 @@ async function extractSpotify(url: string): Promise<ExtractedDspMetadata | null>
 /**
  * Generic OpenGraph fallback for any link
  */
-async function extractOpenGraph(url: string, platform: DspPlatform): Promise<ExtractedDspMetadata | null> {
+async function extractOpenGraph(url: string, platform: DspPlatform, diag?: string[]): Promise<ExtractedDspMetadata | null> {
   try {
     const res = await safeRemoteFetch(url, {
       headers: {
@@ -172,7 +183,10 @@ async function extractOpenGraph(url: string, platform: DspPlatform): Promise<Ext
       maxRedirects: 0,
       allowedHost: allowedDspHost,
     });
-    if (res.status < 200 || res.status >= 300) return null;
+    if (res.status < 200 || res.status >= 300) {
+      note(diag, `page ${new URL(url).hostname} returned HTTP ${res.status}`);
+      return null;
+    }
     const html = res.body.toString("utf8");
 
     const ogTitleMatch = /<meta\s+property=["']og:title["']\s+content=["']([^"']+)["']/i.exec(html) ||
@@ -181,7 +195,10 @@ async function extractOpenGraph(url: string, platform: DspPlatform): Promise<Ext
     const ogDescMatch = /<meta\s+property=["']og:description["']\s+content=["']([^"']+)["']/i.exec(html);
 
     const rawTitle = ogTitleMatch ? ogTitleMatch[1] : "";
-    if (!rawTitle) return null;
+    if (!rawTitle) {
+      note(diag, "page had no title metadata");
+      return null;
+    }
 
     const { title, artist } = parseArtistAndTitle(rawTitle);
 
@@ -194,6 +211,7 @@ async function extractOpenGraph(url: string, platform: DspPlatform): Promise<Ext
       description: ogDescMatch ? ogDescMatch[1] : undefined,
     };
   } catch (err) {
+    note(diag, `page fetch failed: ${err instanceof Error ? err.message : "unknown error"}`);
     console.warn("[dsp-extractor] OpenGraph extract failed:", err);
     return null;
   }
@@ -202,7 +220,7 @@ async function extractOpenGraph(url: string, platform: DspPlatform): Promise<Ext
 /**
  * Primary extractor function
  */
-export async function extractDspMetadata(url: string): Promise<ExtractedDspMetadata | null> {
+export async function extractDspMetadata(url: string, diag?: string[]): Promise<ExtractedDspMetadata | null> {
   const platform = identifyDspPlatform(url);
   try {
     const parsed = new URL(url);
@@ -212,21 +230,21 @@ export async function extractDspMetadata(url: string): Promise<ExtractedDspMetad
 
   switch (platform) {
     case "soundcloud": {
-      const result = await extractSoundCloud(url);
+      const result = await extractSoundCloud(url, diag);
       if (result) return result;
-      return extractOpenGraph(url, "soundcloud");
+      return extractOpenGraph(url, "soundcloud", diag);
     }
     case "youtube": {
-      const result = await extractYouTube(url);
+      const result = await extractYouTube(url, diag);
       if (result) return result;
-      return extractOpenGraph(url, "youtube");
+      return extractOpenGraph(url, "youtube", diag);
     }
     case "spotify": {
-      const result = await extractSpotify(url);
+      const result = await extractSpotify(url, diag);
       if (result) return result;
-      return extractOpenGraph(url, "spotify");
+      return extractOpenGraph(url, "spotify", diag);
     }
     default:
-      return extractOpenGraph(url, platform);
+      return extractOpenGraph(url, platform, diag);
   }
 }

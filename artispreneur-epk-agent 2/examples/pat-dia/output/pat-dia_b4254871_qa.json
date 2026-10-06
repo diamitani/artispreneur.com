@@ -1,0 +1,292 @@
+{
+  "status": "needs_input",
+  "gates": {
+    "G1": "fail",
+    "G2": "pass",
+    "G3": "fail",
+    "G4": "pass",
+    "G5": "pass",
+    "G6": "fail",
+    "G7": "pass"
+  },
+  "verdict": "WARN",
+  "readiness": {
+    "foundation": [
+      {
+        "item": "Identity + confirmed booking email",
+        "ok": false,
+        "evidence": "Pat Dia · gptpat123@gmail.com · confirmed=False"
+      },
+      {
+        "item": "Press photo",
+        "ok": true,
+        "evidence": "landscape photo supplied"
+      },
+      {
+        "item": "Latest release",
+        "ok": true,
+        "evidence": "Sunshine · 2024-05-01"
+      },
+      {
+        "item": "A place to listen",
+        "ok": true,
+        "evidence": "4 streaming link(s)"
+      },
+      {
+        "item": "Real bio (artist's words + audited copy)",
+        "ok": false,
+        "evidence": "G3 fail; statement/facts missing"
+      }
+    ],
+    "foundation_W": 0.6,
+    "multipliers": {
+      "stats": true,
+      "press": false,
+      "live": false,
+      "rider": false,
+      "discography": true,
+      "engagement": false,
+      "credits": true,
+      "portrait": true,
+      "sound": true
+    },
+    "multipliers_counted": false,
+    "views": {
+      "booking": {
+        "score": 30,
+        "tier": "Needs Work",
+        "audience_requirement": "real shows (Q-PERF or highlights) and a complete technical rider",
+        "audience_requirement_met": false,
+        "capped_at_89": false
+      },
+      "media": {
+        "score": 30,
+        "tier": "Needs Work",
+        "audience_requirement": "a real press quote",
+        "audience_requirement_met": false,
+        "capped_at_89": false
+      },
+      "brand": {
+        "score": 30,
+        "tier": "Needs Work",
+        "audience_requirement": "an Engagement Score (2+ platforms with data)",
+        "audience_requirement_met": false,
+        "capped_at_89": false
+      },
+      "general": {
+        "score": 30,
+        "tier": "Needs Work",
+        "audience_requirement": "a real press quote or real shows",
+        "audience_requirement_met": false,
+        "capped_at_89": false
+      }
+    },
+    "next_actions": [
+      {
+        "action": "Provide: Identity + confirmed booking email",
+        "npao": "Necessity",
+        "serves": "1",
+        "owner": "artist"
+      },
+      {
+        "action": "Provide: Real bio (artist's words + audited copy)",
+        "npao": "Necessity",
+        "serves": "1",
+        "owner": "artist"
+      },
+      {
+        "action": "Q-WRITE: complete it or mark it skipped (missing Q-WRITE.pro).",
+        "npao": "Necessity",
+        "serves": "1",
+        "owner": "artist"
+      }
+    ],
+    "all_actions": [
+      {
+        "action": "Provide: Identity + confirmed booking email",
+        "npao": "Necessity",
+        "serves": "1",
+        "owner": "artist"
+      },
+      {
+        "action": "Provide: Real bio (artist's words + audited copy)",
+        "npao": "Necessity",
+        "serves": "1",
+        "owner": "artist"
+      },
+      {
+        "action": "Q-WRITE: complete it or mark it skipped (missing Q-WRITE.pro).",
+        "npao": "Necessity",
+        "serves": "1",
+        "owner": "artist"
+      },
+      {
+        "action": "rates: complete it or mark it skipped (missing rates.lease|exclusive|day|split_note).",
+        "npao": "Necessity",
+        "serves": "1",
+        "owner": "artist"
+      },
+      {
+        "action": "Artist statement: 0 words (needs 40-400, in the artist's own words).",
+        "npao": "Necessity",
+        "serves": "1",
+        "owner": "artist"
+      },
+      {
+        "action": "Bio audit (G3) failed: bio.long: 179 words (needs 270-330); bio.standard: 107 words (needs 135-165)",
+        "npao": "Necessity",
+        "serves": "1",
+        "owner": "artist"
+      },
+      {
+        "action": "Confirm the booking email (gptpat123@gmail.com) by clicking the confirmation link. Required before publish.",
+        "npao": "Necessity",
+        "serves": "1",
+        "owner": "artist"
+      },
+      {
+        "action": "Three facts only you know: 1 of 3 given.",
+        "npao": "Necessity",
+        "serves": "1",
+        "owner": "artist"
+      },
+      {
+        "action": "For the booking view, add real shows (Q-PERF or highlights) and a complete technical rider",
+        "npao": "Priority",
+        "serves": "100",
+        "owner": "artist"
+      },
+      {
+        "action": "For the media view, add a real press quote",
+        "npao": "Priority",
+        "serves": "100",
+        "owner": "artist"
+      },
+      {
+        "action": "For the brand view, add an Engagement Score (2+ platforms with data)",
+        "npao": "Priority",
+        "serves": "100",
+        "owner": "artist"
+      },
+      {
+        "action": "For the general view, add a real press quote or real shows",
+        "npao": "Priority",
+        "serves": "100",
+        "owner": "artist"
+      },
+      {
+        "action": "Add one real press quote: exact words (40 max), outlet and https link",
+        "npao": "Opportunity",
+        "serves": "2-99",
+        "owner": "artist"
+      },
+      {
+        "action": "Connect 2+ of YouTube, TikTok, Instagram, SoundCloud so the Engagement Score can be computed",
+        "npao": "Opportunity",
+        "serves": "2-99",
+        "owner": "artist"
+      },
+      {
+        "action": "Answer the performance questions (shows in the last 12 months, notable venues) or add dated highlights",
+        "npao": "Opportunity",
+        "serves": "2-99",
+        "owner": "artist"
+      },
+      {
+        "action": "Complete the technical rider (headcount, set lengths, setup time)",
+        "npao": "Opportunity",
+        "serves": "2-99",
+        "owner": "artist"
+      }
+    ]
+  },
+  "pdf_pages": {
+    "booking": 3,
+    "media": 4,
+    "brand": 3,
+    "general": 3
+  },
+  "jev": {
+    "verdict": "WARN",
+    "reason": "confirmed findings with 0.40 <= p(risk) < 0.75",
+    "judge": "priors",
+    "priors_verdict": "WARN",
+    "blockers": [],
+    "warnings": [],
+    "minors": [
+      {
+        "id": "G1:email_unconfirmed:gptpat123@gmail.com",
+        "gate": "G1",
+        "check": "email_unconfirmed",
+        "message": "Booking email not confirmed (required before publish)",
+        "owner": "artist",
+        "evidence": "gptpat123@gmail.com",
+        "where": "",
+        "real_risk_p": 0.42,
+        "severity": 3,
+        "fix_owner": "artist",
+        "false_positive_p": 0.0,
+        "judge": "priors"
+      }
+    ],
+    "adjudicated": [
+      {
+        "id": "G1:email_unconfirmed:gptpat123@gmail.com",
+        "gate": "G1",
+        "check": "email_unconfirmed",
+        "message": "Booking email not confirmed (required before publish)",
+        "owner": "artist",
+        "evidence": "gptpat123@gmail.com",
+        "where": "",
+        "real_risk_p": 0.42,
+        "severity": 3,
+        "fix_owner": "artist",
+        "false_positive_p": 0.0,
+        "judge": "priors"
+      }
+    ],
+    "checked": [
+      "G7 seven files",
+      "G7 hex colours within theme tokens",
+      "G7 contrast AA",
+      "content: placeholders",
+      "content: banned words",
+      "content: zero numbers",
+      "content: alt text, https links",
+      "content: head + a11y basics",
+      "content: private data stays private",
+      "G4 counts in kit == state",
+      "G5 printed score == state score",
+      "G1 contact",
+      "G7 390 px, all views",
+      "G7 PDF pages per view"
+    ],
+    "not_checked": [
+      "G7 links return 200 (run with --check-links where the network allows)"
+    ],
+    "reverification_log": [],
+    "statement": "Verified: G7 seven files, G7 hex colours within theme tokens, G7 contrast AA, content: placeholders, content: banned words, content: zero numbers, content: alt text, https links, content: head + a11y basics, content: private data stays private, G4 counts in kit == state, G5 printed score == state score, G1 contact, G7 390 px, all views, G7 PDF pages per view. Not checked: G7 links return 200 (run with --check-links where the network allows)"
+  },
+  "inspect_images": [
+    "../examples/pat-dia/output/inspect/mobile-booking.png",
+    "../examples/pat-dia/output/inspect/mobile-media.png",
+    "../examples/pat-dia/output/inspect/mobile-brand.png",
+    "../examples/pat-dia/output/inspect/mobile-general.png",
+    "../examples/pat-dia/output/inspect/pdf-booking-1.png",
+    "../examples/pat-dia/output/inspect/pdf-booking-2.png",
+    "../examples/pat-dia/output/inspect/pdf-booking-3.png",
+    "../examples/pat-dia/output/inspect/pdf-media-1.png",
+    "../examples/pat-dia/output/inspect/pdf-media-2.png",
+    "../examples/pat-dia/output/inspect/pdf-media-3.png",
+    "../examples/pat-dia/output/inspect/pdf-media-4.png",
+    "../examples/pat-dia/output/inspect/pdf-brand-1.png",
+    "../examples/pat-dia/output/inspect/pdf-brand-2.png",
+    "../examples/pat-dia/output/inspect/pdf-brand-3.png",
+    "../examples/pat-dia/output/inspect/pdf-general-1.png",
+    "../examples/pat-dia/output/inspect/pdf-general-2.png",
+    "../examples/pat-dia/output/inspect/pdf-general-3.png"
+  ],
+  "not_checked": [
+    "G7 links return 200 (run with --check-links where the network allows)"
+  ]
+}

@@ -1,0 +1,13 @@
+flowchart LR
+  classDef q fill:#FFF8D6,stroke:#F5C100,color:#1A1A1A
+  classDef r fill:#C0272D,stroke:#C0272D,color:#FFFFFF
+  Z["0 · Snapshot<br/>the honest start"]:::q --> O["1 · Foundation<br/>identity + confirmed email · photo ·<br/>latest release · listen link · real bio"]:::q
+  O --> WQ{"W = 1?"}
+  WQ -- "no: you cannot multiply a fraction" --> ASK["Ask for foundation items<br/>NPAO: Necessity first"]:::r
+  ASK --> Z
+  WQ -- yes --> MX["2-99 · Multipliers<br/>stats · press · live · rider · discography ·<br/>engagement · credits · portrait · sound"]:::q
+  MX --> BLD["Build 4 views"]
+  BLD --> JV["Jev QA battery<br/>risk · severity · owner · false positive"]
+  JV -- "BLOCK / WARN" --> FIX["Owner fixes →<br/>re-run checks (≤ 3)"]:::r
+  FIX --> BLD
+  JV -- PASS --> H["100 · every view ≥ 90 with its<br/>audience requirement, G1-G7 pass"]:::q

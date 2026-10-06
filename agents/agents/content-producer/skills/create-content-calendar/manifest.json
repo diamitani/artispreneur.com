@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "id": "artispreneur.skill.create-content-calendar",
+  "name": "Create Content Calendar",
+  "version": "0.1.0",
+  "entrypoint": {
+    "type": "tool",
+    "name": "create-content-calendar"
+  },
+  "input_contract": "../../schemas/content-producer-intake.schema.json",
+  "output_contract": {
+    "type": "object",
+    "required": [
+      "job_id",
+      "status",
+      "artifacts",
+      "provenance",
+      "warnings"
+    ]
+  },
+  "permissions": {
+    "network": "scoped_read",
+    "writes": "job_artifacts_only",
+    "side_effects": "denied"
+  }
+}

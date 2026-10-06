@@ -90,6 +90,16 @@ assert.equal(paidLockedAccess, "locked", "Unpurchased paid product with 0 remain
 
 console.log(`  ✅ [PASS] Entitlement rules verified across all ${skills.length} skills (subscription, owned, free, preview, locked)`);
 
+// Test: the EPK skill ends in the designed builder, never a plain Markdown document
+const epkSkill = getSkill("create-an-epk");
+assert.ok(epkSkill, "create-an-epk must exist");
+assert.ok(epkSkill.tools.includes("build_complete_epk"), "EPK skill must be allowed to call build_complete_epk");
+assert.ok(!epkSkill.tools.includes("create_document"), "EPK skill must not deliver via create_document");
+assert.match(epkSkill.playbook, /Call build_complete_epk/);
+assert.match(epkSkill.playbook, /Do NOT deliver the EPK with create_document/);
+console.log("  ✅ [PASS] EPK skill delivers the designed EPK (web page + PDF)");
+
 console.log("=======================================================");
 console.log("   ALL SKILL INTEGRITY TESTS PASSED SUCCESSFULLY!      ");
 console.log("=======================================================");
+

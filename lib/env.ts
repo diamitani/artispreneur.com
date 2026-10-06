@@ -18,9 +18,12 @@ const EnvSchema = z.object({
   SUPABASE_URL: z.string().url().optional(),
   SUPABASE_ANON_KEY: z.string().min(1).optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
-  // Stripe billing
+  // Stripe billing & Connect V2
   STRIPE_SECRET_KEY: z.string().min(1).optional(),
   STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
+  STRIPE_CONNECT_WEBHOOK_SECRET: z.string().min(1).optional(),
+  STRIPE_THIN_WEBHOOK_SECRET: z.string().min(1).optional(),
+  STRIPE_SUBSCRIPTION_PRICE_ID: z.string().min(1).optional(),
   // AI inference
   AI_GATEWAY_API_KEY: z.string().min(1).optional(),
   // In-app skill execution (Rostr v2 harness)

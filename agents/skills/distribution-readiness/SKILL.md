@@ -1,11 +1,10 @@
 ---
-skill_id: distribution-readiness
-title: Distribution Readiness Check
-owner_agent: distribution-manager
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: distribution-readiness
+display_name: Distribution Readiness
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — Distribution Readiness Check
 
 ## Purpose
@@ -44,3 +43,10 @@ release_type=single; has_copyright=false
 ```
 {checklist:[{item:'copyright registration', done:false}], next_action: 'Register copyright before distributing — route to legal-business-setup-agent'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

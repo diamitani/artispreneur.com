@@ -1,11 +1,10 @@
 ---
-skill_id: legal-business-checklist
-title: Legal & Business Setup Checklist
-owner_agent: legal-business-setup-agent
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: legal-business-checklist
+display_name: Legal Business Checklist
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — Legal & Business Setup Checklist
 
 ## Purpose
@@ -46,3 +45,10 @@ topic=incorporation
 ```
 {steps:['Identify entity type','Choose state','File with Dept of State','Pay $50-250 fee'], next_action: 'Decide LLC vs S-Corp based on your income structure'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

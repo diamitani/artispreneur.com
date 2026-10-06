@@ -1,11 +1,10 @@
 ---
-skill_id: knowledge-ingestion
-title: Knowledge Ingestion
-owner_agent: orchestrator
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: knowledge-ingestion
+display_name: Knowledge Ingestion
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — Knowledge Ingestion
 
 ## Purpose
@@ -42,3 +41,10 @@ Artist uploads an old EPK PDF.
 ```
 {extracted: {bio: '...', links: [...]}, next_action: 'Run epk-build to refresh with current positioning'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

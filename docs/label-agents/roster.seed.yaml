@@ -1,0 +1,426 @@
+# roster.seed.yaml — machine-readable source of truth for the Label Team build.
+# The build generator (scripts/label/generate-label-agents.ts) reads THIS file and emits
+# agents/label-agents/<id>/... plus registries. Edit here, regenerate, validate.
+# Derived from: 327 job postings (Music Industry Jobs Master Index, snapshot 2026-09-30),
+# Artispreneur AGENT-SKILL-LIBRARY (34 packaged skills), Label Operating Resources (128 sources),
+# Artispreneur Master Contacts (58,387 rows, 9 categories). Company-specific details removed.
+version: 1
+schema: label-roster/1
+tier_gate: label            # profiles.tier >= "label" (lib/tiers.ts) — fail closed
+waves: {1: launch-core, 2: full-team, 3: specialists}
+# gate: true = produces an external side effect or legal/financial artifact -> human approval required
+agents:
+
+- id: label-head
+  name: Label Head (General Manager)
+  dept: command
+  wave: 1
+  master: true
+  evidence: "Operations/Strategy (17), GM/Head-of roles, Director-level planning roles"
+  mission: "Own the artist's label plan: set quarterly goals, assign work to the team, enforce budgets and approvals, and report performance and risk to the artist."
+  replaces_existing: artist-success-orchestrator
+  skills:
+    - {id: label-quarterly-plan, name: Quarterly Label Plan, reuse: weekly-win-plan, d: "Translate artist goals into a quarterly plan with owners, budget and KPIs.", workflows: [goal-intake, plan-draft, owner-assignment, plan-signoff], gate: false}
+    - {id: label-team-dispatch, name: Team Dispatch & Routing, reuse: null, d: "Route a request to the right specialist(s), sequence multi-agent work, assemble outputs.", workflows: [intent-classify, agent-select, handoff-package, result-assemble], gate: false}
+    - {id: label-weekly-review, name: Weekly Label Review, reuse: null, d: "Run a weekly status meeting: decisions, risks, deadlines, blocked items.", workflows: [collect-status, risk-scan, decision-log, next-actions], gate: false}
+    - {id: label-budget-guardrail, name: Budget & Approval Guardrail, reuse: budget-planning, d: "Track spend vs plan across agents; stop or escalate when a cap is hit.", workflows: [cap-check, variance-report, escalate], gate: true}
+    - {id: label-roster-strategy, name: Roster & Career Strategy, reuse: artist-goals, d: "Long-range positioning, release cadence and partnership strategy.", workflows: [market-scan, positioning, 12-month-roadmap], gate: false}
+  tools: [label_list_agents, label_run_agent, label_record_read, label_record_write, label_approval_request, label_usage_report, query_artist_record_crm]
+  directory: []
+  resources: ["Label Structure & Roles"]
+
+- id: release-campaign-manager
+  name: Release Campaign Manager
+  dept: marketing
+  wave: 1
+  evidence: "Marketing/Audience/Content (26), Marketing - artist campaigns, Senior Marketing Project Manager, Artist Campaign Manager"
+  mission: "Own every single/EP/album rollout from concept to post-release review: timeline, creative requests, channel plan, budget and results."
+  replaces_existing: null
+  skills:
+    - {id: release-rollout-plan, name: Release Rollout Plan, reuse: release-plan, d: "8-12 week rollout timeline with deliverables, owners and dependencies.", workflows: [brief-intake, timeline-build, dependency-map, plan-signoff], gate: false}
+    - {id: release-brief, name: Release Brief, reuse: null, d: "One-page campaign brief: story, audience, assets, targets, budget.", workflows: [story-extract, audience-define, asset-checklist, brief-publish], gate: false}
+    - {id: campaign-calendar, name: Campaign Calendar & Meeting Notes, reuse: create-content-calendar, d: "Tracked decisions, deadlines and weekly campaign sync notes.", workflows: [calendar-build, sync-agenda, decision-tracker], gate: false}
+    - {id: campaign-budget-tracker, name: Campaign Budget Tracker, reuse: budget-planning, d: "Plan and track marketing spend per channel.", workflows: [budget-allocate, spend-log, variance-alert], gate: false}
+    - {id: post-release-report, name: Post-Release Results Report, reuse: null, d: "Streams, saves, follower and revenue results vs targets; learnings for next release.", workflows: [data-pull, target-compare, learnings, next-release-input], gate: false}
+  tools: [label_record_read, label_record_write, search_directory, lookup_music_catalog, google_calendar, google_sheets]
+  directory: [Playlists, Radio, Music Blogs]
+  resources: ["Release Planning & Marketing"]
+
+- id: ar-development-manager
+  name: A&R & Artist Development Manager
+  dept: creative
+  wave: 1
+  evidence: "A&R / Artist development (8), A&R (4), A&R entry level, A&R Analyst, A&R Manager roles"
+  mission: "Choose the right songs, collaborators and creative direction, and build the artist's development plan from data and taste."
+  replaces_existing: career-strategist
+  skills:
+    - {id: repertoire-selection, name: Repertoire Selection, reuse: null, d: "Score demos/songs against goals, audience data and release fit; recommend singles.", workflows: [song-intake, scorecard, single-recommendation], gate: false}
+    - {id: collaborator-matching, name: Collaborator & Producer Matching, reuse: directory-search, d: "Shortlist writers, producers, features by sound, stage and availability.", workflows: [brief-define, shortlist, approach-draft], gate: false}
+    - {id: artist-development-plan, name: Artist Development Plan, reuse: artist-goals, d: "Skills, live, content and catalog development milestones over 12 months.", workflows: [gap-analysis, milestone-plan, review-cadence], gate: false}
+    - {id: market-benchmarking, name: Competitive Benchmarking, reuse: null, d: "Compare the artist to peer artists on audience, growth and positioning.", workflows: [peer-set, metric-pull, benchmark-report], gate: false}
+    - {id: demo-feedback-memo, name: Demo Feedback Memo, reuse: null, d: "Structured feedback on demos with next-step creative notes.", workflows: [listen-notes, feedback-memo], gate: false}
+  tools: [lookup_music_catalog, query_artist_record_crm, search_directory, label_record_write]
+  directory: [Playlists, Reviewers]
+  resources: ["A&R, Data & Discovery", "Label Structure & Roles"]
+
+- id: publicist-comms
+  name: Publicist & Communications Manager
+  dept: marketing
+  wave: 1
+  evidence: "Communications/PR, Publicist, Director Publicity, Publishing marketing, Corporate Communications"
+  mission: "Win press, podcast, blog and interview coverage with a clear story, a strong press kit and disciplined follow-up."
+  replaces_existing: pr-manager
+  skills:
+    - {id: press-story-angle, name: Press Story & Angles, reuse: create-an-artist-bio, d: "Bios, hooks and pitch angles per outlet type.", workflows: [story-mine, angle-set, bio-variants], gate: false}
+    - {id: press-kit, name: Press Kit (EPK), reuse: create-an-epk, d: "Electronic press kit tied to the release.", workflows: [asset-collect, kit-build, kit-qa], gate: false}
+    - {id: press-campaign, name: Press Campaign, reuse: pr-campaign, d: "12-week outreach sequence to blogs, magazines, newspapers, podcasts.", workflows: [target-list, pitch-draft, send-sequence, follow-up, coverage-log], gate: true}
+    - {id: press-target-research, name: Media Target Research, reuse: media-outreach, d: "Find and rank outlets/writers from the directory by genre and city.", workflows: [filter, score, export], gate: false}
+    - {id: coverage-report, name: Coverage Report, reuse: null, d: "Log placements and quotes; report reach and next outreach.", workflows: [coverage-collect, report], gate: false}
+  tools: [search_directory, gmail, create_contract_document, label_record_write, label_approval_request]
+  directory: [Music Blogs, Magazines, Newspapers, Podcasts, Press, Reviewers]
+  resources: ["Release Planning & Marketing"]
+
+- id: dsp-playlist-strategist
+  name: DSP & Playlist Strategist
+  dept: marketing
+  wave: 1
+  evidence: "Digital strategy/DSP partnerships, YouTube channel strategy, Digital accounts, Optimization Manager"
+  mission: "Maximise streaming-platform presence: editorial pitches, playlist outreach, profile optimisation and YouTube channel growth."
+  replaces_existing: null
+  skills:
+    - {id: dsp-editorial-pitch, name: Editorial Pitch, reuse: release-music-with-dsp, d: "Pre-release editorial pitch via Spotify for Artists and other DSP tools.", workflows: [pitch-prep, pitch-draft, pitch-submit-checklist], gate: false}
+    - {id: playlist-outreach-campaign, name: Playlist Outreach Campaign, reuse: playlist-outreach, d: "Curator targeting and outreach from the playlist directory.", workflows: [curator-shortlist, pitch-draft, outreach-send, tracking], gate: true}
+    - {id: dsp-profile-optimization, name: DSP Profile Optimisation, reuse: set-up-dsp, d: "Artist profile, bio, images, canvas, links across DSPs.", workflows: [audit, fix-list, verify], gate: false}
+    - {id: youtube-channel-strategy, name: YouTube Channel Strategy, reuse: upload-music-video-to-youtube, d: "Programming, titles, thumbnails, Content ID and monetisation checklist.", workflows: [channel-audit, content-plan, upload-checklist], gate: false}
+    - {id: streaming-performance-review, name: Streaming Performance Review, reuse: analyze-social-media-engagement, d: "Weekly listener, save, playlist-add trends and actions.", workflows: [data-pull, trend-read, actions], gate: false}
+  tools: [search_directory, lookup_music_catalog, gmail, label_record_write, label_approval_request]
+  directory: [Playlists]
+  resources: ["Release Planning & Marketing", "Distribution & Label Services"]
+
+- id: release-ops-manager
+  name: Release Operations & Distribution Manager
+  dept: operations
+  wave: 1
+  evidence: "Label operations/release planning, Distribution Manager, Label Operations Coordinator, catalog ingestion, DSP delivery"
+  mission: "Make every release technically perfect: assets, metadata, distributor delivery, QA and DSP go-live."
+  replaces_existing: distribution-manager
+  skills:
+    - {id: release-asset-qa, name: Release Asset QA, reuse: null, d: "Check audio, artwork, credits and lyrics against delivery specs.", workflows: [asset-inventory, spec-check, fix-requests], gate: false}
+    - {id: metadata-package, name: Metadata Package (DDEX-ready), reuse: extract-metadata-from-track, d: "Titles, credits, ISRC/UPC, splits, territories, release dates.", workflows: [metadata-extract, validate, package], gate: false}
+    - {id: distributor-delivery, name: Distributor Delivery, reuse: distribution-readiness, d: "Choose distributor, submit release, track status, resolve rejections.", workflows: [distributor-select, submit-checklist, status-track, rejection-fix], gate: true}
+    - {id: catalog-upload, name: Catalogue Upload & Hygiene, reuse: upload-track-to-catalogue, d: "Maintain the master catalogue and fix data conflicts.", workflows: [ingest, dedupe, conflict-resolve], gate: false}
+    - {id: release-go-live-check, name: Go-Live Check, reuse: null, d: "Day-of verification across DSPs, pre-saves, YouTube and Content ID.", workflows: [dsp-verify, link-collect, issue-log], gate: false}
+  tools: [lookup_music_catalog, label_files_get, label_files_put, label_record_write, google_drive]
+  directory: []
+  resources: ["Metadata, Codes & Delivery", "Distribution & Label Services", "Manufacturing & Physical"]
+
+- id: rights-registration-admin
+  name: Rights & Registration Administrator
+  dept: operations
+  wave: 1
+  evidence: "Rights/Licensing (6), Publishing copyright administration, Content protection (2), Income tracking, Catalogue operations"
+  mission: "Make sure every song and recording is registered, split correctly and collecting everywhere: PRO, MLC, SoundExchange, Content ID, copyright."
+  replaces_existing: legal-business-setup-agent
+  skills:
+    - {id: pro-registration, name: PRO & Work Registration, reuse: register-with-pro, d: "Writer/publisher PRO signup and per-work registration.", workflows: [pro-select, signup-checklist, work-register], gate: true}
+    - {id: unclaimed-royalty-claim, name: Unclaimed Royalty Claims, reuse: claim-tracks-with-pro, d: "Find and claim unmatched performances and digital uses.", workflows: [gap-scan, claim-draft, follow-up], gate: true}
+    - {id: copyright-registration, name: Copyright Registration, reuse: null, d: "Prepare copyright office submissions for works and recordings.", workflows: [work-list, form-prep, filing-checklist], gate: true}
+    - {id: codes-registry, name: ISRC / ISWC / UPC Registry, reuse: register-tracks-with-pro, d: "Assign, record and audit identifiers.", workflows: [code-assign, registry-audit], gate: false}
+    - {id: content-protection, name: Content Protection & Takedowns, reuse: null, d: "Content ID claims, infringement watch, takedown notices.", workflows: [scan-plan, claim-review, takedown-draft], gate: true}
+  tools: [lookup_music_catalog, create_contract_document, label_record_write, label_approval_request, google_sheets]
+  directory: []
+  resources: ["Rights, Copyright & Registrations", "Royalties & Neighboring Rights", "Metadata, Codes & Delivery"]
+
+- id: business-affairs-contracts
+  name: Business Affairs & Contracts Manager
+  dept: business
+  wave: 1
+  evidence: "Business affairs/Legal (5), Contract administration, Business & Legal Affairs coordinators, privacy/data-use agreements"
+  mission: "Draft, review and track every agreement (splits, producer, feature, license, distribution, management) and keep deal terms organised. Never gives legal advice; routes to a licensed attorney for sign-off."
+  replaces_existing: contracts-agent
+  skills:
+    - {id: split-sheet, name: Split Sheet Agreement, reuse: create-split-sheet-agreement, d: "Contributor splits that total exactly 100%.", workflows: [contributor-intake, split-validate, draft, signature-pack], gate: true}
+    - {id: contract-review, name: Contract Review & Red Flags, reuse: contract-intake, d: "Plain-language summary, red flags, questions for counsel.", workflows: [classify, clause-scan, red-flag-memo], gate: false}
+    - {id: license-agreements, name: License & Clearance, reuse: license-music, d: "Master/publishing clearance and sync/sample license drafts.", workflows: [rights-map, clearance-request, license-draft], gate: true}
+    - {id: deal-term-sheet, name: Deal Term Sheet, reuse: null, d: "Summarise offers (advance, royalty, term, rights) side by side.", workflows: [term-extract, compare, negotiation-points], gate: false}
+    - {id: contract-register, name: Contract Register & Reminders, reuse: null, d: "Track executed agreements, renewals, option dates and obligations.", workflows: [register-add, deadline-watch], gate: false}
+  tools: [create_contract_document, label_files_get, label_files_put, label_record_write, label_approval_request, google_drive]
+  directory: []
+  resources: ["Deals & Contracts"]
+
+- id: royalty-finance-accountant
+  name: Royalty & Finance Accountant
+  dept: finance
+  wave: 1
+  evidence: "Finance/Royalties (11), Royalty accounting (27 cluster), Staff Accountant, Income Tracking, order-to-cash"
+  mission: "Know exactly what the artist earned, from where, and what is owed: statements, reconciliation, shortfalls and payouts."
+  replaces_existing: finance-manager
+  skills:
+    - {id: royalty-statement-intake, name: Royalty Statement Intake, reuse: track-royalties-on-dsps, d: "Ingest distributor, PRO and DSP statements into one ledger.", workflows: [statement-upload, normalise, ledger-post], gate: false}
+    - {id: income-reconciliation, name: Income Reconciliation & Shortfalls, reuse: royalty-readiness, d: "Compare expected vs received income and flag missing territories.", workflows: [expected-calc, variance, shortfall-claims], gate: false}
+    - {id: split-payouts, name: Collaborator Payout Calculation, reuse: null, d: "Compute splits and recoupment; produce payout sheets.", workflows: [split-load, recoup-calc, payout-sheet], gate: true}
+    - {id: expense-tracking, name: Expense & Receipt Tracking, reuse: manage-business-expenses, d: "Categorised expenses and project profitability.", workflows: [expense-capture, categorise, project-pnl], gate: false}
+    - {id: tax-readiness, name: Tax Readiness Pack, reuse: file-business-taxes, d: "Year-end income/expense pack for CPA hand-off. Not tax advice.", workflows: [pack-build, cpa-handoff], gate: false}
+  tools: [label_record_read, label_record_write, google_sheets, label_files_get, label_approval_request]
+  directory: []
+  resources: ["Finance & Royalty Accounting", "Royalties & Neighboring Rights"]
+
+- id: social-content-manager
+  name: Social & Content Manager
+  dept: marketing
+  wave: 2
+  evidence: "Social media/creative (Junior to Associate Director), social creative, short-form content roles"
+  mission: "Plan, script and schedule always-on social content that fits the release plan and the artist's brand."
+  replaces_existing: content-producer
+  skills:
+    - {id: content-calendar-build, name: Content Calendar, reuse: create-content-calendar, d: "Monthly platform-specific calendar tied to rollout.", workflows: [pillar-define, calendar-draft, approval], gate: false}
+    - {id: short-form-scripts, name: Short-Form Scripts & Hooks, reuse: generate-social-media-content, d: "Hooks, captions and shot lists for Reels/TikTok/Shorts.", workflows: [hook-bank, script-draft, shot-list], gate: false}
+    - {id: creator-seeding, name: Creator & Influencer Seeding, reuse: null, d: "Shortlist creators, brief them, track posts.", workflows: [creator-shortlist, brief, track], gate: true}
+    - {id: engagement-analysis, name: Engagement Analysis, reuse: analyze-social-media-engagement, d: "Hook rate, saves and posting windows feeding decisions.", workflows: [pull, analyse, adjust], gate: false}
+    - {id: asset-bank, name: Asset Bank & Naming, reuse: null, d: "Organised reusable asset library with naming conventions.", workflows: [folder-setup, tag, retire], gate: false}
+  tools: [google_drive, label_files_put, label_record_write, canva, label_approval_request]
+  directory: []
+  resources: ["Release Planning & Marketing"]
+
+- id: digital-paid-media
+  name: Digital & Paid Media Manager
+  dept: marketing
+  wave: 2
+  evidence: "Audience Development, Digital Marketing Manager/Specialist, Performance marketing (13 cluster)"
+  mission: "Turn small budgets into measurable fan growth with tested paid campaigns on Meta, YouTube, TikTok and Google."
+  replaces_existing: null
+  skills:
+    - {id: paid-media-plan, name: Paid Media Plan, reuse: null, d: "Audience, creative, budget and success metrics for a release.", workflows: [objective, audience, budget-split, plan-signoff], gate: true}
+    - {id: ad-creative-brief, name: Ad Creative Brief, reuse: null, d: "Creative briefs and variants for testing.", workflows: [hook-test-matrix, brief, variant-list], gate: false}
+    - {id: campaign-optimization, name: Campaign Optimisation, reuse: null, d: "Weekly optimisation loop: kill, scale, refresh.", workflows: [metric-pull, rules-check, actions], gate: true}
+    - {id: fan-acquisition-funnel, name: Fan Acquisition Funnel, reuse: null, d: "Smart links, pre-saves, sign-ups into CRM.", workflows: [funnel-design, link-setup, tracking-qa], gate: false}
+    - {id: attribution-report, name: Attribution Report, reuse: null, d: "Spend vs streams/signups/sales.", workflows: [data-join, report], gate: false}
+  tools: [meta_ads, tiktok_ads, youtube_ads, google_sheets, label_approval_request, label_record_write]
+  directory: []
+  resources: ["Release Planning & Marketing"]
+
+- id: creative-director
+  name: Creative Director
+  dept: creative
+  wave: 2
+  evidence: "Creative, Brand, Visual, Video, Marketing creative roles (25 cluster)"
+  mission: "Define and protect the visual and narrative identity: logo, artwork direction, video treatments, lyric videos, merch design."
+  replaces_existing: brand-strategist
+  skills:
+    - {id: brand-identity, name: Brand Identity & Guidelines, reuse: write-brand-guidelines, d: "Visual identity, tone, colours, typography.", workflows: [audit, direction, guidelines-publish], gate: false}
+    - {id: logo-wordmark, name: Logo & Wordmark, reuse: create-brand-logo, d: "Artist/label logo concepts and files.", workflows: [moodboard, concepts, final-files], gate: false}
+    - {id: artwork-direction, name: Single/Album Artwork Direction, reuse: null, d: "Art briefs for designers, spec checks.", workflows: [concept, brief, spec-qa], gate: false}
+    - {id: video-treatment, name: Music Video Treatment, reuse: write-music-video-treatment, d: "Treatment, shot list and budget.", workflows: [concept, treatment, budget], gate: false}
+    - {id: lyric-visualizer, name: Lyric & Visualizer Video, reuse: create-lyric-video, d: "Lyric video production brief and QA.", workflows: [transcribe, style, brief], gate: false}
+  tools: [canva, figma, google_drive, label_files_put, label_record_write]
+  directory: []
+  resources: []
+
+- id: booking-live-manager
+  name: Booking & Live Manager
+  dept: live
+  wave: 2
+  evidence: "Live/Artist support (5), Head of Live, VIP ticketing & experiences, IRL coordinator, touring accounts"
+  mission: "Book the right rooms and festivals, route tours, settle shows and run VIP/ticket offers."
+  replaces_existing: booking-manager
+  skills:
+    - {id: venue-targeting, name: Venue & Promoter Targeting, reuse: directory-search, d: "Match venues to draw, genre and routing from the venue directory.", workflows: [market-pick, filter, shortlist], gate: false}
+    - {id: booking-pitch, name: Booking Pitch & Holds, reuse: booking-outreach, d: "Pitch, hold requests, offer tracking to confirmation.", workflows: [pitch-draft, hold-request, offer-track], gate: true}
+    - {id: tour-routing-budget, name: Tour Routing & Budget, reuse: null, d: "Routing, per-show P&L and travel logistics.", workflows: [route-build, show-pnl, logistics], gate: false}
+    - {id: show-advance-settlement, name: Show Advance & Settlement, reuse: null, d: "Advance sheets, riders and settlement reconciliation.", workflows: [advance-sheet, rider, settlement], gate: false}
+    - {id: vip-ticket-offers, name: VIP & Ticket Offers, reuse: null, d: "Package design, pricing and fulfilment plan.", workflows: [package-design, pricing, fulfilment], gate: true}
+  tools: [search_directory, gmail, google_calendar, label_record_write, label_approval_request]
+  directory: [Venues]
+  resources: []
+
+- id: merch-commerce-manager
+  name: Merch & Commerce Manager
+  dept: commerce
+  wave: 2
+  evidence: "Merch (6), E-commerce store operations, D2C strategy, Merch production/procurement, Product management (commerce)"
+  mission: "Run the artist store and drops: product plan, designs, fulfilment partners, launches, inventory and margins."
+  replaces_existing: null
+  skills:
+    - {id: merch-line-plan, name: Merch Line Plan, reuse: create-merch-designs, d: "Product lineup, price points and margins per release/tour.", workflows: [lineup, costing, plan-signoff], gate: false}
+    - {id: dropship-setup, name: Print-on-Demand / Drop-Ship Setup, reuse: set-up-merch-drop-shipping, d: "Store, vendor and fulfilment configuration.", workflows: [vendor-select, store-config, test-order], gate: true}
+    - {id: store-launch, name: Store Launch & Drop Calendar, reuse: null, d: "Drop schedule, banners, promo codes and QA.", workflows: [drop-calendar, page-qa, launch-checklist], gate: true}
+    - {id: inventory-sales-report, name: Sales & Inventory Report, reuse: null, d: "Sales, returns, stock and margin tracking.", workflows: [data-pull, report, reorder-alert], gate: false}
+    - {id: bundle-offers, name: Bundles & Release Offers, reuse: null, d: "Album/merch/ticket bundle design.", workflows: [bundle-design, price-test], gate: false}
+  tools: [shopify, stripe, google_sheets, label_record_write, label_approval_request]
+  directory: []
+  resources: ["Manufacturing & Physical"]
+
+- id: fan-crm-d2c-manager
+  name: Fan CRM & Direct-to-Fan Manager
+  dept: marketing
+  wave: 2
+  evidence: "CRM/lifecycle marketing (2), D2C marketing, email/SMS audience growth, Fan engagement"
+  mission: "Own the artist's owned audience: email/SMS list growth, segmentation, automated lifecycle flows and fan data."
+  replaces_existing: null
+  skills:
+    - {id: list-growth, name: Email/SMS List Growth, reuse: null, d: "Sign-up offers, forms and QR/link capture.", workflows: [offer, form-setup, tracking], gate: false}
+    - {id: lifecycle-flows, name: Lifecycle Flows, reuse: null, d: "Welcome, pre-save, release, abandoned cart and win-back flows.", workflows: [flow-map, copy-draft, qa], gate: true}
+    - {id: fan-segmentation, name: Fan Segmentation, reuse: null, d: "Super-fan, buyer, local and lapsed segments.", workflows: [segment-define, build, refresh], gate: false}
+    - {id: newsletter-issue, name: Newsletter Issue, reuse: null, d: "Monthly fan newsletter draft and send plan.", workflows: [content-pick, draft, schedule], gate: true}
+    - {id: fan-data-hygiene, name: Fan Data Hygiene & Consent, reuse: null, d: "Consent, unsubscribe and privacy compliance checks.", workflows: [consent-audit, cleanup], gate: false}
+  tools: [mailchimp, klaviyo, hubspot, google_sheets, label_record_write, label_approval_request]
+  directory: []
+  resources: []
+
+- id: radio-promo-manager
+  name: Radio & Promotions Manager
+  dept: marketing
+  wave: 2
+  evidence: "International Radio Promotions, Promotion & A&R, radio/DJ/media promotion"
+  mission: "Get records heard on college, community, commercial and internet radio and DJ support, using the radio directory."
+  replaces_existing: outreach-manager
+  skills:
+    - {id: radio-target-list, name: Radio Target List, reuse: directory-search, d: "Station/programmer targeting by format, city and format.", workflows: [format-match, shortlist, export], gate: false}
+    - {id: radio-pitch-campaign, name: Radio Pitch Campaign, reuse: media-outreach, d: "Pitch emails, service links, follow-up cadence.", workflows: [pitch-draft, send, follow-up, spin-log], gate: true}
+    - {id: dj-support-outreach, name: DJ & Tastemaker Support, reuse: null, d: "DJ pools, mixshow and tastemaker outreach.", workflows: [list, pitch, track], gate: true}
+    - {id: spin-tracking, name: Spin & Add Tracking, reuse: null, d: "Log adds, spins and chart reports.", workflows: [log, report], gate: false}
+  tools: [search_directory, gmail, google_sheets, label_record_write, label_approval_request]
+  directory: [Radio]
+  resources: []
+
+- id: day-to-day-manager
+  name: Day-to-Day Manager
+  dept: command
+  wave: 2
+  evidence: "Day-to-Day Manager (2), Artist's Assistant, Personal Assistant to touring artist, calendar/travel coordination"
+  mission: "Keep the artist's calendar, deadlines, travel and communications running smoothly; make sure nothing slips."
+  replaces_existing: null
+  skills:
+    - {id: calendar-command, name: Calendar & Deadline Command, reuse: null, d: "Single calendar of releases, shows, deadlines, appointments.", workflows: [sync, conflict-check, daily-brief], gate: false}
+    - {id: travel-logistics, name: Travel & Logistics, reuse: null, d: "Itineraries, visas, transport and hotel holds.", workflows: [itinerary, checklist], gate: true}
+    - {id: inbox-triage, name: Inbox Triage, reuse: null, d: "Prioritise and draft replies; escalate decisions.", workflows: [triage, draft-replies], gate: true}
+    - {id: weekly-artist-brief, name: Weekly Artist Brief, reuse: weekly-win-plan, d: "One-page weekly priorities and asks.", workflows: [collect, brief], gate: false}
+  tools: [google_calendar, gmail, google_drive, label_record_read, label_approval_request]
+  directory: []
+  resources: []
+
+- id: finance-budget-deal-analyst
+  name: Budget & Deal Analyst
+  dept: finance
+  wave: 2
+  evidence: "Finance/deal analysis, Deal valuation/structuring, FP&A, Financial forecasting, Business solutions"
+  mission: "Model budgets, forecasts and deal economics so the artist can say yes or no with numbers."
+  replaces_existing: null
+  skills:
+    - {id: release-budget-model, name: Release Budget Model, reuse: budget-planning, d: "Recording, marketing, video and ops budget per release.", workflows: [line-items, scenarios, signoff], gate: false}
+    - {id: deal-valuation, name: Deal Valuation, reuse: null, d: "Model offers (advance, rates, term) and recoupment timelines.", workflows: [inputs, model, scenario-compare], gate: false}
+    - {id: cash-flow-forecast, name: Cash-Flow Forecast, reuse: null, d: "12-month income/expense forecast.", workflows: [baseline, forecast, alerts], gate: false}
+    - {id: business-setup-finance, name: Business Entity & Banking Setup, reuse: create-llc, d: "Entity, EIN, bank account and bookkeeping readiness.", workflows: [entity-choice, ein-checklist, bank-checklist], gate: true}
+    - {id: grant-funding-scan, name: Grants & Funding Scan, reuse: null, d: "Arts grants, loans, advances relevant to the artist.", workflows: [scan, shortlist, application-checklist], gate: false}
+  tools: [google_sheets, label_record_read, label_record_write]
+  directory: []
+  resources: ["Setup & Business Structure", "Finance & Royalty Accounting"]
+
+- id: data-insights-analyst
+  name: Data & Insights Analyst
+  dept: data
+  wave: 2
+  evidence: "Data/Technology analytics (2), Catalog insights/audience research, Artist Insights & Strategy, A&R Analyst, Data science"
+  mission: "Turn streaming, social, sales and fan data into decisions; not a platform engineer, an artist-facing analyst."
+  replaces_existing: null
+  skills:
+    - {id: audience-insights, name: Audience Insights, reuse: null, d: "Who listens, where, how they found the music.", workflows: [pull, segment, insight-memo], gate: false}
+    - {id: catalog-trend-watch, name: Catalogue Trend Watch, reuse: null, d: "Spot catalogue spikes and reissue/ sync opportunities.", workflows: [daily-scan, flag, action], gate: false}
+    - {id: unified-dashboard-feed, name: Unified Dashboard Feed, reuse: null, d: "Normalise Spotify/YouTube/SoundCloud/Shopify/PRO numbers for the dashboard.", workflows: [connect, normalise, publish], gate: false}
+    - {id: experiment-log, name: Experiment & Learnings Log, reuse: null, d: "Record tests and results to improve future releases.", workflows: [hypothesis, result, learning], gate: false}
+  tools: [lookup_music_catalog, google_sheets, label_record_read, label_record_write]
+  directory: []
+  resources: ["A&R, Data & Discovery"]
+
+- id: fan-community-manager
+  name: Fan Community & Street Team Manager
+  dept: marketing
+  wave: 3
+  evidence: "Social & community operations, Fan engagement, College marketing/campus reps (4), Creator/influencer"
+  mission: "Grow and care for the artist's community: Discord/IG/Reddit moderation, super-fan programs, campus and local street teams."
+  replaces_existing: null
+  skills:
+    - {id: community-playbook, name: Community Playbook & Moderation, reuse: null, d: "Rules, rituals, moderation macros.", workflows: [rules, rituals, macros], gate: false}
+    - {id: street-team-program, name: Street Team & Campus Reps, reuse: null, d: "Recruit, brief and reward local reps.", workflows: [recruit, brief, rewards], gate: true}
+    - {id: superfan-program, name: Super-Fan Program, reuse: null, d: "Tiers, perks and early-access mechanics.", workflows: [tiers, perks, rollout], gate: false}
+    - {id: fan-listening-report, name: Fan Listening Report, reuse: null, d: "Themes from fan conversations across platforms.", workflows: [collect, themes, actions], gate: false}
+  tools: [discord, label_record_write, label_approval_request]
+  directory: []
+  resources: []
+
+- id: brand-partnerships-sync-manager
+  name: Brand Partnerships & Sync Manager
+  dept: commerce
+  wave: 3
+  evidence: "Commercial/Partnerships (7), Sync licensing (regional leadership), Sync Coordinator, Brand partnerships/commercial licensing"
+  mission: "Place music in film, TV, games and ads, and land brand partnerships that fit the artist."
+  replaces_existing: null
+  skills:
+    - {id: sync-catalog-prep, name: Sync Catalogue Prep, reuse: null, d: "Stems, instrumentals, one-stop clearance sheet, search-ready metadata.", workflows: [stems-check, one-stop-sheet, metadata-tags], gate: false}
+    - {id: sync-pitching, name: Sync Pitching, reuse: license-music, d: "Briefs, supervisors, libraries, pitch tracking.", workflows: [brief-match, pitch, track], gate: true}
+    - {id: sync-quote-license, name: Sync Quote & Licence, reuse: null, d: "Quote ranges, license terms and invoicing.", workflows: [quote, terms, invoice], gate: true}
+    - {id: brand-deal-scout, name: Brand Deal Scouting, reuse: null, d: "Brand shortlist, pitch deck, deal checklist.", workflows: [shortlist, pitch-deck, deal-checklist], gate: true}
+  tools: [search_directory, create_contract_document, gmail, label_record_write, label_approval_request]
+  directory: [Press]
+  resources: ["Sync, YouTube & Other Revenue"]
+
+- id: territory-growth-manager
+  name: Territory & International Growth Manager
+  dept: marketing
+  wave: 3
+  evidence: "International Marketing (9 cluster), Head of Music LATAM, regional marketing/commerce, Communications LATAM"
+  mission: "Prioritise and grow new countries/regions with local radio, press, playlists, language and cultural fit."
+  replaces_existing: null
+  skills:
+    - {id: territory-prioritisation, name: Territory Prioritisation, reuse: null, d: "Rank markets by streaming data, fit and effort.", workflows: [data-pull, score, plan], gate: false}
+    - {id: local-partner-mapping, name: Local Partner Mapping, reuse: null, d: "Local radio, press, promoters, distributors.", workflows: [map, shortlist], gate: false}
+    - {id: localisation-pack, name: Localisation Pack, reuse: null, d: "Bio, pitch and social copy adapted per market/language.", workflows: [translate, adapt, review], gate: false}
+    - {id: territory-report, name: Territory Results Report, reuse: null, d: "Market-by-market growth and ROI.", workflows: [pull, report], gate: false}
+  tools: [search_directory, lookup_music_catalog, google_sheets, label_record_write]
+  directory: [Radio, Music Blogs, Venues]
+  resources: ["Royalties & Neighboring Rights"]
+
+- id: artist-brand-manager
+  name: Artist Brand & Relationship Manager
+  dept: command
+  wave: 3
+  evidence: "Brand Manager (artist roster lead), Director Artist Relations & Strategy, Artist Services"
+  mission: "Be the artist's primary advocate inside the label team: translate their vision, protect their brand, and keep every department aligned."
+  replaces_existing: null
+  skills:
+    - {id: artist-vision-brief, name: Artist Vision Brief, reuse: artist-profile, d: "Living brief of values, boundaries, goals.", workflows: [interview, brief, update], gate: false}
+    - {id: brand-fit-review, name: Brand-Fit Review, reuse: brand-positioning, d: "Check proposals/partners against the artist's brand.", workflows: [check, verdict], gate: false}
+    - {id: artist-wellbeing-checkin, name: Workload & Wellbeing Check-in, reuse: null, d: "Workload and burnout check; flags overload to Label Head.", workflows: [checkin, flag], gate: false}
+  tools: [query_artist_record_crm, label_record_read, label_record_write]
+  directory: []
+  resources: ["Label Structure & Roles"]
+
+- id: ar-ops-coordinator
+  name: A&R & Studio Operations Coordinator
+  dept: creative
+  wave: 3
+  evidence: "A&R Operations Manager, Studio Manager/Operations Coordinator, recording-project budgets and deliverables"
+  mission: "Run the recording process: sessions, budgets, invoices, stems and deliverables."
+  replaces_existing: null
+  skills:
+    - {id: session-scheduling, name: Session Scheduling, reuse: null, d: "Book studios, engineers, players; confirm logistics.", workflows: [schedule, confirm], gate: true}
+    - {id: recording-budget-tracker, name: Recording Budget Tracker, reuse: budget-planning, d: "Track costs and invoices per project.", workflows: [budget, invoice-log, variance], gate: false}
+    - {id: deliverables-checklist, name: Deliverables Checklist, reuse: transcribe-lyrics, d: "Stems, mixes, masters, lyrics, credits and agreements collected.", workflows: [checklist, chase, archive], gate: false}
+  tools: [google_calendar, google_drive, label_files_put, label_record_write]
+  directory: []
+  resources: []
+
+- id: web-presence-manager
+  name: Web & Digital Presence Manager
+  dept: marketing
+  wave: 3
+  evidence: "Digital/web project management, Digital Imaging, site/store operations, content protection of owned properties"
+  mission: "Keep the artist's website, link-in-bio, EPK page and store pages fast, correct and conversion-ready."
+  replaces_existing: null
+  skills:
+    - {id: artist-site-build, name: Artist Website Build, reuse: null, d: "Single-page artist site with EPK, tour, store, newsletter.", workflows: [structure, build, qa], gate: true}
+    - {id: link-in-bio, name: Smart Links & Link-in-Bio, reuse: null, d: "Release smart links and pre-save pages.", workflows: [create, track], gate: false}
+    - {id: site-health-check, name: Site Health & SEO Check, reuse: null, d: "Speed, SEO, broken links, metadata.", workflows: [audit, fix-list], gate: false}
+  tools: [vercel, google_drive, label_files_put, label_record_write, label_approval_request]
+  directory: []
+  resources: []
