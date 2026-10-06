@@ -119,7 +119,7 @@ export default async function HomePage() {
           <EmptyState
             title="Nothing saved yet"
             body="Run your first skill and the finished work lands here, saved and ready to reuse."
-            href="/app/marketplace"
+            href="/app/shop"
             cta="Browse skills"
           />
         ) : (

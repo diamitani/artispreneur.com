@@ -21,9 +21,8 @@ export type SkillTool =
   | "create_sub_agent"
   | "manage_contacts"
   | "find_app_actions"
-  | "run_app_action";
-  | "build_complete_epk"
-  | "create_sub_agent";
+  | "run_app_action"
+  | "build_complete_epk";
 
 export type SkillIcon =
   | "id" | "building" | "bank" | "vault" | "receipt" | "calculator" | "chart" | "presentation"

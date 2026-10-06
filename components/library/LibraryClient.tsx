@@ -58,7 +58,7 @@ export default function LibraryClient({ entries, error }: { entries: LibraryEntr
         icon={<Books className="h-5 w-5" />}
         title="Your Library is empty"
         description="Run a skill or ask Artie for a deliverable. Everything you save lands here, ready to update and share."
-        action={<ButtonLink href="/app/marketplace">Browse skills</ButtonLink>}
+        action={<ButtonLink href="/app/shop">Browse skills</ButtonLink>}
       />
     );
   }

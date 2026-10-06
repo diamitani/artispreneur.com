@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
@@ -28,7 +28,16 @@ interface ProductItem {
   active: boolean;
 }
 
+// useSearchParams() needs a Suspense boundary or the static build fails.
 export default function ConnectDashboardPage() {
+  return (
+    <Suspense fallback={null}>
+      <ConnectDashboardPageContent />
+    </Suspense>
+  );
+}
+
+function ConnectDashboardPageContent() {
   const searchParams = useSearchParams();
   const initialAccountId = searchParams.get("accountId") || "";
   const onboardedParam = searchParams.get("onboarded");

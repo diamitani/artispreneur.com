@@ -369,7 +369,7 @@ export default function EpkManagerDashboard() {
             <span>Reference Kit (Pat Dia)</span>
           </Link>
           <Link
-            href="/app/marketplace/directory"
+            href="/app/shop/directory"
             className="flex items-center gap-2 rounded-ap border border-line bg-card px-4 py-2.5 text-sm font-semibold text-ink shadow-ap transition-colors hover:border-brand"
           >
             <span>Pitch Venues & Curators</span>

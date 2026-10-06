@@ -102,7 +102,7 @@ async function LibraryTab({ kind }: { kind: string }) {
         <EmptyState
           title={items.length === 0 ? "Nothing saved yet" : "Nothing of this type yet"}
           body="Run a skill from the marketplace and the finished work is saved here automatically."
-          href="/app/marketplace"
+          href="/app/shop"
           cta="Browse skills"
         />
       ) : (

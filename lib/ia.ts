@@ -1,22 +1,25 @@
 /**
- * Information Architecture v2 — "Artist Record" model (2026-10-02).
+ * Information Architecture v3 — "Vault + Shop" model (2026-10-06).
  *
  * Single source of truth for signed-in navigation. The app shell, the
- * command palette, and docs/redesign-v2 all read this file, so the menu,
- * search, and site map can never drift apart.
+ * command palette, and docs all read this file, so the menu, search, and
+ * site map can never drift apart.
  *
- *   Home         what to do next, career progress, recent outputs
- *   Record       the artist's system of record: profile, materials, catalog, connections
- *   Library      every saved output: documents, EPKs, projects
- *   Marketplace  everything an artist can run: skills, human services, lessons
- *   Agents       Artie (the main agent) and the seven specialist teams
+ *   Home              what to do next, career progress, recent outputs
+ *   The Artist Vault  everything the artist OWNS: record, catalog, contracts,
+ *                     files, outputs, EPKs, projects (was Record + Library)
+ *   The Artist Shop   everything the artist can GET DONE: skills, services,
+ *                     directory (was Marketplace)
+ *   Agents            Artie (the main agent) and the specialist teams
  *
  * Old routes are NOT removed. Each section claims the legacy routes it now
  * owns (`owns`), so deep links keep working and the right tab lights up.
+ * /app/record and /app/marketplace redirect (next.config.mjs).
  * Client-safe: no server imports.
  */
+import { PRODUCT_AREAS } from "./brand";
 
-export type SectionId = "home" | "record" | "library" | "marketplace" | "agents";
+export type SectionId = "home" | "vault" | "shop" | "agents";
 
 export interface IaLink {
   href: string;
@@ -27,6 +30,8 @@ export interface IaLink {
 export interface IaSection {
   id: SectionId;
   label: string;
+  /** Compact label for the mobile tab bar. */
+  shortLabel: string;
   href: string;
   /** One-line purpose, shown in the command palette and docs. */
   purpose: string;
@@ -40,6 +45,7 @@ export const IA_SECTIONS: IaSection[] = [
   {
     id: "home",
     label: "Home",
+    shortLabel: "Home",
     href: "/app/home",
     purpose: "Your next moves, career progress and latest work.",
     owns: ["/app/home", "/app/overview"],
@@ -49,45 +55,51 @@ export const IA_SECTIONS: IaSection[] = [
     ],
   },
   {
-    id: "record",
-    label: "Record",
-    href: "/app/record",
-    purpose: "The one record every agent reads: who you are, your music, your materials.",
-    owns: ["/app/record", "/app/profile", "/app/catalog", "/app/connections", "/intake"],
+    id: "vault",
+    label: PRODUCT_AREAS.vault.name,
+    shortLabel: PRODUCT_AREAS.vault.short,
+    href: "/app/vault",
+    purpose: PRODUCT_AREAS.vault.tagline,
+    owns: [
+      "/app/vault",
+      "/app/record",
+      "/app/profile",
+      "/app/workspace",
+      "/app/catalog",
+      "/app/connections",
+      "/intake",
+      "/app/library",
+      "/app/epk",
+      "/app/projects",
+    ],
     links: [
-      { href: "/app/record", label: "Overview", description: "Your artist record at a glance" },
-      { href: "/app/profile", label: "Profile & materials", description: "Facts and private files agents use" },
+      { href: "/app/vault", label: "Overview", description: "Your Vault at a glance" },
+      { href: "/app/vault/contracts", label: "Contracts", description: "Private agreements, pre-filled from your record" },
       { href: "/app/catalog", label: "Catalog", description: "Masters, ISRCs, splits and audio" },
+      { href: "/app/workspace?tab=record", label: "Files & profile", description: "Private files and facts agents use" },
+      { href: "/app/library", label: "Outputs", description: "Docs, bios, pitches, plans and more" },
+      { href: "/app/epk", label: "EPKs", description: "Press kits with readiness scores" },
+      { href: "/app/projects", label: "Projects", description: "Plans, tasks and roadmaps" },
       { href: "/app/connections", label: "Connections", description: "Linked accounts and integrations" },
     ],
   },
   {
-    id: "library",
-    label: "Library",
-    href: "/app/library",
-    purpose: "Every deliverable you have saved, in one place.",
-    owns: ["/app/library", "/app/epk", "/app/projects"],
+    id: "shop",
+    label: PRODUCT_AREAS.shop.name,
+    shortLabel: PRODUCT_AREAS.shop.short,
+    href: "/app/shop",
+    purpose: PRODUCT_AREAS.shop.tagline,
+    owns: ["/app/shop", "/app/marketplace", "/app/agent-services", "/learn"],
     links: [
-      { href: "/app/library", label: "All outputs", description: "Docs, bios, pitches, plans and more" },
-      { href: "/app/epk", label: "EPKs", description: "Press kits with readiness scores" },
-      { href: "/app/projects", label: "Projects", description: "Plans, tasks and roadmaps" },
-    ],
-  },
-  {
-    id: "marketplace",
-    label: "Marketplace",
-    href: "/app/marketplace",
-    purpose: "Skills you can run, human services and lessons.",
-    owns: ["/app/marketplace", "/app/agent-services", "/learn"],
-    links: [
-      { href: "/app/marketplace", label: "Skills", description: "Run a skill, get a finished deliverable" },
-      { href: "/app/marketplace/services", label: "Services", description: "Book human experts" },
-      { href: "/app/marketplace/directory", label: "Industry directory", description: "Curators, venues, press and more" },
+      { href: "/app/shop", label: "Skills", description: "Run a skill, get a finished deliverable" },
+      { href: "/app/shop/services", label: "Services", description: "Book human experts" },
+      { href: "/app/shop/directory", label: "Industry directory", description: "Curators, venues, press and more" },
     ],
   },
   {
     id: "agents",
     label: "Agents",
+    shortLabel: "Agents",
     href: "/app/agents",
     purpose: "Artie and the specialist teams that do the work.",
     owns: ["/app/agents", "/app/desks"],

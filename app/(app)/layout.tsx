@@ -10,7 +10,7 @@ import { skillRunHref } from "@/lib/skills/run";
  *
  * Auth-gated: no session, no workspace. Anonymous visitors bounce to /login.
  * Every signed-in surface shares one shell: five sections (Home, Record,
- * Library, Marketplace, Agents) + Settings, defined in lib/ia.ts.
+ * The Artist Vault, The Artist Shop, Agents) + Settings, defined in lib/ia.ts.
  */
 export default async function AppGroupLayout({ children }: { children: React.ReactNode }) {
   const supabase = createServerAuthClient();
