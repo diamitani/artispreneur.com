@@ -18,12 +18,11 @@ export type SkillTool =
   | "create_video"
   | "get_epk_variant_spec"
   | "validate_epk"
+  | "build_complete_epk"
   | "create_sub_agent"
   | "manage_contacts"
   | "find_app_actions"
   | "run_app_action";
-  | "build_complete_epk"
-  | "create_sub_agent";
 
 export type SkillIcon =
   | "id" | "building" | "bank" | "vault" | "receipt" | "calculator" | "chart" | "presentation"
