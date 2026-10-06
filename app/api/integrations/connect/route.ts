@@ -2,19 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getRequestUser } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
-import {
-  CURATED_SLUGS,
-  initiateConnection,
-  isConfigured,
-} from "@/lib/composio";
+import { initiateConnection, isConfigured } from "@/lib/composio";
+import { isValidToolkitSlug } from "@/lib/integrations/actions";
 
 /**
  * POST /api/integrations/connect — start an OAuth connection.
  *
- * Body: { toolkit_slug } — validated against the curated allowlist.
- * Returns { redirect_url }: the Composio Connect Link to send the user's
- * browser to. The user completes consent there; Composio then redirects back
- * to /app/connections?connected=<slug> (passed as callback_url).
+ * Body: { toolkit_slug, return_to? } — any app in Composio's catalog (the
+ * featured list is just the default view). Returns { redirect_url }: the
+ * Composio Connect Link to send the user's browser to. The user signs in
+ * there (OAuth, or the app's own key on Composio's hosted page); Composio
+ * then redirects back to `return_to` (an allowlisted in-app page, default
+ * /app/connections) with ?connected=<slug>.
  *
  * user_id is the Supabase user id, so the connected account is owned by the
  * artist who authorized it.
@@ -22,7 +21,11 @@ import {
 
 const ConnectSchema = z.object({
   toolkit_slug: z.string().min(1, "toolkit_slug is required").max(80),
+  return_to: z.string().max(80).optional(),
 });
+
+/** Pages the OAuth flow may land back on. Never an arbitrary URL. */
+const RETURN_PAGES = new Set(["/app/connections", "/app/home", "/app"]);
 
 export async function POST(req: NextRequest) {
   const user = await getRequestUser();
@@ -55,13 +58,17 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const slug = parsed.data.toolkit_slug.toLowerCase();
-  if (!CURATED_SLUGS.has(slug)) {
+  const slug = parsed.data.toolkit_slug.trim().toLowerCase();
+  if (!isValidToolkitSlug(slug)) {
     return NextResponse.json(
-      { error: `Unknown integration: ${parsed.data.toolkit_slug}` },
+      { error: `Unknown app: ${parsed.data.toolkit_slug}` },
       { status: 404 },
     );
   }
+  const returnTo =
+    parsed.data.return_to && RETURN_PAGES.has(parsed.data.return_to)
+      ? parsed.data.return_to
+      : "/app/connections";
 
   if (!isConfigured()) {
     return NextResponse.json(
@@ -74,7 +81,7 @@ export async function POST(req: NextRequest) {
   const result = await initiateConnection(
     user.id,
     slug,
-    `${origin}/app/connections?connected=${encodeURIComponent(slug)}`,
+    `${origin}${returnTo}?connected=${encodeURIComponent(slug)}`,
   );
   if (!result.configured) {
     return NextResponse.json(

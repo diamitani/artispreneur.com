@@ -587,7 +587,7 @@ export const START_PATH_LINE_ITEMS: StartPathLineItem[] = [
     costLabel: "$9.99/mo",
     inSoftwareCeiling: true,
     detail:
-      `Unlimited flagship team skills, all 6 teams, Academy, and the ${DIRECTORY_TOTAL_LABEL}-contact directory. Token usage for AI runs is billed separately on top (typically a few dollars a month for light use).`,
+      `Unlimited flagship team skills, all 7 teams, Academy, and the ${DIRECTORY_TOTAL_LABEL}-contact directory. Token usage for AI runs is billed separately on top (typically a few dollars a month for light use).`,
   },
   {
     id: "pro",

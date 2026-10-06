@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { QuickConnect } from "@/components/integrations/QuickConnect";
 import {
   ArrowCounterClockwise,
   ArrowRight,
@@ -740,6 +741,16 @@ export default function IntakeWizard() {
               </button>
             )}
           </div>
+
+          {saveState === "saved" && (
+            <div className="mt-8">
+              <QuickConnect
+                returnTo="/app/home"
+                title="Connect your apps (optional, 1 minute)"
+                subtitle="Your team can then check your inbox for replies, put shows on your calendar and keep your files in one place. You approve anything that gets sent or posted."
+              />
+            </div>
+          )}
 
           <div className="mt-10 rounded-ap border border-brand/30 bg-brand/5 p-6">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">

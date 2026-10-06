@@ -117,33 +117,34 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
   {
     slug: "media-outreach",
     icon: "newspaper",
-    desk: "press",
+    desk: "outreach",
     tagline: "Personal pitch emails for every journalist and blog on your list.",
     minutes: 20,
     deliverables: ["One personalized draft per contact", "Tracking sheet: contact, outlet, stage, date sent, next follow-up", "Follow-up schedule"],
     inputs: ["Your PR hook or campaign (or run PR Campaign first)", "Your target list — or let the agent build one from the directory", "Your EPK link"],
     steps: ["Load the hook and list", "Personalize each draft", "Review together", "Track and follow up"],
-    guardrails: ["Never auto-sends — you send, the agent tracks", NO_INVENT],
-    tools: ["create_document", "search_directory"],
+    guardrails: ["Nothing sends without your approval: each email waits for your OK", NO_INVENT],
+    tools: ["create_document", "search_directory", "manage_contacts", "find_app_actions", "run_app_action"],
     starter: "Write personalized pitch emails for my press list. Use my PR hook and help me find outlets if I don't have a list.",
     playbook: `Goal: send-ready, personal pitches and a clean tracker.
 1. Get the hook (from an earlier PR campaign or ask) and the EPK link.
 2. Target list: use the artist's list, or call search_directory for outlets matching genre and outlet type (limit 15). Show the list for approval.
 3. For each contact: one personalized opening line about the outlet (only what's public and verifiable, or ask), then the campaign's current-stage email.
-4. Never send — the artist sends. Build a tracker table: contact, outlet, email, stage, sent date, next follow-up date, status.
-5. Call create_document (type "pitch") with all drafts and the tracker.`,
+4. Contacts: call manage_contacts (list) to skip anyone already pitched, then add each approved outlet contact.
+5. If Gmail is connected (find_app_actions, app "gmail"), queue one send per contact with run_app_action, passing contact_id. Each email waits for the artist's approval; never say it was sent before they approve.
+6. If Gmail isn't connected, call create_document (type "pitch") with all drafts and a tracker (contact, outlet, email, stage, sent date, next follow-up), and offer /app/connections.`,
   },
   {
     slug: "playlist-outreach",
     icon: "playlist",
-    desk: "release",
+    desk: "outreach",
     tagline: "Short, curator-friendly pitches matched to playlists in your genre.",
     minutes: 15,
     deliverables: ["Curator pitch template (link + 2 lines)", "Matched curator/playlist list from the directory", "Spotify editorial pitch draft (if pre-release)", "Tracking sheet"],
     inputs: ["Track link (or release date if pre-release)", "Genre and mood tags", "Comparable artists"],
     steps: ["Write the curator pitch", "Match playlists by genre", "Draft the editorial pitch", "Track responses"],
     guardrails: ["Never pay for placements — pay-for-play violates platform rules", NO_INVENT],
-    tools: ["create_document", "search_directory"],
+    tools: ["create_document", "search_directory", "manage_contacts", "find_app_actions", "run_app_action"],
     starter: "Help me pitch my song to playlist curators. I'll give you the link and genre.",
     playbook: `Goal: pitches curators actually read, sent to playlists that fit.
 1. Ask for the track link (or release date), genre/mood tags, comparable artists, and one standout fact.
@@ -151,27 +152,27 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
 3. If unreleased: draft the Spotify for Artists editorial pitch (submit at least 7 days before release; fields: genre, mood, instruments, story).
 4. Call search_directory for playlist curators by genre (limit 15). Show matches for approval.
 5. Warn clearly: never pay for placements.
-6. Call create_document (type "pitch") with templates, matches and a tracker (curator, playlist, sent, response, added).`,
+6. Add approved curators to manage_contacts (role curator). If Gmail is connected and the curator takes email pitches, queue each with run_app_action (contact_id set) for approval; otherwise call create_document (type "pitch") with templates, matches and a tracker (curator, playlist, sent, response, added).`,
   },
   {
     slug: "booking-outreach",
     icon: "microphone",
-    desk: "booking",
+    desk: "outreach",
     tagline: "Venue and promoter outreach for the cities and dates you want.",
     minutes: 20,
     deliverables: ["Booking inquiry email template", "Matched venue/promoter list for your market", "Follow-up sequence", "Show tracker: venue, date, status, offer"],
     inputs: ["Target city/region and date range", "Draw you can honestly expect (or past show numbers)", "Your EPK link"],
     steps: ["Set the market and dates", "Write the inquiry", "Match venues", "Track to confirmed shows"],
     guardrails: ["Never overstate draw — bookers check", NO_INVENT],
-    tools: ["create_document", "search_directory"],
+    tools: ["create_document", "search_directory", "manage_contacts", "find_app_actions", "run_app_action"],
     starter: "Help me book shows. I'll tell you the city and dates I want.",
     playbook: `Goal: booking inquiries that get answers, and a tracker to confirmed shows.
 1. Ask city/region, date range, set length, honest expected draw (past numbers), and the EPK link. Suggest building or updating the EPK first if missing.
 2. Inquiry email: who you are (one line), proposed dates, draw/history, what you're asking for (support slot, headline, residency), EPK link. Under 120 words.
 3. Call search_directory for venues/promoters in the market (limit 15), matched by genre and capacity fit. Show for approval.
 4. Follow-up at 7 days, final at 14 days.
-5. Tracker: venue, contact, date requested, status (sent / replied / hold / offer / confirmed), offer terms.
-6. Call create_document (type "pitch").`,
+5. Contacts: check manage_contacts so no venue is pitched twice; add each approved venue contact.
+6. If Gmail is connected, queue each inquiry with run_app_action (contact_id set) for the artist's approval. Otherwise call create_document (type "pitch") with the inquiries and a show tracker (venue, contact, date requested, status, offer terms).`,
   },
   {
     slug: "directory-search",

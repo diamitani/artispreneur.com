@@ -77,7 +77,7 @@ const ALL_ACCESS: Product = {
   group: "Subscriptions",
   department: "Subscriptions",
   blurb:
-    "Full Agent Access — $9.99/month, cancel anytime. All 6 team agents, 5× token capacity, directory CSV export, and the full Academy. Every Artist Shop skill is free for signed-in members. Token usage billed separately.",
+    "Full Agent Access — $9.99/month, cancel anytime. All 7 team agents, 5× token capacity, directory CSV export, and the full Academy. Every Artist Shop skill is free for signed-in members. Token usage billed separately.",
   billingModel: "subscription",
   amountCents: ALL_ACCESS_PRICE_CENTS,
   currency: "usd",

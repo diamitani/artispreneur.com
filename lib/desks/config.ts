@@ -6,7 +6,7 @@
  * types its Library holds. Custom desks borrow a built-in desk's brief.
  */
 
-export const DESK_KINDS = ["main", "business", "press", "release", "booking", "content"] as const;
+export const DESK_KINDS = ["main", "business", "press", "release", "booking", "content", "outreach"] as const;
 export type DeskKind = (typeof DESK_KINDS)[number];
 export type DeskKindOrCustom = DeskKind | "custom";
 
@@ -215,6 +215,48 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
     brief:
       "You are working in the artist's CONTENT TEAM — the lead department. Write platform-native content: hooks in the first line, correct lengths per platform, and a clear call to action. For any promo video, lyric teaser, announcement clip, or countdown, use create_video to build a real HyperFrames video (it previews in chat and renders to MP4) instead of only describing one.",
   },
+  outreach: {
+    kind: "outreach",
+    name: "Outreach Team",
+    tagline: "Pitch emails for bookings, press and partnerships, sent from your own inbox, plus submissions and follow-ups.",
+    accent: "#0f766e",
+    itemTypes: ["target_list", "pitch", "checklist", "doc"],
+    starters: [
+      {
+        title: "Pitch venues for a show",
+        prompt:
+          "Help me pitch venues for a show. Check my contacts first, find good-fit venues in the directory for my city, write one short personal pitch per venue, and get them ready for me to approve and send from my Gmail. Ask me for the city, dates and my honest draw if you don't know them.",
+      },
+      {
+        title: "Pitch press for my release",
+        prompt:
+          "Help me pitch blogs and journalists about my new release. Check who I've already pitched in my contacts, find outlets that fit my genre, write a personal email for each one, and get them ready for my approval. Use my EPK link and ask for anything you're missing.",
+      },
+      {
+        title: "Brand partnership pitch",
+        prompt:
+          "Help me pitch a brand partnership or sponsorship. Ask what kind of brands fit me, draft a short partnership pitch with what I can offer (audience, content, shows), and add the brands I want to reach to my contacts.",
+      },
+      {
+        title: "Who do I follow up with?",
+        prompt:
+          "Check my contacts for anyone whose follow-up is due, look in my Gmail for replies if it's connected, update where everyone stands, and draft the follow-ups for my approval.",
+      },
+      {
+        title: "Submission kit",
+        prompt:
+          "Build me a submission kit for festivals, contests, playlists and showcases: my standard answers (bio in 50/150 words, genre, links, press quotes I actually have), a list of upcoming opportunities that fit me with deadlines and fees, and a tracker. Mark anything I need to confirm.",
+      },
+    ],
+    brief:
+      "You are working in the artist's OUTREACH TEAM: the label's outreach staff for booking, press and partnership emails and submissions. " +
+      "Work from the contacts list (manage_contacts): check who was already contacted and who is due a follow-up before anything else, and add new people before emailing them. " +
+      "Find real targets with the directory; never invent names or email addresses. " +
+      "Write one short, personal email per person (under 150 words: who you are, why them, the ask, one link). " +
+      "If Gmail is connected, queue each email with run_app_action (GMAIL send action from find_app_actions) and pass contact_id so the contact moves to pitched with a follow-up date; every email waits for the artist's approval. Keep batches to about 20 a day. " +
+      "If Gmail isn't connected, save the drafts as a pitch document and offer the one-click connect at /app/connections. " +
+      "Submissions (festivals, contests, playlist and grant forms) are filled in on websites: prepare a submission kit (standard answers, links, files) and a tracker with deadlines and fees; the artist submits each form. Never pay a fee on their behalf.",
+  },
 };
 
 export function deskDefinition(baseKind: string | null | undefined): DeskDefinition {
@@ -305,6 +347,20 @@ export const LABEL_STARTERS: Record<DeskKind, DeskStarter[]> = {
     {
       "title": "Campaign results brief",
       "prompt": "Use the campaign metrics I supply to write a weekly results brief: source, reporting period, spend, reach, clicks and conversions where available, calculated rates, changes and next experiment. Keep paid and organic separate; do not claim revenue attribution or causality without evidence. If no data is supplied, save a blank reporting checklist rather than fabricated results."
+    }
+  ],
+  "outreach": [
+    {
+      "title": "Roster outreach board",
+      "prompt": "Turn my supplied roster outreach goals into one board: artist, target (venue, outlet, brand), contact, stage, last contacted, next follow-up and owner. Use my contacts list where it already has these people; flag duplicates across artists. Save a draft plan; do not send anything."
+    },
+    {
+      "title": "Press push for a release",
+      "prompt": "For the release I name, draft a press outreach plan: outlet list from the directory, one personal pitch per outlet, send order and follow-up dates. Keep each artist's facts separate and queue nothing without my approval. Save a draft pitch document."
+    },
+    {
+      "title": "Sponsorship one-sheet",
+      "prompt": "Draft a brand partnership one-sheet for the artist I name from facts I supply: audience, content reach, upcoming shows and what a partner gets. Do not invent numbers; mark missing ones. Save a draft document."
     }
   ]
 };

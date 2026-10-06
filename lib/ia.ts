@@ -9,7 +9,7 @@
  *   Record       the artist's system of record: profile, materials, catalog, connections
  *   Library      every saved output: documents, EPKs, projects
  *   Marketplace  everything an artist can run: skills, human services, lessons
- *   Agents       Artie (the main agent) and the six specialist desks
+ *   Agents       Artie (the main agent) and the seven specialist teams
  *
  * Old routes are NOT removed. Each section claims the legacy routes it now
  * owns (`owns`), so deep links keep working and the right tab lights up.
@@ -92,7 +92,7 @@ export const IA_SECTIONS: IaSection[] = [
     purpose: "Artie and the specialist teams that do the work.",
     owns: ["/app/agents", "/app/desks"],
     links: [
-      { href: "/app/agents", label: "All agents", description: "Artie and the six teams" },
+      { href: "/app/agents", label: "All agents", description: "Artie and the seven teams" },
       { href: "/app", label: "Ask Artie", description: "Chat with your main agent" },
       { href: "/app/desks", label: "Teams", description: "Specialist workspaces" },
     ],

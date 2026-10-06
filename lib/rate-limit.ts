@@ -141,7 +141,7 @@ export async function takeToken(spec: RateLimitSpec): Promise<RateLimitResult> {
  * longer sustained window (per-hour) — both must pass.
  */
 const ENDPOINT_LIMITS: Record<string, { minute: number; hour: number }> = {
-  // Chat streams multi-step agentic loops (up to 6 tool steps); 20/min
+  // Chat streams multi-step agentic loops (up to 10 tool steps); 20/min
   // burst with 200/hour sustained keeps real artists comfortable while a
   // scripted re-send loop gets throttled fast.
   chat: { minute: 20, hour: 200 },
@@ -150,6 +150,8 @@ const ENDPOINT_LIMITS: Record<string, { minute: number; hour: number }> = {
   // Integration status checks and connect/disconnect actions.
   integrations: { minute: 30, hour: 300 },
   "integrations-connect": { minute: 10, hour: 100 },
+  "integrations-catalog": { minute: 30, hour: 300 },
+  "agent-actions": { minute: 20, hour: 200 },
   // Custom GPT connection: reads and saves of documents.
   gpt: { minute: 30, hour: 300 },
   "gpt-key": { minute: 5, hour: 20 },

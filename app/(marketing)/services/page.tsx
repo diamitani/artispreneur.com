@@ -22,7 +22,7 @@ const WAYS = [
   {
     icon: Robot,
     title: "Add it to your agent",
-    body: "All-Access adds all 6 team agents, 5× token capacity, directory CSV export, and the full Academy — one agent that knows your whole career and grows with it.",
+    body: "All-Access adds all 7 team agents, 5× token capacity, directory CSV export, and the full Academy — one agent that knows your whole career and grows with it.",
     foot: "$9.99/month · cancel anytime",
   },
   {
@@ -123,7 +123,7 @@ export default function ArtistShop() {
               One agent. Every skill. The right team every time.
             </h2>
             <p className="mt-4 max-w-lg leading-relaxed text-white/70">
-              Your agent routes each skill to the team that owns it — Press, Release, Booking, Content,
+              Your agent routes each skill to the team that owns it — Press, Release, Booking, Outreach, Content,
               Business, or Home Base. Workspace is teams plus Library: where the business actually runs.
             </p>
             <Link
@@ -171,7 +171,7 @@ export default function ArtistShop() {
             {
               name: "All-Access",
               price: "$9.99/mo",
-              note: `All 6 team agents, 5× token capacity, directory CSV export, the full Academy — plus every skill free for members. Token usage billed separately.`,
+              note: `All 7 team agents, 5× token capacity, directory CSV export, the full Academy — plus every skill free for members. Token usage billed separately.`,
               cta: "Go All-Access",
               href: "/pricing",
               featured: true,

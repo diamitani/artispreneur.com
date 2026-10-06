@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createServerAuthClient } from "@/lib/supabase/server";
+import { createServerAuthClient, createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import {
+  CURATED_SLUGS,
   CURATED_TOOLKITS,
   isConfigured,
   listConnectedAccounts,
 } from "@/lib/composio";
-import { ConnectionsClient } from "@/components/integrations/ConnectionsClient";
+import { listRecentActions } from "@/lib/integrations/server";
+import { ConnectionsClient, type ActivityView } from "@/components/integrations/ConnectionsClient";
 
 export const metadata: Metadata = {
   title: "Connections",
@@ -66,6 +68,25 @@ export default async function ConnectionsPage({
     const result = await listConnectedAccounts(user.id);
     if (result.configured) accounts = result.accounts;
   }
+  // What the team did through these apps, and anything waiting for an OK.
+  let activity: ActivityView[] = [];
+  if (user && isSupabaseConfigured()) {
+    const recent = await listRecentActions(createServiceClient(), user.id, 15).catch(() => null);
+    activity = (recent?.rows ?? []).map((r) => ({
+      id: r.id,
+      summary: r.summary,
+      app: r.toolkit_slug,
+      status: r.status,
+      error: r.error,
+      createdAt: r.created_at,
+    }));
+  }
+
+  // Apps connected from "Browse all apps" that aren't in the featured grid.
+  const otherApps = accounts
+    .filter((a) => a.toolkit_slug && !CURATED_SLUGS.has(a.toolkit_slug.toLowerCase()))
+    .map((a) => ({ slug: a.toolkit_slug, accountId: a.id, status: a.status }));
+
   const bySlug = new Map(accounts.map((a) => [a.toolkit_slug, a]));
   const toolkits = CURATED_TOOLKITS.map((t) => {
     const account = bySlug.get(t.slug) ?? null;
@@ -80,6 +101,8 @@ export default async function ConnectionsPage({
   return (
     <ConnectionsClient
       toolkits={toolkits}
+      otherApps={otherApps}
+      activity={activity}
       justConnected={
         typeof searchParams.connected === "string" ? searchParams.connected : null
       }

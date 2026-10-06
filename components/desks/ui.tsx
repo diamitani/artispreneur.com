@@ -7,6 +7,7 @@ import {
   Newspaper,
   RocketLaunch,
   Stack,
+  PaperPlaneTilt,
   Ticket,
   Database,
   type Icon,
@@ -30,6 +31,7 @@ const DESK_ICONS: Record<string, Icon> = {
   release: RocketLaunch,
   booking: Ticket,
   content: FilmSlate,
+  outreach: PaperPlaneTilt,
 };
 
 export function deskIcon(kind: string, baseKind: string): Icon {
@@ -256,7 +258,7 @@ export function SetupRequired({ message, detail }: { message: string; detail?: s
             Open the Supabase project this site uses → <b>SQL Editor</b> → <b>New query</b>.
           </li>
           <li>Paste the SQL below and click <b>Run</b>.</li>
-          <li>Refresh this page. Your six teams are created automatically.</li>
+          <li>Refresh this page. Your seven teams are created automatically.</li>
         </ol>
         <div className="relative mt-4">
           <pre className="overflow-x-auto rounded-lg bg-ink p-4 text-[12px] leading-relaxed text-white/90">{FIX_SQL}</pre>
