@@ -1,0 +1,59 @@
+openapi: 3.1.0
+info:
+  title: Artispreneur EPK Agent API
+  version: 0.1.0
+  description: Tenant-scoped asynchronous EPK job API. Publishing and deployment require a bound approval.
+servers:
+  - url: https://api.artispreneur.example
+paths:
+  /v1/epk/jobs:
+    post:
+      operationId: createEpkJob
+      summary: Create an EPK job from validated submission input.
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EpkJobCreate' } } } }
+      responses: { '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/EpkJob' } } } }, '400': { $ref: '#/components/responses/Problem' } }
+  /v1/epk/jobs/{jobId}:
+    get:
+      operationId: getEpkJob
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/JobId' }]
+      responses: { '200': { description: Job, content: { application/json: { schema: { $ref: '#/components/schemas/EpkJob' } } } }, '404': { $ref: '#/components/responses/Problem' } }
+  /v1/epk/jobs/{jobId}/run:
+    post:
+      operationId: runEpkJob
+      summary: Queue compilation, permitted enrichment, rendering, and QA.
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/JobId' }]
+      responses: { '202': { description: Queued, content: { application/json: { schema: { $ref: '#/components/schemas/EpkJob' } } } } }
+  /v1/epk/jobs/{jobId}/artifacts:
+    get:
+      operationId: listEpkArtifacts
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/JobId' }]
+      responses: { '200': { description: Artifacts, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Artifact' } } } } } }
+  /v1/epk/jobs/{jobId}/approvals:
+    post:
+      operationId: approveEpkAction
+      summary: Approve a checksum-bound preview publish or production deployment.
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/JobId' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [action, artifact_checksum], properties: { action: { type: string, enum: [publish_preview, deploy_production] }, artifact_checksum: { type: string } } } } } }
+      responses: { '201': { description: Approval recorded } }
+  /v1/epk/jobs/{jobId}/deployments:
+    post:
+      operationId: deployEpk
+      summary: Create Vercel deployment only with a valid matching approval.
+      security: [{ bearerAuth: [] }]
+      parameters: [{ $ref: '#/components/parameters/JobId' }]
+      requestBody: { required: true, content: { application/json: { schema: { type: object, required: [target, artifact_checksum], properties: { target: { type: string, enum: [preview, production] }, artifact_checksum: { type: string } } } } } }
+      responses: { '202': { description: Deployment queued }, '403': { $ref: '#/components/responses/Problem' } }
+components:
+  securitySchemes: { bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT } }
+  parameters: { JobId: { name: jobId, in: path, required: true, schema: { type: string, format: uuid } } }
+  responses: { Problem: { description: Error, content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } } }
+  schemas:
+    EpkJobCreate: { type: object, required: [tenant_id, artist_id, intake], properties: { tenant_id: { type: string }, artist_id: { type: string }, intake: { type: object }, idempotency_key: { type: string } } }
+    EpkJob: { type: object, required: [id, status], properties: { id: { type: string, format: uuid }, status: { type: string }, artifacts: { type: array, items: { $ref: '#/components/schemas/Artifact' } }, warnings: { type: array, items: { type: string } } } }
+    Artifact: { type: object, required: [type, uri, checksum, visibility], properties: { type: { type: string }, uri: { type: string }, checksum: { type: string }, visibility: { type: string, enum: [private, public] }, version: { type: integer } } }
+    Problem: { type: object, properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string }, correlation_id: { type: string } } }

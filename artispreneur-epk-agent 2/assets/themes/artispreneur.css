@@ -1,0 +1,19 @@
+/* ===== theme: Artispreneur (official, default) — spec "Artispreneur brand and visual system".
+   White and parchment pages, red for the single most important action, gold for borders and premium marks,
+   Playfair Display / Georgia headings over Inter / Arial body. The only colour values allowed are the 7 tokens below. */
+:root{
+  --ap-red:#C0272D; --ap-gold:#F5C100; --ap-white:#FFFFFF; --ap-ink:#1A1A1A; --ap-gray:#4A4A4A; --ap-parchment:#F9F6EF; --ap-gold-tint:#FFF8D6;
+  --c-bg:var(--ap-white); --c-alt:var(--ap-parchment); --c-card:var(--ap-white); --c-fg:var(--ap-ink); --c-body:var(--ap-ink); --c-muted:var(--ap-gray);
+  --c-line:var(--ap-gold); --c-mark:var(--ap-gold); --c-tint:var(--ap-gold-tint); --c-accent:var(--ap-red); --c-on-accent:var(--ap-white);
+  --c-hero-name:var(--ap-ink); --c-nav:var(--ap-white); --c-nav-rule:var(--ap-gold); --c-band-bg:var(--ap-ink); --c-band-fg:var(--ap-white);
+  --font:'Inter',Arial,Helvetica,sans-serif; --font-display:'Playfair Display',Georgia,'Times New Roman',serif;
+  --fs-display:48px; --fs-h1:36px; --fs-h2:28px; --fs-h3:22px; --fs-body:16px; --fs-label:12px; --fs-small:14px; --fs-lead:19px; --fs-pull:22px; --fs-stat:40px;
+  --tr-label:.08em;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:72px; --s9:96px;
+  --r-sm:4px; --r-md:8px; --r-pill:999px; --bw:1px; --bw-mark:2px; --focus-w:2px;
+  --t-fast:.2s; --wrap:1120px; --gutter:28px;
+}
+/* look-only overrides */
+.hero__name em{font-style:normal;color:var(--ap-red)}
+.hero .label--accent{color:var(--ap-red)}
+.scorecard__tier{color:var(--ap-red)}

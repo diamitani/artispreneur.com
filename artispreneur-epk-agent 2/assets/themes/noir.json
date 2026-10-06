@@ -1,0 +1,52 @@
+{
+ "name": "noir",
+ "label": "Noir",
+ "official": false,
+ "description": "Alternate dark theme from EPK design system v2: black-and-white photography, one bold accent.",
+ "bg": "#0B0B0C",
+ "accent": "#FFC61A",
+ "on_accent": "#0B0B0C",
+ "palette": [
+  "#0B0B0C",
+  "#151517",
+  "#F4EFE6",
+  "#D8D3C8",
+  "#9A958B",
+  "#FFC61A",
+  "#2A2A2D"
+ ],
+ "fonts_href": null,
+ "logo": null,
+ "contrast_pairs": [
+  [
+   "#F4EFE6",
+   "#0B0B0C",
+   4.5,
+   "Text on ink"
+  ],
+  [
+   "#D8D3C8",
+   "#0B0B0C",
+   4.5,
+   "Body on ink"
+  ],
+  [
+   "#9A958B",
+   "#151517",
+   4.5,
+   "Muted on surface"
+  ],
+  [
+   "#FFC61A",
+   "#0B0B0C",
+   3,
+   "Accent on ink"
+  ],
+  [
+   "#0B0B0C",
+   "#FFC61A",
+   4.5,
+   "Ink on accent"
+  ]
+ ]
+}

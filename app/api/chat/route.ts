@@ -1,363 +1,67 @@
-import { NextRequest, NextResponse } from "next/server";
+import { streamText, Message } from "ai";
 import { createGateway } from "@ai-sdk/gateway";
-import { streamText, stepCountIs } from "ai";
-import {
-  DIRECTORY_TOOL_NAME,
-  DOCUMENT_TOOL_NAME,
-  EPK_VARIANT_TOOL_NAME,
-  EPK_VALIDATE_TOOL_NAME,
-  VIDEO_TOOL_NAME,
-  USE_SKILL_TOOL_NAME,
-  SUB_AGENT_TOOL_NAME,
-  SANDBOX_COMPILER_TOOL_NAME,
-  COMPUTER_USE_TOOL_NAME,
-  createDirectorySearchTool,
-  createVideoTool,
-  createUseSkillTool,
-  createSubAgentTool,
-  type SkillGate,
-  createDocumentTool,
-  createEpkVariantTool,
-  createEpkValidateTool,
-  createEpkBuildTool,
-  EPK_BUILD_TOOL_NAME,
-  createSandboxCompilerTool,
-  createComputerUseTool,
-  getChatToolContext,
-  type DeskSaveContext,
-  CATALOGUE_INGEST_TOOL_NAME,
-  CATALOGUE_SPLITS_TOOL_NAME,
-  CATALOGUE_EXPORT_TOOL_NAME,
-  createCatalogueIngestTool,
-  createSplitSheetTool,
-  createCatalogueExportTool,
-  CONTRACT_TOOL_NAME,
-  createContractTool,
-} from "./tools";
-import { evaluateArtistIntent, evaluateSkillIntent } from "@/lib/agent/jev";
-import { getTier } from "@/lib/entitlements";
-import { logRun, safeTokens } from "@/lib/cost";
-import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
-import { checkEndpointRateLimit } from "@/lib/rate-limit";
-import { checkAndReserveBudget, settleTokenUsage, CHAT_RESERVE_TOKENS } from "@/lib/budgets";
-import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
-import { agentModelId } from "@/lib/agent/model";
-import { buildDeskBrief } from "@/lib/desks/config";
-import { getSkillAccessMap } from "@/lib/skills/access";
-import { buildActiveSkillFocus, buildDeskSkillFocus, buildSkillIndex } from "@/lib/skills/prompt";
-import { formatArtistContextForSystem, getArtistContext } from "@/lib/artist-context";
-import {
-  getOwnedDesk,
-  isUuid,
-  recordAssistantTurn,
-  recordUserTurn,
-} from "@/lib/desks/server";
-import { retrieve, formatRagContext, ragCitationSummary } from "@/lib/rag";
+import { compilePalManifest } from "@/lib/rostr/pal";
+import { rostrTools } from "@/lib/rostr/tools";
 
-interface IncomingMessage {
-  role: "user" | "assistant" | "system";
-  content: string;
-}
+export const runtime = "edge";
 
-const MOCK_TEXT = (userText: string) =>
-  `> **Mock mode** — no AI_GATEWAY_API_KEY is configured, so this is a placeholder response, not AI output. Connect the key for live generation.\n\n` +
-  `Here's what I'd do with: “${userText.slice(0, 140)}${userText.length > 140 ? "…" : ""}”\n\n` +
-  `1. Pick the service from the menu (captions → Visual Content Engine; booking pitch → Venue Finder + Pitch Sequences; EPK → EPK Builder; release plan → Release Engine; royalties → Royalty Registration / PRO claiming).\n\n` +
-  `2. Pull your catalog context (tracks, ISRCs, splits) so the output is personal, not generic.\n\n` +
-  `3. Generate the deliverable and offer the next step — e.g. captions now, video concept next.\n\n` +
-  `Ask me again once AI_GATEWAY_API_KEY is set and you'll get the real thing.`;
-
-/**
- * Honest, clearly-labeled mock response when no AI key is configured.
- * Streams it in chunks so the client still exercises its streaming path.
- */
-function mockStream(body: string): ReadableStream<Uint8Array> {
-  const encoder = new TextEncoder();
-  const words = body.split(/(?<=\s)/); // keep whitespace attached
-  let i = 0;
-  return new ReadableStream<Uint8Array>({
-    pull(controller) {
-      if (i >= words.length) {
-        controller.close();
-        return;
-      }
-      // Stream ~6 words per tick to simulate token flow.
-      const chunk = words.slice(i, i + 6).join("");
-      i += 6;
-      controller.enqueue(encoder.encode(chunk));
-    },
-  });
-}
-
-export async function POST(req: NextRequest) {
-  // --- Phase 0 hardening: auth + rate limits + per-user budget ---
-  const user = await getRequestUser();
-  if (!user) {
-    return NextResponse.json(
-      { error: "Authentication required. Sign in to use Artispreneur chat." },
-      { status: 401 },
-    );
-  }
-  const rate = checkEndpointRateLimit(user.id, "chat");
-  if (!rate.allowed) {
-    return NextResponse.json(
-      {
-        error: `Rate limit exceeded (${rate.window} window). Try again in ${rate.retryAfterSeconds}s.`,
-      },
-      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
-    );
-  }
-  const budget = await checkAndReserveBudget(user.id, CHAT_RESERVE_TOKENS);
-  if (!budget.allowed) {
-    if (budget.storeError) {
-      return NextResponse.json(
-        {
-          error:
-            "Spending controls are temporarily unavailable, so this is paused rather than risking unbudgeted spend. Try again in a few minutes.",
-        },
-        { status: 503 },
-      );
-    }
-    return NextResponse.json(
-      { error: "Daily token budget exhausted. Your budget resets tomorrow." },
-      { status: 429 },
-    );
-  }
-
-  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown };
+export async function POST(req: Request) {
   try {
-    body = (await req.json()) as typeof body;
-  } catch {
-    await settleTokenUsage(user.id, CHAT_RESERVE_TOKENS, 0);
-    return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 });
-  }
+    const { messages, projectId = "default-project" }: { messages: Message[]; projectId?: string } = await req.json();
+    const lastUserMessage = messages.filter((m) => m.role === "user").pop()?.content || "";
 
-  const messages = (body.messages ?? [])
-    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-    .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
-
-  if (messages.length === 0) {
-    await settleTokenUsage(user.id, CHAT_RESERVE_TOKENS, 0);
-    return NextResponse.json({ error: "At least one message is required." }, { status: 400 });
-  }
-  const lastUserText = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
-
-  // --- Desk context: brief + saved conversation (desk chats only) ---
-  let system = SYSTEM_PROMPT;
-  let desk: DeskSaveContext | null = null;
-  let deskKind = "chat";
-  if (isUuid(body.deskId) && isSupabaseConfigured()) {
-    try {
-      const sb = createServiceClient();
-      const { data: row } = await getOwnedDesk(sb, user.id, body.deskId);
-      if (row) {
-        const conversationId = await recordUserTurn(
-          sb,
-          user.id,
-          row.id,
-          isUuid(body.conversationId) ? body.conversationId : null,
-          lastUserText,
-        );
-        system += buildDeskBrief(row.name, row.base_kind) +
-          buildDeskSkillFocus(row.base_kind, row.kind === "custom" ? row.tagline : null);
-        desk = { sb, userId: user.id, deskId: row.id, deskName: row.name, conversationId };
-        deskKind = `desk:${row.base_kind}`;
-      }
-    } catch (err) {
-      // Saving must never block the answer; the chat still runs unsaved.
-      console.error("[api/chat] desk persistence:", err instanceof Error ? err.message : err);
-    }
-  }
-  // --- Skills: one agent, many skills, gated by the artist's entitlements ---
-  let skillGate: SkillGate | null = null;
-  if (isSupabaseConfigured()) {
-    try {
-      const sb = desk?.sb ?? createServiceClient();
-      skillGate = { sb, userId: user.id, access: await getSkillAccessMap(sb, user.id) };
-    } catch (err) {
-      console.error("[api/chat] skill access:", err instanceof Error ? err.message : err);
-    }
-  }
-  system += buildSkillIndex(skillGate?.access ?? null);
-
-  // --- Active skill from /app/desks/go?skill= (inject playbook instruction) ---
-  const skillSlug =
-    typeof body.skillSlug === "string" ? body.skillSlug.trim().slice(0, 80) : "";
-  if (skillSlug) {
-    system += buildActiveSkillFocus(skillSlug);
-  }
-
-  // --- Artist profile + private uploaded source material (personalize agents) ---
-  if (isSupabaseConfigured()) {
-    try {
-      const sb = desk?.sb ?? createServiceClient();
-      const artistContext = await getArtistContext(sb, user.id);
-      system += formatArtistContextForSystem(artistContext);
-    } catch (err) {
-      console.error("[api/chat] artist context:", err instanceof Error ? err.message : err);
-    }
-  }
-
-  // --- RAG: retrieve Knowledge Base chunks for this turn (keyword; embeddings optional) ---
-  let ragCitations: string[] = [];
-  try {
-    const deskForRag = deskKind.startsWith("desk:") ? deskKind.slice(5) : null;
-    const hits = await retrieve({
-      query: lastUserText,
-      topK: 6,
-      desk: deskForRag,
+    // 1. PAL Compilation
+    const manifest = compilePalManifest({
+      projectId,
+      agentId: "rostr-core-agent",
+      goal: lastUserMessage,
     });
-    if (hits.length > 0) {
-      system += formatRagContext(hits);
-      ragCitations = ragCitationSummary(hits);
-    }
-  } catch (err) {
-    console.error("[api/chat] rag retrieve:", err instanceof Error ? err.message : err);
-  }
 
-  const convHeaders: Record<string, string> = desk?.conversationId
-    ? { "x-conversation-id": desk.conversationId }
-    : {};
-
-  const apiKey = process.env.AI_GATEWAY_API_KEY;
-
-  // --- Mock mode: honest placeholder, clearly labeled, no faked AI ---
-  if (!apiKey) {
-    const text = MOCK_TEXT(lastUserText);
-    await logRun({
-      endpoint: "/api/chat",
-      service: deskKind,
-      userId: user.id,
-      tokensIn: 0,
-      tokensOut: 0,
-      mock: true,
-      status: "complete",
-      inputSummary: { messageCount: messages.length, ragCitations },
-    });
-    await settleTokenUsage(user.id, CHAT_RESERVE_TOKENS, 0);
-    if (desk?.conversationId) {
-      await recordAssistantTurn(desk.sb, user.id, desk.conversationId, text).catch(() => undefined);
-    }
-    return new Response(mockStream(text), {
-      headers: { "content-type": "text/plain; charset=utf-8", ...convHeaders },
-    });
-  }
-
-  // --- Live mode: stream via AI Gateway ---
-  const modelId = agentModelId();
-  try {
-    const gateway = createGateway({ apiKey });
-    // Directory search is tier-enforced server-side; without Supabase the
-    // agent still chats, just without live directory data.
-    const toolCtx = await getChatToolContext();
-    const userTier = toolCtx?.sb && user ? await getTier(toolCtx.sb, user.id) : "free";
-    const lastUser = [...messages].reverse().find((m) => m.role === "user");
-    
-    // TypeSafe AI Integration: Dual-pass evaluation for Department and Skill
-    const [jevResult, skillResult] = lastUser 
-      ? await Promise.all([
-          evaluateArtistIntent(lastUser.content, userTier),
-          evaluateSkillIntent(lastUser.content)
-        ])
-      : [null, null];
-
-    const dynamicSystemPrompt = jevResult || skillResult
-      ? `${system}
-
-[System One Jev Assessment]:
-- Department: ${jevResult?.department || "general_inquiry"} (confidence: ${Math.round((jevResult?.departmentConfidence || 0) * 100)}%)
-- Sandbox Compilation: ${jevResult?.needsSandbox ? "RECOMMENDED — call compile_sandbox_deliverable for PDF/printable deliverables" : "STANDARD"}
-- Unverified Claims: ${jevResult?.hasUnverifiedClaims ? "FLAGGED — verify streaming numbers or major press before printing" : "NONE"}
-- Entitlement: ${jevResult?.requiresPro ? "PRO FEATURE" : "STANDARD"} (User tier: ${userTier})
-- Assigned Desk Routing: ${skillResult?.assignedDesk ? skillResult.assignedDesk.toUpperCase() + " DESK" : "MAIN DESK"}
-- High-Confidence Skill Match: ${skillResult?.skillSlug ? skillResult.skillSlug : "None detected"}
-- Execution Readiness: ${skillResult?.readyToExecute ? "READY TO EXECUTE" : "GATHER MORE CONTEXT"}
-
-INSTRUCTION: Based on the System One Assessment above, you MUST adopt the persona of the 'Assigned Desk Routing' and immediately execute the 'High-Confidence Skill Match' using your tools if 'Execution Readiness' is 'READY TO EXECUTE'. Do not ask for permission if the skill is matched and ready.`
-      : system;
-
-    const tools = {
-      ...(toolCtx ? { [DIRECTORY_TOOL_NAME]: createDirectorySearchTool(toolCtx) } : {}),
-      // Document creation always available: this is how services deliver.
-      // In a desk, the document is also saved to the desk Library + Canvas.
-      [DOCUMENT_TOOL_NAME]: createDocumentTool(desk ?? undefined, skillGate ?? undefined),
-      // Vercel Sandbox compiler for high-fidelity deliverables
-      [SANDBOX_COMPILER_TOOL_NAME]: createSandboxCompilerTool(),
-      // Computer use / isolated microVM for exact calculations and data processing
-      [COMPUTER_USE_TOOL_NAME]: createComputerUseTool(),
-      // EPK structure + validation: audience-specific section order and the
-      // material-claim gate. Pure config/logic, no backend needed.
-      [EPK_VARIANT_TOOL_NAME]: createEpkVariantTool(),
-      [EPK_VALIDATE_TOOL_NAME]: createEpkValidateTool(),
-      [EPK_BUILD_TOOL_NAME]: createEpkBuildTool(desk ?? undefined, skillGate ?? undefined),
-      [VIDEO_TOOL_NAME]: createVideoTool(desk ?? undefined, skillGate ?? undefined),
-      // Catana Master Catalogue tools: audio URL ingestion, split sheets, full spreadsheet export
-      [CATALOGUE_INGEST_TOOL_NAME]: createCatalogueIngestTool(desk ?? undefined, skillGate ?? undefined),
-      [CATALOGUE_SPLITS_TOOL_NAME]: createSplitSheetTool(desk ?? undefined, skillGate ?? undefined),
-      [CATALOGUE_EXPORT_TOOL_NAME]: createCatalogueExportTool(skillGate ?? undefined),
-      [CONTRACT_TOOL_NAME]: createContractTool(desk ?? undefined, skillGate ?? undefined),
-      ...(skillGate
-        ? {
-            [USE_SKILL_TOOL_NAME]: createUseSkillTool(skillGate),
-            [SUB_AGENT_TOOL_NAME]: createSubAgentTool(skillGate),
-          }
-        : {}),
-    };
-    const result = await streamText({
-      model: gateway(modelId),
-      system: dynamicSystemPrompt,
-      messages,
-      tools,
-      stopWhen: stepCountIs(6),
-      telemetry: { functionId: deskKind },
-      // Fired when the stream finishes; the AI SDK awaits this before closing
-      // the response, so the rows land reliably.
-      onEnd: async ({ usage, steps }) => {
-        const tokensIn = safeTokens(usage?.inputTokens);
-        const tokensOut = safeTokens(usage?.outputTokens);
-        await logRun({
-          endpoint: "/api/chat",
-          service: deskKind,
-          model: modelId,
-          userId: user.id,
-          tokensIn,
-          tokensOut,
-          status: "complete",
-          inputSummary: {
-            messageCount: messages.length,
-            stepCount: Array.isArray(steps) ? steps.length : 0,
-            ragCitations,
-          },
-        });
-        await settleTokenUsage(user.id, CHAT_RESERVE_TOKENS, tokensIn + tokensOut);
-        if (desk?.conversationId) {
-          const text = (steps ?? [])
-            .map((s) => s.text?.trim())
-            .filter(Boolean)
-            .join("\n\n");
-          await recordAssistantTurn(desk.sb, user.id, desk.conversationId, text).catch((e) =>
-            console.error("[api/chat] save reply:", e instanceof Error ? e.message : e),
+    // 2. Gateway Connection
+    const apiKey = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_AI_GATEWAY_KEY;
+    if (!apiKey) {
+      // Stream honest labeled mock response when gateway is not configured
+      const encoder = new TextEncoder();
+      const customStream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(
+            encoder.encode(
+              `data: {"type":"text-delta","textDelta":"[ROSTR Gateway Alert] AI_GATEWAY_API_KEY is not configured in .env.local. Set your key to unlock live AI streaming."}\n\n`
+            )
           );
-        }
-      },
+          controller.close();
+        },
+      });
+      return new Response(customStream, {
+        headers: { "Content-Type": "text/event-stream" },
+      });
+    }
+
+    const gateway = createGateway({ apiKey });
+    const model = gateway(manifest.model || "openai/gpt-4o");
+
+    // 3. Vercel AI SDK Stream
+    const result = await streamText({
+      model,
+      messages: [
+        {
+          role: "system",
+          content: `You are an autonomous ROSTR Agent executing under One Must Act principles.
+Goal: ${manifest.goal}
+Completion Criteria: ${manifest.completionCriteria.join("; ")}
+Never output placeholder text (W=1 standard). Deliver whole, verified results.`,
+        },
+        ...messages,
+      ],
+      tools: rostrTools,
+      maxSteps: manifest.maxSteps,
     });
-    return result.toUIMessageStreamResponse({ headers: convHeaders });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    console.error("[api/chat] gateway error:", message);
-    await logRun({
-      endpoint: "/api/chat",
-      service: deskKind,
-      userId: user.id,
-      tokensIn: 0,
-      tokensOut: 0,
-      status: "failed",
-      inputSummary: { messageCount: messages.length, error: message.slice(0, 200) },
+
+    return result.toDataStreamResponse();
+  } catch (error) {
+    return new Response(JSON.stringify({ error: (error as Error).message }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
     });
-    await settleTokenUsage(user.id, CHAT_RESERVE_TOKENS, 0);
-    return NextResponse.json(
-      { error: `Chat backend failed: ${message}. Check your AI gateway key and try again.` },
-      { status: 502, headers: convHeaders },
-    );
   }
 }

@@ -1,0 +1,112 @@
+# One Must Act plan · Artispreneur EPK Agent
+artifact_type: "one-must-act-plan"
+slug: "nova-reyes_f1c710a1"
+version: 1
+config_version: "epk.v1"
+decision: "build"
+status: "building"
+blocking_gates: []
+hundred:
+  statement: "A kit for Nova Reyes that each requested audience can act on in under 60 seconds"
+  number: "every requested view >= 90 (Label-Grade) with its audience requirement; G1-G7 pass; Jev verdict PASS"
+  views:
+    booking: "real shows (Q-PERF or highlights) and a complete technical rider"
+    media: "a real press quote"
+    brand: "an Engagement Score (2+ platforms with data)"
+    general: "a real press quote or real shows"
+  verification: "scripts/build.py (gates + scripts/score.py + scripts/jev_qa.py)"
+  threshold_T: "every view >= 75 (Professional), G1-G7 pass, Jev PASS or caller-accepted WARN"
+one:
+  job_to_be_done: "When a booker, editor or brand opens the kit, they hear the music, trust every fact and know how to reach the artist"
+  items:
+    - item: "Identity + confirmed booking email"
+      why: "Bookers must know who, what sound, and how to reach a real inbox"
+      done_when: "name, type, genres, city set; email confirmed by link click"
+      owner: "artist + agent"
+      status: "done"
+      evidence: "Nova Reyes · nova.reyes@fixtures.artistepks.com · confirmed=True"
+    - item: "Press photo"
+      why: "A booker decides in seconds; no photo reads as not ready"
+      done_when: "landscape photo, 2400x1350px or larger"
+      owner: "artist + agent"
+      status: "done"
+      evidence: "landscape photo supplied"
+    - item: "Latest release"
+      why: "Proves the artist is active now"
+      done_when: "1+ release found on Apple Music or Spotify"
+      owner: "artist + agent"
+      status: "done"
+      evidence: "Coral Static · 2026-08-22"
+    - item: "A place to listen"
+      why: "The kit's first job is to get the music heard"
+      done_when: "a Spotify or Apple Music artist link that resolves"
+      owner: "artist + agent"
+      status: "done"
+      evidence: "2 streaming link(s)"
+    - item: "Real bio (artist's words + audited copy)"
+      why: "The story must be the artist's, and every sentence must be true"
+      done_when: "statement 40-400 words, 3 stated facts, bio passes G3"
+      owner: "artist + agent"
+      status: "done"
+      evidence: "G3 pass; statement/facts ok"
+  fractions: []
+  W: 1.0
+multipliers:
+  approved:
+    - name: "stats"
+      share_pts: null
+    - name: "press"
+      share_pts: null
+    - name: "live"
+      share_pts: null
+    - name: "rider"
+      share_pts: null
+    - name: "discography"
+      share_pts: null
+    - name: "engagement"
+      share_pts: null
+    - name: "credits"
+      share_pts: null
+    - name: "portrait"
+      share_pts: null
+    - name: "sound"
+      share_pts: null
+  candidates: []
+  rejected: []
+  counted: true
+  note: "Multipliers count only when W = 1 (you cannot multiply a fraction)."
+zero:
+  gates:
+    G1: "pass"
+    G2: "pass"
+    G3: "pass"
+    G4: "pass"
+    G5: "pass"
+    G6: "pass"
+    G7: "pending"
+  facts: 54
+  releases: 6
+  open_items_blocking: []
+  current_stage: "2-99 · multipliers"
+readiness:
+  booking:
+    score: 100
+    tier: "Label-Grade"
+    audience_requirement_met: true
+  media:
+    score: 100
+    tier: "Label-Grade"
+    audience_requirement_met: true
+  brand:
+    score: 100
+    tier: "Label-Grade"
+    audience_requirement_met: true
+  general:
+    score: 100
+    tier: "Label-Grade"
+    audience_requirement_met: true
+actions: []
+fpe_check:
+  finish: true
+  process: true
+  effective: true
