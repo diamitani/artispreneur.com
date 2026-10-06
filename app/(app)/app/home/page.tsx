@@ -12,6 +12,10 @@ import { QuickConnect } from "@/components/integrations/QuickConnect";
 import { GetOfficialCta } from "@/components/official/GetOfficialCta";
 import { HomeContractsPanel } from "@/components/vault/HomeContractsPanel";
 import { countArtistContracts } from "@/lib/vault/contracts";
+import { contactFromRow, type ArtistContact } from "@/lib/contacts";
+import { listRecentActions } from "@/lib/integrations/server";
+import { buildHq, type HqAction } from "@/lib/label/hq";
+import { LabelHq } from "@/components/label/LabelHq";
 
 export const metadata: Metadata = {
   title: "Home",
@@ -25,6 +29,8 @@ export default async function HomePage() {
   let hasRecord = false;
   let contractCount: number | null = null; // null = could not load (or migration 024 not applied)
   let songCount: number | null = null; // null = could not load, which is not the same as zero
+  let contacts: ArtistContact[] = [];
+  let actions: HqAction[] = [];
 
   if (isSupabaseConfigured()) {
     try {
@@ -33,15 +39,26 @@ export default async function HomePage() {
       } = await createServerAuthClient().auth.getUser();
       if (user) {
         const sb = createServiceClient();
-        const [lib, profile, songs, contracts] = await Promise.all([
+        const [lib, profile, songs, contracts, contactRows, recent] = await Promise.all([
           listLibrary(sb, user.id),
           sb.from("profiles").select("intake").eq("user_id", user.id).maybeSingle(),
           sb.from("catalog_tracks").select("id", { count: "exact", head: true }).eq("user_id", user.id),
           countArtistContracts(sb, user.id),
+          // Label HQ reads the system of record. Missing tables just mean empty.
+          sb.from("artist_contacts").select("*").eq("user_id", user.id).limit(500),
+          listRecentActions(sb, user.id, 50).catch(() => ({ rows: [], missing: true })),
         ]);
         library = lib;
         songCount = songs.error ? null : songs.count ?? 0;
         contractCount = contracts;
+        contacts = (contactRows.data ?? []).map(contactFromRow);
+        actions = recent.rows.map((r) => ({
+          id: r.id,
+          summary: r.summary,
+          app: r.toolkit_slug,
+          status: r.status,
+          createdAt: r.created_at,
+        }));
         const intake = asIntakeProfile((profile.data as { intake?: unknown } | null)?.intake);
         artistName = intake?.artistName?.trim() ?? "";
         hasRecord = Boolean(artistName);
@@ -52,6 +69,7 @@ export default async function HomePage() {
   }
 
   const view = buildHome(factsFromLibrary(library, hasRecord));
+  const hq = buildHq({ contacts, actions });
   const doneCount = view.foundation.filter((f) => f.done).length;
 
   return (
@@ -71,6 +89,8 @@ export default async function HomePage() {
         <StatTile value={library.length} label="saved outputs" />
         <StatTile value={view.nextActions.length} label="next moves ready" />
       </div>
+
+      <LabelHq view={hq} />
 
       <QuickConnect />
 
