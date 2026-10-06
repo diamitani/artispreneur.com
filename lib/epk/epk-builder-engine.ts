@@ -292,7 +292,8 @@ const MAX_LIST = 40;
 function str(value: unknown, max = MAX_TEXT): string | undefined {
   if (typeof value === "number" && Number.isFinite(value)) return String(value);
   if (typeof value !== "string") return undefined;
-  const trimmed = value.replace(/\s+\n/g, "\n").trim();
+  // Keep paragraph breaks: only strip spaces before a newline and cap blank runs at one.
+  const trimmed = value.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   return trimmed ? trimmed.slice(0, max) : undefined;
 }
 
@@ -851,7 +852,7 @@ export function generateBios(inputs: EpkSubmissionInputs, theme: { styleSummary:
   ].filter(Boolean).join("\n\n");
 
   const longBio = draft
-    ? [draft, [themeLine && !draft.includes(themeLine) ? themeLine : "", influenceLine].filter(Boolean).join(" ")].filter(Boolean).join("\n\n")
+    ? [draft, influenceLine].filter(Boolean).join("\n\n")
     : [standardBio, influenceLine].filter(Boolean).join("\n\n");
 
   const pressPitch = [`${name} — ${heroTagline(inputs).replace(/\.$/, "")}.`, latestLine, `Booking and press: ${inputs.emailAddress}.`].filter(Boolean).join(" ");
@@ -1060,6 +1061,7 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
 .quote__src{display:block;margin-top:var(--s3);font-size:var(--fs-micro);letter-spacing:var(--tr-label);text-transform:uppercase;color:var(--c-muted)}
 .quote__src a:hover{color:var(--c-accent)}
 .rider{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rider--stack{grid-template-columns:1fr}
 .rider__item{background:var(--c-ink-2);border:var(--bw) solid var(--c-line);padding:var(--s5);border-radius:var(--r-md);font-size:var(--fs-small);color:var(--c-body);white-space:pre-line}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .tile{background:var(--c-ink-2);border:var(--bw) solid var(--c-line);padding:26px 20px;border-radius:var(--r-md);transition:border-color var(--t-fast),transform var(--t-fast)}
@@ -1088,19 +1090,19 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
  .bio p,.card,.bio .bio__pull,.quote,.rider__item,.disco__row{page-break-inside:avoid}
  .card__art{aspect-ratio:1.25}.card__art--empty{font-size:40px}.card__body{padding:var(--s3)}.disco__row{padding:var(--s2) 0;font-size:12px}
  .chip--solid{padding:5px 11px;font-size:10px}.chips{margin-top:var(--s3)}.credits{margin-top:var(--s4)}.sub{margin-top:var(--s5)}
- .tile{padding:14px}#listen,#shows,#press,#rider,#audience{page-break-inside:avoid}.booking{padding:30px 0;page-break-inside:avoid}.footer{padding:14px 0}
+ .tile{padding:14px}#listen,#shows,#press,#rider,#audience,#glance,#bios,#fit{page-break-inside:avoid}.booking{padding:30px 0;page-break-inside:avoid}.footer{padding:14px 0}
  .quote__text{font-size:16px}
 }`;
 }
 
-type SectionId = "stats" | "about" | "music" | "press" | "shows" | "rider" | "social" | "listen";
+type SectionId = "stats" | "about" | "glance" | "bios" | "fit" | "music" | "press" | "shows" | "rider" | "social" | "listen";
 
 const TEMPLATE_ORDER: Record<EpkTemplateType, SectionId[]> = {
   kit: ["stats", "about", "music", "press", "shows", "rider", "listen"],
   general: ["stats", "about", "music", "press", "shows", "rider", "listen"],
-  booking: ["stats", "about", "shows", "rider", "music", "press", "listen"],
-  media: ["stats", "about", "press", "music", "shows", "listen"],
-  brand: ["stats", "about", "social", "music", "press", "listen"],
+  booking: ["stats", "about", "glance", "shows", "rider", "music", "press", "listen"],
+  media: ["stats", "about", "bios", "press", "music", "shows", "listen"],
+  brand: ["stats", "about", "fit", "social", "music", "press", "listen"],
   one_sheeter: ["stats", "about", "music", "listen"],
 };
 
@@ -1111,6 +1113,20 @@ const TEMPLATE_LABEL: Record<EpkTemplateType, string> = {
   media: "Press Kit",
   brand: "Partnership Kit",
   one_sheeter: "One-Sheet",
+};
+
+/** Audience-specific wording for the hero button, nav and closing band. */
+const AUDIENCE_COPY: Partial<Record<EpkTemplateType, { nav: string; kicker: string; hero: (name: string) => string; title: (name: string) => string; text: (work: string) => string }>> = {
+  media: {
+    nav: "Press contact", kicker: "Press & media contact",
+    hero: () => "Request press materials", title: () => "Press inquiries",
+    text: () => "For interviews, reviews and features, email with your outlet and deadline.",
+  },
+  brand: {
+    nav: "Partner", kicker: "Partnerships & contact",
+    hero: () => "Start a partnership", title: (name) => `Partner with ${name}`,
+    text: () => "For sponsorships, sync and brand partnerships, email with the brand, campaign and timeline.",
+  },
 };
 
 function pickImage(...candidates: (string | undefined)[]): string | null {
@@ -1212,7 +1228,7 @@ ${stats.map((s) => `<div class="stat"><b class="stat__value">${e(s.value)}</b><s
 </div></div></section>`;
   }
 
-  const bioText = template === "one_sheeter" ? bios.standardBio || bios.shortBio : bios.longBio || bios.pressBio;
+  const bioText = template === "one_sheeter" ? bios.standardBio || bios.shortBio : template === "media" ? bios.standardBio || bios.longBio || bios.pressBio : bios.longBio || bios.pressBio;
   const bioParas = bioText.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   const chips = [cityShort(inputs.currentCity), ...inputs.artistType.map(roleChip), ...genres].filter((c): c is string => !!c);
   const facts: [string, string][] = [
@@ -1236,6 +1252,64 @@ ${bioParas.map((p) => `<p>${e(p)}</p>`).join("\n")}
 ${chips.length ? `<div class="chips chips--bio">${chips.map((c) => `<span class="chip">${e(c)}</span>`).join("")}</div>` : ""}
 </div>${factsHtml}</div></section>`;
   navItems.push(["about", "About"]);
+
+  // Audience sections: built only from facts the artist supplied.
+  const factGrid = (rows: EpkHighlight[]) => `<div class="credits">${rows.map((c) => `<div class="credit"><span class="credit__label">${e(c.label)}</span>${e(c.value)}</div>`).join("")}</div>`;
+  const platformNames = PLATFORM_LINKS.filter(([key, , kind]) => kind === "music" && safeHttpsHref(inputs[key] as string | undefined)).map(([, n]) => n);
+  if (template === "booking") {
+    const latest = releases[0];
+    const rows: EpkHighlight[] = [];
+    const base = cityShort(inputs.currentCity);
+    if (base) rows.push({ label: "Based in", value: base });
+    if (inputs.artistType.length) rows.push({ label: "Performs as", value: inputs.artistType.map(roleChip).join(" · ") });
+    if (genres.length) rows.push({ label: "Genres", value: genres.join(" / ") });
+    if (latest) rows.push({ label: "Latest release", value: `${latest.title}${releaseYear(latest) ? ` (${releaseYear(latest)})` : ""}` });
+    if (inputs.labelName) rows.push({ label: "Label", value: inputs.labelName });
+    if (inputs.managerName) rows.push({ label: "Management", value: inputs.managerName });
+    if (inputs.shows?.length) rows.push({ label: "Shows listed", value: String(inputs.shows.length) });
+    if (inputs.technicalRider?.trim() || inputs.performanceRider?.trim()) rows.push({ label: "Rider", value: "Included below" });
+    if (rows.length >= 3) {
+      sections.glance = `<section class="section section--tight" id="glance"><div class="wrap">
+<h2 class="kicker section__title">Booking at a glance</h2>
+${factGrid(rows.slice(0, 6))}
+${mailto ? `<div class="btn-row"><a class="btn btn--primary" href="${mailto}">Email with date, city and budget</a></div>` : ""}
+</div></section>`;
+      navItems.push(["glance", "At a glance"]);
+    }
+  }
+  if (template === "media") {
+    const copy: [string, string][] = [];
+    if (bios.shortBio) copy.push([`Short bio · ${wordCount(bios.shortBio)} words`, bios.shortBio]);
+    if (bios.longBio && bios.longBio !== bioText) copy.push([`Long bio · ${wordCount(bios.longBio)} words`, bios.longBio]);
+    if (bios.pressPitch) copy.push(["Press pitch", bios.pressPitch]);
+    const photos = [["Press photo", heroImg], ["Artist photo", bioImg]].filter((p): p is [string, string] => !!p[1]);
+    if (copy.length) {
+      sections.bios = `<section class="section" id="bios"><div class="wrap">
+<h2 class="kicker section__title">Copy-ready bios</h2>
+<div class="rider rider--stack">${copy.map(([k, v]) => `<div class="rider__item"><span class="credit__label">${e(k)}</span>${e(v)}</div>`).join("")}</div>
+${photos.length ? `<h3 class="kicker sub">Press photos</h3>
+<ul class="disco">${photos.map(([k, href]) => `<li class="disco__row"><span><a href="${href}">${e(k)}</a></span><span>Open →</span></li>`).join("")}</ul>` : ""}
+</div></section>`;
+      navItems.push(["bios", "Bios"]);
+    }
+  }
+  if (template === "brand") {
+    const rows: EpkHighlight[] = [];
+    if (inputs.musicTheme?.trim()) rows.push({ label: "Sound", value: inputs.musicTheme.trim() });
+    if (genres.length) rows.push({ label: "Genres", value: genres.join(" / ") });
+    if (inputs.pastCollaborations?.trim()) rows.push({ label: "Collaborations", value: inputs.pastCollaborations.trim() });
+    if (platformNames.length >= 2) rows.push({ label: "Where to hear it", value: platformNames.join(" · ") });
+    const base = cityShort(inputs.currentCity);
+    if (base) rows.push({ label: "Based in", value: base });
+    if (inputs.labelName) rows.push({ label: "Label", value: inputs.labelName });
+    if (rows.length >= 3) {
+      sections.fit = `<section class="section section--tight" id="fit"><div class="wrap">
+<h2 class="kicker section__title">Brand fit</h2>
+${factGrid(rows.slice(0, 6))}
+</div></section>`;
+      navItems.push(["fit", "Brand fit"]);
+    }
+  }
 
   // Music: featured cards + remaining discography + popular tracks + credits
   // Featured: the newest release, then the strongest projects (albums/EPs, then ones with cover art).
@@ -1361,7 +1435,8 @@ ${tiles.join("\n")}
 </div></div></section>`;
     navItems.push(["listen", "Listen"]);
   }
-  navItems.push(["book", "Booking"]);
+  const audience = AUDIENCE_COPY[template];
+  navItems.push(["book", audience?.nav || "Booking"]);
 
   /* ---- hero + ticker ---- */
   const ticker = template === "one_sheeter" ? [] : buildTicker(inputs, releases);
@@ -1413,6 +1488,7 @@ ${tiles.join("\n")}
 <p class="kicker">${kicker}</p>
 <h1 class="hero__name${nameText.length > 14 ? " hero__name--long" : ""}">${nameMarkup(nameText, "em")}</h1>
 <p class="hero__tag">${e(bios.tagline)}</p>
+<div class="btn-row">${listenHref ? `<a class="btn btn--primary" href="#listen">Listen to the music</a>` : ""}<a class="btn ${listenHref ? "btn--outline" : "btn--primary"}" href="#book">${audience ? e(audience.hero(nameText)) : `Book ${name}`}</a></div>
 <div class="btn-row">${listenHref ? `<a class="btn btn--primary" href="#listen">Listen to the music</a>` : ""}<a class="btn ${listenHref ? "btn--outline" : "btn--primary"}" href="#book">Book ${name}</a></div>
 ${heroMeta.length ? `<p class="hero__meta">${heroMeta.map(([k, v]) => `<span>${e(k)} <b>${e(v)}</b></span>`).join("")}</p>` : ""}
 </div></header>
@@ -1424,9 +1500,9 @@ ${after.map((id) => sections[id] || "").join("\n")}
 </div>
 
 <section class="section booking" id="book"><div class="wrap">
-<h2 class="kicker">Booking &amp; contact</h2>
-<p class="booking__title">Book ${name}</p>
-<p class="booking__text">For ${e(bookingWork)}, email with the date, city and budget.</p>
+<h2 class="kicker">${audience ? e(audience.kicker) : "Booking &amp; contact"}</h2>
+<p class="booking__title">${audience ? e(audience.title(nameText)) : `Book ${name}`}</p>
+<p class="booking__text">${audience ? e(audience.text(bookingWork)) : `For ${e(bookingWork)}, email with the date, city and budget.`}</p>
 ${mailto ? `<a class="btn btn--dark" href="${mailto}">Email ${e(inputs.emailAddress)}</a>` : ""}
 ${inputs.managerName || inputs.managerContact ? `<p class="booking__meta">Management: ${e([inputs.managerName, inputs.managerContact].filter(Boolean).join(" · "))}</p>` : ""}
 ${inputs.labelContact ? `<p class="booking__meta">Label: ${e([inputs.labelName, inputs.labelContact].filter(Boolean).join(" · "))}</p>` : ""}

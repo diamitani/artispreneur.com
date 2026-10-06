@@ -24,6 +24,7 @@
     
 "epk:preview": "tsx scripts/build-epk-preview.ts",
 "epk:build": "tsx scripts/build-epk-kit.ts",
+"epk:pat-dia": "tsx scripts/build-epk-kit.ts content/epk/pat-dia/intake.json content/epk/pat-dia/build --web-assets=/epk-showcase/pat-dia && mkdir -p public/epk-showcase/pat-dia public/epk-showcase/pdf && cp content/epk/pat-dia/*.jpg public/epk-showcase/pat-dia/ && cp content/epk/pat-dia/build/pat-dia_epk.web.html public/epk-showcase/pat-dia.html && cp content/epk/pat-dia/build/*.pdf public/epk-showcase/pdf/",
     "test:ledger-sql": "bash tests/harness/ledger-sql.test.sh"
   },
   "dependencies": {

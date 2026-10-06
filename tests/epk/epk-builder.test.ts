@@ -273,3 +273,22 @@ test("single-view templates still emit the brief and CSV", async () => {
   assert.ok(epk.briefMarkdown?.includes("## 7. Sources"));
   assert.equal(epk.fileNames?.pdf, "nova-reyes_epk_booking.pdf");
 });
+
+test("a multi-paragraph bio keeps its paragraph breaks and is not padded with extra lines", async () => {
+  const draft = "Solis is an R&B singer from Atlanta.\n\nShe released her first single in 2023.\n\nShe is writing her debut EP.";
+  const epk = await executeEpkBuilderPipeline({ ...SPARSE_ARTIST, draftBio: draft }, "general");
+  assert.equal(epk.inputs.draftBio, draft);
+  assert.equal((epk.htmlOutput.match(/<p>Solis is an R&amp;B|<p>She released|<p>She is writing/g) || []).length, 3, "three bio paragraphs");
+  assert.equal(epk.bios.longBio, draft, "long bio is the artist's own text when no influences were given");
+});
+
+test("kit: each audience view leads with its own content", async () => {
+  const html = (await executeEpkKitPipeline(FULL_ARTIST)).htmlOutput;
+  const view = (id: string) => html.slice(html.indexOf(`<div class="view" id="${id}"`));
+  assert.match(view("booking").split('<div class="view" id="media"')[0], /Booking at a glance/);
+  assert.match(view("media").split('<div class="view" id="brand"')[0], /Copy-ready bios/);
+  assert.match(view("media").split('<div class="view" id="brand"')[0], /Press inquiries/);
+  assert.match(view("brand"), /Brand fit/);
+  assert.match(view("brand"), /Partner with <\/?[a-z]*>?Nova Reyes|Partner with Nova Reyes/);
+  assert.doesNotMatch(view("general").split('<div class="view" id="booking"')[0], /Booking at a glance|Copy-ready bios|Brand fit/);
+});
