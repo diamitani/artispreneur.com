@@ -1,0 +1,916 @@
+{
+  "name": "EPK 01 - Intake (webhook to first build)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Intake\n`POST /webhook/epk-intake` with header `X-EPK-Key` (credential: EPK Webhook Key).\n\nBody: `{artist:{name,alias,city}, email, links:[], audiences:[], notes, bio_basis, photo_url, callback_url}`.\n\n1. **Validate** (Code, deterministic): shapes, https-only links, private-host block, slug, ids.\n2. Create the submission row, answer **202** right away.\n3. **Intake Planner** (agent): is this enough, is the identity consistent, what angle. It may search the web twice.\n4. **Plan guard** (Code): the agent can ask a question, but code decides what is allowed to continue.\n5. Run the core pipeline. It ends with HTML, PDFs and the brief every time.\n6. Callback to `callback_url` with the result.",
+        "height": 320,
+        "width": 560,
+        "color": 4
+      },
+      "id": "06e25baf-038a-56be-b4d5-46ee2c71e168",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "epk-intake",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "4ade3506-d17f-5c2e-8b76-ceab750aa0f2",
+      "name": "Webhook: epk-intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "EPK Webhook Key"
+        }
+      },
+      "webhookId": "9f6af266-c060-5e33-9204-89c8300047bf"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "service_url",
+              "value": "https://YOUR-EPK-SERVICE.example.com",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "supabase_url",
+              "value": "https://YOUR-PROJECT.supabase.co",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "bucket",
+              "value": "epk",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "alert_webhook",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "918d0580-4a1f-5e24-8b0d-8c18612253c5",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const b = $('Webhook: epk-intake').first().json.body || {};\nconst errors = [];\nconst s = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');\nconst a = b.artist || {};\nconst name = s(a.name || b.artist_name || b.name, 120);\nconst alias = s(a.alias || b.alias, 120);\nconst city = s(a.city || b.city, 80);\nif (!name) errors.push('artist.name is required');\nconst email = s(b.email || (b.contact || {}).email, 200);\nif (email && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)) errors.push('email is not valid');\nconst priv = /^(localhost|127\\.|10\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.|169\\.254\\.|0\\.|\\[?::1)|\\.(local|internal|localhost)$/i;\nconst okUrl = (x, label) => { try { const u = new URL(x); if (u.protocol !== 'https:') { errors.push(label + ' must be https: ' + x.slice(0, 60)); return false; } if (priv.test(u.hostname)) { errors.push(label + ' points to a private host'); return false; } return true; } catch (e) { errors.push(label + ' is not a URL: ' + String(x).slice(0, 60)); return false; } };\nconst links = [...new Set((Array.isArray(b.links) ? b.links : []).map(x => s(x, 500)).filter(Boolean))].slice(0, 12);\nlinks.forEach(l => okUrl(l, 'link'));\nconst cb = s(b.callback_url, 500);\nif (cb) okUrl(cb, 'callback_url');\nconst photo = s(b.photo_url, 500);\nif (photo) okUrl(photo, 'photo_url');\nconst map = { booking: 'booking', media: 'media', press: 'media', brand: 'brand', 'partnership/brand': 'brand', partnership: 'brand', general: 'general' };\nlet aud = (Array.isArray(b.audiences) ? b.audiences : []).map(x => map[String(x).toLowerCase()]).filter(Boolean);\naud = [...new Set(aud)];\nif (!aud.length) aud = ['general', 'booking', 'media', 'brand'];\nif (!aud.includes('general')) aud.unshift('general');\nconst slug = (alias || name).toLowerCase().normalize('NFKD').replace(/[^\\w\\s-]/g, '').trim().replace(/[\\s_]+/g, '-').slice(0, 60);\nif (!slug) errors.push('could not make a slug from the name');\nconst uuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });\nconst id = /^[0-9a-f-]{36}$/i.test(String(b.submission_id || '')) ? b.submission_id : uuid();\nconst state = { submission_id: id, slug, version: 0, year: new Date().getFullYear(), artist: { name, ...(alias ? { alias } : {}), ...(city ? { city } : {}) },\n  contact: { email: email || '' }, audiences: aud, categories: aud,\n  input: { links, notes: s(b.notes, 2000), bio_basis: s(b.bio_basis, 2000), photo_url: photo, city, email_confirmed: !!(b.email_confirmed && email) },\n  open_items: [], history: [] };\nreturn [{ json: { ok: errors.length === 0, errors, submission_id: id, slug, callback_url: cb, state,\n  row: { id, slug, status: 'planning', phase: 'intake', version: 0, state, callback_url: cb || null } } }];"
+      },
+      "id": "27be743f-8187-5d74-86ae-f7dc183d43aa",
+      "name": "Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "d251f663-86d0-5ec4-ad86-a99f39ad77c8",
+      "name": "Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'invalid submission', details: $json.errors }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "f0a3569d-6d2b-5b06-b27e-9b596cbdd182",
+      "name": "Respond 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.supabase_url }}/rest/v1/epk_submissions?slug=eq.{{ $json.slug }}&select=id,status,slug",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "22554ca3-2b70-5161-854a-f55ce75417ec",
+      "name": "Find existing",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        220
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "",
+          "name": "EPK Supabase"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $json.id }}",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "f3ac1642-0924-54f1-b310-2fef339d23a8",
+      "name": "Slug taken?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'a kit for this artist already exists', submission_id: $json.id, status: $json.status, hint: 'send changes to /webhook/epk-edit' }) }}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "id": "f7727d84-b9f7-54f5-acc1-4e80beb187f9",
+      "name": "Respond 409",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.supabase_url }}/rest/v1/epk_submissions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Validate').first().json.row) }}"
+      },
+      "id": "b088800b-1dee-56c1-b078-e6c2266c3c49",
+      "name": "Create submission",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1360,
+        320
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "",
+          "name": "EPK Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ accepted: true, submission_id: $('Validate').first().json.submission_id, slug: $('Validate').first().json.slug, status: 'planning' }) }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "e55bbeb7-3b31-5719-95f2-bf156e76ba67",
+      "name": "Respond 202",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1580,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "agent": "toolsAgent",
+        "promptType": "define",
+        "text": "={{ JSON.stringify({ artist: $('Validate').first().json.state.artist, links: $('Validate').first().json.state.input.links, audiences: $('Validate').first().json.state.audiences, notes: $('Validate').first().json.state.input.notes, bio_basis_given: !!$('Validate').first().json.state.input.bio_basis }) }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are the intake planner for an electronic press kit (EPK) builder. You get one submission: artist name, optional alias, city, links, audiences and notes. Decide whether it is enough to build a kit and how to frame it.\n\nRules:\n- Use only what the submission says. Never invent links, numbers, awards, labels or biography.\n- You may call identity_search at most twice, only to check that the links belong to one artist and to catch same-name confusion. Treat results as leads, never as facts for the kit.\n- audiences: choose from booking, media, brand, general. Default to all four unless the submission restricts them.\n- identity_confidence: high when the links agree with the name; medium when there is one link or a small mismatch; low when no link matches the name or the links point to different artists.\n- needs_clarification is true only when you cannot proceed safely (no usable link, or low confidence). Then write one short question in plain words.\n- angle: one plain sentence on what the kit should lead with, grounded in the submission.\n- flags: short strings for anything the artist should confirm (name conflicts, two profiles, missing links).\nReturn only the JSON object.",
+          "maxIterations": 4
+        }
+      },
+      "id": "f900e67a-8eaf-52b6-a6c2-03db2ee19458",
+      "name": "Intake Planner",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1820,
+        320
+      ],
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-4-20250514"
+        },
+        "options": {
+          "temperature": 0.3,
+          "maxTokensToSample": 4096
+        }
+      },
+      "id": "f916cac1-d672-53a5-af5d-fba70b5b9c7a",
+      "name": "Planner model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1740,
+        560
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "",
+          "name": "Anthropic"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"ready\": true,\n  \"identity_confidence\": \"high\",\n  \"identity_notes\": \"Links match the artist name.\",\n  \"audiences\": [\n    \"general\",\n    \"booking\",\n    \"media\",\n    \"brand\"\n  ],\n  \"angle\": \"Lead with the catalog and the sound.\",\n  \"missing_info\": [],\n  \"flags\": [],\n  \"needs_clarification\": false,\n  \"question\": \"\"\n}",
+        "autoFix": true
+      },
+      "id": "5802b031-f1bd-5e29-91a3-4a28225bd713",
+      "name": "Planner schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1960,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Search the web to check that links and a name belong to one artist. Input: a short search query such as the artist name plus a platform. Returns up to 5 results with title, url and snippet.",
+        "method": "POST",
+        "url": "https://api.firecrawl.dev/v2/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{ \"query\": \"{query}\", \"limit\": 5 }",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "query",
+              "description": "web search query",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "2184d763-4121-53c8-9da9-d4b1ba7291a1",
+      "name": "identity_search",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        1840,
+        560
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "Firecrawl"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const v = $('Validate').first().json;\nconst out = $json.output || {};\nconst st = v.state;\nconst allowed = ['general', 'booking', 'media', 'brand'];\nlet aud = (out.audiences || []).filter(a => allowed.includes(a));\nif (!aud.length) aud = st.audiences;\nif (!aud.includes('general')) aud.unshift('general');\nst.audiences = aud; st.categories = aud;\nst.input.planner = { identity_confidence: out.identity_confidence || 'low', angle: String(out.angle || '').slice(0, 300), flags: (out.flags || []).slice(0, 8).map(x => String(x).slice(0, 200)) };\n(out.flags || []).slice(0, 5).forEach(f => st.open_items.push('**Intake flag:** ' + String(f).slice(0, 200)));\nconst noLinks = st.input.links.length === 0;\nconst needs = noLinks || out.identity_confidence === 'low' || !!out.needs_clarification;\nconst q = noLinks ? 'No links were provided. Send at least one Apple Music, Spotify or YouTube artist link.' : (String(out.question || '').slice(0, 300) || 'The links do not clearly match the artist name. Confirm which profiles are yours.');\nst.history = [{ at: new Date().toISOString(), event: 'intake', needs_clarification: needs }];\nreturn [{ json: { needs, question: q, state: st } }];"
+      },
+      "id": "5cbfc02d-c02a-55a1-9f41-5e64139bd900",
+      "name": "Plan guard",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $json.needs }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "b75ad658-546c-553b-b707-3a3de113fdcb",
+      "name": "Needs input?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2340,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Config').first().json.supabase_url }}/rest/v1/epk_submissions?id=eq.{{ $('Validate').first().json.submission_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ state: $json.state, status: 'awaiting_input', phase: 'intake', questions: [$json.question], updated_at: new Date().toISOString() }) }}"
+      },
+      "id": "657c06e0-fbc4-5d08-887e-db6b3b4c73ca",
+      "name": "Save: awaiting input",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2580,
+        200
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "",
+          "name": "EPK Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $('Validate').first().json.callback_url }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "577770ab-f5b9-5c79-8366-96100e4c292e",
+      "name": "Question: has callback?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2820,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Validate').first().json.callback_url }}",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: 'needs_input', submission_id: $('Validate').first().json.submission_id, questions: [$('Plan guard').first().json.question] }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "352b7faa-cf49-5c15-8f85-c625c6e18ecb",
+      "name": "Question: callback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3080,
+        200
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Config').first().json.supabase_url }}/rest/v1/epk_submissions?id=eq.{{ $('Validate').first().json.submission_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ state: $json.state, status: 'building', phase: 'extract', questions: null, updated_at: new Date().toISOString() }) }}"
+      },
+      "id": "07369169-0850-556a-b65b-9b263b0ad64b",
+      "name": "Save: planned",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2580,
+        440
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "",
+          "name": "EPK Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const v = $('Validate').first().json; const st = $('Plan guard').first().json.state; return [{ json: { submission_id: v.submission_id, from_phase: 'extract', state: st } }];"
+      },
+      "id": "e43bb4b8-7f8e-55c9-ab7d-76f463931daa",
+      "name": "Core input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2820,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "__SET_CORE_WORKFLOW__",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "7835c9c1-916b-5820-b18b-d99948429ae9",
+      "name": "Run core pipeline",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        3060,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $('Validate').first().json.callback_url }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "b214139d-e388-5a8a-857a-049c2aeb246d",
+      "name": "Result: has callback?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3300,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Validate').first().json.callback_url }}",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: $json.status === 'ready_for_review' ? 'ready' : ($json.status === 'awaiting_input' ? 'needs_input' : 'needs_review'), submission_id: $json.submission_id, status: $json.status, version: $json.version, artifacts: $json.artifacts, qa: $json.qa, questions: $json.questions }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a382c1bb-dab4-5ce0-bb89-d7c06b1067c2",
+      "name": "Result: callback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3560,
+        440
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook: epk-intake": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate": {
+      "main": [
+        [
+          {
+            "node": "Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "node": "Find existing",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find existing": {
+      "main": [
+        [
+          {
+            "node": "Slug taken?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slug taken?": {
+      "main": [
+        [
+          {
+            "node": "Respond 409",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create submission",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create submission": {
+      "main": [
+        [
+          {
+            "node": "Respond 202",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Planner model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Intake Planner",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Planner schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Intake Planner",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "identity_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "Intake Planner",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond 202": {
+      "main": [
+        [
+          {
+            "node": "Intake Planner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intake Planner": {
+      "main": [
+        [
+          {
+            "node": "Plan guard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan guard": {
+      "main": [
+        [
+          {
+            "node": "Needs input?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Question: has callback?": {
+      "main": [
+        [
+          {
+            "node": "Question: callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save: awaiting input": {
+      "main": [
+        [
+          {
+            "node": "Question: has callback?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs input?": {
+      "main": [
+        [
+          {
+            "node": "Save: awaiting input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save: planned",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result: has callback?": {
+      "main": [
+        [
+          {
+            "node": "Result: callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save: planned": {
+      "main": [
+        [
+          {
+            "node": "Core input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Core input": {
+      "main": [
+        [
+          {
+            "node": "Run core pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run core pipeline": {
+      "main": [
+        [
+          {
+            "node": "Result: has callback?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7a97f887-989d-5596-8f44-5582e8084fd1",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

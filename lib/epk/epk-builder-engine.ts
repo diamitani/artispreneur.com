@@ -24,13 +24,15 @@
  */
 
 export type EpkTemplateType =
+  | "kit"
   | "one_sheeter"
   | "general"
   | "booking"
   | "media"
   | "brand";
 
-export const EPK_TEMPLATES: EpkTemplateType[] = ["one_sheeter", "general", "booking", "media", "brand"];
+/** "kit" = ONE file with the general, booking, media and brand views (see lib/epk/epk-kit.ts). */
+export const EPK_TEMPLATES: EpkTemplateType[] = ["kit", "one_sheeter", "general", "booking", "media", "brand"];
 export const EPK_GENERATION_VERSION = 3;
 
 export interface EpkRelease {
@@ -212,6 +214,29 @@ export interface EpkQaReport {
   checks: { name: string; ok: boolean; detail?: string }[];
 }
 
+export type EpkViewId = "general" | "booking" | "media" | "brand";
+
+/** The four audience views rendered into one self-contained kit file. */
+export interface EpkKit {
+  views: EpkViewId[];
+}
+
+export interface EpkAuditFinding {
+  level: "fail" | "warn";
+  rule: string;
+  detail: string;
+}
+
+/**
+ * Claims audit (EPK Agent §10). `verdict` is UNADJUDICATED when the deterministic
+ * checks are clean, because the editorial judgment pass needs a human or model reviewer.
+ */
+export interface EpkClaimsAudit {
+  verdict: "PASS" | "WARN" | "BLOCK" | "UNADJUDICATED";
+  findings: EpkAuditFinding[];
+  checked: string[];
+}
+
 export interface EpkCompiledPackage {
   id: string;
   generationVersion?: number;
@@ -248,6 +273,10 @@ export interface EpkCompiledPackage {
   htmlOutput: string;
   pdfPrintableHtml: string;
   qa?: EpkQaReport;
+  /** EPK Agent output contract (set by executeEpkKitPipeline). */
+  briefMarkdown?: string;
+  kit?: EpkKit;
+  audit?: EpkClaimsAudit;
   fileNames?: Record<string, string>;
   createdAt: string;
   deployedSlug?: string;
@@ -263,7 +292,8 @@ const MAX_LIST = 40;
 function str(value: unknown, max = MAX_TEXT): string | undefined {
   if (typeof value === "number" && Number.isFinite(value)) return String(value);
   if (typeof value !== "string") return undefined;
-  const trimmed = value.replace(/\s+\n/g, "\n").trim();
+  // Keep paragraph breaks: only strip spaces before a newline and cap blank runs at one.
+  const trimmed = value.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   return trimmed ? trimmed.slice(0, max) : undefined;
 }
 
@@ -289,7 +319,7 @@ export function escapeHtml(value: string): string {
 }
 
 /** Only absolute HTTPS links are rendered. No relative, script, data or credentials. */
-function safeHttpsHref(raw: string | undefined): string | null {
+export function safeHttpsHref(raw: string | undefined): string | null {
   if (!raw) return null;
   try {
     const url = new URL(raw.trim());
@@ -308,12 +338,12 @@ function safeMailtoHref(raw: string, subject: string): string | null {
   return escapeHtml(`mailto:${raw.trim()}?subject=${encodeURIComponent(subject)}`);
 }
 
-function joinWords(items: string[]): string {
+export function joinWords(items: string[]): string {
   if (items.length <= 1) return items[0] || "";
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
-function wordCount(text: string): number {
+export function wordCount(text: string): number {
   return text.split(/\s+/).filter(Boolean).length;
 }
 
@@ -330,7 +360,7 @@ function truncateWords(text: string, max: number): string {
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-function formatDate(raw: string | undefined): string | undefined {
+export function formatDate(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
   const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (!m) return raw;
@@ -338,11 +368,11 @@ function formatDate(raw: string | undefined): string | undefined {
   return month ? `${month} ${Number(m[3])}, ${m[1]}` : raw;
 }
 
-function releaseYear(r: EpkRelease): string {
+export function releaseYear(r: EpkRelease): string {
   return r.year || r.date?.match(/^(\d{4})/)?.[1] || "";
 }
 
-function sortKey(r: EpkRelease): string {
+export function sortKey(r: EpkRelease): string {
   return r.date || (r.year ? `${r.year}-00-00` : "0000");
 }
 
@@ -353,7 +383,7 @@ function compactNumber(n: number): string {
   return String(n);
 }
 
-function slugify(value: string): string {
+export function slugify(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "artist";
 }
 
@@ -363,7 +393,7 @@ function randomId8(): string {
   return Math.random().toString(16).slice(2, 10).padEnd(8, "0");
 }
 
-function genreList(inputs: EpkSubmissionInputs): string[] {
+export function genreList(inputs: EpkSubmissionInputs): string[] {
   const raw = [inputs.genreMain, inputs.genreAdditional].filter(Boolean).join(",");
   const seen = new Set<string>();
   return raw.split(/[,/|]+/).map((g) => g.trim()).filter((g) => {
@@ -383,7 +413,7 @@ const ROLE_PROSE: Record<string, string> = {
   "vocalist/singer": "singer", "emcee/rapper": "rapper", "dj": "DJ",
 };
 
-function roleProse(r: string): string {
+export function roleProse(r: string): string {
   return ROLE_PROSE[r.toLowerCase()] || r.toLowerCase();
 }
 
@@ -391,11 +421,11 @@ function roleChip(r: string): string {
   return r.split("/")[0].trim();
 }
 
-function cityShort(city: string | undefined): string | undefined {
+export function cityShort(city: string | undefined): string | undefined {
   return city?.split(",")[0].trim() || undefined;
 }
 
-const PLATFORM_LINKS: [key: keyof EpkSubmissionInputs, name: string, kind: "music" | "social" | "web"][] = [
+export const PLATFORM_LINKS: [key: keyof EpkSubmissionInputs, name: string, kind: "music" | "social" | "web"][] = [
   ["spotifyLink", "Spotify", "music"],
   ["appleMusicLink", "Apple Music", "music"],
   ["youtubeLink", "YouTube", "music"],
@@ -769,7 +799,7 @@ export function createDiscographyCsv(tracks: DiscographyTrack[]): string {
 /* ------------------------------------------------------------------ */
 
 // Mirrors the Jev anti-slop markers in lib/agent/jev-quality.ts (kept local so this runs in the browser too).
-const FILLER = /\b(passionate|dedicated|talented|amazing|incredible|phenomenal|extraordinary|unique journey|one[- ]of[- ]a[- ]kind|next big thing|taking the (music )?(world|industry) by storm|like no other|genre[- ]defying|world[- ]class|legendary|iconic|unparalleled|game[- ]?chang\w*|delve|tapestry|cutting[- ]edge|state[- ]of[- ]the[- ]art|as an AI|language model)\b/i;
+const FILLER = /\b(passionate|dedicated|talented|amazing|incredible|phenomenal|extraordinary|unique journey|one[- ]of[- ]a[- ]kind|next big thing|taking the (music )?(world|industry) by storm|like no other|genre[- ]defying|world[- ]class|legendary|iconic|unparalleled|groundbreaking|revolutionary|guaranteed|award[- ]winning|best[- ]selling|rising star|going viral|literally|game[- ]?chang\w*|delve|tapestry|cutting[- ]edge|state[- ]of[- ]the[- ]art|as an AI|language model)\b/i;
 
 export function hasFillerLanguage(text: string | undefined): boolean {
   return !!text && FILLER.test(text);
@@ -822,7 +852,7 @@ export function generateBios(inputs: EpkSubmissionInputs, theme: { styleSummary:
   ].filter(Boolean).join("\n\n");
 
   const longBio = draft
-    ? [draft, [themeLine && !draft.includes(themeLine) ? themeLine : "", influenceLine].filter(Boolean).join(" ")].filter(Boolean).join("\n\n")
+    ? [draft, influenceLine].filter(Boolean).join("\n\n")
     : [standardBio, influenceLine].filter(Boolean).join("\n\n");
 
   const pressPitch = [`${name} — ${heroTagline(inputs).replace(/\.$/, "")}.`, latestLine, `Booking and press: ${inputs.emailAddress}.`].filter(Boolean).join(" ");
@@ -843,6 +873,7 @@ export function generateBios(inputs: EpkSubmissionInputs, theme: { styleSummary:
 /* ------------------------------------------------------------------ */
 
 const TEMPLATE_ACCENT: Record<EpkTemplateType, string> = {
+  kit: "#FFC61A",         // shared by all four views of the kit
   general: "#FFC61A",     // signal yellow
   booking: "#38BDF8",     // stage blue
   media: "#F59E0B",       // editorial amber
@@ -949,8 +980,8 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
 .skip{position:absolute;left:-9999px;top:var(--s2);background:var(--c-accent);color:var(--c-on-accent);padding:var(--s2) var(--s4);z-index:100;font-weight:var(--fw-bold)}
 .skip:focus{left:var(--s2)}
 .kicker{color:var(--c-accent);font-size:var(--fs-micro);letter-spacing:var(--tr-kicker);text-transform:uppercase;font-weight:var(--fw-bold)}
-.section{padding:var(--s9) 0}
-.section--tight{padding-top:20px}
+.section{padding:var(--s8) 0}
+.section--tight{padding-top:48px}
 .section__title{margin-bottom:var(--s6)}
 .nav{position:fixed;inset:0 0 auto;z-index:50;padding:18px 0;transition:background var(--t-base)}
 .nav--solid{background:var(--c-nav);backdrop-filter:blur(10px);border-bottom:var(--bw) solid var(--c-line)}
@@ -970,24 +1001,33 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
 .booking .btn:focus-visible{box-shadow:0 0 0 3px var(--c-on-accent)}
 .btn-row{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:28px}
 .hero{position:relative;min-height:100vh;display:flex;align-items:flex-end;overflow:hidden;background:var(--c-hero-empty)}
-.hero__img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 18%;filter:grayscale(1) contrast(1.1)}
-.hero:after{content:"";position:absolute;inset:0;background:var(--c-hero-fade)}
+.hero__img{position:absolute;inset:0;z-index:1;width:100%;height:100%;background-size:cover;background-position:center 18%;filter:grayscale(1) contrast(1.1)}
+.hero--noimg{min-height:auto;padding-top:168px}
+.hero__mark{position:absolute;right:-3vw;top:46%;transform:translateY(-50%);z-index:1;font-size:clamp(150px,30vw,440px);font-weight:var(--fw-black);line-height:.8;letter-spacing:-.06em;text-transform:uppercase;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--c-accent) 34%,transparent);pointer-events:none;user-select:none}
+.hero__meta{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:22px;font-size:var(--fs-micro);letter-spacing:var(--tr-label);text-transform:uppercase;color:var(--c-muted)}
+.hero__meta b{color:var(--c-paper);font-weight:var(--fw-bold)}
+.hero:after{content:"";position:absolute;inset:0;z-index:1;background:var(--c-hero-fade)}
 .hero .wrap{position:relative;z-index:2;padding-bottom:70px;width:100%}
 .hero__name{font-size:var(--fs-display);line-height:.88;font-weight:var(--fw-black);letter-spacing:-.04em;margin:14px 0 18px;text-transform:uppercase;overflow-wrap:anywhere}
 .hero__name--long{font-size:clamp(48px,9vw,120px)}
 .hero__name em{font-style:normal;color:var(--c-accent)}
 .hero__tag{font-size:var(--fs-lead);max-width:640px;font-weight:var(--fw-light)}
 .ticker{background:var(--c-accent);color:var(--c-on-accent);overflow:hidden;white-space:nowrap;font-weight:var(--fw-heavy);font-size:var(--fs-micro);letter-spacing:.2em;text-transform:uppercase;padding:10px 0}
-.ticker__track{display:inline-block;padding-left:100%;animation:tick var(--ticker-dur) linear infinite}
+.ticker__track{display:inline-flex;animation:tick var(--ticker-dur) linear infinite}
 .ticker__item{margin:0 28px}
-@keyframes tick{to{transform:translateX(-100%)}}
+@keyframes tick{to{transform:translateX(-50%)}}
 .stats{display:grid;grid-template-columns:repeat(var(--stat-cols,4),1fr);gap:14px}
 .stat{background:var(--c-ink-2);border:var(--bw) solid var(--c-line);padding:30px var(--s5);border-radius:var(--r-md)}
 .stat__value{display:block;font-size:var(--fs-stat);font-weight:var(--fw-black);line-height:1;color:var(--c-accent);letter-spacing:var(--tr-tight);overflow-wrap:anywhere}
 .stat__label{display:block;margin-top:10px;font-size:var(--fs-micro);letter-spacing:var(--tr-label);text-transform:uppercase;color:var(--c-muted)}
 .bio{display:grid;grid-template-columns:5fr 7fr;gap:56px;align-items:start}
 .bio--solo{grid-template-columns:minmax(0,760px)}
-.bio__img{width:100%;border-radius:var(--r-md);filter:grayscale(1);display:block}
+.bio__img{width:100%;aspect-ratio:4/5;border-radius:var(--r-md);filter:grayscale(1);display:block;background:var(--c-hero-empty) center/cover no-repeat}
+.bio--facts{grid-template-columns:7fr 5fr}
+.facts{background:var(--c-ink-2);border:var(--bw) solid var(--c-line);border-top:var(--bw-accent) solid var(--c-accent);border-radius:var(--r-md);padding:28px}
+.facts dl{display:grid;gap:18px;margin-top:18px}
+.facts dt{font-size:var(--fs-nano);letter-spacing:.2em;text-transform:uppercase;color:var(--c-muted);font-weight:600}
+.facts dd{font-size:16px;color:var(--c-paper);margin-top:2px;overflow-wrap:anywhere}
 .bio .bio__pull{color:var(--c-paper);font-size:var(--fs-pull);font-weight:var(--fw-heavy);line-height:1.2;letter-spacing:-.01em;margin:var(--s4) 0 26px}
 .bio p{color:var(--c-body);margin-bottom:var(--s4);font-size:var(--fs-body)}
 .bio .kicker + p{margin-top:var(--s4)}
@@ -997,7 +1037,8 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .card{background:var(--c-ink-2);border:var(--bw) solid var(--c-line);border-radius:var(--r-md);overflow:hidden;transition:border-color var(--t-fast)}
 .card:hover,.card:focus-within{border-color:var(--c-accent)}
-.card__art{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.card__art{width:100%;aspect-ratio:1;display:block;position:relative}
+.card__img{position:absolute;inset:0;background:center/cover no-repeat}
 .card__art--mono{filter:grayscale(1)}
 .card__art--empty{display:flex;align-items:center;justify-content:center;background:var(--c-hero-empty);color:var(--c-accent);font-size:64px;font-weight:var(--fw-black);letter-spacing:-.04em}
 .card__body{padding:20px}
@@ -1020,6 +1061,7 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
 .quote__src{display:block;margin-top:var(--s3);font-size:var(--fs-micro);letter-spacing:var(--tr-label);text-transform:uppercase;color:var(--c-muted)}
 .quote__src a:hover{color:var(--c-accent)}
 .rider{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rider--stack{grid-template-columns:1fr}
 .rider__item{background:var(--c-ink-2);border:var(--bw) solid var(--c-line);padding:var(--s5);border-radius:var(--r-md);font-size:var(--fs-small);color:var(--c-body);white-space:pre-line}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .tile{background:var(--c-ink-2);border:var(--bw) solid var(--c-line);padding:26px 20px;border-radius:var(--r-md);transition:border-color var(--t-fast),transform var(--t-fast)}
@@ -1040,34 +1082,51 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
  .nav,.skip{display:none}
  .ticker__track{animation:none;padding-left:0}
- .hero{min-height:auto;height:4.4in}.hero .wrap{padding-bottom:36px}.hero__name{font-size:92px}.hero__name--long{font-size:64px}.hero__tag{font-size:16px}.btn-row{margin-top:var(--s4)}.btn{padding:11px 18px}
+ .hero{min-height:auto;height:4.4in;padding-top:0}.hero__mark{font-size:300px}.hero .wrap{padding-bottom:36px}.hero__name{font-size:92px}.hero__name--long{font-size:64px}.hero__tag{font-size:16px}.btn-row{margin-top:var(--s4)}.btn{padding:11px 18px}
  .section{padding:26px 0}.section--tight{padding-top:4px}.stats{gap:10px;margin-top:-6px}.stat{padding:var(--s4)}.stat__label{font-size:9px;margin-top:6px}
+ .facts{padding:16px}.facts dl{gap:10px;margin-top:10px}.facts dd{font-size:12.5px}
  .bio{gap:28px}.bio p{margin-bottom:9px;line-height:1.5}.bio__img{max-width:2.6in}.bio .bio__pull{margin-bottom:var(--s3)}.chips--bio{display:none}.section__title{margin-bottom:var(--s4)}
  .page-1{page-break-after:always}.page-break{page-break-before:always;padding-top:.45in}
  .bio p,.card,.bio .bio__pull,.quote,.rider__item,.disco__row{page-break-inside:avoid}
  .card__art{aspect-ratio:1.25}.card__art--empty{font-size:40px}.card__body{padding:var(--s3)}.disco__row{padding:var(--s2) 0;font-size:12px}
  .chip--solid{padding:5px 11px;font-size:10px}.chips{margin-top:var(--s3)}.credits{margin-top:var(--s4)}.sub{margin-top:var(--s5)}
- .tile{padding:14px}#listen,#shows,#press,#rider,#audience{page-break-inside:avoid}.booking{padding:30px 0;page-break-inside:avoid}.footer{padding:14px 0}
+ .tile{padding:14px}#listen,#shows,#press,#rider,#audience,#glance,#bios,#fit{page-break-inside:avoid}.booking{padding:30px 0;page-break-inside:avoid}.footer{padding:14px 0}
  .quote__text{font-size:16px}
 }`;
 }
 
-type SectionId = "stats" | "about" | "music" | "press" | "shows" | "rider" | "social" | "listen";
+type SectionId = "stats" | "about" | "glance" | "bios" | "fit" | "music" | "press" | "shows" | "rider" | "social" | "listen";
 
 const TEMPLATE_ORDER: Record<EpkTemplateType, SectionId[]> = {
+  kit: ["stats", "about", "music", "press", "shows", "rider", "listen"],
   general: ["stats", "about", "music", "press", "shows", "rider", "listen"],
-  booking: ["stats", "about", "shows", "rider", "music", "press", "listen"],
-  media: ["stats", "about", "press", "music", "shows", "listen"],
-  brand: ["stats", "about", "social", "music", "press", "listen"],
+  booking: ["stats", "about", "glance", "shows", "rider", "music", "press", "listen"],
+  media: ["stats", "about", "bios", "press", "music", "shows", "listen"],
+  brand: ["stats", "about", "fit", "social", "music", "press", "listen"],
   one_sheeter: ["stats", "about", "music", "listen"],
 };
 
 const TEMPLATE_LABEL: Record<EpkTemplateType, string> = {
+  kit: "Electronic Press Kit",
   general: "Electronic Press Kit",
   booking: "Booking Kit",
   media: "Press Kit",
   brand: "Partnership Kit",
   one_sheeter: "One-Sheet",
+};
+
+/** Audience-specific wording for the hero button, nav and closing band. */
+const AUDIENCE_COPY: Partial<Record<EpkTemplateType, { nav: string; kicker: string; hero: (name: string) => string; title: (name: string) => string; text: (work: string) => string }>> = {
+  media: {
+    nav: "Press contact", kicker: "Press & media contact",
+    hero: () => "Request press materials", title: () => "Press inquiries",
+    text: () => "For interviews, reviews and features, email with your outlet and deadline.",
+  },
+  brand: {
+    nav: "Partner", kicker: "Partnerships & contact",
+    hero: () => "Start a partnership", title: (name) => `Partner with ${name}`,
+    text: () => "For sponsorships, sync and brand partnerships, email with the brand, campaign and timeline.",
+  },
 };
 
 function pickImage(...candidates: (string | undefined)[]): string | null {
@@ -1083,6 +1142,12 @@ function nameMarkup(name: string, tag: "em" | "b"): string {
   if (words.length < 2) return escapeHtml(name);
   const last = words.pop()!;
   return `${escapeHtml(words.join(" "))} <${tag}>${escapeHtml(last)}</${tag}>`;
+}
+
+/** A safe CSS url() value from an already-validated https href (HTML-escaped). */
+function cssUrl(href: string): string {
+  const raw = href.replace(/&(amp|lt|gt|quot|#39);/g, (_m, n) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'" } as Record<string, string>)[n]);
+  return escapeHtml(raw.replace(/["'()\\\s<>]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")));
 }
 
 function initials(text: string): string {
@@ -1163,18 +1228,88 @@ ${stats.map((s) => `<div class="stat"><b class="stat__value">${e(s.value)}</b><s
 </div></div></section>`;
   }
 
-  const bioText = template === "one_sheeter" ? bios.standardBio || bios.shortBio : bios.longBio || bios.pressBio;
+  const bioText = template === "one_sheeter" ? bios.standardBio || bios.shortBio : template === "media" ? bios.standardBio || bios.longBio || bios.pressBio : bios.longBio || bios.pressBio;
   const bioParas = bioText.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   const chips = [cityShort(inputs.currentCity), ...inputs.artistType.map(roleChip), ...genres].filter((c): c is string => !!c);
-  sections.about = `<section class="section section--tight" id="about"><div class="wrap bio${bioImg ? "" : " bio--solo"}">
-${bioImg ? `<img class="bio__img" src="${bioImg}" alt="${name}, artist photo">` : ""}
+  const facts: [string, string][] = [
+    ["Based in", inputs.currentCity || ""],
+    ["Genre", genres.join(" / ")],
+    ["Role", inputs.artistType.join(" · ")],
+    ["Active since", /^\d{4}$/.test(inputs.yearStarted || "") ? inputs.yearStarted! : ""],
+    ["For fans of", inputs.influences || ""],
+    ["Label", inputs.labelName || ""],
+    ["Booking", inputs.emailAddress || ""],
+  ].filter((f): f is [string, string] => !!f[1]);
+  const factsHtml = !bioImg && facts.length >= 3
+    ? `<aside class="facts" aria-label="Fact sheet"><h2 class="kicker">Fact sheet</h2><dl>${facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join("")}</dl></aside>`
+    : "";
+  sections.about = `<section class="section section--tight" id="about"><div class="wrap bio${bioImg ? "" : factsHtml ? " bio--facts" : " bio--solo"}">
+${bioImg ? `<div class="bio__img" role="img" aria-label="${name}, artist photo" style="background-image:url('${cssUrl(bioImg)}')"></div>` : ""}
 <div>
 <h2 class="kicker">About</h2>
 ${bios.headline ? `<p class="bio__pull">${e(bios.headline)}</p>` : ""}
 ${bioParas.map((p) => `<p>${e(p)}</p>`).join("\n")}
 ${chips.length ? `<div class="chips chips--bio">${chips.map((c) => `<span class="chip">${e(c)}</span>`).join("")}</div>` : ""}
-</div></div></section>`;
+</div>${factsHtml}</div></section>`;
   navItems.push(["about", "About"]);
+
+  // Audience sections: built only from facts the artist supplied.
+  const factGrid = (rows: EpkHighlight[]) => `<div class="credits">${rows.map((c) => `<div class="credit"><span class="credit__label">${e(c.label)}</span>${e(c.value)}</div>`).join("")}</div>`;
+  const platformNames = PLATFORM_LINKS.filter(([key, , kind]) => kind === "music" && safeHttpsHref(inputs[key] as string | undefined)).map(([, n]) => n);
+  if (template === "booking") {
+    const latest = releases[0];
+    const rows: EpkHighlight[] = [];
+    const base = cityShort(inputs.currentCity);
+    if (base) rows.push({ label: "Based in", value: base });
+    if (inputs.artistType.length) rows.push({ label: "Performs as", value: inputs.artistType.map(roleChip).join(" · ") });
+    if (genres.length) rows.push({ label: "Genres", value: genres.join(" / ") });
+    if (latest) rows.push({ label: "Latest release", value: `${latest.title}${releaseYear(latest) ? ` (${releaseYear(latest)})` : ""}` });
+    if (inputs.labelName) rows.push({ label: "Label", value: inputs.labelName });
+    if (inputs.managerName) rows.push({ label: "Management", value: inputs.managerName });
+    if (inputs.shows?.length) rows.push({ label: "Shows listed", value: String(inputs.shows.length) });
+    if (inputs.technicalRider?.trim() || inputs.performanceRider?.trim()) rows.push({ label: "Rider", value: "Included below" });
+    if (rows.length >= 3) {
+      sections.glance = `<section class="section section--tight" id="glance"><div class="wrap">
+<h2 class="kicker section__title">Booking at a glance</h2>
+${factGrid(rows.slice(0, 6))}
+${mailto ? `<div class="btn-row"><a class="btn btn--primary" href="${mailto}">Email with date, city and budget</a></div>` : ""}
+</div></section>`;
+      navItems.push(["glance", "At a glance"]);
+    }
+  }
+  if (template === "media") {
+    const copy: [string, string][] = [];
+    if (bios.shortBio) copy.push([`Short bio · ${wordCount(bios.shortBio)} words`, bios.shortBio]);
+    if (bios.longBio && bios.longBio !== bioText) copy.push([`Long bio · ${wordCount(bios.longBio)} words`, bios.longBio]);
+    if (bios.pressPitch) copy.push(["Press pitch", bios.pressPitch]);
+    const photos = [["Press photo", heroImg], ["Artist photo", bioImg]].filter((p): p is [string, string] => !!p[1]);
+    if (copy.length) {
+      sections.bios = `<section class="section" id="bios"><div class="wrap">
+<h2 class="kicker section__title">Copy-ready bios</h2>
+<div class="rider rider--stack">${copy.map(([k, v]) => `<div class="rider__item"><span class="credit__label">${e(k)}</span>${e(v)}</div>`).join("")}</div>
+${photos.length ? `<h3 class="kicker sub">Press photos</h3>
+<ul class="disco">${photos.map(([k, href]) => `<li class="disco__row"><span><a href="${href}">${e(k)}</a></span><span>Open →</span></li>`).join("")}</ul>` : ""}
+</div></section>`;
+      navItems.push(["bios", "Bios"]);
+    }
+  }
+  if (template === "brand") {
+    const rows: EpkHighlight[] = [];
+    if (inputs.musicTheme?.trim()) rows.push({ label: "Sound", value: inputs.musicTheme.trim() });
+    if (genres.length) rows.push({ label: "Genres", value: genres.join(" / ") });
+    if (inputs.pastCollaborations?.trim()) rows.push({ label: "Collaborations", value: inputs.pastCollaborations.trim() });
+    if (platformNames.length >= 2) rows.push({ label: "Where to hear it", value: platformNames.join(" · ") });
+    const base = cityShort(inputs.currentCity);
+    if (base) rows.push({ label: "Based in", value: base });
+    if (inputs.labelName) rows.push({ label: "Label", value: inputs.labelName });
+    if (rows.length >= 3) {
+      sections.fit = `<section class="section section--tight" id="fit"><div class="wrap">
+<h2 class="kicker section__title">Brand fit</h2>
+${factGrid(rows.slice(0, 6))}
+</div></section>`;
+      navItems.push(["fit", "Brand fit"]);
+    }
+  }
 
   // Music: featured cards + remaining discography + popular tracks + credits
   // Featured: the newest release, then the strongest projects (albums/EPs, then ones with cover art).
@@ -1199,7 +1334,7 @@ ${featured.map((r, i) => {
       const facts = [formatDate(r.date), r.trackCount && r.trackCount > 1 ? `${r.trackCount} tracks` : "", r.duration, r.label].filter(Boolean).join(" · ");
       const text = [facts ? `${facts}.` : "", r.credits ? `${r.credits.replace(/\.$/, "")}.` : "", r.notes || ""].filter(Boolean).join(" ");
       return `<article class="card">${cover
-        ? `<img class="card__art" src="${cover}" alt="${e(r.title)} cover art">`
+        ? `<div class="card__art card__art--empty"><span aria-hidden="true">${e(initials(r.title))}</span><div class="card__img" role="img" aria-label="${e(r.title)} cover art" style="background-image:url('${cssUrl(cover)}')"></div></div>`
         : `<div class="card__art card__art--empty" aria-hidden="true">${e(initials(r.title))}</div>`}<div class="card__body">${meta ? `<p class="card__meta">${e(meta)}</p>` : ""}<h3 class="card__title">${e(r.title)}</h3>${text ? `<p class="card__text">${e(text)}</p>` : ""}${href ? `<a class="card__link" href="${href}">${e(linkVerb(r.url))} →</a>` : ""}</div></article>`;
     }).join("\n")}
 </div>`);
@@ -1300,14 +1435,24 @@ ${tiles.join("\n")}
 </div></div></section>`;
     navItems.push(["listen", "Listen"]);
   }
-  navItems.push(["book", "Booking"]);
+  const audience = AUDIENCE_COPY[template];
+  navItems.push(["book", audience?.nav || "Booking"]);
 
   /* ---- hero + ticker ---- */
   const ticker = template === "one_sheeter" ? [] : buildTicker(inputs, releases);
   const tickerHtml = ticker.length
-    ? `<div class="ticker" aria-hidden="true"><div class="ticker__track">${[...ticker, ...ticker].map((t) => `<span class="ticker__item">${e(t)}</span>`).join("★")}</div></div>`
+    ? `<div class="ticker" aria-hidden="true"><div class="ticker__track">${(() => {
+        const loop: string[] = [];
+        while (loop.length < 10) loop.push(...ticker);
+        return [...loop, ...loop].map((t) => `<span class="ticker__item">${e(t)}</span><span class="ticker__item">★</span>`).join("");
+      })()}</div></div>`
     : "";
   const kicker = [label, genres.join(" / ")].filter(Boolean).map(e).join(" &nbsp;·&nbsp; ");
+  const heroMeta: [string, string][] = [
+    ["Based in", cityShort(inputs.currentCity) || ""],
+    ["Since", /^\d{4}$/.test(inputs.yearStarted || "") ? inputs.yearStarted! : ""],
+    ["Latest", releases[0] ? `${releases[0].title}${releaseYear(releases[0]) ? ` (${releaseYear(releases[0])})` : ""}` : ""],
+  ].filter((m): m is [string, string] => !!m[1]);
   const roles = inputs.artistType.map(roleProse);
   const bookingWork = joinWords(["shows", "features", ...(roles.includes("producer") ? ["production work"] : [])]);
 
@@ -1336,12 +1481,16 @@ ${tiles.join("\n")}
 
 <main id="main">
 <div class="page-1">
-<header class="hero">${heroImg ? `<img class="hero__img" src="${heroImg}" alt="${name}, press photo">` : ""}
+<header class="hero${heroImg ? "" : " hero--noimg"}"><span class="hero__mark" aria-hidden="true">${e(initials(nameText).length > 1 ? initials(nameText) : nameText.slice(0, 3))}</span>${heroImg
+    ? `<div class="hero__img" role="img" aria-label="${name}, press photo" style="background-image:url('${cssUrl(heroImg)}')"></div>`
+    : ""}
 <div class="wrap">
 <p class="kicker">${kicker}</p>
 <h1 class="hero__name${nameText.length > 14 ? " hero__name--long" : ""}">${nameMarkup(nameText, "em")}</h1>
 <p class="hero__tag">${e(bios.tagline)}</p>
+<div class="btn-row">${listenHref ? `<a class="btn btn--primary" href="#listen">Listen to the music</a>` : ""}<a class="btn ${listenHref ? "btn--outline" : "btn--primary"}" href="#book">${audience ? e(audience.hero(nameText)) : `Book ${name}`}</a></div>
 <div class="btn-row">${listenHref ? `<a class="btn btn--primary" href="#listen">Listen to the music</a>` : ""}<a class="btn ${listenHref ? "btn--outline" : "btn--primary"}" href="#book">Book ${name}</a></div>
+${heroMeta.length ? `<p class="hero__meta">${heroMeta.map(([k, v]) => `<span>${e(k)} <b>${e(v)}</b></span>`).join("")}</p>` : ""}
 </div></header>
 ${tickerHtml}
 ${page1.map((id) => sections[id] || "").join("\n")}
@@ -1351,9 +1500,9 @@ ${after.map((id) => sections[id] || "").join("\n")}
 </div>
 
 <section class="section booking" id="book"><div class="wrap">
-<h2 class="kicker">Booking &amp; contact</h2>
-<p class="booking__title">Book ${name}</p>
-<p class="booking__text">For ${e(bookingWork)}, email with the date, city and budget.</p>
+<h2 class="kicker">${audience ? e(audience.kicker) : "Booking &amp; contact"}</h2>
+<p class="booking__title">${audience ? e(audience.title(nameText)) : `Book ${name}`}</p>
+<p class="booking__text">${audience ? e(audience.text(bookingWork)) : `For ${e(bookingWork)}, email with the date, city and budget.`}</p>
 ${mailto ? `<a class="btn btn--dark" href="${mailto}">Email ${e(inputs.emailAddress)}</a>` : ""}
 ${inputs.managerName || inputs.managerContact ? `<p class="booking__meta">Management: ${e([inputs.managerName, inputs.managerContact].filter(Boolean).join(" · "))}</p>` : ""}
 ${inputs.labelContact ? `<p class="booking__meta">Label: ${e([inputs.labelName, inputs.labelContact].filter(Boolean).join(" · "))}</p>` : ""}
@@ -1402,8 +1551,8 @@ export function runQualityGates(
   check("Booking email is a real mailto link", /href="mailto:/.test(html));
   check("Skip link, lang, meta description and OG tags present",
     /class="skip"/.test(html) && /<html lang="en"/.test(html) && /name="description"/.test(html) && /og:title/.test(html));
-  const images = html.match(/<img\b[^>]*>/g) || [];
-  if (!check("Every image has alt text", images.every((img) => /\balt="[^"]+"/.test(img)))) errors.push("An image is missing alt text.");
+  const images = html.match(/<img\b[^>]*>|<[a-z]+\b[^>]*\brole="img"[^>]*>/g) || [];
+  if (!check("Every image has alt text", images.every((img) => /\b(?:alt|aria-label)="[^"]+"/.test(img)))) errors.push("An image is missing alt text.");
   check("Reduced-motion and print stylesheets present", /prefers-reduced-motion/.test(html) && /@media print/.test(html));
   const accentContrast = contrastRatio(ctx.ds.accentColor, "#0B0B0C");
   const onAccentContrast = contrastRatio(ctx.ds.onAccentColor || "#111111", ctx.ds.accentColor);

@@ -1,0 +1,171 @@
+{
+  "plan_hash": "8bcf3338a246aa432d69c282afddb0af4113b8bf1947497c3033a8b5d288e713",
+  "model": "claude-opus-5-5 (acting as Writer in-session)",
+  "prompt_version": "writer_v1",
+  "bio": {
+    "short": [
+      {
+        "slot": "S1",
+        "text": "Nova Reyes is a Miami DJ and producer working across house, Afro house and electronic music.",
+        "fact_ids": [
+          "f_001",
+          "f_002",
+          "f_003",
+          "f_004"
+        ]
+      },
+      {
+        "slot": "S2",
+        "text": "Across 8 analyzed previews, her sound measures as bright, mixed-key House/Afro House at a high-energy 124 BPM.",
+        "fact_ids": [
+          "f_031",
+          "f_034"
+        ]
+      },
+      {
+        "slot": "S3",
+        "text": "She has released 6 records since 2024, beginning with the single Pulse Ritual and most recently Coral Static.",
+        "fact_ids": [
+          "f_019",
+          "f_024",
+          "f_018",
+          "f_013"
+        ]
+      }
+    ],
+    "standard": [
+      {
+        "slot": "S1",
+        "text": "Nova Reyes is a Miami DJ and producer whose sets and records move between house, Afro house and electronic music, built for the moment a room starts moving together.",
+        "fact_ids": [
+          "f_001",
+          "f_002",
+          "f_003",
+          "f_004",
+          "f_005"
+        ]
+      },
+      {
+        "slot": "S2",
+        "text": "Across 8 analyzed previews, her music measures as bright, mixed-key House/Afro House at a high-energy 124 BPM, mostly in extended tracks.",
+        "fact_ids": [
+          "f_031",
+          "f_034"
+        ]
+      },
+      {
+        "slot": "S3",
+        "text": "Her catalog began on Jan 19, 2024 with the single Pulse Ritual, followed by the Night Bus EP on Jun 7, 2024 and the 8-track album Low Tide Signals on Mar 14, 2025. Four more singles have followed, the latest in 2026.",
+        "fact_ids": [
+          "f_018",
+          "f_017",
+          "f_016",
+          "f_023",
+          "f_025"
+        ]
+      },
+      {
+        "slot": "S4",
+        "text": "On Jun 14, 2026, she played the closing set at Bayfront Sound Festival in Miami, a step on from the monthly residency she launched at Club Tidewater on Feb 7, 2025.",
+        "fact_ids": [
+          "f_009",
+          "f_010"
+        ]
+      },
+      {
+        "slot": "S5",
+        "text": "Her latest release is the single “Coral Static,” out Aug 22, 2026.",
+        "fact_ids": [
+          "f_013"
+        ]
+      },
+      {
+        "slot": "S6",
+        "text": "She taught herself production in Ableton Live after years of DJing house parties, and she writes melodies first before building the drums around them.",
+        "fact_ids": [
+          "f_006",
+          "f_005"
+        ]
+      }
+    ],
+    "long": [
+      {
+        "slot": "S1",
+        "text": "Nova Reyes is a Miami DJ and producer whose sets and records move between house, Afro house and electronic music. She grew up between Miami and San Juan, and she describes her music as sounding like both coastlines at night, built for the moment a room stops watching the booth and starts moving together.",
+        "fact_ids": [
+          "f_001",
+          "f_002",
+          "f_003",
+          "f_004",
+          "f_005"
+        ]
+      },
+      {
+        "slot": "S2",
+        "text": "Across 8 analyzed previews, the music measures as bright, mixed-key House/Afro House at a high-energy 124 BPM, mostly in extended tracks. The catalog's genre tags lead with House, followed by Afro House and Electronic.",
+        "fact_ids": [
+          "f_031",
+          "f_034",
+          "f_035"
+        ]
+      },
+      {
+        "slot": "S3",
+        "text": "Her catalog began on Jan 19, 2024 with the single Pulse Ritual. The Night Bus EP followed on Jun 7, 2024, and the 8-track album Low Tide Signals arrived on Mar 14, 2025. Since then she has released the singles Ninety Nine Steps on Nov 7, 2025, Sunline on May 2, 2026 and Coral Static on Aug 22, 2026, bringing the catalog to 6 releases: one album, one EP and 4 singles.",
+        "fact_ids": [
+          "f_018",
+          "f_017",
+          "f_016",
+          "f_015",
+          "f_014",
+          "f_013",
+          "f_019",
+          "f_023"
+        ]
+      },
+      {
+        "slot": "S4",
+        "text": "On Jun 14, 2026, she played the closing set at Bayfront Sound Festival in Miami. That date followed the launch of her monthly residency at Club Tidewater in Miami on Feb 7, 2025. Night Signal Magazine wrote: “Reyes plays like she has already heard the room's next move.”",
+        "fact_ids": [
+          "f_009",
+          "f_010",
+          "f_011"
+        ]
+      },
+      {
+        "slot": "S5",
+        "text": "Her latest release is the single “Coral Static,” out Aug 22, 2026, and like every new track it was tested on a live dance floor before it came out.",
+        "fact_ids": [
+          "f_013",
+          "f_007"
+        ]
+      },
+      {
+        "slot": "S6",
+        "text": "She taught herself production in Ableton Live after years of DJing house parties. She writes melodies first and builds the drums around them, and she splits her time between Miami and San Juan, Puerto Rico.",
+        "fact_ids": [
+          "f_006",
+          "f_005",
+          "f_008"
+        ]
+      }
+    ]
+  },
+  "tagline": {
+    "text": "Miami DJ and producer making house and Afro house for the dance floor.",
+    "fact_ids": [
+      "f_002",
+      "f_003",
+      "f_004"
+    ]
+  },
+  "one_line_pitch": {
+    "text": "Nova Reyes is a Miami DJ and producer; her latest single “Coral Static” came out Aug 22, 2026.",
+    "fact_ids": [
+      "f_001",
+      "f_002",
+      "f_003",
+      "f_013"
+    ]
+  }
+}

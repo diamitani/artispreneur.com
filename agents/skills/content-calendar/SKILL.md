@@ -1,11 +1,10 @@
 ---
-skill_id: content-calendar
-title: Content Calendar Build
-owner_agent: content-producer
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: content-calendar
+display_name: Content Calendar
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — Content Calendar Build
 
 ## Purpose
@@ -45,3 +44,10 @@ cadence=3x/week; linked_campaign_id=release-042 (drop in 3 weeks)
 ```
 {timeline: [{week:1,label:'teaser',action:'post studio clip'}, ...], next_action: 'Shoot teaser clip this week'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

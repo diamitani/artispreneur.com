@@ -16,6 +16,7 @@ import {
 import { CatalogTrack, StorageQuota } from "./types";
 import { parseFilenameHeuristics } from "@/lib/catana/audio-parser";
 import { identifyDspPlatform } from "@/lib/catana/dsp-platform";
+import { uploadCatalogAudio } from "@/lib/catana/client-upload";
 
 interface TrackUploadModalProps {
   isOpen: boolean;
@@ -107,42 +108,29 @@ export default function TrackUploadModal({
     setErrorMessage(null);
     setStep("uploading_storage");
 
-    const formData = new FormData();
-    formData.append("file", file);
-    if (title.trim()) formData.append("title", title.trim());
-    if (artist.trim()) formData.append("artist", artist.trim());
-    formData.append("status", status);
-    if (isrc.trim()) formData.append("isrc", isrc.trim());
-
-    const t1 = setTimeout(() => setStep("extracting_audio"), 900);
-    const t2 = setTimeout(() => setStep("evaluating_ai"), 1800);
-    const t3 = setTimeout(() => setStep("persisting"), 2700);
+    const timers: ReturnType<typeof setTimeout>[] = [];
 
     try {
-      const response = await fetch("/api/catalog/upload", {
-        method: "POST",
-        body: formData,
-      });
+      const data = await uploadCatalogAudio(
+        file,
+        { title: title.trim(), artist: artist.trim(), isrc: isrc.trim(), status },
+        {
+          onUploaded: () => {
+            setStep("extracting_audio");
+            timers.push(setTimeout(() => setStep("evaluating_ai"), 900));
+            timers.push(setTimeout(() => setStep("persisting"), 1800));
+          },
+        }
+      );
 
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Upload failed");
-      }
-
-      setUploadedTrack(data.track);
+      setUploadedTrack(data.track as unknown as CatalogTrack);
       setStep("success");
-      onUploadSuccess(data.track, data.storage);
+      onUploadSuccess(data.track as unknown as CatalogTrack, data.storage as unknown as StorageQuota);
     } catch (err) {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
       setStep("error");
       setErrorMessage(err instanceof Error ? err.message : "Upload and extraction failed.");
+    } finally {
+      timers.forEach(clearTimeout);
     }
   };
 

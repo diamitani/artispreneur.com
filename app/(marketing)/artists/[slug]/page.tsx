@@ -1,56 +1,31 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getArtistBySlug, FEATURED_ARTISTS } from "@/lib/artists-roster";
-import ArtistPublicProfile from "@/components/epk/ArtistPublicProfile";
+import { getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
+import { getArtistBySlug, userOwnsSlug } from "@/lib/artist-listings";
+import ArtistListingProfile from "@/components/artists/ArtistListingProfile";
+import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 
-type Props = {
-  params: { slug: string };
-};
+type Props = { params: { slug: string } };
 
-export function generateStaticParams() {
-  return FEATURED_ARTISTS.map((artist) => ({
-    slug: artist.slug,
-  }));
-}
+// Reads the signed-in viewer (to show "Edit profile" to the owner), so render per request.
+export const dynamic = "force-dynamic";
 
-export function generateMetadata({ params }: Props): Metadata {
-  const artist = getArtistBySlug(params.slug);
-  if (!artist) {
-    return { title: "Artist Not Found — Artispreneur" };
-  }
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const artist = await getArtistBySlug(params.slug);
+  if (!artist) return { title: "Artist not found", robots: { index: false } };
+  const bits = [artist.genre, artist.city].filter(Boolean).join(" · ");
   return {
-    title: `${artist.name} (${artist.genre}) — Official EPK & Artist Profile`,
-    description: `${artist.bio} · ${artist.monthlyListeners} monthly listeners · Verified Artispreneur Sovereign Creator.`,
+    title: `${artist.name}${bits ? ` — ${bits}` : ""}`,
+    description: artist.bio ? artist.bio.slice(0, 160) : `${artist.name} on Artispreneur.`,
+    robots: ARTIST_DIRECTORY_LISTED ? undefined : { index: false, follow: false },
   };
 }
 
-export default function ArtistProfileDynamicPage({ params }: Props) {
-  const artist = getArtistBySlug(params.slug);
-  if (!artist) {
-    // If not found in featured list, fall back to default profile rather than 404
-    return (
-      <ArtistPublicProfile
-        name={decodeURIComponent(params.slug).replace(/-/g, " ")}
-        genre="Independent Artist"
-        city="United States"
-        bio="Verified independent creator building sovereign catalogue wealth on Artispreneur."
-        monthlyListeners="24.8K"
-        listenersDelta="+18%"
-        verified={true}
-      />
-    );
-  }
+export default async function ArtistProfilePage({ params }: Props) {
+  const viewer = isSupabaseConfigured() ? await getRequestUser() : null;
+  const artist = await getArtistBySlug(params.slug, viewer?.id);
+  if (!artist) notFound();
 
-  return (
-    <ArtistPublicProfile
-      name={artist.name}
-      genre={artist.genre}
-      city={artist.city}
-      bio={artist.bio}
-      monthlyListeners={artist.monthlyListeners}
-      listenersDelta={artist.listenersDelta}
-      verified={artist.verified}
-      featuredTrack={artist.featuredTrack}
-    />
-  );
+  const isOwner = viewer ? await userOwnsSlug(viewer.id, artist.slug) : false;
+  return <ArtistListingProfile artist={artist} signedIn={Boolean(viewer)} isOwner={isOwner} />;
 }

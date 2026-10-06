@@ -12,6 +12,8 @@ type DirectoryCategoryGridProps = {
   showTotalBanner?: boolean;
   className?: string;
   cards?: DirectoryCategoryCard[];
+  /** Directory route the cards link into. Default /directory (public). */
+  basePath?: string;
 };
 
 /**
@@ -22,6 +24,7 @@ export function DirectoryCategoryGrid({
   showTotalBanner = true,
   className,
   cards = DIRECTORY_CATEGORY_CARDS,
+  basePath = "/directory",
 }: DirectoryCategoryGridProps) {
   return (
     <div className={cn("w-full", className)}>
@@ -38,7 +41,7 @@ export function DirectoryCategoryGrid({
         {cards.map((card) => (
           <li key={card.label}>
             <Link
-              href={card.href}
+              href={card.href.replace(/^\/directory/, basePath)}
               className="group flex h-full flex-col rounded-ap border border-line bg-card p-6 shadow-ap transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg"
             >
               <span

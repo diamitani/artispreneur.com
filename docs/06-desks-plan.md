@@ -151,7 +151,7 @@ erDiagram
 ## 6. Honest notes / blockers
 
 - **Model:** the desk agent reads the model from the `AI_MODEL` env var (default `openai/gpt-4o-mini`). "JEV" isn't a model ID we could find in the codebase, and the AI Gateway model list isn't reachable from the build container. Set `AI_MODEL` to the exact Gateway model ID in Vercel and every desk switches over.
-- **ROSTR:** `rostr-paper.vercel.app` currently returns *"This deployment is temporarily paused"* (Vercel 402 / billing). The ROSTR runtime (`ROSTR_API_URL` + `ROSTR_API_KEY`) isn't configured in this app either, so `/api/services/run` stays in honest mock mode. Desks are built so ROSTR drops in at phase 6 without UI changes.
+- **ROSTR:** The external ROSTR runtimes (`rostr-paper.vercel.app`, `rostr-platform.vercel.app`) are retired. Skill execution runs in-app through the Rostr v2 harness (`lib/rostr`, `/api/harness/runs`); `/api/services/run` now returns 410 and points there.
 - **One-time setup:** run `supabase/migrations/009_desks.sql` in the Supabase SQL editor. Until then, the Desks page shows a friendly "one-time setup" screen instead of breaking.
 
 ---

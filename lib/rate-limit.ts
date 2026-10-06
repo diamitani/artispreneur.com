@@ -155,6 +155,12 @@ const ENDPOINT_LIMITS: Record<string, { minute: number; hour: number }> = {
   // Custom GPT connection: reads and saves of documents.
   gpt: { minute: 30, hour: 300 },
   "gpt-key": { minute: 5, hour: 20 },
+  // Catalogue: uploads and imports trigger storage writes, AI evaluation and
+  // outbound fetches, so they get tighter limits than plain reads.
+  "catalog-upload": { minute: 20, hour: 200 },
+  "catalog-import": { minute: 10, hour: 100 },
+  "catalog-ingest": { minute: 10, hour: 100 },
+  "catalog-webhook": { minute: 5, hour: 30 },
 };
 
 /**

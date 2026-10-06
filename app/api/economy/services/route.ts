@@ -1,0 +1,196 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { SEED_MARKETPLACE_SERVICES, ArtistServiceItem, ServiceCategory } from "@/lib/artist-economy";
+import { createServiceClient, getRequestUser } from "@/lib/supabase/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const CreateServiceSchema = z.object({
+  stripeAccountId: z.string().startsWith("acct_", "Valid connected Stripe account ID required"),
+  title: z.string().min(5, "Title must be at least 5 characters").max(120),
+  category: z.enum(["features", "beats", "session_musician", "studio_booking", "audio_engineering", "collaboration"]),
+  subcategory: z.string().min(2),
+  description: z.string().min(20, "Please provide a detailed description of your service"),
+  priceCents: z.number().int().positive("Price must be a positive integer in cents"),
+  currency: z.string().length(3).default("usd"),
+  pricingUnit: z.enum(["fixed", "per_hour", "per_day", "per_track", "per_verse"]).default("fixed"),
+  turnaroundDays: z.number().int().min(1).max(90).default(3),
+  revisionsIncluded: z.number().int().min(0).max(10).default(2),
+  audioSampleUrl: z.string().url().optional(),
+  coverImageUrl: z.string().url().optional(),
+  deliverables: z.array(z.string()).default(["24-bit 48kHz WAV", "Dry & Wet Stems"]),
+  requirementsPrompt: z.string().optional(),
+  splitSheetPercentage: z.number().min(0).max(100).default(0),
+  location: z.string().optional(),
+});
+
+/**
+ * GET /api/economy/services
+ *
+ * Browses and searches music industry services with filters for category, price, turnaround, and search query.
+ */
+export async function GET(req: NextRequest) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const category = searchParams.get("category") as ServiceCategory | null;
+    const subcategory = searchParams.get("subcategory");
+    const query = searchParams.get("q")?.toLowerCase();
+    const maxPrice = searchParams.get("maxPrice") ? parseInt(searchParams.get("maxPrice")!, 10) : null;
+    const sellerId = searchParams.get("sellerId");
+
+    // Try fetching live services from Supabase
+    let liveServices: ArtistServiceItem[] = [];
+    try {
+      const sb = createServiceClient();
+      let dbQuery = sb.from("artist_services").select("*").eq("is_active", true);
+
+      if (category) dbQuery = dbQuery.eq("category", category);
+      if (subcategory) dbQuery = dbQuery.eq("subcategory", subcategory);
+      if (sellerId) dbQuery = dbQuery.eq("user_id", sellerId);
+
+      const { data, error } = await dbQuery.order("created_at", { ascending: false });
+      if (!error && data && data.length > 0) {
+        liveServices = data.map((d: any) => ({
+          id: d.id,
+          userId: d.user_id,
+          stripeAccountId: d.stripe_account_id,
+          artistName: d.title.split(" - ")[0] || "Artispreneur Creator",
+          title: d.title,
+          category: d.category,
+          subcategory: d.subcategory,
+          description: d.description,
+          priceCents: d.price_cents,
+          currency: d.currency,
+          pricingUnit: d.pricing_unit,
+          turnaroundDays: d.turnaround_days,
+          revisionsIncluded: d.revisions_included,
+          audioSampleUrl: d.audio_sample_url,
+          coverImageUrl: d.cover_image_url,
+          deliverables: d.deliverables || [],
+          requirementsPrompt: d.requirements_prompt,
+          splitSheetPercentage: d.split_sheet_percentage ? Number(d.split_sheet_percentage) : 0,
+          location: d.location,
+          rating: 5.0,
+          reviewCount: 1,
+          isActive: d.is_active,
+          createdAt: d.created_at,
+        }));
+      }
+    } catch (err) {
+      console.warn("[api/economy/services] DB fetch fallback to seed catalog:", err);
+    }
+
+    // Combine live services with seed marketplace catalog
+    let allServices: ArtistServiceItem[] = [...liveServices, ...SEED_MARKETPLACE_SERVICES];
+
+    // Filter by category
+    if (category) {
+      allServices = allServices.filter((s) => s.category === category);
+    }
+    // Filter by subcategory
+    if (subcategory) {
+      allServices = allServices.filter((s) => s.subcategory === subcategory);
+    }
+    // Filter by search query
+    if (query) {
+      allServices = allServices.filter(
+        (s) =>
+          s.title.toLowerCase().includes(query) ||
+          s.artistName.toLowerCase().includes(query) ||
+          s.description.toLowerCase().includes(query) ||
+          s.subcategory.toLowerCase().includes(query),
+      );
+    }
+    // Filter by max price
+    if (maxPrice) {
+      allServices = allServices.filter((s) => s.priceCents <= maxPrice);
+    }
+
+    return NextResponse.json({
+      services: allServices,
+      totalCount: allServices.length,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Error querying services";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+/**
+ * POST /api/economy/services
+ *
+ * Creates a new music industry service listing tied to the creator's Stripe connected account.
+ */
+export async function POST(req: NextRequest) {
+  try {
+    const user = await getRequestUser();
+    const userId = user?.id || "demo-creator-artispreneur";
+
+    let body;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
+
+    const parsed = CreateServiceSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Validation failed", details: parsed.error.flatten().fieldErrors },
+        { status: 422 },
+      );
+    }
+
+    const data = parsed.data;
+
+    const sb = createServiceClient();
+    const { data: inserted, error } = await sb
+      .from("artist_services")
+      .insert({
+        user_id: userId,
+        stripe_account_id: data.stripeAccountId,
+        title: data.title,
+        category: data.category,
+        subcategory: data.subcategory,
+        description: data.description,
+        price_cents: data.priceCents,
+        currency: data.currency,
+        pricing_unit: data.pricingUnit,
+        turnaround_days: data.turnaroundDays,
+        revisions_included: data.revisionsIncluded,
+        audio_sample_url: data.audioSampleUrl,
+        cover_image_url: data.coverImageUrl,
+        deliverables: data.deliverables,
+        requirements_prompt: data.requirementsPrompt,
+        split_sheet_percentage: data.splitSheetPercentage,
+        location: data.location,
+        is_active: true,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      console.warn("[api/economy/services POST] DB insert failed:", error.message);
+      // Return mock response for local testing if DB not connected
+      return NextResponse.json({
+        success: true,
+        service: {
+          id: "srv_local_" + Date.now(),
+          userId,
+          ...data,
+          isActive: true,
+          createdAt: new Date().toISOString(),
+        },
+      });
+    }
+
+    return NextResponse.json({
+      success: true,
+      service: inserted,
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to create service listing";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}

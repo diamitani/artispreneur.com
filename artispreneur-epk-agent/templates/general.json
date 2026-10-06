@@ -1,0 +1,19 @@
+{
+  "name": "EPK General",
+  "purpose": "Comprehensive evergreen artist overview",
+  "sections": [
+    "hero",
+    "short bio",
+    "long bio",
+    "music",
+    "videos",
+    "press",
+    "social",
+    "contact"
+  ],
+  "emphasis": [
+    "story",
+    "breadth",
+    "assets"
+  ]
+}

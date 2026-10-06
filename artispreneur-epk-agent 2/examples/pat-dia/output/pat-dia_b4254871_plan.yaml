@@ -1,0 +1,157 @@
+# One Must Act plan · Artispreneur EPK Agent
+artifact_type: "one-must-act-plan"
+slug: "pat-dia_b4254871"
+version: 2
+config_version: "epk.v1"
+decision: "draft"
+status: "needs_input"
+blocking_gates:
+  - "G1"
+  - "G3"
+  - "G6"
+hundred:
+  statement: "A kit for Pat Dia that each requested audience can act on in under 60 seconds"
+  number: "every requested view >= 90 (Label-Grade) with its audience requirement; G1-G7 pass; Jev verdict PASS"
+  views:
+    booking: "real shows (Q-PERF or highlights) and a complete technical rider"
+    media: "a real press quote"
+    brand: "an Engagement Score (2+ platforms with data)"
+    general: "a real press quote or real shows"
+  verification: "scripts/build.py (gates + scripts/score.py + scripts/jev_qa.py)"
+  threshold_T: "every view >= 75 (Professional), G1-G7 pass, Jev PASS or caller-accepted WARN"
+one:
+  job_to_be_done: "When a booker, editor or brand opens the kit, they hear the music, trust every fact and know how to reach the artist"
+  items:
+    - item: "Identity + confirmed booking email"
+      why: "Bookers must know who, what sound, and how to reach a real inbox"
+      done_when: "name, type, genres, city set; email confirmed by link click"
+      owner: "artist + agent"
+      status: "missing"
+      evidence: "Pat Dia · gptpat123@gmail.com · confirmed=False"
+    - item: "Press photo"
+      why: "A booker decides in seconds; no photo reads as not ready"
+      done_when: "landscape photo, 2400x1350px or larger"
+      owner: "artist + agent"
+      status: "done"
+      evidence: "landscape photo supplied"
+    - item: "Latest release"
+      why: "Proves the artist is active now"
+      done_when: "1+ release found on Apple Music or Spotify"
+      owner: "artist + agent"
+      status: "done"
+      evidence: "Sunshine · 2024-05-01"
+    - item: "A place to listen"
+      why: "The kit's first job is to get the music heard"
+      done_when: "a Spotify or Apple Music artist link that resolves"
+      owner: "artist + agent"
+      status: "done"
+      evidence: "4 streaming link(s)"
+    - item: "Real bio (artist's words + audited copy)"
+      why: "The story must be the artist's, and every sentence must be true"
+      done_when: "statement 40-400 words, 3 stated facts, bio passes G3"
+      owner: "artist + agent"
+      status: "missing"
+      evidence: "G3 fail; statement/facts missing"
+  fractions:
+    - "Identity + confirmed booking email"
+    - "Real bio (artist's words + audited copy)"
+  W: 0.6
+multipliers:
+  approved:
+    - name: "stats"
+      share_pts: null
+    - name: "discography"
+      share_pts: null
+    - name: "credits"
+      share_pts: null
+    - name: "portrait"
+      share_pts: null
+    - name: "sound"
+      share_pts: null
+  candidates:
+    - name: "press"
+    - name: "live"
+    - name: "rider"
+    - name: "engagement"
+  rejected:
+    - name: "Engagement Score"
+      reason: "insufficient data (0 platform(s) with data, 2 needed); not printed"
+    - name: "file_below_min"
+      reason: "cover_art: 1200×630px is below the 1400×1400px minimum; it is used but may look soft. Send a larger file."
+    - name: "file_below_min"
+      reason: "cover_art: 640×640px is below the 1400×1400px minimum; it is used but may look soft. Send a larger file."
+    - name: "file_below_min"
+      reason: "cover_art: 720×720px is below the 1400×1400px minimum; it is used but may look soft. Send a larger file."
+    - name: "file_below_min"
+      reason: "photo_landscape: 640×640px is below the 2400×1350px minimum; it is used but may look soft. Send a larger file."
+    - name: "file_below_min"
+      reason: "photo_portrait: 1080×1080px is below the 1350×1800px minimum; it is used but may look soft. Send a larger file."
+    - name: "split_profiles"
+      reason: "The catalog is split across 2 artist profiles (Pat Dia, Patrick Diamitani). Ask the distributor to merge them so counts combine."
+  counted: false
+  note: "Multipliers count only when W = 1 (you cannot multiply a fraction)."
+zero:
+  gates:
+    G1: "fail"
+    G2: "pass"
+    G3: "fail"
+    G4: "pass"
+    G5: "pass"
+    G6: "fail"
+    G7: "pending"
+  facts: 50
+  releases: 23
+  open_items_blocking:
+    - "Q-WRITE: complete it or mark it skipped (missing Q-WRITE.pro)."
+    - "rates: complete it or mark it skipped (missing rates.lease|exclusive|day|split_note)."
+    - "Artist statement: 0 words (needs 40-400, in the artist's own words)."
+    - "Bio audit (G3) failed: bio.long: 179 words (needs 270-330); bio.standard: 107 words (needs 135-165)"
+    - "Confirm the booking email (gptpat123@gmail.com) by clicking the confirmation link. Required before publish."
+    - "Three facts only you know: 1 of 3 given."
+  current_stage: "1 · foundation"
+readiness:
+  booking:
+    score: 30
+    tier: "Needs Work"
+    audience_requirement_met: false
+  media:
+    score: 30
+    tier: "Needs Work"
+    audience_requirement_met: false
+  brand:
+    score: 30
+    tier: "Needs Work"
+    audience_requirement_met: false
+  general:
+    score: 30
+    tier: "Needs Work"
+    audience_requirement_met: false
+actions:
+  - action: "Provide: Identity + confirmed booking email"
+    npao: "Necessity"
+    serves: "1"
+    owner: "artist"
+  - action: "Provide: Real bio (artist's words + audited copy)"
+    npao: "Necessity"
+    serves: "1"
+    owner: "artist"
+  - action: "Q-WRITE: complete it or mark it skipped (missing Q-WRITE.pro)."
+    npao: "Necessity"
+    serves: "1"
+    owner: "artist"
+  - action: "rates: complete it or mark it skipped (missing rates.lease|exclusive|day|split_note)."
+    npao: "Necessity"
+    serves: "1"
+    owner: "artist"
+  - action: "Artist statement: 0 words (needs 40-400, in the artist's own words)."
+    npao: "Necessity"
+    serves: "1"
+    owner: "artist"
+  - action: "Bio audit (G3) failed: bio.long: 179 words (needs 270-330); bio.standard: 107 words (needs 135-165)"
+    npao: "Necessity"
+    serves: "1"
+    owner: "artist"
+fpe_check:
+  finish: false
+  process: true
+  effective: false

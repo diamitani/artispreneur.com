@@ -1,11 +1,10 @@
 ---
-skill_id: brand-positioning
-title: Brand Positioning
-owner_agent: brand-strategist
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: brand-positioning
+display_name: Brand Positioning
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — Brand Positioning
 
 ## Purpose
@@ -45,3 +44,10 @@ genre=alt-indie rock; raw_story='grew up in Chicago DIY scene, self-taught'
 ```
 {positioning: 'Chicago DIY-bred alt-rock built on self-taught grit...', taglines: [...], next_action: 'Run epk-build with this positioning'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

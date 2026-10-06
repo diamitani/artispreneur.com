@@ -1,26 +1,10 @@
 ---
 name: add-music-to-collaborative-playlist
-title: "Playlist Pitching"
-owner_agent: pr-manager
-desk: booking
-category: "Outreach"
-price: "$15"
-minutes: 15
-version: "1.0.0"
-output_schema: schemas/outreach.schema.json
-tools:
-  - search_directory
-  - create_document
-gateway_model: openai/gpt-4o-mini
-jev_evaluation:
-  department: booking_touring
-  intent_confidence_threshold: 0.80
-  needs_sandbox: false
-  has_unverified_claims: false
-  requires_pro: false
-  system_one_prompt: "Does the user prompt intend to execute playlist pitching (add-music-to-collaborative-playlist)?"
+display_name: Add Music To Collaborative Playlist
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # Playlist Pitching — Artispreneur Skill Package
 
 > **Tagline:** Real playlist curators, honest pitches, no pay-for-play.  
@@ -140,3 +124,10 @@ The agent executes the required tool call (e.g. `create_document`), linking the 
 
 ---
 *Artispreneur Skill Specification · Version 1.0.0 · Art Means Business.*
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

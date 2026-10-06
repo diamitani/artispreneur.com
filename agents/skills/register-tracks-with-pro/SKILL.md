@@ -1,25 +1,10 @@
 ---
 name: register-tracks-with-pro
-title: "Track Registration"
-owner_agent: legal-business-setup-agent
-desk: legal
-category: "Publishing & PRO"
-price: "$19"
-minutes: 15
-version: "1.0.0"
-output_schema: schemas/project.schema.json
-tools:
-  - create_document
-gateway_model: openai/gpt-4o-mini
-jev_evaluation:
-  department: business_legal
-  intent_confidence_threshold: 0.80
-  needs_sandbox: false
-  has_unverified_claims: false
-  requires_pro: false
-  system_one_prompt: "Does the user prompt intend to execute track registration (register-tracks-with-pro)?"
+display_name: Register Tracks With Pro
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # Track Registration — Artispreneur Skill Package
 
 > **Tagline:** Register every song so royalties can actually find you.  
@@ -138,3 +123,10 @@ The agent executes the required tool call (e.g. `create_document`), linking the 
 
 ---
 *Artispreneur Skill Specification · Version 1.0.0 · Art Means Business.*
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

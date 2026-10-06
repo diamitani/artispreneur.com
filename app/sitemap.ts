@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
 import { getCourses, getServiceSlugs } from "@/lib/content";
-import { EPK_SLUGS } from "@/lib/epk/sample-artist";
+import { EPK_SLUGS } from "@/lib/epk/public-epks";
+import { listPublicArtists } from "@/lib/artist-listings";
+import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.artispreneur.com";
   const now = new Date();
 
@@ -19,6 +21,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/login",
     "/intake",
     "/first-session",
+    "/label",
+    "/label/entity",
     "/for-managers",
     "/legal/terms",
     "/legal/privacy",
@@ -51,5 +55,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  return [...staticRoutes, ...courses, ...services, ...epks];
+  const artists = (ARTIST_DIRECTORY_LISTED ? await listPublicArtists() : []).map((artist) => ({
+    url: `${base}/artists/${artist.slug}`,
+    lastModified: now,
+    changeFrequency: "weekly" as const,
+    priority: 0.5,
+  }));
+
+  const directoryHome = ARTIST_DIRECTORY_LISTED
+    ? [{ url: `${base}/artists`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 }]
+    : [];
+
+  return [...staticRoutes, ...directoryHome, ...courses, ...services, ...epks, ...artists];
 }

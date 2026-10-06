@@ -2,6 +2,7 @@ import Link from "next/link";
 import { TAGLINE } from "@/lib/content";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { BrandLockup } from "@/components/ui/primitives";
+import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 
 const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: string }> }> = [
   {
@@ -18,6 +19,7 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
     links: [
       { label: "Academy", href: "/academy" },
       { label: "Free business package", href: "/free" },
+      { label: "Start your label", href: "/label" },
       { label: "Business audit", href: "/audit" },
       { label: "Start for under $100", href: "/start" },
     ],
@@ -26,7 +28,7 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
     heading: "Connect",
     links: [
       { label: "Industry directory", href: "/directory" },
-      { label: "Artists", href: "/artists" },
+      ...(ARTIST_DIRECTORY_LISTED ? [{ label: "Artists", href: "/artists" }] : []),
       { label: "Contact", href: `mailto:${CONTACT_EMAIL}` },
     ],
   },

@@ -1,25 +1,10 @@
 ---
 name: release-music-with-dsp
-title: "Release Engine"
-owner_agent: distribution-manager
-desk: distribution
-category: "Release & DSP"
-price: "$29"
-minutes: 25
-version: "1.0.0"
-output_schema: schemas/campaign.schema.json
-tools:
-  - create_document
-gateway_model: openai/gpt-4o-mini
-jev_evaluation:
-  department: release_distribution
-  intent_confidence_threshold: 0.80
-  needs_sandbox: false
-  has_unverified_claims: false
-  requires_pro: false
-  system_one_prompt: "Does the user prompt intend to execute release engine (release-music-with-dsp)?"
+display_name: Release Music With Dsp
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # Release Engine — Artispreneur Skill Package
 
 > **Tagline:** A release plan that works backward from drop day.  
@@ -139,3 +124,10 @@ The agent executes the required tool call (e.g. `create_document`), linking the 
 
 ---
 *Artispreneur Skill Specification · Version 1.0.0 · Art Means Business.*
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

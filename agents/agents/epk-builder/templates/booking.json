@@ -1,0 +1,18 @@
+{
+  "name": "EPK Booking",
+  "purpose": "Help talent buyers assess programming fit",
+  "sections": [
+    "hero",
+    "genre/market",
+    "live highlights",
+    "music/video",
+    "past performances",
+    "rider availability",
+    "booking contact"
+  ],
+  "emphasis": [
+    "live readiness",
+    "clear CTA",
+    "concise proof"
+  ]
+}

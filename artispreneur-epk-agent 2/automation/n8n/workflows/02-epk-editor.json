@@ -1,0 +1,1330 @@
+{
+  "name": "EPK 02 - Editor (webhook to resume and edit)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Editor\n`POST /webhook/epk-edit` with `{submission_id | slug, instruction, callback_url}`.\n\nPicks up the saved state and does one of three things:\n- **resume** (instruction is resume, retry or continue): code finds the first unfinished phase and re-enters the core there. No model.\n- **intake answer** (kit never got past intake): code adds the answer to the notes and starts the build.\n- **plan** (everything else): the **Edit Planner** agent turns the instruction into JSON-patch operations; code validates them against a whitelist, works out the earliest phase to re-run, and re-enters the core there.\n\nFacts (catalog, counts, followers) cannot be edited by instruction; they come from the platforms. A run that is already in progress returns 409.",
+        "height": 360,
+        "width": 600,
+        "color": 4
+      },
+      "id": "43aba99c-22e3-54ed-9570-4d28e07e0af9",
+      "name": "Note 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "epk-edit",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c4c2fdf5-2097-556e-81f9-c90a9139e22b",
+      "name": "Webhook: epk-edit",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "EPK Webhook Key"
+        }
+      },
+      "webhookId": "4d609595-0c3b-526c-9cbd-8c9c23650d2a"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "service_url",
+              "value": "https://YOUR-EPK-SERVICE.example.com",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "supabase_url",
+              "value": "https://YOUR-PROJECT.supabase.co",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "bucket",
+              "value": "epk",
+              "type": "string"
+            },
+            {
+              "id": "c4",
+              "name": "alert_webhook",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "49a55e52-de62-5dc6-b20d-dcea87ad54c6",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const b = $('Webhook: epk-edit').first().json.body || {};\nconst errors = [];\nconst sid = String(b.submission_id || '').trim();\nconst slug = String(b.slug || '').trim().toLowerCase();\nif (!/^[0-9a-f-]{36}$/i.test(sid) && !/^[a-z0-9-]{1,60}$/.test(slug)) errors.push('send submission_id (uuid) or slug');\nconst instruction = String(b.instruction || '').trim().slice(0, 2000);\nif (!instruction) errors.push('instruction is required');\nlet cb = String(b.callback_url || '').trim();\nif (cb) { try { const u = new URL(cb); if (u.protocol !== 'https:' || /^(localhost|127\\.|10\\.|192\\.168\\.|169\\.254\\.)/.test(u.hostname) || /\\.(local|internal)$/.test(u.hostname)) { errors.push('callback_url must be a public https URL'); cb = ''; } } catch (e) { errors.push('callback_url is not a URL'); cb = ''; } }\nconst filter = /^[0-9a-f-]{36}$/i.test(sid) ? 'id=eq.' + sid : 'slug=eq.' + slug;\nreturn [{ json: { ok: errors.length === 0, errors, filter, instruction, callback_url: cb } }];"
+      },
+      "id": "8f6c9a66-12c8-522d-aa50-22e09902bd7c",
+      "name": "Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "7921b84c-955a-5050-a790-1a6b9839d0e1",
+      "name": "Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'invalid request', details: $json.errors }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "d13d1248-9a3b-507a-8935-280251d6eeae",
+      "name": "Respond 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        900,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.supabase_url }}/rest/v1/epk_submissions?{{ $json.filter }}&select=*",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "95178256-dafa-5858-aaf1-7af3306a216e",
+      "name": "Load submission",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        220
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "",
+          "name": "EPK Supabase"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $json.id }}",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "ecefacc6-033c-56fe-be30-65586d0f7a10",
+      "name": "Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'submission not found' }) }}",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "id": "0c77461c-11fd-5bb0-9e04-3253734dce49",
+      "name": "Respond 404",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const row = $json;\nconst v = $('Validate').first().json;\nconst st = row.state || {};\nconst age = Date.now() - new Date(row.updated_at || 0).getTime();\nconst running = ['building', 'editing', 'planning'].includes(row.status) && age < 15 * 60 * 1000;\nconst PH = ['extract', 'analyze', 'write', 'render'];\nconst done = st.phase_done || [];\nconst nextPhase = PH.find(p => !done.includes(p)) || 'render';\nconst resume = /^\\s*(resume|retry|continue|rerun|re-run|rebuild|try again)\\b/i.test(v.instruction);\nconst mode = !st.facts ? 'intake_answer' : (resume ? 'resume' : 'plan');\nreturn [{ json: { busy: running, mode, next_phase: nextPhase, row, submission_id: row.id, prior_status: row.status, version: row.version, callback_url: v.callback_url || row.callback_url || '', instruction: v.instruction } }];"
+      },
+      "id": "e9138f93-3b15-557f-b87a-2aab61b69270",
+      "name": "Classify",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $json.busy }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "b8e3bbe2-0ffb-5d14-bbfa-d6959e7af0f6",
+      "name": "Busy?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1580,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'a build or edit is already running for this kit', submission_id: $json.submission_id, hint: 'retry in a few minutes; a stalled run is treated as failed after 15 minutes' }) }}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "id": "9a085feb-8d5d-5c00-b0ad-c87fd319518c",
+      "name": "Respond 409",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1820,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Config').first().json.supabase_url }}/rest/v1/epk_submissions?id=eq.{{ $json.submission_id }}&version=eq.{{ $json.version }}&status=eq.{{ $json.prior_status }}&select=id",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: 'editing', updated_at: new Date().toISOString() }) }}"
+      },
+      "id": "e6bc6e0d-0313-5d16-90b3-7812555e6a4d",
+      "name": "Acquire lock",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1820,
+        320
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "",
+          "name": "EPK Supabase"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $json.id }}",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "462ca54e-d58a-5074-8cc4-cac50e478742",
+      "name": "Lock ok?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2040,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'someone else just started a change; try again' }) }}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "id": "01ff662b-2206-5adc-b0c7-34b0640f58ef",
+      "name": "Respond 409 (lock)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2280,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ accepted: true, submission_id: $('Classify').first().json.submission_id, mode: $('Classify').first().json.mode }) }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "4564ee1d-5510-5fc5-8872-632861db5637",
+      "name": "Respond 202",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2280,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "m0",
+                    "leftValue": "={{ $('Classify').first().json.mode }}",
+                    "rightValue": "resume",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "resume"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "m1",
+                    "leftValue": "={{ $('Classify').first().json.mode }}",
+                    "rightValue": "intake_answer",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "intake_answer"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "m2",
+                    "leftValue": "={{ $('Classify').first().json.mode }}",
+                    "rightValue": "plan",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "plan"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "520e367d-b737-543f-b6c8-f63a209d63cb",
+      "name": "Mode",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const c = $('Classify').first().json; return [{ json: { submission_id: c.submission_id, from_phase: c.next_phase, state: c.row.state } }];"
+      },
+      "id": "35cb5cde-a082-5d46-be43-0eb0b41d4134",
+      "name": "Resume input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2780,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const c = $('Classify').first().json;\nconst st = c.row.state;\nst.input = st.input || {};\nst.input.notes = ((st.input.notes || '') + '\\n' + c.instruction).trim().slice(0, 2000);\nconst urls = (c.instruction.match(/https:\\/\\/[^\\s)>\"']+/g) || []);\nst.input.links = [...new Set([...(st.input.links || []), ...urls])].slice(0, 12);\nst.history = [...(st.history || []), { at: new Date().toISOString(), event: 'intake_answer', instruction: c.instruction.slice(0, 300) }].slice(-20);\nreturn [{ json: { submission_id: c.submission_id, from_phase: 'extract', state: st } }];"
+      },
+      "id": "c4fa7678-3fcd-598a-ba40-3368638afa01",
+      "name": "Apply answer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2780,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.service_url }}/summary",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ state: $('Classify').first().json.row.state }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "2be40067-e40b-5bb6-b3ea-daeeee357cb1",
+      "name": "Summary (planner)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2780,
+        460
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "EPK Service Key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "agent": "toolsAgent",
+        "promptType": "define",
+        "text": "={{ JSON.stringify({ instruction: $('Classify').first().json.instruction, kit: $json.summary }) }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are the edit planner for an existing EPK. The user sends one instruction in plain words. Turn it into the smallest safe set of JSON-patch operations, or ask one question.\n\nYou receive a summary of the kit (counts, platforms, themes, which copy paths exist). Facts such as catalog, followers, dates and counts come from platform data and CANNOT be edited here; if the user wants a fact changed, set needs_clarification true and explain that facts come from the platforms (or ask for the link or number to add as input).\nUse read_state_section when you need the current wording before rewriting it. Allowed sections: copy, storyline, featured, credits, open_items, analysis.\n\nEditable paths: /artist/name, /artist/alias, /artist/city, /contact/email, /copy/..., /storyline/..., /featured/..., /credits/..., /platform_links/..., /input/..., /open_items/N, /audiences.\nOperation format: {\"op\":\"replace|add|remove\",\"path\":\"/copy/bio_short\",\"value\":...}. Arrays use numeric indexes or \"-\" to append. Keep the existing value shape (strings stay strings, bio_std is an array of paragraphs).\nrerun_from: the earliest phase that must re-run: extract (links or platform data changed), analyze (sound or theme reading), write (tone or all copy should be rewritten; this regenerates every audience view), render (only wording or layout; no model call). Use none when no change is needed. Prefer render with explicit ops over write.\nHouse rules apply to any text you write: facts only, no hype, every number must already exist in the kit, third person.\nrisk: low for wording, medium for changing artist names or contact details, high for anything that deletes content.\nIf the instruction is unclear, set needs_clarification true and write one short question; return ops as an empty list.\nReturn only the JSON object.",
+          "maxIterations": 4
+        }
+      },
+      "id": "24d16a84-b528-57d3-8667-d5ce2c17101f",
+      "name": "Edit Planner",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        3020,
+        460
+      ],
+      "retryOnFail": true,
+      "maxTries": 2
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-4-20250514"
+        },
+        "options": {
+          "temperature": 0.3,
+          "maxTokensToSample": 4096
+        }
+      },
+      "id": "80da5514-a1b7-501e-abce-1760b05ea657",
+      "name": "Edit model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        2940,
+        700
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "",
+          "name": "Anthropic"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"intent\": \"rewrite_bio_short\",\n  \"ops\": [\n    {\n      \"op\": \"replace\",\n      \"path\": \"/copy/bio_short\",\n      \"value\": \"New short bio.\"\n    }\n  ],\n  \"rerun_from\": \"render\",\n  \"needs_clarification\": false,\n  \"question\": \"\",\n  \"risk\": \"low\",\n  \"summary\": \"Rewrote the short bio.\"\n}",
+        "autoFix": true
+      },
+      "id": "88333b4d-4503-5673-8a04-68f6905ce2be",
+      "name": "Edit schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        3160,
+        700
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Read one section of the current kit so you can see the exact existing wording before editing it. Input: section name, one of copy, storyline, featured, credits, open_items, analysis.",
+        "method": "GET",
+        "url": "={{ $('Config').first().json.supabase_url }}/rest/v1/epk_submissions?id=eq.{{ $('Classify').first().json.submission_id }}&select=s:state->{section}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "placeholderDefinitions": {
+          "values": [
+            {
+              "name": "section",
+              "description": "one of copy, storyline, featured, credits, open_items, analysis",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "833dd6cb-a8b9-5f14-9ff2-94a8bd01ab19",
+      "name": "read_state_section",
+      "type": "@n8n/n8n-nodes-langchain.toolHttpRequest",
+      "typeVersion": 1.1,
+      "position": [
+        3080,
+        700
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "",
+          "name": "EPK Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.service_url }}/patch",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ state: $('Classify').first().json.row.state, ops: ($json.output.needs_clarification ? [] : ($json.output.ops || [])), planner_rerun: $json.output.rerun_from || 'none' }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "19dc0d38-ba18-5b46-b174-507992186c77",
+      "name": "Apply patch",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3300,
+        460
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "EPK Service Key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const c = $('Classify').first().json;\nconst plan = $('Edit Planner').first().json.output || {};\nconst p = $json;\nconst nothing = !p.applied.length && p.rerun_from === 'none';\nconst ask = !!plan.needs_clarification || nothing;\nlet q = String(plan.question || '').slice(0, 300);\nif (!q && nothing) q = 'I could not turn that into a change. Say which part to change (for example the short bio, the media tagline, the contact email) and what it should say.';\nif (p.rejected.length) q = (q ? q + ' ' : '') + 'Not changed: ' + p.rejected.map(r => r.path + ' (' + r.reason + ')').join(', ') + '.';\nconst st = p.state;\nst.history = [...(st.history || []), { at: new Date().toISOString(), event: 'edit', instruction: c.instruction.slice(0, 300), intent: plan.intent || '', applied: p.applied.map(a => a.path), rejected: p.rejected.map(r => r.path), rerun_from: p.rerun_from }].slice(-20);\nreturn [{ json: { ask, question: q, submission_id: c.submission_id, from_phase: p.rerun_from === 'none' ? 'render' : p.rerun_from, state: ask ? c.row.state : st, risk: plan.risk || 'low', summary: plan.summary || '' } }];"
+      },
+      "id": "8dd8e3e1-8251-5c9a-ad68-943a323fb508",
+      "name": "Decide",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3540,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $json.ask }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "b248e9a6-b29a-5022-8a96-becb12c37e2f",
+      "name": "Ask?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3780,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Config').first().json.supabase_url }}/rest/v1/epk_submissions?id=eq.{{ $('Classify').first().json.submission_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ status: 'awaiting_input', questions: [$json.question], updated_at: new Date().toISOString() }) }}"
+      },
+      "id": "51ff4220-5060-5e4b-8bac-cee62442e212",
+      "name": "Save: awaiting input",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4020,
+        340
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "",
+          "name": "EPK Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $('Classify').first().json.callback_url }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "a3f33d17-8b3e-522c-bfea-20c6e0c58f4d",
+      "name": "Question: has callback?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4260,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Classify').first().json.callback_url }}",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: 'needs_input', submission_id: $('Classify').first().json.submission_id, questions: [$('Decide').first().json.question] }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "6fbbbeef-1d52-5ca2-b7c1-e667db8c8d9d",
+      "name": "Question: callback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4520,
+        340
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ $('Config').first().json.supabase_url }}/rest/v1/epk_submissions?id=eq.{{ $('Classify').first().json.submission_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {},
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ state: $json.state, phase: $json.from_phase, status: 'editing', questions: null, updated_at: new Date().toISOString() }) }}"
+      },
+      "id": "6324aa92-1f36-5e43-9fba-a8908db0a734",
+      "name": "Save: edited",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4020,
+        580
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "",
+          "name": "EPK Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const d = $('Decide').first().json; return [{ json: { submission_id: d.submission_id, from_phase: d.from_phase, state: d.state } }];"
+      },
+      "id": "028912df-a0ab-5ab2-99b1-f0421be765f0",
+      "name": "Plan input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4260,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "__SET_CORE_WORKFLOW__",
+          "mode": "id"
+        },
+        "mode": "once",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "e5cc68bc-85fa-541c-b7f8-03ceabe961fe",
+      "name": "Run core pipeline",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.1,
+      "position": [
+        4520,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1",
+              "leftValue": "={{ $('Classify').first().json.callback_url }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "5e7f5ff2-8a6d-5c05-8fe5-987172c8c36d",
+      "name": "Result: has callback?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4760,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Classify').first().json.callback_url }}",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ event: $json.status === 'ready_for_review' ? 'ready' : ($json.status === 'awaiting_input' ? 'needs_input' : 'needs_review'), submission_id: $json.submission_id, status: $json.status, version: $json.version, artifacts: $json.artifacts, qa: $json.qa, questions: $json.questions }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "5cf12602-3797-5e0a-8723-e936f7d88dc7",
+      "name": "Result: callback",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5020,
+        260
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook: epk-edit": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate": {
+      "main": [
+        [
+          {
+            "node": "Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "node": "Load submission",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load submission": {
+      "main": [
+        [
+          {
+            "node": "Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Found?": {
+      "main": [
+        [
+          {
+            "node": "Classify",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 404",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify": {
+      "main": [
+        [
+          {
+            "node": "Busy?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Busy?": {
+      "main": [
+        [
+          {
+            "node": "Respond 409",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Acquire lock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Acquire lock": {
+      "main": [
+        [
+          {
+            "node": "Lock ok?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lock ok?": {
+      "main": [
+        [
+          {
+            "node": "Respond 202",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond 409 (lock)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond 202": {
+      "main": [
+        [
+          {
+            "node": "Mode",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Edit Planner",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Edit Planner",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "read_state_section": {
+      "ai_tool": [
+        [
+          {
+            "node": "Edit Planner",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Question: has callback?": {
+      "main": [
+        [
+          {
+            "node": "Question: callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save: awaiting input": {
+      "main": [
+        [
+          {
+            "node": "Question: has callback?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mode": {
+      "main": [
+        [
+          {
+            "node": "Resume input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Apply answer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Summary (planner)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summary (planner)": {
+      "main": [
+        [
+          {
+            "node": "Edit Planner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Planner": {
+      "main": [
+        [
+          {
+            "node": "Apply patch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply patch": {
+      "main": [
+        [
+          {
+            "node": "Decide",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide": {
+      "main": [
+        [
+          {
+            "node": "Ask?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask?": {
+      "main": [
+        [
+          {
+            "node": "Save: awaiting input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save: edited",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save: edited": {
+      "main": [
+        [
+          {
+            "node": "Plan input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result: has callback?": {
+      "main": [
+        [
+          {
+            "node": "Result: callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resume input": {
+      "main": [
+        [
+          {
+            "node": "Run core pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply answer": {
+      "main": [
+        [
+          {
+            "node": "Run core pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan input": {
+      "main": [
+        [
+          {
+            "node": "Run core pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run core pipeline": {
+      "main": [
+        [
+          {
+            "node": "Result: has callback?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7e131f96-9cdb-52fb-bc06-e6419b1cb9d9",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

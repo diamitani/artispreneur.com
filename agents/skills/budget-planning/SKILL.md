@@ -1,11 +1,10 @@
 ---
-skill_id: budget-planning
-title: Simple Budget Planning
-owner_agent: finance-manager
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: budget-planning
+display_name: Budget Planning
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — Simple Budget Planning
 
 ## Purpose
@@ -45,3 +44,10 @@ Before a spend decision, or periodic financial check-in.
 ```
 {runway: '2.5 months at current burn', next_action: 'Yes, but set aside $200 buffer first'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

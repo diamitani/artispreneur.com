@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0",
+  "id": "artispreneur.distribution-manager",
+  "name": "Distribution Manager",
+  "version": "0.1.0",
+  "description": "Lead single and album release rollouts, audit DDEX metadata compliance, verify ISRC/UPC integrity, and optimize Spotify for Artists editorial pitches.",
+  "entrypoint": {
+    "type": "http",
+    "openapi": "api/openapi.yaml",
+    "base_path": "/v1/distribution"
+  },
+  "capabilities": [
+    "release_timeline_planning",
+    "distribution_readiness_audit",
+    "ddex_metadata_extraction",
+    "dsp_setup_audit",
+    "isrc_iswc_verification",
+    "catalogue_ingestion",
+    "drop_week_checklist_execution"
+  ],
+  "inputs": {
+    "schema": "schemas/distribution-manager-intake.schema.json",
+    "files": [
+      "reference_documents",
+      "audio_files",
+      "metadata_exports",
+      "credentials_ref"
+    ]
+  },
+  "outputs": [
+    "summary.md",
+    "deliverables.json",
+    "provenance.json"
+  ],
+  "permissions": {
+    "default": "deny",
+    "network": "scoped",
+    "filesystem": "workspace_scoped",
+    "external_writes": "approval_required",
+    "deployment": "approval_required"
+  },
+  "skills": [
+    "release-plan",
+    "distribution-readiness",
+    "set-up-dsp",
+    "release-music-with-dsp",
+    "extract-metadata-from-track",
+    "upload-track-to-catalogue"
+  ],
+  "subagents": [
+    "rollout-strategist",
+    "ddex-metadata-auditor",
+    "dsp-setup-specialist",
+    "catalogue-librarian",
+    "drop-day-coordinator"
+  ],
+  "security": {
+    "secret_policy": "environment_or_secret_manager_only",
+    "pii_policy": "least_privilege_and_publication_allowlist",
+    "audit_log": true
+  },
+  "compatibility": {
+    "harness": "portable",
+    "mcp": "Model Context Protocol",
+    "runtime": "node>=20"
+  }
+}

@@ -18,14 +18,16 @@ const EnvSchema = z.object({
   SUPABASE_URL: z.string().url().optional(),
   SUPABASE_ANON_KEY: z.string().min(1).optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
-  // Stripe billing
+  // Stripe billing & Connect V2
   STRIPE_SECRET_KEY: z.string().min(1).optional(),
   STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
+  STRIPE_CONNECT_WEBHOOK_SECRET: z.string().min(1).optional(),
+  STRIPE_THIN_WEBHOOK_SECRET: z.string().min(1).optional(),
+  STRIPE_SUBSCRIPTION_PRICE_ID: z.string().min(1).optional(),
   // AI inference
   AI_GATEWAY_API_KEY: z.string().min(1).optional(),
-  // Service execution
-  ROSTR_API_URL: z.string().url().optional(),
-  ROSTR_API_KEY: z.string().min(1).optional(),
+  // In-app skill execution (Rostr v2 harness)
+  ARTISPRENEUR_HARNESS_ENABLED: z.string().optional(),
   // Transactional email (Phase 3)
   RESEND_API_KEY: z.string().min(1).optional(),
   // Integrations (Composio)
@@ -51,7 +53,7 @@ const FEATURE_MAP: Array<{ feature: string; vars: Array<keyof AppEnv> }> = [
   { feature: "supabase", vars: ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"] },
   { feature: "stripe", vars: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"] },
   { feature: "ai_gateway", vars: ["AI_GATEWAY_API_KEY"] },
-  { feature: "rostr", vars: ["ROSTR_API_URL", "ROSTR_API_KEY"] },
+  { feature: "harness", vars: ["ARTISPRENEUR_HARNESS_ENABLED"] },
   { feature: "email", vars: ["RESEND_API_KEY"] },
   { feature: "integrations", vars: ["COMPOSIO_API_KEY"] },
   { feature: "video_render", vars: ["HEYGEN_API_KEY"] },

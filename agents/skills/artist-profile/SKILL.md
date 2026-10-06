@@ -1,11 +1,10 @@
 ---
-skill_id: artist-profile
-title: Artist Profile Intake
-owner_agent: orchestrator
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: artist-profile
+display_name: Artist Profile
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — Artist Profile Intake
 
 ## Purpose
@@ -46,3 +45,10 @@ First session with a new artist, or whenever profile fields are missing/stale.
 ```
 {stage: developing, genre: [alt-indie rock], hometown: Chicago, next_action: 'Set your top 3 goals for the next 90 days'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

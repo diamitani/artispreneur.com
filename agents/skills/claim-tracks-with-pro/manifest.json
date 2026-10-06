@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "id": "artispreneur.skill.claim-tracks-with-pro",
+  "name": "Claim Tracks With Pro",
+  "version": "0.1.0",
+  "entrypoint": {
+    "type": "tool",
+    "name": "claim-tracks-with-pro"
+  },
+  "input_contract": "../../schemas/agent-output.schema.json",
+  "output_contract": {
+    "type": "object",
+    "required": [
+      "job_id",
+      "status",
+      "artifacts",
+      "provenance",
+      "warnings"
+    ]
+  },
+  "permissions": {
+    "network": "scoped_read",
+    "writes": "job_artifacts_only",
+    "side_effects": "denied"
+  }
+}

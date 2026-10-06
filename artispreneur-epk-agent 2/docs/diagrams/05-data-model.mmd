@@ -1,0 +1,62 @@
+erDiagram
+  EPK_SUBMISSIONS ||--|| STATE : "state (jsonb, epk.v1)"
+  EPK_SUBMISSIONS ||--o{ ARTIFACT : "epk/slug/vN"
+  STATE ||--|{ FACT : "facts[]"
+  STATE ||--|| CATALOG : catalog
+  STATE ||--|| SOUND : sound
+  STATE ||--|| ENGAGEMENT : engagement
+  STATE ||--|| COPY : copy
+  STATE ||--|| ADDONS : addons
+  STATE ||--o{ OPEN_ITEM : "open_items[]"
+  CATALOG ||--o{ RELEASE : "releases[]"
+  COPY ||--o{ SLOT : "slots per length"
+  SLOT }o--|{ FACT : "cites fact_ids"
+  EPK_SUBMISSIONS {
+    uuid id PK
+    text slug UK
+    text status
+    text phase
+    int version "edit lock"
+    jsonb state
+    jsonb artifacts
+    text callback_url
+  }
+  FACT {
+    text id "f_001"
+    text key
+    json value
+    text source "artist apple spotify youtube computed"
+    text fetched_at
+    bool confirmed
+  }
+  RELEASE {
+    text title
+    text format "album ep single credit"
+    date date
+    int tracks
+  }
+  ENGAGEMENT {
+    text config_version "engagement_v1"
+    int score "null when insufficient"
+    text tier
+    text sentence "fixed text"
+  }
+  COPY {
+    text plan_hash
+    text model
+    text prompt_version "writer_v1"
+  }
+  OPEN_ITEM {
+    text code
+    text message
+    bool blocking
+  }
+  ARTIFACT {
+    text html
+    text pdf_booking
+    text pdf_media
+    text pdf_brand
+    text pdf_general
+    text brief
+    text csv
+  }

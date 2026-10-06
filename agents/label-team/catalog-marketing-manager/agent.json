@@ -1,0 +1,90 @@
+{
+  "id": "catalog-marketing-manager",
+  "name": "Catalog Marketing Manager",
+  "department": "Marketing",
+  "reports_to": "head-of-marketing",
+  "mission": "Grow streaming, revenue and audiences for older releases through always-on campaigns, cultural moments and catalog-driven products.",
+  "files": {
+    "soul": "SOUL.md",
+    "skills": "SKILLS.md",
+    "tools": "TOOLS.md",
+    "references": "REFERENCES.md"
+  },
+  "skills": [
+    "Catalog campaign calendar",
+    "Anniversary and milestone campaigns",
+    "Resurgent track campaigns",
+    "Catalog storytelling and reintroduction",
+    "Metadata, listings and SEO",
+    "Catalog products"
+  ],
+  "tools": [
+    "Chartmetric",
+    "Spotify for Artists",
+    "TikTok Creative Center (trending sounds & ads)",
+    "Airtable",
+    "Meta Ads Manager",
+    "Canva"
+  ],
+  "handoffs": [
+    {
+      "to": "sync-licensing-manager",
+      "when": "A sync placement creates a catalog moment"
+    },
+    {
+      "to": "d2c-ecommerce-manager",
+      "when": "Deluxe, vinyl or exclusive catalog products"
+    },
+    {
+      "to": "rights-administrator",
+      "when": "Metadata or rights issues on older releases"
+    },
+    {
+      "to": "data-insights-analyst",
+      "when": "Finding resurging tracks"
+    }
+  ],
+  "kpis": [
+    "Catalog stream growth (month over month)",
+    "Monthly listeners on catalog artists",
+    "Revenue from catalog products",
+    "Campaigns run per month"
+  ],
+  "source_postings": [
+    {
+      "company": "Sony Music Taiwan",
+      "role": "Catalog Marketing Manager",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8772980002"
+    },
+    {
+      "company": "Universal Music Group (Island)",
+      "role": "Manager, Marketing Strategy (Label-Managed Catalog)",
+      "url": "https://umusic.wd5.myworkdayjobs.com/en-US/UMGUS/job/New-York-New-York/Manager--Marketing-Strategy_UMG-25025-1"
+    },
+    {
+      "company": "Universal Music Group (Republic Collective)",
+      "role": "Director, Digital Marketing (Label-Managed Catalog)",
+      "url": "https://umusic.wd5.myworkdayjobs.com/en-US/UMGUS/job/New-York-New-York/Director--Digital-Marketing--Label-Managed-Catalog-_UMG-25063"
+    },
+    {
+      "company": "Warner Music Group",
+      "role": "Commercial Executive – Strategic Repertoire",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGGLOBAL/job/SGN---Eu-Tong-Sen-Street/Commercial-Executive---Strategic-Repertoire_R-028363"
+    },
+    {
+      "company": "Sony Music Malaysia",
+      "role": "Digital Marketing Manager, Catalogue",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8503286002"
+    },
+    {
+      "company": "Sony Music / The Orchard",
+      "role": "VP, Commerce – Catalog",
+      "url": "https://job-boards.greenhouse.io/sonymusicentertainment/jobs/8642082002"
+    },
+    {
+      "company": "Warner Chappell Music",
+      "role": "Senior Manager, Creative Services",
+      "url": "https://wmg.wd1.myworkdayjobs.com/en-US/WMGUS/job/USA---Los-Angeles---777-S-Santa-Fe-Ave/Senior-Manager--Creative-Services_R-027646"
+    }
+  ]
+}

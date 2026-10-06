@@ -1,11 +1,10 @@
 ---
-skill_id: royalty-readiness
-title: Royalty & PRO Readiness
-owner_agent: legal-business-setup-agent / distribution-manager
-version: 1.0
-output_schema: schemas/agent-output.schema.json
+name: royalty-readiness
+display_name: Royalty Readiness
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # SKILL.md — Royalty & PRO Readiness
 
 ## Purpose
@@ -41,3 +40,10 @@ pro_registration=none; release in 2 weeks
 ```
 {next_action: 'Register with BMI or ASCAP this week (free for artists) — link: bmi.com / ascap.com'}
 ```
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

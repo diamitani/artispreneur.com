@@ -1,62 +1,10 @@
 ---
 name: create-an-epk
-title: "EPK Builder"
-owner_agent: epk-builder
-desk: press
-category: "Studio"
-price: "$29"
-minutes: 25
-version: "2.0.0"
-output_schema: schemas/project.schema.json
-formats:
-  - html
-  - pdf
-  - md
-  - word
-tools:
-  - get_epk_variant_spec
-  - validate_epk
-  - create_document
-  - generate_pdf
-  - generate_md
-  - generate_html
-  - generate_design_system
-  - extract_metadata
-  - extract_link_contents
-  - analyze_link_contents
-  - compile_submission_data
-  - create_discography
-  - generate_bio
-  - generate_social_media_score
-  - generate_engagement_score
-  - analyze_music_theme
-  - analyze_social_media_data
-  - generate_epk
-  - deploy_to_vercel
-gateway_model: openai/gpt-4o-mini
-mcp_integrations:
-  - composio
-  - canva
-  - vercel
-  - spotify
-  - youtube
-  - soundcloud
-  - instagram
-  - tiktok
-  - x
-  - apple_music
-  - pandora
-  - dsp
-  - drive
-jev_evaluation:
-  department: epk_builder
-  intent_confidence_threshold: 0.80
-  needs_sandbox: true
-  has_unverified_claims: true
-  requires_pro: false
-  system_one_prompt: "Does the user prompt intend to execute epk builder (create-an-epk)?"
+display_name: Create An Epk
+version: 0.1.0
+category: music-industry/skills
+requires_approval: false
 ---
-
 # EPK Builder — Artispreneur Skill Package (v2.0)
 
 > **Tagline:** Generate a complete professional electronic press kit — HTML, PDF, Markdown, or DOCX (Word) — from user inputs, music links, social media, press, and brand assets.
@@ -211,3 +159,10 @@ The agent executes the required tool calls (extract_metadata, compile_submission
 
 ---
 *Artispreneur Skill Specification · Version 2.0.0 · Art Means Business.*
+
+
+## Guardrails
+- Strictly adhere to verified artist data.
+- Never perform irreversible side effects without user confirmation.
+- Always include relevant professional disclaimers where applicable.
+

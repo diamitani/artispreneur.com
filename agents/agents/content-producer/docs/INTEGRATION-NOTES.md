@@ -1,0 +1,20 @@
+# Integration Notes — Content Producer
+
+## Harness Binding
+This agent package conforms to the Artispreneur Multi-Agent System (AGENTS_MASTER.md).
+- **Orchestrator Parent:** `artist-success-orchestrator`
+- **Web App Desk:** `Content & Social`
+- **Output Schema:** Conforms to `schemas/agent-output.schema.json`
+
+## Invocation Example
+```typescript
+import { runPipeline } from './src/orchestrator.js';
+
+const result = await runPipeline({
+  jobId: 'uuid',
+  tenantId: 'tenant-123',
+  artistId: 'artist-456',
+  intake: { intent: 'Execute Content Producer task' }
+});
+console.log(result.nextAction);
+```

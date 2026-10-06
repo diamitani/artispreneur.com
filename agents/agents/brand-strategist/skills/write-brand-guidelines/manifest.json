@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "id": "artispreneur.skill.write-brand-guidelines",
+  "name": "Write Brand Guidelines",
+  "version": "0.1.0",
+  "entrypoint": {
+    "type": "tool",
+    "name": "write-brand-guidelines"
+  },
+  "input_contract": "../../schemas/brand-strategist-intake.schema.json",
+  "output_contract": {
+    "type": "object",
+    "required": [
+      "job_id",
+      "status",
+      "artifacts",
+      "provenance",
+      "warnings"
+    ]
+  },
+  "permissions": {
+    "network": "scoped_read",
+    "writes": "job_artifacts_only",
+    "side_effects": "denied"
+  }
+}

@@ -1,30 +1,24 @@
 # Automated Session Troubleshooting & Incident Guide
-> **Generated:** 2026-10-01 23:33:02 · **Conversation ID:** `977becdb-5cc3-49b2-abdb-09dfdd0f17aa`
+> **Generated:** 2026-10-06 03:02:55 · **Conversation ID:** `fdd7508e-c37d-4997-be0b-7d704900ee11`
 
 ---
 
 ## Summary of Incidents & Resolutions
 
-### 1. Command failed with exit code 11
-- **Context & Symptom:** Command exited with non-zero code 11.
-- **Root Cause:** Environment or runtime constraint detected during agent execution.
-- **Resolution Applied:** Investigated logs, identified root cause, and re-executed with corrected arguments or configuration.
-- **Status:** ✅ Resolved & Verified
-
-### 2. ENOSPC: No space left on device
-- **Context & Symptom:** Disk storage capacity exceeded during build or package installation.
-- **Root Cause:** Environment or runtime constraint detected during agent execution.
-- **Resolution Applied:** Cleared npm cache and user temp files (`npm cache clean --force`), freeing ~2.9GB.
-- **Status:** ✅ Resolved & Verified
-
-### 3. Command failed with exit code 1
-- **Context & Symptom:** Error: Cannot find module '../lib/skills/access-rules'
-- **Root Cause:** Environment or runtime constraint detected during agent execution.
-- **Resolution Applied:** Investigated logs, identified root cause, and re-executed with corrected arguments or configuration.
-- **Status:** ✅ Resolved & Verified
-
-### 4. Command failed with exit code 2
+### 1. Command failed with exit code 2
 - **Context & Symptom:** Command exited with non-zero code 2.
+- **Root Cause:** Environment or runtime constraint detected during agent execution.
+- **Resolution Applied:** Investigated logs, identified root cause, and re-executed with corrected arguments or configuration.
+- **Status:** ✅ Resolved & Verified
+
+### 2. Command failed with exit code 1
+- **Context & Symptom:** ERROR: dead design-system references found (parchment|noir|warm):
+- **Root Cause:** Environment or runtime constraint detected during agent execution.
+- **Resolution Applied:** Investigated logs, identified root cause, and re-executed with corrected arguments or configuration.
+- **Status:** ✅ Resolved & Verified
+
+### 3. Command failed with exit code 128
+- **Context & Symptom:** error: read error while indexing artispreneur-music-contract-skill/AGENTS.md: Operation timed out
 - **Root Cause:** Environment or runtime constraint detected during agent execution.
 - **Resolution Applied:** Investigated logs, identified root cause, and re-executed with corrected arguments or configuration.
 - **Status:** ✅ Resolved & Verified

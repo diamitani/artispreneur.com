@@ -6,9 +6,10 @@ import { List, X } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { BrandLockup } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
+import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 
 /** Public navigation (IA v2). Mirrors the app's sections in public terms. */
-const NAV = [
+const ALL_NAV = [
   { label: "How it works", href: "/#how" },
   { label: "Tools", href: "/services" },
   { label: "Prompts", href: "/prompts" },
@@ -17,6 +18,8 @@ const NAV = [
   { label: "Academy", href: "/academy" },
   { label: "Pricing", href: "/pricing" },
 ];
+
+const NAV = ALL_NAV.filter((item) => ARTIST_DIRECTORY_LISTED || item.href !== "/artists");
 
 export function SiteHeader() {
   const pathname = usePathname() ?? "/";

@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "id": "artispreneur.epk-agent",
+  "name": "Artispreneur EPK Agent",
+  "version": "0.1.0",
+  "description": "Creates evidence-aware HTML/PDF artist electronic press kits from submissions, uploads, and authorized music/social/press data.",
+  "entrypoint": {
+    "type": "http",
+    "openapi": "api/openapi.yaml",
+    "base_path": "/v1/epk"
+  },
+  "capabilities": [
+    "intake_compilation",
+    "music_metadata",
+    "music_analysis",
+    "social_analysis",
+    "press_analysis",
+    "discography",
+    "bio_generation",
+    "design_system",
+    "html_render",
+    "pdf_render",
+    "approval_gated_deploy"
+  ],
+  "inputs": {
+    "schema": "schemas/epk-intake.schema.json",
+    "files": [
+      "images",
+      "logos",
+      "press_clippings",
+      "riders",
+      "artist_assets"
+    ]
+  },
+  "outputs": [
+    "master.md",
+    "enhanced.md",
+    "bio-short.md",
+    "bio-long.md",
+    "discography.csv",
+    "social-score.json",
+    "press-summary.md",
+    "design-system.json",
+    "epk.html",
+    "epk.pdf",
+    "provenance.json"
+  ],
+  "permissions": {
+    "default": "deny",
+    "network": "scoped",
+    "filesystem": "workspace_scoped",
+    "external_writes": "approval_required",
+    "deployment": "approval_required"
+  },
+  "skills": [
+    "format-inputs",
+    "extract-music-metadata",
+    "analyze-music-theme",
+    "extract-social-data",
+    "calculate-engagement-score",
+    "analyze-link-contents",
+    "create-discography",
+    "compile-data",
+    "generate-bio",
+    "generate-design-system",
+    "generate-epk"
+  ],
+  "subagents": [
+    "intake-compiler",
+    "metadata-specialist",
+    "music-analyst",
+    "social-analyst",
+    "press-analyst",
+    "discography-builder",
+    "bio-writer",
+    "design-director",
+    "epk-renderer",
+    "quality-reviewer",
+    "deployment-manager"
+  ],
+  "security": {
+    "secret_policy": "environment_or_secret_manager_only",
+    "pii_policy": "least_privilege_and_publication_allowlist",
+    "audit_log": true
+  },
+  "compatibility": {
+    "harness": "portable",
+    "mcp": "Model Context Protocol",
+    "runtime": "node>=20"
+  }
+}

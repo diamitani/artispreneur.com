@@ -1,4 +1,4 @@
-// Typed contracts adapted from the ROSTR framework for Artispreneur's in-app harness.
+import { z } from "zod";
 
 export type NpaoClass = "necessity" | "priority" | "anxiety" | "opportunity";
 
@@ -8,6 +8,28 @@ export interface SkillMeta {
   price_usd: number;
   vertical: string;
   version: string;
+}
+
+export const ManifestSchema = z.object({
+  version: z.literal(1),
+  projectId: z.string().min(1),
+  agentId: z.string().min(1),
+  goal: z.string().min(1),
+  completionCriteria: z.array(z.string()).min(1),
+  escalationPolicy: z.enum(["require-approval", "human-in-loop", "autonomous"]),
+  allowedTools: z.array(z.string()),
+  deniedTools: z.array(z.string()),
+  maxSteps: z.number().int().min(1).max(100),
+  retrievedContext: z.string().default(""),
+  model: z.string().default("openai/gpt-4o"),
+});
+
+export interface ReadinessAudit {
+  score: number; // 0 to 100
+  foundationWhole: boolean; // W === 1.00
+  missingPrerequisites: string[];
+  blockers: string[];
+  recommendedMultipliers: string[];
 }
 
 export interface AgentDef {
@@ -44,16 +66,16 @@ export interface Manifest {
   /** The compiler contract; incompatible versions fail closed. */
   version: 1;
   completionCriteria: string[];
-  escalationPolicy: "require-approval" | "human-in-loop";
+  escalationPolicy: "require-approval" | "human-in-loop" | "autonomous";
   deniedTools: string[];
-  memoryScope: "session" | "project";
+  memoryScope?: "session" | "project";
   projectId: string;
   agentId: string;
   skillName?: string;
   goal: string;
-  skillText: string;
+  skillText?: string;
   retrievedContext: string;
-  constraints: string[];
+  constraints?: string[];
   allowedTools: string[];
   maxSteps: number;
   model?: string;
@@ -112,3 +134,23 @@ export type SseEvent = {
   text?: string;
   data?: unknown;
 };
+
+/** agents/<slug>/manifest.json — the per-agent contract (Rostr v2 one structure). */
+export interface AgentManifest {
+  projectId: "artispreneur";
+  skillName: string;
+  allowedTools: string[];
+  maxSteps: number;
+  completionCriteria: string[];
+  needsApproval: string[];
+}
+
+/** One agent folder compiled by scripts/build-agents.ts. */
+export interface RostrAgentDef {
+  slug: string;
+  /** agents/<slug>/instructions.md — identity, voice, boundaries. */
+  instructions: string;
+  /** agents/<slug>/skills/<skillName>.md — the playbook for skillName. */
+  playbook: string;
+  manifest: AgentManifest;
+}
