@@ -1,5 +1,9 @@
 import { CatalogTrack } from "@/components/catalog/types";
 
+export function finiteInput(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const n = Number(value); return Number.isFinite(n) && n >= 0 ? n : null;
+}
 function escapeCsvField(val: unknown): string {
   if (val === null || val === undefined) return "";
   const str = String(val);
@@ -14,43 +18,18 @@ function escapeCsvField(val: unknown): string {
  * streaming counts, rights ownership percentage, and sync pre-clearance.
  */
 export function estimateTrackValuation(track: CatalogTrack): {
-  estimatedAnnualRoyaltiesUsd: number;
-  catalogueValuationUsd: number;
-  valuationMultiple: number;
+  estimatedAnnualRoyaltiesUsd: number | null;
+  catalogueValuationUsd: number | null;
+  valuationMultiple: number | null;
 } {
-  const metadata = (track.metadata as Record<string, any>) || {};
-  const streams = Number(metadata.stream_count || metadata.streams || 15000);
-  const avgPayoutPerStream = 0.0038; // standard blended DSP payout rate (~$3,800 per 1M streams)
-  const annualGross = streams * avgPayoutPerStream;
-
-  // Master & publishing ownership factor (0.0 to 1.0)
-  const splits = metadata.splits || [];
-  const artistName = metadata.artist || "";
-  let masterShare = 1.0;
-  let pubShare = 1.0;
-
-  if (splits.length > 0) {
-    const artistSplit = splits.find(
-      (s: any) =>
-        s.name?.toLowerCase().includes(artistName.toLowerCase()) ||
-        s.role?.toLowerCase().includes("artist")
-    );
-    if (artistSplit) {
-      masterShare = (artistSplit.master || 100) / 100;
-      pubShare = (artistSplit.publishing || 100) / 100;
-    }
-  }
-
-  const ownedGross = annualGross * ((masterShare + pubShare) / 2);
-
-  // Industry catalogue sales multiples typically range 8x - 14x for high-quality synced masters
-  const valuationMultiple = track.sync_ready ? 12 : 9;
-  const catalogueValuationUsd = Math.round(ownedGross * valuationMultiple);
-
+  // Missing data is unknown, never an invented stream count or ownership share.
+  const metadata = (track.metadata as Record<string, unknown>) || {};
+  const annual = finiteInput(metadata.annual_royalties_usd);
+  const multiple = finiteInput(metadata.valuation_multiple);
   return {
-    estimatedAnnualRoyaltiesUsd: Math.round(ownedGross),
-    catalogueValuationUsd,
-    valuationMultiple,
+    estimatedAnnualRoyaltiesUsd: annual,
+    catalogueValuationUsd: annual !== null && multiple !== null ? Math.round(annual * multiple) : null,
+    valuationMultiple: multiple,
   };
 }
 
@@ -93,9 +72,9 @@ export function generateCatalogueCsv(tracks: CatalogTrack[]): string {
     "Completeness Score %",
     "Sync Pre-Cleared",
     "Copyright Alert",
-    "Est. Stream Count",
-    "Est. Annual Earnings ($)",
-    "Est. Catalogue Valuation ($)",
+    "Reported Stream Count",
+    "Reported Annual Royalties ($)",
+    "Illustrative Value ($)",
     "Vault Audio URL",
     "Catalogue Track ID",
     "Created At",
@@ -111,14 +90,14 @@ export function generateCatalogueCsv(tracks: CatalogTrack[]): string {
     const valuation = estimateTrackValuation(t);
 
     // Format Duration
-    const durSec = t.duration_seconds || 0;
-    const durMin = Math.floor(durSec / 60);
-    const durRemSec = Math.floor(durSec % 60);
-    const formattedLength = durSec > 0 ? `${durMin}:${durRemSec < 10 ? "0" : ""}${durRemSec}` : "--:--";
+    const durSec = t.duration_seconds;
+    const durMin = Math.floor((durSec ?? 0) / 60);
+    const durRemSec = Math.floor((durSec ?? 0) % 60);
+    const formattedLength = (durSec ?? 0) > 0 ? `${durMin}:${durRemSec < 10 ? "0" : ""}${durRemSec}` : "--:--";
 
     // Frequency
-    const sampleRateHz = meta.sample_rate || 44100;
-    const formattedFreq = `${(sampleRateHz / 1000).toFixed(1)} kHz`;
+    const sampleRateHz = finiteInput(meta.sample_rate ?? meta.frequency);
+    const formattedFreq = sampleRateHz === null ? "" : `${(sampleRateHz / 1000).toFixed(1)} kHz`;
 
     // Features, Producers, Writers
     const features = meta.features ? (Array.isArray(meta.features) ? meta.features.join(", ") : meta.features) : "";
@@ -148,7 +127,7 @@ export function generateCatalogueCsv(tracks: CatalogTrack[]): string {
 
     return [
       escapeCsvField(t.title),
-      escapeCsvField(meta.artist || "Independent Artist"),
+      escapeCsvField(meta.artist ?? ""),
       escapeCsvField(features),
       escapeCsvField(producers),
       escapeCsvField(writers),
@@ -158,28 +137,28 @@ export function generateCatalogueCsv(tracks: CatalogTrack[]): string {
       escapeCsvField(t.bpm || ""),
       escapeCsvField(t.musical_key || ""),
       escapeCsvField(formattedFreq),
-      escapeCsvField(meta.bit_depth ? `${meta.bit_depth}-bit` : "16-bit"),
-      escapeCsvField(t.audio_format || "mp3"),
+      escapeCsvField(meta.bit_depth ? `${meta.bit_depth}-bit` : ""),
+      escapeCsvField(t.audio_format ?? ""),
       escapeCsvField(formattedLength),
       escapeCsvField(durSec),
-      escapeCsvField(meta.style || "Modern"),
-      escapeCsvField(t.primary_genre || "Hip-Hop / Rap"),
+      escapeCsvField(meta.style ?? ""),
+      escapeCsvField(t.primary_genre ?? ""),
       escapeCsvField(t.isrc || ""),
       escapeCsvField(meta.upc || ""),
-      escapeCsvField(pubSplits.reduce((acc: number, p: any) => acc + (p.total_composition_share_percent || 0), 0) || 100),
-      escapeCsvField(pubCollabsStr || `${meta.artist || "Independent Artist"} (100%)`),
-      escapeCsvField(masterSplits.reduce((acc: number, m: any) => acc + (m.ownership_percent || 0), 0) || 100),
-      escapeCsvField(masterCollabsStr || `${meta.artist || "Independent Artist"} (100%)`),
+      escapeCsvField(pubSplits.length ? pubSplits.reduce((acc: number, p: any) => acc + (p.total_composition_share_percent ?? 0), 0) : splits.length ? splits.reduce((acc: number, p: any) => acc + (p.publishing ?? 0), 0) : null),
+      escapeCsvField(pubCollabsStr),
+      escapeCsvField(masterSplits.length ? masterSplits.reduce((acc: number, m: any) => acc + (m.ownership_percent ?? 0), 0) : splits.length ? splits.reduce((acc: number, m: any) => acc + (m.master ?? 0), 0) : null),
+      escapeCsvField(masterCollabsStr),
       escapeCsvField(prodAgreements),
       escapeCsvField(wfhAgreements),
       escapeCsvField(songAgreements),
       escapeCsvField(labelAgreements),
       escapeCsvField(t.completeness_score ?? 0),
-      escapeCsvField(t.sync_ready ? "YES" : "NO"),
-      escapeCsvField(t.copyright_alert ? "ALERT" : "CLEAR"),
-      escapeCsvField(meta.stream_count || 15000),
-      escapeCsvField(`$${valuation.estimatedAnnualRoyaltiesUsd.toLocaleString()}`),
-      escapeCsvField(`$${valuation.catalogueValuationUsd.toLocaleString()}`),
+      escapeCsvField(t.sync_ready === null ? "UNKNOWN" : t.sync_ready ? "YES" : "NO"),
+      escapeCsvField(t.copyright_alert === null ? "UNKNOWN" : t.copyright_alert ? "ALERT" : "No alert recorded"),
+      escapeCsvField(finiteInput(meta.stream_count ?? meta.streams)),
+      escapeCsvField(valuation.estimatedAnnualRoyaltiesUsd === null ? "" : `$${valuation.estimatedAnnualRoyaltiesUsd.toLocaleString()}`),
+      escapeCsvField(valuation.catalogueValuationUsd === null ? "" : `$${valuation.catalogueValuationUsd.toLocaleString()}`),
       escapeCsvField(t.audio_file_url || ""),
       escapeCsvField(t.id),
       escapeCsvField(t.created_at),
