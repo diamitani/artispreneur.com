@@ -152,6 +152,7 @@ const ENDPOINT_LIMITS: Record<string, { minute: number; hour: number }> = {
   "integrations-connect": { minute: 10, hour: 100 },
   "integrations-catalog": { minute: 30, hour: 300 },
   "agent-actions": { minute: 20, hour: 200 },
+  submissions: { minute: 30, hour: 300 },
   // Custom GPT connection: reads and saves of documents.
   gpt: { minute: 30, hour: 300 },
   "gpt-key": { minute: 5, hour: 20 },

@@ -35,9 +35,11 @@ import {
 } from "./tools";
 import {
   CONTACTS_TOOL_NAME,
+  SUBMISSIONS_TOOL_NAME,
   FIND_APP_ACTIONS_TOOL_NAME,
   RUN_APP_ACTION_TOOL_NAME,
   createContactsTool,
+  createSubmissionsTool,
   createFindAppActionsTool,
   createRunAppActionTool,
 } from "./app-tools";
@@ -324,6 +326,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
             [SUB_AGENT_TOOL_NAME]: createSubAgentTool(skillGate),
             // The contacts CRM: the system of record for outreach.
             [CONTACTS_TOOL_NAME]: createContactsTool({ sb: skillGate.sb, userId: user.id }),
+            [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: skillGate.sb, userId: user.id }),
           }
         : {}),
       // Connected apps (Gmail, Drive, Calendar, socials...). Reads run now;

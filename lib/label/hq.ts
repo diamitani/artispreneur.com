@@ -6,6 +6,7 @@
  *   followUpsDue     people waiting on a follow-up, oldest first
  *   pendingApprovals things the team prepared that need the artist's OK
  *   recentActivity   what the team actually did, newest first
+ *   deadlinesSoon    submissions due in the next 14 days, soonest first
  *
  * Pure and client-safe so it can be unit tested.
  */
@@ -17,6 +18,7 @@ import {
   type ContactStage,
 } from "@/lib/contacts";
 import { ACTION_TTL_MS, type ActionStatus } from "@/lib/integrations/actions";
+import { OPEN_STATUSES, upcomingDeadlines, type ArtistSubmission } from "@/lib/submissions";
 
 export interface HqAction {
   id: string;
@@ -38,6 +40,9 @@ export interface HqView {
   followUpsDue: ArtistContact[];
   pendingApprovals: HqAction[];
   recentActivity: HqAction[];
+  deadlinesSoon: ArtistSubmission[];
+  /** Submissions the artist still means to apply for. */
+  openSubmissions: number;
   /** Pitches that went out in the last 30 days (from the action log). */
   sentLast30Days: number;
   /** True when there's nothing yet, so Home can show a starter prompt. */
@@ -47,8 +52,12 @@ export interface HqView {
 /** "Not a fit" is history, not pipeline, so it isn't shown as a column. */
 const PIPELINE_STAGES = CONTACT_STAGES.filter((s) => s !== "dead");
 
-export function buildHq(input: { contacts: ArtistContact[]; actions: HqAction[] }, now = new Date()): HqView {
+export function buildHq(
+  input: { contacts: ArtistContact[]; actions: HqAction[]; submissions?: ArtistSubmission[] },
+  now = new Date(),
+): HqView {
   const { contacts, actions } = input;
+  const submissions = input.submissions ?? [];
 
   const pipeline = PIPELINE_STAGES.map((stage) => ({
     stage,
@@ -83,6 +92,8 @@ export function buildHq(input: { contacts: ArtistContact[]; actions: HqAction[] 
     pendingApprovals,
     recentActivity,
     sentLast30Days,
-    empty: contacts.length === 0 && actions.length === 0,
+    deadlinesSoon: upcomingDeadlines(submissions, now).slice(0, 5),
+    openSubmissions: submissions.filter((s) => OPEN_STATUSES.includes(s.status)).length,
+    empty: contacts.length === 0 && actions.length === 0 && submissions.length === 0,
   };
 }

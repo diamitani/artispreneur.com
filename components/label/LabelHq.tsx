@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Bell, CheckCircle, PaperPlaneTilt, WarningCircle } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, Bell, CalendarCheck, CheckCircle, PaperPlaneTilt, WarningCircle } from "@phosphor-icons/react/dist/ssr";
 import type { HqView } from "@/lib/label/hq";
 
 /** Plain app names for the activity list. */
@@ -32,7 +32,8 @@ export function LabelHq({ view }: { view: HqView }) {
         <h2 className="mt-1 font-display text-xl font-bold text-ink">Start working your contacts</h2>
         <p className="mt-1 max-w-2xl text-sm text-ink-soft">
           Every venue, journalist, curator and brand you reach out to gets tracked here: who you pitched, who replied and
-          who needs a follow-up. Your Outreach Team can find the right people and write the emails for you to approve.
+          who needs a follow-up, plus the festivals, contests and grants you&apos;re applying for and their deadlines. Your
+          Outreach Team can find the right people and write the emails for you to approve.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link
@@ -76,10 +77,11 @@ export function LabelHq({ view }: { view: HqView }) {
         ))}
       </ol>
       <p className="mt-2 text-xs text-ink-faint">
-        {view.totalContacts} contact{view.totalContacts === 1 ? "" : "s"} · {view.sentLast30Days} sent by your team in the last 30 days
+        {view.totalContacts} contact{view.totalContacts === 1 ? "" : "s"} · {view.sentLast30Days} sent by your team in the last 30 days ·{" "}
+        {view.openSubmissions} submission{view.openSubmissions === 1 ? "" : "s"} to apply for
       </p>
 
-      <div className="mt-5 grid gap-4 lg:grid-cols-3">
+      <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {/* Waiting for your OK */}
         <div className="rounded-ap border border-line p-4">
           <h3 className="flex items-center gap-2 text-sm font-bold text-ink">
@@ -126,6 +128,28 @@ export function LabelHq({ view }: { view: HqView }) {
               </li>
             </ul>
           )}
+        </div>
+
+        {/* Deadlines coming up */}
+        <div className="rounded-ap border border-line p-4">
+          <h3 className="flex items-center gap-2 text-sm font-bold text-ink">
+            <CalendarCheck className="h-4 w-4 text-brand" weight="fill" /> Deadlines coming up
+          </h3>
+          {view.deadlinesSoon.length === 0 ? (
+            <p className="mt-2 text-sm text-ink-faint">Nothing due in the next 2 weeks.</p>
+          ) : (
+            <ul className="mt-2 space-y-2">
+              {view.deadlinesSoon.map((s) => (
+                <li key={s.id} className="text-sm">
+                  <span className="block font-semibold text-ink">{s.title}</span>
+                  <span className="block text-xs text-ink-faint">Due {s.deadline}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link href="/app/workspace?tab=submissions" className="mt-2 inline-block text-sm font-semibold text-brand hover:underline">
+            All submissions
+          </Link>
         </div>
 
         {/* What your team did */}

@@ -22,7 +22,8 @@ export type SkillTool =
   | "build_complete_epk"
   | "manage_contacts"
   | "find_app_actions"
-  | "run_app_action";
+  | "run_app_action"
+  | "manage_submissions";
 
 export type SkillIcon =
   | "id" | "building" | "bank" | "vault" | "receipt" | "calculator" | "chart" | "presentation"

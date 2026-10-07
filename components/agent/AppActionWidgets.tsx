@@ -3,6 +3,7 @@
 import { makeAssistantToolUI } from "@assistant-ui/react";
 import {
   AddressBook,
+  CalendarCheck,
   CheckCircle,
   MagnifyingGlass,
   PaperPlaneTilt,
@@ -301,6 +302,42 @@ export const ContactsToolUI = makeAssistantToolUI<ContactsArgs, ContactsResult>(
     }
     return (
       <Chip running={running} icon={<AddressBook className="size-3.5 text-brand" weight="bold" />}>
+        {label}
+      </Chip>
+    );
+  },
+});
+
+/* ------------------------------------------------------------------ */
+/* manage_submissions                                                   */
+/* ------------------------------------------------------------------ */
+
+interface SubmissionsArgs {
+  action?: "list" | "add" | "update";
+  submission?: { title?: string };
+}
+interface SubmissionsResult {
+  count?: number;
+  added?: boolean;
+  updated?: boolean;
+  submission?: { title?: string };
+  error?: string;
+}
+
+export const SubmissionsToolUI = makeAssistantToolUI<SubmissionsArgs, SubmissionsResult>({
+  toolName: "manage_submissions",
+  render: ({ args, result, status }) => {
+    const running = status?.type === "running" || !result;
+    const what = result?.submission?.title ?? args?.submission?.title;
+    let label: React.ReactNode = "Checking your submissions…";
+    if (!running) {
+      if (result?.error) label = "Submissions aren't available right now";
+      else if (result?.added) label = <>Added <b className="text-ink">{what}</b> to your submissions</>;
+      else if (result?.updated) label = <>Updated <b className="text-ink">{what}</b></>;
+      else label = <>Checked your submissions{typeof result?.count === "number" ? ` · ${result.count} found` : ""}</>;
+    }
+    return (
+      <Chip running={running} icon={<CalendarCheck className="size-3.5 text-brand" weight="bold" />}>
         {label}
       </Chip>
     );

@@ -59,3 +59,17 @@ test("a brand new artist gets the empty starter view", () => {
   assert.equal(v.empty, true);
   assert.equal(v.followUpsDue.length, 0);
 });
+
+test("deadlines coming up come from open submissions", () => {
+  const sub = (id: string, status: "idea" | "submitted", deadline: string) => ({
+    id, title: id, kind: "festival" as const, url: null, deadline, fee: null, status, submittedAt: null, notes: null, updatedAt: "",
+  });
+  const v = buildHq({
+    contacts: [],
+    actions: [],
+    submissions: [sub("fest", "idea", "2026-10-10"), sub("sent", "submitted", "2026-10-09"), sub("far", "idea", "2027-01-01")],
+  }, NOW);
+  assert.deepEqual(v.deadlinesSoon.map((s) => s.id), ["fest"]);
+  assert.equal(v.openSubmissions, 2);
+  assert.equal(v.empty, false);
+});

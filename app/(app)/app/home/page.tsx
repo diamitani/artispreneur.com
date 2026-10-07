@@ -15,6 +15,7 @@ import { countArtistContracts } from "@/lib/vault/contracts";
 import { contactFromRow, type ArtistContact } from "@/lib/contacts";
 import { listRecentActions } from "@/lib/integrations/server";
 import { buildHq, type HqAction } from "@/lib/label/hq";
+import { submissionFromRow, type ArtistSubmission } from "@/lib/submissions";
 import { LabelHq } from "@/components/label/LabelHq";
 
 export const metadata: Metadata = {
@@ -31,6 +32,7 @@ export default async function HomePage() {
   let songCount: number | null = null; // null = could not load, which is not the same as zero
   let contacts: ArtistContact[] = [];
   let actions: HqAction[] = [];
+  let submissions: ArtistSubmission[] = [];
 
   if (isSupabaseConfigured()) {
     try {
@@ -39,7 +41,7 @@ export default async function HomePage() {
       } = await createServerAuthClient().auth.getUser();
       if (user) {
         const sb = createServiceClient();
-        const [lib, profile, songs, contracts, contactRows, recent] = await Promise.all([
+        const [lib, profile, songs, contracts, contactRows, recent, submissionRows] = await Promise.all([
           listLibrary(sb, user.id),
           sb.from("profiles").select("intake").eq("user_id", user.id).maybeSingle(),
           sb.from("catalog_tracks").select("id", { count: "exact", head: true }).eq("user_id", user.id),
@@ -47,11 +49,13 @@ export default async function HomePage() {
           // Label HQ reads the system of record. Missing tables just mean empty.
           sb.from("artist_contacts").select("*").eq("user_id", user.id).limit(500),
           listRecentActions(sb, user.id, 50).catch(() => ({ rows: [], missing: true })),
+          sb.from("artist_submissions").select("*").eq("user_id", user.id).limit(500),
         ]);
         library = lib;
         songCount = songs.error ? null : songs.count ?? 0;
         contractCount = contracts;
         contacts = (contactRows.data ?? []).map(contactFromRow);
+        submissions = (submissionRows.data ?? []).map(submissionFromRow);
         actions = recent.rows.map((r) => ({
           id: r.id,
           summary: r.summary,
@@ -69,7 +73,7 @@ export default async function HomePage() {
   }
 
   const view = buildHome(factsFromLibrary(library, hasRecord));
-  const hq = buildHq({ contacts, actions });
+  const hq = buildHq({ contacts, actions, submissions });
   const doneCount = view.foundation.filter((f) => f.done).length;
 
   return (
