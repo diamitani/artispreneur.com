@@ -54,9 +54,8 @@ export const PARTNERS: Partner[] = [
 
   // ── Entity (optional) ──
   { id: "rocketlawyer", name: "Rocket Lawyer", step: "entity", url: "https://www.rocketlawyer.com/", blurb: "Forms your LLC plus legal documents and on-demand attorney help.", kind: "partner", affiliateEnv: "AFFILIATE_URL_ROCKETLAWYER" },
-  { id: "zenbusiness", name: "ZenBusiness", step: "entity", url: "https://www.zenbusiness.com/", blurb: "Guided LLC filing with yearly compliance reminders.", kind: "partner", affiliateEnv: "AFFILIATE_URL_ZENBUSINESS" },
-  { id: "every", name: "Every", step: "entity", url: "https://www.every.io/", blurb: "Company formation bundled with banking, bookkeeping and taxes.", kind: "partner", affiliateEnv: "AFFILIATE_URL_EVERY" },
   { id: "legalzoom", name: "LegalZoom", step: "entity", url: "https://www.legalzoom.com/", blurb: "Filing plus legal documents and attorney plans.", kind: "partner", affiliateEnv: "AFFILIATE_URL_LEGALZOOM" },
+  { id: "every", name: "Every", step: "entity", url: "https://www.every.io/", blurb: "Company formation bundled with banking, bookkeeping and taxes.", kind: "partner", affiliateEnv: "AFFILIATE_URL_EVERY" },
 
   // ── Bank ──
   { id: "found", name: "Found", step: "bank", url: "https://found.com/", blurb: "Built for self-employed people. Tracks expenses and sets aside taxes.", kind: "partner", affiliateEnv: "AFFILIATE_URL_FOUND" },
