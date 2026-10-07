@@ -7,6 +7,7 @@ import {
   GraduationCap,
   IdentificationCard,
   ListChecks,
+  MusicNotes,
   Newspaper,
   PaperPlaneTilt,
   Robot,
@@ -18,6 +19,7 @@ import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS } from "@/lib/products";
 import { formatPrice } from "@/components/billing/format";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import { getSkills } from "@/lib/skills/catalog";
+import { DEFAULT_STORAGE_LIMITS, formatBytes } from "@/lib/catana/storage";
 import { Eyebrow } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
 
@@ -48,6 +50,7 @@ export default function MarketingHome() {
   const skillCount = getSkills().length;
   const allAccess = formatPrice(ALL_ACCESS_PRICE_CENTS);
   const label = formatPrice(LABEL_PRICE_CENTS);
+  const freeStorage = formatBytes(DEFAULT_STORAGE_LIMITS.free);
 
   return (
     <>
@@ -217,6 +220,31 @@ export default function MarketingHome() {
               <FolderOpen className="h-7 w-7 text-brand" />
               <h3 className="mt-4 font-display text-2xl font-bold text-ink">Your files</h3>
               <p className="mt-2 text-ink-soft">Every bio, contract, pitch and press kit you make, saved, dated and easy to find.</p>
+            </article>
+            <article className="ap-card p-7 md:col-span-6">
+              <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+                <div>
+                  <MusicNotes className="h-7 w-7 text-brand" />
+                  <h3 className="mt-4 font-display text-2xl font-bold text-ink">Your music catalogue</h3>
+                  <p className="mt-2 max-w-xl text-ink-soft">
+                    Upload your finished songs and keep every detail in one place: title, tempo, key, ISRC and who owns
+                    what. Or paste a YouTube or SoundCloud link and we fill in the basics for you.
+                  </p>
+                  <Link href="/intake" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
+                    Start your catalogue <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {[
+                    "Upload WAV, MP3 or FLAC",
+                    "Split sheets that add up to 100%",
+                    "Export to a spreadsheet",
+                    `${freeStorage} of storage, free`,
+                  ].map((x) => (
+                    <div key={x} className="rounded-xl border border-line bg-muted px-3 py-2.5 text-sm font-semibold text-ink">{x}</div>
+                  ))}
+                </div>
+              </div>
             </article>
             <article className="ap-stage rounded-ap p-7 text-white md:col-span-4">
               <Robot className="h-7 w-7 text-gold" />
