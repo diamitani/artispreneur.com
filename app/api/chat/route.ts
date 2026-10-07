@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createGateway } from "@ai-sdk/gateway";
+import { getUserKey } from "@/lib/ai/user-key";
+import { userModel, paidModel, providerError } from "@/lib/ai/provider";
 import { streamText, stepCountIs } from "ai";
 import {
   DIRECTORY_TOOL_NAME,
@@ -46,7 +47,8 @@ import { getTier } from "@/lib/entitlements";
 import { logRun, safeTokens } from "@/lib/cost";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
-import { checkAndReserveBudget, settleTokenUsage, CHAT_RESERVE_TOKENS } from "@/lib/budgets";
+import { CHAT_RESERVE_TOKENS } from "@/lib/budgets";
+import { reservePaidAi, settlePaidAi } from "@/lib/ai/paid-budget";
 import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
 import { agentModelId } from "@/lib/agent/model";
 import { buildDeskBrief } from "@/lib/desks/config";
@@ -59,6 +61,7 @@ import {
   recordAssistantTurn,
   recordUserTurn,
 } from "@/lib/desks/server";
+import { retrieveKeyword } from "@/lib/rag/retrieve";
 import { retrieve, formatRagContext, ragCitationSummary } from "@/lib/rag";
 
 interface IncomingMessage {
@@ -114,8 +117,14 @@ export async function POST(req: NextRequest) {
       { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
     );
   }
-  const budget = await checkAndReserveBudget(user.id, CHAT_RESERVE_TOKENS);
+  let credential;
+  try { credential = await getUserKey(user.id); }
+  catch { return NextResponse.json({ error: "Your key settings are unavailable. No AI credits were used." }, { status: 503 }); }
+  let settled = false;
+  const settle = async (actual: number) => { if (!credential && !settled) { settled = true; await settlePaidAi(user.id, CHAT_RESERVE_TOKENS, actual).catch(() => {}); } };
+  const budget = credential ? { allowed: true, storeError: false, needsKey: false } : await reservePaidAi(user.id, CHAT_RESERVE_TOKENS);
   if (!budget.allowed) {
+    if (budget.needsKey) return NextResponse.json({ error: "Free AI needs your own key. Add it in Settings, or choose an Artispreneur AI plan." }, { status: 402 });
     if (budget.storeError) {
       return NextResponse.json(
         {
@@ -126,7 +135,7 @@ export async function POST(req: NextRequest) {
       );
     }
     return NextResponse.json(
-      { error: "Daily token budget exhausted. Your budget resets tomorrow." },
+      { error: "Your plan's daily fair-use allowance was reached. It resets at 00:00 UTC." },
       { status: 429 },
     );
   }
@@ -135,7 +144,7 @@ export async function POST(req: NextRequest) {
   try {
     body = (await req.json()) as typeof body;
   } catch {
-    await settleTokenUsage(user.id, CHAT_RESERVE_TOKENS, 0);
+    await settle(0);
     return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 });
   }
 
@@ -144,7 +153,7 @@ export async function POST(req: NextRequest) {
     .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
 
   if (messages.length === 0) {
-    await settleTokenUsage(user.id, CHAT_RESERVE_TOKENS, 0);
+    await settle(0);
     return NextResponse.json({ error: "At least one message is required." }, { status: 400 });
   }
   const lastUserText = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
@@ -209,7 +218,7 @@ export async function POST(req: NextRequest) {
   let ragCitations: string[] = [];
   try {
     const deskForRag = deskKind.startsWith("desk:") ? deskKind.slice(5) : null;
-    const hits = await retrieve({
+    const hits = await (credential ? retrieveKeyword : retrieve)({
       query: lastUserText,
       topK: 6,
       desk: deskForRag,
@@ -229,7 +238,7 @@ export async function POST(req: NextRequest) {
   const apiKey = process.env.AI_GATEWAY_API_KEY;
 
   // --- Mock mode: honest placeholder, clearly labeled, no faked AI ---
-  if (!apiKey) {
+  if (!apiKey && !credential) {
     const text = MOCK_TEXT(lastUserText);
     await logRun({
       endpoint: "/api/chat",
@@ -241,7 +250,7 @@ export async function POST(req: NextRequest) {
       status: "complete",
       inputSummary: { messageCount: messages.length, ragCitations },
     });
-    await settleTokenUsage(user.id, CHAT_RESERVE_TOKENS, 0);
+    await settle(0);
     if (desk?.conversationId) {
       await recordAssistantTurn(desk.sb, user.id, desk.conversationId, text).catch(() => undefined);
     }
@@ -251,9 +260,9 @@ export async function POST(req: NextRequest) {
   }
 
   // --- Live mode: stream via AI Gateway ---
-  const modelId = agentModelId();
+  const modelId = credential ? (credential.provider === "google" ? "google/gemini-2.5-flash" : "openai/gpt-4o-mini") : agentModelId();
   try {
-    const gateway = createGateway({ apiKey });
+    const model = credential ? userModel(credential) : paidModel(modelId);
     // Directory search is tier-enforced server-side; without Supabase the
     // agent still chats, just without live directory data.
     const toolCtx = await getChatToolContext();
@@ -261,7 +270,7 @@ export async function POST(req: NextRequest) {
     const lastUser = [...messages].reverse().find((m) => m.role === "user");
     
     // TypeSafe AI Integration: Dual-pass evaluation for Department and Skill
-    const [jevResult, skillResult] = lastUser 
+    const [jevResult, skillResult] = lastUser && !credential 
       ? await Promise.all([
           evaluateArtistIntent(lastUser.content, userTier),
           evaluateSkillIntent(lastUser.content)
@@ -327,12 +336,16 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         : {}),
     };
     const result = await streamText({
-      model: gateway(modelId),
-      system: dynamicSystemPrompt,
+      model,
+      system: credential ? `${credential.provider === "google" ? SYSTEM_PROMPT : system}\nBYOK mode: Return a facts-only review draft. No tools are available. Never claim to save, send, publish, verify, pay or perform an action. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
       messages,
-      tools,
-      stopWhen: stepCountIs(10),
-      telemetry: { functionId: deskKind },
+      // BYOK is review-only. No helper models, paid sandbox or backend AI tools.
+      tools: credential ? {} : tools,
+      stopWhen: stepCountIs(credential ? 1 : 10),
+      maxOutputTokens: 1800,
+      // Do not export BYOK prompts, headers or credentials via telemetry.
+      telemetry: { functionId: deskKind, isEnabled: !credential },
+      onError: async () => { /* Keep the conservative reservation when usage is unknown. */ },
       // Fired when the stream finishes; the AI SDK awaits this before closing
       // the response, so the rows land reliably.
       onEnd: async ({ usage, steps }) => {
@@ -352,7 +365,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
             ragCitations,
           },
         });
-        await settleTokenUsage(user.id, CHAT_RESERVE_TOKENS, tokensIn + tokensOut);
+        await settle(tokensIn + tokensOut);
         if (desk?.conversationId) {
           const text = (steps ?? [])
             .map((s) => s.text?.trim())
@@ -364,10 +377,10 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         }
       },
     });
-    return result.toUIMessageStreamResponse({ headers: convHeaders });
+    return result.toUIMessageStreamResponse({ headers: convHeaders, onError: error => credential ? providerError(error).message : "AI request failed. Try again later." });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    console.error("[api/chat] gateway error:", message);
+    const safe = credential ? providerError(err) : { status: 502, message: "AI request failed. Try again later." };
+    const message = safe.message;
     await logRun({
       endpoint: "/api/chat",
       service: deskKind,
@@ -377,10 +390,10 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       status: "failed",
       inputSummary: { messageCount: messages.length, error: message.slice(0, 200) },
     });
-    await settleTokenUsage(user.id, CHAT_RESERVE_TOKENS, 0);
+    await settle(0);
     return NextResponse.json(
-      { error: `Chat backend failed: ${message}. Check your AI gateway key and try again.` },
-      { status: 502, headers: convHeaders },
+      { error: message },
+      { status: safe.status, headers: convHeaders },
     );
   }
 }
