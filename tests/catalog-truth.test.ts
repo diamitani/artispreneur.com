@@ -16,7 +16,7 @@ test('CSV never invents streams, ownership, technical metadata or valuation',()=
 });
 test('workbook has no invented split/signature/provider/verification receipts',()=>{
  const w=buildMasterCatalogueWorkbook([track]);const s=JSON.stringify(w);
- assert.doesNotMatch(s,/DistroKid|ASCAP|sha256-verified|sha256-agreement|env_0001|Artist Confirmed|Verified dual|100.00% Verified/);
+ assert.doesNotMatch(s,/44100|Hip-Hop \/ Rap|DistroKid|ASCAP|sha256-verified|sha256-agreement|env_0001|Artist Confirmed|Verified dual|100.00% Verified/);
  assert.match(s,/MISSING_PUB_SPLIT/);assert.match(s,/MISSING_MASTER_SPLIT/);assert.match(s,/Unknown \/ incomplete data/);
 });
 test('empty split pools are not complete and HTML identifies the unsigned draft',()=>{
