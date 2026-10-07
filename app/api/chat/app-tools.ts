@@ -40,10 +40,21 @@ import {
   isFollowUpDue,
   rowFromInput,
 } from "@/lib/contacts";
+import {
+  MAX_SUBMISSIONS_PER_USER,
+  SUBMISSION_KINDS,
+  SUBMISSION_STATUSES,
+  SubmissionCreateSchema,
+  SubmissionUpdateSchema,
+  submissionFromRow,
+  submissionRowFromInput,
+  upcomingDeadlines,
+} from "@/lib/submissions";
 
 export const FIND_APP_ACTIONS_TOOL_NAME = "find_app_actions";
 export const RUN_APP_ACTION_TOOL_NAME = "run_app_action";
 export const CONTACTS_TOOL_NAME = "manage_contacts";
+export const SUBMISSIONS_TOOL_NAME = "manage_submissions";
 
 export interface AppToolContext {
   userId: string;
@@ -255,6 +266,83 @@ export function createContactsTool(ctx: { sb: SupabaseClient; userId: string }) 
       if (error) return isMissingTable(error) ? notReady : { error: "Couldn't update the contact." };
       if (!data) return { error: "Contact not found." };
       return { updated: true, contact: contactFromRow(data) };
+    },
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Submissions tracker                                                  */
+/* ------------------------------------------------------------------ */
+
+const submissionInput = z.object({
+  title: z.string().max(160).optional().describe("The opportunity, e.g. 'SXSW 2027 showcase'"),
+  kind: z.enum(SUBMISSION_KINDS).optional().describe("festival, showcase, contest, playlist, blog, radio, grant, sync or other"),
+  url: z.string().max(500).optional().describe("Where to apply"),
+  deadline: z.string().max(10).optional().describe("YYYY-MM-DD"),
+  fee: z.number().min(0).max(10000).optional().describe("Entry fee in dollars (0 = free). Only a fee the artist or the official page states."),
+  status: z.enum(SUBMISSION_STATUSES).optional().describe("idea, preparing, submitted, accepted, declined or withdrawn"),
+  notes: z.string().max(2000).optional(),
+});
+
+export function createSubmissionsTool(ctx: { sb: SupabaseClient; userId: string }) {
+  const table = "artist_submissions";
+  const notReady = { error: "The submissions tracker isn't set up yet (database migration 026). Keep a list in a document for now." };
+  return tool({
+    description:
+      "The artist's submissions tracker: festivals, showcases, contests, playlist and blog submissions, radio, grants and sync briefs, with deadlines, fees and status. " +
+      "Check it before suggesting opportunities (skip what's already tracked), add the ones the artist wants to go for, and update status as they apply. " +
+      "Actions: list (optional upcoming_only for deadlines in the next 14 days), add (submission), update (id + fields). " +
+      "Never invent deadlines or fees; only record what the artist or the official page states. The artist submits each form themselves and pays any fee themselves.",
+    inputSchema: z.object({
+      action: z.enum(["list", "add", "update"]),
+      upcoming_only: z.boolean().optional().describe("list: only open items with a deadline in the next 14 days"),
+      id: z.string().uuid().optional().describe("update: the submission's id"),
+      submission: submissionInput.optional().describe("add/update: the fields to set"),
+    }),
+    execute: async ({ action, upcoming_only, id, submission }) => {
+      if (action === "list") {
+        const { data, error } = await ctx.sb
+          .from(table)
+          .select("*")
+          .eq("user_id", ctx.userId)
+          .order("updated_at", { ascending: false })
+          .limit(200);
+        if (error) return isMissingTable(error) ? notReady : { error: "Couldn't load submissions." };
+        let rows = (data ?? []).map(submissionFromRow);
+        if (upcoming_only) rows = upcomingDeadlines(rows);
+        return { count: rows.length, submissions: rows.slice(0, 50) };
+      }
+
+      if (action === "add") {
+        const parsed = SubmissionCreateSchema.safeParse(submission ?? {});
+        if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Submission is invalid." };
+        const { count, error: countError } = await ctx.sb.from(table).select("id", { count: "exact", head: true }).eq("user_id", ctx.userId);
+        if (countError) return isMissingTable(countError) ? notReady : { error: "Couldn't save the submission." };
+        if ((count ?? 0) >= MAX_SUBMISSIONS_PER_USER) return { error: `The tracker is full (${MAX_SUBMISSIONS_PER_USER}).` };
+        const { data, error } = await ctx.sb
+          .from(table)
+          .insert({ ...submissionRowFromInput(parsed.data), user_id: ctx.userId })
+          .select("*")
+          .single();
+        if (error || !data) return isMissingTable(error) ? notReady : { error: "Couldn't save the submission." };
+        return { added: true, submission: submissionFromRow(data) };
+      }
+
+      if (!id) return { error: "update needs the submission's id (list first)." };
+      const parsed = SubmissionUpdateSchema.safeParse(submission ?? {});
+      if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Submission is invalid." };
+      const changes = submissionRowFromInput(parsed.data);
+      if (Object.keys(changes).length === 0) return { error: "Nothing to update." };
+      const { data, error } = await ctx.sb
+        .from(table)
+        .update({ ...changes, updated_at: new Date().toISOString() })
+        .eq("id", id)
+        .eq("user_id", ctx.userId)
+        .select("*")
+        .maybeSingle();
+      if (error) return isMissingTable(error) ? notReady : { error: "Couldn't update the submission." };
+      if (!data) return { error: "Submission not found." };
+      return { updated: true, submission: submissionFromRow(data) };
     },
   });
 }
