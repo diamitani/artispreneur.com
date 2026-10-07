@@ -1,0 +1,14 @@
+import "server-only";
+import { createServiceClient } from "@/lib/supabase/server";
+import { checkAndReserveBudget } from "@/lib/budgets";
+import { aiAllowance } from "./entitlement";
+export async function reservePaidAi(userId: string, tokens: number) {
+  if (process.env.ARTISPRENEUR_BYOK_ENABLED !== "true") { const result = await checkAndReserveBudget(userId, tokens); return { ...result, needsKey: false }; }
+  try {
+    const cap = await aiAllowance(userId);
+    if (!cap) return { allowed: false, storeError: false, needsKey: true };
+    const { data, error } = await createServiceClient().rpc("ai_reserve_tokens", { p_user_id: userId, p_tokens: tokens, p_cap: cap });
+    if (error) throw new Error();
+    return { allowed: data === true, storeError: false, needsKey: false };
+  } catch { return { allowed: false, storeError: true, needsKey: false }; }
+}
