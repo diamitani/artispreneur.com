@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-10-05T00:51:50.869Z",
-  "corpusCount": 360,
+  "ranAt": "2026-10-07T13:33:21.191Z",
+  "corpusCount": 361,
   "method": "keyword",
   "passCount": 10,
   "total": 10,
@@ -144,7 +144,7 @@
       "topTitles": [
         "Skill: EPK Builder",
         "Skill: Booking Outreach",
-        "Booking Desk playbook",
+        "Booking Team playbook",
         "How to Promote Your Own Shows: Chapter 1: Introduction to Show Booking"
       ]
     },
@@ -165,9 +165,9 @@
         "academy__how-to-copyright-your-music__16"
       ],
       "topTitles": [
-        "Release Desk playbook",
+        "Release Team playbook",
         "Skill: Release Engine",
-        "Main Desk playbook",
+        "Home Base playbook",
         "How to Copyright Your Music: Chapter 3: How to Copyright Your Music: Choosing What to Copyright (Single Song vs. Album)"
       ]
     },
