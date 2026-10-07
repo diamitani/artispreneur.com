@@ -32,8 +32,13 @@ const nextConfig = {
     // they are easy to reverse); /app/epk, /app/catalog and /app/projects still work directly.
     const console = [
       { source: "/app/overview", destination: "/app/home" },
-      { source: "/app/agent-services", destination: "/app/marketplace" },
+      { source: "/app/agent-services", destination: "/app/shop" },
       { source: "/app/profile", destination: "/app/workspace?tab=record" },
+      // IA v3 (2026-10-06): Record + Library became The Artist Vault;
+      // Marketplace became The Artist Shop. Old links keep working.
+      { source: "/app/record", destination: "/app/vault" },
+      { source: "/app/marketplace", destination: "/app/shop" },
+      { source: "/app/marketplace/:path*", destination: "/app/shop/:path*" },
     ].map((r) => ({ ...r, permanent: false }));
     // Retired sample/demo pages. Real artist pages live at /artists/<slug>;
     // the EPK templates were sample content, so those URLs send people to the real EPK Builder.

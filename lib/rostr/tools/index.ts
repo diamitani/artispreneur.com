@@ -8,7 +8,7 @@ import { z } from "zod";
 export const rostrTools = {
   read_context: tool({
     description: "Read contextual information, project files, or directory data.",
-    parameters: z.object({
+    inputSchema: z.object({
       query: z.string().describe("Search term or file path to read"),
     }),
     execute: async ({ query }) => {
@@ -18,7 +18,7 @@ export const rostrTools = {
 
   execute_sandbox_code: tool({
     description: "Execute arbitrary code in an isolated Vercel Sandbox (e2b/microVM).",
-    parameters: z.object({
+    inputSchema: z.object({
       language: z.enum(["typescript", "javascript", "python", "bash"]),
       code: z.string().describe("The source code to execute"),
     }),

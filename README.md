@@ -1,6 +1,6 @@
 # Artispreneur
 
-AI-powered business platform for independent music artists: AI manager desks, catalogue and rights management (Catana), EPK builder, academy, industry directory, and a services marketplace. Live at [www.artispreneur.com](https://www.artispreneur.com).
+AI-powered business platform for independent music artists. Signed-in artists use two areas: **The Artist Vault** (their record, catalog, contracts, files and every saved output) and **The Artist Shop** (skills, human services, contract templates and the industry directory), plus AI manager agents and the Academy. Live at [www.artispreneur.com](https://www.artispreneur.com).
 
 **Start here:** [`docs/00-game-plan-one-must-act.md`](docs/00-game-plan-one-must-act.md) is the master plan: where the product is today, what "working and ready to scale" means, and the ordered list of engineering work.
 
@@ -45,6 +45,8 @@ The app is built for Vercel (see `vercel.json`). CI runs lint, typecheck, and bu
 | `app/` | Pages and API routes |
 | `components/` | UI components |
 | `lib/` | Business logic: tiers, rate limiting, Catana (catalogue), AI helpers |
+| `lib/contracts/`, `lib/vault/` | Vault Contracts: the 30-template library, the prefill engine, and server data access |
+| `content/contracts/library.json` | Contract templates imported from `diamitani/contract_agent` (`node scripts/import-contract-library.mjs <path>`) |
 | `supabase/migrations/` | Database schema, in order |
 | `agents/` | AI manager agent definitions and deployment adapters |
 | `docs/` | PRD, architecture, roadmap, runbook, launch checklist |
@@ -60,3 +62,6 @@ The app is built for Vercel (see `vercel.json`). CI runs lint, typecheck, and bu
 - [`docs/07-catana-catalogue-architecture.md`](docs/07-catana-catalogue-architecture.md): catalogue system
 - [`docs/v1-launch-checklist.md`](docs/v1-launch-checklist.md): launch checklist
 - [`docs/22-runbook.md`](docs/22-runbook.md): runbook
+- [`docs/24-ceo-review-vault-shop-contracts.md`](docs/24-ceo-review-vault-shop-contracts.md): CEO review of The Artist Vault, The Artist Shop and Vault Contracts
+- [`docs/25-design-review-vault-shop.md`](docs/25-design-review-vault-shop.md): design review of those screens
+- [`docs/26-design-handoff-vault-contracts.md`](docs/26-design-handoff-vault-contracts.md): developer handoff spec

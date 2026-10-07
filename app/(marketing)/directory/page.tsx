@@ -10,7 +10,7 @@ type PageProps = {
   searchParams?: { category?: string };
 };
 
-/** Public industry directory. The signed-in copy lives at /app/marketplace/directory. */
+/** Public industry directory. The signed-in copy lives at /app/shop/directory. */
 export default function DirectoryPage({ searchParams }: PageProps) {
   return <DirectoryView category={searchParams?.category} />;
 }

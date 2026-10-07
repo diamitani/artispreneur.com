@@ -25,7 +25,7 @@ const manifest = applySkillContract(compileManifest({
 validateManifest(manifest);
 assert.equal(manifest.allowedTools.length, 0);
 assert.ok(manifest.completionCriteria.some((s) => s.includes("SSN")));
-assert.ok(!manifest.skillText.includes("SSN Collection"));
+assert.ok(!(manifest.skillText ?? "").includes("SSN Collection"));
 const incomplete = verifyCompletion("EIN checklist", manifest.completionCriteria, []);
 assert.equal(incomplete.complete, false);
 assert.equal(incomplete.unverified.length, manifest.completionCriteria.length);

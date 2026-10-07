@@ -1,10 +1,19 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
+// useSearchParams() needs a Suspense boundary or the static build fails.
 export default function OrderConfirmedPage() {
+  return (
+    <Suspense fallback={null}>
+      <OrderConfirmedPageContent />
+    </Suspense>
+  );
+}
+
+function OrderConfirmedPageContent() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id") || "cs_test_mock_123";
   const serviceId = searchParams.get("service_id") || "";

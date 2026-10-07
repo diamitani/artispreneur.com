@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** IA v2: the marketplace moved to /app/marketplace. Old links redirect. */
+/** IA v3: the marketplace is now The Artist Shop at /app/shop. Old links redirect. */
 export default function AgentServicesPage() {
-  redirect("/app/marketplace");
+  redirect("/app/shop");
 }

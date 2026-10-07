@@ -2,6 +2,8 @@
 
 Source of truth in code: `lib/ia.ts`. If this doc and that file disagree, the file wins.
 
+> **Superseded by IA v3 (2026-10-06).** Record and Library merged into **The Artist Vault** (`/app/vault`), and Marketplace became **The Artist Shop** (`/app/shop`). Four sections: Home · The Artist Vault · The Artist Shop · Agents. Old URLs redirect. See `docs/24-ceo-review-vault-shop-contracts.md`.
+
 ## The idea
 
 HubSpot works because every tool reads and writes one contact record. Artispreneur does the same with one **artist record**. The app is organized around the artist, not around features:

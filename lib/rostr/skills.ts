@@ -68,7 +68,7 @@ export function applySkillContract(manifest: Manifest, contract: RostrSkillContr
     ...manifest,
     skillName: contract.id,
     completionCriteria: [...contract.criteria],
-    constraints: [...manifest.constraints, "No outside send, filing, signing, charge, or generated legal advice without a separate verified user approval"],
+    constraints: [...(manifest.constraints ?? []), "No outside send, filing, signing, charge, or generated legal advice without a separate verified user approval"],
   };
 }
 /** Explicitly not an alias for contract-intake. No separate artifact in this tree. */

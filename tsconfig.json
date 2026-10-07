@@ -30,6 +30,7 @@
     "jev-backend-qa-main",
     "artispreneur-music-contract-skill",
     "agents/agents",
-    "artispreneur-epk-agent"
+    "artispreneur-epk-agent",
+    "paperclip-master"
   ]
 }
