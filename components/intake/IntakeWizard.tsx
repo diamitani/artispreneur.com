@@ -323,6 +323,7 @@ export default function IntakeWizard() {
   const [input, setInput] = useState("");
   const [otherMode, setOtherMode] = useState(false);
   const [videoOpen, setVideoOpen] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
   const [saveState, setSaveState] = useState<"local" | "saving" | "saved" | "error">("local");
 
   const nextId = useRef(0);
@@ -358,9 +359,10 @@ export default function IntakeWizard() {
     let cancelled = false;
     async function hydrateAccount() {
       try {
-        if (window.localStorage.getItem(STORAGE_KEY)) return;
         const res = await fetch("/api/intake", { cache: "no-store" });
         if (!res.ok) return;
+        if (!cancelled) setSignedIn(true);
+        if (window.localStorage.getItem(STORAGE_KEY)) return;
         const body = await res.json();
         const profile = body.intake;
         if (!profile || cancelled) return;
@@ -671,7 +673,7 @@ export default function IntakeWizard() {
   /* ------------------------------- ROADMAP ------------------------------ */
   if (stage === "roadmap") {
     const moves = buildMoves(answers);
-    const saveHref = saveState === "saved" ? "/app/home" : "/signup?next=/intake";
+    const saveHref = saveState === "saved" ? "/app/home" : signedIn ? "/intake" : "/signup?next=/intake";
     const name = answers[0];
 
     return (
@@ -713,7 +715,7 @@ export default function IntakeWizard() {
                 )}
                 <Link
                   href={saveHref}
-                  onClick={saveState === "saved" ? undefined : markPendingSave}
+                  onClick={saveState === "saved" ? undefined : signedIn ? (e) => { e.preventDefault(); markPendingSave(); void retrySave(); } : markPendingSave}
                   className="mt-4 inline-flex items-center gap-2 rounded-ap border border-brand px-5 py-2.5 font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
                 >
                   {saveState === "saved" ? "Open my workspace" : "Save this priority to my workspace"}
@@ -733,7 +735,7 @@ export default function IntakeWizard() {
             <p className="mt-2 text-sm text-ink-soft">
               {saveState === "saved" ? "You can return to it after signing in." :
                saveState === "error" ? "We could not confirm it in your account. Your answers are still on this device. Retry, or check your existing profile before making changes." :
-               "Create an account or sign in to save these answers to your profile. Agent setup has not been confirmed."}
+               signedIn ? "Save these answers to your signed-in account. Existing account answers will not be overwritten." : "Create an account or sign in to save these answers to your profile. Agent setup has not been confirmed."}
             </p>
             {saveState === "error" && (
               <button type="button" onClick={() => void retrySave()} className="mt-4 rounded-ap border border-brand px-4 py-2 font-semibold text-brand">
@@ -767,7 +769,7 @@ export default function IntakeWizard() {
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
                 href={saveHref}
-                onClick={saveState === "saved" ? undefined : markPendingSave}
+                onClick={saveState === "saved" ? undefined : signedIn ? (e) => { e.preventDefault(); markPendingSave(); void retrySave(); } : markPendingSave}
                 className="rounded-ap bg-brand px-8 py-4 text-center text-lg font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
               >
                 {saveState === "saved" ? "Open my workspace →" : "Save my roadmap →"}
