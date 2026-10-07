@@ -28,15 +28,6 @@ interface ProductItem {
   active: boolean;
 }
 
-// useSearchParams() needs a Suspense boundary or the static build fails.
-export default function ConnectDashboardPage() {
-  return (
-    <Suspense fallback={null}>
-      <ConnectDashboardPageContent />
-    </Suspense>
-  );
-}
-
 function ConnectDashboardPageContent() {
   const searchParams = useSearchParams();
   const initialAccountId = searchParams.get("accountId") || "";
@@ -673,5 +664,17 @@ function ConnectDashboardPageContent() {
 
       </div>
     </div>
+  );
+}
+
+/**
+ * useSearchParams() needs a Suspense boundary so the page can be prerendered
+ * (Next.js missing-suspense-with-csr-bailout).
+ */
+export default function ConnectDashboardPage() {
+  return (
+    <Suspense fallback={null}>
+      <ConnectDashboardPageContent />
+    </Suspense>
   );
 }
