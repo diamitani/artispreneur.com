@@ -47,8 +47,8 @@ import { getTier } from "@/lib/entitlements";
 import { logRun, safeTokens } from "@/lib/cost";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
-import { settleTokenUsage, CHAT_RESERVE_TOKENS } from "@/lib/budgets";
-import { reservePaidAi } from "@/lib/ai/paid-budget";
+import { CHAT_RESERVE_TOKENS } from "@/lib/budgets";
+import { reservePaidAi, settlePaidAi } from "@/lib/ai/paid-budget";
 import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
 import { agentModelId } from "@/lib/agent/model";
 import { buildDeskBrief } from "@/lib/desks/config";
@@ -121,7 +121,7 @@ export async function POST(req: NextRequest) {
   try { credential = await getUserKey(user.id); }
   catch { return NextResponse.json({ error: "Your key settings are unavailable. No AI credits were used." }, { status: 503 }); }
   let settled = false;
-  const settle = async (actual: number) => { if (!credential && !settled) { settled = true; await settleTokenUsage(user.id, CHAT_RESERVE_TOKENS, actual); } };
+  const settle = async (actual: number) => { if (!credential && !settled) { settled = true; await settlePaidAi(user.id, CHAT_RESERVE_TOKENS, actual).catch(() => {}); } };
   const budget = credential ? { allowed: true, storeError: false, needsKey: false } : await reservePaidAi(user.id, CHAT_RESERVE_TOKENS);
   if (!budget.allowed) {
     if (budget.needsKey) return NextResponse.json({ error: "Free AI needs your own key. Add it in Settings, or choose an Artispreneur AI plan." }, { status: 402 });
