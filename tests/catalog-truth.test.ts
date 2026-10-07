@@ -23,3 +23,7 @@ test('empty split pools are not complete and HTML identifies the unsigned draft'
  const html=generateSplitSheetHtml({id:'qa',track_id:track.id,composition_title:track.title,recording_title:track.title,artist_name:'Unknown',created_at:track.created_at,governing_jurisdiction:'Not supplied',publishing_splits:[],master_splits:[],agreements:[],validation:v});
  assert.match(html,/unsigned review draft/);assert.doesNotMatch(html,/serves as an evidence package/);
 });
+
+test("export does not invent matched royalty imports or signed agreements",()=>{
+ const w=buildMasterCatalogueWorkbook([track]);assert.equal(w.tabs.royaltyImports.rows.length,0);assert.equal(w.tabs.royaltyReconciliation.rows.length,0);assert.equal(w.tabs.agreements.rows.length,0);
+});
