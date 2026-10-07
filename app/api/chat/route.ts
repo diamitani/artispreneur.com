@@ -345,7 +345,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       maxOutputTokens: 1800,
       // Do not export BYOK prompts, headers or credentials via telemetry.
       telemetry: { functionId: deskKind, isEnabled: !credential },
-      onError: async () => { await settle(0); },
+      onError: async () => { /* Keep the conservative reservation when usage is unknown. */ },
       // Fired when the stream finishes; the AI SDK awaits this before closing
       // the response, so the rows land reliably.
       onEnd: async ({ usage, steps }) => {
