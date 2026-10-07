@@ -79,10 +79,11 @@ export async function POST(req: NextRequest) {
       const userId = sub.metadata?.user_id;
       if (isAiPlan(plan)) {
         if (!userId || !/^[0-9a-f-]{36}$/i.test(userId)) return NextResponse.json({ error: "ai_subscription_identity_missing" }, { status: 500 });
-        const { error } = await createServiceClient().from("user_ai_subscriptions").upsert({
-          user_id: userId, plan, status: sub.status, stripe_subscription_id: sub.id,
-          stripe_customer_id: asStringId(sub.customer), updated_at: new Date().toISOString(),
-        }, { onConflict: "user_id" });
+        const { error } = await createServiceClient().rpc("ai_sync_subscription", {
+          p_user_id: userId, p_plan: plan, p_status: sub.status,
+          p_subscription_id: sub.id, p_customer_id: asStringId(sub.customer),
+          p_created: sub.created,
+        });
         if (error) return NextResponse.json({ error: "ai_subscription_sync_failed" }, { status: 500 });
         return NextResponse.json({ received: true });
       }
