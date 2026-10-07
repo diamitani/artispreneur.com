@@ -79,6 +79,8 @@ export const LABEL_STEPS: LabelStep[] = [
       "Save the confirmation letter (CP 575) as a PDF",
       "Store it with your DBA or LLC paperwork",
     ],
+    pageHref: "/official?from=label",
+    pageLabel: "Get your EIN free on IRS.gov",
     skillSlug: "get-ein",
     skillLabel: "EIN guide",
   },

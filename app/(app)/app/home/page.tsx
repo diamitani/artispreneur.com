@@ -9,6 +9,7 @@ import { buildHome, factsFromLibrary } from "@/lib/home";
 import { getSkill } from "@/lib/skills/catalog";
 import { EmptyState, PageHeader, Panel, ProgressBar, StatTile } from "@/components/console/kit";
 import { QuickConnect } from "@/components/integrations/QuickConnect";
+import { GetOfficialCta } from "@/components/official/GetOfficialCta";
 import { HomeContractsPanel } from "@/components/vault/HomeContractsPanel";
 import { countArtistContracts } from "@/lib/vault/contracts";
 
@@ -73,6 +74,7 @@ export default async function HomePage() {
 
       <QuickConnect />
 
+      <GetOfficialCta from="app-home" variant="card" />
       <Panel
         title="Your music catalogue"
         action={

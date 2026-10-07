@@ -22,6 +22,7 @@ import { getSkills } from "@/lib/skills/catalog";
 import { DEFAULT_STORAGE_LIMITS, formatBytes } from "@/lib/catana/storage";
 import { Eyebrow } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
+import { GetOfficialCta } from "@/components/official/GetOfficialCta";
 import { ContractsSection } from "@/components/marketing/ContractsSection";
 
 /**
@@ -203,6 +204,9 @@ export default function MarketingHome() {
           </ol>
         </div>
       </section>
+
+      {/* ───────────────────────── Get Official (EIN → LLC → bank → PRO → claim tracks) ───────────────────────── */}
+      <GetOfficialCta from="home" className="border-t-0" />
 
       {/* ───────────────────────── Everything in one place (bento) ───────────────────────── */}
       <section>

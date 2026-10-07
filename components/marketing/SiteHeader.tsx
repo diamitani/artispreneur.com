@@ -11,6 +11,7 @@ import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 /** Public navigation (IA v2). Mirrors the app's sections in public terms. */
 const ALL_NAV = [
   { label: "How it works", href: "/#how" },
+  { label: "Get Official", href: "/official" },
   { label: "Tools", href: "/services" },
   { label: "Contracts", href: "/contracts" },
   { label: "Prompts", href: "/prompts" },

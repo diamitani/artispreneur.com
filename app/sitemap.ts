@@ -22,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/login",
     "/intake",
     "/first-session",
+    "/official",
     "/label",
     "/label/entity",
     "/for-managers",
