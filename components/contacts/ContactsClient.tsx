@@ -117,7 +117,7 @@ export default function ContactsClient() {
       <form onSubmit={add} className="space-y-3 rounded-ap border border-line bg-card p-5 shadow-ap">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-display text-lg font-bold text-ink">Add a contact</h2>
-          <Link href="/app/marketplace/directory" className="text-sm font-semibold text-brand hover:underline">
+          <Link href="/app/shop/directory" className="text-sm font-semibold text-brand hover:underline">
             Find people in the directory
           </Link>
         </div>

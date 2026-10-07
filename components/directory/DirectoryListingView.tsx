@@ -11,7 +11,7 @@ import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 
 /**
  * One directory listing — shared by the public page (/directory/[id]) and the
- * in-app page (/app/marketplace/directory/[id]). `basePath` keeps the back
+ * in-app page (/app/shop/directory/[id]). `basePath` keeps the back
  * link inside whichever surface the artist came from.
  */
 export async function DirectoryListingView({ id, basePath = "/directory" }: { id: string; basePath?: string }) {

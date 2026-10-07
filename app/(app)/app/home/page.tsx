@@ -9,6 +9,9 @@ import { buildHome, factsFromLibrary } from "@/lib/home";
 import { getSkill } from "@/lib/skills/catalog";
 import { EmptyState, PageHeader, Panel, ProgressBar, StatTile } from "@/components/console/kit";
 import { QuickConnect } from "@/components/integrations/QuickConnect";
+import { GetOfficialCta } from "@/components/official/GetOfficialCta";
+import { HomeContractsPanel } from "@/components/vault/HomeContractsPanel";
+import { countArtistContracts } from "@/lib/vault/contracts";
 
 export const metadata: Metadata = {
   title: "Home",
@@ -20,6 +23,8 @@ export default async function HomePage() {
   let library: LibraryItem[] = [];
   let artistName = "";
   let hasRecord = false;
+  let contractCount: number | null = null; // null = could not load (or migration 024 not applied)
+  let songCount: number | null = null; // null = could not load, which is not the same as zero
 
   if (isSupabaseConfigured()) {
     try {
@@ -28,11 +33,15 @@ export default async function HomePage() {
       } = await createServerAuthClient().auth.getUser();
       if (user) {
         const sb = createServiceClient();
-        const [lib, profile] = await Promise.all([
+        const [lib, profile, songs, contracts] = await Promise.all([
           listLibrary(sb, user.id),
           sb.from("profiles").select("intake").eq("user_id", user.id).maybeSingle(),
+          sb.from("catalog_tracks").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+          countArtistContracts(sb, user.id),
         ]);
         library = lib;
+        songCount = songs.error ? null : songs.count ?? 0;
+        contractCount = contracts;
         const intake = asIntakeProfile((profile.data as { intake?: unknown } | null)?.intake);
         artistName = intake?.artistName?.trim() ?? "";
         hasRecord = Boolean(artistName);
@@ -64,6 +73,48 @@ export default async function HomePage() {
       </div>
 
       <QuickConnect />
+
+      <GetOfficialCta from="app-home" variant="card" />
+      <Panel
+        title="Your music catalogue"
+        action={
+          songCount ? (
+            <Link href="/app/catalog" className="text-sm font-semibold text-brand hover:underline">
+              Open catalogue
+            </Link>
+          ) : undefined
+        }
+      >
+        {songCount === null ? (
+          <p className="text-sm text-ink-soft">
+            We couldn&apos;t load your catalogue just now.{" "}
+            <Link href="/app/catalog" className="font-semibold text-brand hover:underline">
+              Open it directly
+            </Link>
+            .
+          </p>
+        ) : songCount === 0 ? (
+          <EmptyState
+            title="No songs in your catalogue yet"
+            body="Upload a finished song, or paste a YouTube or SoundCloud link, and keep its details, splits and files in one place."
+            href="/app/catalog/upload"
+            cta="Add your first song"
+          />
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-ink-soft">
+              <span className="font-display text-2xl font-bold text-ink">{songCount}</span>{" "}
+              {songCount === 1 ? "song" : "songs"} in your catalogue, with splits, files and an export ready when you need them.
+            </p>
+            <Link
+              href="/app/catalog/upload"
+              className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-4 py-2 text-sm font-semibold text-ink transition hover:border-brand/60 hover:text-brand"
+            >
+              Add a song <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </div>
+        )}
+      </Panel>
 
       <div className="grid gap-6 lg:grid-cols-5">
         <Panel title="Your next moves" className="lg:col-span-3">
@@ -111,6 +162,8 @@ export default async function HomePage() {
         </Panel>
       </div>
 
+      <HomeContractsPanel contractCount={contractCount} trackCount={songCount} />
+
       <Panel
         title="Recent work"
         action={library.length > 0 ? <Link href="/app/workspace" className="text-sm font-semibold text-brand hover:underline">Open workspace</Link> : undefined}
@@ -119,7 +172,7 @@ export default async function HomePage() {
           <EmptyState
             title="Nothing saved yet"
             body="Run your first skill and the finished work lands here, saved and ready to reuse."
-            href="/app/marketplace"
+            href="/app/shop"
             cta="Browse skills"
           />
         ) : (

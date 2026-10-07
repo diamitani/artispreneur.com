@@ -7,8 +7,8 @@ import { ButtonLink } from "@/components/ui/button";
 import LibraryClient, { type LibraryEntry } from "@/components/library/LibraryClient";
 
 export const metadata: Metadata = {
-  title: "Library",
-  description: "Every deliverable you have saved on Artispreneur: docs, bios, pitches, plans and EPKs.",
+  title: "Outputs · The Artist Vault",
+  description: "Every deliverable you have saved in The Artist Vault: docs, bios, pitches, plans and EPKs.",
 };
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,7 @@ async function loadLibrary(): Promise<{ entries: LibraryEntry[]; error: string |
     const {
       data: { user },
     } = await createServerAuthClient().auth.getUser();
-    if (!user) return { entries: [], error: "Sign in to see your Library." };
+    if (!user) return { entries: [], error: "Sign in to see your Vault." };
     const sb = createServiceClient();
 
     const [itemsRes, desksRes, epkRes] = await Promise.all([
@@ -76,24 +76,24 @@ async function loadLibrary(): Promise<{ entries: LibraryEntry[]; error: string |
 
     entries.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
     const failed = itemsRes.error && epkRes.error;
-    return { entries, error: failed ? "Your Library couldn’t be loaded right now. Refresh in a minute." : null };
+    return { entries, error: failed ? "Your outputs couldn’t be loaded right now. Refresh in a minute." : null };
   } catch {
-    return { entries: [], error: "Your Library couldn’t be loaded right now. Refresh in a minute." };
+    return { entries: [], error: "Your outputs couldn’t be loaded right now. Refresh in a minute." };
   }
 }
 
 export default async function LibraryPage() {
   const { entries, error } = await loadLibrary();
-  const section = getSection("library");
+  const section = getSection("vault");
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
       <PageHeader
-        eyebrow="Library"
+        eyebrow="The Artist Vault · Outputs"
         title="Everything you’ve made"
         description="Every skill run and every edit saves here, versioned by date. Open one to update it, export it or share it."
-        actions={<ButtonLink href="/app/marketplace">Make something new</ButtonLink>}
+        actions={<ButtonLink href="/app/shop">Make something new</ButtonLink>}
       />
-      <SubNav label="Library pages" active="/app/library" items={section.links.map((l) => ({ href: l.href, label: l.label, count: l.href === "/app/library" ? entries.length : undefined }))} />
+      <SubNav label="Vault pages" active="/app/library" items={section.links.map((l) => ({ href: l.href, label: l.label, count: l.href === "/app/library" ? entries.length : undefined }))} />
       <LibraryClient entries={entries} error={error} />
     </div>
   );

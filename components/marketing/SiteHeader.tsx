@@ -11,7 +11,9 @@ import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 /** Public navigation (IA v2). Mirrors the app's sections in public terms. */
 const ALL_NAV = [
   { label: "How it works", href: "/#how" },
+  { label: "Get Official", href: "/official" },
   { label: "Tools", href: "/services" },
+  { label: "Contracts", href: "/contracts" },
   { label: "Prompts", href: "/prompts" },
   { label: "Artists", href: "/artists" },
   { label: "Directory", href: "/directory" },
@@ -23,8 +25,15 @@ const NAV = ALL_NAV.filter((item) => ARTIST_DIRECTORY_LISTED || item.href !== "/
 
 export function SiteHeader() {
   const pathname = usePathname() ?? "/";
+  const [signedIn, setSignedIn] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void fetch("/api/intake", { cache: "no-store" }).then(r => { if (active) setSignedIn(r.ok); }).catch(() => {});
+    return () => { active = false; };
+  }, [pathname]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
@@ -68,14 +77,14 @@ export function SiteHeader() {
           })}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/login" className="hidden rounded-full px-3 py-2 text-sm font-semibold text-ink-soft transition-colors hover:text-ink md:inline">
-            Log in
+          <Link href={signedIn ? "/app/home" : "/login"} className="hidden rounded-full px-3 py-2 text-sm font-semibold text-ink-soft transition-colors hover:text-ink md:inline">
+            {signedIn ? "My workspace" : "Log in"}
           </Link>
           <Link
-            href="/intake"
+            href={signedIn ? "/app/home" : "/intake"}
             className="inline-flex h-10 items-center rounded-[10px] bg-brand px-4 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
           >
-            Start free
+            {signedIn ? "Open workspace" : "Start free"}
           </Link>
           <button
             type="button"
@@ -100,8 +109,8 @@ export function SiteHeader() {
               </li>
             ))}
             <li>
-              <Link href="/login" className="block py-3.5 text-sm font-semibold text-ink-soft">
-                Log in
+              <Link href={signedIn ? "/app/home" : "/login"} className="block py-3.5 text-sm font-semibold text-ink-soft">
+                {signedIn ? "My workspace" : "Log in"}
               </Link>
             </li>
           </ul>

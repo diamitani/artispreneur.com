@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   X,
   Play,
@@ -53,7 +53,7 @@ export default function TrackPageViewModal({
   // Editable Song Details & Meta Data
   const metadata = (track?.metadata as Record<string, any>) || {};
   const [editTitle, setEditTitle] = useState(track?.title || "");
-  const [editArtist, setEditArtist] = useState(metadata.artist || "Independent Artist");
+  const [editArtist, setEditArtist] = useState(metadata.artist || "");
   const [editFeatures, setEditFeatures] = useState(
     Array.isArray(metadata.features) ? metadata.features.join(", ") : metadata.features || ""
   );
@@ -69,42 +69,13 @@ export default function TrackPageViewModal({
   const [editUpc, setEditUpc] = useState(metadata.upc || "");
   const [editBpm, setEditBpm] = useState<number | string>(track?.bpm || "");
   const [editKey, setEditKey] = useState(track?.musical_key || "");
-  const [editFrequency, setEditFrequency] = useState<number | string>(metadata.frequency || metadata.sample_rate || 44100);
-  const [editStyle, setEditStyle] = useState(metadata.style || "Modern");
-  const [editGenre, setEditGenre] = useState(track?.primary_genre || "Hip-Hop / Rap");
+  const [editFrequency, setEditFrequency] = useState<number | string>(metadata.frequency ?? metadata.sample_rate ?? "");
+  const [editStyle, setEditStyle] = useState(metadata.style || "");
+  const [editGenre, setEditGenre] = useState(track?.primary_genre || "");
   const [editStatus, setEditStatus] = useState(track?.status || "draft");
 
-  // Publishing Splits state
-  const [pubSplits, setPubSplits] = useState<any[]>(
-    metadata.publishing_splits || [
-      {
-        contributor_name: metadata.artist || "Independent Artist",
-        role: "Songwriter",
-        writer_share_percent: 50.0,
-        publisher_share_percent: 50.0,
-        total_composition_share_percent: 100.0,
-        pro_affiliation: "None",
-        pro_cae_ipi: "",
-        publisher_name: "Self-Published",
-        status: "draft",
-      },
-    ]
-  );
-
-  // Master Splits state
-  const [masterSplits, setMasterSplits] = useState<any[]>(
-    metadata.master_splits || [
-      {
-        contributor_name: metadata.artist || "Independent Artist",
-        role: "Primary Artist",
-        ownership_percent: 100.0,
-        revenue_share_percent: 100.0,
-        label_or_master_owner: metadata.artist || "Independent",
-        recoupment_terms: "Standard",
-        status: "draft",
-      },
-    ]
-  );
+  const [pubSplits, setPubSplits] = useState<any[]>(metadata.publishing_splits || []);
+  const [masterSplits, setMasterSplits] = useState<any[]>(metadata.master_splits || []);
 
   // Agreements state
   const [agreements, setAgreements] = useState<any[]>(metadata.agreements || []);
@@ -113,6 +84,22 @@ export default function TrackPageViewModal({
   const [isSendModalOpen, setIsSendModalOpen] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [sendSuccessMsg, setSendSuccessMsg] = useState<string | null>(null);
+
+  // Hydrate each newly opened record. Mount-time null must not overwrite facts.
+  useEffect(() => {
+    if (!isOpen || !track) return;
+    const m = (track.metadata as Record<string, any>) || {};
+    const text = (v: unknown) => Array.isArray(v) ? v.join(", ") : typeof v === "string" ? v : "";
+    setEditTitle(track.title ?? ""); setEditArtist(text(m.artist));
+    setEditFeatures(text(m.features)); setEditProducers(text(m.producers));
+    setEditWriters(text(m.writers)); setEditCredits(text(m.credits));
+    setEditReleaseDate(text(m.release_date)); setEditIsrc(track.isrc ?? "");
+    setEditUpc(text(m.upc)); setEditBpm(track.bpm ?? ""); setEditKey(track.musical_key ?? "");
+    setEditFrequency(m.frequency ?? m.sample_rate ?? ""); setEditStyle(text(m.style));
+    setEditGenre(track.primary_genre ?? ""); setEditStatus(track.status ?? "draft");
+    setPubSplits(m.publishing_splits || []); setMasterSplits(m.master_splits || []);
+    setAgreements(m.agreements || []); setSaveSuccess(false); setActiveTab("metadata");
+  }, [track, isOpen]);
 
   if (!isOpen || !track) return null;
 
@@ -350,7 +337,7 @@ export default function TrackPageViewModal({
               <span className="hidden sm:inline">Download</span>
             </a>
 
-            <button onClick={onClose} className="rounded p-1.5 text-ink-soft hover:bg-muted hover:text-ink transition">
+            <button aria-label="Close track editor" onClick={onClose} className="rounded p-1.5 text-ink-soft hover:bg-muted hover:text-ink transition">
               <X className="h-5 w-5" />
             </button>
           </div>
@@ -622,7 +609,7 @@ export default function TrackPageViewModal({
                       1. Underlying Composition / Publishing Splits
                     </h4>
                     <p className="text-xs text-ink-soft">
-                      Covers lyrics, melody, and songwriting. Must total exactly 100.00%.
+                      Covers lyrics, melody, and songwriting. Declared totals must equal 100.00%. This does not verify ownership or signatures.
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -633,7 +620,7 @@ export default function TrackPageViewModal({
                           : "bg-amber-500/10 text-amber-700 dark:text-amber-400"
                       }`}
                     >
-                      {isPub100 ? <ShieldCheck className="h-4 w-4 text-green-600" /> : <WarningCircle className="h-4 w-4" />}
+                      {isPub100 ? <CheckCircle className="h-4 w-4 text-green-600" /> : <WarningCircle className="h-4 w-4" />}
                       <span>Total: {pubTotal.toFixed(2)}%</span>
                     </span>
                     <button
@@ -785,7 +772,7 @@ export default function TrackPageViewModal({
                       2. Sound Recording / Master Ownership Splits
                     </h4>
                     <p className="text-xs text-ink-soft">
-                      Covers recorded master audio and streaming revenue. Must total exactly 100.00%.
+                      Covers recorded master audio and streaming revenue. Declared totals must equal 100.00%. This does not verify ownership or signatures.
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -796,7 +783,7 @@ export default function TrackPageViewModal({
                           : "bg-amber-500/10 text-amber-700 dark:text-amber-400"
                       }`}
                     >
-                      {isMaster100 ? <ShieldCheck className="h-4 w-4 text-green-600" /> : <WarningCircle className="h-4 w-4" />}
+                      {isMaster100 ? <CheckCircle className="h-4 w-4 text-green-600" /> : <WarningCircle className="h-4 w-4" />}
                       <span>Total: {masterTotal.toFixed(2)}%</span>
                     </span>
                     <button
@@ -1027,9 +1014,9 @@ export default function TrackPageViewModal({
                     <CurrencyDollar className="h-5 w-5 text-brand" />
                   </div>
                   <p className="mt-2 font-display text-2xl font-bold text-ink">
-                    ${valuation.estimatedAnnualRoyaltiesUsd.toLocaleString()}
+                    {valuation.estimatedAnnualRoyaltiesUsd === null ? "Unknown" : `$${valuation.estimatedAnnualRoyaltiesUsd.toLocaleString()}`}
                   </p>
-                  <p className="mt-1 text-[11px] text-ink-soft">Based on 15,000 blended streams</p>
+                  <p className="mt-1 text-[11px] text-ink-soft">Requires artist-reported annual royalties</p>
                 </div>
 
                 <div className="rounded-ap border border-green-500/20 bg-green-500/5 p-4">
@@ -1040,9 +1027,9 @@ export default function TrackPageViewModal({
                     <TrendUp className="h-5 w-5 text-green-600" />
                   </div>
                   <p className="mt-2 font-display text-2xl font-bold text-ink">
-                    ${valuation.catalogueValuationUsd.toLocaleString()}
+                    {valuation.catalogueValuationUsd === null ? "Unknown" : `$${valuation.catalogueValuationUsd.toLocaleString()}`}
                   </p>
-                  <p className="mt-1 text-[11px] text-ink-soft">{valuation.valuationMultiple}x sales multiplier (Sync-ready)</p>
+                  <p className="mt-1 text-[11px] text-ink-soft">{valuation.valuationMultiple === null ? "Requires a user-supplied multiple. Not an appraisal." : `${valuation.valuationMultiple}x user-supplied illustrative multiple. Not an appraisal.`}</p>
                 </div>
 
                 <div className="rounded-ap border border-line bg-card p-4">
@@ -1055,10 +1042,10 @@ export default function TrackPageViewModal({
                     )}
                   </div>
                   <p className="mt-2 font-display text-2xl font-bold text-ink">
-                    {track.sync_ready ? "100% Cleared" : "Action Needed"}
+                    {track.sync_ready ? "Marked sync-ready" : "Action Needed"}
                   </p>
                   <p className="mt-1 text-[11px] text-ink-soft">
-                    {track.sync_ready ? "Eligible for film & TV placement" : "Publishing splits must equal 100%"}
+                    {track.sync_ready ? "Confirm rights and signed agreements before licensing" : "Publishing splits must equal 100%"}
                   </p>
                 </div>
               </div>

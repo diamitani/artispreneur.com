@@ -1290,12 +1290,12 @@ export function createCatalogueExportTool(gate?: SkillGate) {
 
         const { generateCatalogueCsv, estimateTrackValuation } = await import("@/lib/catana/export-spreadsheet");
 
-        let totalValuationUsd = 0;
+        let totalValuationUsd = 0; let completeValuation = true; let completeRoyalties = true;
         let totalAnnualRoyaltiesUsd = 0;
         tracks.forEach((t) => {
           const val = estimateTrackValuation(t);
-          totalValuationUsd += val.catalogueValuationUsd;
-          totalAnnualRoyaltiesUsd += val.estimatedAnnualRoyaltiesUsd;
+          if (val.catalogueValuationUsd === null) completeValuation = false; else totalValuationUsd += val.catalogueValuationUsd;
+          if (val.estimatedAnnualRoyaltiesUsd === null) completeRoyalties = false; else totalAnnualRoyaltiesUsd += val.estimatedAnnualRoyaltiesUsd;
         });
 
         if (format === "csv") {
@@ -1303,17 +1303,17 @@ export function createCatalogueExportTool(gate?: SkillGate) {
           return {
             format: "csv",
             track_count: tracks.length,
-            total_catalogue_valuation_usd: `$${totalValuationUsd.toLocaleString()}`,
-            total_est_annual_royalties_usd: `$${totalAnnualRoyaltiesUsd.toLocaleString()}`,
+            total_catalogue_valuation_usd: completeValuation ? `$${totalValuationUsd.toLocaleString()}` : null,
+            total_est_annual_royalties_usd: completeRoyalties ? `$${totalAnnualRoyaltiesUsd.toLocaleString()}` : null,
             download_url: "/api/catalog/export?format=csv",
             csv_preview: csvData.split("\r\n").slice(0, 5).join("\n"),
-            summary: `Exported ${tracks.length} tracks across all Master Catalogue columns with an estimated catalogue valuation of $${totalValuationUsd.toLocaleString()}.`,
+            summary: `Exported ${tracks.length} tracks. Unknown royalties, ownership and values remain unknown. Any supplied valuation is illustrative, not an appraisal.`,
           };
         } else {
           return {
             format: "json",
             track_count: tracks.length,
-            total_catalogue_valuation_usd: totalValuationUsd,
+            total_catalogue_valuation_usd: completeValuation ? totalValuationUsd : null,
             download_url: "/api/catalog/export?format=json",
             summary: `Exported ${tracks.length} tracks to JSON catalogue archive.`,
           };
@@ -1370,4 +1370,3 @@ export function createContractTool(desk?: DeskSaveContext, gate?: SkillGate) {
     },
   });
 }
-

@@ -9,6 +9,7 @@ import { trackAndFlush } from "@/lib/analytics/posthog-server";
 //   getProduct(slug) -> Product | undefined
 //   Product: { slug, name, billingModel: "one-time" | "subscription",
 //              stripePriceId: string | null, amountCents, currency }
+import { isAiPlan } from "@/lib/ai/plans";
 import { getProduct, isFreeSkillProduct, resolveProductSlug } from "@/lib/products";
 
 /**
@@ -83,6 +84,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  if (isAiPlan(slug) && process.env.ARTISPRENEUR_AI_PLANS_ENABLED !== "true") return NextResponse.json({ error: "New AI subscriptions are not enabled yet." }, { status: 503 });
   const isSubscription = product.billingModel === "subscription";
   const mode = isSubscription ? "subscription" : "payment";
   // Every subscription bills monthly: All-Access $9.99/mo, Label $99/mo per seat.
@@ -107,6 +109,7 @@ export async function POST(req: NextRequest) {
       mode,
       line_items: [lineItem],
       metadata: { user_id: user.id, product_slug: product.slug },
+      ...(isSubscription ? { subscription_data: { metadata: { user_id: user.id, product_slug: product.slug } } } : {}),
       ...(user.email ? { customer_email: user.email } : {}),
       success_url: `${origin}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/billing/cancel`,

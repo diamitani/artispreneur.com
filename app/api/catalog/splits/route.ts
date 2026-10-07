@@ -27,8 +27,8 @@ const SplitSchema = z.object({
       legal_name: z.string().optional(),
       email: z.string().email().optional().or(z.literal("")),
       role: z.string().default("Songwriter"),
-      writer_share_percent: z.number().min(0).max(100).default(50),
-      publisher_share_percent: z.number().min(0).max(100).default(50),
+      writer_share_percent: z.number().min(0).max(100),
+      publisher_share_percent: z.number().min(0).max(100),
       total_composition_share_percent: z.number().min(0).max(100),
       pro_affiliation: z.string().optional(),
       pro_cae_ipi: z.string().optional(),
@@ -102,28 +102,9 @@ export async function GET(req: NextRequest) {
   }
 
   const meta = (track.metadata as Record<string, any>) || {};
-  const pubSplits: PublishingSplitEntry[] = meta.publishing_splits || [
-    {
-      contributor_name: meta.artist || "Independent Artist",
-      role: "Songwriter",
-      writer_share_percent: 50.0,
-      publisher_share_percent: 50.0,
-      total_composition_share_percent: 100.0,
-      pro_affiliation: "None",
-      status: "draft",
-    },
-  ];
+  const pubSplits: PublishingSplitEntry[] = meta.publishing_splits || [];
 
-  const masterSplits: MasterSplitEntry[] = meta.master_splits || [
-    {
-      contributor_name: meta.artist || "Independent Artist",
-      role: "Primary Artist",
-      ownership_percent: 100.0,
-      revenue_share_percent: 100.0,
-      label_or_master_owner: meta.artist || "Independent",
-      status: "draft",
-    },
-  ];
+  const masterSplits: MasterSplitEntry[] = meta.master_splits || [];
 
   const agreements: TrackAgreementEntry[] = meta.agreements || [];
   const validation = validateSplits(pubSplits, masterSplits);
@@ -133,12 +114,12 @@ export async function GET(req: NextRequest) {
     track_id: track.id,
     composition_title: track.title,
     recording_title: track.title,
-    artist_name: meta.artist || "Independent Artist",
+    artist_name: meta.artist || "Unknown",
     isrc: track.isrc,
     upc: meta.upc || null,
     iswc: meta.iswc || null,
     created_at: track.created_at,
-    governing_jurisdiction: meta.governing_jurisdiction || "United States (California / New York)",
+    governing_jurisdiction: meta.governing_jurisdiction || "Not supplied",
     publishing_splits: pubSplits,
     master_splits: masterSplits,
     agreements,
@@ -269,7 +250,7 @@ export async function POST(req: NextRequest) {
     track_id: track.id,
     composition_title: track.title,
     recording_title: track.title,
-    artist_name: currentMeta.artist || "Independent Artist",
+    artist_name: currentMeta.artist || "Unknown",
     isrc: track.isrc,
     upc: currentMeta.upc || null,
     iswc: currentMeta.iswc || null,

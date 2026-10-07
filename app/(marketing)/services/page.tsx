@@ -16,7 +16,7 @@ const WAYS = [
   {
     icon: Lightning,
     title: "Run it free",
-    body: "Every skill is free for signed-in members. The agent runs it with you in the right team and the finished deliverable lands in your Library.",
+    body: "Every skill is free for signed-in members. The agent runs it with you in the right team and the finished deliverable lands in your Artist Vault.",
     foot: "Free · for members",
   },
   {
@@ -65,14 +65,14 @@ export default function ArtistShop() {
           aria-hidden
         />
         <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-14 sm:px-6 sm:pt-20">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">Artist Shop</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">The Artist Shop</p>
           <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-6xl">
             Start the business. Ship the music.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft sm:text-xl">
             {all.length} skills for every part of your music business — EIN, LLC, PRO, EPK, bio, release plan, PR,
             booking, budgets, and more. Each one opens in the right Workspace team agent, and the result is saved to
-            your Library. Plus <Link href="/prompts" className="font-semibold text-brand hover:underline">{PROMPT_COUNT} ready-to-use prompts</Link>.
+            your Artist Vault. Plus <Link href="/prompts" className="font-semibold text-brand hover:underline">{PROMPT_COUNT} ready-to-use prompts</Link>.
           </p>
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
             {[

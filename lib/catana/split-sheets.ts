@@ -100,6 +100,8 @@ export function validateSplits(
   const isPublishingValid = Math.abs(pubTotal - 100.0) < 0.01;
   const isMasterValid = Math.abs(masterTotal - 100.0) < 0.01;
 
+  if (publishing.length === 0) errors.push("Publishing ownership has not been supplied.");
+  if (master.length === 0) errors.push("Master ownership has not been supplied.");
   if (!isPublishingValid && publishing.length > 0) {
     errors.push(
       `Publishing / Composition ownership must equal 100.00% (currently ${pubTotal.toFixed(2)}%).`
@@ -117,7 +119,7 @@ export function validateSplits(
     master_total: masterTotal,
     is_publishing_valid: isPublishingValid,
     is_master_valid: isMasterValid,
-    is_complete: (publishing.length === 0 || isPublishingValid) && (master.length === 0 || isMasterValid),
+    is_complete: publishing.length > 0 && master.length > 0 && isPublishingValid && isMasterValid,
     errors,
   };
 }
@@ -377,7 +379,7 @@ export function generateSplitSheetHtml(draft: SplitSheetDraft): string {
   }
 
   <div class="legal-notice">
-    <strong>Agreement & Warranty:</strong> Each party warrants that their contribution is original, contains no uncleared samples or infringements, and confirms the percentages declared herein accurately reflect their agreement. This document serves as an evidence package for copyright registration, PRO claiming, sync licensing, and catalogue valuation.
+    <strong>Agreement & Warranty:</strong> Each party warrants that their contribution is original, contains no uncleared samples or infringements, and confirms the percentages declared herein accurately reflect their agreement. This is an unsigned review draft unless signatures have been recorded. Numerical totals do not verify ownership, sample clearance, authority or agreement.
   </div>
 
   <h2>Signatures & Execution</h2>

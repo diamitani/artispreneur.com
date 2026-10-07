@@ -55,6 +55,28 @@ export const BRAND = {
   colors: { red: "#C0272D", gold: "#F5C100", goldText: "#D97706", ink: "#1A1A1A", parchment: "#F9F6EF", goldTint: "#FFF8D6" },
 } as const;
 
+/**
+ * The two halves of the signed-in product. Use these names everywhere an
+ * artist sees them (nav, page headers, emails, agent replies).
+ *   Vault = what the artist OWNS: record, catalog, contracts, files, outputs.
+ *   Shop  = what the artist can GET DONE: skills, services, directory.
+ */
+export const PRODUCT_AREAS = {
+  vault: {
+    name: "The Artist Vault",
+    short: "Vault",
+    tagline: "Everything you own, in one secure place.",
+    description:
+      "Your artist record, catalog, contracts, files and every finished output. Private to you, and read by every agent so you never type the same fact twice.",
+  },
+  shop: {
+    name: "The Artist Shop",
+    short: "Shop",
+    tagline: "Everything you can get done.",
+    description: "Skills that finish a job, human services, contract templates and the industry directory. Skills are free for members.",
+  },
+} as const;
+
 /** The five-question test for everything we ship (and every deliverable an agent hands over). */
 export const FIVE_QUESTION_TEST = BRAND.values.map((v, i) => `${i + 1}. ${v.test}`);
 

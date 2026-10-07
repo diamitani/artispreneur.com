@@ -59,6 +59,8 @@ export function formatPriceCents(amountCents: number): string {
 /* "Label Pass" is DEAD — it appears in no official doc and must not  */
 /* reappear in code, copy, or Stripe.                                 */
 
+import { AI_PLANS } from "./ai/plans";
+
 export const ALL_ACCESS_SLUG = "all-access";
 /** $9.99 per month for artists — monthly, cancel anytime (set by Patrick, 2026-10-03). */
 export const ALL_ACCESS_PRICE_CENTS = 999;
@@ -121,6 +123,7 @@ const DIRECTORY_DOWNLOAD: Product = {
 /* they stay $9 until Patrick says otherwise.                          */
 
 export const PRODUCTS: Product[] = [
+  ...Object.entries(process.env.ARTISPRENEUR_AI_PLANS_ENABLED === "true" ? AI_PLANS : {}).map(([slug, plan]) => ({ slug, name: plan.name, group: "Subscriptions", department: "Subscriptions", blurb: slug === "ai-unlimited" ? "Unlimited AI for personal interactive use, subject to disclosed fair-use safeguards." : "Regular AI with Artispreneur credits.", billingModel: "subscription" as const, amountCents: plan.amountCents, currency: "usd", stripePriceId: null })),
   // Studio
   { slug: "create-an-epk", name: "EPK Builder", group: "Studio", department: "Studio", blurb: "Full media kit: bio, focus track + links, photos, tech rider stub, one-sheet.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
   { slug: "create-an-artist-bio", name: "Artist Bio Writer", group: "Studio", department: "Studio", blurb: "50, 150, and 400-word bios — one story, every format.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },

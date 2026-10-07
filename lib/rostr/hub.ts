@@ -30,6 +30,8 @@ export interface Hub {
   ): Promise<RunRecord>;
   getRun(projectId: string, runId: string): Promise<RunRecord | null>;
   updateRun(projectId: string, run: RunRecord): Promise<void>;
+  claimRunByok(projectId: string, runId: string): Promise<{ state: ClaimState; record?: RunRecord }>;
+  settleRunByok(projectId: string, runId: string, taskId: string, status: "done" | "failed", output: string, receipt: import("./verification").VerificationReceipt): Promise<RunRecord | null>;
   claimRun(projectId: string, runId: string): Promise<{ state: ClaimState; record?: RunRecord }>;
   /** Consume one free preview and claim the run in one DB transaction. */
   claimRunWithPreview(projectId: string, runId: string, productSlug: string, quota: number): Promise<{ state: ClaimState; record?: RunRecord }>;
@@ -121,10 +123,17 @@ export class SupabaseHub implements Hub {
 
   /** Database compare-and-set. A null claim means another request won. */
   async claimRun(projectId: string, runId: string): Promise<{ state: ClaimState; record?: RunRecord }> {
-    return await this.request("rpc/rostr_claim_run", "", {
+    return await this.request(process.env.ARTISPRENEUR_BYOK_ENABLED === "true" ? "rpc/rostr_claim_run_paid_ai" : "rpc/rostr_claim_run", "", {
       method: "POST", body: JSON.stringify({ p_project_id: projectId,
         p_user_id: this.userId, p_run_id: runId }),
     }) as { state: ClaimState; record?: RunRecord };
+  }
+
+  async claimRunByok(projectId: string, runId: string): Promise<{ state: ClaimState; record?: RunRecord }> {
+    return await this.request("rpc/rostr_claim_run_byok", "", { method: "POST", body: JSON.stringify({ p_project_id: projectId, p_user_id: this.userId, p_run_id: runId }) }) as { state: ClaimState; record?: RunRecord };
+  }
+  async settleRunByok(projectId: string, runId: string, taskId: string, status: "done" | "failed", output: string, receipt: import("./verification").VerificationReceipt): Promise<RunRecord | null> {
+    return await this.request("rpc/rostr_settle_run_byok", "", { method: "POST", body: JSON.stringify({ p_project_id: projectId, p_user_id: this.userId, p_run_id: runId, p_status: status, p_task_id: taskId, p_output: output, p_receipt: receipt }) }) as RunRecord | null;
   }
 
   async claimRunWithPreview(projectId: string, runId: string, productSlug: string, quota: number): Promise<{ state: ClaimState; record?: RunRecord }> {

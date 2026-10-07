@@ -54,11 +54,11 @@ const PRIMARY: NavItem[] = [
       p.startsWith("/app/epk") || p.startsWith("/app/catalog"),
   },
   {
-    href: "/app/marketplace",
+    href: "/app/shop",
     label: "Marketplace",
     icon: Storefront,
     match: (p) =>
-      p.startsWith("/app/marketplace") || p.startsWith("/app/agent-services") ||
+      p.startsWith("/app/shop") || p.startsWith("/app/agent-services") ||
       p === "/academy" || (p.startsWith("/academy/") && !p.startsWith("/academy/dashboard") && !p.startsWith("/academy/certificate")),
   },
   {

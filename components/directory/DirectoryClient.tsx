@@ -30,7 +30,7 @@ interface DirectoryClientProps {
   tier: "public" | "paid";
   /** Optional category from ?category= URL (server-hydrated). */
   initialCategory?: string;
-  /** Where listing detail pages live: /directory (public) or /app/marketplace/directory (in-app). */
+  /** Where listing detail pages live: /directory (public) or /app/shop/directory (in-app). */
   basePath?: string;
 }
 

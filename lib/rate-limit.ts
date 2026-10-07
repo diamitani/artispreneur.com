@@ -161,6 +161,14 @@ const ENDPOINT_LIMITS: Record<string, { minute: number; hour: number }> = {
   "catalog-import": { minute: 10, hour: 100 },
   "catalog-ingest": { minute: 10, hour: 100 },
   "catalog-webhook": { minute: 5, hour: 30 },
+  // The Artist Vault: contract saves and signed-copy uploads, and the
+  // AI "Draft with Artie" pass (a model call per request, so much tighter).
+  "vault-contracts": { minute: 20, hour: 200 },
+  "vault-contracts-ai": { minute: 3, hour: 20 },
+  // Get Official (/official): anonymous, keyed by IP. Saving by email sends one
+  // progress email, so it gets a much tighter window to stop it being used for spam.
+  official: { minute: 30, hour: 300 },
+  "official-email": { minute: 3, hour: 10 },
 };
 
 /**

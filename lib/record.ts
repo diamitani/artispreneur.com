@@ -4,7 +4,7 @@
  * "HubSpot for artists": one record per artist that every page and agent
  * reads. This module pulls the record together from the existing tables
  * (no new migrations): profiles.intake, artist_assets, catalog_tracks,
- * epk_packages, desk_items, directory_lists. Every read fails soft: a
+ * epk_packages, desk_items, directory_lists, artist_contracts (024). Every read fails soft: a
  * missing table or env var yields `null` ("unavailable"), never a fake 0.
  */
 import "server-only";
@@ -43,6 +43,7 @@ export interface ArtistRecord {
     epks: number | null;
     outputs: number | null;
     lists: number | null;
+    contracts: number | null;
   };
   completeness: number;
   recent: RecentOutput[];
@@ -79,12 +80,13 @@ export async function getArtistRecord(sb: SupabaseClient, userId: string): Promi
     profile = null;
   }
 
-  const [materials, tracks, epks, outputs, lists] = await Promise.all([
+  const [materials, tracks, epks, outputs, lists, contracts] = await Promise.all([
     safeCount(sb, "artist_assets", "user_id", userId),
     safeCount(sb, "catalog_tracks", "user_id", userId),
     safeCount(sb, "epk_packages", "user_id", userId),
     safeCount(sb, "desk_items", "user_id", userId),
     safeCount(sb, "directory_lists", "user_id", userId),
+    safeCount(sb, "artist_contracts", "user_id", userId),
   ]);
 
   /* ---------------- recent outputs (desk items + EPKs, newest first) ---------------- */
@@ -177,6 +179,16 @@ export async function getArtistRecord(sb: SupabaseClient, userId: string): Promi
       minutes: 15,
     });
   }
+  if ((tracks ?? 0) > 0 && contracts === 0) {
+    nextActions.push({
+      id: "split-sheet",
+      title: "Lock in your splits",
+      why: "A signed split sheet right after the session prevents most royalty disputes. Your catalog fills it in.",
+      href: "/app/vault/contracts/new?template=split-sheet",
+      cta: "Create split sheet",
+      minutes: 5,
+    });
+  }
   if ((tracks ?? 0) === 0) {
     nextActions.push({
       id: "catalog",
@@ -209,7 +221,7 @@ export async function getArtistRecord(sb: SupabaseClient, userId: string): Promi
     artistName: profile?.artistName?.trim() || null,
     filledFields,
     totalFields,
-    counts: { materials, tracks, epks, outputs, lists },
+    counts: { materials, tracks, epks, outputs, lists, contracts },
     completeness,
     recent: recent.slice(0, 6),
     nextActions: nextActions.slice(0, 4),

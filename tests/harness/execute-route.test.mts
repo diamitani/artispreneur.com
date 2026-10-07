@@ -30,8 +30,11 @@ const db = {
   modelCalls: [] as Array<{ system: string; prompt: string }>,
   modelText: "",
   modelThrows: false,
+  byok: false,
+  modelStatus: 0,
 };
 beforeEach(() => {
+  db.byok = false; db.modelStatus = 0;
   db.tier = "free"; db.previewsUsed = 0; db.runs.clear(); db.steps = []; db.ledger = [];
   db.modelCalls = []; db.modelText = ""; db.modelThrows = false;
 });
@@ -61,6 +64,8 @@ const hub = {
     run.status = "running";
     return { state: "claimed", record: structuredClone(run) };
   },
+  async claimRunByok(p: string, id: string) { return hub.claimRun(p, id); },
+  async settleRunByok(p: string, id: string, taskId: string, status: "done" | "failed", output: string, receipt: RunRecord["receipt"]) { return hub.settleRun(p, id, taskId, status, output, receipt); },
   async claimRunWithPreview(p: string, id: string, slug: string, quota: number) {
     if (db.previewsUsed >= quota) return { state: "preview_exhausted" };
     const claimed = await hub.claimRun(p, id);
@@ -83,6 +88,8 @@ const hub = {
   async listCheckpoints() { return []; },
 };
 
+mock.module("../../lib/ai/user-key.ts", { namedExports: { getUserKey: async () => db.byok ? { provider: "google", key: "not-a-real-key" } : null } });
+mock.module("@ai-sdk/google", { namedExports: { createGoogleGenerativeAI: () => () => ({ model: "google-byok" }) } });
 mock.module("../../lib/supabase/server.ts", { namedExports: {
   getRequestUser: async () => ({ id: USER }),
   createServiceClient: () => fakeSupabase(),
@@ -98,7 +105,7 @@ mock.module("@ai-sdk/gateway", { namedExports: {
 mock.module("ai", { namedExports: {
   generateText: async ({ system, prompt }: { system: string; prompt: string }) => {
     db.modelCalls.push({ system, prompt });
-    if (db.modelThrows) throw new Error("gateway down");
+    if (db.modelThrows) throw Object.assign(new Error("never-expose-this-provider-error"), { statusCode: db.modelStatus });
     return { text: db.modelText, usage: { inputTokens: 700, outputTokens: 300 } };
   },
 } });
@@ -258,4 +265,16 @@ test("edge: empty or oversized goals are rejected at reservation, before routing
   }
   assert.equal(db.runs.size, 0);
   assert.equal(db.modelCalls.length, 0);
+});
+
+test("BYOK runs with no Artispreneur gateway key and never consumes previews", async () => {
+ db.byok = true; db.modelText = GOOD_BIO;
+ const saved=process.env.AI_GATEWAY_API_KEY; delete process.env.AI_GATEWAY_API_KEY;
+ try { const {status,body}=await execute(queueRun("create-an-artist-bio",BIO_GOAL)); assert.equal(status,200);assert.equal(body.output,GOOD_BIO);assert.equal(db.previewsUsed,0); }
+ finally {process.env.AI_GATEWAY_API_KEY=saved;}
+});
+test("BYOK quota errors return a safe retry message and do not fall back", async () => {
+ db.byok=true;db.modelThrows=true;db.modelStatus=429;
+ const {status,body}=await execute(queueRun("create-an-artist-bio",BIO_GOAL));
+ assert.equal(status,429);assert.match(body.error,/quota or rate limit/);assert.doesNotMatch(body.error,/never-expose/);assert.equal(db.modelCalls.length,1);assert.equal(db.previewsUsed,0);
 });

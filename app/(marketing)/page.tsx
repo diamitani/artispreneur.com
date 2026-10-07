@@ -7,6 +7,7 @@ import {
   GraduationCap,
   IdentificationCard,
   ListChecks,
+  MusicNotes,
   Newspaper,
   PaperPlaneTilt,
   Robot,
@@ -18,20 +19,23 @@ import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS } from "@/lib/products";
 import { formatPrice } from "@/components/billing/format";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import { getSkills } from "@/lib/skills/catalog";
+import { DEFAULT_STORAGE_LIMITS, formatBytes } from "@/lib/catana/storage";
 import { Eyebrow } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
+import { GetOfficialCta } from "@/components/official/GetOfficialCta";
+import { ContractsSection } from "@/components/marketing/ContractsSection";
 
 /**
  * Marketing homepage — Design System v2 ("Laurel") + IA v2 ("Artist Record").
  * Written for independent artists who may be new to business software:
  * plain words, no SaaS/AI jargon up front, show the product instead of naming it.
  * Hero → trust strip → what it is → how it works → everything in one place →
- * "AI that works for you" → pricing → closing CTA.
+ * music contracts → "AI that works for you" → pricing → closing CTA.
  * Every number on this page comes from code or founder-stated facts.
  */
 
 const TRUST = [
-  { icon: FileText, title: "Music Contracts", body: "Split sheets, agreements and licenses" },
+  { icon: FileText, title: "Music Contracts", body: "Split sheets, agreements and licenses", href: "/#contracts" },
   { icon: Newspaper, title: "Music Press Kits", body: "Bio, photos and links in one page" },
   { icon: PaperPlaneTilt, title: "Music Outreach", body: "Pitches to venues, press and playlists" },
   { icon: GraduationCap, title: "Business Education", body: "Short lessons in plain English" },
@@ -48,6 +52,7 @@ export default function MarketingHome() {
   const skillCount = getSkills().length;
   const allAccess = formatPrice(ALL_ACCESS_PRICE_CENTS);
   const label = formatPrice(LABEL_PRICE_CENTS);
+  const freeStorage = formatBytes(DEFAULT_STORAGE_LIMITS.free);
 
   return (
     <>
@@ -119,9 +124,19 @@ export default function MarketingHome() {
           <ul className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
             {TRUST.map((t) => (
               <li key={t.title} className="text-center">
-                <t.icon className="mx-auto h-7 w-7 text-brand" aria-hidden="true" />
-                <span className="mt-3 block font-display text-lg font-bold text-ink">{t.title}</span>
-                <span className="mt-1 block text-sm text-ink-soft">{t.body}</span>
+                {t.href ? (
+                  <Link href={t.href} className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                    <t.icon className="mx-auto h-7 w-7 text-brand" aria-hidden="true" />
+                    <span className="mt-3 block font-display text-lg font-bold text-ink group-hover:text-brand">{t.title}</span>
+                    <span className="mt-1 block text-sm text-ink-soft">{t.body}</span>
+                  </Link>
+                ) : (
+                  <>
+                    <t.icon className="mx-auto h-7 w-7 text-brand" aria-hidden="true" />
+                    <span className="mt-3 block font-display text-lg font-bold text-ink">{t.title}</span>
+                    <span className="mt-1 block text-sm text-ink-soft">{t.body}</span>
+                  </>
+                )}
               </li>
             ))}
           </ul>
@@ -190,6 +205,9 @@ export default function MarketingHome() {
         </div>
       </section>
 
+      {/* ───────────────────────── Get Official (EIN → LLC → bank → PRO → claim tracks) ───────────────────────── */}
+      <GetOfficialCta from="home" className="border-t-0" />
+
       {/* ───────────────────────── Everything in one place (bento) ───────────────────────── */}
       <section>
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
@@ -217,6 +235,31 @@ export default function MarketingHome() {
               <FolderOpen className="h-7 w-7 text-brand" />
               <h3 className="mt-4 font-display text-2xl font-bold text-ink">Your files</h3>
               <p className="mt-2 text-ink-soft">Every bio, contract, pitch and press kit you make, saved, dated and easy to find.</p>
+            </article>
+            <article className="ap-card p-7 md:col-span-6">
+              <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+                <div>
+                  <MusicNotes className="h-7 w-7 text-brand" />
+                  <h3 className="mt-4 font-display text-2xl font-bold text-ink">Your music catalogue</h3>
+                  <p className="mt-2 max-w-xl text-ink-soft">
+                    Upload your finished songs and keep every detail in one place: title, tempo, key, ISRC and who owns
+                    what. Or paste a YouTube or SoundCloud link and we fill in the basics for you.
+                  </p>
+                  <Link href="/intake" className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
+                    Start your catalogue <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {[
+                    "Upload WAV, MP3 or FLAC",
+                    "Split sheets that add up to 100%",
+                    "Export to a spreadsheet",
+                    `${freeStorage} of storage, free`,
+                  ].map((x) => (
+                    <div key={x} className="rounded-xl border border-line bg-muted px-3 py-2.5 text-sm font-semibold text-ink">{x}</div>
+                  ))}
+                </div>
+              </div>
             </article>
             <article className="ap-stage rounded-ap p-7 text-white md:col-span-4">
               <Robot className="h-7 w-7 text-gold" />
@@ -268,6 +311,9 @@ export default function MarketingHome() {
           </div>
         </div>
       </section>
+
+      {/* ───────────────────────── Music contracts ───────────────────────── */}
+      <ContractsSection />
 
       {/* ───────────────────────── AI that works for you ───────────────────────── */}
       <section className="ap-paper border-y border-line">
