@@ -22,18 +22,19 @@ import { getSkills } from "@/lib/skills/catalog";
 import { DEFAULT_STORAGE_LIMITS, formatBytes } from "@/lib/catana/storage";
 import { Eyebrow } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
+import { ContractsSection } from "@/components/marketing/ContractsSection";
 
 /**
  * Marketing homepage — Design System v2 ("Laurel") + IA v2 ("Artist Record").
  * Written for independent artists who may be new to business software:
  * plain words, no SaaS/AI jargon up front, show the product instead of naming it.
  * Hero → trust strip → what it is → how it works → everything in one place →
- * "AI that works for you" → pricing → closing CTA.
+ * music contracts → "AI that works for you" → pricing → closing CTA.
  * Every number on this page comes from code or founder-stated facts.
  */
 
 const TRUST = [
-  { icon: FileText, title: "Music Contracts", body: "Split sheets, agreements and licenses" },
+  { icon: FileText, title: "Music Contracts", body: "Split sheets, agreements and licenses", href: "/#contracts" },
   { icon: Newspaper, title: "Music Press Kits", body: "Bio, photos and links in one page" },
   { icon: PaperPlaneTilt, title: "Music Outreach", body: "Pitches to venues, press and playlists" },
   { icon: GraduationCap, title: "Business Education", body: "Short lessons in plain English" },
@@ -122,9 +123,19 @@ export default function MarketingHome() {
           <ul className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
             {TRUST.map((t) => (
               <li key={t.title} className="text-center">
-                <t.icon className="mx-auto h-7 w-7 text-brand" aria-hidden="true" />
-                <span className="mt-3 block font-display text-lg font-bold text-ink">{t.title}</span>
-                <span className="mt-1 block text-sm text-ink-soft">{t.body}</span>
+                {t.href ? (
+                  <Link href={t.href} className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                    <t.icon className="mx-auto h-7 w-7 text-brand" aria-hidden="true" />
+                    <span className="mt-3 block font-display text-lg font-bold text-ink group-hover:text-brand">{t.title}</span>
+                    <span className="mt-1 block text-sm text-ink-soft">{t.body}</span>
+                  </Link>
+                ) : (
+                  <>
+                    <t.icon className="mx-auto h-7 w-7 text-brand" aria-hidden="true" />
+                    <span className="mt-3 block font-display text-lg font-bold text-ink">{t.title}</span>
+                    <span className="mt-1 block text-sm text-ink-soft">{t.body}</span>
+                  </>
+                )}
               </li>
             ))}
           </ul>
@@ -296,6 +307,9 @@ export default function MarketingHome() {
           </div>
         </div>
       </section>
+
+      {/* ───────────────────────── Music contracts ───────────────────────── */}
+      <ContractsSection />
 
       {/* ───────────────────────── AI that works for you ───────────────────────── */}
       <section className="ap-paper border-y border-line">
