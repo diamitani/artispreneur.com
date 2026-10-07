@@ -100,7 +100,7 @@ export function callPublicTool(name: string, args: unknown) {
 const buckets = new Map<string, { count: number; expires: number }>();
 function withinRateLimit(req: Request): boolean {
   const now = Date.now();
-  for (const [key, value] of buckets) if (value.expires <= now) buckets.delete(key);
+  buckets.forEach((value, key) => { if (value.expires <= now) buckets.delete(key); });
   const key = (req.headers.get("x-vercel-forwarded-for") ?? req.headers.get("x-forwarded-for") ?? "unknown").split(",")[0].trim().slice(0, 100);
   const bucket = buckets.get(key);
   if (bucket) { bucket.count++; return bucket.count <= 60; }
