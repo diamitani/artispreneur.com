@@ -337,7 +337,7 @@ export default function TrackPageViewModal({
               <span className="hidden sm:inline">Download</span>
             </a>
 
-            <button onClick={onClose} className="rounded p-1.5 text-ink-soft hover:bg-muted hover:text-ink transition">
+            <button aria-label="Close track editor" onClick={onClose} className="rounded p-1.5 text-ink-soft hover:bg-muted hover:text-ink transition">
               <X className="h-5 w-5" />
             </button>
           </div>
