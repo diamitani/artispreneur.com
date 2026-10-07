@@ -120,3 +120,12 @@ begin
 end; $$;
 revoke all on function public.ai_sync_subscription(uuid,text,text,text,text,bigint) from public,anon,authenticated;
 grant execute on function public.ai_sync_subscription(uuid,text,text,text,text,bigint) to service_role;
+
+create or replace function public.ai_settle_tokens(p_user_id uuid,p_delta bigint)
+returns void language plpgsql security invoker as $$
+begin
+ update public.token_budgets set tokens_used=greatest(0,tokens_used+p_delta),updated_at=now()
+ where user_id=p_user_id and budget_date=(now() at time zone 'UTC')::date;
+end; $$;
+revoke all on function public.ai_settle_tokens(uuid,bigint) from public,anon,authenticated;
+grant execute on function public.ai_settle_tokens(uuid,bigint) to service_role;
