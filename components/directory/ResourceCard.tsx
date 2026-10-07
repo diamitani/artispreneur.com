@@ -1,4 +1,4 @@
-import { ArrowUpRight, CheckCircle } from "@phosphor-icons/react/dist/ssr";
+import { ArrowUpRight, CheckCircle, Star } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 import {
   ACCESS_LABEL,
@@ -19,6 +19,7 @@ const ACCESS_STYLE: Record<ResourceAccess, string> = {
 /** One tint per category so the grid scans like a CRM. */
 const TILE: Record<ResourceCategoryId, string> = {
   distribution: "bg-sky-100 text-sky-900",
+  platforms: "bg-green-100 text-green-900",
   marketing: "bg-orange-100 text-orange-900",
   licensing: "bg-violet-100 text-violet-900",
   publishing: "bg-emerald-100 text-emerald-900",
@@ -45,7 +46,18 @@ export function AccessBadge({ access }: { access: ResourceAccess }) {
   );
 }
 
-export function ResourceCard({ resource: r, compact = false }: { resource: ArtistResource; compact?: boolean }) {
+export function ResourceCard({
+  resource: r,
+  compact = false,
+  saved = false,
+  onToggleSaved,
+}: {
+  resource: ArtistResource;
+  compact?: boolean;
+  saved?: boolean;
+  /** When set, the card shows a save star (client lists only). */
+  onToggleSaved?: () => void;
+}) {
   return (
     <article className="group relative flex h-full flex-col rounded-2xl border border-line bg-card p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-ap-lg">
       <div className="flex items-start gap-3">
@@ -69,10 +81,25 @@ export function ResourceCard({ resource: r, compact = false }: { resource: Artis
           </h3>
           <p className="truncate text-xs text-ink-faint">{resourceHost(r.url)}</p>
         </div>
-        <ArrowUpRight
-          className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-brand"
-          aria-hidden
-        />
+        {onToggleSaved ? (
+          <button
+            type="button"
+            onClick={onToggleSaved}
+            aria-pressed={saved}
+            aria-label={saved ? `Remove ${r.name} from saved` : `Save ${r.name}`}
+            className={cn(
+              "relative z-10 -mr-1 -mt-1 rounded-md p-1.5 transition-colors hover:bg-muted",
+              saved ? "text-gold-ink" : "text-ink-faint hover:text-gold-ink",
+            )}
+          >
+            <Star className="h-5 w-5" weight={saved ? "fill" : "regular"} aria-hidden />
+          </button>
+        ) : (
+          <ArrowUpRight
+            className="h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-brand"
+            aria-hidden
+          />
+        )}
       </div>
 
       <p className={cn("mt-3 text-sm text-ink-soft", compact ? "line-clamp-2" : "flex-1")}>{r.blurb}</p>

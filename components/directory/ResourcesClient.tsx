@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import {
@@ -11,15 +11,19 @@ import {
 } from "@/lib/artist-resources";
 import { ResourceCard } from "./ResourceCard";
 
-type AccessFilter = "free" | "fully-free" | "all";
+type AccessFilter = "free" | "fully-free" | "all" | "saved";
+
+const SAVED_KEY = "ap-resources-saved";
 
 const ACCESS_FILTERS: { id: AccessFilter; label: string }[] = [
   { id: "free", label: "Free & free to start" },
   { id: "fully-free", label: "Fully free" },
   { id: "all", label: "Everything" },
+  { id: "saved", label: "Saved" },
 ];
 
-function matches(access: AccessFilter, r: (typeof ARTIST_RESOURCES)[number]): boolean {
+function matches(access: AccessFilter, r: (typeof ARTIST_RESOURCES)[number], saved: Set<string>): boolean {
+  if (access === "saved") return saved.has(r.id);
   if (access === "all") return true;
   if (access === "fully-free") return r.access === "free";
   return isFreeResource(r);
@@ -29,6 +33,29 @@ export function ResourcesClient() {
   const [query, setQuery] = useState("");
   const [access, setAccess] = useState<AccessFilter>("free");
   const [category, setCategory] = useState<ResourceCategoryId | "all">("all");
+  const [saved, setSaved] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(SAVED_KEY);
+      if (raw) setSaved(new Set(JSON.parse(raw) as string[]));
+    } catch {
+      /* private mode etc. — saving just won't persist */
+    }
+  }, []);
+
+  const toggleSaved = (id: string) =>
+    setSaved((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      try {
+        localStorage.setItem(SAVED_KEY, JSON.stringify(Array.from(next)));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
 
   const q = query.trim().toLowerCase();
 
@@ -37,10 +64,10 @@ export function ResourcesClient() {
     () =>
       ARTIST_RESOURCES.filter(
         (r) =>
-          matches(access, r) &&
+          matches(access, r, saved) &&
           (!q || `${r.name} ${r.blurb} ${r.note ?? ""}`.toLowerCase().includes(q)),
       ),
-    [access, q],
+    [access, q, saved],
   );
 
   const counts = useMemo(() => {
@@ -86,6 +113,7 @@ export function ResourcesClient() {
                 )}
               >
                 {f.label}
+                {f.id === "saved" && saved.size > 0 ? ` · ${saved.size}` : ""}
               </button>
             ))}
           </div>
@@ -132,7 +160,11 @@ export function ResourcesClient() {
       {sections.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-card p-10 text-center">
           <p className="font-display text-lg font-bold text-ink">Nothing matches</p>
-          <p className="mt-1 text-sm text-ink-soft">Try a different word, or switch the filter to “Everything”.</p>
+          <p className="mt-1 text-sm text-ink-soft">
+            {access === "saved"
+              ? "Star a resource to keep it here. Saved items stay in this browser."
+              : "Try a different word, or switch the filter to “Everything”."}
+          </p>
         </div>
       ) : (
         sections.map((s) => (
@@ -146,7 +178,7 @@ export function ResourcesClient() {
             <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {s.items.map((r) => (
                 <li key={r.id}>
-                  <ResourceCard resource={r} />
+                  <ResourceCard resource={r} saved={saved.has(r.id)} onToggleSaved={() => toggleSaved(r.id)} />
                 </li>
               ))}
             </ul>

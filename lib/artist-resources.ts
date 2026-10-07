@@ -24,6 +24,7 @@ export type ResourceAccess = "free" | "free-tier" | "paid" | "varies";
 
 export type ResourceCategoryId =
   | "distribution"
+  | "platforms"
   | "marketing"
   | "licensing"
   | "publishing"
@@ -51,6 +52,7 @@ export const RESOURCES_VERIFIED_ON = "October 7, 2026";
 
 export const RESOURCE_CATEGORIES: { id: ResourceCategoryId; label: string; blurb: string }[] = [
   { id: "distribution", label: "Distribution & Streaming", blurb: "Get your music onto the platforms" },
+  { id: "platforms", label: "Platform Artist Tools", blurb: "Dashboards from the streaming platforms themselves" },
   { id: "marketing", label: "Marketing & Promotion", blurb: "Pitch, promote and grow a fanbase" },
   { id: "licensing", label: "Licensing & Sync", blurb: "Place music in film, TV, ads and games" },
   { id: "publishing", label: "Publishing & Royalties", blurb: "Collect the money your songs earn" },
@@ -93,6 +95,16 @@ const ROWS: Row[] = [
   { name: "Bandcamp", url: "https://bandcamp.com", category: "distribution", blurb: "Sell music and merch direct to fans.", access: "free-tier", note: "No upfront cost; Bandcamp keeps a revenue share of sales." },
   { name: "Symphonic", url: "https://symphonic.com", category: "distribution", blurb: "Distribution, rights management and marketing support.", access: "varies" },
   { name: "LANDR", url: "https://www.landr.com", category: "distribution", blurb: "Mastering, distribution and a sample library in one place.", access: "free-tier", note: "Free tools and sign-up; distribution and mastering are paid." },
+  { name: "RouteNote", url: "https://routenote.com/", category: "distribution", blurb: "Distribution to the major streaming services with a free plan.", access: "free-tier", note: "Free distribution plan; RouteNote keeps 15% of earnings." },
+
+  // ---- Platform Artist Tools ----
+  { name: "Spotify for Artists", url: "https://artists.spotify.com/", category: "platforms", blurb: "Stats, playlist pitching and profile tools from Spotify.", access: "free", note: "Free to join with a Spotify account." },
+  { name: "Apple Music for Artists", url: "https://artists.apple.com/", category: "platforms", blurb: "Analytics on how listeners discover and stream your music on Apple Music.", access: "varies" },
+  { name: "Amazon Music for Artists", url: "https://artists.amazonmusic.com/", category: "platforms", blurb: "Real-time data and tools to manage your presence on Amazon Music.", access: "varies" },
+  { name: "YouTube for Artists", url: "https://artists.youtube/", category: "platforms", blurb: "Official Artist Channel tools and guidance for growing on YouTube.", access: "varies" },
+  { name: "Deezer for Creators", url: "https://creators.deezer.com/", category: "platforms", blurb: "Customize your Deezer profile and track your audience.", access: "varies" },
+  { name: "Audiomack for Creators", url: "https://creators.audiomack.com/", category: "platforms", blurb: "Upload and promote your music on Audiomack.", access: "free", note: "Upload your music for free." },
+  { name: "Pandora AMP", url: "https://amp.pandora.com/", category: "platforms", blurb: "DIY tools to boost spins, explore your data and speak to listeners.", access: "free", note: "Free tools for creators." },
 
   // ---- Marketing & Promotion ----
   { name: "SubmitHub", url: "https://www.submithub.com", category: "marketing", blurb: "Send songs to blogs, playlist curators and creators.", access: "free-tier", note: "Free tools on the site; premium submissions cost credits." },
@@ -105,6 +117,7 @@ const ROWS: Row[] = [
   { name: "Groover", url: "https://groover.co/en/", category: "marketing", blurb: "Pitch to blogs, radios, labels and playlisters for feedback.", access: "varies" },
   { name: "Social Media Examiner", url: "https://www.socialmediaexaminer.com", category: "marketing", blurb: "Social media marketing articles, podcast and newsletter.", access: "free", note: "Free articles and newsletter." },
   { name: "Mailchimp", url: "https://mailchimp.com", category: "marketing", blurb: "Email marketing to own your audience.", access: "paid", note: "14-day free trial." },
+  { name: "Linktree", url: "https://linktr.ee/", category: "marketing", blurb: "One link in bio for all your music, shows and merch.", access: "free-tier", note: "Free plan available; paid tiers add features." },
   { name: "Music Crowns", url: "https://www.musiccrowns.org", category: "marketing", blurb: "Music magazine and discovery platform for unsigned and independent artists.", access: "varies" },
 
   // ---- Licensing & Sync ----
@@ -118,6 +131,7 @@ const ROWS: Row[] = [
   { name: "Jingle Punks", url: "https://www.jinglepunks.com", category: "licensing", blurb: "Music licensing for TV, film and advertising.", access: "varies" },
   { name: "PremiumBeat", url: "https://www.premiumbeat.com", category: "licensing", blurb: "Royalty-free music and sound effects with simple licenses.", access: "paid", note: "Paid library." },
   { name: "Audiosocket", url: "https://www.audiosocket.com", category: "licensing", blurb: "Find and license music; artists can submit to the catalog.", access: "varies" },
+  { name: "BeatStars", url: "https://www.beatstars.com/", category: "licensing", blurb: "Sell beats and licenses online to artists and creators.", access: "free-tier", note: "Free plan available." },
 
   // ---- Publishing & Royalties ----
   { name: "BMI", url: "https://www.bmi.com", category: "publishing", blurb: "U.S. performing rights organization that collects performance royalties.", access: "free", note: "Free to join for songwriters and composers." },
@@ -160,6 +174,7 @@ const ROWS: Row[] = [
   { name: "LawDepot", url: "https://www.lawdepot.com", category: "legal", blurb: "Customizable legal document templates.", access: "varies" },
   { name: "DocuSign", url: "https://www.docusign.com", category: "legal", blurb: "E-signature and agreement management.", access: "varies" },
   { name: "Foxit eSign", url: "https://www.foxit.com/esign-pdf/", category: "legal", blurb: "E-signatures for contracts (formerly eSign Genie).", access: "varies" },
+  { name: "Volunteer Lawyers for the Arts (NY)", url: "https://vlany.org/", category: "legal", blurb: "Legal help for artists of all disciplines in New York State.", access: "free-tier", note: "Facilitates free legal services for artists in New York State." },
 
   // ---- Funding & Crowdfunding ----
   { name: "Patreon", url: "https://www.patreon.com", category: "funding", blurb: "Memberships so fans support you every month.", access: "free-tier", note: "Free to start; 10% fee on income plus processing." },
@@ -168,6 +183,7 @@ const ROWS: Row[] = [
   { name: "GoFundMe", url: "https://www.gofundme.com", category: "funding", blurb: "Personal fundraising for musicians and their projects.", access: "free-tier", note: "No fee to start fundraising." },
   { name: "Seed&Spark", url: "https://www.seedandspark.com", category: "funding", blurb: "Crowdfunding focused on film and storytelling projects.", access: "varies" },
   { name: "SongVest", url: "https://www.songvest.com", category: "funding", blurb: "Marketplace for investing in song royalties.", access: "varies" },
+  { name: "Sweet Relief Musicians Fund", url: "https://www.sweetrelief.org/", category: "funding", blurb: "Financial assistance for career musicians and music workers in hardship.", access: "free", note: "Grants for illness, disability or age-related hardship; eligibility applies." },
 
   // ---- Production & Recording ----
   { name: "GarageBand", url: "https://www.apple.com/mac/garageband/", category: "production", blurb: "Apple's music-making app for recording, mixing and sharing.", access: "free", note: "Free on Apple devices." },
@@ -182,6 +198,9 @@ const ROWS: Row[] = [
   { name: "Pro Tools", url: "https://www.avid.com/pro-tools", category: "production", blurb: "Industry-standard recording and mixing software.", access: "varies" },
   { name: "Focusrite", url: "https://focusrite.com/", category: "production", blurb: "Audio interfaces and recording equipment.", access: "varies" },
   { name: "Waves Audio", url: "https://www.waves.com", category: "production", blurb: "Plug-ins for mixing and mastering.", access: "varies" },
+  { name: "Audacity", url: "https://www.audacityteam.org/", category: "production", blurb: "Open-source audio recorder and editor for Windows, Mac and Linux.", access: "free", note: "Always free." },
+  { name: "Spitfire Audio LABS", url: "https://www.spitfireaudio.com/pages/discover", category: "production", blurb: "Professional orchestral and experimental instrument libraries.", access: "free-tier", note: "Free instrument libraries available." },
+  { name: "Freesound", url: "https://freesound.org/", category: "production", blurb: "Collaborative database of Creative Commons–licensed sounds.", access: "free", note: "Free sounds; check each sound's license before use." },
 
   // ---- Data & Analytics ----
   { name: "Muso.AI", url: "https://muso.ai", category: "analytics", blurb: "Music credits database and analytics; claim your profile.", access: "free", note: "Muso.AI Lite is $0, free forever." },
@@ -238,4 +257,4 @@ export function resourceInitials(name: string): string {
 }
 
 /** Starred picks for the "free right now" strip on the contacts page. */
-export const FEATURED_FREE_IDS = ["ascap", "bmi", "the-mlc", "soundexchange", "bandlab", "garageband", "muso-ai", "stage32"];
+export const FEATURED_FREE_IDS = ["spotify-for-artists", "ascap", "bmi", "the-mlc", "soundexchange", "bandlab", "audacity", "muso-ai"];
