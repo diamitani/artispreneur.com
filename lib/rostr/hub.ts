@@ -123,7 +123,7 @@ export class SupabaseHub implements Hub {
 
   /** Database compare-and-set. A null claim means another request won. */
   async claimRun(projectId: string, runId: string): Promise<{ state: ClaimState; record?: RunRecord }> {
-    return await this.request("rpc/rostr_claim_run", "", {
+    return await this.request(process.env.ARTISPRENEUR_BYOK_ENABLED === "true" ? "rpc/rostr_claim_run_paid_ai" : "rpc/rostr_claim_run", "", {
       method: "POST", body: JSON.stringify({ p_project_id: projectId,
         p_user_id: this.userId, p_run_id: runId }),
     }) as { state: ClaimState; record?: RunRecord };
