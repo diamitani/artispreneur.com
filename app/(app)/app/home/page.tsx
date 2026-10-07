@@ -9,6 +9,8 @@ import { buildHome, factsFromLibrary } from "@/lib/home";
 import { getSkill } from "@/lib/skills/catalog";
 import { EmptyState, PageHeader, Panel, ProgressBar, StatTile } from "@/components/console/kit";
 import { QuickConnect } from "@/components/integrations/QuickConnect";
+import { HomeContractsPanel } from "@/components/vault/HomeContractsPanel";
+import { countArtistContracts } from "@/lib/vault/contracts";
 
 export const metadata: Metadata = {
   title: "Home",
@@ -20,6 +22,8 @@ export default async function HomePage() {
   let library: LibraryItem[] = [];
   let artistName = "";
   let hasRecord = false;
+  let contractCount: number | null = null;
+  let trackCount: number | null = null;
 
   if (isSupabaseConfigured()) {
     try {
@@ -28,11 +32,15 @@ export default async function HomePage() {
       } = await createServerAuthClient().auth.getUser();
       if (user) {
         const sb = createServiceClient();
-        const [lib, profile] = await Promise.all([
+        const [lib, profile, contracts, tracks] = await Promise.all([
           listLibrary(sb, user.id),
           sb.from("profiles").select("intake").eq("user_id", user.id).maybeSingle(),
+          countArtistContracts(sb, user.id),
+          sb.from("catalog_tracks").select("id", { count: "exact", head: true }).eq("user_id", user.id),
         ]);
         library = lib;
+        contractCount = contracts;
+        trackCount = tracks.error ? null : tracks.count ?? 0;
         const intake = asIntakeProfile((profile.data as { intake?: unknown } | null)?.intake);
         artistName = intake?.artistName?.trim() ?? "";
         hasRecord = Boolean(artistName);
@@ -110,6 +118,8 @@ export default async function HomePage() {
           </ul>
         </Panel>
       </div>
+
+      <HomeContractsPanel contractCount={contractCount} trackCount={trackCount} />
 
       <Panel
         title="Recent work"
