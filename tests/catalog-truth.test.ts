@@ -6,6 +6,7 @@ import {validateSplits,generateSplitSheetHtml} from '../lib/catana/split-sheets'
 import type {CatalogTrack} from '../components/catalog/types';
 const track={id:'qa-tone',user_id:'qa',title:'Synthetic tone',isrc:null,status:'draft',duration_seconds:2,bpm:null,musical_key:null,primary_genre:null,audio_file_url:'private://qa',audio_file_size:64,audio_format:'wav',completeness_score:0,sync_ready:null,copyright_alert:null,created_at:'2026-10-07T00:00:00Z',metadata:{}} as CatalogTrack;
 test('missing financial inputs are unknown, explicit zero remains zero',()=>{
+ assert.equal(estimateTrackValuation({...track,metadata:{annual_royalties_usd:false}}).estimatedAnnualRoyaltiesUsd,null);
  assert.deepEqual(estimateTrackValuation(track),{estimatedAnnualRoyaltiesUsd:null,catalogueValuationUsd:null,valuationMultiple:null});
  assert.deepEqual(estimateTrackValuation({...track,metadata:{annual_royalties_usd:0,valuation_multiple:9}}),{estimatedAnnualRoyaltiesUsd:0,catalogueValuationUsd:0,valuationMultiple:9});
 });
