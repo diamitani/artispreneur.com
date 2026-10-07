@@ -48,7 +48,7 @@ export default function TrackSpreadsheetTable({
   };
 
   const formatFrequency = (sampleRate?: number | null) => {
-    if (!sampleRate) return "44.1 kHz";
+    if (!sampleRate) return "Unknown";
     return `${(sampleRate / 1000).toFixed(1)} kHz`;
   };
 
@@ -89,12 +89,12 @@ export default function TrackSpreadsheetTable({
             const pubTotal = pubSplits.reduce(
               (acc: number, p: any) => acc + (p.total_composition_share_percent || 0),
               0
-            ) || (meta.splits?.reduce((acc: number, s: any) => acc + (s.publishing || 0), 0) ?? 100);
+            ) || (meta.splits?.reduce((acc: number, s: any) => acc + (s.publishing || 0), 0) ?? 0);
 
             const masterTotal = masterSplits.reduce(
               (acc: number, m: any) => acc + (m.ownership_percent || 0),
               0
-            ) || (meta.splits?.reduce((acc: number, s: any) => acc + (s.master || 0), 0) ?? 100);
+            ) || (meta.splits?.reduce((acc: number, s: any) => acc + (s.master || 0), 0) ?? 0);
 
             const isPub100 = Math.abs(pubTotal - 100) < 0.01;
             const isMaster100 = Math.abs(masterTotal - 100) < 0.01;
@@ -161,7 +161,7 @@ export default function TrackSpreadsheetTable({
                         )}
                       </div>
                       <p className="text-[11px] text-ink-soft truncate max-w-[220px]">
-                        {meta.artist || "Independent Artist"}
+                        {meta.artist || "Unknown"}
                         {features && <span className="text-ink-faint"> feat. {features}</span>}
                         {producers && <span className="text-ink-faint"> (Prod. {producers})</span>}
                       </p>
@@ -239,7 +239,7 @@ export default function TrackSpreadsheetTable({
                     ) : (
                       <WarningCircle className="h-3 w-3 text-amber-600" />
                     )}
-                    <span>{pubTotal.toFixed(0)}%</span>
+                    <span>{pubSplits.length || meta.splits?.length ? `${pubTotal.toFixed(0)}% declared` : "Unknown"}</span>
                   </span>
                 </td>
 
@@ -257,7 +257,7 @@ export default function TrackSpreadsheetTable({
                     ) : (
                       <WarningCircle className="h-3 w-3 text-amber-600" />
                     )}
-                    <span>{masterTotal.toFixed(0)}%</span>
+                    <span>{masterSplits.length || meta.splits?.length ? `${masterTotal.toFixed(0)}% declared` : "Unknown"}</span>
                   </span>
                 </td>
 
