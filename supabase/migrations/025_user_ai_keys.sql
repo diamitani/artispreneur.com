@@ -45,6 +45,7 @@ create table if not exists public.user_ai_subscriptions (
  status text not null,
  stripe_subscription_id text unique not null,
  stripe_customer_id text,
+ stripe_created bigint not null default 0,
  updated_at timestamptz not null default now()
 );
 alter table public.user_ai_subscriptions enable row level security;
@@ -65,7 +66,7 @@ end; $$;
 revoke all on function public.ai_reserve_tokens(uuid,int,int) from public,anon,authenticated;
 grant execute on function public.ai_reserve_tokens(uuid,int,int) to service_role;
 
-create or replace function public.rostr_claim_run(
+create or replace function public.rostr_claim_run_paid_ai(
   p_project_id text, p_user_id uuid, p_run_id uuid
 ) returns jsonb language plpgsql security invoker as $$
 declare claimed jsonb; reserved bigint;
@@ -101,5 +102,21 @@ begin
   end if;
   return jsonb_build_object('state','claimed','record',claimed);
 end; $$;
-revoke all on function public.rostr_claim_run(text,uuid,uuid) from public, anon, authenticated;
-grant execute on function public.rostr_claim_run(text,uuid,uuid) to service_role;
+revoke all on function public.rostr_claim_run_paid_ai(text,uuid,uuid) from public, anon, authenticated;
+grant execute on function public.rostr_claim_run_paid_ai(text,uuid,uuid) to service_role;
+
+-- Atomically keep newer subscription ownership. A delayed old cancellation
+-- cannot overwrite a replacement subscription's active entitlement.
+create or replace function public.ai_sync_subscription(p_user_id uuid,p_plan text,p_status text,p_subscription_id text,p_customer_id text,p_created bigint)
+returns void language plpgsql security invoker as $$
+begin
+ insert into public.user_ai_subscriptions(user_id,plan,status,stripe_subscription_id,stripe_customer_id,stripe_created)
+ values(p_user_id,p_plan,p_status,p_subscription_id,p_customer_id,p_created)
+ on conflict(user_id) do update set plan=excluded.plan,status=excluded.status,
+ stripe_subscription_id=excluded.stripe_subscription_id,stripe_customer_id=excluded.stripe_customer_id,
+ stripe_created=excluded.stripe_created,updated_at=now()
+ where user_ai_subscriptions.stripe_subscription_id=excluded.stripe_subscription_id
+ or user_ai_subscriptions.stripe_created<excluded.stripe_created;
+end; $$;
+revoke all on function public.ai_sync_subscription(uuid,text,text,text,text,bigint) from public,anon,authenticated;
+grant execute on function public.ai_sync_subscription(uuid,text,text,text,text,bigint) to service_role;
