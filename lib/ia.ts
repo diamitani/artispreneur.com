@@ -8,8 +8,10 @@
  *   Home              what to do next, career progress, recent outputs
  *   The Artist Vault  everything the artist OWNS: record, catalog, contracts,
  *                     files, outputs, EPKs, projects (was Record + Library)
- *   The Artist Shop   everything the artist can GET DONE: skills, services,
- *                     directory (was Marketplace)
+ *   Directory         the industry contact graph (venues, press, radio, curators)
+ *                     plus free artist resources. Its own door since 2026-10-07.
+ *   The Artist Shop   everything the artist can GET DONE: skills, services
+ *                     (was Marketplace)
  *   Agents            Artie (the main agent) and the specialist teams
  *
  * Old routes are NOT removed. Each section claims the legacy routes it now
@@ -19,7 +21,7 @@
  */
 import { PRODUCT_AREAS } from "./brand";
 
-export type SectionId = "home" | "vault" | "shop" | "agents";
+export type SectionId = "home" | "vault" | "directory" | "shop" | "agents";
 
 export interface IaLink {
   href: string;
@@ -84,6 +86,19 @@ export const IA_SECTIONS: IaSection[] = [
     ],
   },
   {
+    id: "directory",
+    label: "Directory",
+    shortLabel: "Directory",
+    href: "/app/shop/directory",
+    purpose: "Industry contacts to pitch, plus free resources every artist can use.",
+    // Longest prefix wins, so this beats "/app/shop" for directory pages.
+    owns: ["/app/shop/directory"],
+    links: [
+      { href: "/app/shop/directory", label: "Industry contacts", description: "Venues, press, radio, curators and more" },
+      { href: "/app/shop/directory/resources", label: "Free resources", description: "Verified free tools and services for artists" },
+    ],
+  },
+  {
     id: "shop",
     label: PRODUCT_AREAS.shop.name,
     shortLabel: PRODUCT_AREAS.shop.short,
@@ -93,7 +108,6 @@ export const IA_SECTIONS: IaSection[] = [
     links: [
       { href: "/app/shop", label: "Skills", description: "Run a skill, get a finished deliverable" },
       { href: "/app/shop/services", label: "Services", description: "Book human experts" },
-      { href: "/app/shop/directory", label: "Industry directory", description: "Curators, venues, press and more" },
     ],
   },
   {
