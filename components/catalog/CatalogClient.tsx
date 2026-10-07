@@ -116,7 +116,7 @@ export default function CatalogClient({
   const releasedCount = tracks.filter((t) => t.status === "released").length;
 
   const totalEstimatedValuation = useMemo(() => {
-    return tracks.reduce((acc, t) => acc + estimateTrackValuation(t).catalogueValuationUsd, 0);
+    return tracks.some(t => estimateTrackValuation(t).catalogueValuationUsd === null) ? null : tracks.reduce((acc, t) => acc + (estimateTrackValuation(t).catalogueValuationUsd ?? 0), 0);
   }, [tracks]);
 
   return (
@@ -196,7 +196,7 @@ export default function CatalogClient({
             Est. Catalogue Valuation
           </span>
           <p className="mt-1 font-display text-2xl font-bold text-green-700 dark:text-green-300">
-            ${totalEstimatedValuation.toLocaleString()}
+            {totalEstimatedValuation === null ? "Unknown" : `$${totalEstimatedValuation.toLocaleString()}`}
           </p>
         </div>
       </div>
