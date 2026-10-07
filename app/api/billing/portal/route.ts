@@ -38,8 +38,15 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const profile = await getProfile(createServiceClient(), user.id);
-  if (!profile?.stripe_customer_id) {
+  const sb = createServiceClient();
+  const profile = await getProfile(sb, user.id);
+  let customer = profile?.stripe_customer_id;
+  if (process.env.ARTISPRENEUR_AI_PLANS_ENABLED === "true") {
+    const { data, error } = await sb.from("user_ai_subscriptions").select("stripe_customer_id").eq("user_id", user.id).maybeSingle();
+    if (error) return NextResponse.json({ error: "Billing settings unavailable." }, { status: 503 });
+    customer = data?.stripe_customer_id ?? customer;
+  }
+  if (!customer) {
     return NextResponse.json(
       { error: "No billing account yet" },
       { status: 400 },
@@ -48,7 +55,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const session = await stripe.billingPortal.sessions.create({
-      customer: profile.stripe_customer_id,
+      customer,
       return_url: `${req.nextUrl.origin}/app`,
     });
     return NextResponse.json({ url: session.url });

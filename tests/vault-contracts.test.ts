@@ -103,3 +103,16 @@ test("prefill: missing names and state produce warnings, not crashes", () => {
   assert.equal(out.warnings.length, 3);
   assert.ok(out.openBlanks > 0);
 });
+
+test("copy: home sections pluralize, take counts from code, and invent no numbers", async () => {
+  const { HOME_CONTRACTS, APP_HOME_CONTRACTS } = await import("../lib/contracts/copy");
+  assert.match(HOME_CONTRACTS.subhead(CONTRACT_COUNT), new RegExp(`${CONTRACT_COUNT} agreements`));
+  assert.equal(HOME_CONTRACTS.secondaryCta(CONTRACT_COUNT), `Browse all ${CONTRACT_COUNT} templates`);
+  assert.equal(HOME_CONTRACTS.benefits.length, 4);
+  for (const r of HOME_CONTRACTS.mock.rows) assert.ok(!/\d/.test(r.label + r.source), `mock row "${r.label}" must not contain numbers`);
+  assert.match(HOME_CONTRACTS.disclaimer, /not legal advice/);
+  assert.equal(APP_HOME_CONTRACTS.summary(1), "1 contract in your Vault");
+  assert.equal(APP_HOME_CONTRACTS.summary(3), "3 contracts in your Vault");
+  assert.match(APP_HOME_CONTRACTS.nudge(1), /1 song in your catalog/);
+  assert.match(APP_HOME_CONTRACTS.nudge(4), /4 songs in your catalog/);
+});

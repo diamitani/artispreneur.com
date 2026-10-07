@@ -8,6 +8,10 @@ import { getProduct, DEFAULT_PREVIEW_QUOTA } from "@/lib/products";
 import { logRun } from "@/lib/cost";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 
+import { getUserKey } from "@/lib/ai/user-key";
+import { aiAllowance } from "@/lib/ai/entitlement";
+import { providerError } from "@/lib/ai/provider";
+
 export const dynamic = "force-dynamic";
 // Synchronous by design: one no-tool model call inside the 60-second
 // function cap. Long-running, resumable execution waits for durable workflows.
@@ -49,19 +53,27 @@ export async function POST(_req: NextRequest, { params }: { params: { runId: str
   const mark = (phase: CheckpointPhase, detail: Record<string, unknown> = {}) =>
     hub.checkpoint(PROJECT, runId, phase, detail).catch(() => undefined);
 
+  let credential;
+  try { credential = await getUserKey(user.id); } catch { return NextResponse.json({ error: "byok_store_unavailable" }, { status: 503 }); }
+  if (!credential && process.env.ARTISPRENEUR_BYOK_ENABLED === "true") {
+    try { if (!(await aiAllowance(user.id))) return NextResponse.json({ error: "Free AI needs your own key in Settings." }, { status: 402 }); }
+    catch { return NextResponse.json({ error: "ai_entitlement_unavailable" }, { status: 503 }); }
+  }
   let access;
-  try { access = await checkRostrSkillAccess(createServiceClient(), user.id, skill); }
+  try { access = credential ? { allowed: true, reason: "free" as const } : await checkRostrSkillAccess(createServiceClient(), user.id, skill); }
   catch { return NextResponse.json({ error: "entitlement_unavailable" }, { status: 503 }); }
   // Unpaid: refuse before any model call, claim, or partial output.
   if (!access.allowed || access.reason === "none")
     return NextResponse.json({ error: "skill_not_entitled", upgrade: "/pricing" }, { status: 402 });
   const entitlement = access.reason;
-  if (!process.env.AI_GATEWAY_API_KEY) return NextResponse.json({ error: "model_not_configured" }, { status: 503 });
+  if (!credential && !process.env.AI_GATEWAY_API_KEY) return NextResponse.json({ error: "model_not_configured" }, { status: 503 });
   await mark("entitled", { reason: entitlement });
 
   let claimed: { state: ClaimState; record?: { id: string } };
   try {
-    if (entitlement === "preview") {
+    if (credential) {
+      claimed = await hub.claimRunByok(PROJECT, runId);
+    } else if (entitlement === "preview") {
       const product = getProduct(skill.id);
       if (!product) return NextResponse.json({ error: "skill_not_entitled", upgrade: "/pricing" }, { status: 402 });
       claimed = await hub.claimRunWithPreview(PROJECT, runId, product.slug, DEFAULT_PREVIEW_QUOTA);
@@ -76,12 +88,12 @@ export async function POST(_req: NextRequest, { params }: { params: { runId: str
   if (claimed.state === "budget_unavailable") return NextResponse.json({ error: "budget_unavailable" }, { status: 503 });
   if (claimed.state !== "claimed" || claimed.record?.id !== runId)
     return NextResponse.json({ error: "run_already_claimed" }, { status: 409 });
-  await mark("claimed", { entitlement, reservedTokens: RUN_TOKEN_RESERVATION });
+  await mark("claimed", { entitlement, reservedTokens: credential ? 0 : RUN_TOKEN_RESERVATION });
 
   const criteria = task.manifest.completionCriteria;
   try {
     await mark("model_started");
-    const result = await generateReviewDraft(run.goal, task.manifest);
+    const result = await generateReviewDraft(run.goal, task.manifest, credential);
     const tokens = result.inputTokens + result.outputTokens;
     await mark("model_finished", { model: result.model, tokensIn: result.inputTokens, tokensOut: result.outputTokens });
     // Model output is real execution, not proof of facts or of a Library
@@ -90,7 +102,7 @@ export async function POST(_req: NextRequest, { params }: { params: { runId: str
     const checks = checkDraft(run.goal, result.text, criteria, `rostr_runs:${runId}:tasks/0/output`);
     const receipt = verifyCompletion(run.goal, criteria, checks);
     await mark("verified", { complete: receipt.complete, rejected: receipt.rejected, unverified: receipt.unverified });
-    const settled = await hub.settleRun(PROJECT, runId, task.id, "done", result.text, receipt,
+    const settled = credential ? await hub.settleRunByok(PROJECT, runId, task.id, "done", result.text, receipt) : await hub.settleRun(PROJECT, runId, task.id, "done", result.text, receipt,
       Math.min(tokens, RUN_TOKEN_RESERVATION));
     if (!settled) return NextResponse.json({ error: "settlement_conflict" }, { status: 409 });
     const persisted = await hub.getRun(PROJECT, runId);
@@ -107,13 +119,14 @@ export async function POST(_req: NextRequest, { params }: { params: { runId: str
     return NextResponse.json({ run_id: runId, status: persisted.status,
       execution: "model_review_draft", verified_complete: persisted.receipt.complete,
       entitlement, output: result.text, receipt: persisted.receipt });
-  } catch {
+  } catch (error) {
     const receipt = verifyCompletion(run.goal, criteria, []);
-    try { await hub.settleRun(PROJECT, runId, task.id, "failed", "Worker execution failed", receipt, RUN_TOKEN_RESERVATION); }
+    try { if (credential) await hub.settleRunByok(PROJECT, runId, task.id, "failed", "Worker execution failed", receipt); else await hub.settleRun(PROJECT, runId, task.id, "failed", "Worker execution failed", receipt, RUN_TOKEN_RESERVATION); }
     catch { /* The running record remains visible for operator recovery. */ }
     await mark("failed", { previewRefunded: entitlement === "preview" });
     await hub.recordUsage(PROJECT, { runId, skill: skill.id, model: null,
       tokensIn: 0, tokensOut: 0, status: "failed", entitlement }).catch(() => undefined);
-    return NextResponse.json({ error: "worker_failed", run_id: runId }, { status: 503 });
+    const safe = credential ? providerError(error) : { status: 503, message: "worker_failed" };
+    return NextResponse.json({ error: safe.message, run_id: runId }, { status: safe.status });
   }
 }

@@ -59,6 +59,35 @@ export function formatBytes(bytes: number): string {
 }
 
 /**
+ * Bytes the user really stores: every track's master plus extra assets (contracts,
+ * artwork, stems). Assets that point at a track's master file are the same bytes, so
+ * they are not counted twice. Returns null if the rows could not be read.
+ */
+export async function computeStorageUsedBytes(sb: SupabaseClient, userId: string): Promise<number | null> {
+  try {
+    const [tracks, assets] = await Promise.all([
+      sb.from("catalog_tracks").select("audio_file_url, audio_file_size").eq("user_id", userId).limit(10000),
+      sb.from("catalog_assets").select("file_url, file_size_bytes").eq("user_id", userId).limit(10000),
+    ]);
+    if (tracks.error || assets.error) return null;
+
+    const masterPaths = new Set<string>();
+    let total = 0;
+    for (const t of tracks.data ?? []) {
+      total += Number(t.audio_file_size) || 0;
+      if (t.audio_file_url) masterPaths.add(String(t.audio_file_url));
+    }
+    for (const a of assets.data ?? []) {
+      if (a.file_url && masterPaths.has(String(a.file_url))) continue;
+      total += Number(a.file_size_bytes) || 0;
+    }
+    return total;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Retrieves the storage quota and usage for a given user.
  */
 export async function getUserStorageQuota(
@@ -87,21 +116,10 @@ export async function getUserStorageQuota(
     // If profile read fails, fallback to defaults
   }
 
-  // If storage_used_bytes was 0, double check catalog_tracks sum
-  if (usedBytes === 0) {
-    try {
-      const { data: tracks } = await sb
-        .from("catalog_tracks")
-        .select("audio_file_size")
-        .eq("user_id", userId);
-
-      if (tracks && tracks.length > 0) {
-        usedBytes = tracks.reduce((acc, t) => acc + (Number(t.audio_file_size) || 0), 0);
-      }
-    } catch {
-      // Safe fallback
-    }
-  }
+  // The stored counter is only a cache. The real rows are the source of truth, so a
+  // counter that drifted (double count, failed delete, manual edit) heals itself here.
+  const actual = await computeStorageUsedBytes(sb, userId);
+  if (actual !== null) usedBytes = actual;
 
   const remainingBytes = Math.max(0, limitBytes - usedBytes);
   const percentUsed = Math.min(100, Math.round((usedBytes / limitBytes) * 100));
@@ -167,25 +185,24 @@ export async function ensureAudioBucket(sb: SupabaseClient): Promise<string> {
 }
 
 /**
- * Updates the user's stored bytes count in profiles.
+ * Refreshes the user's stored usage counter from the real rows and returns it.
+ * Call after any insert or delete of a track or asset. `deltaBytes` is kept for
+ * call-site compatibility but ignored: adding to a counter is what caused drift
+ * (the new row already exists when this runs, so a delta counted it twice).
  */
 export async function adjustUserStorageUsed(
   sb: SupabaseClient,
   userId: string,
-  deltaBytes: number
+  _deltaBytes?: number
 ): Promise<number> {
   try {
-    const quota = await getUserStorageQuota(sb, userId);
-    const newUsed = Math.max(0, quota.usedBytes + deltaBytes);
+    const actual = await computeStorageUsedBytes(sb, userId);
+    if (actual === null) return (await getUserStorageQuota(sb, userId)).usedBytes;
 
-    await sb
-      .from("profiles")
-      .update({ storage_used_bytes: newUsed })
-      .eq("user_id", userId);
-
-    return newUsed;
+    await sb.from("profiles").update({ storage_used_bytes: actual }).eq("user_id", userId);
+    return actual;
   } catch (err) {
-    console.warn("[catana/storage] Failed to adjust storage_used_bytes:", err);
+    console.warn("[catana/storage] Failed to refresh storage_used_bytes:", err);
     return 0;
   }
 }

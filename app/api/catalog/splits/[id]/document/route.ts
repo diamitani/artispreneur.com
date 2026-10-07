@@ -37,26 +37,9 @@ export async function GET(
   }
 
   const meta = (track.metadata as Record<string, any>) || {};
-  const pubSplits = meta.publishing_splits || [
-    {
-      contributor_name: meta.artist || "Independent Artist",
-      role: "Songwriter",
-      writer_share_percent: 50.0,
-      publisher_share_percent: 50.0,
-      total_composition_share_percent: 100.0,
-      status: "draft",
-    },
-  ];
+  const pubSplits = meta.publishing_splits || [];
 
-  const masterSplits = meta.master_splits || [
-    {
-      contributor_name: meta.artist || "Independent Artist",
-      role: "Primary Artist",
-      ownership_percent: 100.0,
-      revenue_share_percent: 100.0,
-      status: "draft",
-    },
-  ];
+  const masterSplits = meta.master_splits || [];
 
   const validation = validateSplits(pubSplits, masterSplits);
   const draft: SplitSheetDraft = {
@@ -64,12 +47,12 @@ export async function GET(
     track_id: track.id,
     composition_title: track.title,
     recording_title: track.title,
-    artist_name: meta.artist || "Independent Artist",
+    artist_name: meta.artist || "Unknown",
     isrc: track.isrc,
     upc: meta.upc || null,
     iswc: meta.iswc || null,
     created_at: track.created_at,
-    governing_jurisdiction: meta.governing_jurisdiction || "United States (California / New York)",
+    governing_jurisdiction: meta.governing_jurisdiction || "Not supplied",
     publishing_splits: pubSplits,
     master_splits: masterSplits,
     agreements: meta.agreements || [],
