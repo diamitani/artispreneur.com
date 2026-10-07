@@ -1,7 +1,7 @@
 import { CatalogTrack } from "@/components/catalog/types";
 
 export function finiteInput(value: unknown): number | null {
-  if (value === null || value === undefined || value === "") return null;
+  if ((typeof value !== "number" && typeof value !== "string") || (typeof value === "string" && !value.trim())) return null;
   const n = Number(value); return Number.isFinite(n) && n >= 0 ? n : null;
 }
 function escapeCsvField(val: unknown): string {
