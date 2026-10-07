@@ -5,7 +5,7 @@ import { z } from "zod";
 
 export const PROTOCOL_VERSIONS = ["2025-03-26", "2025-06-18", "2025-11-25"] as const;
 const MAX_BODY_BYTES = 16_384;
-const DRAFT_NOTE = "Return a draft in the conversation using supplied facts only. Mark missing facts [CONFIRM]. Do not call app-only tools, access accounts, save, send, publish, file, sign or pay. This tool retrieves instructions; it does not execute the skill or build an artifact. Legal and tax content is general information for professional review.";
+const DRAFT_NOTE = "Return a draft in the conversation using supplied facts only. Mark missing facts [CONFIRM]. Do not call app-only tools, access accounts, save, send, publish, file, sign or pay. Catalog tools retrieve instructions only; the release-readiness tool computes a self-reported checklist, not a launch approval. No tool executes a skill or builds an artifact. Legal and tax content is general information for professional review.";
 const desk = z.enum(DESK_KINDS);
 const readinessSchema = z.object({
   master: z.enum(["ready", "missing", "unknown"]),
