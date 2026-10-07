@@ -20,6 +20,7 @@ import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import { getSkills } from "@/lib/skills/catalog";
 import { Eyebrow } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
+import { GetOfficialCta } from "@/components/official/GetOfficialCta";
 
 /**
  * Marketing homepage — Design System v2 ("Laurel") + IA v2 ("Artist Record").
@@ -189,6 +190,9 @@ export default function MarketingHome() {
           </ol>
         </div>
       </section>
+
+      {/* ───────────────────────── Get Official (EIN → LLC → bank → PRO → claim tracks) ───────────────────────── */}
+      <GetOfficialCta from="home" className="border-t-0" />
 
       {/* ───────────────────────── Everything in one place (bento) ───────────────────────── */}
       <section>

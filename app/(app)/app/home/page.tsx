@@ -9,6 +9,7 @@ import { buildHome, factsFromLibrary } from "@/lib/home";
 import { getSkill } from "@/lib/skills/catalog";
 import { EmptyState, PageHeader, Panel, ProgressBar, StatTile } from "@/components/console/kit";
 import { QuickConnect } from "@/components/integrations/QuickConnect";
+import { GetOfficialCta } from "@/components/official/GetOfficialCta";
 
 export const metadata: Metadata = {
   title: "Home",
@@ -64,6 +65,8 @@ export default async function HomePage() {
       </div>
 
       <QuickConnect />
+
+      <GetOfficialCta from="app-home" variant="card" />
 
       <div className="grid gap-6 lg:grid-cols-5">
         <Panel title="Your next moves" className="lg:col-span-3">

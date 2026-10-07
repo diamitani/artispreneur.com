@@ -16,6 +16,7 @@ import {
   Sparkle,
   Ticket,
 } from "@phosphor-icons/react";
+import { GetOfficialCta } from "@/components/official/GetOfficialCta";
 
 const STORAGE_KEY = "artispreneur.intake.v1";
 const PENDING_KEY = "artispreneur.intake.pendingSave.v1";
@@ -722,6 +723,8 @@ export default function IntakeWizard() {
               </article>
             ))}
           </div>
+
+          <GetOfficialCta from="intake" variant="card" className="mt-8" />
 
           <div className="mt-8 rounded-ap border border-line bg-card p-6 shadow-ap" role="status">
             <h2 className="font-display text-xl font-bold text-ink">
