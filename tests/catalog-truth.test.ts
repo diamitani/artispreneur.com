@@ -1,0 +1,25 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {estimateTrackValuation,generateCatalogueCsv} from '../lib/catana/export-spreadsheet';
+import {buildMasterCatalogueWorkbook} from '../lib/catana/master-catalogue-exporter';
+import {validateSplits,generateSplitSheetHtml} from '../lib/catana/split-sheets';
+import type {CatalogTrack} from '../components/catalog/types';
+const track={id:'qa-tone',user_id:'qa',title:'Synthetic tone',isrc:null,status:'draft',duration_seconds:2,bpm:null,musical_key:null,primary_genre:null,audio_file_url:'private://qa',audio_file_size:64,audio_format:'wav',completeness_score:0,sync_ready:null,copyright_alert:null,created_at:'2026-10-07T00:00:00Z',metadata:{}} as CatalogTrack;
+test('missing financial inputs are unknown, explicit zero remains zero',()=>{
+ assert.deepEqual(estimateTrackValuation(track),{estimatedAnnualRoyaltiesUsd:null,catalogueValuationUsd:null,valuationMultiple:null});
+ assert.deepEqual(estimateTrackValuation({...track,metadata:{annual_royalties_usd:0,valuation_multiple:9}}),{estimatedAnnualRoyaltiesUsd:0,catalogueValuationUsd:0,valuationMultiple:9});
+});
+test('CSV never invents streams, ownership, technical metadata or valuation',()=>{
+ const csv=generateCatalogueCsv([track]);assert.doesNotMatch(csv,/15000|Independent Artist|44100|16-bit|Hip-Hop|100%|\$57|\$513/);
+ assert.match(csv,/UNKNOWN/);
+});
+test('workbook has no invented split/signature/provider/verification receipts',()=>{
+ const w=buildMasterCatalogueWorkbook([track]);const s=JSON.stringify(w);
+ assert.doesNotMatch(s,/DistroKid|ASCAP|sha256-verified|sha256-agreement|env_0001|Artist Confirmed|Verified dual|100.00% Verified/);
+ assert.match(s,/MISSING_PUB_SPLIT/);assert.match(s,/MISSING_MASTER_SPLIT/);assert.match(s,/Unknown \/ incomplete data/);
+});
+test('empty split pools are not complete and HTML identifies the unsigned draft',()=>{
+ const v=validateSplits([],[]);assert.equal(v.is_complete,false);assert.equal(v.errors.length,2);
+ const html=generateSplitSheetHtml({id:'qa',track_id:track.id,composition_title:track.title,recording_title:track.title,artist_name:'Unknown',created_at:track.created_at,governing_jurisdiction:'Not supplied',publishing_splits:[],master_splits:[],agreements:[],validation:v});
+ assert.match(html,/unsigned review draft/);assert.doesNotMatch(html,/serves as an evidence package/);
+});
