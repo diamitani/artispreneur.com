@@ -8,6 +8,7 @@ import {
   getUserStorageQuota,
 } from "@/lib/catana/storage";
 import { SignUploadSchema, isSupportedAudioFile, safeUploadFileName } from "@/lib/catana/upload-flow";
+import { removeOrphanUploads } from "@/lib/catana/orphans";
 
 export const runtime = "nodejs";
 
@@ -82,6 +83,13 @@ export async function POST(req: NextRequest) {
     }
     throw err;
   }
+
+  // Housekeeping: drop this user's abandoned uploads (older than a day, no track attached).
+  // Capped at a few seconds so it can never hold up the upload itself.
+  await Promise.race([
+    removeOrphanUploads(sb, user.id, bucket),
+    new Promise((resolve) => setTimeout(resolve, 4000)),
+  ]);
 
   const path = `${user.id}/${Date.now()}-${safeUploadFileName(fileName)}`;
   const { data, error } = await sb.storage.from(bucket).createSignedUploadUrl(path);
