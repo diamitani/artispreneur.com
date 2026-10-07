@@ -31,9 +31,22 @@ test("BYOK cannot call paid helpers or silently fall back after a key failure", 
  const chat=readFileSync("app/api/chat/route.ts","utf8");
  assert.match(chat,/lastUser && !credential/);assert.match(chat,/tools: credential \? \{\} : tools/);assert.match(chat,/credential \? retrieveKeyword : retrieve/);
  const store=readFileSync("lib/ai/user-key.ts","utf8");assert.match(store,/if \(error\) throw/);
- assert.match(chat,/if \(!credential\) await settleTokenUsage/);
+ assert.match(chat,/if \(!credential && !settled\)/);
 });
 test("AI plans preserve approved amounts and disclose bounded fair use",()=>{
  assert.equal(AI_PLANS['ai-regular'].amountCents,1999);assert.equal(AI_PLANS['ai-unlimited'].amountCents,19900);
  assert.equal(AI_PLANS['ai-unlimited'].dailyTokens,5000000);
+});
+
+test("migration preserves disabled rollout and legacy budget function", () => {
+ const sql=readFileSync("supabase/migrations/025_user_ai_keys.sql","utf8");
+ assert.doesNotMatch(sql,/function public\.rostr_claim_run\(/);
+ assert.match(sql,/function public\.rostr_claim_run_paid_ai\(/);
+ const hub=readFileSync("lib/rostr/hub.ts","utf8");
+ assert.match(hub,/ARTISPRENEUR_BYOK_ENABLED === "true" \? "rpc\/rostr_claim_run_paid_ai" : "rpc\/rostr_claim_run"/);
+});
+test("subscription sync rejects older replacement ownership", () => {
+ const sql=readFileSync("supabase/migrations/025_user_ai_keys.sql","utf8");
+ assert.match(sql,/user_ai_subscriptions.stripe_created<excluded.stripe_created/);
+ assert.match(sql,/user_ai_subscriptions.stripe_subscription_id=excluded.stripe_subscription_id/);
 });
