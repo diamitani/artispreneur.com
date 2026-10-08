@@ -237,6 +237,7 @@ export function QuizFunnel({ directoryLabel, courseCount }: QuizFunnelProps) {
             className="aspect-video w-full"
             controls
             preload="metadata"
+            poster="/videos/all-access-poster.jpg"
             src="/videos/all-access-explainer.mp4"
           >
             Your browser doesn&rsquo;t support video — the short version is
