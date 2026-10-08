@@ -183,3 +183,15 @@ When creating content, keep these Artispreneur offerings in mind:
 
 **Creating a presentation:**
 → Slide 1: Logo + title + "Art Means Business." Cover image. Body slides: white background, red section markers, gold accents. Clean and grid-based layout.
+
+---
+
+## 📐 Homepage Feature Spotlight Standards (Anti-Clutter)
+
+When spotlighting a complex feature or content library on the homepage (e.g. Academy courses, Contracts, Directory):
+1. **Hero Spotlight, Not Catalog Dump:** Showcase exactly ONE high-leverage example rather than a sprawling grid. Link to the full index page for exhaustive browsing.
+2. **Zero-Overhead Media Facade:** Never mount live iframes or video players on page load. Use a branded cover art facade with play trigger to preserve LCP and page speed.
+3. **Rule of 3 Curriculum Preview:** Show maximum 3-4 key milestones/modules with duration and badge pills.
+4. **The Knowledge-to-Action Loop:** Always provide a direct pathway from learning the concept to executing it with an Artispreneur tool or assistant.
+5. **Rhythmic Page Layout:** Balance feature spotlights using the alternating 2-column layout (Editorial Benefits on one side, Interactive Object/Card on the other).
+

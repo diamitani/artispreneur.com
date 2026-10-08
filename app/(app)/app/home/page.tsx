@@ -17,6 +17,8 @@ import { listRecentActions } from "@/lib/integrations/server";
 import { buildHq, type HqAction } from "@/lib/label/hq";
 import { submissionFromRow, type ArtistSubmission } from "@/lib/submissions";
 import { LabelHq } from "@/components/label/LabelHq";
+import { OnboardingChecklist } from "@/components/home/OnboardingChecklist";
+
 
 export const metadata: Metadata = {
   title: "Home",
@@ -75,6 +77,7 @@ export default async function HomePage() {
   const view = buildHome(factsFromLibrary(library, hasRecord));
   const hq = buildHq({ contacts, actions, submissions });
   const doneCount = view.foundation.filter((f) => f.done).length;
+  const epkCount = library.filter((i) => i.kind === "epk" || i.typeLabel === "EPK").length;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
@@ -86,6 +89,15 @@ export default async function HomePage() {
             ? "Your foundation is complete. Now add what multiplies it: outreach, press and bookings."
             : "Finish your foundation first. Everything you add later multiplies it, so it comes first."
         }
+      />
+
+      {/* 5-Step Foundation Checklist */}
+      <OnboardingChecklist
+        hasProfile={hasRecord}
+        trackCount={songCount ?? 0}
+        contractCount={contractCount ?? 0}
+        epkCount={epkCount}
+        artistName={artistName}
       />
 
       <div className="grid gap-3 sm:grid-cols-3">

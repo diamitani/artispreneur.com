@@ -24,6 +24,8 @@ import { Eyebrow } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
 import { GetOfficialCta } from "@/components/official/GetOfficialCta";
 import { ContractsSection } from "@/components/marketing/ContractsSection";
+import { AcademySpotlightSection } from "@/components/marketing/AcademySpotlightSection";
+import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
 
 /**
  * Marketing homepage — Design System v2 ("Laurel") + IA v2 ("Artist Record").
@@ -315,6 +317,9 @@ export default function MarketingHome() {
       {/* ───────────────────────── Music contracts ───────────────────────── */}
       <ContractsSection />
 
+      {/* ───────────────────────── Academy & PRO course ───────────────────────── */}
+      <AcademySpotlightSection />
+
       {/* ───────────────────────── AI that works for you ───────────────────────── */}
       <section className="ap-paper border-y border-line">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
@@ -337,6 +342,11 @@ export default function MarketingHome() {
             ))}
           </div>
         </div>
+      </section>
+
+      {/* ───────────────────────── Vs ChatGPT Matrix ───────────────────────── */}
+      <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:pt-24">
+        <VsChatGptMatrix />
       </section>
 
       {/* ───────────────────────── Pricing ───────────────────────── */}

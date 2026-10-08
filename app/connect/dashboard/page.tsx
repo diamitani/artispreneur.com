@@ -128,6 +128,7 @@ function ConnectDashboardPageContent() {
         text: `Created Connect Account: ${newId}. You can now start onboarding!`,
       });
       fetchStatus(newId);
+      fetchProducts(newId);
     } catch (err) {
       setCreateAccountMsg({
         type: "error",
@@ -304,7 +305,12 @@ function ConnectDashboardPageContent() {
             />
             <button
               onClick={() => {
-                setAccountId(inputAccountId.trim());
+                const target = inputAccountId.trim();
+                setAccountId(target);
+                if (target) {
+                  fetchStatus(target);
+                  fetchProducts(target);
+                }
               }}
               className="px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium transition"
             >

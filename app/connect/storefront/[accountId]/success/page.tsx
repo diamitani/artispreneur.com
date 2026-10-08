@@ -1,10 +1,18 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 
 export default function StorefrontCheckoutSuccessPage() {
+  return (
+    <Suspense fallback={null}>
+      <StorefrontCheckoutSuccessPageContent />
+    </Suspense>
+  );
+}
+
+function StorefrontCheckoutSuccessPageContent() {
   const params = useParams();
   const searchParams = useSearchParams();
 

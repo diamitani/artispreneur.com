@@ -14,6 +14,7 @@ import {
 import { getCourses } from "@/lib/content";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import { MARKETPLACE_SKILL_COUNT } from "@/lib/products";
+import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
 
 export const metadata = {
   title: "Pricing — Free, All-Access & Label",
@@ -286,6 +287,11 @@ export default function PricingPage() {
           ))}
         </div>
       </section>
+
+      {/* Artispreneur vs Generic ChatGPT Matrix */}
+      <div className="mt-16">
+        <VsChatGptMatrix />
+      </div>
 
       {/* FAQ strip */}
       <section className="mt-16">
