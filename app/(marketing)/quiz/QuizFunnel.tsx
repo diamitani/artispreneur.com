@@ -232,6 +232,18 @@ export function QuizFunnel({ directoryLabel, courseCount }: QuizFunnelProps) {
           One workspace. Seven teams. You make the calls.
         </h2>
 
+        <div className="mt-10 overflow-hidden rounded-ap border border-line bg-ink shadow-ap">
+          <video
+            className="aspect-video w-full"
+            controls
+            preload="metadata"
+            src="/videos/all-access-explainer.mp4"
+          >
+            Your browser doesn&rsquo;t support video — the short version is
+            below.
+          </video>
+        </div>
+
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {METHOD_STEPS.map((s) => (
             <div
