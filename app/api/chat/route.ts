@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getUserKey } from "@/lib/ai/user-key";
-import { userModel, paidModel, providerError } from "@/lib/ai/provider";
+import { userModel, userModelId, paidModel, providerError } from "@/lib/ai/provider";
 import { streamText, stepCountIs } from "ai";
 import {
   DIRECTORY_TOOL_NAME,
@@ -69,36 +69,6 @@ import { retrieve, formatRagContext, ragCitationSummary } from "@/lib/rag";
 interface IncomingMessage {
   role: "user" | "assistant" | "system";
   content: string;
-}
-
-const MOCK_TEXT = (userText: string) =>
-  `> **Mock mode** — no AI_GATEWAY_API_KEY is configured, so this is a placeholder response, not AI output. Connect the key for live generation.\n\n` +
-  `Here's what I'd do with: “${userText.slice(0, 140)}${userText.length > 140 ? "…" : ""}”\n\n` +
-  `1. Pick the service from the menu (captions → Visual Content Engine; booking pitch → Venue Finder + Pitch Sequences; EPK → EPK Builder; release plan → Release Engine; royalties → Royalty Registration / PRO claiming).\n\n` +
-  `2. Pull your catalog context (tracks, ISRCs, splits) so the output is personal, not generic.\n\n` +
-  `3. Generate the deliverable and offer the next step — e.g. captions now, video concept next.\n\n` +
-  `Ask me again once AI_GATEWAY_API_KEY is set and you'll get the real thing.`;
-
-/**
- * Honest, clearly-labeled mock response when no AI key is configured.
- * Streams it in chunks so the client still exercises its streaming path.
- */
-function mockStream(body: string): ReadableStream<Uint8Array> {
-  const encoder = new TextEncoder();
-  const words = body.split(/(?<=\s)/); // keep whitespace attached
-  let i = 0;
-  return new ReadableStream<Uint8Array>({
-    pull(controller) {
-      if (i >= words.length) {
-        controller.close();
-        return;
-      }
-      // Stream ~6 words per tick to simulate token flow.
-      const chunk = words.slice(i, i + 6).join("");
-      i += 6;
-      controller.enqueue(encoder.encode(chunk));
-    },
-  });
 }
 
 export async function POST(req: NextRequest) {
@@ -239,30 +209,13 @@ export async function POST(req: NextRequest) {
 
   const apiKey = process.env.AI_GATEWAY_API_KEY;
 
-  // --- Mock mode: honest placeholder, clearly labeled, no faked AI ---
   if (!apiKey && !credential) {
-    const text = MOCK_TEXT(lastUserText);
-    await logRun({
-      endpoint: "/api/chat",
-      service: deskKind,
-      userId: user.id,
-      tokensIn: 0,
-      tokensOut: 0,
-      mock: true,
-      status: "complete",
-      inputSummary: { messageCount: messages.length, ragCitations },
-    });
     await settle(0);
-    if (desk?.conversationId) {
-      await recordAssistantTurn(desk.sb, user.id, desk.conversationId, text).catch(() => undefined);
-    }
-    return new Response(mockStream(text), {
-      headers: { "content-type": "text/plain; charset=utf-8", ...convHeaders },
-    });
+    return NextResponse.json({ error: "AI unavailable. Add your own key in Settings or explicitly select the configured Groq starter pilot." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 
   // --- Live mode: stream via AI Gateway ---
-  const modelId = credential ? (credential.provider === "google" ? "google/gemini-2.5-flash" : "openai/gpt-4o-mini") : agentModelId();
+  const modelId = credential ? `${credential.provider}/${userModelId(credential)}` : agentModelId();
   try {
     const model = credential ? userModel(credential) : paidModel(modelId);
     // Directory search is tier-enforced server-side; without Supabase the

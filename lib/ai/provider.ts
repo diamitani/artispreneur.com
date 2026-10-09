@@ -1,12 +1,18 @@
 import "server-only";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { createXai } from "@ai-sdk/xai";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createGateway } from "@ai-sdk/gateway";
 import type { UserKey } from "./user-key";
+export function userModelId(credential: UserKey): string {
+ if (credential.provider === "xai") return process.env.ARTISPRENEUR_XAI_MODEL ?? "grok-4.7";
+ return credential.provider === "google" ? "gemini-2.5-flash" : "gpt-4o-mini";
+}
 export function userModel(credential: UserKey) {
-  return credential.provider === "google"
-    ? createGoogleGenerativeAI({ apiKey: credential.key })("gemini-2.5-flash")
-    : createOpenAI({ apiKey: credential.key })("gpt-4o-mini");
+ if (credential.provider === "xai") return createXai({apiKey:credential.key}).responses(userModelId(credential));
+ return credential.provider === "google"
+ ? createGoogleGenerativeAI({apiKey:credential.key})(userModelId(credential))
+ : createOpenAI({apiKey:credential.key})(userModelId(credential));
 }
 export function paidModel(model: string) {
   const key = process.env.AI_GATEWAY_API_KEY;
