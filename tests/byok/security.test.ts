@@ -50,3 +50,24 @@ test("subscription sync rejects older replacement ownership", () => {
  assert.match(sql,/user_ai_subscriptions.stripe_created<excluded.stripe_created/);
  assert.match(sql,/user_ai_subscriptions.stripe_subscription_id=excluded.stripe_subscription_id/);
 });
+
+test("xAI keys are user/provider bound",()=>{
+ const c=encryptKey("test-xai-not-a-secret","u","xai");
+ assert.equal(decryptKey(c,"u","xai"),"test-xai-not-a-secret");
+ assert.throws(()=>decryptKey(c,"other","xai"));
+ assert.throws(()=>decryptKey(c,"u","openai"));
+});
+test("pilot is bounded and cannot call paid or external helpers",()=>{
+ const s=readFileSync("app/api/agent-grok/route.ts","utf8");
+ assert.match(s,/starterConsent !== true/);assert.match(s,/agent_claim_starter/);
+ assert.match(s,/sourceKind === "academy"/);assert.match(s,/maxRetries:0/);
+ assert.match(s,/abortSignal:req.signal/);
+ assert.doesNotMatch(s,/paidModel|createGateway|retrieveHybrid|evaluateArtistIntent/);
+ const chat=readFileSync("app/api/chat/route.ts","utf8");assert.doesNotMatch(chat,/MOCK_TEXT|mockStream/);
+});
+test("starter claims serialize and stay service-only",()=>{
+ const s=readFileSync("supabase/migrations/027_xai_starter.sql","utf8");
+ assert.match(s,/pg_advisory_xact_lock/);assert.match(s,/coalesce\(n,0\)>=5/);
+ assert.match(s,/coalesce\(n,0\)>=50/);assert.match(s,/coalesce\(n,0\)>=2/);
+ assert.match(s,/revoke all on function public.agent_claim_starter\(uuid\) from public,anon,authenticated/);
+});
