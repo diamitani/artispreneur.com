@@ -5,6 +5,7 @@ import { getTier } from "@/lib/entitlements";
 import { tierDisplayName } from "@/lib/tiers";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { AiPlansCard } from "@/components/settings/AiPlansCard";
+import { AgentPilot } from "@/components/AgentPilot";
 import { ByokCard } from "@/components/settings/ByokCard";
 import { GptConnectionCard } from "@/components/settings/GptConnectionCard";
 import { PortalButton } from "@/components/billing/PortalButton";
@@ -83,7 +84,7 @@ export default async function SettingsPage() {
         </section>
 
         {process.env.ARTISPRENEUR_AI_PLANS_ENABLED === "true" && <AiPlansCard />}
-        {process.env.ARTISPRENEUR_BYOK_ENABLED === "true" && <ByokCard />}
+        {process.env.ARTISPRENEUR_BYOK_ENABLED === "true" && <><ByokCard /><AgentPilot /></>}
         <GptConnectionCard />
 
         <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
