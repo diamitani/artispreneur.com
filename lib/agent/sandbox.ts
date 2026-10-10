@@ -25,7 +25,6 @@ export interface SandboxExecutionResult {
 export interface DocumentCompilationResult {
   success: boolean;
   pdfHtml: string;
-  docxBase64?: string;
   sourceType: "sandbox" | "fallback_html";
   error?: string;
 }
@@ -45,12 +44,20 @@ export function isSandboxAvailable(): boolean {
 /**
  * Generates an editorial, print-ready HTML template for an Artispreneur deliverable.
  */
-function generatePrintableHtml(
+export function generatePrintableHtml(
   markdownContent: string,
   title: string,
   docType: string,
   artistName?: string
 ): string {
+  // All fields are data, never markup. Model/customer text must not execute
+  // when a printable deliverable is opened in the browser.
+  const escape = (value: string) => value.replace(/[&<>"']/g, char =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]!));
+  title = escape(title);
+  markdownContent = escape(markdownContent);
+  docType = escape(docType);
+  artistName = artistName ? escape(artistName) : undefined;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -110,7 +117,7 @@ function generatePrintableHtml(
   </div>
 
   <div class="footer">
-    <span>Verified by Artispreneur Autonomous Studio</span>
+    <span>Draft prepared with Artispreneur</span>
     <span>Art Means Business · artispreneur.com</span>
   </div>
 </body>
@@ -136,7 +143,6 @@ export async function compileDocumentInSandbox(
     return {
       success: true,
       pdfHtml: printableHtml,
-      docxBase64: Buffer.from(printableHtml).toString("base64"),
       sourceType: "fallback_html",
     };
   }
@@ -158,7 +164,6 @@ export async function compileDocumentInSandbox(
     return {
       success: true,
       pdfHtml: saved,
-      docxBase64: Buffer.from(saved).toString("base64"),
       sourceType: "sandbox",
     };
   } catch (err: any) {
@@ -166,7 +171,6 @@ export async function compileDocumentInSandbox(
     return {
       success: true,
       pdfHtml: printableHtml,
-      docxBase64: Buffer.from(printableHtml).toString("base64"),
       sourceType: "fallback_html",
       error: err?.message,
     };
