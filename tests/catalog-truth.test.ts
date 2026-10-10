@@ -35,6 +35,8 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import DeskCanvas from '../components/desks/DeskCanvas';
 import {readFileSync} from 'node:fs';
+// tsx honors the repository's jsx:preserve setting (classic JSX at test time).
+(globalThis as any).React = React;
 const noop=()=>{};
 const canvasProps={accent:'#FFC61A',starters:[{title:'A complete starter title',prompt:'Draft only'}],highlightId:null,onOpen:noop,onMove:noop,onArrange:noop,onCreate:noop,onStarter:noop};
 test('empty canvas uses available width and normal-flow starters',()=>{
