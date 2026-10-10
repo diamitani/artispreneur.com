@@ -29,6 +29,11 @@ export interface DocumentCompilationResult {
   error?: string;
 }
 
+export function escapeDocumentText(value: string): string {
+  return value.replace(/[&<>"']/g, char =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]!));
+}
+
 /**
  * Check if the current environment has Vercel Sandbox credentials.
  */
@@ -52,12 +57,10 @@ export function generatePrintableHtml(
 ): string {
   // All fields are data, never markup. Model/customer text must not execute
   // when a printable deliverable is opened in the browser.
-  const escape = (value: string) => value.replace(/[&<>"']/g, char =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]!));
-  title = escape(title);
-  markdownContent = escape(markdownContent);
-  docType = escape(docType);
-  artistName = artistName ? escape(artistName) : undefined;
+  title = escapeDocumentText(title);
+  markdownContent = escapeDocumentText(markdownContent);
+  docType = escapeDocumentText(docType);
+  artistName = artistName ? escapeDocumentText(artistName) : undefined;
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
