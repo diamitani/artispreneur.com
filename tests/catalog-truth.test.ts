@@ -58,3 +58,18 @@ test('EPK descriptor uses registered builder and disclaims unavailable execution
  assert.match(descriptor,/No dedicated Canva/);
  assert.doesNotMatch(descriptor,/deploy_to_vercel|extract_metadata|generate_engagement_score|degrades gracefully to deterministic/);
 });
+
+import {generatePrintableHtml} from '../lib/agent/sandbox';
+test('printable documents escape every untrusted field and never claim verification',()=>{
+ const html=generatePrintableHtml('<img src=x onerror=alert(1)>','<script>bad()</script>','</title><script>bad()</script>','<svg onload=bad()>');
+ assert.doesNotMatch(html,/<script>|<img|<svg|Verified by/);
+ assert.match(html,/&lt;script&gt;bad\(\)&lt;\/script&gt;/);
+ assert.match(html,/Draft prepared with Artispreneur/);
+});
+test('HTML is never represented as a Word archive',()=>{
+ const sandbox=readFileSync('lib/agent/sandbox.ts','utf8');
+ const tools=readFileSync('app/api/chat/tools.ts','utf8');
+ assert.doesNotMatch(sandbox,/docxBase64/);
+ assert.doesNotMatch(tools,/outputFormat = "word"|docxBase64/);
+ assert.match(tools,/Word export is unavailable/);
+});
