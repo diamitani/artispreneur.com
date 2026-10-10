@@ -36,6 +36,10 @@ const EnvSchema = z.object({
   HEYGEN_API_KEY: z.string().min(1).optional(),
   // Observability
   SENTRY_DSN: z.string().url().optional(),
+  // Langfuse v4 LLM observability (optional; off when keys are absent)
+  LANGFUSE_PUBLIC_KEY: z.string().min(1).optional(),
+  LANGFUSE_SECRET_KEY: z.string().min(1).optional(),
+  LANGFUSE_BASE_URL: z.string().url().optional(),
   // Product analytics
   NEXT_PUBLIC_POSTHOG_KEY: z.string().min(1).optional(),
 });
@@ -58,6 +62,7 @@ const FEATURE_MAP: Array<{ feature: string; vars: Array<keyof AppEnv> }> = [
   { feature: "integrations", vars: ["COMPOSIO_API_KEY"] },
   { feature: "video_render", vars: ["HEYGEN_API_KEY"] },
   { feature: "sentry", vars: ["SENTRY_DSN"] },
+  { feature: "langfuse", vars: ["LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY"] },
   { feature: "analytics", vars: ["NEXT_PUBLIC_POSTHOG_KEY"] },
 ];
 
