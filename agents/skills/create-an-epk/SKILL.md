@@ -15,8 +15,9 @@ This descriptor documents the current Artie tools, not a promise of access to ex
 The paid AI execution path registers `get_epk_variant_spec`, `validate_epk`, and
 `build_complete_epk`. Account storage and skill access must be available. The
 EPK form and chat builder use `executeEpkKitPipeline` and save in `epk_packages`.
-The kit builder produces designed HTML, print PDF, master/enhanced Markdown and
-discography CSV. Output is a saved draft, not verified rights or a public website.
+The kit builder produces designed HTML, printable HTML for the browser's Save as PDF,
+master/enhanced Markdown and discography CSV. Actual PDF files are produced by
+the separate build script; a filename or print-ready HTML is not a PDF receipt. Output is a saved draft, not verified rights or a public website.
 Only report a saved kit after the tool returns a successful account write.
 
 BYOK chat is review-only: tools, helper models and backend AI execution are off.
