@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { propagateAttributes } from "@langfuse/tracing";
+import { flushLangfuse } from "@/lib/observability/langfuse";
 import { getUserKey } from "@/lib/ai/user-key";
 import { userModel, userModelId, paidModel, providerError } from "@/lib/ai/provider";
 import { streamText, stepCountIs } from "ai";
@@ -291,7 +293,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
           }
         : {}),
     };
-    const result = await streamText({
+    const streamOnce = () => streamText({
       model,
       system: credential ? `${credential.provider === "google" ? SYSTEM_PROMPT : system}\nBYOK mode: Return a facts-only review draft. No tools are available. Never claim to save, send, publish, verify, pay or perform an action. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
       messages,
@@ -322,6 +324,10 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
           },
         });
         await settle(tokensIn + tokensOut);
+        // Flush Langfuse spans here: the AI SDK awaits onEnd before closing
+        // the response, so traces land reliably on serverless (Next 14 has no
+        // after()). No-op when Langfuse is not configured.
+        await flushLangfuse();
         if (desk?.conversationId) {
           const text = (steps ?? [])
             .map((s) => s.text?.trim())
@@ -333,6 +339,20 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         }
       },
     });
+    // Langfuse v4 trace attributes: user/session land on every observation in
+    // this trace. Paid path only — BYOK calls are never traced (their
+    // telemetry stays off above), so wrapping is skipped for credentials.
+    const result = credential
+      ? await streamOnce()
+      : await propagateAttributes(
+          {
+            traceName: `chat:${deskKind}`,
+            userId: user.id,
+            ...(desk?.conversationId ? { sessionId: desk.conversationId } : {}),
+            metadata: { endpoint: "/api/chat", modelId },
+          },
+          streamOnce,
+        );
     return result.toUIMessageStreamResponse({ headers: convHeaders, onError: error => credential ? providerError(error).message : "AI request failed. Try again later." });
   } catch (err) {
     const safe = credential ? providerError(err) : { status: 502, message: "AI request failed. Try again later." };
