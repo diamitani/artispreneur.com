@@ -28,3 +28,57 @@ test('empty split pools are not complete and HTML identifies the unsigned draft'
 test("export does not invent matched royalty imports or signed agreements",()=>{
  const w=buildMasterCatalogueWorkbook([track]);assert.equal(w.tabs.royaltyImports.rows.length,0);assert.equal(w.tabs.royaltyReconciliation.rows.length,0);assert.equal(w.tabs.agreements.rows.length,0);
 });
+
+
+// ART-23: empty desks fit the visible viewport without moving saved cards.
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import DeskCanvas from '../components/desks/DeskCanvas';
+import {readFileSync} from 'node:fs';
+// tsx honors the repository's jsx:preserve setting (classic JSX at test time).
+(globalThis as any).React = React;
+const noop=()=>{};
+const canvasProps={accent:'#FFC61A',starters:[{title:'A complete starter title',prompt:'Draft only'}],highlightId:null,onOpen:noop,onMove:noop,onArrange:noop,onCreate:noop,onStarter:noop};
+test('empty canvas uses available width and normal-flow starters',()=>{
+ const html=renderToStaticMarkup(React.createElement(DeskCanvas,{...canvasProps,items:[]}));
+ assert.match(html,/width:100%;height:auto;min-height:100%/);
+ assert.match(html,/data-testid="desk-empty-state"/);
+ assert.match(html,/A complete starter title/);
+ assert.doesNotMatch(html,/left-1\/2|top-\[38%\]|-translate-x-1\/2/);
+});
+test('populated canvas keeps stored coordinates and the scrollable board',()=>{
+ const item={id:'canvas-fixture',title:'Saved note',type:'note',body:'Unchanged',status:'draft',source:'user',canvas_x:900,canvas_y:700,updated_at:'2026-10-10T00:00:00Z'};
+ const html=renderToStaticMarkup(React.createElement(DeskCanvas,{...canvasProps,items:[item as any]}));
+ assert.match(html,/left:900px;top:700px/);
+ assert.doesNotMatch(html,/data-testid="desk-empty-state"/);
+ assert.match(html,/width:1484px/);
+});
+test('EPK descriptor uses registered builder and disclaims unavailable execution',()=>{
+ const descriptor=readFileSync('agents/skills/create-an-epk/SKILL.md','utf8');
+ assert.match(descriptor,/build_complete_epk/);
+ assert.match(descriptor,/BYOK chat is review-only/);
+ assert.match(descriptor,/No dedicated Canva/);
+ assert.doesNotMatch(descriptor,/deploy_to_vercel|extract_metadata|generate_engagement_score|degrades gracefully to deterministic/);
+});
+
+import {generatePrintableHtml} from '../lib/agent/sandbox';
+test('printable documents escape every untrusted field and never claim verification',()=>{
+ const html=generatePrintableHtml('<img src=x onerror=alert(1)>','<script>bad()</script>','</title><script>bad()</script>','<svg onload=bad()>');
+ assert.doesNotMatch(html,/<script>|<img|<svg|Verified by/);
+ assert.match(html,/&lt;script&gt;bad\(\)&lt;\/script&gt;/);
+ assert.match(html,/Draft prepared with Artispreneur/);
+});
+test('HTML is never represented as a Word archive',()=>{
+ const sandbox=readFileSync('lib/agent/sandbox.ts','utf8');
+ const tools=readFileSync('app/api/chat/tools.ts','utf8');
+ assert.doesNotMatch(sandbox,/docxBase64/);
+ assert.doesNotMatch(tools,/outputFormat = "word"|docxBase64/);
+ assert.match(tools,/Word export is unavailable/);
+});
+
+test('generic styled HTML escapes content and rejects active link schemes',()=>{
+ const tools=readFileSync('app/api/chat/tools.ts','utf8');
+ assert.match(tools,/title = escapeDocumentText\(title\)/);
+ assert.match(tools,/let html = escapeDocumentText\(markdown\)/);
+ assert.match(tools,/https\?:/);
+});

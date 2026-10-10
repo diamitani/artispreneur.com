@@ -494,7 +494,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
   });
 }
 
-import { compileDocumentInSandbox, executeComputerTask } from "@/lib/agent/sandbox";
+import { compileDocumentInSandbox, executeComputerTask, escapeDocumentText } from "@/lib/agent/sandbox";
 
 export const SANDBOX_COMPILER_TOOL_NAME = "compile_sandbox_deliverable";
 export const COMPUTER_USE_TOOL_NAME = "run_computer_code";
@@ -624,24 +624,10 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
           outputFormat = "html";
         }
       } else if (outputFormat === "word") {
-        // DOCX compilation via sandbox
-        try {
-          const { compileDocumentInSandbox } = await import("@/lib/agent/sandbox");
-          const wordResult = await compileDocumentInSandbox(cleanContent, {
-            title: cleanTitle,
-            docType: "docx",
-          });
-          if (wordResult.success && wordResult.docxBase64) {
-            outputContent = wordResult.docxBase64;
-            outputFormat = "word";
-          } else {
-            outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
-            outputFormat = "html";
-          }
-        } catch {
-          outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
-          outputFormat = "html";
-        }
+        // The current renderer produces HTML, not a DOCX archive. Never
+        // label base64-encoded HTML as a Word file.
+        outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
+        outputFormat = "html";
       }
 
       const itemId = desk
@@ -659,6 +645,8 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
         document_id: `doc-${Date.now().toString(36)}`,
         title: cleanTitle,
         format: outputFormat,
+        ...(format === "word" ? { conversion_note: "Word export is unavailable. This is an HTML draft, not a DOCX file." } : {}),
+        ...(format === "pdf" ? { conversion_note: "This is printable HTML, not a compiled PDF file." } : {}),
         char_count: cleanContent.length,
         content: outputContent,
         ...(qualityResult ? {
@@ -681,14 +669,16 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
  */
 function markdownToStyledHtml(title: string, markdown: string): string {
   // Simple but correct markdown→HTML for headings, bold, italic, lists, links
-  let html = markdown
+  title = escapeDocumentText(title);
+  let html = escapeDocumentText(markdown)
     .replace(/^### (.+)$/gm, '<h3>$1</h3>')
     .replace(/^## (.+)$/gm, '<h2>$1</h2>')
     .replace(/^# (.+)$/gm, '<h1>$1</h1>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     .replace(/^\- (.+)$/gm, '<li>$1</li>')
-    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[(.+?)\]\((.+?)\)/g, (_match, label: string, url: string) =>
+      /^(https?:\/\/|mailto:)/i.test(url) ? `<a href="${url}">${label}</a>` : label)
     .replace(/\n{2,}/g, '</p><p>')
     .replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>');
 
