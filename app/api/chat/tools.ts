@@ -624,24 +624,10 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
           outputFormat = "html";
         }
       } else if (outputFormat === "word") {
-        // DOCX compilation via sandbox
-        try {
-          const { compileDocumentInSandbox } = await import("@/lib/agent/sandbox");
-          const wordResult = await compileDocumentInSandbox(cleanContent, {
-            title: cleanTitle,
-            docType: "docx",
-          });
-          if (wordResult.success && wordResult.docxBase64) {
-            outputContent = wordResult.docxBase64;
-            outputFormat = "word";
-          } else {
-            outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
-            outputFormat = "html";
-          }
-        } catch {
-          outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
-          outputFormat = "html";
-        }
+        // The current renderer produces HTML, not a DOCX archive. Never
+        // label base64-encoded HTML as a Word file.
+        outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
+        outputFormat = "html";
       }
 
       const itemId = desk
@@ -659,6 +645,8 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
         document_id: `doc-${Date.now().toString(36)}`,
         title: cleanTitle,
         format: outputFormat,
+        ...(format === "word" ? { conversion_note: "Word export is unavailable. This is an HTML draft, not a DOCX file." } : {}),
+        ...(format === "pdf" ? { conversion_note: "This is printable HTML, not a compiled PDF file." } : {}),
         char_count: cleanContent.length,
         content: outputContent,
         ...(qualityResult ? {
