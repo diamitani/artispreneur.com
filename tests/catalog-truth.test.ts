@@ -75,3 +75,10 @@ test('HTML is never represented as a Word archive',()=>{
  assert.doesNotMatch(tools,/outputFormat = "word"|docxBase64/);
  assert.match(tools,/Word export is unavailable/);
 });
+
+test('generic styled HTML escapes content and rejects active link schemes',()=>{
+ const tools=readFileSync('app/api/chat/tools.ts','utf8');
+ assert.match(tools,/title = escapeDocumentText\(title\)/);
+ assert.match(tools,/let html = escapeDocumentText\(markdown\)/);
+ assert.match(tools,/https\?:/);
+});
