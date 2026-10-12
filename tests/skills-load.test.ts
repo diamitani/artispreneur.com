@@ -114,8 +114,8 @@ for (const skill of skills) {
 assert.ok(compactIndex.length < 4000, "Index must stay compact");
 assert.ok(buildSkillIndex({"create-an-epk": "locked"}).includes("[locked,"));
 const ragHits = Array.from({length: 6}, (_, i) => ({
-  chunk: {id: `qa-${i}`, title: `QA source ${i}`, sourceKind: "guide", sourceUrl: `https://example.com/${i}`, lastUpdated: "2026-10-12", text: "Verified source text. ".repeat(100)},
-  score: 1, method: "keyword",
+  chunk: {id: `qa-${i}`, title: `QA source ${i}`, desk: null, skillId: null, sourceKind: "academy" as const, sourceUrl: `https://example.com/${i}`, lastUpdated: "2026-10-12", text: "Verified source text. ".repeat(100)},
+  score: 1, method: "keyword" as const,
 }));
 const ragContext = formatRagContext(ragHits as Parameters<typeof formatRagContext>[0]);
 assert.ok(ragContext.includes("[Source 1]"));
