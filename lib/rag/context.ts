@@ -14,7 +14,7 @@ export function formatRagContext(hits: RagHit[]): string {
   let used = 0;
   for (let i = 0; i < Math.min(hits.length, 3); i++) {
     const { chunk, score, method } = hits[i]!;
-    const body = chunk.text.length > 1400 ? `${chunk.text.slice(0, 1400)}…` : chunk.text;
+    const body = chunk.text.length > 1200 ? `${chunk.text.slice(0, 1200)}…` : chunk.text;
     const block =
       `[Source ${i + 1}] ${chunk.title}\n` +
       `kind=${chunk.sourceKind}` +
