@@ -48,6 +48,7 @@ import {
 import { isConfigured as appsConfigured } from "@/lib/composio";
 import { evaluateArtistIntent, evaluateSkillIntent } from "@/lib/agent/jev";
 import { getTier } from "@/lib/entitlements";
+import { knownUsageTotal } from "@/lib/ai/known-usage";
 import { logRun, safeTokens } from "@/lib/cost";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
@@ -95,7 +96,8 @@ export async function POST(req: NextRequest) {
   try { credential = await getUserKey(user.id); }
   catch { return NextResponse.json({ error: "Your key settings are unavailable. No AI credits were used." }, { status: 503 }); }
   let settled = false;
-  const settle = async (actual: number) => { if (!credential && !settled) { settled = true; await settlePaidAi(user.id, CHAT_RESERVE_TOKENS, actual).catch(() => {}); } };
+  let streamFailed = false;
+  const settle = async (actual: number) => { if (!credential && !settled) { settled = true; await settlePaidAi(user.id, CHAT_RESERVE_TOKENS, actual, "reservationId" in budget ? budget.reservationId as string | undefined : undefined).catch(() => {}); } };
   const budget = credential ? { allowed: true, storeError: false, needsKey: false } : await reservePaidAi(user.id, CHAT_RESERVE_TOKENS);
   if (!budget.allowed) {
     if (budget.needsKey) return NextResponse.json({ error: "Free AI needs your own key. Add it in Settings, or choose an Artispreneur AI plan." }, { status: 402 });
@@ -303,7 +305,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       maxOutputTokens: 1800,
       // Do not export BYOK prompts, headers or credentials via telemetry.
       telemetry: { functionId: deskKind, isEnabled: !credential },
-      onError: async () => { /* Keep the conservative reservation when usage is unknown. */ },
+      onError: async () => { streamFailed = true; /* Keep the reservation when usage is unknown. */ },
       // Fired when the stream finishes; the AI SDK awaits this before closing
       // the response, so the rows land reliably.
       onEnd: async ({ usage, steps }) => {
@@ -323,7 +325,8 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
             ragCitations,
           },
         });
-        await settle(tokensIn + tokensOut);
+        const actual = knownUsageTotal(streamFailed, usage);
+        if (actual !== undefined) await settle(actual);
         // Flush Langfuse spans here: the AI SDK awaits onEnd before closing
         // the response, so traces land reliably on serverless (Next 14 has no
         // after()). No-op when Langfuse is not configured.
@@ -353,7 +356,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
           },
           streamOnce,
         );
-    return result.toUIMessageStreamResponse({ headers: convHeaders, onError: error => credential ? providerError(error).message : "AI request failed. Try again later." });
+    return result.toUIMessageStreamResponse({ headers: convHeaders, onError: error => { streamFailed = true; return credential ? providerError(error).message : "AI request failed. Try again later."; } });
   } catch (err) {
     const safe = credential ? providerError(err) : { status: 502, message: "AI request failed. Try again later." };
     const message = safe.message;
