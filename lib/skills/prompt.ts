@@ -17,7 +17,8 @@ export function buildSkillIndex(access: Record<string, Access> | null): string {
   const lines = getSkills().map((s) => {
     const a = access?.[s.slug];
     const status = a ? ` [${LABEL[a]}${a === "locked" ? `, ${s.price}` : ""}]` : "";
-    return `- ${s.slug}: ${s.name} — ${s.tagline}${status}`;
+    // Keep every exact slug and entitlement; load the full description via use_skill.
+    return `- ${s.slug}: ${s.name}${status}`;
   });
   return `
 

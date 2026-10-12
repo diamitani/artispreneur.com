@@ -1,7 +1,7 @@
 import type { RagHit } from "./types";
 
 /** Max chars of retrieved context injected into the system prompt. */
-const MAX_CONTEXT_CHARS = 9000;
+export const MAX_CONTEXT_CHARS = 4500;
 
 /**
  * Format retrieved hits for the Manager system prompt.
@@ -12,9 +12,9 @@ export function formatRagContext(hits: RagHit[]): string {
 
   const blocks: string[] = [];
   let used = 0;
-  for (let i = 0; i < hits.length; i++) {
+  for (let i = 0; i < Math.min(hits.length, 3); i++) {
     const { chunk, score, method } = hits[i]!;
-    const body = chunk.text.length > 1400 ? `${chunk.text.slice(0, 1400)}…` : chunk.text;
+    const body = chunk.text.length > 1200 ? `${chunk.text.slice(0, 1200)}…` : chunk.text;
     const block =
       `[Source ${i + 1}] ${chunk.title}\n` +
       `kind=${chunk.sourceKind}` +
