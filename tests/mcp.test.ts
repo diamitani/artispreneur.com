@@ -8,8 +8,8 @@ function request(body: unknown, headers: Record<string, string> = {}, method = "
   return new Request("https://www.artispreneur.com/mcp", { method, headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...headers }, ...(method === "POST" ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {}) });
 }
 const rpc = (method: string, params?: unknown) => ({ jsonrpc: "2.0", id: 1, method, ...(params ? { params } : {}) });
-test("four read-only tools, never account or execution tools", () => {
-  assert.deepEqual(PUBLIC_TOOLS.map((t) => t.name), ["list_desks", "list_skills", "get_skill", "get_desk_prompt"]);
+test("five read-only tools, never account or execution tools", () => {
+  assert.deepEqual(PUBLIC_TOOLS.map((t) => t.name), ["check_release_readiness", "list_desks", "list_skills", "get_skill", "get_desk_prompt"]);
   for (const t of PUBLIC_TOOLS) assert.equal(t.annotations.readOnlyHint, true);
   const source = readFileSync(new URL("../lib/mcp/public.ts", import.meta.url), "utf8");
   assert.doesNotMatch(source, /from ["'].*(?:supabase|workforce|agents\/|harness|gpt\/auth)/);
@@ -22,7 +22,7 @@ test("allowlist consists of actual public shop skills; every tool returns real c
     const r = callPublicTool("get_skill", { slug });
     assert.equal(r.structuredContent.playbook, actual.playbook);
     assert.equal(r.structuredContent.execution, "instructions_only");
-    assert.match(String(r.structuredContent.outside_app), /does not execute/);
+    assert.match(String(r.structuredContent.outside_app), /No tool executes/);
   }
   const desks = callPublicTool("list_desks", {}).structuredContent.desks as { kind: string; starters: { index: number }[] }[];
   assert.equal(desks.length, 7);
@@ -44,7 +44,7 @@ test("initialize, notification, ping, list and call are valid MCP JSON responses
   assert.equal(init.headers.get("mcp-session-id"), null);
   assert.equal((await handlePublicMcp(request({ jsonrpc: "2.0", method: "notifications/initialized" }))).status, 202);
   assert.deepEqual((await (await handlePublicMcp(request(rpc("ping")))).json()).result, {});
-  assert.equal((await (await handlePublicMcp(request(rpc("tools/list")))).json()).result.tools.length, 4);
+  assert.equal((await (await handlePublicMcp(request(rpc("tools/list")))).json()).result.tools.length, 5);
   const call = await (await handlePublicMcp(request(rpc("tools/call", { name: "get_skill", arguments: { slug: "create-an-epk" } })))).json();
   assert.equal(call.result.structuredContent.slug, "create-an-epk");
   assert.deepEqual(JSON.parse(call.result.content[0].text), call.result.structuredContent);
