@@ -346,7 +346,7 @@ export const EPK_BUILD_TOOL_NAME = "build_complete_epk";
 export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
   return tool({
     description:
-      "Build and save the artist's full Electronic Press Kit (EPK Design System v2: hero, stats, bio, release cards, discography, press, shows, rider, listen links, booking CTA; standalone HTML + 3-page print PDF + master/enhanced markdown + discography CSV). " +
+      "Build and save the artist's full Electronic Press Kit (EPK Design System v2: hero, stats, bio, release cards, discography, press, shows, rider, listen links, booking CTA; standalone HTML + print-ready 3-page layout (use Save as PDF) + master/enhanced markdown + discography CSV). " +
       "Use when the artist asks to build, compile, or generate their EPK. Pass ONLY facts the artist gave or that are in their profile — never invent releases, numbers, quotes or shows. " +
       "After it runs, give the readiness stage/score, then the top readiness.nextActions and qa.warnings in plain language (what to add or confirm), and point them to /app/epk.",
     inputSchema: z.object({
@@ -483,7 +483,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
         readiness: epkPackage.qa?.readiness,
         jev_quality: jevQuality,
         claims_audit: epkPackage.audit?.verdict,
-        summary: `Built the ${inputs.template === "kit" ? "complete" : inputs.template.replace("_", " ")} EPK for ${inputs.artistName}: ${inputs.template === "kit" ? "one HTML file with General, Booking, Media and Brand views, a print PDF per view, " : "standalone HTML, print PDF, "}a generated brief, master/enhanced markdown and discography CSV. Claims audit: ${epkPackage.audit?.verdict ?? "not run"}.`,
+        summary: `Built the ${inputs.template === "kit" ? "complete" : inputs.template.replace("_", " ")} EPK for ${inputs.artistName}: ${inputs.template === "kit" ? "one HTML file with General, Booking, Media and Brand views, print-ready HTML per view (use Save as PDF), " : "standalone print-ready HTML (use Save as PDF), "}a generated brief, master/enhanced markdown and discography CSV. Claims audit: ${epkPackage.audit?.verdict ?? "not run"}.`,
         next_actions: [
           "Open 'My EPKs' (/app/epk) in your dashboard to preview and download",
           "Pitch booking venues in your territory using the directory",
