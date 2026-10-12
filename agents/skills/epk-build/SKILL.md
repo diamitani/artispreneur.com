@@ -12,7 +12,7 @@ output_schema: schemas/agent-output.schema.json
 # SKILL.md — EPK Build
 
 ## Purpose
-Assemble a complete, submission-ready electronic press kit from artist assets, story, and brand positioning — rendered with EPK Design System v2 as a standalone web page and a 3-page print PDF.
+Assemble a complete, submission-ready electronic press kit from artist assets, story, and brand positioning — rendered with EPK Design System v2 as a standalone web page and a print-ready layout (use Save as PDF).
 
 Implements `agents/skills/create-an-epk/references/epk-agent.SKILL.md` and `epk-generator.SKILL.md` via `lib/epk/epk-builder-engine.ts`.
 
@@ -30,7 +30,7 @@ New EPK needed, or an existing EPK needs a refresh for a specific campaign (rele
 2. Gather only confirmed facts. If the three required fields are missing, ask for exactly those.
 3. Call `build_complete_epk` with every confirmed fact.
 4. Read `qa`: fix any `errors`, then tell the artist each `warning` and `assumption` in plain words.
-5. Point the artist to My EPKs (`/app/epk`) to preview, download HTML/PDF/CSV and share.
+5. Point the artist to My EPKs (`/app/epk`) to preview, download the HTML and CSV (use Save as PDF for a PDF) and share.
 6. Set `next_action` to the highest-priority QA warning (usually press photo or latest release).
 
 ## Output fields
