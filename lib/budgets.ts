@@ -10,7 +10,7 @@
  *     the reserve would exceed today's limit, otherwise `tokens_used`
  *     increases by the estimate immediately (prevents parallel-burst
  *     overruns racing a check-only gate).
- *  2. End of handler: `settleTokenUsage(userId, ESTIMATE, actualTokens)` —
+ *  2. End of handler: `settleTokenUsage(userId, ESTIMATE, actualTokens, reservationId)` —
  *     adjusts the reservation to the measured usage so typical cheap
  *     requests don't eat a worst-case reserve all day. This is the hook
  *     the cost-logging worker (Phase 0 item 1, end-of-handler wiring)
@@ -18,12 +18,9 @@
  *     the conservative reserve stands — the product degrades toward
  *     early 429s, never toward unbounded spend.
  *
- * Read-modify-write races: under heavy parallel bursts two requests could
- * both read the same `tokens_used` before either writes. The in-memory rate
- * limiter (lib/rate-limit.ts) already caps per-user request velocity, so the
- * overshoot window is small and bounded; if exact accounting ever matters,
- * replace the upsert dance with a Postgres function doing the increment
- * atomically.
+ * Reservation RPCs serialize updates and bind settlement to a unique receipt.
+ * Replayed settlements are no-ops, and crossing UTC midnight settles the original day.
+ * Deploy 026_legacy_atomic_budget.sql before enabling this code.
  *
  * Storage: public.token_budgets (supabase/migrations/006_token_budgets.sql),
  * one row per (user_id, UTC date). Service-role access only — same pattern
@@ -67,10 +64,7 @@ export interface BudgetDecision {
   remaining: number;
   /** True when the budget store could not be read; handlers must 503, not 429. */
   storeError?: boolean;
-}
-
-function todayUtc(): string {
-  return new Date().toISOString().slice(0, 10);
+  reservationId?: string;
 }
 
 let warnedNoSupabase = false;
@@ -114,35 +108,6 @@ async function dailyLimit(userId: string): Promise<number> {
 }
 
 /**
- * Read today's budget row for the user, creating it at zero when missing.
- * Returns the row plus the user's daily limit.
- */
-async function readBudgetRow(userId: string): Promise<{
-  used: number;
-  limit: number;
-}> {
-  const sb = createServiceClient();
-  const date = todayUtc();
-  const limit = await dailyLimit(userId);
-
-  const { data, error } = await sb
-    .from(TOKEN_BUDGETS_TABLE)
-    .select("tokens_used")
-    .eq("user_id", userId)
-    .eq("budget_date", date)
-    .maybeSingle();
-
-  if (error) throw error;
-  if (data) return { used: Number(data.tokens_used ?? 0), limit };
-
-  const { error: insertError } = await sb
-    .from(TOKEN_BUDGETS_TABLE)
-    .insert({ user_id: userId, budget_date: date, tokens_used: 0 });
-  if (insertError) throw insertError;
-  return { used: 0, limit };
-}
-
-/**
  * Check today's remaining budget and, when enough is left, reserve
  * `reserveTokens` immediately. Call at the TOP of the handler.
  *
@@ -167,32 +132,18 @@ export async function checkAndReserveBudget(
   }
 
   try {
-    const { used, limit } = await readBudgetRow(userId);
-    if (used + reserveTokens > limit) {
-      await emitSpendEvent(userId, "budget_exhausted", {
-        used, limit, reserve_tokens: reserveTokens,
-      });
-      return { allowed: false, used, limit, remaining: Math.max(limit - used, 0) };
-    }
-    const sb = createServiceClient();
-    const { error } = await sb
-      .from(TOKEN_BUDGETS_TABLE)
-      .update({ tokens_used: used + reserveTokens, updated_at: new Date().toISOString() })
-      .eq("user_id", userId)
-      .eq("budget_date", todayUtc());
-    if (error) throw error;
-    const remaining = limit - used - reserveTokens;
-    if (remaining <= limit * (1 - BUDGET_WARNING_RATIO)) {
-      await emitSpendEvent(userId, "budget_warning", {
-        used: used + reserveTokens, limit, remaining,
-      });
-    }
-    return {
-      allowed: true,
-      used: used + reserveTokens,
-      limit,
-      remaining,
-    };
+    if (!Number.isSafeInteger(reserveTokens) || reserveTokens < 0) throw new Error("invalid token reserve");
+    const limit = await dailyLimit(userId);
+    const { data, error } = await createServiceClient().rpc("legacy_reserve_tokens", {
+      p_user_id: userId, p_tokens: reserveTokens, p_cap: limit,
+    });
+    if (error || !data || typeof data.allowed !== "boolean") throw new Error("budget reserve unavailable");
+    const used = Number(data.used);
+    if (!Number.isSafeInteger(used) || used < 0) throw new Error("invalid budget result");
+    const remaining = Math.max(0, limit - used);
+    if (!data.allowed) await emitSpendEvent(userId, "budget_exhausted", { used, limit, reserve_tokens: reserveTokens });
+    else if (remaining <= limit * (1 - BUDGET_WARNING_RATIO)) await emitSpendEvent(userId, "budget_warning", { used, limit, remaining });
+    return { allowed: data.allowed, used, limit, remaining, reservationId: data.reservation_id ?? undefined };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     console.error("[budgets] check/reserve failed (fail closed):", message);
@@ -211,33 +162,23 @@ export async function checkAndReserveBudget(
 
 /**
  * True-up a reservation to measured usage. Call at the END of the handler
- * once actual input/output token counts are known (this is the hook for the
- * cost-logging worker). `reservedTokens` must be the same estimate passed to
- * checkAndReserveBudget. Never drives `tokens_used` below zero.
+ * once actual input/output token counts are known. Pass the reservationId from
+ * checkAndReserveBudget. The receipt, not reservedTokens, determines the
+ * adjustment and original budget date. Unknown usage retains its reserve.
  */
 export async function settleTokenUsage(
   userId: string,
   reservedTokens: number,
   actualTokens: number,
+  reservationId?: string,
 ): Promise<void> {
   if (!isSupabaseConfigured()) return;
   try {
-    const sb = createServiceClient();
-    const date = todayUtc();
-    const { data, error } = await sb
-      .from(TOKEN_BUDGETS_TABLE)
-      .select("tokens_used")
-      .eq("user_id", userId)
-      .eq("budget_date", date)
-      .maybeSingle();
-    if (error || !data) return;
-    const settled = Math.max(0, Number(data.tokens_used ?? 0) - reservedTokens + Math.max(0, Math.round(actualTokens)));
-    const { error: updateError } = await sb
-      .from(TOKEN_BUDGETS_TABLE)
-      .update({ tokens_used: settled, updated_at: new Date().toISOString() })
-      .eq("user_id", userId)
-      .eq("budget_date", date);
-    if (updateError) throw updateError;
+    if (!reservationId || !Number.isSafeInteger(actualTokens) || actualTokens < 0) return;
+    const { error } = await createServiceClient().rpc("legacy_settle_tokens", {
+      p_user_id: userId, p_reservation_id: reservationId, p_actual: actualTokens,
+    });
+    if (error) throw error;
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     console.error("[budgets] settle failed (non-fatal):", message);
