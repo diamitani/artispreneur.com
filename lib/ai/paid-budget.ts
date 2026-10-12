@@ -13,8 +13,8 @@ export async function reservePaidAi(userId: string, tokens: number) {
   } catch { return { allowed: false, storeError: true, needsKey: false }; }
 }
 
-export async function settlePaidAi(userId: string, reserved: number, actual: number) {
-  if (process.env.ARTISPRENEUR_BYOK_ENABLED !== "true") return settleTokenUsage(userId,reserved,actual);
+export async function settlePaidAi(userId: string, reserved: number, actual: number, reservationId?: string) {
+  if (process.env.ARTISPRENEUR_BYOK_ENABLED !== "true") return settleTokenUsage(userId,reserved,actual,reservationId);
   const { error } = await createServiceClient().rpc("ai_settle_tokens", {
     p_user_id: userId, p_delta: Math.round(actual)-reserved,
   });
