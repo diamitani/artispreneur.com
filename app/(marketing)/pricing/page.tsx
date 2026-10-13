@@ -53,12 +53,12 @@ const FAQS = [
   },
   {
     q: "Do I need an account for the free stuff?",
-    a: "Artist profiles, the business-registration wizard, directory browsing, and Academy previews are free. Free previews (one per service) need a free account so we can count them — sign up takes a minute and costs nothing.",
+    a: "Directory contacts, CSV and Artist Shop skills need a free signed-in account. AI runs use your account allowance; missing facts and unavailable integrations remain labeled.",
   },
 
   {
     q: "Can I buy just the directory export?",
-    a: "Yes. Directory download is a one-time purchase for full verified contact CSV export. All-Access also includes contacts and CSV; see the current plan card for its billing terms.",
+    a: "No purchase is needed. Directory contacts and CSV are free for signed-in artists.",
   },
 ];
 
@@ -82,7 +82,7 @@ export default function PricingPage() {
         <Link href="/free" className="font-semibold text-brand hover:underline">
           /free
         </Link>{" "}
-        is free. Paid agent runs (EIN filing assist, LLC filing assist, PRO setup as a billed service) are labeled on each service card — or included with All-Access. Music business ≤$100 checklist:{" "}
+        is free. Artist Shop skills are free for signed-in members within account allowances. Government and third-party fees are separate; no filing happens just by saving a draft. Music business ≤$100 checklist:{" "}
         <Link href="/start" className="font-semibold text-brand hover:underline">
           /start
         </Link>
