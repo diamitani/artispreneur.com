@@ -97,6 +97,7 @@ export default async function HomePage() {
         trackCount={songCount ?? 0}
         contractCount={contractCount ?? 0}
         epkCount={epkCount}
+        hasReadyEpk={view.foundation.find((f) => f.key === "epk")?.done ?? false}
         artistName={artistName}
       />
 
