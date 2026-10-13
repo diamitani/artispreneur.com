@@ -567,7 +567,7 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
       format: z
         .enum(["markdown", "html", "pdf", "word"])
         .default("markdown")
-        .describe("Output format: 'markdown' (default), 'html' (styled, ready to open in browser), 'pdf' (compiled via sandbox for print-ready deliverables), or 'word' (compiled via sandbox for collaborator-ready DOCX deliverables)."),
+        .describe("Output format: 'markdown' (default) or 'html' (styled, ready to open in browser). Legacy 'pdf' requests return printable HTML for the browser's Save as PDF, never a PDF file. Legacy 'word' requests return HTML, never a DOCX file."),
     }),
     execute: async ({ title, content, type, skill, format }) => {
       const blocked = await gateDeliverable(gate, skill);
@@ -656,7 +656,7 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
             improvements: qualityResult.improvements.slice(0, 5),
           },
         } : {}),
-                available_formats: ["markdown", "html", "pdf", "word"],
+                available_formats: ["markdown", "html"],
         note: "Rendered in chat as a download card. Summarize what you made in one or two sentences — do NOT paste the whole document into chat. If the quality gate flagged improvements, mention the top one briefly.",
       };
     },
