@@ -24,3 +24,12 @@ test("webhook denies unmapped subscription product before profile update", () =>
   assert.ok(!subscription.includes('?? "all_access"'));
   assert.ok(!subscription.includes("defaulting tier"));
 });
+
+
+test("promotion checkout stays scoped to canonical All-Access and Stripe validation", () => {
+  const source = readFileSync("app/api/billing/checkout/route.ts", "utf8");
+  assert.match(source, /slug === ALL_ACCESS_SLUG \? \{\s*allow_promotion_codes: true,\s*payment_method_collection: "if_required" as const/);
+  assert.ok(!source.includes("percent_off"), "discounts are validated by Stripe, not invented by the app");
+  assert.ok(!source.includes("req.json().coupon"));
+  assert.match(source, /mode,\s*line_items: \[lineItem\]/);
+});
