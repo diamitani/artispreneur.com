@@ -214,7 +214,7 @@ export function AdminDashboard({ operatorEmail }: { operatorEmail: string }) {
             <div style={styles.barChart}>
               {Object.entries(m.users.dailySignups).map(([day, count]) => {
                 const max = Math.max(
-                  ...Object.values(m.users.dailySignups),
+                  ...Object.values(m.users.dailySignups ?? {}),
                   1,
                 );
                 const height = Math.max((count / max) * 120, 4);
