@@ -10,7 +10,7 @@ import { trackAndFlush } from "@/lib/analytics/posthog-server";
 //   Product: { slug, name, billingModel: "one-time" | "subscription",
 //              stripePriceId: string | null, amountCents, currency }
 import { isAiPlan } from "@/lib/ai/plans";
-import { DIRECTORY_DOWNLOAD_SLUG, LABEL_SLUG, getProduct, isFreeSkillProduct, resolveProductSlug } from "@/lib/products";
+import { ALL_ACCESS_SLUG, DIRECTORY_DOWNLOAD_SLUG, LABEL_SLUG, getProduct, isFreeSkillProduct, resolveProductSlug } from "@/lib/products";
 
 /**
  * POST /api/billing/checkout — create a Stripe Checkout Session for a product.
@@ -115,6 +115,12 @@ export async function POST(req: NextRequest) {
     const session = await stripe.checkout.sessions.create({
       mode,
       line_items: [lineItem],
+      // Redeem Stripe-validated codes only for the supported All-Access plan.
+      // A fully discounted subscription needs no card; ordinary totals still do.
+      ...(slug === ALL_ACCESS_SLUG ? {
+        allow_promotion_codes: true,
+        payment_method_collection: "if_required" as const,
+      } : {}),
       metadata: { user_id: user.id, product_slug: product.slug },
       ...(isSubscription ? { subscription_data: { metadata: { user_id: user.id, product_slug: product.slug } } } : {}),
       ...(user.email ? { customer_email: user.email } : {}),
