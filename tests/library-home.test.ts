@@ -59,6 +59,12 @@ test("facts derive from library item types", () => {
 
 test("saved but Not Ready EPK does not complete the foundation", () => {
  const item=mapEpk({id:"qa",created_at:null,updated_at:null,package:{generationVersion:3,inputs:{artistName:"QA"},qa:{readiness:{score:10}}}});
- assert.equal(item?.status,"not ready");assert.equal(factsFromLibrary(item ? [item] : [],true).hasEpk,false);
+ assert.equal(item?.status,"saved draft");assert.equal(factsFromLibrary(item ? [item] : [],true).hasEpk,false);
  assert.equal(factsFromLibrary([{kind:"epk",typeLabel:"EPK",readiness:90,status:"needs regeneration"}],true).hasEpk,false);
+});
+
+test("source-backed readiness is shared by Home checklist", () => {
+ const item=mapEpk({id:"draft",created_at:null,updated_at:null,package:{generationVersion:3,inputs:{artistName:"QA"},qa:{readiness:{score:10}}}});
+ const home=buildHome(factsFromLibrary(item ? [item] : [],true));
+ assert.equal(home.foundation.find(f=>f.key==="epk")?.done,false);
 });

@@ -345,7 +345,7 @@ export default function EpkManagerDashboard() {
             My Electronic Press Kits (EPKs)
           </h1>
           <p className="mt-1 text-sm text-ink-soft">
-            Build an EPK for talent bookers, press, and sponsors. Kits save privately to your account and sync across devices. Export HTML or PDF before sharing.
+            Build an EPK for talent bookers, press, and sponsors. Kits save privately to your account and sync across devices. Download HTML or use browser Save as PDF before sharing.
           </p>
         </div>
 
@@ -417,7 +417,7 @@ export default function EpkManagerDashboard() {
                 <p className="mt-1 text-xs text-ink-soft line-clamp-1">{epk.inputs.genreMain}</p>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-ink-faint">
                   <span>{new Date(epk.createdAt).toLocaleDateString()}</span>
-                  <span className="font-semibold text-emerald-500">Saved to account</span>
+                  <span className="font-semibold text-emerald-500">{epk.qa?.readiness?.stage === "0" ? "Saved draft" : "Saved to account"}</span>
                 </div>
               </button>
             ))}
@@ -427,8 +427,8 @@ export default function EpkManagerDashboard() {
           <div className="rounded-ap border border-line bg-muted/40 p-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-ink">Supported Formats</h3>
             <ul className="mt-2 space-y-1.5 text-xs text-ink-soft">
-              <li>✓ <strong>Standalone HTML:</strong> Fully interactive with audio</li>
-              <li>✓ <strong>PDF Print:</strong> Clean, high-contrast, for riders</li>
+              <li>✓ <strong>Standalone HTML:</strong> Artist-supplied content and links</li>
+              <li>✓ <strong>Print / Save as PDF:</strong> Opens your browser print dialog</li>
               <li>✓ <strong>Enhanced .MD:</strong> Structured for media partners</li>
             </ul>
           </div>
@@ -454,7 +454,7 @@ export default function EpkManagerDashboard() {
                   {selectedEpk.inputs.artistName} EPK
                 </span>
                 <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-500">
-                  {isOldEpk(selectedEpk) ? "Needs regeneration" : "Private account EPK"}
+                  {isOldEpk(selectedEpk) ? "Needs regeneration" : selectedEpk.qa?.readiness?.stage === "0" ? "Saved draft" : "Private account EPK"}
                 </span>
               </div>
 
@@ -477,7 +477,7 @@ export default function EpkManagerDashboard() {
                         className="flex items-center gap-1.5 rounded-ap border border-line bg-muted/60 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
                       >
                         <DownloadSimple className="h-3.5 w-3.5" />
-                        <span>PDF · {v.label}</span>
+                        <span>Print / PDF · {v.label}</span>
                       </button>
                     ))
                   : <button
@@ -486,7 +486,7 @@ export default function EpkManagerDashboard() {
                       className="flex items-center gap-1.5 rounded-ap border border-line bg-muted/60 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
                     >
                       <DownloadSimple className="h-3.5 w-3.5" />
-                      <span>Download PDF</span>
+                      <span>Print / Save as PDF</span>
                     </button>}
 
                 {selectedEpk.briefMarkdown && <button

@@ -88,7 +88,7 @@ export function factsFromLibrary(
   return {
     hasRecord,
     hasBio: has("Bio"),
-    hasEpk: items.some((i) => i.kind === "epk" && (i.readiness ?? 0) >= 50 && i.status !== "needs regeneration" && i.status !== "not ready"),
+    hasEpk: items.some((i) => i.kind === "epk" && (i.readiness ?? 0) >= 50 && i.status !== "needs regeneration" && i.status !== "not ready" && i.status !== "saved draft"),
     hasPlan: has("Plan", "Rollout plan", "Tour plan"),
     hasBusiness: has("Checklist", "Budget", "Contract"),
     outputCount: items.length,

@@ -52,7 +52,7 @@ export async function DirectoryListingView({ id, basePath = "/directory" }: { id
             </span>
             {listing.verified && (
               <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-800">
-                ✓ Verified
+                Source-marked
               </span>
             )}
             <span className="rounded-full bg-bg px-3 py-1 text-xs font-medium text-ink-soft">

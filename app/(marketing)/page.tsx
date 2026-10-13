@@ -15,7 +15,7 @@ import {
   Wrench,
 } from "@phosphor-icons/react/dist/ssr";
 import { HERO_HEADLINE, TAGLINE } from "@/lib/content";
-import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS } from "@/lib/products";
+import { ALL_ACCESS_PRICE_CENTS } from "@/lib/products";
 import { formatPrice } from "@/components/billing/format";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import { getSkills } from "@/lib/skills/catalog";
@@ -47,13 +47,12 @@ const LOOP = [
   { n: "01", icon: IdentificationCard, title: "Tell us about your music", body: "Answer 11 quick questions: who you are, what you’ve released, what you want next. This becomes your artist profile." },
   { n: "02", icon: ListChecks, title: "Get your to-do list", body: "We put the next steps in order: register your songs, make a press kit, set up your business. No guessing what comes first." },
   { n: "03", icon: Robot, title: "Get help doing it", body: "Pick a task. Your assistant writes the first draft using your info. You read it, change it, and approve it." },
-  { n: "04", icon: ShareNetwork, title: "Keep it all in one place", body: "Everything you make is saved. Send a link or download a PDF. Update your info once and it updates everywhere." },
+  { n: "04", icon: ShareNetwork, title: "Keep it all in one place", body: "Save your outputs in your workspace. Download HTML or use browser Save as PDF when available. Review older outputs after changing your source facts." },
 ];
 
 export default function MarketingHome() {
   const skillCount = getSkills().length;
   const allAccess = formatPrice(ALL_ACCESS_PRICE_CENTS);
-  const label = formatPrice(LABEL_PRICE_CENTS);
   const freeStorage = formatBytes(DEFAULT_STORAGE_LIMITS.free);
 
   return (
@@ -358,9 +357,9 @@ export default function MarketingHome() {
           </div>
           <div className="mt-12 grid gap-4 lg:grid-cols-3">
             {[
-              { name: "Free", price: "$0", per: "forever", body: "Your artist profile, the step-by-step business setup guide, directory browsing and Academy previews.", cta: "Start free", href: "/intake", featured: false },
+              { name: "Free", price: "$0", per: "forever", body: "Your artist profile, the step-by-step business setup guide, Directory contacts and CSV, and Academy previews.", cta: "Start free", href: "/intake", featured: false },
               { name: "All-Access", price: allAccess, per: "per month", body: "All seven assistants, 5× more assistant use, contact list downloads and the full Academy.", cta: "Get All-Access", href: "/pricing", featured: true },
-              { name: "Label", price: label, per: "per artist seat / month", body: "Everything in All-Access, plus multiple artists, team seats and shared stats. For managers and labels.", cta: "Talk to us", href: "/for-managers", featured: false },
+              { name: "Label", price: "Planned", per: "not available for purchase", body: "Multi-artist context, team roles and roster analytics are planned. Current label prompts prepare drafts for a single operator.", cta: "View workflow", href: "/for-managers", featured: false },
             ].map((p) => (
               <div key={p.name} className={p.featured ? "ap-stage relative rounded-ap p-7 text-white shadow-ap-xl" : "ap-card p-7"}>
                 {p.featured && <span className="absolute -top-3 left-7 rounded-full bg-gold px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-ink">Recommended</span>}
