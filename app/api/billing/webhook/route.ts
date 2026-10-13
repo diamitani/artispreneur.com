@@ -144,11 +144,10 @@ export async function POST(req: NextRequest) {
           const customerId = asStringId(session.customer);
           const subscriptionId = asStringId(session.subscription);
           // product_slug was allowlist-validated at checkout time.
-          const tier = tierForProductSlug(productSlug) ?? "all_access";
-          if (!tierForProductSlug(productSlug)) {
-            console.error(
-              `[billing/webhook] subscription checkout for user ${userId} has unknown product_slug "${productSlug}" — defaulting tier to all_access.`,
-            );
+          const tier = tierForProductSlug(productSlug);
+          if (!tier) {
+            console.error("[billing/webhook] refusing subscription entitlement for unknown product_slug.");
+            break;
           }
           const { error } = await sb
             .from("profiles")
