@@ -1,3 +1,4 @@
+import { requireConnectOwner } from "@/lib/stripe-connect-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { createAccountOnboardingLink, getStripeClient } from "@/lib/stripe-connect";
 
@@ -39,6 +40,9 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
         { status: 400 },
       );
     }
+
+    const access = await requireConnectOwner(accountId);
+    if (!access.allowed) return NextResponse.json({ error: access.error }, { status: access.status });
 
     const stripe = getStripeClient();
     if (!stripe) {
