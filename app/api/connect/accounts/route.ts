@@ -23,9 +23,10 @@ const CreateAccountSchema = z.object({
  */
 export async function POST(req: NextRequest) {
   try {
-    // 1. Authenticate the request user (or support demo user if running locally/offline)
+    // 1. Authenticate before any provider effect.
     const user = await getRequestUser();
-    const userId = user?.id || "demo-user-artispreneur";
+    if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    const userId = user.id;
 
     // 2. Parse and validate JSON request body
     let body;
@@ -51,8 +52,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error: "Stripe is not configured. Please add STRIPE_SECRET_KEY to your environment variables.",
-          isMock: true,
-          mockAccountId: "acct_demo_placeholder_123",
         },
         { status: 503 },
       );
@@ -111,7 +110,8 @@ export async function POST(req: NextRequest) {
 export async function GET() {
   try {
     const user = await getRequestUser();
-    const userId = user?.id || "demo-user-artispreneur";
+    if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    const userId = user.id;
 
     const sb = createServiceClient();
     const { data: accounts, error } = await sb
@@ -121,11 +121,11 @@ export async function GET() {
       .order("created_at", { ascending: false });
 
     if (error) {
-      return NextResponse.json({ accounts: [] });
+      return NextResponse.json({ error: "Connected accounts could not be loaded." }, { status: 503 });
     }
 
     return NextResponse.json({ accounts: accounts || [] });
   } catch (err) {
-    return NextResponse.json({ accounts: [] });
+    return NextResponse.json({ error: "Connected accounts could not be loaded." }, { status: 503 });
   }
 }
