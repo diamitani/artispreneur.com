@@ -1,5 +1,6 @@
+import { requireConnectOwner } from "@/lib/stripe-connect-auth";
 import { NextRequest, NextResponse } from "next/server";
-import { createCreatorSubscriptionCheckoutSession, getStripeClient, STRIPE_SUBSCRIPTION_PRICE_ID } from "@/lib/stripe-connect";
+import { createCreatorSubscriptionCheckoutSession, getStripeClient } from "@/lib/stripe-connect";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,6 +29,9 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       );
     }
 
+    const access = await requireConnectOwner(accountId);
+    if (!access.allowed) return NextResponse.json({ error: access.error }, { status: access.status });
+
     const stripe = getStripeClient();
     if (!stripe) {
       return NextResponse.json(
@@ -38,44 +42,14 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       );
     }
 
-    let body: { priceId?: string } = {};
-    try {
-      body = await req.json();
-    } catch {
-      // Body is optional; fallback to default price
-    }
-
     const origin = req.nextUrl.origin;
     const successUrl = `${origin}/connect/dashboard?accountId=${accountId}&session_id={CHECKOUT_SESSION_ID}&subscribed=true`;
     const cancelUrl = `${origin}/connect/dashboard?accountId=${accountId}&subscribe_cancelled=true`;
 
-    // Retrieve or create price if in test mode without preconfigured price
-    let targetPriceId = body.priceId || process.env.STRIPE_SUBSCRIPTION_PRICE_ID;
-
-    // If no real price ID is configured in env, attempt to look up or create a demo price on platform
-    if (!targetPriceId || targetPriceId.startsWith("price_sample_")) {
-      try {
-        const prices = await stripe.prices.list({ limit: 1, active: true, type: "recurring" });
-        if (prices.data.length > 0) {
-          targetPriceId = prices.data[0].id;
-        } else {
-          // Dynamically create an Artispreneur Creator plan price on platform
-          const product = await stripe.products.create({
-            name: "Artispreneur Creator Pro Plan",
-            description: "Full platform access: AI managers, catalogue tracking, and unlimited storefront sales.",
-          });
-          const newPrice = await stripe.prices.create({
-            product: product.id,
-            unit_amount: 2900, // $29.00 / mo
-            currency: "usd",
-            recurring: { interval: "month" },
-          });
-          targetPriceId = newPrice.id;
-        }
-      } catch (priceErr) {
-        console.warn("[api/connect/subscribe] Could not auto-create subscription price:", priceErr);
-        targetPriceId = "price_placeholder";
-      }
+    // Never select an arbitrary price or create a paid plan from a request.
+    const targetPriceId = process.env.STRIPE_SUBSCRIPTION_PRICE_ID;
+    if (!targetPriceId || !targetPriceId.startsWith("price_") || targetPriceId.startsWith("price_sample_")) {
+      return NextResponse.json({ error: "Creator subscription pricing is not configured." }, { status: 503 });
     }
 
     const session = await createCreatorSubscriptionCheckoutSession({

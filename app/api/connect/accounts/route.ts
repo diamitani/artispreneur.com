@@ -23,9 +23,10 @@ const CreateAccountSchema = z.object({
  */
 export async function POST(req: NextRequest) {
   try {
-    // 1. Authenticate the request user (or support demo user if running locally/offline)
+    // 1. Authenticate before any provider effect.
     const user = await getRequestUser();
-    const userId = user?.id || "demo-user-artispreneur";
+    if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    const userId = user.id;
 
     // 2. Parse and validate JSON request body
     let body;
@@ -51,8 +52,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error: "Stripe is not configured. Please add STRIPE_SECRET_KEY to your environment variables.",
-          isMock: true,
-          mockAccountId: "acct_demo_placeholder_123",
         },
         { status: 503 },
       );
@@ -69,7 +68,7 @@ export async function POST(req: NextRequest) {
     // 5. Store the mapping from user to account ID in Supabase if configured
     try {
       const sb = createServiceClient();
-      await sb.from("connect_accounts").upsert(
+      const { error: mappingError } = await sb.from("connect_accounts").upsert(
         {
           user_id: userId,
           stripe_account_id: account.id,
@@ -81,9 +80,11 @@ export async function POST(req: NextRequest) {
         },
         { onConflict: "stripe_account_id" },
       );
+      if (mappingError) throw mappingError;
     } catch (dbErr) {
-      // Non-fatal: Log database sync error and proceed with returning the account
-      console.warn("[api/connect/accounts] Database sync warning:", dbErr);
+      // A created provider account without an owner mapping is not a working setup.
+      console.error("[api/connect/accounts] Owner mapping could not be saved.");
+      return NextResponse.json({ error: "Account created but ownership could not be saved. Contact support before retrying.", accountId: account.id }, { status: 503 });
     }
 
     return NextResponse.json({
@@ -111,7 +112,8 @@ export async function POST(req: NextRequest) {
 export async function GET() {
   try {
     const user = await getRequestUser();
-    const userId = user?.id || "demo-user-artispreneur";
+    if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    const userId = user.id;
 
     const sb = createServiceClient();
     const { data: accounts, error } = await sb
@@ -121,11 +123,11 @@ export async function GET() {
       .order("created_at", { ascending: false });
 
     if (error) {
-      return NextResponse.json({ accounts: [] });
+      return NextResponse.json({ error: "Connected accounts could not be loaded." }, { status: 503 });
     }
 
     return NextResponse.json({ accounts: accounts || [] });
   } catch (err) {
-    return NextResponse.json({ accounts: [] });
+    return NextResponse.json({ error: "Connected accounts could not be loaded." }, { status: 503 });
   }
 }
