@@ -295,5 +295,5 @@ test("kit: each audience view leads with its own content", async () => {
 
 test("booking hero has one audience CTA, not a duplicated button row", async () => {
  const epk=await executeEpkBuilderPipeline(SPARSE_ARTIST,"booking");
- assert.equal((epk.htmlOutput.match(/href="#book"/g)||[]).length,1);
+ assert.equal((epk.htmlOutput.split('<header class="hero')[1].split("</header>")[0].match(/href="#book"/g)||[]).length,1);
 });
