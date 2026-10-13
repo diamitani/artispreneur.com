@@ -21,6 +21,7 @@ export interface OnboardingStatusProps {
   trackCount: number;
   contractCount: number;
   epkCount: number;
+  hasReadyEpk?: boolean;
   hasStripeConnect?: boolean;
   artistName?: string;
 }
@@ -41,6 +42,7 @@ export function OnboardingChecklist({
   trackCount,
   contractCount,
   epkCount,
+  hasReadyEpk = false,
   hasStripeConnect = false,
   artistName = "",
 }: OnboardingStatusProps) {
@@ -70,7 +72,7 @@ export function OnboardingChecklist({
     {
       id: "splits",
       title: "Create a 100.00% Dual-Pool Split Sheet Agreement",
-      description: "Lock in master and publishing percentages with co-writers & producers before releasing.",
+      description: "Prepare proposed master and publishing splits for all contributors to review. A saved draft is not a signed agreement.",
       href: "/app/vault/contracts/new?template=split-sheet",
       ctaText: contractCount > 0 ? "View Agreements" : "Generate Split Sheet",
       done: contractCount > 0,
@@ -80,17 +82,17 @@ export function OnboardingChecklist({
     {
       id: "epk",
       title: "Build your Multi-Audience Electronic Press Kit (EPK)",
-      description: "Generate verified web & PDF press kits customized for bookers, press, festival presenters, and fans.",
+      description: "Build a private EPK draft for your audience. Download HTML or use your browser to Save as PDF; review missing facts before sharing.",
       href: "/app/epk",
       ctaText: epkCount > 0 ? "Manage EPK" : "Build Press Kit",
-      done: epkCount > 0,
+      done: hasReadyEpk,
       icon: Newspaper,
       timeEstimate: "3 min",
     },
     {
       id: "storefront",
       title: "Connect Stripe V2 Storefront & Monetization",
-      description: "Sell master stems, merch, and booking services with direct creator payouts and zero platform friction.",
+      description: "Sell master stems, merch, and booking services with direct creator payouts and review the provider requirements and fees before activating.",
       href: "/connect/dashboard",
       ctaText: hasStripeConnect ? "Creator Hub" : "Connect Stripe",
       done: hasStripeConnect,
