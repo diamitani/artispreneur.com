@@ -285,7 +285,7 @@ export function DirectoryClient({
   if (genre !== "All")
     activeFilters.push({ key: "genre", label: genre, onClear: () => setGenre("All") });
   if (verifiedOnly)
-    activeFilters.push({ key: "verified", label: "Verified only", onClear: () => setVerifiedOnly(false) });
+    activeFilters.push({ key: "verified", label: "Source-marked only", onClear: () => setVerifiedOnly(false) });
   if (vStatus !== "All")
     activeFilters.push({ key: "vstatus", label: `Status: ${vStatus}`, onClear: () => setVStatus("All") });
 
@@ -386,7 +386,7 @@ export function DirectoryClient({
                 : "border-line bg-bg text-ink-soft hover:border-gold",
             )}
           >
-            ✓ Verified only
+            Source-marked only
           </button>
           <button
             type="button"
@@ -544,7 +544,7 @@ export function DirectoryClient({
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                   {r.verified && (
                     <span className="rounded-full bg-gold-soft px-2 py-0.5 font-semibold text-ink">
-                      ✓ Verified
+                      Source-marked
                     </span>
                   )}
                   <span className="text-ink-faint">{locationOf(r)}</span>
@@ -660,7 +660,7 @@ export function DirectoryClient({
                     </Link>
                     {r.verified && (
                       <span className="ml-2 rounded-full bg-gold-soft px-2 py-0.5 text-xs font-semibold text-ink">
-                        Verified
+                        Source-marked
                       </span>
                     )}
                     {r.description && (
