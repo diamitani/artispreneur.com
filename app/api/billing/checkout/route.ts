@@ -10,7 +10,7 @@ import { trackAndFlush } from "@/lib/analytics/posthog-server";
 //   Product: { slug, name, billingModel: "one-time" | "subscription",
 //              stripePriceId: string | null, amountCents, currency }
 import { isAiPlan } from "@/lib/ai/plans";
-import { getProduct, isFreeSkillProduct, resolveProductSlug } from "@/lib/products";
+import { DIRECTORY_DOWNLOAD_SLUG, LABEL_SLUG, getProduct, isFreeSkillProduct, resolveProductSlug } from "@/lib/products";
 
 /**
  * POST /api/billing/checkout — create a Stripe Checkout Session for a product.
@@ -65,6 +65,13 @@ export async function POST(req: NextRequest) {
       { error: `Unknown product: ${parsed.data.slug}` },
       { status: 404 },
     );
+  }
+
+  if (slug === DIRECTORY_DOWNLOAD_SLUG) {
+    return NextResponse.json({ error: "Directory contacts and CSV are free for signed-in artists. Open the directory from your workspace." }, { status: 400 });
+  }
+  if (slug === LABEL_SLUG) {
+    return NextResponse.json({ error: "Label roster features are not available for purchase yet." }, { status: 503 });
   }
 
   // --- Free marketplace skills: no checkout — run from the workspace ---
