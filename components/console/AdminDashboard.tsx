@@ -17,24 +17,24 @@ import { OfficialFunnelPanel } from "@/components/console/OfficialFunnelPanel";
 interface Metrics {
   timestamp: string;
   users: {
-    total: number;
-    tiers: Record<string, number>;
-    recentSignups: number;
-    dailySignups: Record<string, number>;
+    total: number | null;
+    tiers: Record<string, number | null>;
+    recentSignups: number | null;
+    dailySignups: Record<string, number> | null;
   };
   revenue: {
-    mrr: number;
-    paidUsers: number;
-    conversionRate: number;
+    mrr: number | null;
+    paidUsers: number | null;
+    conversionRate: number | null;
   };
   product: {
-    totalDesks: number;
-    totalDeskItems: number;
-    totalTokensUsed: number;
-    totalTokensReserved: number;
-    feedback: { positive: number; negative: number; total: number };
+    totalDesks: number | null;
+    totalDeskItems: number | null;
+    totalTokensUsed: number | null;
+    totalTokensReserved: number | null;
+    feedback: { positive: number | null; negative: number | null; total: number | null };
   };
-  waitlist: { total: number };
+  waitlist: { total: number | null };
 }
 
 interface UserRow {
@@ -49,7 +49,9 @@ interface UserRow {
 export function AdminDashboard({ operatorEmail }: { operatorEmail: string }) {
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [users, setUsers] = useState<UserRow[]>([]);
-  const [usersTotal, setUsersTotal] = useState(0);
+  const [usersTotal, setUsersTotal] = useState<number | null>(null);
+  const [metricsError, setMetricsError] = useState<string | null>(null);
+  const [usersError, setUsersError] = useState<string | null>(null);
   const [usersPage, setUsersPage] = useState(1);
   const [tierFilter, setTierFilter] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -58,9 +60,12 @@ export function AdminDashboard({ operatorEmail }: { operatorEmail: string }) {
   // Fetch metrics
   useEffect(() => {
     fetch("/api/admin/metrics")
-      .then((r) => r.json())
-      .then((d) => setMetrics(d.metrics ?? d))
-      .catch(console.error)
+      .then(async (r) => {
+        const d = await r.json();
+        if (!r.ok || !d.users || !d.product) throw new Error(d.error || "Metrics unavailable");
+        setMetrics(d);
+      })
+      .catch(() => { setMetrics(null); setMetricsError("Metrics unavailable. Source data could not be read."); })
       .finally(() => setLoading(false));
   }, []);
 
@@ -72,10 +77,12 @@ export function AdminDashboard({ operatorEmail }: { operatorEmail: string }) {
     try {
       const res = await fetch(`/api/admin/users?${params}`);
       const data = await res.json();
-      setUsers(data.users || []);
-      setUsersTotal(data.total || 0);
+      if (!res.ok || !Array.isArray(data.users) || typeof data.total !== "number") throw new Error("Users unavailable");
+      setUsers(data.users);
+      setUsersTotal(data.total);
+      setUsersError(null);
     } catch (e) {
-      console.error("[admin] users fetch error:", e);
+      setUsers([]); setUsersTotal(null); setUsersError("User list unavailable. Source data could not be read.");
     }
   }, [usersPage, tierFilter, searchQuery]);
 
@@ -117,30 +124,31 @@ export function AdminDashboard({ operatorEmail }: { operatorEmail: string }) {
         </div>
       </header>
 
+      <p style={styles.subtitle} role="status">{metricsError ?? "Counts: Supabase exact counts. Profile access tiers are not payment receipts. Revenue reconciliation is not connected."}</p>
       {/* KPI Cards */}
       <section style={styles.kpiGrid}>
         <KpiCard
           label="Total Users"
-          value={m?.users.total ?? 0}
-          sub={`${m?.users.recentSignups ?? 0} last 30 days`}
+          value={displayCount(m?.users.total)}
+          sub={`${displayCount(m?.users.recentSignups)} last 30 days`}
           color="#8b5cf6"
         />
         <KpiCard
           label="MRR"
-          value={`$${(m?.revenue.mrr ?? 0).toFixed(2)}`}
-          sub={`${m?.revenue.paidUsers ?? 0} paid users`}
+          value="Unavailable"
+          sub="Requires reconciled payment records"
           color="#22c55e"
         />
         <KpiCard
           label="Conversion"
-          value={`${m?.revenue.conversionRate ?? 0}%`}
-          sub="Free → Paid"
+          value="Unavailable"
+          sub="Paid subscription cohort not connected"
           color="#3b82f6"
         />
         <KpiCard
           label="Waitlist"
-          value={m?.waitlist.total ?? 0}
-          sub="Email signups"
+          value={displayCount(m?.waitlist.total)}
+          sub="Waitlist leads, not newsletter subscribers"
           color="#f59e0b"
         />
       </section>
@@ -154,22 +162,22 @@ export function AdminDashboard({ operatorEmail }: { operatorEmail: string }) {
           <h2 style={styles.cardTitle}>Tier Distribution</h2>
           <div style={styles.tierBars}>
             {["free", "all_access", "label"].map((tier) => {
-              const count = m?.users.tiers[tier] ?? 0;
-              const total = m?.users.total || 1;
-              const pct = Math.round((count / total) * 100);
+              const count = m?.users.tiers[tier];
+              const total = m?.users.total;
+              const pct = count != null && total != null ? (total > 0 ? Math.round((count / total) * 100) : 0) : null;
               return (
                 <div key={tier} style={{ marginBottom: 12 }}>
                   <div style={styles.tierLabel}>
                     <span style={styles.tierName}>{formatTier(tier)}</span>
                     <span style={styles.tierCount}>
-                      {count} ({pct}%)
+                      {displayCount(count)}{pct !== null ? ` (${pct}%)` : ""}
                     </span>
                   </div>
                   <div style={styles.barBg}>
                     <div
                       style={{
                         ...styles.barFill,
-                        width: `${Math.max(pct, 2)}%`,
+                        width: `${pct ?? 0}%`,
                         background: tierColor(tier),
                       }}
                     />
@@ -181,17 +189,17 @@ export function AdminDashboard({ operatorEmail }: { operatorEmail: string }) {
         </div>
 
         <div style={styles.card}>
-          <h2 style={styles.cardTitle}>Product Usage (30 days)</h2>
+          <h2 style={styles.cardTitle}>Product totals & legacy token usage</h2>
           <div style={styles.statGrid}>
-            <StatItem label="Teams Created" value={m?.product.totalDesks ?? 0} />
-            <StatItem label="Skill Outputs" value={m?.product.totalDeskItems ?? 0} />
+            <StatItem label="Teams Created" value={displayCount(m?.product.totalDesks)} />
+            <StatItem label="Skill Outputs" value={displayCount(m?.product.totalDeskItems)} />
             <StatItem
-              label="AI Tokens Used"
-              value={formatNumber(m?.product.totalTokensUsed ?? 0)}
+              label="Legacy tokens (30 days)"
+              value={displayCount(m?.product.totalTokensUsed)}
             />
             <StatItem
               label="Feedback (👍/👎)"
-              value={`${m?.product.feedback.positive ?? 0} / ${m?.product.feedback.negative ?? 0}`}
+              value={`${displayCount(m?.product.feedback.positive)} / ${displayCount(m?.product.feedback.negative)}`}
             />
           </div>
         </div>
@@ -224,7 +232,7 @@ export function AdminDashboard({ operatorEmail }: { operatorEmail: string }) {
               })}
             </div>
           ) : (
-            <p style={styles.emptyText}>No signups yet — chart will populate with real data.</p>
+            <p style={styles.emptyText}>{m?.users.dailySignups ? "No signups in this period." : "Signup chart unavailable or source rows incomplete."}</p>
           )}
         </div>
       </section>
@@ -232,7 +240,7 @@ export function AdminDashboard({ operatorEmail }: { operatorEmail: string }) {
       {/* User List */}
       <section style={styles.card}>
         <div style={styles.userListHeader}>
-          <h2 style={styles.cardTitle}>Users ({usersTotal})</h2>
+          <h2 style={styles.cardTitle}>Users ({displayCount(usersTotal)})</h2>
           <div style={styles.userFilters}>
             <input
               type="text"
@@ -275,7 +283,7 @@ export function AdminDashboard({ operatorEmail }: { operatorEmail: string }) {
               {users.length === 0 ? (
                 <tr>
                   <td colSpan={5} style={styles.emptyRow}>
-                    {loading ? "Loading…" : "No users found"}
+                    {usersError ?? (loading ? "Loading…" : "No users found")}
                   </td>
                 </tr>
               ) : (
@@ -327,7 +335,7 @@ export function AdminDashboard({ operatorEmail }: { operatorEmail: string }) {
         </div>
 
         {/* Pagination */}
-        {usersTotal > 20 && (
+        {usersTotal !== null && usersTotal > 20 && (
           <div style={styles.pagination}>
             <button
               onClick={() => setUsersPage((p) => Math.max(1, p - 1))}
@@ -411,6 +419,10 @@ function tierColor(t: string): string {
     label: "#f59e0b",
   };
   return map[t] || "#737373";
+}
+
+function displayCount(n: number | null | undefined): string {
+  return n == null ? "Unavailable" : formatNumber(n);
 }
 
 function formatNumber(n: number): string {
