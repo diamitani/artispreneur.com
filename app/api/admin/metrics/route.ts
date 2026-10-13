@@ -3,10 +3,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin";
 import { isSupabaseConfigured, createServiceClient } from "@/lib/supabase/server";
 
-type CountResult = { count: number | null; error: unknown };
-function countOrUnknown(result: CountResult): number | null {
-  return result.error || result.count === null || !Number.isFinite(result.count) ? null : result.count;
-}
+import { countOrUnknown, completeRows, tokenTotal } from "@/lib/admin-metrics";
 
 export async function GET() {
   const forbidden = await requireAdmin();
@@ -36,16 +33,14 @@ export async function GET() {
     const allAccess = countOrUnknown(tiersRes[0]);
     const label = countOrUnknown(tiersRes[1]);
     const free = total !== null && allAccess !== null && label !== null ? Math.max(0, total - allAccess - label) : null;
-    const completeSignups = !signupsRes.error && signupsRes.count !== null && signupsRes.data?.length === signupsRes.count;
+    const completeSignups = completeRows(signupsRes);
     const dailySignups: Record<string, number> | null = completeSignups ? {} : null;
     if (dailySignups && signupsRes.data) for (const row of signupsRes.data) {
       const day = row.created_at.split("T")[0];
       dailySignups[day] = (dailySignups[day] ?? 0) + 1;
     }
     // PostgREST caps row reads. Never present a capped sample as a total.
-    const completeBudgets = !budgetsRes.error && budgetsRes.count !== null && budgetsRes.data?.length === budgetsRes.count;
-    const totalTokensUsed = completeBudgets && budgetsRes.data && budgetsRes.data.every(row => Number.isFinite(Number(row.tokens_used)) && Number(row.tokens_used) >= 0)
-      ? budgetsRes.data.reduce((sum, row) => sum + Number(row.tokens_used), 0) : null;
+    const totalTokensUsed = tokenTotal(budgetsRes);
     return NextResponse.json({
       timestamp: new Date().toISOString(),
       sources: { counts: "Supabase exact counts", tiers: "Profile access tiers, not paid subscriptions", tokens: "Legacy daily budget ledger only; not provider cost", revenue: "Unavailable: payment reconciliation not connected" },
