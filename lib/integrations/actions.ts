@@ -49,15 +49,14 @@ const WRITE_WORDS = new Set([
 /**
  * Decide whether an action is a read or a write.
  *
- * - A tag of `readOnlyHint` (MCP-style annotation) marks a read, unless the
- *   tool is also tagged destructive.
- * - Otherwise the slug must start with a read verb and contain no write word.
+ * - Destructive metadata always requires approval.
+ * - External read-only metadata cannot override a write or unknown slug.
+ * - The slug must start with a read verb and contain no write word.
  * - Anything else is a write.
  */
 export function classifyAction(tool: { slug: string; toolkitSlug?: string | null; tags?: readonly string[] | null }): ActionKind {
   const tags = (tool.tags ?? []).map((t) => String(t).toLowerCase());
   if (tags.includes("destructivehint")) return "write";
-  if (tags.includes("readonlyhint")) return "read";
 
   const words = actionWords(tool.slug, tool.toolkitSlug);
   if (words.length === 0) return "write";
