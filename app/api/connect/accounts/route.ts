@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
     // 5. Store the mapping from user to account ID in Supabase if configured
     try {
       const sb = createServiceClient();
-      await sb.from("connect_accounts").upsert(
+      const { error: mappingError } = await sb.from("connect_accounts").upsert(
         {
           user_id: userId,
           stripe_account_id: account.id,
@@ -80,9 +80,11 @@ export async function POST(req: NextRequest) {
         },
         { onConflict: "stripe_account_id" },
       );
+      if (mappingError) throw mappingError;
     } catch (dbErr) {
-      // Non-fatal: Log database sync error and proceed with returning the account
-      console.warn("[api/connect/accounts] Database sync warning:", dbErr);
+      // A created provider account without an owner mapping is not a working setup.
+      console.error("[api/connect/accounts] Owner mapping could not be saved.");
+      return NextResponse.json({ error: "Account created but ownership could not be saved. Contact support before retrying.", accountId: account.id }, { status: 503 });
     }
 
     return NextResponse.json({
