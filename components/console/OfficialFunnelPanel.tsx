@@ -33,12 +33,12 @@ export function OfficialFunnelPanel() {
 
   useEffect(() => {
     fetch("/api/admin/official")
-      .then((r) => r.json())
+      .then(async (r) => { if (!r.ok) throw new Error("Source unavailable"); return r.json(); })
       .then((d: { funnel?: Funnel | null; note?: string }) => {
         setFunnel(d.funnel ?? null);
-        setNote(d.note ?? "");
+        setNote(d.note ?? (d.funnel ? "" : "Funnel unavailable. Source data could not be read."));
       })
-      .catch(() => setNote("Couldn't load the funnel."));
+      .catch(() => setNote("Funnel unavailable. Source data could not be read."));
   }, []);
 
   return (
@@ -74,7 +74,7 @@ export function OfficialFunnelPanel() {
                       </span>
                     </div>
                     <div style={s.barBg}>
-                      <div style={{ ...s.barFill, width: `${Math.max(pct, 2)}%` }} />
+                      <div style={{ ...s.barFill, width: `${pct}%` }} />
                     </div>
                   </div>
                 );
