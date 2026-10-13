@@ -82,3 +82,27 @@ test('generic styled HTML escapes content and rejects active link schemes',()=>{
  assert.match(tools,/let html = escapeDocumentText\(markdown\)/);
  assert.match(tools,/https\?:/);
 });
+
+
+// ART-16: aggregate sources must not invent totals from errors or capped reads.
+import {countOrUnknown,completeRows,tokenTotal} from '../lib/admin-metrics';
+test('admin counts preserve exact zero and unknown failures',()=>{
+ assert.equal(countOrUnknown({count:0,error:null}),0);
+ assert.equal(countOrUnknown({count:0,error:{message:'source failed'}}),null);
+ assert.equal(countOrUnknown({count:null,error:null}),null);
+ assert.equal(countOrUnknown({count:-1,error:null}),null);
+ assert.equal(completeRows({count:2,error:null,data:[1]}),false);
+ assert.equal(tokenTotal({count:0,error:null,data:[]}),0);
+ assert.equal(tokenTotal({count:2,error:null,data:[{tokens_used:3}]}),null);
+ assert.equal(tokenTotal({count:1,error:null,data:[{tokens_used:null}]}),null);
+ assert.equal(tokenTotal({count:2,error:null,data:[{tokens_used:3},{tokens_used:0}]}),3);
+});
+test('admin metrics do not fabricate revenue, mock receipts or nonexistent budget fields',()=>{
+ const route=readFileSync('app/api/admin/metrics/route.ts','utf8');
+ assert.doesNotMatch(route,/getMockMetrics|mock: true|period_start|select\("tokens_used,tokens_reserved"/);
+ assert.match(route,/mrr: null, paidUsers: null, conversionRate: null/);
+ assert.match(route,/gte\("budget_date"/);
+ const source=readFileSync('components/console/AdminDashboard.tsx','utf8');
+ assert.doesNotMatch(source,/revenue\.mrr.*toFixed|users\.total \?\? 0/);
+ assert.match(source,/Requires reconciled payment records/);
+});

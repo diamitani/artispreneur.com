@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   if (forbidden) return forbidden;
 
   if (!isSupabaseConfigured()) {
-    return NextResponse.json({ users: [], total: 0, page: 1, limit: 50 });
+    return NextResponse.json({ error: "User list unavailable: Supabase not configured" }, { status: 503 });
   }
 
   const { searchParams } = new URL(req.url);
@@ -50,7 +50,7 @@ export async function GET(req: NextRequest) {
 
     const { data, count, error } = await query;
 
-    if (error) {
+    if (error || count === null || data === null) {
       console.error("[admin/users] Query error:", error);
       return NextResponse.json(
         { error: "Failed to fetch users" },
@@ -59,8 +59,8 @@ export async function GET(req: NextRequest) {
     }
 
     return NextResponse.json({
-      users: data || [],
-      total: count || 0,
+      users: data,
+      total: count,
       page,
       limit,
     });
