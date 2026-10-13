@@ -417,7 +417,7 @@ export default function EpkManagerDashboard() {
                 <p className="mt-1 text-xs text-ink-soft line-clamp-1">{epk.inputs.genreMain}</p>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-ink-faint">
                   <span>{new Date(epk.createdAt).toLocaleDateString()}</span>
-                  <span className="font-semibold text-emerald-500">{pkg.qa?.readiness?.stage === "0" ? "Saved draft" : "Saved to account"}</span>
+                  <span className="font-semibold text-emerald-500">{epk.qa?.readiness?.stage === "0" ? "Saved draft" : "Saved to account"}</span>
                 </div>
               </button>
             ))}
