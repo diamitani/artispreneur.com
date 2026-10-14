@@ -307,6 +307,11 @@ export function DirectoryClient({
 
   return (
     <div>
+      <p className="mb-4 text-sm text-ink-soft">
+        Source-marked is an imported flag, not independent verification. Machine
+        checks do not prove contact ownership or email delivery. Legacy bounced
+        statuses may reflect DNS or website failures, not an actual email bounce.
+      </p>
       {/* Prominent search */}
       <div className="rounded-ap border border-line bg-card p-6 shadow-ap">
         <label htmlFor="directory-search" className="sr-only">
@@ -363,14 +368,14 @@ export function DirectoryClient({
           </div>
           <div>
             <label htmlFor="filter-vstatus" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-ink-faint">
-              Verification
+              Machine-check status
             </label>
             <select id="filter-vstatus" value={vStatus} onChange={(e) => setVStatus(e.target.value)} className={selectClass}>
               <option value="All">Any status</option>
               <option value="valid">Valid</option>
               <option value="unchecked">Unchecked</option>
               <option value="invalid">Invalid</option>
-              <option value="bounced">Bounced</option>
+              <option value="bounced">Legacy bounced status</option>
             </select>
           </div>
         </div>
@@ -785,4 +790,4 @@ export function DirectoryClient({
       </p>
     </div>
   );
-}
+                      }
