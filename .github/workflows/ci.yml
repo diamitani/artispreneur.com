@@ -50,6 +50,9 @@ jobs:
       - name: Tests (skills load, EPK engine, One Must Act)
         run: npm test
 
+      - name: Directory machine-check regressions
+        run: python3 tests/test_directory_verification.py
+
       - name: Build
         run: npm run build
         env:
