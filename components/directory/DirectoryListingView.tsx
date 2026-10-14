@@ -63,6 +63,11 @@ export async function DirectoryListingView({ id, basePath = "/directory" }: { id
             {listing.name}
           </h1>
           {location && <p className="mt-2 text-ink-soft">{location}</p>}
+          <p className="mt-3 text-sm text-ink-soft">
+            Source-marked is an imported flag. Machine-check status does not
+            prove contact ownership or email delivery. Legacy bounced statuses
+            may reflect DNS or website failures, not an actual email bounce.
+          </p>
         </div>
 
         <div className="grid gap-8 px-6 py-8 sm:px-8 md:grid-cols-2">
