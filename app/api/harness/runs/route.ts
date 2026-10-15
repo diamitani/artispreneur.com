@@ -7,6 +7,10 @@ import { hubForUser } from "@/lib/rostr/hub";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { textWorkerEligible } from "@/lib/rostr/text-worker";
 
+import { aiAllowance } from "@/lib/ai/entitlement";
+import { getUserKey } from "@/lib/ai/user-key";
+import { routeDeterministic } from "@/lib/rostr/jev";
+
 export const dynamic = "force-dynamic";
 
 /** Reserve a durable, artist-owned run before any model or tool call. This
@@ -43,21 +47,28 @@ export async function POST(req: NextRequest) {
   if (/(?:\b\d{3}[- ]?\d{2}[- ]?\d{4}\b|\b(?:ssn|itin)\s*[:=]\s*\d)/i.test(goal)) {
     return NextResponse.json({ error: "sensitive_identifier_not_accepted" }, { status: 400 });
   }
+  let credential;
+  try { credential = await getUserKey(user.id); } catch { return NextResponse.json({ error: "byok_store_unavailable" }, { status: 503 }); }
+  if (!credential && process.env.ARTISPRENEUR_BYOK_ENABLED === "true") {
+    try { if (!(await aiAllowance(user.id))) return NextResponse.json({ error: "Free AI needs your own key in Settings." }, { status: 402 }); }
+    catch { return NextResponse.json({ error: "ai_entitlement_unavailable" }, { status: 503 }); }
+  }
   // An explicit skill is gated before any paid model request. For implicit
   // routing, Jev selects a candidate, then the deterministic ledger gates it.
-  if (typeof skill === "string") {
+  if (typeof skill === "string" && !credential) {
     try {
       const preflight = await checkRostrSkillAccess(createServiceClient(), user.id, rostrSkill(skill)!);
       if (!preflight.allowed) return NextResponse.json({ error: "skill_not_entitled", upgrade: "/pricing" }, { status: 402 });
     } catch { return NextResponse.json({ error: "entitlement_unavailable" }, { status: 503 }); }
   }
   // Jev is an evaluation signal, not an authorization check. No heuristic fallback.
-  const routing = await routeWithJev(goal, typeof skill === "string" ? skill : undefined);
+  const selected = credential ? routeDeterministic(goal, typeof skill === "string" ? skill : undefined) : null;
+  const routing = credential ? (selected ? { status: "selected" as const, skill: selected, model: "deterministic" as const } : { status: "ambiguous" as const, reason: "Choose a skill explicitly for BYOK." }) : await routeWithJev(goal, typeof skill === "string" ? skill : undefined);
   if (routing.status !== "selected") {
     return NextResponse.json({ error: "routing_" + routing.status, reason: routing.reason }, { status: 503 });
   }
   try {
-    const access = await checkRostrSkillAccess(createServiceClient(), user.id, routing.skill);
+    const access = credential ? { allowed: true } : await checkRostrSkillAccess(createServiceClient(), user.id, routing.skill);
     if (!access.allowed) return NextResponse.json({ error: "skill_not_entitled", upgrade: "/pricing" }, { status: 402 });
   } catch { return NextResponse.json({ error: "entitlement_unavailable" }, { status: 503 }); }
   // This endpoint reserves only. It does not consume a preview, token budget,

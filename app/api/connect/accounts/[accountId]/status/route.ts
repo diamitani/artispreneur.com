@@ -1,3 +1,4 @@
+import { requireConnectOwner } from "@/lib/stripe-connect-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { getConnectedAccountStatus, getStripeClient } from "@/lib/stripe-connect";
 
@@ -30,19 +31,12 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
       );
     }
 
+    const access = await requireConnectOwner(accountId);
+    if (!access.allowed) return NextResponse.json({ error: access.error }, { status: access.status });
+
     const stripe = getStripeClient();
     if (!stripe) {
-      // Return helpful mock data if no Stripe secret key is present in development
-      return NextResponse.json({
-        accountId,
-        displayName: "Demo Artist (Offline Mock)",
-        contactEmail: "artist@artispreneur.com",
-        readyToProcessPayments: false,
-        onboardingComplete: false,
-        requirementsStatus: "currently_due",
-        cardPaymentsStatus: "inactive",
-        warning: "Stripe API key is not configured. Returning local mock status.",
-      });
+      return NextResponse.json({ error: "Stripe is not configured." }, { status: 503 });
     }
 
     // Directly query the Stripe V2 API for live status

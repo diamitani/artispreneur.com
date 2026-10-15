@@ -81,14 +81,14 @@ export function buildHome(f: HomeFacts): HomeView {
 
 /** Facts from the library item types (kept here so Home and tests agree). */
 export function factsFromLibrary(
-  items: { kind: string; typeLabel: string }[],
+  items: { kind: string; typeLabel: string; readiness?: number; status?: string }[],
   hasRecord: boolean,
 ): HomeFacts {
   const has = (...labels: string[]) => items.some((i) => labels.includes(i.typeLabel));
   return {
     hasRecord,
     hasBio: has("Bio"),
-    hasEpk: items.some((i) => i.kind === "epk") || has("EPK"),
+    hasEpk: items.some((i) => i.kind === "epk" && (i.readiness ?? 0) >= 50 && i.status !== "needs regeneration" && i.status !== "not ready" && i.status !== "saved draft"),
     hasPlan: has("Plan", "Rollout plan", "Tour plan"),
     hasBusiness: has("Checklist", "Budget", "Contract"),
     outputCount: items.length,

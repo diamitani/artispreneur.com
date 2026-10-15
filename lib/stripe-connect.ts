@@ -292,7 +292,7 @@ export async function createConnectedProduct(params: CreateConnectedProductParam
   const product = await stripeClient.products.create(
     {
       name: name,
-      description: description,
+      description: description?.trim() || undefined,
       images: images && images.length > 0 ? images : undefined,
       default_price_data: {
         unit_amount: unitAmountCents,

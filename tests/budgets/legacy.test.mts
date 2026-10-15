@@ -1,0 +1,14 @@
+import {test,mock,beforeEach} from 'node:test';
+import assert from 'node:assert/strict';
+const calls:Array<{name:string,args:Record<string,unknown>}>=[];
+let fail=false;
+mock.module('../../lib/supabase/server.ts',{namedExports:{isSupabaseConfigured:()=>true,createServiceClient:()=>({rpc:async(name:string,args:Record<string,unknown>)=>{calls.push({name,args});return fail?{error:new Error('unavailable'),data:null}:{error:null,data:name==='legacy_reserve_tokens'?{allowed:true,used:20,reservation_id:'receipt-one'}:null}}})}});
+mock.module('../../lib/entitlements.ts',{namedExports:{getTier:async()=> 'free'}});
+mock.module('../../lib/analytics/posthog-server.ts',{namedExports:{trackAndFlush:async()=>{}}});
+const {checkAndReserveBudget,settleTokenUsage}=await import('../../lib/budgets');
+beforeEach(()=>{calls.length=0;fail=false});
+test('atomic reservation returns its receipt and tier cap',async()=>{const r=await checkAndReserveBudget('user-one',20);assert.equal(r.reservationId,'receipt-one');assert.equal(r.used,20);assert.equal(calls[0].args.p_cap,100000)});
+test('settlement uses exact owner and reservation, not wall clock date',async()=>{await settleTokenUsage('user-one',20,5,'receipt-one');assert.deepEqual(calls[0],{name:'legacy_settle_tokens',args:{p_user_id:'user-one',p_reservation_id:'receipt-one',p_actual:5}})});
+test('no receipt or unknown/invalid usage retains reservation',async()=>{await settleTokenUsage('user-one',20,0);await settleTokenUsage('user-one',20,NaN,'receipt-one');assert.equal(calls.length,0)});
+test('store errors fail closed, not falsely exhausted',async()=>{fail=true;const r=await checkAndReserveBudget('user-one',20);assert.equal(r.allowed,false);assert.equal(r.storeError,true)});
+test('negative/fractional estimates cannot reach store',async()=>{assert.equal((await checkAndReserveBudget('user-one',-1)).storeError,true);assert.equal((await checkAndReserveBudget('user-one',1.5)).storeError,true);assert.equal(calls.length,0)});

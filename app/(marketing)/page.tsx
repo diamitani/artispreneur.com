@@ -15,25 +15,29 @@ import {
   Wrench,
 } from "@phosphor-icons/react/dist/ssr";
 import { HERO_HEADLINE, TAGLINE } from "@/lib/content";
-import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS } from "@/lib/products";
+import { ALL_ACCESS_PRICE_CENTS } from "@/lib/products";
 import { formatPrice } from "@/components/billing/format";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import { getSkills } from "@/lib/skills/catalog";
 import { DEFAULT_STORAGE_LIMITS, formatBytes } from "@/lib/catana/storage";
 import { Eyebrow } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
+import { GetOfficialCta } from "@/components/official/GetOfficialCta";
+import { ContractsSection } from "@/components/marketing/ContractsSection";
+import { AcademySpotlightSection } from "@/components/marketing/AcademySpotlightSection";
+import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
 
 /**
  * Marketing homepage — Design System v2 ("Laurel") + IA v2 ("Artist Record").
  * Written for independent artists who may be new to business software:
  * plain words, no SaaS/AI jargon up front, show the product instead of naming it.
  * Hero → trust strip → what it is → how it works → everything in one place →
- * "AI that works for you" → pricing → closing CTA.
+ * music contracts → "AI that works for you" → pricing → closing CTA.
  * Every number on this page comes from code or founder-stated facts.
  */
 
 const TRUST = [
-  { icon: FileText, title: "Music Contracts", body: "Split sheets, agreements and licenses" },
+  { icon: FileText, title: "Music Contracts", body: "Split sheets, agreements and licenses", href: "/#contracts" },
   { icon: Newspaper, title: "Music Press Kits", body: "Bio, photos and links in one page" },
   { icon: PaperPlaneTilt, title: "Music Outreach", body: "Pitches to venues, press and playlists" },
   { icon: GraduationCap, title: "Business Education", body: "Short lessons in plain English" },
@@ -43,13 +47,12 @@ const LOOP = [
   { n: "01", icon: IdentificationCard, title: "Tell us about your music", body: "Answer 11 quick questions: who you are, what you’ve released, what you want next. This becomes your artist profile." },
   { n: "02", icon: ListChecks, title: "Get your to-do list", body: "We put the next steps in order: register your songs, make a press kit, set up your business. No guessing what comes first." },
   { n: "03", icon: Robot, title: "Get help doing it", body: "Pick a task. Your assistant writes the first draft using your info. You read it, change it, and approve it." },
-  { n: "04", icon: ShareNetwork, title: "Keep it all in one place", body: "Everything you make is saved. Send a link or download a PDF. Update your info once and it updates everywhere." },
+  { n: "04", icon: ShareNetwork, title: "Keep it all in one place", body: "Save your outputs in your workspace. Download HTML or use browser Save as PDF when available. Review older outputs after changing your source facts." },
 ];
 
 export default function MarketingHome() {
   const skillCount = getSkills().length;
   const allAccess = formatPrice(ALL_ACCESS_PRICE_CENTS);
-  const label = formatPrice(LABEL_PRICE_CENTS);
   const freeStorage = formatBytes(DEFAULT_STORAGE_LIMITS.free);
 
   return (
@@ -122,9 +125,19 @@ export default function MarketingHome() {
           <ul className="mt-8 grid grid-cols-2 gap-6 md:grid-cols-4">
             {TRUST.map((t) => (
               <li key={t.title} className="text-center">
-                <t.icon className="mx-auto h-7 w-7 text-brand" aria-hidden="true" />
-                <span className="mt-3 block font-display text-lg font-bold text-ink">{t.title}</span>
-                <span className="mt-1 block text-sm text-ink-soft">{t.body}</span>
+                {t.href ? (
+                  <Link href={t.href} className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                    <t.icon className="mx-auto h-7 w-7 text-brand" aria-hidden="true" />
+                    <span className="mt-3 block font-display text-lg font-bold text-ink group-hover:text-brand">{t.title}</span>
+                    <span className="mt-1 block text-sm text-ink-soft">{t.body}</span>
+                  </Link>
+                ) : (
+                  <>
+                    <t.icon className="mx-auto h-7 w-7 text-brand" aria-hidden="true" />
+                    <span className="mt-3 block font-display text-lg font-bold text-ink">{t.title}</span>
+                    <span className="mt-1 block text-sm text-ink-soft">{t.body}</span>
+                  </>
+                )}
               </li>
             ))}
           </ul>
@@ -192,6 +205,9 @@ export default function MarketingHome() {
           </ol>
         </div>
       </section>
+
+      {/* ───────────────────────── Get Official (EIN → LLC → bank → PRO → claim tracks) ───────────────────────── */}
+      <GetOfficialCta from="home" className="border-t-0" />
 
       {/* ───────────────────────── Everything in one place (bento) ───────────────────────── */}
       <section>
@@ -297,6 +313,12 @@ export default function MarketingHome() {
         </div>
       </section>
 
+      {/* ───────────────────────── Music contracts ───────────────────────── */}
+      <ContractsSection />
+
+      {/* ───────────────────────── Academy & PRO course ───────────────────────── */}
+      <AcademySpotlightSection />
+
       {/* ───────────────────────── AI that works for you ───────────────────────── */}
       <section className="ap-paper border-y border-line">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
@@ -321,6 +343,11 @@ export default function MarketingHome() {
         </div>
       </section>
 
+      {/* ───────────────────────── Vs ChatGPT Matrix ───────────────────────── */}
+      <section className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:pt-24">
+        <VsChatGptMatrix />
+      </section>
+
       {/* ───────────────────────── Pricing ───────────────────────── */}
       <section>
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
@@ -330,9 +357,9 @@ export default function MarketingHome() {
           </div>
           <div className="mt-12 grid gap-4 lg:grid-cols-3">
             {[
-              { name: "Free", price: "$0", per: "forever", body: "Your artist profile, the step-by-step business setup guide, directory browsing and Academy previews.", cta: "Start free", href: "/intake", featured: false },
+              { name: "Free", price: "$0", per: "forever", body: "Your artist profile, the step-by-step business setup guide, Directory contacts and CSV, and Academy previews.", cta: "Start free", href: "/intake", featured: false },
               { name: "All-Access", price: allAccess, per: "per month", body: "All seven assistants, 5× more assistant use, contact list downloads and the full Academy.", cta: "Get All-Access", href: "/pricing", featured: true },
-              { name: "Label", price: label, per: "per artist seat / month", body: "Everything in All-Access, plus multiple artists, team seats and shared stats. For managers and labels.", cta: "Talk to us", href: "/for-managers", featured: false },
+              { name: "Label", price: "Planned", per: "not available for purchase", body: "Multi-artist context, team roles and roster analytics are planned. Current label prompts prepare drafts for a single operator.", cta: "View workflow", href: "/for-managers", featured: false },
             ].map((p) => (
               <div key={p.name} className={p.featured ? "ap-stage relative rounded-ap p-7 text-white shadow-ap-xl" : "ap-card p-7"}>
                 {p.featured && <span className="absolute -top-3 left-7 rounded-full bg-gold px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-ink">Recommended</span>}

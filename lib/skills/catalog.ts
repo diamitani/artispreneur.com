@@ -19,10 +19,11 @@ export type SkillTool =
   | "get_epk_variant_spec"
   | "validate_epk"
   | "create_sub_agent"
+  | "build_complete_epk"
   | "manage_contacts"
   | "find_app_actions"
   | "run_app_action"
-  | "build_complete_epk";
+  | "manage_submissions";
 
 export type SkillIcon =
   | "id" | "building" | "bank" | "vault" | "receipt" | "calculator" | "chart" | "presentation"
@@ -61,9 +62,9 @@ const PACKAGES: SkillPackage[] = [
     desk: "press",
     tagline: "A press kit built for the person reading it — booker, press, brand, or festival.",
     minutes: 25,
-    deliverables: ["Designed EPK web page + 3-page print PDF, saved to My EPKs", "Audience-specific layout (booking, press, brand, general or one-sheet)", "Claim check: every stat sourced or removed"],
+    deliverables: ["Designed EPK web page + print-ready HTML (use Save as PDF), saved to My EPKs", "Audience-specific layout (booking, press, brand, general or one-sheet)", "Claim check: every stat sourced or removed"],
     inputs: ["Who the EPK is for (press, booking, brands, festivals, release campaign)", "Artist name, genre, city, and links", "Credits, shows, press, and numbers you can back up"],
-    steps: ["Pick the audience variant and its section order", "Collect facts, links, photos and sources", "Run the claim validator; fix or drop unsourced claims", "Build the designed EPK (web page + 3-page PDF)", "Review readiness and fix what's missing in My EPKs"],
+    steps: ["Pick the audience variant and its section order", "Collect facts, links, photos and sources", "Run the claim validator; fix or drop unsourced claims", "Build the designed EPK (web page + print-ready HTML, use Save as PDF)", "Review readiness and fix what's missing in My EPKs"],
     guardrails: ["Never fabricates press, stats, awards, or placements", "Unverified claims are dropped, not estimated"],
     tools: ["get_epk_variant_spec", "validate_epk", "build_complete_epk"],
     starter: "Build my EPK. Ask me which audience it's for first, then gather my facts — only use numbers and credits I give you.",
@@ -73,7 +74,7 @@ const PACKAGES: SkillPackage[] = [
    Ask in ONE message for anything that makes the design premium and is missing: a press photo link (https), streaming/social links, releases (title, type, year, link, cover art link), real press quotes with outlet, past shows, rider notes. Never invent any of it.
 3. Write the bio and highlights in the variant's order. Keep voice professional, active, no hype adjectives.
 4. Call validate_epk with the draft. Resolve every missing item; source or remove every flagged claim.
-5. Call build_complete_epk with every confirmed fact (and only those). Template: booking → "booking", press/release campaign → "media", partnerships → "brand", quick send → "one_sheeter", anything else → "general". This produces the designed web page + 3-page PDF in My EPKs. Do NOT deliver the EPK with create_document; only use create_document if the artist explicitly asks for plain text.
+5. Call build_complete_epk with every confirmed fact (and only those). Template: booking → "booking", press/release campaign → "media", partnerships → "brand", quick send → "one_sheeter", anything else → "general". This produces the designed web page + print-ready HTML (use Save as PDF) in My EPKs. Do NOT deliver the EPK with create_document; only use create_document if the artist explicitly asks for plain text.
 6. Tell the artist the readiness stage and the top 3 things to add (from qa warnings / readiness.nextActions) so the next version looks even stronger, and point them to /app/epk.`,
   },
   {
@@ -560,7 +561,7 @@ const PACKAGES: SkillPackage[] = [
     slug: "upload-music-video-to-youtube",
     icon: "youtube",
     desk: "content",
-    tagline: "Your video live on YouTube with everything optimized.",
+    tagline: "Everything ready to upload your video to YouTube.",
     minutes: 10,
     deliverables: ["Title, description, and tags", "Chapters and end-screen plan", "Thumbnail brief", "Premiere and Official Artist Channel checklist"],
     inputs: ["Video details and release date", "Links (streaming, merch, socials)", "Credits"],

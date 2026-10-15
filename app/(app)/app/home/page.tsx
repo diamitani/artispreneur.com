@@ -9,6 +9,16 @@ import { buildHome, factsFromLibrary } from "@/lib/home";
 import { getSkill } from "@/lib/skills/catalog";
 import { EmptyState, PageHeader, Panel, ProgressBar, StatTile } from "@/components/console/kit";
 import { QuickConnect } from "@/components/integrations/QuickConnect";
+import { GetOfficialCta } from "@/components/official/GetOfficialCta";
+import { HomeContractsPanel } from "@/components/vault/HomeContractsPanel";
+import { countArtistContracts } from "@/lib/vault/contracts";
+import { contactFromRow, type ArtistContact } from "@/lib/contacts";
+import { listRecentActions } from "@/lib/integrations/server";
+import { buildHq, type HqAction } from "@/lib/label/hq";
+import { submissionFromRow, type ArtistSubmission } from "@/lib/submissions";
+import { LabelHq } from "@/components/label/LabelHq";
+import { OnboardingChecklist } from "@/components/home/OnboardingChecklist";
+
 
 export const metadata: Metadata = {
   title: "Home",
@@ -20,7 +30,11 @@ export default async function HomePage() {
   let library: LibraryItem[] = [];
   let artistName = "";
   let hasRecord = false;
+  let contractCount: number | null = null; // null = could not load (or migration 024 not applied)
   let songCount: number | null = null; // null = could not load, which is not the same as zero
+  let contacts: ArtistContact[] = [];
+  let actions: HqAction[] = [];
+  let submissions: ArtistSubmission[] = [];
 
   if (isSupabaseConfigured()) {
     try {
@@ -29,13 +43,28 @@ export default async function HomePage() {
       } = await createServerAuthClient().auth.getUser();
       if (user) {
         const sb = createServiceClient();
-        const [lib, profile, songs] = await Promise.all([
+        const [lib, profile, songs, contracts, contactRows, recent, submissionRows] = await Promise.all([
           listLibrary(sb, user.id),
           sb.from("profiles").select("intake").eq("user_id", user.id).maybeSingle(),
           sb.from("catalog_tracks").select("id", { count: "exact", head: true }).eq("user_id", user.id),
+          countArtistContracts(sb, user.id),
+          // Label HQ reads the system of record. Missing tables just mean empty.
+          sb.from("artist_contacts").select("*").eq("user_id", user.id).limit(500),
+          listRecentActions(sb, user.id, 50).catch(() => ({ rows: [], missing: true })),
+          sb.from("artist_submissions").select("*").eq("user_id", user.id).limit(500),
         ]);
         library = lib;
         songCount = songs.error ? null : songs.count ?? 0;
+        contractCount = contracts;
+        contacts = (contactRows.data ?? []).map(contactFromRow);
+        submissions = (submissionRows.data ?? []).map(submissionFromRow);
+        actions = recent.rows.map((r) => ({
+          id: r.id,
+          summary: r.summary,
+          app: r.toolkit_slug,
+          status: r.status,
+          createdAt: r.created_at,
+        }));
         const intake = asIntakeProfile((profile.data as { intake?: unknown } | null)?.intake);
         artistName = intake?.artistName?.trim() ?? "";
         hasRecord = Boolean(artistName);
@@ -46,7 +75,9 @@ export default async function HomePage() {
   }
 
   const view = buildHome(factsFromLibrary(library, hasRecord));
+  const hq = buildHq({ contacts, actions, submissions });
   const doneCount = view.foundation.filter((f) => f.done).length;
+  const epkCount = library.filter((i) => i.kind === "epk" || i.typeLabel === "EPK").length;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
@@ -60,14 +91,27 @@ export default async function HomePage() {
         }
       />
 
+      {/* 5-Step Foundation Checklist */}
+      <OnboardingChecklist
+        hasProfile={hasRecord}
+        trackCount={songCount ?? 0}
+        contractCount={contractCount ?? 0}
+        epkCount={epkCount}
+        hasReadyEpk={view.foundation.find((f) => f.key === "epk")?.done ?? false}
+        artistName={artistName}
+      />
+
       <div className="grid gap-3 sm:grid-cols-3">
         <StatTile value={`${doneCount} of ${view.foundation.length}`} label="foundation steps done" />
         <StatTile value={library.length} label="saved outputs" />
         <StatTile value={view.nextActions.length} label="next moves ready" />
       </div>
 
+      <LabelHq view={hq} />
+
       <QuickConnect />
 
+      <GetOfficialCta from="app-home" variant="card" />
       <Panel
         title="Your music catalogue"
         action={
@@ -154,6 +198,8 @@ export default async function HomePage() {
           </ul>
         </Panel>
       </div>
+
+      <HomeContractsPanel contractCount={contractCount} trackCount={songCount} />
 
       <Panel
         title="Recent work"

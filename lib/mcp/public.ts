@@ -5,9 +5,18 @@ import { z } from "zod";
 
 export const PROTOCOL_VERSIONS = ["2025-03-26", "2025-06-18", "2025-11-25"] as const;
 const MAX_BODY_BYTES = 16_384;
-const DRAFT_NOTE = "Return a draft in the conversation using supplied facts only. Mark missing facts [CONFIRM]. Do not call app-only tools, access accounts, save, send, publish, file, sign or pay. This tool retrieves instructions; it does not execute the skill or build an artifact. Legal and tax content is general information for professional review.";
+const DRAFT_NOTE = "Return a draft in the conversation using supplied facts only. Mark missing facts [CONFIRM]. Do not call app-only tools, access accounts, save, send, publish, file, sign or pay. Catalog tools retrieve instructions only; the release-readiness tool computes a self-reported checklist, not a launch approval. No tool executes a skill or builds an artifact. Legal and tax content is general information for professional review.";
 const desk = z.enum(DESK_KINDS);
+const readinessSchema = z.object({
+  master: z.enum(["ready", "missing", "unknown"]),
+  artwork: z.enum(["ready", "missing", "unknown"]),
+  metadata: z.enum(["ready", "missing", "unknown"]),
+  rights: z.enum(["ready", "missing", "unknown"]),
+  distribution: z.enum(["ready", "missing", "unknown"]),
+  promotion: z.enum(["ready", "missing", "unknown"]),
+}).strict();
 const schemas = {
+  check_release_readiness: readinessSchema,
   list_desks: z.object({}).strict(),
   list_skills: z.object({ desk: desk.optional() }).strict(),
   get_skill: z.object({ slug: z.string().min(1).max(100) }).strict(),
@@ -15,11 +24,38 @@ const schemas = {
 };
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 export const PUBLIC_TOOLS = [
+  {
+    name: "check_release_readiness",
+    title: "Check music release readiness",
+    description: "Evaluate six artist-supplied release checkpoints using Artispreneur's fixed checklist. Returns missing and unconfirmed steps with next actions. Does not verify rights, contact a distributor, save data or schedule a release. Use unknown rather than infer a status; do not send names, audio, contracts or account credentials.",
+    inputSchema: {
+      type: "object", additionalProperties: false,
+      properties: Object.fromEntries(["master", "artwork", "metadata", "rights", "distribution", "promotion"].map((key) => [key, { type: "string", enum: ["ready", "missing", "unknown"] }])),
+      required: ["master", "artwork", "metadata", "rights", "distribution", "promotion"],
+    },
+    outputSchema: {
+      type: "object", additionalProperties: false,
+      properties: {
+        rubric_version: { type: "string" },
+        status: { type: "string", enum: ["checklist_complete", "needs_action", "needs_confirmation"] },
+        ready_count: { type: "integer", minimum: 0, maximum: 6 },
+        total_count: { type: "integer", const: 6 },
+        checks: { type: "array", items: { type: "object", additionalProperties: false, properties: {
+          key: { type: "string" }, status: { type: "string", enum: ["ready", "missing", "unknown"] }, next_action: { type: "string" },
+        }, required: ["key", "status", "next_action"] } },
+        limitations: { type: "string" },
+      }, required: ["rubric_version", "status", "ready_count", "total_count", "checks", "limitations"],
+    },
+  },
   { name: "list_desks", description: "List public artist desks and numbered starter prompts. No account data.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
   { name: "list_skills", description: "List the allowlisted public artist skills, optionally by desk. Not workforce role packs.", inputSchema: { type: "object", properties: { desk: { type: "string", enum: [...DESK_KINDS] } }, additionalProperties: false } },
   { name: "get_skill", description: "Retrieve a public skill's draft-first instructions and guardrails. Does not execute it, spend credits or save anything.", inputSchema: { type: "object", properties: { slug: { type: "string", minLength: 1, maxLength: 100 } }, required: ["slug"], additionalProperties: false } },
   { name: "get_desk_prompt", description: "Retrieve an artist desk starter by its zero-based index for drafting in this conversation. Does not run the desk.", inputSchema: { type: "object", properties: { desk: { type: "string", enum: [...DESK_KINDS] }, starter_index: { type: "integer", minimum: 0, maximum: 20 } }, required: ["desk", "starter_index"], additionalProperties: false } },
-].map((tool) => ({ ...tool, annotations }));
+].map((tool) => ({
+  ...tool, annotations,
+  securitySchemes: [{ type: "noauth" }],
+  _meta: { securitySchemes: [{ type: "noauth" }] },
+}));
 
 // Reviewed public shop slugs only. New products require deliberate opt-in here.
 // Never substitute a filesystem scan, agent registry, or role-pack loader.
@@ -73,6 +109,29 @@ export const PUBLIC_SKILL_SLUGS: readonly string[] = [
   "build-an-agent",
   "build-a-skill"
 ];
+const RELEASE_ACTIONS = {
+  master: "Confirm the final audio master meets your distributor's delivery specification.",
+  artwork: "Confirm artwork meets distributor requirements and you have permission to use it.",
+  metadata: "Check titles, artist credits, identifiers and explicit-content labels against your release record.",
+  rights: "Confirm ownership, splits and any sample or cover permissions with the relevant rights holders; seek professional review when unsure.",
+  distribution: "Confirm distributor delivery acceptance, destinations and release date. This check cannot inspect your distributor account.",
+  promotion: "Prepare a rollout checklist with owners and dates for your chosen channels.",
+} as const;
+export function checkReleaseReadiness(input: unknown) {
+  const facts = readinessSchema.parse(input);
+  const checks = Object.entries(RELEASE_ACTIONS).map(([key, action]) => {
+    const status = facts[key as keyof typeof RELEASE_ACTIONS];
+    return { key, status, next_action: status === "ready" ? "Complete according to your supplied status; not independently verified." : action };
+  });
+  return {
+    rubric_version: "2026-10-07.v1",
+    status: checks.some((c) => c.status === "missing") ? "needs_action" : checks.some((c) => c.status === "unknown") ? "needs_confirmation" : "checklist_complete",
+    ready_count: checks.filter((c) => c.status === "ready").length,
+    total_count: 6,
+    checks,
+    limitations: "Self-reported checklist, not a launch approval or legal advice. No independent verification, account access, storage, file creation, scheduling or external action. A complete checklist does not guarantee distribution acceptance or release success.",
+  };
+}
 function publicSkills() { return getSkills().filter((s) => PUBLIC_SKILL_SLUGS.includes(s.slug)); }
 function toolResult(value: Record<string, unknown>, isError = false) {
   return { content: [{ type: "text", text: JSON.stringify(value) }], structuredContent: value, isError };
@@ -81,6 +140,7 @@ export function callPublicTool(name: string, args: unknown) {
   if (!Object.prototype.hasOwnProperty.call(schemas, name)) throw new Error("Unknown tool");
   const parsed = schemas[name as keyof typeof schemas].safeParse(args ?? {});
   if (!parsed.success) throw new Error("Invalid tool arguments");
+  if (name === "check_release_readiness") return toolResult(checkReleaseReadiness(parsed.data));
   if (name === "list_desks") return toolResult({ desks: DESK_KINDS.map((kind) => ({ kind, name: DESKS[kind].name, tagline: DESKS[kind].tagline, starters: DESKS[kind].starters.map((s, index) => ({ index, title: s.title })) })) });
   if (name === "list_skills") {
     const filter = (parsed.data as { desk?: DeskKind }).desk;
@@ -156,7 +216,7 @@ export async function handlePublicMcp(req: Request): Promise<Response> {
     const p = z.object({ protocolVersion: z.string(), capabilities: z.record(z.string(), z.unknown()), clientInfo: z.object({ name: z.string(), version: z.string() }).passthrough() }).passthrough().safeParse(m.params);
     if (!p.success) return rpcError(m.id, -32602, "Invalid initialization parameters");
     const protocolVersion = PROTOCOL_VERSIONS.find((v) => v === p.data.protocolVersion) ?? "2025-11-25";
-    return json({ jsonrpc: "2.0", id: m.id, result: { protocolVersion, capabilities: { tools: { listChanged: false } }, serverInfo: { name: "artispreneur-public", version: "1.0.0" }, instructions: DRAFT_NOTE } });
+    return json({ jsonrpc: "2.0", id: m.id, result: { protocolVersion, capabilities: { tools: { listChanged: false } }, serverInfo: { name: "artispreneur-public", version: "1.1.0" }, instructions: DRAFT_NOTE } });
   }
   if (m.method === "ping") return json({ jsonrpc: "2.0", id: m.id, result: {} });
   if (m.method === "tools/list") {

@@ -1489,7 +1489,6 @@ ${tiles.join("\n")}
 <h1 class="hero__name${nameText.length > 14 ? " hero__name--long" : ""}">${nameMarkup(nameText, "em")}</h1>
 <p class="hero__tag">${e(bios.tagline)}</p>
 <div class="btn-row">${listenHref ? `<a class="btn btn--primary" href="#listen">Listen to the music</a>` : ""}<a class="btn ${listenHref ? "btn--outline" : "btn--primary"}" href="#book">${audience ? e(audience.hero(nameText)) : `Book ${name}`}</a></div>
-<div class="btn-row">${listenHref ? `<a class="btn btn--primary" href="#listen">Listen to the music</a>` : ""}<a class="btn ${listenHref ? "btn--outline" : "btn--primary"}" href="#book">Book ${name}</a></div>
 ${heroMeta.length ? `<p class="hero__meta">${heroMeta.map(([k, v]) => `<span>${e(k)} <b>${e(v)}</b></span>`).join("")}</p>` : ""}
 </div></header>
 ${tickerHtml}
@@ -1784,4 +1783,4 @@ export async function executeEpkBuilderPipeline(
     createdAt: new Date().toISOString(),
     deployedSlug: slug,
   };
-}
+    }

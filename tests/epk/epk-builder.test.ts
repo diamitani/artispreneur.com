@@ -292,3 +292,8 @@ test("kit: each audience view leads with its own content", async () => {
   assert.match(view("brand"), /Partner with <\/?[a-z]*>?Nova Reyes|Partner with Nova Reyes/);
   assert.doesNotMatch(view("general").split('<div class="view" id="booking"')[0], /Booking at a glance|Copy-ready bios|Brand fit/);
 });
+
+test("booking hero has one audience CTA, not a duplicated button row", async () => {
+ const epk=await executeEpkBuilderPipeline(SPARSE_ARTIST,"booking");
+ assert.equal((epk.htmlOutput.split('<header class="hero')[1].split("</header>")[0].match(/href="#book"/g)||[]).length,1);
+});

@@ -346,7 +346,7 @@ export const EPK_BUILD_TOOL_NAME = "build_complete_epk";
 export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
   return tool({
     description:
-      "Build and save the artist's full Electronic Press Kit (EPK Design System v2: hero, stats, bio, release cards, discography, press, shows, rider, listen links, booking CTA; standalone HTML + 3-page print PDF + master/enhanced markdown + discography CSV). " +
+      "Build and save the artist's full Electronic Press Kit (EPK Design System v2: hero, stats, bio, release cards, discography, press, shows, rider, listen links, booking CTA; standalone HTML + print-ready 3-page layout (use Save as PDF) + master/enhanced markdown + discography CSV). " +
       "Use when the artist asks to build, compile, or generate their EPK. Pass ONLY facts the artist gave or that are in their profile — never invent releases, numbers, quotes or shows. " +
       "After it runs, give the readiness stage/score, then the top readiness.nextActions and qa.warnings in plain language (what to add or confirm), and point them to /app/epk.",
     inputSchema: z.object({
@@ -483,7 +483,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
         readiness: epkPackage.qa?.readiness,
         jev_quality: jevQuality,
         claims_audit: epkPackage.audit?.verdict,
-        summary: `Built the ${inputs.template === "kit" ? "complete" : inputs.template.replace("_", " ")} EPK for ${inputs.artistName}: ${inputs.template === "kit" ? "one HTML file with General, Booking, Media and Brand views, a print PDF per view, " : "standalone HTML, print PDF, "}a generated brief, master/enhanced markdown and discography CSV. Claims audit: ${epkPackage.audit?.verdict ?? "not run"}.`,
+        summary: `Built the ${inputs.template === "kit" ? "complete" : inputs.template.replace("_", " ")} EPK for ${inputs.artistName}: ${inputs.template === "kit" ? "one HTML file with General, Booking, Media and Brand views, print-ready HTML per view (use Save as PDF), " : "standalone print-ready HTML (use Save as PDF), "}a generated brief, master/enhanced markdown and discography CSV. Claims audit: ${epkPackage.audit?.verdict ?? "not run"}.`,
         next_actions: [
           "Open 'My EPKs' (/app/epk) in your dashboard to preview and download",
           "Pitch booking venues in your territory using the directory",
@@ -494,7 +494,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
   });
 }
 
-import { compileDocumentInSandbox, executeComputerTask } from "@/lib/agent/sandbox";
+import { compileDocumentInSandbox, executeComputerTask, escapeDocumentText } from "@/lib/agent/sandbox";
 
 export const SANDBOX_COMPILER_TOOL_NAME = "compile_sandbox_deliverable";
 export const COMPUTER_USE_TOOL_NAME = "run_computer_code";
@@ -567,7 +567,7 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
       format: z
         .enum(["markdown", "html", "pdf", "word"])
         .default("markdown")
-        .describe("Output format: 'markdown' (default), 'html' (styled, ready to open in browser), 'pdf' (compiled via sandbox for print-ready deliverables), or 'word' (compiled via sandbox for collaborator-ready DOCX deliverables)."),
+        .describe("Output format: 'markdown' (default) or 'html' (styled, ready to open in browser). Legacy 'pdf' requests return printable HTML for the browser's Save as PDF, never a PDF file. Legacy 'word' requests return HTML, never a DOCX file."),
     }),
     execute: async ({ title, content, type, skill, format }) => {
       const blocked = await gateDeliverable(gate, skill);
@@ -624,24 +624,10 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
           outputFormat = "html";
         }
       } else if (outputFormat === "word") {
-        // DOCX compilation via sandbox
-        try {
-          const { compileDocumentInSandbox } = await import("@/lib/agent/sandbox");
-          const wordResult = await compileDocumentInSandbox(cleanContent, {
-            title: cleanTitle,
-            docType: "docx",
-          });
-          if (wordResult.success && wordResult.docxBase64) {
-            outputContent = wordResult.docxBase64;
-            outputFormat = "word";
-          } else {
-            outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
-            outputFormat = "html";
-          }
-        } catch {
-          outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
-          outputFormat = "html";
-        }
+        // The current renderer produces HTML, not a DOCX archive. Never
+        // label base64-encoded HTML as a Word file.
+        outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
+        outputFormat = "html";
       }
 
       const itemId = desk
@@ -659,6 +645,8 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
         document_id: `doc-${Date.now().toString(36)}`,
         title: cleanTitle,
         format: outputFormat,
+        ...(format === "word" ? { conversion_note: "Word export is unavailable. This is an HTML draft, not a DOCX file." } : {}),
+        ...(format === "pdf" ? { conversion_note: "This is printable HTML, not a compiled PDF file." } : {}),
         char_count: cleanContent.length,
         content: outputContent,
         ...(qualityResult ? {
@@ -668,7 +656,7 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
             improvements: qualityResult.improvements.slice(0, 5),
           },
         } : {}),
-                available_formats: ["markdown", "html", "pdf", "word"],
+                available_formats: ["markdown", "html"],
         note: "Rendered in chat as a download card. Summarize what you made in one or two sentences — do NOT paste the whole document into chat. If the quality gate flagged improvements, mention the top one briefly.",
       };
     },
@@ -681,14 +669,16 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
  */
 function markdownToStyledHtml(title: string, markdown: string): string {
   // Simple but correct markdown→HTML for headings, bold, italic, lists, links
-  let html = markdown
+  title = escapeDocumentText(title);
+  let html = escapeDocumentText(markdown)
     .replace(/^### (.+)$/gm, '<h3>$1</h3>')
     .replace(/^## (.+)$/gm, '<h2>$1</h2>')
     .replace(/^# (.+)$/gm, '<h1>$1</h1>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     .replace(/^\- (.+)$/gm, '<li>$1</li>')
-    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2">$1</a>')
+    .replace(/\[(.+?)\]\((.+?)\)/g, (_match, label: string, url: string) =>
+      /^(https?:\/\/|mailto:)/i.test(url) ? `<a href="${url}">${label}</a>` : label)
     .replace(/\n{2,}/g, '</p><p>')
     .replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>');
 
@@ -1290,12 +1280,12 @@ export function createCatalogueExportTool(gate?: SkillGate) {
 
         const { generateCatalogueCsv, estimateTrackValuation } = await import("@/lib/catana/export-spreadsheet");
 
-        let totalValuationUsd = 0;
+        let totalValuationUsd = 0; let completeValuation = true; let completeRoyalties = true;
         let totalAnnualRoyaltiesUsd = 0;
         tracks.forEach((t) => {
           const val = estimateTrackValuation(t);
-          totalValuationUsd += val.catalogueValuationUsd;
-          totalAnnualRoyaltiesUsd += val.estimatedAnnualRoyaltiesUsd;
+          if (val.catalogueValuationUsd === null) completeValuation = false; else totalValuationUsd += val.catalogueValuationUsd;
+          if (val.estimatedAnnualRoyaltiesUsd === null) completeRoyalties = false; else totalAnnualRoyaltiesUsd += val.estimatedAnnualRoyaltiesUsd;
         });
 
         if (format === "csv") {
@@ -1303,17 +1293,17 @@ export function createCatalogueExportTool(gate?: SkillGate) {
           return {
             format: "csv",
             track_count: tracks.length,
-            total_catalogue_valuation_usd: `$${totalValuationUsd.toLocaleString()}`,
-            total_est_annual_royalties_usd: `$${totalAnnualRoyaltiesUsd.toLocaleString()}`,
+            total_catalogue_valuation_usd: completeValuation ? `$${totalValuationUsd.toLocaleString()}` : null,
+            total_est_annual_royalties_usd: completeRoyalties ? `$${totalAnnualRoyaltiesUsd.toLocaleString()}` : null,
             download_url: "/api/catalog/export?format=csv",
             csv_preview: csvData.split("\r\n").slice(0, 5).join("\n"),
-            summary: `Exported ${tracks.length} tracks across all Master Catalogue columns with an estimated catalogue valuation of $${totalValuationUsd.toLocaleString()}.`,
+            summary: `Exported ${tracks.length} tracks. Unknown royalties, ownership and values remain unknown. Any supplied valuation is illustrative, not an appraisal.`,
           };
         } else {
           return {
             format: "json",
             track_count: tracks.length,
-            total_catalogue_valuation_usd: totalValuationUsd,
+            total_catalogue_valuation_usd: completeValuation ? totalValuationUsd : null,
             download_url: "/api/catalog/export?format=json",
             summary: `Exported ${tracks.length} tracks to JSON catalogue archive.`,
           };
@@ -1370,4 +1360,3 @@ export function createContractTool(desk?: DeskSaveContext, gate?: SkillGate) {
     },
   });
 }
-

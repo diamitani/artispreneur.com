@@ -5,20 +5,17 @@ import { formatPrice } from "@/components/billing/format";
 import {
   ALL_ACCESS_SLUG,
   ALL_ACCESS_PRICE_CENTS,
-  LABEL_SLUG,
-  LABEL_PRICE_CENTS,
-  DIRECTORY_DOWNLOAD_SLUG,
-  DIRECTORY_DOWNLOAD_PRICE_CENTS,
   getMarketplaceSkillProducts,
 } from "@/lib/products";
 import { getCourses } from "@/lib/content";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import { MARKETPLACE_SKILL_COUNT } from "@/lib/products";
+import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
 
 export const metadata = {
   title: "Pricing — Free, All-Access & Label",
   description:
-    "Simple pricing: start free, go All-Access at $9.99/month (cancel anytime) for unlimited everything, or run your roster on Label at $99/mo per artist. Token usage billed separately on top. No hidden fees.",
+    "Start free with Directory contacts and CSV. All-Access is $9.99/month. Label roster features are planned, not available for purchase.",
 };
 
 function allAccessIncludes(courseCount: number) {
@@ -32,13 +29,6 @@ function allAccessIncludes(courseCount: number) {
   ];
 }
 
-const LABEL_INCLUDES = [
-  "Everything in All-Access, for every artist on your roster",
-  "Multi-artist roster dashboard — see every artist's business at a glance",
-  "Team seats with roles for managers and staff",
-  "Consolidated royalty analytics across the whole roster",
-  "$99/mo per artist seat — add or remove artists anytime, billing adjusts automatically",
-];
 
 const FAQS = [
   {
@@ -51,11 +41,11 @@ const FAQS = [
   },
   {
     q: "Can I get a refund?",
-    a: "Artist Shop skills are free, so there's nothing to refund there. The one-time directory download is refundable within 7 days of purchase as long as you haven't exported yet. Subscriptions can be canceled anytime — you keep full access until the end of your billing period, but we don't issue prorated refunds for partial periods. See the full refund policy for details.",
+    a: "Artist Shop skills are free, so there's nothing to refund there. Directory contacts and CSV are free for signed-in artists. Subscriptions can be canceled anytime — you keep full access until the end of your billing period, but we don't issue prorated refunds for partial periods. See the full refund policy for details.",
   },
   {
     q: "How does Label per-artist billing work?",
-    a: "Label is $99/month per artist seat. Invite artists to your roster from the dashboard — each seat added raises your Stripe subscription quantity, each seat removed lowers it, prorated automatically. No contracts, no seat minimums.",
+    a: "Multi-artist roster, team roles and consolidated analytics are planned. Label checkout is unavailable until these features are built and tested.",
   },
   {
     q: "Can I cancel All-Access anytime?",
@@ -63,12 +53,12 @@ const FAQS = [
   },
   {
     q: "Do I need an account for the free stuff?",
-    a: "Artist profiles, the business-registration wizard, directory browsing, and Academy previews are free. Free previews (one per service) need a free account so we can count them — sign up takes a minute and costs nothing.",
+    a: "Directory contacts, CSV and Artist Shop skills need a free signed-in account. AI runs use your account allowance; missing facts and unavailable integrations remain labeled.",
   },
 
   {
     q: "Can I buy just the directory export?",
-    a: "Yes. Directory download is a one-time purchase for full verified contact CSV export. All-Access also includes contacts and CSV; see the current plan card for its billing terms.",
+    a: "No purchase is needed. Directory contacts and CSV are free for signed-in artists.",
   },
 ];
 
@@ -77,15 +67,13 @@ export default function PricingPage() {
   const oneTimeProducts = getMarketplaceSkillProducts();
   const allAccessIncludesList = allAccessIncludes(courseCount);
   const allAccessPrice = formatPrice(ALL_ACCESS_PRICE_CENTS);
-  const labelPrice = formatPrice(LABEL_PRICE_CENTS);
-  const directoryPrice = formatPrice(DIRECTORY_DOWNLOAD_PRICE_CENTS);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <SectionHeading
         eyebrow="Pricing"
         title="Pay for outcomes, not hours."
-        sub="Start free. Choose All-Access for the included workspace features, or Label for a multi-artist roster. Token usage is billed separately."
+        sub="Start free. Directory contacts and CSV are free for signed-in artists. All-Access adds the listed workspace features. Label roster features are planned, not available for purchase."
         align="center"
         className="mb-6"
       />
@@ -94,7 +82,7 @@ export default function PricingPage() {
         <Link href="/free" className="font-semibold text-brand hover:underline">
           /free
         </Link>{" "}
-        is free. Paid agent runs (EIN filing assist, LLC filing assist, PRO setup as a billed service) are labeled on each service card — or included with All-Access. Music business ≤$100 checklist:{" "}
+        is free. Artist Shop skills are free for signed-in members within account allowances. Government and third-party fees are separate; no filing happens just by saving a draft. Music business ≤$100 checklist:{" "}
         <Link href="/start" className="font-semibold text-brand hover:underline">
           /start
         </Link>
@@ -120,8 +108,8 @@ export default function PricingPage() {
             {[
               "Public artist profile & handle",
               "Business-registration wizard (EIN, LLC, bank checklist)",
-              "Directory browsing + Academy previews",
-              "One free preview of every service",
+              "Directory contacts and CSV + Academy previews",
+              "Artist Shop skills within your account allowance",
             ].map((item) => (
               <li key={item} className="flex gap-3">
                 <span className="font-bold text-brand">✓</span>
@@ -185,65 +173,21 @@ export default function PricingPage() {
           <h2 className="mt-4 font-display text-2xl font-bold text-ink">
             Label
           </h2>
-          <p className="mt-4 font-display text-5xl font-bold text-ink">
-            {labelPrice}
-            <span className="text-xl font-semibold text-ink-soft">
-              /mo per artist
-            </span>
-          </p>
           <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            For indie labels, management companies, and producers running
-            multiple artists.
+            Planned: multi-artist context, team roles and roster analytics.
+            These features are not available for purchase yet.
           </p>
-          <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
-            {LABEL_INCLUDES.map((item) => (
-              <li key={item} className="flex gap-3">
-                <span className="font-bold text-brand">✓</span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-          <CheckoutButton
-            slug={LABEL_SLUG}
-            label="Start your label"
-            className="mt-8 w-full rounded-ap bg-ink px-6 py-3.5 font-semibold text-bg transition-colors hover:bg-brand"
-          />
-          <p className="mt-4 text-xs text-ink-faint">
-            First seat included · add artists from your roster dashboard
-          </p>
+          <Link href="/for-managers" className="mt-8 rounded-ap border border-line px-6 py-3 text-center font-semibold text-ink">
+            View the label workflow
+          </Link>
         </article>
       </section>
 
-      {/* Directory one-time download — alongside subscriptions */}
       <section className="mt-10">
-        <article className="flex flex-col gap-6 rounded-ap border border-line bg-card p-8 shadow-ap sm:flex-row sm:items-center sm:justify-between">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
-              One-time · no subscription
-            </p>
-            <h2 className="mt-2 font-display text-2xl font-bold text-ink">
-              Directory download — {directoryPrice} once
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-              Full verified contact export of the industry directory (CSV).
-              Unlock contacts and bulk export without All-Access — or get the
-              same access included with All-Access.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
-            <CheckoutButton
-              slug={DIRECTORY_DOWNLOAD_SLUG}
-              label={`Buy directory download · ${directoryPrice}`}
-              className="rounded-ap bg-ink px-6 py-3.5 font-semibold text-bg transition-colors hover:bg-brand"
-            />
-            <p className="text-xs text-ink-faint sm:text-right">
-              Or unlock with{" "}
-              <Link href="#pricing-all-access" className="font-semibold text-brand hover:underline">
-                All-Access
-              </Link>{" "}
-              on the All-Access plan
-            </p>
-          </div>
+        <article className="rounded-ap border border-line bg-card p-8 shadow-ap">
+          <h2 className="font-display text-2xl font-bold text-ink">Directory contacts and CSV are free</h2>
+          <p className="mt-2 text-sm text-ink-soft">Sign in to browse and export the industry directory. No directory purchase or All-Access subscription is required. Contact details are source-listed, not a promise that every contact is current.</p>
+          <Link href="/app/shop/directory" className="mt-4 inline-block font-semibold text-brand hover:underline">Open the directory</Link>
         </article>
       </section>
 
@@ -286,6 +230,11 @@ export default function PricingPage() {
           ))}
         </div>
       </section>
+
+      {/* Artispreneur vs Generic ChatGPT Matrix */}
+      <div className="mt-16">
+        <VsChatGptMatrix />
+      </div>
 
       {/* FAQ strip */}
       <section className="mt-16">

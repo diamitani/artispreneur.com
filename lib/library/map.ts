@@ -91,7 +91,7 @@ export function mapEpk(row: EpkRow): LibraryItem | null {
     title: `${name ?? "Artist"} — ${template ? `${template} ` : ""}EPK`,
     source: "epk",
     readiness: score,
-    status: old ? "needs regeneration" : undefined,
+    status: old ? "needs regeneration" : score === undefined || score < 50 ? "saved draft" : "saved",
     updatedAt: row.updated_at || row.created_at || new Date(0).toISOString(),
     href: "/app/epk",
   };

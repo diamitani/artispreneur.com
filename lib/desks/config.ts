@@ -245,7 +245,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       {
         title: "Submission kit",
         prompt:
-          "Build me a submission kit for festivals, contests, playlists and showcases: my standard answers (bio in 50/150 words, genre, links, press quotes I actually have), a list of upcoming opportunities that fit me with deadlines and fees, and a tracker. Mark anything I need to confirm.",
+          "Build me a submission kit for festivals, contests, playlists and showcases: my standard answers (bio in 50/150 words, genre, links, press quotes I actually have), then help me pick opportunities that fit me and add them to my submissions tracker with their real deadlines and fees. Mark anything I need to confirm.",
       },
     ],
     brief:
@@ -255,7 +255,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       "Write one short, personal email per person (under 150 words: who you are, why them, the ask, one link). " +
       "If Gmail is connected, queue each email with run_app_action (GMAIL send action from find_app_actions) and pass contact_id so the contact moves to pitched with a follow-up date; every email waits for the artist's approval. Keep batches to about 20 a day. " +
       "If Gmail isn't connected, save the drafts as a pitch document and offer the one-click connect at /app/connections. " +
-      "Submissions (festivals, contests, playlist and grant forms) are filled in on websites: prepare a submission kit (standard answers, links, files) and a tracker with deadlines and fees; the artist submits each form. Never pay a fee on their behalf.",
+      "Submissions (festivals, contests, playlist and grant forms) are filled in on websites: keep them in the submissions tracker (manage_submissions) with real deadlines and fees, prepare a submission kit (standard answers, links, files), and mark each one submitted when the artist confirms. The artist submits each form. Never pay a fee on their behalf.",
   },
 };
 

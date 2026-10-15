@@ -2,33 +2,32 @@ import { tool } from "ai";
 import { z } from "zod";
 
 /**
- * Standardized Tool-as-Package registry
- * Reference: https://github.com/vercel-labs/ai-sdk-tool-as-package-template
+ * Compatibility registry for the scaffold. These adapters are not connected
+ * to a context store or sandbox. Fail closed until real execution is wired.
+ * The chat runtime registers its own account-bound tools separately.
  */
 export const rostrTools = {
   read_context: tool({
-    description: "Read contextual information, project files, or directory data.",
+    description: "Unavailable: this scaffold has no connected context store.",
     inputSchema: z.object({
       query: z.string().describe("Search term or file path to read"),
     }),
-    execute: async ({ query }) => {
-      return { status: "success", query, result: `Context retrieved for: ${query}` };
-    },
+    execute: async ({ query }) => ({
+      status: "unavailable",
+      query,
+      error: "No context store is connected. No information was retrieved.",
+    }),
   }),
-
   execute_sandbox_code: tool({
-    description: "Execute arbitrary code in an isolated Vercel Sandbox (e2b/microVM).",
+    description: "Unavailable: this scaffold has no connected code sandbox.",
     inputSchema: z.object({
       language: z.enum(["typescript", "javascript", "python", "bash"]),
       code: z.string().describe("The source code to execute"),
     }),
-    execute: async ({ language, code }) => {
-      // In production, delegate to Vercel Sandbox / e2b
-      return {
-        status: "executed",
-        language,
-        output: `Sandbox executed ${language} code successfully with 0 exit code.`,
-      };
-    },
+    execute: async ({ language }) => ({
+      status: "unavailable",
+      language,
+      error: "No sandbox is connected. No code was executed.",
+    }),
   }),
 };

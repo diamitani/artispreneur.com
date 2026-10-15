@@ -83,14 +83,14 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
       partyType: "Individual",
       email: "",
       phone: "",
-      country: "US",
-      pro: pro || "ASCAP",
+      country: "",
+      pro: pro || "",
       ipi: ipi || "",
       publisherName: "",
       publisherIpi: "",
-      soundExchange: "Registered",
-      status: "Active",
-      verification: "Artist Confirmed",
+      soundExchange: "Unknown",
+      status: "Unknown",
+      verification: "User supplied, not independently verified",
     });
     return partyId;
   };
@@ -103,7 +103,7 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
     const relId = `rel_${trackNum}`;
     const meta = (track.metadata as Record<string, any>) || {};
 
-    const primaryArtist = meta.artist || "Independent Artist";
+    const primaryArtist = meta.artist || "";
     const primaryPartyId = getOrCreateContributor(primaryArtist, "Primary Artist");
 
     // 1. Release
@@ -112,16 +112,16 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
       releaseTitle: track.title,
       releaseType: meta.release_type || "Single",
       primaryArtist,
-      labelName: meta.label || "Independent",
-      distributor: meta.distributor || "DistroKid",
+      labelName: meta.label || "",
+      distributor: meta.distributor || "",
       upc: meta.upc || "",
       catalogueNumber: `AP-${trackNum}`,
-      releaseDate: meta.release_date || dateStr,
-      status: "Live",
+      releaseDate: meta.release_date || "",
+      status: track.status,
       coverArtUrl: meta.cover_art_url || "",
-      cLine: `© ${new Date().getFullYear()} ${primaryArtist}`,
-      pLine: `℗ ${new Date().getFullYear()} ${primaryArtist}`,
-      verification: "Confirmed",
+      cLine: meta.c_line || "",
+      pLine: meta.p_line || "",
+      verification: "Unverified",
     });
 
     if (!meta.upc) {
@@ -133,7 +133,7 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
       ? Array.isArray(meta.writers)
         ? meta.writers
         : String(meta.writers).split(/[,;]/).map((w: string) => w.trim()).filter(Boolean)
-      : [primaryArtist];
+      : [];
 
     const iswc = meta.iswc || "";
     if (!iswc && track.sync_ready) {
@@ -143,14 +143,14 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
     compositionsMap.set(cmpId, {
       compositionId: cmpId,
       workTitle: track.title,
-      language: meta.language || "English",
+      language: meta.language || "",
       iswc,
       proWorkId: meta.pro_work_id || "",
-      cLine: `© ${new Date().getFullYear()} ${primaryArtist}`,
+      cLine: meta.c_line || "",
       primaryWriter: writersList[0] || primaryArtist,
-      publisher: meta.publisher || `${primaryArtist} Publishing`,
-      status: "Active",
-      splitSheetStatus: meta.agreements?.length > 0 ? "Signed" : "Draft",
+      publisher: meta.publisher || "",
+      status: "Unknown",
+      splitSheetStatus: "Unverified",
     });
 
     // 3. Credits & Splits
@@ -172,7 +172,7 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
           p.role || "Songwriter",
           "Lyrics & Melody",
           "Split Sheet",
-          "Signed Agreement Linked",
+          "User supplied",
           "",
         ]);
 
@@ -184,58 +184,23 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
           p.contributor_name || p.name,
           p.contributor_name || p.name,
           p.role || "Songwriter",
-          (splitPercent / 2).toFixed(2),
-          (splitPercent / 2).toFixed(2),
+          p.writer_share_percent ?? "",
+          p.publisher_share_percent ?? "",
           splitPercent.toFixed(2),
-          p.pro || "ASCAP",
+          p.pro_affiliation || p.pro || "",
           p.ipi_number || "",
-          meta.publisher || `${primaryArtist} Publishing`,
+          p.publisher_name || meta.publisher || "",
           "",
           "Worldwide",
-          meta.release_date || dateStr,
+          meta.release_date || "",
           `agr_${trackNum}_01`,
-          "Confirmed",
-          "Signed",
+          "Unverified",
+          "Draft",
           "",
         ]);
       });
     } else {
-      // Default 100% to primary writer
-      totalPubPercent = 100;
-      compositionCredits.push([
-        `ccr_${trackNum}_1`,
-        cmpId,
-        primaryPartyId,
-        primaryArtist,
-        "Songwriter / Composer",
-        "Original work",
-        "User Entry",
-        "Confirmed",
-        "",
-      ]);
-
-      publishingSplits.push([
-        `pub_${trackNum}_1`,
-        cmpId,
-        track.title,
-        primaryPartyId,
-        primaryArtist,
-        primaryArtist,
-        "Sole Songwriter",
-        "50.00",
-        "50.00",
-        "100.00",
-        "ASCAP",
-        "",
-        `${primaryArtist} Publishing`,
-        "",
-        "Worldwide",
-        meta.release_date || dateStr,
-        `agr_${trackNum}_01`,
-        "Artist Confirmed",
-        "Draft",
-        "",
-      ]);
+      addDq("Critical", "Composition", cmpId, "MISSING_PUB_SPLIT", "Publishing ownership is unknown", "Enter the agreed publishing splits; do not assume 100% ownership");
     }
 
     if (Math.abs(totalPubPercent - 100.0) > 0.01) {
@@ -253,9 +218,9 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
       primaryArtist,
       "Primary Artist",
       1,
-      "Lead vocals and performance",
+      "",
       "Audio Tag",
-      "Confirmed",
+      "Unverified",
       "",
     ]);
 
@@ -270,9 +235,9 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
           prodName.trim(),
           "Producer",
           prodIdx + 2,
-          "Music production, beat, programming",
+          "",
           "User Entry",
-          "Confirmed",
+          "Unverified",
           "",
         ]);
       });
@@ -291,38 +256,20 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
           ownerPartyId,
           m.contributor_name || m.name,
           ownPercent.toFixed(2),
-          ownPercent.toFixed(2),
+          m.revenue_share_percent ?? "",
           "None",
           primaryArtist,
           primaryArtist,
           "Worldwide",
-          meta.release_date || dateStr,
+          meta.release_date || "",
           `agr_${trackNum}_02`,
-          "Confirmed",
-          "Signed",
+          "Unverified",
+          "Draft",
           "",
         ]);
       });
     } else {
-      totalMasterPercent = 100;
-      masterSplits.push([
-        `mst_${trackNum}_1`,
-        recId,
-        track.title,
-        primaryPartyId,
-        primaryArtist,
-        "100.00",
-        "100.00",
-        "None",
-        primaryArtist,
-        primaryArtist,
-        "Worldwide",
-        meta.release_date || dateStr,
-        `agr_${trackNum}_02`,
-        "Artist Confirmed",
-        "Draft",
-        "",
-      ]);
+      addDq("Critical", "Recording", recId, "MISSING_MASTER_SPLIT", "Master ownership is unknown", "Enter the agreed master splits");
     }
 
     if (Math.abs(totalMasterPercent - 100.0) > 0.01) {
@@ -339,11 +286,11 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
       assets.push([
         `ast_${trackNum}_01`,
         "Master Audio",
-        `${track.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-master.${track.audio_format || "wav"}`,
+        `${track.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-master.${track.audio_format || ""}`,
         track.audio_format === "mp3" ? "audio/mpeg" : "audio/wav",
-        track.audio_format || "wav",
-        track.audio_file_size || 45000000,
-        meta.file_hash || "sha256-verified-vault",
+        track.audio_format || "",
+        track.audio_file_size ?? "",
+        meta.file_hash || "",
         "Supabase Storage",
         track.audio_file_url,
         track.audio_file_url,
@@ -373,55 +320,30 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
         "",
         track.isrc ? "ISRC" : "URL",
         track.isrc || String(url),
-        "Verified",
-        dateStr,
+        "Unverified",
+        "",
       ]);
     });
 
-    // 7. Agreements & Split Sheet Queue
-    const agrId = `agr_${trackNum}_01`;
-    agreements.push([
-      agrId,
-      "Split Sheet",
-      `${track.title} - Split Sheet Agreement`,
-      meta.agreements?.length > 0 ? "Signed" : "Draft",
-      meta.release_date || dateStr,
-      meta.release_date || dateStr,
-      cmpId,
-      recId,
-      relId,
-      primaryArtist,
-      `ast_${trackNum}_02`,
-      meta.split_sheet_url || "",
-      "sha256-agreement-hash",
-      "DocuSign",
-      `env_${trackNum}`,
-      "1.0",
-      "",
-      "User Reviewed",
-      "Standard Artispreneur 100.00% Verified Split Sheet",
+    // Export only actual user-recorded agreements. No invented signatures,
+    // envelope IDs, hashes, dates or review receipts.
+    const suppliedAgreements = Array.isArray(meta.agreements) ? meta.agreements : [];
+    for (const agreement of suppliedAgreements) {
+      agreements.push([
+        agreement.id || "", agreement.agreement_type || "", agreement.title || "",
+        agreement.status || "draft", agreement.effective_date || "", "",
+        cmpId, recId, relId, Array.isArray(agreement.parties) ? agreement.parties.join("; ") : "",
+        "", agreement.file_url || "", "", "", "", "", "", "User supplied, not independently verified", agreement.notes || "",
+      ]);
+    }
+    splitSheetQueue.push([
+      `spl_${trackNum}`, cmpId, recId, track.title, "",
+      pubSplits.length && totalPubPercent === 100 ? "Yes" : "No",
+      masterSplitsData.length && totalMasterPercent === 100 ? "Yes" : "No",
+      "", "", "", "", "Draft", writersList.length, "", "", "", "No",
+      "Review draft. Totals alone do not prove ownership or consent.",
     ]);
 
-    splitSheetQueue.push([
-      `spl_${trackNum}`,
-      cmpId,
-      recId,
-      track.title,
-      "1.0",
-      totalPubPercent === 100 ? "Yes" : "No",
-      totalMasterPercent === 100 ? "Yes" : "No",
-      `ast_${trackNum}_02`,
-      "",
-      "DocuSign",
-      `env_${trackNum}`,
-      meta.agreements?.length > 0 ? "Signed" : "Draft",
-      writersList.length,
-      dateStr,
-      meta.agreements?.length > 0 ? dateStr : "",
-      agrId,
-      "No",
-      "Verified dual-pool rights sheet",
-    ]);
   });
 
   // Calculate Dashboard Summary Metrics
@@ -430,18 +352,18 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
   const totalCompositions = compositionsMap.size;
   const tracksWithIsrc = tracks.filter((t) => Boolean(t.isrc)).length;
   const isrcPct = totalRecordings > 0 ? Math.round((tracksWithIsrc / totalRecordings) * 100) : 0;
-  const valuationEstimate = tracks.reduce((sum, t) => sum + estimateTrackValuation(t).catalogueValuationUsd, 0);
+  const valuationEstimate = tracks.reduce((sum, t) => sum + (estimateTrackValuation(t).catalogueValuationUsd ?? 0), 0);
 
   const dashboardRows: (string | number)[][] = [
     ["Total Commercial Releases", totalReleases, "Informational", "Releases Tab"],
     ["Total Master Recordings", totalRecordings, "Informational", "Recordings Tab"],
     ["Total Musical Compositions", totalCompositions, "Informational", "Compositions Tab"],
     ["ISRC Coverage Rate", `${isrcPct}% (${tracksWithIsrc}/${totalRecordings})`, "100% Target", "Recordings Tab"],
-    ["Publishing Splits Valid (100%)", `${compositionsMap.size}/${totalCompositions}`, "100% Target", "Publishing Splits Tab"],
-    ["Master Ownership Valid (100%)", `${tracks.length}/${totalRecordings}`, "100% Target", "Master Splits Tab"],
-    ["Active Contributors Registered", contributorsMap.size, "Informational", "Contributors Tab"],
+    ["Publishing Splits Valid (100%)", `${tracks.filter(t => { const p=t.metadata?.publishing_splits; return p?.length && p.reduce((n,s)=>n+s.total_composition_share_percent,0)===100; }).length}/${totalCompositions}`, "100% Target", "Publishing Splits Tab"],
+    ["Master Ownership Valid (100%)", `${tracks.filter(t => { const m=t.metadata?.master_splits; return m?.length && m.reduce((n,s)=>n+s.ownership_percent,0)===100; }).length}/${totalRecordings}`, "100% Target", "Master Splits Tab"],
+    ["Contributors Recorded", contributorsMap.size, "Informational", "Contributors Tab"],
     ["Connected Audio Assets", assets.length, `${totalRecordings} Target`, "Assets Tab"],
-    ["Estimated Catalogue Valuation", `$${valuationEstimate.toLocaleString()}`, "Valuation Model (9-12x)", "Valuation Engine"],
+    ["Estimated Catalogue Valuation", tracks.some(t=>estimateTrackValuation(t).catalogueValuationUsd===null) ? "Unknown / incomplete data" : `$${valuationEstimate.toLocaleString()}`, "User-supplied royalty and multiple inputs. Not an appraisal.", "Valuation Engine"],
     ["Open Data Quality Exceptions", dataQualityIssues.length, "0 Critical Target", "Data Quality Tab"],
     ["System Architecture Version", "2.0.0 (Master Music Catalogue OS)", "Canonical", "Master Catalogue Template.md"],
     ["Last Reconciled Timestamp", timestamp, "UTC Audit", "System Clock"],
@@ -529,17 +451,17 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
           t.title,
           "Original Master",
           "Master",
-          meta.artist || "Independent Artist",
+          meta.artist || "",
           t.isrc || "",
-          t.duration_seconds || 0,
+          t.duration_seconds ?? "",
           t.bpm || "",
           t.musical_key || "",
-          meta.sample_rate || 44100,
-          t.audio_format || "wav",
-          t.primary_genre || "Hip-Hop / Rap",
-          meta.artist || "Independent Artist",
+          meta.sample_rate ?? meta.frequency ?? "",
+          t.audio_format || "",
+          t.primary_genre || "",
+          meta.artist || "",
           t.audio_file_url || "",
-          t.sync_ready ? "YES" : "NO",
+          t.sync_ready === null ? "Unknown" : t.sync_ready ? "Marked ready" : "Not marked ready",
           t.completeness_score || 0,
           t.created_at,
         ];
@@ -572,7 +494,7 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
         c.primaryWriter,
         c.publisher,
         c.status,
-        "100.00%",
+        "",
         c.splitSheetStatus,
         timestamp,
       ]),
@@ -774,7 +696,7 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
         "Notes",
       ],
       rows: [
-        ["roy_0001", "DistroKid DSP Statement", `${dateStr.slice(0, 7)}-01`, dateStr, "USD", "ast_roy_01", "Imported", timestamp, "Aggregated automated DSP stream capture"],
+
       ],
     },
     royaltyReconciliation: {
@@ -797,27 +719,7 @@ export function buildMasterCatalogueWorkbook(tracks: CatalogTrack[]): MasterCata
         "Reconciliation Status",
         "Reviewer Notes",
       ],
-      rows: tracks.map((t, idx) => {
-        const num = String(idx + 1).padStart(4, "0");
-        const val = estimateTrackValuation(t);
-        return [
-          `rrc_${num}`,
-          "roy_0001",
-          `line_${num}`,
-          `rec_${num}`,
-          `cmp_${num}`,
-          "ISRC + Title Match",
-          "0.99",
-          "Blended Streaming (Spotify/Apple/YouTube)",
-          "US",
-          Number((t.metadata as any)?.stream_count || 15000),
-          `$${(val.estimatedAnnualRoyaltiesUsd * 1.15).toFixed(2)}`,
-          `$${val.estimatedAnnualRoyaltiesUsd.toFixed(2)}`,
-          "USD",
-          "Matched",
-          "Reconciled via Catana DSP engine",
-        ];
-      }),
+      rows: [],
     },
     splitSheetQueue: {
       tabName: "Split Sheet Queue",

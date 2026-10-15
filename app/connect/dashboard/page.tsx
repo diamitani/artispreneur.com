@@ -28,15 +28,6 @@ interface ProductItem {
   active: boolean;
 }
 
-// useSearchParams() needs a Suspense boundary or the static build fails.
-export default function ConnectDashboardPage() {
-  return (
-    <Suspense fallback={null}>
-      <ConnectDashboardPageContent />
-    </Suspense>
-  );
-}
-
 function ConnectDashboardPageContent() {
   const searchParams = useSearchParams();
   const initialAccountId = searchParams.get("accountId") || "";
@@ -137,6 +128,7 @@ function ConnectDashboardPageContent() {
         text: `Created Connect Account: ${newId}. You can now start onboarding!`,
       });
       fetchStatus(newId);
+      fetchProducts(newId);
     } catch (err) {
       setCreateAccountMsg({
         type: "error",
@@ -313,7 +305,12 @@ function ConnectDashboardPageContent() {
             />
             <button
               onClick={() => {
-                setAccountId(inputAccountId.trim());
+                const target = inputAccountId.trim();
+                setAccountId(target);
+                if (target) {
+                  fetchStatus(target);
+                  fetchProducts(target);
+                }
               }}
               className="px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium transition"
             >
@@ -673,5 +670,17 @@ function ConnectDashboardPageContent() {
 
       </div>
     </div>
+  );
+}
+
+/**
+ * useSearchParams() needs a Suspense boundary so the page can be prerendered
+ * (Next.js missing-suspense-with-csr-bailout).
+ */
+export default function ConnectDashboardPage() {
+  return (
+    <Suspense fallback={null}>
+      <ConnectDashboardPageContent />
+    </Suspense>
   );
 }

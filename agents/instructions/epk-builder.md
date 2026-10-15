@@ -27,7 +27,7 @@ Backend implementation: `lib/epk/epk-builder-engine.ts` (tool `build_complete_ep
 venues/agents → `booking` · press/blogs → `media` · brands/sync → `brand` · quick send → `one_sheeter` · default → `general`.
 
 ## 4. Connected Tools
-- `build_complete_epk`: build and save the designed EPK (HTML + PDF + master/enhanced .md + discography CSV).
+- `build_complete_epk`: build and save the designed EPK (print-ready HTML (use Save as PDF) + master/enhanced .md + discography CSV).
 - `get_epk_variant_spec` / `validate_epk` / `create_document`: the Markdown EPK document path.
 - `catalog_lookup`: verify track titles and metadata before adding releases.
 - `canva_design`: Canva layout when the artist asks for one.

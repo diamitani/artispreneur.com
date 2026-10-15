@@ -144,8 +144,9 @@ export default function DeskCanvas({
           onPointerCancel={() => setDrag(null)}
           className="relative select-none"
           style={{
-            width,
-            height,
+            width: items.length === 0 ? "100%" : width,
+            height: items.length === 0 ? "auto" : height,
+            minHeight: "100%",
             backgroundColor: "var(--ap-bg-muted)",
             backgroundImage: "radial-gradient(circle, rgb(13 13 18 / 0.13) 1px, transparent 1.2px)",
             backgroundSize: "22px 22px",
@@ -177,7 +178,8 @@ export default function DeskCanvas({
           ))}
 
           {items.length === 0 && (
-            <div className="absolute left-1/2 top-[38%] w-[min(92vw,460px)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-card p-6 text-center shadow-ap">
+            <div className="flex justify-center px-4 pb-6 pt-20" data-testid="desk-empty-state">
+            <div className="w-full max-w-[460px] rounded-2xl border border-line bg-card p-6 text-center shadow-ap">
               <span
                 className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl"
                 style={{ background: `${accent}14`, color: accent }}
@@ -200,6 +202,7 @@ export default function DeskCanvas({
                   </button>
                 ))}
               </div>
+            </div>
             </div>
           )}
         </div>

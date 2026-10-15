@@ -261,3 +261,35 @@ export async function sendTeamInviteEmail(
     text: `${inviterName} invited you to join ${workspaceName} as a ${role} on Artispreneur. Sign up at https://artispreneur.com/signup`,
   });
 }
+
+// ---------------------------------------------------------------------------
+// Template: Get Official progress (sent when someone saves /official with their email)
+// ---------------------------------------------------------------------------
+
+export async function sendOfficialProgressEmail(
+  to: string,
+  opts: { doneTitles: string[]; nextTitle: string | null; resumeUrl: string },
+) {
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
+  const doneHtml = opts.doneTitles.length
+    ? opts.doneTitles.map((t) => `<p style="font-size:14px;color:#d4d4d4;margin:0 0 8px;">✅ ${esc(t)}</p>`).join("")
+    : `<p style="font-size:14px;color:#d4d4d4;margin:0;">Nothing checked off yet. Start with your free EIN.</p>`;
+  const next = opts.nextTitle
+    ? `<p style="font-size:16px;color:#a3a3a3;line-height:1.7;margin:0 0 24px;">Your next step: <strong style="color:#fff;">${esc(opts.nextTitle)}</strong></p>`
+    : `<p style="font-size:16px;color:#a3a3a3;line-height:1.7;margin:0 0 24px;">You finished every step. You're officially in business. 🎉</p>`;
+  return sendEmail({
+    to,
+    subject: opts.nextTitle ? `Your next step: ${opts.nextTitle}` : "You're officially in business 🎉",
+    tags: [{ name: "category", value: "get-official" }],
+    html: baseTemplate(`
+      <h1 style="font-size:26px;font-weight:700;color:#fff;margin:0 0 16px;">Your Get Official checklist</h1>
+      <div style="background:#111;border:1px solid #1f1f1f;border-radius:12px;padding:24px;margin-bottom:24px;">${doneHtml}</div>
+      ${next}
+      <a href="${esc(opts.resumeUrl)}" style="display:inline-block;padding:12px 28px;background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;font-size:15px;font-weight:600;text-decoration:none;border-radius:8px;">
+        Pick up where you left off →
+      </a>
+      <p style="font-size:12px;color:#737373;line-height:1.6;margin:24px 0 0;">Your EIN is always free at IRS.gov. Never pay a website for it, and never email your Social Security number to anyone.</p>
+    `),
+    text: `Your Get Official checklist\n\nDone: ${opts.doneTitles.join(", ") || "nothing yet"}\nNext: ${opts.nextTitle ?? "all done"}\n\nPick up where you left off: ${opts.resumeUrl}`,
+  });
+}

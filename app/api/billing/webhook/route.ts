@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { getStripe, getWebhookSecret } from "@/lib/stripe";
+import { isAiPlan } from "@/lib/ai/plans";
 import { resolveSubscriptionTier } from "@/lib/stripe-tiers";
 import { tierForProductSlug } from "@/lib/tiers";
 import { createServiceClient } from "@/lib/supabase/server";
@@ -63,6 +64,32 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid signature." }, { status: 400 });
   }
 
+  // New AI plans have their own durable entitlement. Re-read Stripe for
+  // out-of-order events; retry on DB failure rather than losing grants.
+  try {
+    let aiSubscriptionId: string | null = null;
+    if (event.type.startsWith("customer.subscription.")) aiSubscriptionId = (event.data.object as Stripe.Subscription).id;
+    if (event.type === "checkout.session.completed") {
+      const checkout = event.data.object as Stripe.Checkout.Session;
+      if (isAiPlan(checkout.metadata?.product_slug)) aiSubscriptionId = asStringId(checkout.subscription);
+    }
+    if (aiSubscriptionId && process.env.ARTISPRENEUR_AI_PLANS_ENABLED === "true") {
+      const sub = await stripe.subscriptions.retrieve(aiSubscriptionId);
+      const plan = sub.metadata?.product_slug;
+      const userId = sub.metadata?.user_id;
+      if (isAiPlan(plan)) {
+        if (!userId || !/^[0-9a-f-]{36}$/i.test(userId)) return NextResponse.json({ error: "ai_subscription_identity_missing" }, { status: 500 });
+        const { error } = await createServiceClient().rpc("ai_sync_subscription", {
+          p_user_id: userId, p_plan: plan, p_status: sub.status,
+          p_subscription_id: sub.id, p_customer_id: asStringId(sub.customer),
+          p_created: sub.created,
+        });
+        if (error) return NextResponse.json({ error: "ai_subscription_sync_failed" }, { status: 500 });
+        return NextResponse.json({ received: true });
+      }
+    }
+  } catch { return NextResponse.json({ error: "subscription_sync_unavailable" }, { status: 500 }); }
+
   // --- Idempotency: record the event first ---
   const sb = createServiceClient();
   const { error: idemError } = await sb
@@ -117,11 +144,10 @@ export async function POST(req: NextRequest) {
           const customerId = asStringId(session.customer);
           const subscriptionId = asStringId(session.subscription);
           // product_slug was allowlist-validated at checkout time.
-          const tier = tierForProductSlug(productSlug) ?? "all_access";
-          if (!tierForProductSlug(productSlug)) {
-            console.error(
-              `[billing/webhook] subscription checkout for user ${userId} has unknown product_slug "${productSlug}" — defaulting tier to all_access.`,
-            );
+          const tier = tierForProductSlug(productSlug);
+          if (!tier) {
+            console.error("[billing/webhook] refusing subscription entitlement for unknown product_slug.");
+            break;
           }
           const { error } = await sb
             .from("profiles")

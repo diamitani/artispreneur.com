@@ -6,8 +6,8 @@ Commands:
         Rolling machine-verification pass over `directory_listings` ordered by id.
         Per row: email syntax check, MX check (dnspython if available, else the
         row is left `unchecked`), URL HEAD liveness (10s timeout). Writes
-        `verification_status` + `last_verified_at`; increments `bounce_count`
-        on hard failures. Resumable via --offset; rate-limited via --delay.
+        `verification_status` + `last_verified_at`; never infers email delivery or increments `bounce_count`
+        from DNS or website checks. Resumable via --offset; rate-limited via --delay.
 
     ingest <csv>
         Loads a CSV of directory rows (columns: name, category, city, state,
@@ -247,60 +247,58 @@ def check_url_liveness(url: str) -> tuple[bool, str]:
         req = urllib.request.Request(url, method="HEAD",
                                      headers={"User-Agent": "ArtispreneurDirVerify/1.0"})
         with urllib.request.urlopen(req, timeout=URL_TIMEOUT) as resp:
-            return (200 <= resp.status < 500), f"http-{resp.status}"
+            return (200 <= resp.status < 400), f"http-{resp.status}"
     except urllib.error.HTTPError as exc:
-        # Server responded — it exists; 4xx (incl. 405 HEAD-not-allowed) is not a hard failure.
-        return (exc.code < 500), f"http-{exc.code}"
+        # A response alone is not proof that the intended page exists.
+        return False, f"http-{exc.code}"
     except Exception as exc:
         return False, f"url-fail:{type(exc).__name__}"
 
 
 def verify_row(row: dict) -> tuple[str, int, list[str]]:
-    """Returns (verification_status, bounce_increment, notes).
+    """Machine checks only, never proof of mailbox delivery or an email bounce.
 
-    Status semantics:
-      valid     - email syntax + MX ok, and URL (if any) alive
-      invalid   - email syntax bad, or URL (if any) dead (soft failure)
-      bounced   - hard failure: MX lookup failed for a syntactically valid email
-      unchecked - nothing to check (no email and no URL), or dnspython missing
+    valid: supplied email syntax/MX and supplied website HEAD checks passed.
+    invalid: malformed email/URL or a missing (404/410) website page.
+    unchecked: unavailable/ambiguous DNS or HTTP result, or no inputs.
+    Existing bounced records are preserved; this checker cannot establish one.
+    The increment is always zero. Bounce counts require actual delivery evidence.
     """
+    if row.get("verification_status") == "bounced":
+        return "bounced", 0, ["existing-bounce-status-preserved"]
     email = (row.get("contact_email") or "").strip()
     url = (row.get("url") or "").strip()
     notes: list[str] = []
-    hard_fail = False
-    any_fail = False
+    invalid = False
+    uncertain = False
 
     if email:
         if not check_email_syntax(email):
-            any_fail = True
+            invalid = True
             notes.append("email-syntax")
         else:
-            domain = email.split("@", 1)[1].lower()
-            mx_ok, reason = check_mx(domain)
+            mx_ok, reason = check_mx(email.split("@", 1)[1].lower())
             notes.append(reason)
-            if reason == "no-dnspython":
-                return "unchecked", 0, notes
             if not mx_ok:
-                any_fail = True
-                hard_fail = True  # MX failure on a well-formed address = hard failure
+                uncertain = True
 
     if url:
         url_ok, reason = check_url_liveness(url)
         notes.append(reason)
-        if not url_ok and reason.startswith("url-fail"):
-            any_fail = True
-            hard_fail = True  # host unreachable / DNS dead = hard failure
-        elif not url_ok:
-            any_fail = True  # 5xx or bad-url = soft failure
+        if not url_ok:
+            if reason in {"bad-url", "http-404", "http-410"}:
+                invalid = True
+            else:
+                # HEAD refusals, throttling, auth and outages are not bounces.
+                uncertain = True
 
     if not email and not url:
         return "unchecked", 0, ["no-contact-info"]
-
-    if any_fail:
-        if hard_fail:
-            return "bounced", 1, notes
+    if invalid:
         return "invalid", 0, notes
-    return "valid", 0, notes  # valid -> no bounce increment
+    if uncertain:
+        return "unchecked", 0, notes
+    return "valid", 0, notes
 
 
 # --------------------------------------------------------------------------
@@ -342,7 +340,8 @@ def cmd_verify(args) -> None:
         offset += len(rows)
         if len(rows) < limit:
             break
-    print(f"\nVerified {done} rows: " + ", ".join(f"{k}={v}" for k, v in counts.items()))
+    print("Checks do not prove mailbox delivery, contact ownership, or email bounces.")
+    print(f"\nChecked {done} rows: " + ", ".join(f"{k}={v}" for k, v in counts.items()))
     if dry_run:
         print("(dry-run: no writes performed)")
 
@@ -479,7 +478,7 @@ def build_parser() -> argparse.ArgumentParser:
                    help="Default source label for rows missing one.")
     g.set_defaults(func=cmd_ingest)
 
-    r = sub.add_parser("report", help="Verification health report by category.")
+    r = sub.add_parser("report", help="Machine-check health report by category.")
     r.set_defaults(func=cmd_report)
 
     return p

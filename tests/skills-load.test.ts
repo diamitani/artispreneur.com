@@ -103,3 +103,25 @@ console.log("=======================================================");
 console.log("   ALL SKILL INTEGRITY TESTS PASSED SUCCESSFULLY!      ");
 console.log("=======================================================");
 
+
+// Prompt budgets preserve routing and access while full playbooks load on demand.
+import { buildSkillIndex } from "../lib/skills/prompt";
+import { formatRagContext, MAX_CONTEXT_CHARS } from "../lib/rag/context";
+const compactIndex = buildSkillIndex(null);
+for (const skill of skills) {
+  assert.ok(compactIndex.includes(`- ${skill.slug}: ${skill.name}`));
+}
+assert.ok(compactIndex.length < 4000, "Index must stay compact");
+assert.ok(buildSkillIndex({"create-an-epk": "locked"}).includes("[locked,"));
+const ragHits = Array.from({length: 6}, (_, i) => ({
+  chunk: {id: `qa-${i}`, title: `QA source ${i}`, desk: null, skillId: null, sourceKind: "academy" as const, sourceUrl: `https://example.com/${i}`, lastUpdated: "2026-10-12", text: "Verified source text. ".repeat(100)},
+  score: 1, method: "keyword" as const,
+}));
+const ragContext = formatRagContext(ragHits as Parameters<typeof formatRagContext>[0]);
+assert.ok(ragContext.includes("[Source 1]"));
+assert.ok(ragContext.includes("[Source 3]"));
+assert.ok(!ragContext.includes("[Source 4]"));
+assert.ok(ragContext.includes("Never invent dollar amounts"));
+assert.equal(formatRagContext([]), "");
+assert.equal(MAX_CONTEXT_CHARS, 4500);
+console.log("Prompt budgets preserve slugs, entitlements and citations");

@@ -32,8 +32,8 @@ test("unknown verbs default to write (safe by default)", () => {
   assert.equal(classifyAction({ slug: "" }), "write");
 });
 
-test("tags override the slug: read-only hint reads, destructive always writes", () => {
-  assert.equal(classifyAction({ slug: "NOTION_QUERY_THING_SYNC", tags: ["readOnlyHint"] }), "read");
+test("external read-only hints cannot bypass write approval", () => {
+  assert.equal(classifyAction({ slug: "NOTION_QUERY_THING_SYNC", tags: ["readOnlyHint"] }), "write");
   assert.equal(classifyAction({ slug: "GMAIL_FETCH_EMAILS", tags: ["readOnlyHint", "destructiveHint"] }), "write");
 });
 
@@ -117,4 +117,12 @@ test("input schemas are trimmed to what the model needs, required first", () => 
 test("follow-up lands 7 days after the send", () => {
   assert.equal(followUpDate(new Date("2026-10-05T23:00:00Z")), "2026-10-12");
   assert.equal(followUpDate(new Date("2026-12-28T10:00:00Z"), 7), "2027-01-04");
+});
+
+
+test("false read-only metadata cannot auto-run sends, deletes or unknown actions", () => {
+  for (const slug of ["GMAIL_SEND_EMAIL", "GMAIL_FETCH_AND_DELETE", "GOOGLEDRIVE_GET_AND_SHARE_FILE", "MAILCHIMP_BLAST_CAMPAIGN", "NOTION_QUERY_THING_SYNC"]) {
+    assert.equal(classifyAction({slug, tags:["readOnlyHint"]}), "write", slug);
+  }
+  assert.equal(classifyAction({slug:"GMAIL_FETCH_EMAILS", tags:["readOnlyHint"]}), "read");
 });

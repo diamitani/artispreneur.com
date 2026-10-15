@@ -6,6 +6,7 @@ import type { LibraryItem, LibraryKind } from "@/lib/library/map";
 import ArtistProfileClient from "@/components/profile/ArtistProfileClient";
 import AsanaProjectWorkspace from "@/components/projects/AsanaProjectWorkspace";
 import ContactsClient from "@/components/contacts/ContactsClient";
+import SubmissionsClient from "@/components/submissions/SubmissionsClient";
 import { EmptyState, PageHeader, TabLinks } from "@/components/console/kit";
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ const TABS = [
   { id: "record", label: "Artist record" },
   { id: "projects", label: "Projects" },
   { id: "contacts", label: "Contacts" },
+  { id: "submissions", label: "Submissions" },
   { id: "catalog", label: "Catalog" },
 ] as const;
 
@@ -51,6 +53,7 @@ export default async function WorkspacePage({ searchParams }: { searchParams: { 
       {tab === "record" && <ArtistProfileClient />}
       {tab === "projects" && <AsanaProjectWorkspace />}
       {tab === "contacts" && <ContactsClient />}
+      {tab === "submissions" && <SubmissionsClient />}
       {tab === "catalog" && (
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
           <EmptyState

@@ -91,6 +91,8 @@ export async function checkRostrSkillAccess(
 ): Promise<{ allowed: boolean; reason: RostrAccessReason }> {
   const { hasPurchase, hasTierAtLeast, getPreviewsLeft } = await import("@/lib/entitlements");
   if (contract.availability !== "queued_only") return { allowed: false, reason: "none" };
+  const { aiAllowance } = await import("@/lib/ai/entitlement");
+  if (process.env.ARTISPRENEUR_AI_PLANS_ENABLED === "true" && await aiAllowance(userId) > 0) return { allowed: true, reason: "subscription" };
   if (await hasTierAtLeast(sb, userId, "all_access")) return { allowed: true, reason: "subscription" };
   if (contract.kind === "internal") return { allowed: false, reason: "none" };
   const product = getProduct(contract.id);
