@@ -345,20 +345,8 @@ export function DirectoryClient({
   if (category !== "All") activeFilters.push({ key: "category", label: category, onClear: () => setCategory("All") });
   if (state !== "All") activeFilters.push({ key: "state", label: state, onClear: () => setState("All") });
   if (genre !== "All") activeFilters.push({ key: "genre", label: genre, onClear: () => setGenre("All") });
-  if (verifiedOnly) activeFilters.push({ key: "verified", label: "Verified only", onClear: () => setVerifiedOnly(false) });
+  if (verifiedOnly) activeFilters.push({ key: "verified", label: "Source-marked only", onClear: () => setVerifiedOnly(false) });
   if (vStatus !== "All") activeFilters.push({ key: "vstatus", label: `Status: ${vStatus}`, onClear: () => setVStatus("All") });
-  if (debouncedQuery)
-    activeFilters.push({ key: "q", label: `“${debouncedQuery}”`, onClear: () => setQuery("") });
-  if (category !== "All")
-    activeFilters.push({ key: "category", label: category, onClear: () => setCategory("All") });
-  if (state !== "All")
-    activeFilters.push({ key: "state", label: state, onClear: () => setState("All") });
-  if (genre !== "All")
-    activeFilters.push({ key: "genre", label: genre, onClear: () => setGenre("All") });
-  if (verifiedOnly)
-    activeFilters.push({ key: "verified", label: "Source-marked only", onClear: () => setVerifiedOnly(false) });
-  if (vStatus !== "All")
-    activeFilters.push({ key: "vstatus", label: `Status: ${vStatus}`, onClear: () => setVStatus("All") });
 
   const clearAllFilters = () => {
     setQuery("");
@@ -391,116 +379,6 @@ export function DirectoryClient({
         <p className={railLabel}>Category</p>
         <ul className="space-y-0.5">
           <li>
-  return (
-    <div>
-      <p className="mb-4 text-sm text-ink-soft">
-        Source-marked is an imported flag, not independent verification. Machine
-        checks do not prove contact ownership or email delivery. Legacy bounced
-        statuses may reflect DNS or website failures, not an actual email bounce.
-      </p>
-      {/* Prominent search */}
-      <div className="rounded-ap border border-line bg-card p-6 shadow-ap">
-        <label htmlFor="directory-search" className="sr-only">
-          Search the directory
-        </label>
-        <input
-          id="directory-search"
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search the Rolodex — venue, blog, curator, city…"
-          className="w-full rounded-ap border border-line bg-bg px-5 py-4 text-lg text-ink placeholder:text-ink-faint focus:border-brand focus:outline-none"
-        />
-        {/* Faceted filters */}
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label htmlFor="filter-category" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-ink-faint">
-              Category
-            </label>
-            <select id="filter-category" value={category} onChange={(e) => setCategory(e.target.value)} className={selectClass}>
-              <option value="All">All categories</option>
-              {facets.categories.map((c) => (
-                <option key={c.value} value={c.value}>
-                  {c.value} ({c.count.toLocaleString()})
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="filter-state" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-ink-faint">
-              State / region
-            </label>
-            <select id="filter-state" value={state} onChange={(e) => setState(e.target.value)} className={selectClass}>
-              <option value="All">All regions</option>
-              {facets.states.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.value} ({s.count.toLocaleString()})
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="filter-genre" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-ink-faint">
-              Genre
-            </label>
-            <select id="filter-genre" value={genre} onChange={(e) => setGenre(e.target.value)} className={selectClass}>
-              <option value="All">All genres</option>
-              {facets.genres.slice(0, 60).map((g) => (
-                <option key={g.value} value={g.value}>
-                  {g.value} ({g.count.toLocaleString()})
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="filter-vstatus" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-ink-faint">
-              Machine-check status
-            </label>
-            <select id="filter-vstatus" value={vStatus} onChange={(e) => setVStatus(e.target.value)} className={selectClass}>
-              <option value="All">Any status</option>
-              <option value="valid">Valid</option>
-              <option value="unchecked">Unchecked</option>
-              <option value="invalid">Invalid</option>
-              <option value="bounced">Legacy bounced status</option>
-            </select>
-          </div>
-        </div>
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setVerifiedOnly((v) => !v)}
-            aria-pressed={verifiedOnly}
-            className={cn(
-              "rounded-ap border px-4 py-2.5 text-sm font-medium transition-colors",
-              verifiedOnly
-                ? "border-gold bg-gold-soft text-ink"
-                : "border-line bg-bg text-ink-soft hover:border-gold",
-            )}
-          >
-            Source-marked only
-          </button>
-          <button
-            type="button"
-            onClick={exportCsv}
-            className="rounded-ap bg-ink px-4 py-2.5 text-sm font-semibold text-bg transition-colors hover:bg-brand"
-          >
-            Export CSV
-          </button>
-          <span className="text-xs text-ink-faint" aria-live="polite">
-            {savedList.length > 0 ? `${savedList.length} saved on this page · ` : ""}
-            {exportMsg}
-          </span>
-        </div>
-        <p className="mt-3 text-xs text-ink-faint">Browse and search stay free ({DIRECTORY_TOTAL_LABEL}+ listings). Sign in for contacts and CSV at no extra cost.</p>
-</div>
-
-      {/* Active filter chips */}
-      {activeFilters.length > 0 && (
-        <div className="mt-4 flex flex-wrap items-center gap-2" aria-live="polite">
-          <span className="text-xs font-semibold uppercase tracking-wider text-ink-faint">
-            Filters
-          </span>
-          {activeFilters.map((f) => (
             <button
               type="button"
               onClick={() => setCategory("All")}
@@ -566,13 +444,13 @@ export function DirectoryClient({
       </div>
 
       <div>
-        <label htmlFor="filter-vstatus" className={railLabel}>Email status</label>
+        <label htmlFor="filter-vstatus" className={railLabel}>Machine-check status</label>
         <select id="filter-vstatus" value={vStatus} onChange={(e) => setVStatus(e.target.value)} className={selectClass}>
           <option value="All">Any status</option>
           <option value="valid">Valid</option>
           <option value="unchecked">Unchecked</option>
           <option value="invalid">Invalid</option>
-          <option value="bounced">Bounced</option>
+          <option value="bounced">Legacy bounced status</option>
         </select>
       </div>
 
@@ -585,7 +463,7 @@ export function DirectoryClient({
       >
         <span className="inline-flex items-center gap-2">
           <SealCheck className="h-4 w-4 text-gold-ink" weight="fill" aria-hidden />
-          Verified only
+          Source-marked only
         </span>
         <span
           className={cn(
@@ -636,6 +514,11 @@ export function DirectoryClient({
 
       {/* ---------- Main column ---------- */}
       <section className="min-w-0 space-y-3" aria-label="Directory results">
+        <p className="text-sm text-ink-soft">
+          Source-marked is an imported flag, not independent verification. Machine
+          checks do not prove contact ownership or email delivery. Legacy bounced
+          statuses may reflect DNS or website failures, not an actual email bounce.
+        </p>
         {/* Toolbar */}
         <div className="rounded-2xl border border-line bg-card p-3 shadow-sm">
           <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
@@ -844,52 +727,6 @@ export function DirectoryClient({
                           <Star className="h-5 w-5" weight={saved.has(r.id) ? "fill" : "regular"} aria-hidden />
                         </button>
                       </div>
-      {view === "cards" ? (
-        /* Card grid */
-        <div className="mt-4">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {results.map((r) => (
-              <article
-                key={r.id}
-                className="flex flex-col rounded-ap border border-line bg-card p-5 shadow-ap transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-lg"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <span
-                    className={cn(
-                      "rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider",
-                      categoryStyle(r.category),
-                    )}
-                  >
-                    {canonicalCategory(r.category)}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => toggleSaved(r.id)}
-                    aria-label={saved.has(r.id) ? `Remove ${r.name} from saved` : `Save ${r.name}`}
-                    aria-pressed={saved.has(r.id)}
-                    className={cn(
-                      "text-xl leading-none transition-colors",
-                      saved.has(r.id) ? "text-gold-ink" : "text-ink-faint hover:text-gold-ink",
-                    )}
-                  >
-                    ★
-                  </button>
-                </div>
-
-                <h3 className="mt-3 font-display text-lg font-bold leading-snug text-ink">
-                  <Link href={`${basePath}/${r.id}`} className="hover:text-brand hover:underline">
-                    {r.name}
-                  </Link>
-                </h3>
-
-                <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                  {r.verified && (
-                    <span className="rounded-full bg-gold-soft px-2 py-0.5 font-semibold text-ink">
-                      Source-marked
-                    </span>
-                  )}
-                  <span className="text-ink-faint">{locationOf(r)}</span>
-                </div>
 
                       <div className="mt-3 flex flex-wrap items-center gap-1.5">
                         <span
@@ -902,7 +739,7 @@ export function DirectoryClient({
                         </span>
                         {r.verified && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-gold-soft px-2 py-0.5 text-[11px] font-semibold text-gold-ink">
-                            <SealCheck className="h-3 w-3" weight="fill" aria-hidden /> Verified
+                            <SealCheck className="h-3 w-3" weight="fill" aria-hidden /> Source-marked
                           </span>
                         )}
                         {r.genre?.slice(0, 2).map((g) => (
@@ -935,149 +772,6 @@ export function DirectoryClient({
                     </div>
                   </article>
                 </li>
-                  )}
-                </div>
-
-                <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-4">
-                  {tier === "paid" ? (
-                    <span className="min-w-0 truncate text-xs text-ink-soft">
-                      {r.contact_email ?? r.contact_phone ?? "—"}
-                    </span>
-                  ) : (
-                    <Link
-                      href="/signup?next=/directory"
-                      className="text-xs font-semibold text-brand hover:underline"
-                    >
-                      🔒 Sign in for contacts
-                    </Link>
-                  )}
-                  <Link
-                    href={`${basePath}/${r.id}`}
-                    className="shrink-0 text-xs font-semibold text-ink-soft hover:text-brand"
-                  >
-                    Details →
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-          {!loading && results.length === 0 && (
-            <p className="rounded-ap border border-line bg-card p-8 text-center text-ink-soft">
-              Nothing matches. Loosen a filter or two — the Rolodex is deep.
-            </p>
-          )}
-          {loading && (
-            <p className="rounded-ap border border-line bg-card p-8 text-center text-ink-soft">
-              Searching the Rolodex…
-            </p>
-          )}
-        </div>
-      ) : (
-        /* Sortable table */
-        <div className="mt-4 overflow-x-auto rounded-ap border border-line bg-card shadow-ap">
-          <table className="w-full min-w-[880px] text-left text-sm">
-            <thead>
-              <tr className="border-b border-line bg-elevated text-xs uppercase tracking-wider text-ink-faint">
-                <th className="w-10 px-4 py-3">
-                  <input
-                    type="checkbox"
-                    aria-label="Select all visible listings"
-                    checked={results.length > 0 && selected.size === results.length}
-                    onChange={toggleAll}
-                    className="size-4 accent-[#c0272d]"
-                  />
-                </th>
-                <th className="px-4 py-3">
-                  <button type="button" onClick={() => toggleSort("name")} className="font-semibold hover:text-brand">
-                    Name{sortIndicator("name")}
-                  </button>
-                </th>
-                <th className="px-4 py-3">
-                  <button type="button" onClick={() => toggleSort("category")} className="font-semibold hover:text-brand">
-                    Category{sortIndicator("category")}
-                  </button>
-                </th>
-                <th className="px-4 py-3">
-                  <button type="button" onClick={() => toggleSort("city")} className="font-semibold hover:text-brand">
-                    Location{sortIndicator("city")}
-                  </button>
-                </th>
-                <th className="px-4 py-3">Contact</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="w-16 px-4 py-3 text-right">Save</th>
-              </tr>
-            </thead>
-            <tbody>
-              {results.map((r) => (
-                <tr key={r.id} className="border-b border-line last:border-0 hover:bg-muted/50">
-                  <td className="px-4 py-3">
-                    <input
-                      type="checkbox"
-                      aria-label={`Select ${r.name}`}
-                      checked={selected.has(r.id)}
-                      onChange={() => toggleSelected(r.id)}
-                      className="size-4 accent-[#c0272d]"
-                    />
-                  </td>
-                  <td className="px-4 py-3 font-semibold text-ink">
-                    <Link href={`${basePath}/${r.id}`} className="hover:text-brand hover:underline">
-                      {r.name}
-                    </Link>
-                    {r.verified && (
-                      <span className="ml-2 rounded-full bg-gold-soft px-2 py-0.5 text-xs font-semibold text-ink">
-                        Source-marked
-                      </span>
-                    )}
-                    {r.description && (
-                      <span className="mt-1 line-clamp-2 block max-w-xs text-xs font-normal text-ink-faint">
-                        {r.description}
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-ink-soft">{canonicalCategory(r.category)}</td>
-                  <td className="px-4 py-3 text-ink-soft">{locationOf(r)}</td>
-                  <td className="px-4 py-3 text-xs">
-                    {tier === "paid" ? (
-                      <span className="block max-w-[220px] break-words text-ink-soft">
-                        {r.contact_email && <span className="block">{r.contact_email}</span>}
-                        {r.contact_phone && <span className="block">{r.contact_phone}</span>}
-                        {!r.contact_email && !r.contact_phone && <span className="text-ink-faint">—</span>}
-                      </span>
-                    ) : (
-                      <Link
-                        href="/signup?next=/directory"
-                        className="font-semibold text-brand hover:underline"
-                      >
-                        🔒 Sign in
-                      </Link>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-ink-faint">
-                    <span className={cn(
-                      "rounded-full px-2 py-0.5 font-medium",
-                      r.verification_status === "valid" && "bg-green-100 text-green-800",
-                      r.verification_status === "bounced" && "bg-red-100 text-red-800",
-                      r.verification_status === "invalid" && "bg-red-100 text-red-800",
-                      r.verification_status === "unchecked" && "bg-elevated text-ink-faint",
-                    )}>
-                      {r.verification_status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => toggleSaved(r.id)}
-                      aria-label={saved.has(r.id) ? `Remove ${r.name} from saved` : `Save ${r.name}`}
-                      aria-pressed={saved.has(r.id)}
-                      className={cn(
-                        "text-xl transition-colors",
-                        saved.has(r.id) ? "text-gold-ink" : "text-ink-faint hover:text-gold-ink",
-                      )}
-                    >
-                      ★
-                    </button>
-                  </td>
-                </tr>
               ))}
             </ul>
           ) : (
@@ -1146,7 +840,7 @@ export function DirectoryClient({
                                     {r.name}
                                   </Link>
                                   {r.verified && (
-                                    <SealCheck className="h-4 w-4 shrink-0 text-gold-ink" weight="fill" aria-label="Verified" />
+                                    <SealCheck className="h-4 w-4 shrink-0 text-gold-ink" weight="fill" aria-label="Source-marked" />
                                   )}
                                 </p>
                                 <p className="mt-0.5 line-clamp-1 max-w-xs text-xs text-ink-faint">
@@ -1301,4 +995,4 @@ export function DirectoryClient({
       </section>
     </div>
   );
-                      }
+}
