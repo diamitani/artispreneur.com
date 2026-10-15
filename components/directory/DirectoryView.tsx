@@ -1,7 +1,8 @@
 import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 import Link from "next/link";
-import { SectionHeading } from "@/components/marketing/SectionHeading";
-import { DirectoryCategoryGrid } from "@/components/marketing/DirectoryCategoryGrid";
+import { DirectoryHero } from "@/components/directory/DirectoryHero";
+import { DirectoryTabs } from "@/components/directory/DirectoryTabs";
+import { FreeResourcesStrip } from "@/components/directory/FreeResourcesStrip";
 import { DirectoryClient } from "@/components/directory/DirectoryClient";
 import HumanServicesStub from "@/components/directory/HumanServicesStub";
 import {
@@ -10,7 +11,8 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { getDirectoryFacets, searchDirectory } from "@/lib/directory";
-import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
+import { DIRECTORY_CATEGORY_CARDS, DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
+import { FREE_RESOURCES } from "@/lib/artist-resources";
 
 export type DirectoryAccessTier = "public" | "paid";
 
@@ -73,70 +75,40 @@ export async function DirectoryView({ category, inApp = false }: { category?: st
     unavailable = true;
   }
 
-  const badge = tier === "paid" ? "Contacts + CSV included" : "Sign in for contacts + CSV";
+  const signedIn = tier === "paid";
 
   return (
-    <div className={inApp ? "mx-auto max-w-7xl px-4 py-8 sm:px-6" : "mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16"}>
-      {/* Directory Switcher Bar (public only — the artist roster is a public page) */}
-      {!inApp && (
-      <div className="mb-8 flex items-center justify-between border-b border-line pb-4">
-        {ARTIST_DIRECTORY_LISTED ? (
-          <div className="flex items-center rounded-ap border border-line bg-muted/60 p-1">
-            <Link
-              href="/directory"
-              className="rounded-ap bg-card px-4 py-2 text-xs font-bold text-ink shadow-ap transition-colors"
-            >
-              Industry Contacts ({DIRECTORY_TOTAL_LABEL}+)
-            </Link>
-            <Link
-              href="/artists"
-              className="rounded-ap px-4 py-2 text-xs font-semibold text-ink-soft transition-colors hover:text-ink"
-            >
-              Independent Artist Roster & EPKs
-            </Link>
-          </div>
-        ) : (
-          <span className="text-xs font-bold text-ink">Industry Contacts ({DIRECTORY_TOTAL_LABEL}+)</span>
-        )}
-        <Link
-          href="/app/epk"
-          className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline"
-        >
-          <span>Build your EPK →</span>
-        </Link>
-      </div>
-      )}
-
-      <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <SectionHeading
-          eyebrow="Industry directory"
-          title="The industry Rolodex — built to search."
-          sub={`One of the largest music-industry contact graphs available to independent artists: ${DIRECTORY_TOTAL_LABEL}+ venues, studios, curators, press, radio, and blogs. Filter like a data platform. Browse free. Sign in for contacts + CSV at no extra cost.`}
-          className="max-w-3xl"
-        />
-        <div className="flex shrink-0 flex-col gap-3 sm:flex-row lg:flex-col lg:items-end">
-          <div className="flex flex-wrap gap-2 text-sm">
-            {[`${DIRECTORY_TOTAL_LABEL}+ listings`, "Search & filters", badge].map(
-              (s) => (
-                <span
-                  key={s}
-                  className="rounded-full border border-line bg-card px-3 py-1.5 font-medium text-ink-soft shadow-sm"
-                >
-                  {s}
-                </span>
-              ),
-            )}
-          </div>
-          <Link href={tier === "paid" ? "/app/desks" : "/signup?next=/directory"} className="inline-flex items-center justify-center rounded-ap bg-ink px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand">
-            {tier === "paid" ? "Open Workspace teams →" : "Sign up free for contacts + CSV →"}
+    <div className={inApp ? "mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6" : "mx-auto max-w-7xl space-y-5 px-4 py-10 sm:px-6 sm:py-14"}>
+      <DirectoryHero
+        eyebrow="Industry directory"
+        title="Every door you could knock on — in one searchable list."
+        sub={`${DIRECTORY_TOTAL_LABEL}+ venues, studios, curators, press, radio and blogs. Filter like a CRM, save the ones that fit, and ${
+          signedIn ? "export contacts as CSV." : "sign in for contacts + CSV at no extra cost."
+        }`}
+        stats={[
+          { label: "Industry listings", value: `${DIRECTORY_TOTAL_LABEL}+` },
+          { label: "Featured categories", value: String(DIRECTORY_CATEGORY_CARDS.length) },
+          { label: "Free resources", value: String(FREE_RESOURCES.length), hint: "Free or free to start" },
+          { label: "Your access", value: signedIn ? "Full" : "Browse", hint: signedIn ? "Contacts + CSV included" : "Sign in for contacts + CSV" },
+        ]}
+        action={
+          <Link
+            href={signedIn ? "/app/desks" : "/signup?next=/directory"}
+            className="inline-flex items-center rounded-lg bg-gold px-4 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-white"
+          >
+            {signedIn ? "Open Workspace teams →" : "Sign up free for contacts + CSV →"}
           </Link>
-        </div>
-      </div>
+        }
+      />
 
-      <DirectoryCategoryGrid className="mb-12" basePath={basePath} />
+      <DirectoryTabs
+        basePath={basePath}
+        active="contacts"
+        rosterHref={!inApp && ARTIST_DIRECTORY_LISTED ? "/artists" : undefined}
+      />
 
       {unavailable ? (
-        <p className="mb-10 rounded-ap border border-line bg-muted/60 px-4 py-6 text-center text-sm text-ink-soft" role="status">
+        <p className="rounded-2xl border border-line bg-card px-4 py-6 text-center text-sm text-ink-soft" role="status">
           The directory is temporarily unavailable. Please try again in a few minutes.
         </p>
       ) : (
@@ -149,6 +121,8 @@ export async function DirectoryView({ category, inApp = false }: { category?: st
           basePath={basePath}
         />
       )}
+
+      <FreeResourcesStrip basePath={basePath} />
 
       <HumanServicesStub />
     </div>

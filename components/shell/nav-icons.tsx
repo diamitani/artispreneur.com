@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  AddressBook,
   GearSix,
   House,
   Robot,
@@ -14,6 +15,7 @@ import type { SectionId } from "@/lib/ia";
 export const SECTION_ICONS: Record<SectionId, Icon> = {
   home: House,
   vault: Vault,
+  directory: AddressBook,
   shop: Storefront,
   agents: Robot,
 };
