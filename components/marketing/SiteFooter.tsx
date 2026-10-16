@@ -2,6 +2,7 @@ import Link from "next/link";
 import { TAGLINE } from "@/lib/content";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { BrandLockup } from "@/components/ui/primitives";
+import { NewsletterSignup } from "@/components/marketing/NewsletterSignup";
 import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 
 const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: string }> }> = [
@@ -54,6 +55,9 @@ export function SiteFooter() {
             Your music career, organized in one place. Contracts, press kits, lessons and contacts for independent
             artists.
           </p>
+          <div className="mt-6">
+            <NewsletterSignup />
+          </div>
         </div>
         {COLUMNS.map((col) => (
           <div key={col.heading}>
