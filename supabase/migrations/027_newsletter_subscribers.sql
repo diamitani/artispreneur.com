@@ -25,6 +25,10 @@ alter table public.newsletter_subscribers
   add column if not exists status text not null default 'subscribed';
 alter table public.newsletter_subscribers
   add column if not exists unsubscribe_token text not null default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+alter table public.newsletter_subscribers
+  add column if not exists created_at timestamptz not null default now();
+alter table public.newsletter_subscribers
+  add column if not exists updated_at timestamptz not null default now();
 do $$
 begin
   if not exists (
