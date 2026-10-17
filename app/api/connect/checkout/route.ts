@@ -1,22 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createDirectChargeCheckoutSession, getStripeClient } from "@/lib/stripe-connect";
+import { directChargeFeeCents } from "@/lib/connect-authorization";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
  * Zod schema for direct charge checkout.
+ *
+ * The buyer only picks what to buy. Price, product name and the platform fee
+ * all come from the creator's Stripe price, so a buyer can't set their own
+ * amount or zero out the platform fee. Unknown fields are stripped.
  */
 const DirectCheckoutSchema = z.object({
   accountId: z.string().startsWith("acct_", "Valid connected account ID required"),
-  priceId: z.string().optional(),
-  productName: z.string().optional(),
-  unitAmountCents: z.number().int().positive().optional(),
-  currency: z.string().length(3).default("usd"),
-  quantity: z.number().int().positive().default(1),
-  // Platform fee percentage or specific amount in cents (defaults to 10% platform application fee)
-  applicationFeeAmountCents: z.number().int().nonnegative().optional(),
+  priceId: z.string().startsWith("price_", "Valid price ID required").optional(),
+  quantity: z.number().int().positive().max(10).default(1),
   customerEmail: z.string().email().optional(),
 });
 
@@ -47,16 +47,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const {
-      accountId,
-      priceId,
-      productName,
-      unitAmountCents,
-      currency,
-      quantity,
-      applicationFeeAmountCents,
-      customerEmail,
-    } = parsed.data;
+    const { accountId, priceId, quantity, customerEmail } = parsed.data;
 
     const stripe = getStripeClient();
     if (!stripe) {
@@ -69,13 +60,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Default application fee: 10% of transaction amount or specified fee
-    const feeInCents =
-      applicationFeeAmountCents !== undefined
-        ? applicationFeeAmountCents
-        : unitAmountCents
-        ? Math.round(unitAmountCents * quantity * 0.1) // 10% platform fee
-        : 100; // $1.00 fallback fee
+    if (!priceId) {
+      return NextResponse.json({ error: "Choose a product to buy." }, { status: 422 });
+    }
+
+    // Read the real price from the creator's account; the fee is derived from it.
+    let price;
+    try {
+      price = await stripe.prices.retrieve(priceId, {}, { stripeAccount: accountId });
+    } catch {
+      return NextResponse.json({ error: "That product is not available." }, { status: 404 });
+    }
+    if (!price.active || price.type !== "one_time" || price.unit_amount == null) {
+      return NextResponse.json({ error: "That product is not available." }, { status: 404 });
+    }
+    const feeInCents = directChargeFeeCents(price.unit_amount, quantity);
 
     const origin = req.nextUrl.origin;
     const successUrl = `${origin}/connect/storefront/${accountId}/success?session_id={CHECKOUT_SESSION_ID}`;
@@ -84,9 +83,6 @@ export async function POST(req: NextRequest) {
     const session = await createDirectChargeCheckoutSession({
       accountId,
       priceId,
-      productName,
-      unitAmountCents,
-      currency,
       quantity,
       applicationFeeAmountCents: feeInCents,
       successUrl,

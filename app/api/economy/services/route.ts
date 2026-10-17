@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { SEED_MARKETPLACE_SERVICES, ArtistServiceItem, ServiceCategory } from "@/lib/artist-economy";
+import { ArtistServiceItem, ServiceCategory } from "@/lib/artist-economy";
 import { createServiceClient, getRequestUser } from "@/lib/supabase/server";
+import { requireConnectOwner } from "@/lib/stripe-connect-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -71,18 +72,16 @@ export async function GET(req: NextRequest) {
           requirementsPrompt: d.requirements_prompt,
           splitSheetPercentage: d.split_sheet_percentage ? Number(d.split_sheet_percentage) : 0,
           location: d.location,
-          rating: 5.0,
-          reviewCount: 1,
           isActive: d.is_active,
           createdAt: d.created_at,
         }));
       }
     } catch (err) {
-      console.warn("[api/economy/services] DB fetch fallback to seed catalog:", err);
+      console.warn("[api/economy/services] DB fetch failed:", err);
     }
 
-    // Combine live services with seed marketplace catalog
-    let allServices: ArtistServiceItem[] = [...liveServices, ...SEED_MARKETPLACE_SERVICES];
+    // Only real, active listings. No sample sellers or invented ratings in public.
+    let allServices: ArtistServiceItem[] = liveServices;
 
     // Filter by category
     if (category) {
@@ -125,7 +124,10 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const user = await getRequestUser();
-    const userId = user?.id || "demo-creator-artispreneur";
+    if (!user) {
+      return NextResponse.json({ error: "Sign in to list a service." }, { status: 401 });
+    }
+    const userId = user.id;
 
     let body;
     try {
@@ -143,6 +145,10 @@ export async function POST(req: NextRequest) {
     }
 
     const data = parsed.data;
+
+    // Payouts go to this account, so the seller must own it.
+    const access = await requireConnectOwner(data.stripeAccountId);
+    if (!access.allowed) return NextResponse.json({ error: access.error }, { status: access.status });
 
     const sb = createServiceClient();
     const { data: inserted, error } = await sb
@@ -172,17 +178,7 @@ export async function POST(req: NextRequest) {
 
     if (error) {
       console.warn("[api/economy/services POST] DB insert failed:", error.message);
-      // Return mock response for local testing if DB not connected
-      return NextResponse.json({
-        success: true,
-        service: {
-          id: "srv_local_" + Date.now(),
-          userId,
-          ...data,
-          isActive: true,
-          createdAt: new Date().toISOString(),
-        },
-      });
+      return NextResponse.json({ error: "Could not save your listing. Try again in a moment." }, { status: 502 });
     }
 
     return NextResponse.json({

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { connectAccess } from "../lib/connect-authorization";
+import { connectAccess, directChargeFeeCents } from "../lib/connect-authorization";
 
 test("Connect ownership denies anonymous, unknown, cross-user and failed mappings", () => {
   assert.deepEqual(connectAccess(null, "owner"), { allowed: false, status: 401, error: "Authentication required." });
@@ -45,4 +45,40 @@ test("accounts and status have no demo or fake success fallback", () => {
   const status = readFileSync("app/api/connect/accounts/[accountId]/status/route.ts", "utf8");
   assert.ok(!status.includes("Offline Mock"));
   assert.ok(!status.includes("artist@artispreneur.com"));
+});
+
+test("creating products on a connected account requires its owner", () => {
+  const source = readFileSync("app/api/connect/products/route.ts", "utf8");
+  const post = source.slice(source.indexOf("export async function POST"), source.indexOf("export async function GET"));
+  assert.ok(post.includes("await requireConnectOwner(accountId)"));
+  assert.ok(post.indexOf("await requireConnectOwner(accountId)") < post.indexOf("const stripe = getStripeClient()"));
+  assert.ok(post.includes("if (!access.allowed) return"));
+});
+
+test("storefront checkout takes price and platform fee from Stripe, never the buyer", () => {
+  assert.equal(directChargeFeeCents(1000, 1), 100);
+  assert.equal(directChargeFeeCents(2999, 3), 900);
+  const source = readFileSync("app/api/connect/checkout/route.ts", "utf8");
+  for (const forbidden of ["applicationFeeAmountCents: z", "unitAmountCents", "productName"]) assert.ok(!source.includes(forbidden), forbidden);
+  assert.match(source, /stripe\.prices\.retrieve\(priceId, \{\}, \{ stripeAccount: accountId \}\)/);
+  assert.match(source, /directChargeFeeCents\(price\.unit_amount, quantity\)/);
+});
+
+test("marketplace listings need a signed-in seller who owns the payout account", () => {
+  const source = readFileSync("app/api/economy/services/route.ts", "utf8");
+  const post = source.slice(source.indexOf("export async function POST"));
+  assert.ok(!post.includes("demo-creator-artispreneur"));
+  assert.ok(!post.includes("srv_local_"));
+  assert.ok(post.indexOf("if (!user)") < post.indexOf("createServiceClient()"));
+  assert.ok(post.indexOf("await requireConnectOwner(data.stripeAccountId)") < post.indexOf("createServiceClient()"));
+});
+
+test("the public marketplace never shows sample sellers or invented ratings", () => {
+  const lib = readFileSync("lib/artist-economy.ts", "utf8");
+  assert.ok(!lib.includes("SEED_MARKETPLACE_SERVICES"));
+  for (const route of ["app/api/economy/services/route.ts", "app/api/economy/services/[id]/book/route.ts"]) {
+    const source = readFileSync(route, "utf8");
+    assert.ok(!source.includes("SEED_MARKETPLACE_SERVICES"), route);
+    assert.ok(!/rating: \d/.test(source), route);
+  }
 });

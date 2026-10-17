@@ -1,0 +1,76 @@
+flowchart TB
+    %% Artispreneur OS: one contract, five surfaces, one ledger
+    subgraph Customers["Who uses it"]
+        A1["🎤 Independent artist<br/>(B2C, $9.99/mo)"]
+        A2["🏷️ Label / management<br/>(B2B, $99/seat)"]
+        A3["📇 Agency / PR firm"]
+        A4["🧩 Developer<br/>(plugins, MCP, rev-share)"]
+        A5["💬 ChatGPT user<br/>(never visits the site)"]
+    end
+
+    subgraph Surfaces["Five surfaces, same skills"]
+        S1["Web app<br/>/app"]
+        S2["REST API<br/>/api/v1/skills/:id/run"]
+        S3["MCP server<br/>/mcp"]
+        S4["ChatGPT App<br/>(Apps SDK over MCP)"]
+        S5["Agents SDK package<br/>@artispreneur/skills"]
+    end
+
+    A1 --> S1
+    A2 --> S1
+    A3 --> S1
+    A4 --> S2 & S3 & S5
+    A5 --> S4
+
+    subgraph Registry["Registry: compiled at build from the repo"]
+        R1["Workspace Blueprints<br/>artist · label · agency · developer"]
+        R2["Agent Manifests v2<br/>roles, tools, escalation, model classes"]
+        R3["Skill Contracts v1<br/>IP functions: schema + core + evals"]
+        R4["Workflow Specs<br/>named chains with gates"]
+    end
+
+    subgraph Runtime["Runtime (existing ROSTR, extended)"]
+        P["provisionWorkspace()"]
+        RS["runSkill(contract, input, workspace)<br/>gates → core → LLM step → verify"]
+        WF["runWorkflow(spec)<br/>compiles to ROSTR manifests"]
+        V["verifyCompletion()<br/>receipts with evidence"]
+        MR["Model classes → AI Gateway / BYOK<br/>OpenAI · xAI Grok · Anthropic · Groq"]
+    end
+
+    S1 & S2 & S3 & S4 & S5 --> RS
+    S1 --> P
+    S1 --> WF
+    R1 --> P
+    R2 & R3 --> RS
+    R4 --> WF
+    WF --> RS
+    RS --> V
+    RS --> MR
+
+    subgraph Data["Supabase (RLS on every table)"]
+        D1[("workspaces<br/>workspace_members<br/>workspace_installs")]
+        D2[("workspace_ledger<br/>append-only, hash-chained")]
+        D3[("rostr_runs · rostr_run_steps<br/>rostr_usage_ledger")]
+        D4[("Artist data: catalog_tracks, epk_packages,<br/>artist_contracts, desks, contacts")]
+    end
+
+    P --> D1
+    P --> D2
+    RS --> D3
+    RS --> D4
+    V --> D2
+    RS -->|"cost.recorded"| D2
+
+    subgraph Money["Billing"]
+        B1["Stripe subscriptions + seats"]
+        B2["Metered skill runs"]
+        B3["Stripe Connect<br/>developer rev-share, marketplace"]
+    end
+    D3 --> B2
+    D1 --> B1
+    R3 -->|"ip.license = rev-share"| B3
+
+    subgraph Trail["Document Trail"]
+        T1["/api/workspaces/:id/trail<br/>PDF · JSON · CSV, chain checked"]
+    end
+    D2 --> T1

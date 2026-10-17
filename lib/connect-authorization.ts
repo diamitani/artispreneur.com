@@ -6,3 +6,9 @@ export function connectAccess(userId: string | null, ownerId: string | null, sou
   if (!ownerId || ownerId !== userId) return { allowed: false, status: 403, error: "Connected account access denied." };
   return { allowed: true };
 }
+
+/** Platform cut on storefront direct charges, always derived from the Stripe price, never the client. */
+export const DIRECT_CHARGE_FEE_RATE = 0.1;
+export function directChargeFeeCents(unitAmountCents: number, quantity: number): number {
+  return Math.round(unitAmountCents * quantity * DIRECT_CHARGE_FEE_RATE);
+}

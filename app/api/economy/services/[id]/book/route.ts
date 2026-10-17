@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { SEED_MARKETPLACE_SERVICES, calculateServiceEconomics, ArtistServiceItem } from "@/lib/artist-economy";
+import { calculateServiceEconomics, ArtistServiceItem } from "@/lib/artist-economy";
 import { createDirectChargeCheckoutSession, getStripeClient } from "@/lib/stripe-connect";
 import { createServiceClient, getRequestUser } from "@/lib/supabase/server";
 
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       acceptSplitTerms,
     } = parsed.data;
 
-    // 1. Locate the service in live DB or seed catalog
+    // 1. Locate the live listing
     let service: ArtistServiceItem | null = null;
 
     try {
@@ -92,11 +92,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
         };
       }
     } catch (dbErr) {
-      // Fallback to seed catalog
-    }
-
-    if (!service) {
-      service = SEED_MARKETPLACE_SERVICES.find((s) => s.id === id) || null;
+      console.warn("[api/economy/services/book] DB lookup failed:", dbErr);
     }
 
     if (!service) {
