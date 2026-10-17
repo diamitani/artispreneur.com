@@ -13,7 +13,8 @@
         "video_url": "https://app.heygen.com/videos/90b15e71558e49bca3cffc63ca7c9045",
         "drive_video_file": "1-1_Why_Branding_Matters_for_Independent_Artists.mp4",
         "drive_file_id": "19xwNwsiwLYchr51Tasp3Qcel1SqkP5Hj",
-        "drive_filename": "1-1_Why_Branding_Matters_for_Independent_Artists.mp4"
+        "drive_filename": "1-1_Why_Branding_Matters_for_Independent_Artists.mp4",
+        "duration_sec": 41
       },
       {
         "n": "2",
@@ -21,7 +22,8 @@
         "video_url": "https://app.heygen.com/videos/21e75f2028ae40b4b57227b4bbd6a322",
         "drive_video_file": "1-2_Understanding_Your_Unique_Artist_Identity.mp4",
         "drive_file_id": "1VvxdG5cfiOIDKHUZwMGYeyceoE9DxKI3",
-        "drive_filename": "1-2_Understanding_Your_Unique_Artist_Identity.mp4"
+        "drive_filename": "1-2_Understanding_Your_Unique_Artist_Identity.mp4",
+        "duration_sec": 70
       },
       {
         "n": "3",
@@ -29,7 +31,8 @@
         "video_url": "https://app.heygen.com/videos/573e9a742a8e42dfab408aaf0e52f497",
         "drive_video_file": "1-3_Choosing_Your_Brand_Aesthetic_Colors_Fonts_Image.mp4",
         "drive_file_id": "1TM3hO8vvTVHGh2-jOBifM_T5eqbdnwl5",
-        "drive_filename": "1-3_Choosing_Your_Brand_Aesthetic__Colors__Fonts__Imag.mp4"
+        "drive_filename": "1-3_Choosing_Your_Brand_Aesthetic__Colors__Fonts__Imag.mp4",
+        "duration_sec": 56
       },
       {
         "n": "4",
@@ -37,7 +40,8 @@
         "video_url": "https://app.heygen.com/videos/a5d0b8437e22496bb975a315489fe2d9",
         "drive_video_file": "1-4_Designing_Your_Logo_and_Artwork.mp4",
         "drive_file_id": "1Z7iDP1P0slE6yNR3vqk1BFy9Zn4B3-JD",
-        "drive_filename": "1-4_Designing_Your_Logo_and_Artwork.mp4"
+        "drive_filename": "1-4_Designing_Your_Logo_and_Artwork.mp4",
+        "duration_sec": 64
       },
       {
         "n": "5",
@@ -45,7 +49,8 @@
         "video_url": "https://app.heygen.com/videos/9417072d9d4745b59e003438c05805cc",
         "drive_video_file": "1-5_Crafting_Your_Brand_Story_and_Message.mp4",
         "drive_file_id": "1iUMlUGMvxnvNBGzBeA8j-xmdokhb7Ee5",
-        "drive_filename": "1-5_Crafting_Your_Brand_Story_and_Message.mp4"
+        "drive_filename": "1-5_Crafting_Your_Brand_Story_and_Message.mp4",
+        "duration_sec": 55
       },
       {
         "n": "6",
@@ -53,7 +58,8 @@
         "video_url": "https://app.heygen.com/videos/131a8691f8f04d6abba7862882572835",
         "drive_video_file": "1-6_Applying_Your_Brand_Across_Platforms.mp4",
         "drive_file_id": "1grJJZWNglNimbgynCiC0e3e_ql8zZF0i",
-        "drive_filename": "1-6_Applying_Your_Brand_Across_Platforms.mp4"
+        "drive_filename": "1-6_Applying_Your_Brand_Across_Platforms.mp4",
+        "duration_sec": 30
       },
       {
         "n": "7",
@@ -61,17 +67,13 @@
         "video_url": "https://app.heygen.com/videos/de71a1410a6b4d6596aac77797cb46c4",
         "drive_video_file": "1-7_Growing_and_Evolving_Your_Brand.mp4",
         "drive_file_id": "1XOmvAnbuvG5SsCO-IcZYnyoaPaicpmYo",
-        "drive_filename": "1-7_Growing_and_Evolving_Your_Brand.mp4"
-      },
-      {
-        "n": "",
-        "title": "Module ",
-        "video_url": ""
+        "drive_filename": "1-7_Growing_and_Evolving_Your_Brand.mp4",
+        "duration_sec": 23
       }
     ],
-    "module_count": 8,
-    "duration_min": 200,
-    "duration_note": "estimated at 25 min/module",
+    "module_count": 7,
+    "duration_min": 6,
+    "duration_note": "6 min total",
     "tags": [
       "branding",
       "epk",
@@ -96,7 +98,8 @@
         "video_url": "https://app.heygen.com/videos/f7f14c9e94db41bfa3c86a4540a1a564",
         "drive_video_file": "2-1_What_Are_Collaborative_Playlists.mp4",
         "drive_file_id": "1zTRQM2edv1F_zaFMszV2k5EMU_gxZh7Y",
-        "drive_filename": "2-1_What_Are_Collaborative_Playlists_.mp4"
+        "drive_filename": "2-1_What_Are_Collaborative_Playlists_.mp4",
+        "duration_sec": 13
       },
       {
         "n": "1.2",
@@ -104,7 +107,8 @@
         "video_url": "https://app.heygen.com/videos/8284638089e54421aa0af4547f2780b0",
         "drive_video_file": "2-1_What_Are_Collaborative_Playlists.mp4",
         "drive_file_id": "1zTRQM2edv1F_zaFMszV2k5EMU_gxZh7Y",
-        "drive_filename": "2-1_What_Are_Collaborative_Playlists_.mp4"
+        "drive_filename": "2-1_What_Are_Collaborative_Playlists_.mp4",
+        "duration_sec": 20
       },
       {
         "n": "2",
@@ -112,7 +116,8 @@
         "video_url": "https://app.heygen.com/videos/8028586f08a74b9bae1eef5bb7fbdb3e",
         "drive_video_file": "2-2_Finding_Collaborative_Playlists.mp4",
         "drive_file_id": "1g4FO5Ye1kr_TuaKuo3VEZBZ49A6bw4p6",
-        "drive_filename": "2-2_Finding_Collaborative_Playlists.mp4"
+        "drive_filename": "2-2_Finding_Collaborative_Playlists.mp4",
+        "duration_sec": 26
       },
       {
         "n": "2.2",
@@ -120,7 +125,8 @@
         "video_url": "https://app.heygen.com/videos/40d55b9686b44631954cf2fc370bf522",
         "drive_video_file": "2-2_Finding_Collaborative_Playlists.mp4",
         "drive_file_id": "1g4FO5Ye1kr_TuaKuo3VEZBZ49A6bw4p6",
-        "drive_filename": "2-2_Finding_Collaborative_Playlists.mp4"
+        "drive_filename": "2-2_Finding_Collaborative_Playlists.mp4",
+        "duration_sec": 19
       },
       {
         "n": "3",
@@ -128,7 +134,8 @@
         "video_url": "https://app.heygen.com/videos/69f12bba9d534d10a24a17fcb7aef1d9",
         "drive_video_file": "2-3_Pitching_Your_Music_to_Playlists.mp4",
         "drive_file_id": "1E-tkyYUDYgLovrkAOF33oQWYQnKnTCJU",
-        "drive_filename": "2-3_Pitching_Your_Music_to_Playlists.mp4"
+        "drive_filename": "2-3_Pitching_Your_Music_to_Playlists.mp4",
+        "duration_sec": 17
       },
       {
         "n": "3.2",
@@ -136,7 +143,8 @@
         "video_url": "https://app.heygen.com/videos/23c18a1197614c309a88122b7bf25487",
         "drive_video_file": "2-3_Pitching_Your_Music_to_Playlists.mp4",
         "drive_file_id": "1E-tkyYUDYgLovrkAOF33oQWYQnKnTCJU",
-        "drive_filename": "2-3_Pitching_Your_Music_to_Playlists.mp4"
+        "drive_filename": "2-3_Pitching_Your_Music_to_Playlists.mp4",
+        "duration_sec": 20
       },
       {
         "n": "4",
@@ -144,7 +152,8 @@
         "video_url": "https://app.heygen.com/videos/081c9de0722d476faa610726c5aab712",
         "drive_video_file": "2-4_Creating_Your_Own_Collaborative_Playlist.mp4",
         "drive_file_id": "1mDV9u0ZyDjw9gA78QEm1L5g9gyN2GXBc",
-        "drive_filename": "2-4_Creating_Your_Own_Collaborative_Playlist.mp4"
+        "drive_filename": "2-4_Creating_Your_Own_Collaborative_Playlist.mp4",
+        "duration_sec": 14
       },
       {
         "n": "4.2",
@@ -152,7 +161,8 @@
         "video_url": "https://app.heygen.com/videos/f1af35e7748c44dea26a1e77ffc850da",
         "drive_video_file": "2-4_Creating_Your_Own_Collaborative_Playlist.mp4",
         "drive_file_id": "1mDV9u0ZyDjw9gA78QEm1L5g9gyN2GXBc",
-        "drive_filename": "2-4_Creating_Your_Own_Collaborative_Playlist.mp4"
+        "drive_filename": "2-4_Creating_Your_Own_Collaborative_Playlist.mp4",
+        "duration_sec": 15
       },
       {
         "n": "5",
@@ -160,7 +170,8 @@
         "video_url": "https://app.heygen.com/videos/865cdddcfc844d3f9bd414611721b70d",
         "drive_video_file": "2-5_Maximizing_Playlist_Benefits.mp4",
         "drive_file_id": "1ct7-pt67aEJUUUY6UlWLQL9C73fZ6kSQ",
-        "drive_filename": "2-5_Maximizing_Playlist_Benefits.mp4"
+        "drive_filename": "2-5_Maximizing_Playlist_Benefits.mp4",
+        "duration_sec": 17
       },
       {
         "n": "5.2",
@@ -168,7 +179,8 @@
         "video_url": "https://app.heygen.com/videos/d2c2c22cd5bb48bfacdab555e7658ab2",
         "drive_video_file": "2-5_Maximizing_Playlist_Benefits.mp4",
         "drive_file_id": "1ct7-pt67aEJUUUY6UlWLQL9C73fZ6kSQ",
-        "drive_filename": "2-5_Maximizing_Playlist_Benefits.mp4"
+        "drive_filename": "2-5_Maximizing_Playlist_Benefits.mp4",
+        "duration_sec": 15
       },
       {
         "n": "6",
@@ -176,7 +188,8 @@
         "video_url": "https://app.heygen.com/videos/d15d16186ae841b6a48cd8221358fc11",
         "drive_video_file": "2-6_Handling_Rejection_and_Persistence.mp4",
         "drive_file_id": "1Mf7THGFVKrxAgIMqo3C6QmTqWCBx1RBf",
-        "drive_filename": "2-6_Handling_Rejection_and_Persistence.mp4"
+        "drive_filename": "2-6_Handling_Rejection_and_Persistence.mp4",
+        "duration_sec": 15
       },
       {
         "n": "6.2",
@@ -184,7 +197,8 @@
         "video_url": "https://app.heygen.com/videos/92553aa498974515b7fdf0f079fc5168",
         "drive_video_file": "2-6_Handling_Rejection_and_Persistence.mp4",
         "drive_file_id": "1Mf7THGFVKrxAgIMqo3C6QmTqWCBx1RBf",
-        "drive_filename": "2-6_Handling_Rejection_and_Persistence.mp4"
+        "drive_filename": "2-6_Handling_Rejection_and_Persistence.mp4",
+        "duration_sec": 21
       },
       {
         "n": "7",
@@ -192,7 +206,8 @@
         "video_url": "https://app.heygen.com/videos/3b1481340da84a4191ccdd020b49fb01",
         "drive_video_file": "2-7_Building_Your_Long_Term_Playlist_Strategy.mp4",
         "drive_file_id": "1bgCgzNAGxtZ1mVfSDmHk_O4OH6TwcND4",
-        "drive_filename": "2-7_Building_Your_Long-Term_Playlist_Strategy.mp4"
+        "drive_filename": "2-7_Building_Your_Long-Term_Playlist_Strategy.mp4",
+        "duration_sec": 16
       },
       {
         "n": "7.2",
@@ -200,17 +215,13 @@
         "video_url": "https://app.heygen.com/videos/3b1481340da84a4191ccdd020b49fb01",
         "drive_video_file": "2-7_Building_Your_Long_Term_Playlist_Strategy.mp4",
         "drive_file_id": "1bgCgzNAGxtZ1mVfSDmHk_O4OH6TwcND4",
-        "drive_filename": "2-7_Building_Your_Long-Term_Playlist_Strategy.mp4"
-      },
-      {
-        "n": "",
-        "title": "Module ",
-        "video_url": ""
+        "drive_filename": "2-7_Building_Your_Long-Term_Playlist_Strategy.mp4",
+        "duration_sec": 16
       }
     ],
-    "module_count": 15,
-    "duration_min": 375,
-    "duration_note": "estimated at 25 min/module",
+    "module_count": 14,
+    "duration_min": 4,
+    "duration_note": "4 min total",
     "tags": [
       "playlists",
       "spotify",
@@ -235,7 +246,8 @@
         "video_url": "https://app.heygen.com/videos/d5b45853372a401191171c2366202100",
         "drive_video_file": "3-1_What_Is_a_P_R_O.mp4",
         "drive_file_id": "15JI-Vhr-zwzPgCUeyljs4lww27JtWtiU",
-        "drive_filename": "3-1_What_is_a_P_R_O__.mp4"
+        "drive_filename": "3-1_What_is_a_P_R_O__.mp4",
+        "duration_sec": 54
       },
       {
         "n": "2",
@@ -243,7 +255,8 @@
         "video_url": "https://app.heygen.com/videos/0f6f966328b342269c91781c9c14072d",
         "drive_video_file": "3-2_How_to_Sign_Up_with_a_P_R_O.mp4",
         "drive_file_id": "14VIs6FneOeJ_wwUwMsZgcqTElP5JZnFo",
-        "drive_filename": "3-2_How_to_Sign_Up_with_a_P_R_O_.mp4"
+        "drive_filename": "3-2_How_to_Sign_Up_with_a_P_R_O_.mp4",
+        "duration_sec": 49
       },
       {
         "n": "3",
@@ -251,7 +264,8 @@
         "video_url": "https://app.heygen.com/videos/5451459bd69b46478dad2589938eba3f",
         "drive_video_file": "3-3_Registering_Your_Songs.mp4",
         "drive_file_id": "1T_EXQ2vAYDMchJvILKGNQa1zIWnwciE0",
-        "drive_filename": "3-3_Registering_Your_Songs.mp4"
+        "drive_filename": "3-3_Registering_Your_Songs.mp4",
+        "duration_sec": 50
       },
       {
         "n": "4",
@@ -259,7 +273,8 @@
         "video_url": "https://app.heygen.com/videos/487e30dfbafa4e9996d8a81ad757fef2",
         "drive_video_file": "3-4_Ensuring_Proper_Registration.mp4",
         "drive_file_id": "1fyuoLMKlceIawWjbW30U0pgR5XnQ53s7",
-        "drive_filename": "3-4_Ensuring_Proper_Registration.mp4"
+        "drive_filename": "3-4_Ensuring_Proper_Registration.mp4",
+        "duration_sec": 46
       },
       {
         "n": "5",
@@ -267,7 +282,8 @@
         "video_url": "https://app.heygen.com/videos/e9355b271add4cd9ab9b6acd7d07c2e0",
         "drive_video_file": "3-5_Collecting_Your_Royalties.mp4",
         "drive_file_id": "1u7AifC0foyOAlzJ07WubvkPnZGY4HmbC",
-        "drive_filename": "3-5_Collecting_Your_Royalties.mp4"
+        "drive_filename": "3-5_Collecting_Your_Royalties.mp4",
+        "duration_sec": 54
       },
       {
         "n": "6",
@@ -275,7 +291,8 @@
         "video_url": "https://app.heygen.com/videos/364e1b78812f4500be5652c572966f28",
         "drive_video_file": "3-6_P_R_O_Best_Practices_and_FAQ.mp4",
         "drive_file_id": "1C9hs0K_wORAcz7ZZ7Z_EnKYds9Hd6jJT",
-        "drive_filename": "3-6_PRO_Best_Practices_and_FAQ.mp4"
+        "drive_filename": "3-6_PRO_Best_Practices_and_FAQ.mp4",
+        "duration_sec": 40
       },
       {
         "n": "7",
@@ -283,17 +300,13 @@
         "video_url": "https://app.heygen.com/videos/6c4dc1812eeb4555bda7cc970d6353a2",
         "drive_video_file": "3-7_Keeping_Your_P_R_O_Catalog_Updated.mp4",
         "drive_file_id": "15tZh2oicxtXAGChma5nXRpfS3C-xN5Ak",
-        "drive_filename": "3-7_Keeping_Your_PRO_Catalog_Updated.mp4"
-      },
-      {
-        "n": "",
-        "title": "Module ",
-        "video_url": ""
+        "drive_filename": "3-7_Keeping_Your_PRO_Catalog_Updated.mp4",
+        "duration_sec": 27
       }
     ],
-    "module_count": 8,
-    "duration_min": 200,
-    "duration_note": "estimated at 25 min/module",
+    "module_count": 7,
+    "duration_min": 5,
+    "duration_note": "5 min total",
     "tags": [
       "pro",
       "royalties",
@@ -319,7 +332,8 @@
         "video_url": "https://app.heygen.com/videos/d95ffa08965f4210bb0c989caa02457e",
         "drive_video_file": "4-1_Why_Book_Your_Own_Shows.mp4",
         "drive_file_id": "15ab-DMrwBSVhY83Ub3VbfM3Am241CY99",
-        "drive_filename": "4-1_Why_Book_Your_Own_Shows_.mp4"
+        "drive_filename": "4-1_Why_Book_Your_Own_Shows_.mp4",
+        "duration_sec": 28
       },
       {
         "n": "2",
@@ -327,7 +341,8 @@
         "video_url": "https://app.heygen.com/videos/a859f6ebac4a45b296eebb2f6cfe5247",
         "drive_video_file": "4-2_Finding_and_Contacting_Venues.mp4",
         "drive_file_id": "1VwjNNVkysX4tdwkGvJOLxzTo3UNf23_K",
-        "drive_filename": "4-2_Finding_and_Contacting_Venues.mp4"
+        "drive_filename": "4-2_Finding_and_Contacting_Venues.mp4",
+        "duration_sec": 31
       },
       {
         "n": "3",
@@ -335,7 +350,8 @@
         "video_url": "https://app.heygen.com/videos/1822196e99cc4c70a90f41e41eba79e1",
         "drive_video_file": "4-3_Preparing_for_Your_Show.mp4",
         "drive_file_id": "1zVDYElUn311uxASIyfPx3Hnbr5qfgAXU",
-        "drive_filename": "4-3_Preparing_for_Your_Show.mp4"
+        "drive_filename": "4-3_Preparing_for_Your_Show.mp4",
+        "duration_sec": 38
       },
       {
         "n": "4",
@@ -343,7 +359,8 @@
         "video_url": "https://app.heygen.com/videos/940306e875d64b1fa9a701ddba3fe562",
         "drive_video_file": "4-4_Show_Day_Execution.mp4",
         "drive_file_id": "1rlnp0ZZ0QR3BmBpJe4aMe_CjoxvJm40t",
-        "drive_filename": "4-4_Show_Day_Execution.mp4"
+        "drive_filename": "4-4_Show_Day_Execution.mp4",
+        "duration_sec": 25
       },
       {
         "n": "5",
@@ -351,7 +368,8 @@
         "video_url": "https://app.heygen.com/videos/e5b595ee405b405c9d261c5a28383570",
         "drive_video_file": "4-5_After_the_Show.mp4",
         "drive_file_id": "1Ugk0snrD9xWHvNinQr9fL8x-PtuY9cUX",
-        "drive_filename": "4-5_After_the_Show.mp4"
+        "drive_filename": "4-5_After_the_Show.mp4",
+        "duration_sec": 31
       },
       {
         "n": "6",
@@ -359,7 +377,8 @@
         "video_url": "https://app.heygen.com/videos/b709c1ea9196477bb901cedee29f4ce2",
         "drive_video_file": "4-6_Overcoming_Common_Challenges.mp4",
         "drive_file_id": "16_fPAsrSOjhAIoMz8pUc_H_BH0pgtm65",
-        "drive_filename": "4-6_Overcoming_Common_Challenges.mp4"
+        "drive_filename": "4-6_Overcoming_Common_Challenges.mp4",
+        "duration_sec": 32
       },
       {
         "n": "7",
@@ -367,17 +386,13 @@
         "video_url": "https://app.heygen.com/videos/1fe6e1e3ab734e17964e0557fa3eab11",
         "drive_video_file": "4-7_Building_Your_Live_Career.mp4",
         "drive_file_id": "1qVS2UT9X80rr7wgDp6Yvc3j2tP3SNt67",
-        "drive_filename": "4-7_Building_Your_Live_Career.mp4"
-      },
-      {
-        "n": "",
-        "title": "Module ",
-        "video_url": ""
+        "drive_filename": "4-7_Building_Your_Live_Career.mp4",
+        "duration_sec": 25
       }
     ],
-    "module_count": 8,
-    "duration_min": 200,
-    "duration_note": "estimated at 25 min/module",
+    "module_count": 7,
+    "duration_min": 4,
+    "duration_note": "4 min total",
     "tags": [
       "shows",
       "promotion",
@@ -402,7 +417,8 @@
         "video_url": "https://app.heygen.com/videos/b3377c3c5dd74a438145192f4521606d",
         "drive_video_file": "5-1_What_Is_a_Copyright.mp4",
         "drive_file_id": "1bVWSZzJaSrlIQXHxOMJ8ZxrmDMj3mG1I",
-        "drive_filename": "5-1_What_is_a_Copyright_.mp4"
+        "drive_filename": "5-1_What_is_a_Copyright_.mp4",
+        "duration_sec": 64
       },
       {
         "n": "2",
@@ -410,7 +426,8 @@
         "video_url": "https://app.heygen.com/videos/c2c1481b1ef749c4a5536f6d344c7fbf",
         "drive_video_file": "5-2_Types_of_Copyrights_for_Music.mp4",
         "drive_file_id": "1GooPdWbhB_3VKRWmk39ijVTWYPYIy5o5",
-        "drive_filename": "5-2_Types_of_Copyrights_for_Music.mp4"
+        "drive_filename": "5-2_Types_of_Copyrights_for_Music.mp4",
+        "duration_sec": 57
       },
       {
         "n": "3",
@@ -418,7 +435,8 @@
         "video_url": "https://app.heygen.com/videos/9f391cdfe50d4d8c9df78213da7b24ed",
         "drive_video_file": "5-3_How_to_Copyright_Your_Music.mp4",
         "drive_file_id": "1haAPu5jsbkl4bEf1JH71uDkbwTmisdwu",
-        "drive_filename": "5-3_How_to_Copyright_Your_Music.mp4"
+        "drive_filename": "5-3_How_to_Copyright_Your_Music.mp4",
+        "duration_sec": 58
       },
       {
         "n": "4",
@@ -426,7 +444,8 @@
         "video_url": "https://app.heygen.com/videos/a6c1bde65b244b2b994153c920f0fff8",
         "drive_video_file": "5-4_Benefits_of_Copyright_Protection.mp4",
         "drive_file_id": "1__DnJS0_82SR95NwFSvyOiICpZlVSCe3",
-        "drive_filename": "5-4_Benefits_of_Copyright_Protection.mp4"
+        "drive_filename": "5-4_Benefits_of_Copyright_Protection.mp4",
+        "duration_sec": 46
       },
       {
         "n": "5",
@@ -434,7 +453,8 @@
         "video_url": "https://app.heygen.com/videos/d9a4f2ecc7bc452f98545f6d3f045e60",
         "drive_video_file": "5-5_Enforcing_Your_Copyright.mp4",
         "drive_file_id": "1TiEHy51qbNlgtpAZ5yiQcbFu-XdLpQnA",
-        "drive_filename": "5-5_Enforcing_Your_Copyright.mp4"
+        "drive_filename": "5-5_Enforcing_Your_Copyright.mp4",
+        "duration_sec": 63
       },
       {
         "n": "6",
@@ -442,7 +462,8 @@
         "video_url": "https://app.heygen.com/videos/97f7f415da914abc8c6f34a260bf2ebf",
         "drive_video_file": "5-6_International_Copyright_Protection.mp4",
         "drive_file_id": "1nSBsbc1bvbfnVqErEqR9X2h7kIMBrDo1",
-        "drive_filename": "5-6_International_Copyright_Protection.mp4"
+        "drive_filename": "5-6_International_Copyright_Protection.mp4",
+        "duration_sec": 38
       },
       {
         "n": "7",
@@ -450,17 +471,13 @@
         "video_url": "https://app.heygen.com/videos/c1cc1fb90d234f4f9d1b24bc4a1dbc43",
         "drive_video_file": "5-7_After_You_Register.mp4",
         "drive_file_id": "1xCbaKHvm4nFdAN21Y9V2SvO93_T6R5lg",
-        "drive_filename": "5-7_After_You_Register.mp4"
-      },
-      {
-        "n": "",
-        "title": "Module ",
-        "video_url": ""
+        "drive_filename": "5-7_After_You_Register.mp4",
+        "duration_sec": 30
       }
     ],
-    "module_count": 8,
-    "duration_min": 200,
-    "duration_note": "estimated at 25 min/module",
+    "module_count": 7,
+    "duration_min": 6,
+    "duration_note": "6 min total",
     "tags": [
       "copyright",
       "protection"
@@ -484,7 +501,8 @@
         "video_url": "https://app.heygen.com/videos/6ad54815906545978cbadf2923b6ce22",
         "drive_video_file": "6-1_Why_Every_Artist_Needs_a_Music_Catalogue.mp4",
         "drive_file_id": "1UZuZ1-P92B1wDgUMxOFpSMLhJZH6B0fR",
-        "drive_filename": "6-1_Why_Every_Artist_Needs_a_Music_Catalogue.mp4"
+        "drive_filename": "6-1_Why_Every_Artist_Needs_a_Music_Catalogue.mp4",
+        "duration_sec": 44
       },
       {
         "n": "2",
@@ -492,7 +510,8 @@
         "video_url": "https://app.heygen.com/videos/ac39f3b35b6143e7a09d411bd34eb850",
         "drive_video_file": "6-2_Categorizing_Your_Music.mp4",
         "drive_file_id": "18p6U7qoLXK286KbeoRvKRICAZpZhr1kd",
-        "drive_filename": "6-2_Categorizing_Your_Music.mp4"
+        "drive_filename": "6-2_Categorizing_Your_Music.mp4",
+        "duration_sec": 34
       },
       {
         "n": "3",
@@ -500,7 +519,8 @@
         "video_url": "https://app.heygen.com/videos/ac39f3b35b6143e7a09d411bd34eb850",
         "drive_video_file": "6-3_Digital_Storage_and_Best_Practices.mp4",
         "drive_file_id": "1o1aKTv5SvAE1c_sbMGBlBaY9PGkacs0a",
-        "drive_filename": "6-3_Digital_Storage_and_Best_Practices.mp4"
+        "drive_filename": "6-3_Digital_Storage_and_Best_Practices.mp4",
+        "duration_sec": 34
       },
       {
         "n": "4",
@@ -508,7 +528,8 @@
         "video_url": "https://app.heygen.com/videos/ac39f3b35b6143e7a09d411bd34eb850",
         "drive_video_file": "6-4_Metadata_and_Tagging.mp4",
         "drive_file_id": "15ADjjSVDdIjWAGOcIXWyu7HyRjgJCAx6",
-        "drive_filename": "6-4_Metadata_and_Tagging.mp4"
+        "drive_filename": "6-4_Metadata_and_Tagging.mp4",
+        "duration_sec": 34
       },
       {
         "n": "5",
@@ -516,7 +537,8 @@
         "video_url": "https://app.heygen.com/videos/45a0deaf143447ff8b5f125928586d29",
         "drive_video_file": "6-5_Sharing_Your_Catalogue.mp4",
         "drive_file_id": "1ZENRUIbr4kmBsPTnL7mzg-5veBmZXdz-",
-        "drive_filename": "6-5_Sharing_Your_Catalogue.mp4"
+        "drive_filename": "6-5_Sharing_Your_Catalogue.mp4",
+        "duration_sec": 32
       },
       {
         "n": "6",
@@ -524,7 +546,8 @@
         "video_url": "https://app.heygen.com/videos/45a0deaf143447ff8b5f125928586d29",
         "drive_video_file": "6-6_Maintaining_Your_Catalogue.mp4",
         "drive_file_id": "1fOXChP3JcZl21PyeRc-NDpc26DIpKcDk",
-        "drive_filename": "6-6_Maintaining_Your_Catalogue.mp4"
+        "drive_filename": "6-6_Maintaining_Your_Catalogue.mp4",
+        "duration_sec": 32
       },
       {
         "n": "7",
@@ -532,7 +555,8 @@
         "video_url": "https://app.heygen.com/videos/f11334bad6ed4c3789f61f4643e49cdc",
         "drive_video_file": "6-7_Protecting_and_Monetizing_Your_Catalogue.mp4",
         "drive_file_id": "1rAKKYYPSIkckoVAMrjXReeoxOKupy2m4",
-        "drive_filename": "6-7_Protecting_and_Monetizing_Your_Catalogue.mp4"
+        "drive_filename": "6-7_Protecting_and_Monetizing_Your_Catalogue.mp4",
+        "duration_sec": 24
       },
       {
         "n": "8",
@@ -540,17 +564,13 @@
         "video_url": "https://app.heygen.com/videos/5b9fbbcffbf846a7b11dd65a89f90de2",
         "drive_video_file": "6-8_Keeping_Your_Catalogue_Organized_Long_Term.mp4",
         "drive_file_id": "19cDs__N2w-dzwa4pBk_2QWAk2OZQiTF_",
-        "drive_filename": "6-8_Keeping_Your_Catalogue_Organized_Long-Term.mp4"
-      },
-      {
-        "n": "",
-        "title": "Module ",
-        "video_url": ""
+        "drive_filename": "6-8_Keeping_Your_Catalogue_Organized_Long-Term.mp4",
+        "duration_sec": 21
       }
     ],
-    "module_count": 9,
-    "duration_min": 225,
-    "duration_note": "estimated at 25 min/module",
+    "module_count": 8,
+    "duration_min": 4,
+    "duration_note": "4 min total",
     "tags": [
       "catalog",
       "metadata",
@@ -575,7 +595,8 @@
         "video_url": "https://app.heygen.com/videos/987d91f50d5244929557ef05ff811eed",
         "drive_video_file": "7-1_What_Is_a_DSP.mp4",
         "drive_file_id": "1ZCEwBzGWA2AjywP6eWoP2e8KxUCuv7yj",
-        "drive_filename": "7-1_What_is_a_DSP_.mp4"
+        "drive_filename": "7-1_What_is_a_DSP_.mp4",
+        "duration_sec": 91
       },
       {
         "n": "2",
@@ -583,7 +604,8 @@
         "video_url": "https://app.heygen.com/videos/d81fb010aa2948e99123d19681029303",
         "drive_video_file": "7-2_Comparing_Distribution_Platforms.mp4",
         "drive_file_id": "1uT5LF8CED4074UXB3i5PQeAHvBPP14Uv",
-        "drive_filename": "7-2_Comparing_Distribution_Platforms.mp4"
+        "drive_filename": "7-2_Comparing_Distribution_Platforms.mp4",
+        "duration_sec": 60
       },
       {
         "n": "3",
@@ -591,7 +613,8 @@
         "video_url": "https://app.heygen.com/videos/3b04d15fea6641daadf9120c2bfa4631",
         "drive_video_file": "7-3_How_to_Upload_and_Distribute.mp4",
         "drive_file_id": "1swz3RT0QajlIy4mByBzCsgr4Z-cWLf4r",
-        "drive_filename": "7-3_How_to_Upload_and_Distribute.mp4"
+        "drive_filename": "7-3_How_to_Upload_and_Distribute.mp4",
+        "duration_sec": 68
       },
       {
         "n": "4",
@@ -599,7 +622,8 @@
         "video_url": "https://app.heygen.com/videos/ae69a87a3aff448bbad8fd7fa8e14374",
         "drive_video_file": "7-4_Maximizing_Revenue_from_DSPs.mp4",
         "drive_file_id": "1VTuHuXRQVpL0UW6RpZ5293Z8AKeUqAY5",
-        "drive_filename": "7-4_Maximizing_Revenue_from_DSPs.mp4"
+        "drive_filename": "7-4_Maximizing_Revenue_from_DSPs.mp4",
+        "duration_sec": 54
       },
       {
         "n": "5",
@@ -607,7 +631,8 @@
         "video_url": "https://app.heygen.com/videos/36f97fa837c742ddb0bc342d581f6937",
         "drive_video_file": "7-5_Choosing_the_Right_DSP_for_You.mp4",
         "drive_file_id": "1rjy9TOPmva74oLIsA1faJYUCQazIHnPb",
-        "drive_filename": "7-5_Choosing_the_Right_DSP_for_You.mp4"
+        "drive_filename": "7-5_Choosing_the_Right_DSP_for_You.mp4",
+        "duration_sec": 56
       },
       {
         "n": "6",
@@ -615,7 +640,8 @@
         "video_url": "https://app.heygen.com/videos/4483d52145204fb7b12266e2c5da052e",
         "drive_video_file": "7-6_Distribution_FAQ.mp4",
         "drive_file_id": "1Qq8IsXcPXj7UMDTXLAfRP8MCyrQup0o-",
-        "drive_filename": "7-6_Distribution_FAQ.mp4"
+        "drive_filename": "7-6_Distribution_FAQ.mp4",
+        "duration_sec": 47
       },
       {
         "n": "7",
@@ -623,17 +649,13 @@
         "video_url": "https://app.heygen.com/videos/b0a4267f4cb6485bb5844ce960110104",
         "drive_video_file": "7-7_Start_Distributing_Today.mp4",
         "drive_file_id": "1It9iZGSfoqBbHsmBJaTmAlJkGSKBqSsP",
-        "drive_filename": "7-7_Start_Distributing_Today.mp4"
-      },
-      {
-        "n": "",
-        "title": "Module ",
-        "video_url": ""
+        "drive_filename": "7-7_Start_Distributing_Today.mp4",
+        "duration_sec": 31
       }
     ],
-    "module_count": 8,
-    "duration_min": 200,
-    "duration_note": "estimated at 25 min/module",
+    "module_count": 7,
+    "duration_min": 7,
+    "duration_note": "7 min total",
     "tags": [
       "distribution",
       "dsp",
@@ -658,7 +680,8 @@
         "video_url": "https://app.heygen.com/videos/b0a4267f4cb6485bb5844ce960110104",
         "drive_video_file": "8-1_Why_Filing_Business_Taxes_Matters.mp4",
         "drive_file_id": "1TUIizIXjbLYg0Qj6FqqK81ONf1U1aywh",
-        "drive_filename": "8-1_Why_Filing_Business_Taxes_Matters.mp4"
+        "drive_filename": "8-1_Why_Filing_Business_Taxes_Matters.mp4",
+        "duration_sec": 31
       },
       {
         "n": "2",
@@ -666,7 +689,8 @@
         "video_url": "https://app.heygen.com/videos/28b5efe303db409080e945e38c7cc1da",
         "drive_video_file": "8-2_Tax_Forms_for_Artists.mp4",
         "drive_file_id": "16CenL4lhpgDW53KOfmXAXsx0NrTsG1i4",
-        "drive_filename": "8-2_Tax_Forms_for_Artists.mp4"
+        "drive_filename": "8-2_Tax_Forms_for_Artists.mp4",
+        "duration_sec": 49
       },
       {
         "n": "3",
@@ -674,7 +698,8 @@
         "video_url": "https://app.heygen.com/videos/87eb2128b839417f9031108286f97593",
         "drive_video_file": "8-3_Preparing_for_Tax_Season.mp4",
         "drive_file_id": "1oImfBZUsZm22BWrlrUIe9UNz-udI-Icm",
-        "drive_filename": "8-3_Preparing_for_Tax_Season.mp4"
+        "drive_filename": "8-3_Preparing_for_Tax_Season.mp4",
+        "duration_sec": 62
       },
       {
         "n": "4",
@@ -682,7 +707,8 @@
         "video_url": "https://app.heygen.com/videos/0519c29970be41b78e099346f900c4e7",
         "drive_video_file": "8-4_Deductible_Expenses_for_Artists.mp4",
         "drive_file_id": "1PALB2NGrVzhXnJi_12URTrGJoqboM6nm",
-        "drive_filename": "8-4_Deductible_Expenses_for_Artists.mp4"
+        "drive_filename": "8-4_Deductible_Expenses_for_Artists.mp4",
+        "duration_sec": 57
       },
       {
         "n": "5",
@@ -690,7 +716,8 @@
         "video_url": "https://app.heygen.com/videos/6aba4e77b9da419fbbeed7f370958aa8",
         "drive_video_file": "8-5_Filing_Your_Taxes.mp4",
         "drive_file_id": "1MZkxzun8lzvCPh218U344ZU8Llrri7pR",
-        "drive_filename": "8-5_Filing_Your_Taxes.mp4"
+        "drive_filename": "8-5_Filing_Your_Taxes.mp4",
+        "duration_sec": 58
       },
       {
         "n": "6",
@@ -698,7 +725,8 @@
         "video_url": "https://app.heygen.com/videos/746fb50dd68e40a193a5be663a286bed",
         "drive_video_file": "8-6_Tax_Tips_and_Strategies.mp4",
         "drive_file_id": "1WlUmVX9iJIOSq4kLTxI2LKtpI9f_FX3J",
-        "drive_filename": "8-6_Tax_Tips_and_Strategies.mp4"
+        "drive_filename": "8-6_Tax_Tips_and_Strategies.mp4",
+        "duration_sec": 36
       },
       {
         "n": "7",
@@ -706,22 +734,19 @@
         "video_url": "https://app.heygen.com/videos/6ab5bd6ad70541d88842d0d200a9f7db",
         "drive_video_file": "8-7_Staying_Compliant_Year_Round.mp4",
         "drive_file_id": "1mTODb0V2ra7LZGwczXpxO3cjFoLbTZn9",
-        "drive_filename": "8-7_Staying_Compliant_Year-Round.mp4"
+        "drive_filename": "8-7_Staying_Compliant_Year-Round.mp4",
+        "duration_sec": 47
       },
       {
         "n": "8",
-        "title": "Module 8",
-        "video_url": "https://app.heygen.com/videos/1153789e626842d389cdd63b24a96225"
-      },
-      {
-        "n": "",
-        "title": "Module ",
-        "video_url": ""
+        "title": "Course Conclusion and Next Steps",
+        "video_url": "https://app.heygen.com/videos/1153789e626842d389cdd63b24a96225",
+        "duration_sec": 36
       }
     ],
-    "module_count": 9,
-    "duration_min": 225,
-    "duration_note": "estimated at 25 min/module",
+    "module_count": 8,
+    "duration_min": 6,
+    "duration_note": "6 min total",
     "tags": [
       "taxes",
       "accounting"
@@ -741,48 +766,50 @@
     "modules": [
       {
         "n": "1",
-        "title": "Module 1",
-        "video_url": "https://app.heygen.com/videos/618e835aa9804e76a9f6695188782bf2"
+        "title": "Introduction to Business Banking",
+        "video_url": "https://app.heygen.com/videos/618e835aa9804e76a9f6695188782bf2",
+        "duration_sec": 94
       },
       {
         "n": "2",
-        "title": "Module 2",
-        "video_url": "https://app.heygen.com/videos/15357cd42aa74cb0a3295afb9eb71406"
+        "title": "Choosing the Right Business Bank Account",
+        "video_url": "https://app.heygen.com/videos/15357cd42aa74cb0a3295afb9eb71406",
+        "duration_sec": 74
       },
       {
         "n": "3",
-        "title": "Module 3",
-        "video_url": "https://app.heygen.com/videos/68bdfb318e244928852c1df7be9c952b"
+        "title": "How to Set Up a Business Bank Account",
+        "video_url": "https://app.heygen.com/videos/68bdfb318e244928852c1df7be9c952b",
+        "duration_sec": 53
       },
       {
         "n": "4",
-        "title": "Module 4",
-        "video_url": "https://app.heygen.com/videos/68bdfb318e244928852c1df7be9c952b"
+        "title": "Free Online Platforms for Business Banking",
+        "video_url": "https://app.heygen.com/videos/68bdfb318e244928852c1df7be9c952b",
+        "duration_sec": 53
       },
       {
         "n": "5",
-        "title": "Module 5",
-        "video_url": "https://app.heygen.com/videos/f0b40e348cd342548e4c192a9d8fe762"
+        "title": "Maintaining and Managing Your Business Bank Account",
+        "video_url": "https://app.heygen.com/videos/f0b40e348cd342548e4c192a9d8fe762",
+        "duration_sec": 59
       },
       {
         "n": "6",
-        "title": "Module 6",
-        "video_url": "https://app.heygen.com/videos/1ef6a51bfb13456382c2f102d0df4c01"
+        "title": "Frequently Asked Questions (FAQ)",
+        "video_url": "https://app.heygen.com/videos/1ef6a51bfb13456382c2f102d0df4c01",
+        "duration_sec": 39
       },
       {
         "n": "7",
-        "title": "Module 7",
-        "video_url": "https://app.heygen.com/videos/7bb04d9e265b4b02ba1ba2fafcfa9099"
-      },
-      {
-        "n": "",
-        "title": "Module ",
-        "video_url": ""
+        "title": "Course Conclusion and Next Steps",
+        "video_url": "https://app.heygen.com/videos/7bb04d9e265b4b02ba1ba2fafcfa9099",
+        "duration_sec": 34
       }
     ],
-    "module_count": 8,
-    "duration_min": 200,
-    "duration_note": "estimated at 25 min/module",
+    "module_count": 7,
+    "duration_min": 7,
+    "duration_note": "7 min total",
     "tags": [
       "banking",
       "business-setup"
@@ -801,48 +828,50 @@
     "modules": [
       {
         "n": "1",
-        "title": "Module 1",
-        "video_url": "https://app.heygen.com/videos/68388c3b5fa4452cb270c3fd32b85eb7"
+        "title": "Introduction to Business Incorporation",
+        "video_url": "https://app.heygen.com/videos/68388c3b5fa4452cb270c3fd32b85eb7",
+        "duration_sec": 72
       },
       {
         "n": "2",
-        "title": "Module 2",
-        "video_url": "https://app.heygen.com/videos/afd462790cff4c60ab82bbf84a502533"
+        "title": "Benefits of Setting Up an LLC or C-Corp",
+        "video_url": "https://app.heygen.com/videos/afd462790cff4c60ab82bbf84a502533",
+        "duration_sec": 41
       },
       {
         "n": "3",
-        "title": "Module 3",
-        "video_url": "https://app.heygen.com/videos/3440043b07de4bf6a3fb88c30fb07703"
+        "title": "How to Set Up an LLC",
+        "video_url": "https://app.heygen.com/videos/3440043b07de4bf6a3fb88c30fb07703",
+        "duration_sec": 43
       },
       {
         "n": "4",
-        "title": "Module 4",
-        "video_url": "https://app.heygen.com/videos/76221cb0bf3e45d88c8e8d1d2b5a525b"
+        "title": "How to Set Up a C-Corporation",
+        "video_url": "https://app.heygen.com/videos/76221cb0bf3e45d88c8e8d1d2b5a525b",
+        "duration_sec": 52
       },
       {
         "n": "5",
-        "title": "Module 5",
-        "video_url": "https://app.heygen.com/videos/76221cb0bf3e45d88c8e8d1d2b5a525b"
+        "title": "Choosing Between an LLC and a C-Corp",
+        "video_url": "https://app.heygen.com/videos/76221cb0bf3e45d88c8e8d1d2b5a525b",
+        "duration_sec": 52
       },
       {
         "n": "6",
-        "title": "Module 6",
-        "video_url": "https://app.heygen.com/videos/7df39e990eb84c90aead014d5dd13fd0"
+        "title": "Frequently Asked Questions (FAQ)",
+        "video_url": "https://app.heygen.com/videos/7df39e990eb84c90aead014d5dd13fd0",
+        "duration_sec": 33
       },
       {
         "n": "7",
-        "title": "Module 7",
-        "video_url": "https://app.heygen.com/videos/1a09155063dc492cb2789faa63182a87"
-      },
-      {
-        "n": "",
-        "title": "Module ",
-        "video_url": ""
+        "title": "Course Conclusion and Next Steps",
+        "video_url": "https://app.heygen.com/videos/1a09155063dc492cb2789faa63182a87",
+        "duration_sec": 25
       }
     ],
-    "module_count": 8,
-    "duration_min": 200,
-    "duration_note": "estimated at 25 min/module",
+    "module_count": 7,
+    "duration_min": 5,
+    "duration_note": "5 min total",
     "tags": [
       "llc",
       "business-formation"
@@ -861,48 +890,50 @@
     "modules": [
       {
         "n": "1",
-        "title": "Module 1",
-        "video_url": "https://app.heygen.com/videos/e51f3112287c488291cf5b2319c80853"
+        "title": "Introduction to CRM Integration",
+        "video_url": "https://app.heygen.com/videos/e51f3112287c488291cf5b2319c80853",
+        "duration_sec": 55
       },
       {
         "n": "2",
-        "title": "Module 2",
-        "video_url": "https://app.heygen.com/videos/e51f3112287c488291cf5b2319c80853"
+        "title": "Choosing the Right CRM Tool",
+        "video_url": "https://app.heygen.com/videos/e51f3112287c488291cf5b2319c80853",
+        "duration_sec": 55
       },
       {
         "n": "3",
-        "title": "Module 3",
-        "video_url": "https://app.heygen.com/videos/e51f3112287c488291cf5b2319c80853"
+        "title": "Setting Up Your CRM",
+        "video_url": "https://app.heygen.com/videos/e51f3112287c488291cf5b2319c80853",
+        "duration_sec": 55
       },
       {
         "n": "4",
-        "title": "Module 4",
-        "video_url": "https://app.heygen.com/videos/c36e73e93d6749c580a4e5d957e539d3"
+        "title": "Customizing Workflows for Sales and Lead Tracking",
+        "video_url": "https://app.heygen.com/videos/c36e73e93d6749c580a4e5d957e539d3",
+        "duration_sec": 47
       },
       {
         "n": "5",
-        "title": "Module 5",
-        "video_url": "https://app.heygen.com/videos/889f90dd12d84755a0b9674fa3c603b8"
+        "title": "Training Your Team for CRM Success",
+        "video_url": "https://app.heygen.com/videos/889f90dd12d84755a0b9674fa3c603b8",
+        "duration_sec": 46
       },
       {
         "n": "6",
-        "title": "Module 6",
-        "video_url": "https://app.heygen.com/videos/889f90dd12d84755a0b9674fa3c603b8"
+        "title": "Maintaining and Scaling Your CRM",
+        "video_url": "https://app.heygen.com/videos/889f90dd12d84755a0b9674fa3c603b8",
+        "duration_sec": 46
       },
       {
         "n": "7",
-        "title": "Module 7",
-        "video_url": "https://app.heygen.com/videos/d7b310c87f9d4bc0b9ba6bd1e739c8f4"
-      },
-      {
-        "n": "",
-        "title": "Module ",
-        "video_url": ""
+        "title": "Frequently Asked Questions (FAQ)",
+        "video_url": "https://app.heygen.com/videos/d7b310c87f9d4bc0b9ba6bd1e739c8f4",
+        "duration_sec": 25
       }
     ],
-    "module_count": 8,
-    "duration_min": 200,
-    "duration_note": "estimated at 25 min/module",
+    "module_count": 7,
+    "duration_min": 5,
+    "duration_note": "5 min total",
     "tags": [
       "crm",
       "systems"
@@ -921,53 +952,56 @@
     "modules": [
       {
         "n": "1",
-        "title": "Module 1",
-        "video_url": "https://app.heygen.com/videos/7ffe76fd4eda4027917a89ccba81d83a"
+        "title": "Introduction to Music Submissions",
+        "video_url": "https://app.heygen.com/videos/7ffe76fd4eda4027917a89ccba81d83a",
+        "duration_sec": 74
       },
       {
         "n": "2",
-        "title": "Module 2",
-        "video_url": "https://app.heygen.com/videos/33b97af46b244ee1b5eec9a0f5120940"
+        "title": "How to Find Blogs and Playlists for Your Genre",
+        "video_url": "https://app.heygen.com/videos/33b97af46b244ee1b5eec9a0f5120940",
+        "duration_sec": 60
       },
       {
         "n": "3",
-        "title": "Module 3",
-        "video_url": "https://app.heygen.com/videos/b007d342d228498eb8a8b5b08fcfc7b3"
+        "title": "Preparing Your Music for Submission",
+        "video_url": "https://app.heygen.com/videos/b007d342d228498eb8a8b5b08fcfc7b3",
+        "duration_sec": 62
       },
       {
         "n": "4",
-        "title": "Module 4",
-        "video_url": "https://app.heygen.com/videos/a2688c303ad94eb6876d1d711b7b4eb3"
+        "title": "Submitting Your Music to Blogs",
+        "video_url": "https://app.heygen.com/videos/a2688c303ad94eb6876d1d711b7b4eb3",
+        "duration_sec": 53
       },
       {
         "n": "5",
-        "title": "Module 5",
-        "video_url": "https://app.heygen.com/videos/d9e081e5c8e846a495535c16c45b7333"
+        "title": "Submitting Your Music to Playlists",
+        "video_url": "https://app.heygen.com/videos/d9e081e5c8e846a495535c16c45b7333",
+        "duration_sec": 45
       },
       {
         "n": "6",
-        "title": "Module 6",
-        "video_url": "https://app.heygen.com/videos/72765df9e87b47c6887aec1aaa7b305c"
+        "title": "Following Up with Blogs and Playlist Curators",
+        "video_url": "https://app.heygen.com/videos/72765df9e87b47c6887aec1aaa7b305c",
+        "duration_sec": 38
       },
       {
         "n": "7",
-        "title": "Module 7",
-        "video_url": "https://app.heygen.com/videos/72765df9e87b47c6887aec1aaa7b305c"
+        "title": "Frequently Asked Questions (FAQ)",
+        "video_url": "https://app.heygen.com/videos/72765df9e87b47c6887aec1aaa7b305c",
+        "duration_sec": 38
       },
       {
         "n": "8",
-        "title": "Module 8",
-        "video_url": "https://app.heygen.com/videos/2f9eaf4e6a9b4773912a149297748092"
-      },
-      {
-        "n": "",
-        "title": "Module ",
-        "video_url": ""
+        "title": "Course Conclusion and Next Steps",
+        "video_url": "https://app.heygen.com/videos/2f9eaf4e6a9b4773912a149297748092",
+        "duration_sec": 21
       }
     ],
-    "module_count": 9,
-    "duration_min": 225,
-    "duration_note": "estimated at 25 min/module",
+    "module_count": 8,
+    "duration_min": 7,
+    "duration_note": "7 min total",
     "tags": [
       "blogs",
       "playlists",
@@ -988,48 +1022,50 @@
     "modules": [
       {
         "n": "1",
-        "title": "Module 1",
-        "video_url": "https://app.heygen.com/videos/2fc5984b3e6a42cfab1daf5920df4026"
+        "title": "Introduction to Music Licensing",
+        "video_url": "https://app.heygen.com/videos/2fc5984b3e6a42cfab1daf5920df4026",
+        "duration_sec": 108
       },
       {
         "n": "2",
-        "title": "Module 2",
-        "video_url": "https://app.heygen.com/videos/142cb46197f94d9c92fa3b6fce9bc62e"
+        "title": "Types of Music Licensing",
+        "video_url": "https://app.heygen.com/videos/142cb46197f94d9c92fa3b6fce9bc62e",
+        "duration_sec": 117
       },
       {
         "n": "3",
-        "title": "Module 3",
-        "video_url": "https://app.heygen.com/videos/90ba544646694c4d8a814a3d727c4e02"
+        "title": "How to Contact Music Supervisors",
+        "video_url": "https://app.heygen.com/videos/90ba544646694c4d8a814a3d727c4e02",
+        "duration_sec": 81
       },
       {
         "n": "4",
-        "title": "Module 4",
-        "video_url": "https://app.heygen.com/videos/25c41ff989424714902ce67bcd818709"
+        "title": "Submitting Your Music for Licensing",
+        "video_url": "https://app.heygen.com/videos/25c41ff989424714902ce67bcd818709",
+        "duration_sec": 81
       },
       {
         "n": "5",
-        "title": "Module 5",
-        "video_url": "https://app.heygen.com/videos/8a83c7f033ea4a5882401eb486cd27b4"
+        "title": "Types of Platforms and Music Libraries",
+        "video_url": "https://app.heygen.com/videos/8a83c7f033ea4a5882401eb486cd27b4",
+        "duration_sec": 68
       },
       {
         "n": "6",
-        "title": "Module 6",
-        "video_url": "https://app.heygen.com/videos/641ef7dceb7544e9944369304b793982"
+        "title": "Frequently Asked Questions (FAQ)",
+        "video_url": "https://app.heygen.com/videos/641ef7dceb7544e9944369304b793982",
+        "duration_sec": 71
       },
       {
         "n": "7",
-        "title": "Module 7",
-        "video_url": "https://app.heygen.com/videos/1bb053d6c8ef48f8a3ed0d8a13132031"
-      },
-      {
-        "n": "",
-        "title": "Module ",
-        "video_url": ""
+        "title": "Course Conclusion and Next Steps",
+        "video_url": "https://app.heygen.com/videos/1bb053d6c8ef48f8a3ed0d8a13132031",
+        "duration_sec": 43
       }
     ],
-    "module_count": 8,
-    "duration_min": 200,
-    "duration_note": "estimated at 25 min/module",
+    "module_count": 7,
+    "duration_min": 9,
+    "duration_note": "9 min total",
     "tags": [
       "sync",
       "licensing"
@@ -1048,48 +1084,50 @@
     "modules": [
       {
         "n": "1",
-        "title": "Module 1",
-        "video_url": "https://app.heygen.com/videos/d32d6fc07e214d228cc6341395813f2f"
+        "title": "Introduction to the EIN",
+        "video_url": "https://app.heygen.com/videos/d32d6fc07e214d228cc6341395813f2f",
+        "duration_sec": 90
       },
       {
         "n": "2",
-        "title": "Module 2",
-        "video_url": "https://app.heygen.com/videos/be6dd5c944d1422f941326955aa7213c"
+        "title": "The Role of an EIN in Business",
+        "video_url": "https://app.heygen.com/videos/be6dd5c944d1422f941326955aa7213c",
+        "duration_sec": 116
       },
       {
         "n": "3",
-        "title": "Module 3",
-        "video_url": "https://app.heygen.com/videos/38d54975e96243a8b76e3026ee98b4ea"
+        "title": "How to Apply for an EIN",
+        "video_url": "https://app.heygen.com/videos/38d54975e96243a8b76e3026ee98b4ea",
+        "duration_sec": 108
       },
       {
         "n": "4",
-        "title": "Module 4",
-        "video_url": "https://app.heygen.com/videos/a913bb5a97d14fd78e28c2d675edbd50"
+        "title": "Benefits of Having an EIN",
+        "video_url": "https://app.heygen.com/videos/a913bb5a97d14fd78e28c2d675edbd50",
+        "duration_sec": 106
       },
       {
         "n": "5",
-        "title": "Module 5",
-        "video_url": "https://app.heygen.com/videos/5160fcf335a84fed8df1088198d2a582"
+        "title": "Sole Proprietorship and EIN",
+        "video_url": "https://app.heygen.com/videos/5160fcf335a84fed8df1088198d2a582",
+        "duration_sec": 119
       },
       {
         "n": "6",
-        "title": "Module 6",
-        "video_url": "https://app.heygen.com/videos/b274bd4004704419b9a67bdb37837269"
+        "title": "Frequently Asked Questions (FAQ)",
+        "video_url": "https://app.heygen.com/videos/b274bd4004704419b9a67bdb37837269",
+        "duration_sec": 69
       },
       {
         "n": "7",
-        "title": "Module 7",
-        "video_url": "https://app.heygen.com/videos/63cb9d29ed774b6bbe68719af5897255"
-      },
-      {
-        "n": "",
-        "title": "Module ",
-        "video_url": ""
+        "title": "Course Conclusion and Next Steps",
+        "video_url": "https://app.heygen.com/videos/63cb9d29ed774b6bbe68719af5897255",
+        "duration_sec": 49
       }
     ],
-    "module_count": 8,
-    "duration_min": 200,
-    "duration_note": "estimated at 25 min/module",
+    "module_count": 7,
+    "duration_min": 11,
+    "duration_note": "11 min total",
     "tags": [
       "ein",
       "tax-id"
@@ -1108,48 +1146,50 @@
     "modules": [
       {
         "n": "1",
-        "title": "Module 1",
-        "video_url": "https://app.heygen.com/videos/ab0bec2342d3450184f893cb7c8061ea"
+        "title": "Introduction to Performing Rights Organizations (PROs)",
+        "video_url": "https://app.heygen.com/videos/ab0bec2342d3450184f893cb7c8061ea",
+        "duration_sec": 100
       },
       {
         "n": "2",
-        "title": "Module 2",
-        "video_url": "https://app.heygen.com/videos/715f80cb747a47499fc3b1c3205dff8f"
+        "title": "How to Sign Up with a PRO",
+        "video_url": "https://app.heygen.com/videos/715f80cb747a47499fc3b1c3205dff8f",
+        "duration_sec": 64
       },
       {
         "n": "3",
-        "title": "Module 3",
-        "video_url": "https://app.heygen.com/videos/5897865b81bd4caab388374c8ffb3125"
+        "title": "How to Add Songs to Your PRO Account",
+        "video_url": "https://app.heygen.com/videos/5897865b81bd4caab388374c8ffb3125",
+        "duration_sec": 51
       },
       {
         "n": "4",
-        "title": "Module 4",
-        "video_url": "https://app.heygen.com/videos/c8a68ddeb3bf49f799d553d2653a2981"
+        "title": "Claiming Tracks and Ensuring Proper Registration",
+        "video_url": "https://app.heygen.com/videos/c8a68ddeb3bf49f799d553d2653a2981",
+        "duration_sec": 51
       },
       {
         "n": "5",
-        "title": "Module 5",
-        "video_url": "https://app.heygen.com/videos/c268640f23674a94baba8bb5d444b540"
+        "title": "Collecting Royalties from Your PRO",
+        "video_url": "https://app.heygen.com/videos/c268640f23674a94baba8bb5d444b540",
+        "duration_sec": 30
       },
       {
         "n": "6",
-        "title": "Module 6",
-        "video_url": "https://app.heygen.com/videos/9237e8668e5d4c9b98091d1bc2c44755"
+        "title": "Frequently Asked Questions (FAQ)",
+        "video_url": "https://app.heygen.com/videos/9237e8668e5d4c9b98091d1bc2c44755",
+        "duration_sec": 29
       },
       {
         "n": "7",
-        "title": "Module 7",
-        "video_url": "https://app.heygen.com/videos/6480187eb1e1462c852c499aede246e0"
-      },
-      {
-        "n": "",
-        "title": "Module ",
-        "video_url": ""
+        "title": "Course Conclusion and Next Steps",
+        "video_url": "https://app.heygen.com/videos/6480187eb1e1462c852c499aede246e0",
+        "duration_sec": 29
       }
     ],
-    "module_count": 8,
-    "duration_min": 200,
-    "duration_note": "estimated at 25 min/module",
+    "module_count": 7,
+    "duration_min": 6,
+    "duration_note": "6 min total",
     "tags": [
       "pro",
       "royalties",
@@ -1169,53 +1209,56 @@
     "modules": [
       {
         "n": "1",
-        "title": "Module 1",
-        "video_url": "https://app.heygen.com/videos/f3c26bca96c448f588b0a71d6f9d856d"
+        "title": "Introduction to Networking",
+        "video_url": "https://app.heygen.com/videos/f3c26bca96c448f588b0a71d6f9d856d",
+        "duration_sec": 65
       },
       {
         "n": "2",
-        "title": "Module 2",
-        "video_url": "https://app.heygen.com/videos/90b05d1665024d75ab09f89c083b3ab5"
+        "title": "Who to Network With",
+        "video_url": "https://app.heygen.com/videos/90b05d1665024d75ab09f89c083b3ab5",
+        "duration_sec": 62
       },
       {
         "n": "3",
-        "title": "Module 3",
-        "video_url": "https://app.heygen.com/videos/a5d2a2ef9cfd4ac880c7506eddb9ec54"
+        "title": "How to Approach Industry Professionals",
+        "video_url": "https://app.heygen.com/videos/a5d2a2ef9cfd4ac880c7506eddb9ec54",
+        "duration_sec": 69
       },
       {
         "n": "4",
-        "title": "Module 4",
-        "video_url": "https://app.heygen.com/videos/233f974e73c44f5b92cce74f41815a55"
+        "title": "Networking at Industry Events",
+        "video_url": "https://app.heygen.com/videos/233f974e73c44f5b92cce74f41815a55",
+        "duration_sec": 59
       },
       {
         "n": "5",
-        "title": "Module 5",
-        "video_url": "https://app.heygen.com/videos/c257923f448249df9dcce9dce5eae585"
+        "title": "Online Networking and Social Media",
+        "video_url": "https://app.heygen.com/videos/c257923f448249df9dcce9dce5eae585",
+        "duration_sec": 58
       },
       {
         "n": "6",
-        "title": "Module 6",
-        "video_url": "https://app.heygen.com/videos/191170b50db3485db3c6cfad398ab51d"
+        "title": "Maintaining and Nurturing Relationships",
+        "video_url": "https://app.heygen.com/videos/191170b50db3485db3c6cfad398ab51d",
+        "duration_sec": 55
       },
       {
         "n": "7",
-        "title": "Module 7",
-        "video_url": "https://app.heygen.com/videos/6d903b83c9df4c0f99f97e70a8fed0a7"
+        "title": "Frequently Asked Questions (FAQ)",
+        "video_url": "https://app.heygen.com/videos/6d903b83c9df4c0f99f97e70a8fed0a7",
+        "duration_sec": 30
       },
       {
         "n": "8",
-        "title": "Module 8",
-        "video_url": "https://app.heygen.com/videos/e5e9363a769e4d0a89f031a9c98ef6e4"
-      },
-      {
-        "n": "",
-        "title": "Module ",
-        "video_url": ""
+        "title": "Course Conclusion and Next Steps",
+        "video_url": "https://app.heygen.com/videos/e5e9363a769e4d0a89f031a9c98ef6e4",
+        "duration_sec": 27
       }
     ],
-    "module_count": 9,
-    "duration_min": 225,
-    "duration_note": "estimated at 25 min/module",
+    "module_count": 8,
+    "duration_min": 7,
+    "duration_note": "7 min total",
     "tags": [
       "networking",
       "relationships"
@@ -1234,43 +1277,50 @@
     "modules": [
       {
         "n": "1",
-        "title": "Module 1",
-        "video_url": "https://app.heygen.com/videos/65ec7ab8699a4d619c2ce0ab2ca0809b"
+        "title": "Introduction to Trademarks",
+        "video_url": "https://app.heygen.com/videos/65ec7ab8699a4d619c2ce0ab2ca0809b",
+        "duration_sec": 153
       },
       {
         "n": "2",
-        "title": "Module 2",
-        "video_url": "https://app.heygen.com/videos/1feeee8f2fb4429ca3a600b09e31316d"
+        "title": "Types of Trademarks for Music and Brands",
+        "video_url": "https://app.heygen.com/videos/1feeee8f2fb4429ca3a600b09e31316d",
+        "duration_sec": 110
       },
       {
         "n": "3",
-        "title": "Module 3",
-        "video_url": "https://app.heygen.com/videos/f657a50b636c4d0dbd51e6573b333a3f"
+        "title": "How to Trademark Your Music or Brand",
+        "video_url": "https://app.heygen.com/videos/f657a50b636c4d0dbd51e6573b333a3f",
+        "duration_sec": 154
       },
       {
         "n": "4",
-        "title": "Module 4",
-        "video_url": "https://app.heygen.com/videos/6b340ffdfcdc4217bc2f36c77c167924"
+        "title": "Benefits of Registering a Trademark",
+        "video_url": "https://app.heygen.com/videos/6b340ffdfcdc4217bc2f36c77c167924",
+        "duration_sec": 99
       },
       {
         "n": "5",
-        "title": "Module 5",
-        "video_url": "https://app.heygen.com/videos/7813ac8cc0b244c1ad0bec4f73b794ab"
+        "title": "Enforcing Your Trademark",
+        "video_url": "https://app.heygen.com/videos/7813ac8cc0b244c1ad0bec4f73b794ab",
+        "duration_sec": 101
       },
       {
         "n": "6",
-        "title": "Module 6",
-        "video_url": "https://app.heygen.com/videos/369411b2111b470aa78b13f7d80b3a91"
+        "title": "Frequently Asked Questions (FAQ)",
+        "video_url": "https://app.heygen.com/videos/369411b2111b470aa78b13f7d80b3a91",
+        "duration_sec": 77
       },
       {
         "n": "7",
-        "title": "Module 7",
-        "video_url": "https://app.heygen.com/videos/cdde9d24913646d18d3ac3bf1b10c315"
+        "title": "Course Conclusion and Next Steps",
+        "video_url": "https://app.heygen.com/videos/cdde9d24913646d18d3ac3bf1b10c315",
+        "duration_sec": 66
       }
     ],
     "module_count": 7,
-    "duration_min": 175,
-    "duration_note": "estimated at 25 min/module",
+    "duration_min": 13,
+    "duration_note": "13 min total",
     "tags": [
       "trademark",
       "brand-protection"
