@@ -7,6 +7,8 @@ import { tierForProductSlug } from "@/lib/tiers";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getCreditPack } from "@/lib/credits/pricing";
 import { grantCreditPack } from "@/lib/credits/server";
+import { getDownload } from "@/lib/downloads/catalog";
+import { fulfillDownload } from "@/lib/downloads/server";
 
 /**
  * POST /api/billing/webhook — Stripe event receiver.
@@ -109,6 +111,24 @@ export async function POST(req: NextRequest) {
         await grantCreditPack(userId, pack, checkout.id);
       } catch {
         return NextResponse.json({ error: "credit_grant_failed" }, { status: 500 });
+      }
+      return NextResponse.json({ received: true });
+    }
+    if (checkout.metadata?.kind === "download") {
+      const item = getDownload(checkout.metadata.sku);
+      const userId = checkout.metadata.user_id;
+      if (!item || !userId || !/^[0-9a-f-]{36}$/i.test(userId)) {
+        console.error(`[billing/webhook] download session ${checkout.id} has bad metadata.`);
+        return NextResponse.json({ received: true });
+      }
+      if (checkout.payment_status !== "paid") return NextResponse.json({ received: true, pending: true });
+      try {
+        await fulfillDownload({
+          userId, item, sessionId: checkout.id, amountCents: checkout.amount_total ?? item.priceCents,
+          email: checkout.customer_details?.email ?? checkout.customer_email ?? null,
+        });
+      } catch {
+        return NextResponse.json({ error: "download_fulfillment_failed" }, { status: 500 });
       }
       return NextResponse.json({ received: true });
     }

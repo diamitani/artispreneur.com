@@ -6,17 +6,11 @@ import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { trackAndFlush } from "@/lib/analytics/posthog-server";
 import { getCreditPack } from "@/lib/credits/pricing";
 import { creditsEnabled } from "@/lib/credits/server";
+import { oneTimeLineItem } from "@/lib/stripe-prices";
 
 export const runtime = "nodejs";
 
 const Body = z.object({ packId: z.string().max(20) });
-
-/** Stripe price ids created by scripts/stripe/sync-products.ts; inline price_data when unset. */
-const PACK_PRICE_ENV: Record<string, string> = {
-  "pack-5": "STRIPE_PRICE_CREDITS_500",
-  "pack-20": "STRIPE_PRICE_CREDITS_2100",
-  "pack-50": "STRIPE_PRICE_CREDITS_5500",
-};
 
 /** POST /api/credits/checkout { packId } → Stripe Checkout URL for a one-time credit pack. */
 export async function POST(req: NextRequest) {
@@ -34,14 +28,11 @@ export async function POST(req: NextRequest) {
   const stripe = getStripe();
   if (!stripe) return NextResponse.json({ error: "Payments not configured yet." }, { status: 503 });
 
-  const priceId = process.env[PACK_PRICE_ENV[pack.id]];
   const origin = req.nextUrl.origin;
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      line_items: [priceId
-        ? { price: priceId, quantity: 1 }
-        : { price_data: { currency: "usd", product_data: { name: `Artispreneur AI credits: ${pack.name}` }, unit_amount: pack.priceCents }, quantity: 1 }],
+      line_items: [await oneTimeLineItem(stripe, pack.lookupKey, `Artispreneur AI credits: ${pack.name}`, pack.priceCents)],
       metadata: { user_id: user.id, kind: "credit_pack", pack_id: pack.id },
       payment_intent_data: { metadata: { user_id: user.id, kind: "credit_pack", pack_id: pack.id } },
       ...(user.email ? { customer_email: user.email } : {}),

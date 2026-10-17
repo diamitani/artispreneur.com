@@ -8,6 +8,7 @@ import { AiPlansCard } from "@/components/settings/AiPlansCard";
 import { AgentPilot } from "@/components/AgentPilot";
 import { ByokCard } from "@/components/settings/ByokCard";
 import { CreditsCard } from "@/components/settings/CreditsCard";
+import { ConnectedAppsCard } from "@/components/settings/ConnectedAppsCard";
 import { GptConnectionCard } from "@/components/settings/GptConnectionCard";
 import { PortalButton } from "@/components/billing/PortalButton";
 
@@ -73,11 +74,11 @@ export default async function SettingsPage({ searchParams }: { searchParams?: { 
           <h2 className="font-display text-lg">Take it with you</h2>
           <p className="mt-2 text-sm text-ink-soft">
             Download every skill and prompt, with step-by-step setup for a ChatGPT Custom GPT, Claude, Cursor and other AI tools.
-            It contains the public playbooks only, not your personal data.
+            Included with All-Access. It contains the playbooks only, not your personal data. Single agents and skills are on the{" "}
+            <Link href="/marketplace?tab=downloads" className="underline">marketplace</Link>.
           </p>
           <a
             href="/api/skills/export-all"
-            download
             className="mt-4 inline-block rounded-ap border border-brand px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
           >
             Download everything (.zip)
@@ -87,6 +88,7 @@ export default async function SettingsPage({ searchParams }: { searchParams?: { 
         <CreditsCard justPurchased={searchParams?.purchase === "success"} />
         {process.env.ARTISPRENEUR_AI_PLANS_ENABLED === "true" && process.env.ARTISPRENEUR_CREDITS_ENABLED !== "true" && <AiPlansCard />}
         {process.env.ARTISPRENEUR_BYOK_ENABLED === "true" && <div id="byok"><ByokCard /><AgentPilot /></div>}
+        <ConnectedAppsCard />
         <GptConnectionCard />
 
         <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">

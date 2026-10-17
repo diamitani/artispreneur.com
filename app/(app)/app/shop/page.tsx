@@ -67,16 +67,23 @@ export default function ShopPage() {
           <div>
             <p className="font-display text-lg font-bold text-ink">Take it with you</p>
             <p className="text-sm text-ink-soft">
-              Download every skill and prompt, with ready-made setups for ChatGPT, Claude, Cursor and more.
+              Every skill and prompt, with ready-made setups for ChatGPT, Claude, Cursor and more. Included with All-Access; single agents and skills are on the marketplace.
             </p>
           </div>
-          <a
-            href="/api/skills/export-all"
-            download
-            className="inline-flex shrink-0 items-center justify-center rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep"
-          >
-            Download everything (.zip)
-          </a>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <a
+              href="/api/skills/export-all"
+              className="inline-flex items-center justify-center rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep"
+            >
+              Download everything (.zip)
+            </a>
+            <a
+              href="/marketplace?tab=downloads"
+              className="inline-flex items-center justify-center rounded-ap border border-brand px-5 py-2.5 text-sm font-semibold text-brand transition hover:bg-brand hover:text-white"
+            >
+              Agents &amp; skills to download
+            </a>
+          </div>
         </div>
       </div>
       <div id="skills">

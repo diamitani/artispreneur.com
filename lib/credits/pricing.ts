@@ -54,12 +54,14 @@ export interface CreditPack {
   name: string;
   priceCents: number;
   credits: number;
+  /** Stripe price lookup key; scripts/stripe/sync-products.ts creates it. */
+  lookupKey: string;
 }
 
 export const CREDIT_PACKS: readonly CreditPack[] = [
-  { id: "pack-5", name: "500 credits", priceCents: 500, credits: 500 },
-  { id: "pack-20", name: "2,100 credits", priceCents: 2000, credits: 2100 },
-  { id: "pack-50", name: "5,500 credits", priceCents: 5000, credits: 5500 },
+  { id: "pack-5", name: "500 credits", priceCents: 500, credits: 500, lookupKey: "credits_500" },
+  { id: "pack-20", name: "2,100 credits", priceCents: 2000, credits: 2100, lookupKey: "credits_2100" },
+  { id: "pack-50", name: "5,500 credits", priceCents: 5000, credits: 5500, lookupKey: "credits_5500" },
 ];
 
 export function getCreditPack(id: unknown): CreditPack | undefined {

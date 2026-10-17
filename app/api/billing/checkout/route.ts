@@ -4,6 +4,7 @@ import { getStripe, STRIPE_CONFIGURED } from "@/lib/stripe";
 import { getRequestUser } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { trackAndFlush } from "@/lib/analytics/posthog-server";
+import { priceIdForLookupKey } from "@/lib/stripe-prices";
 // Product allowlist (Worker C owns lib/products.ts):
 //   resolveProductSlug(slug) -> canonical slug (marketing slugs map to products)
 //   getProduct(slug) -> Product | undefined
@@ -97,8 +98,13 @@ export async function POST(req: NextRequest) {
   // Every subscription bills monthly: All-Access $9.99/mo, Label $99/mo per seat.
   const recurringInterval = "month" as const;
 
-  const lineItem = product.stripePriceId
-    ? { price: product.stripePriceId, quantity: 1 }
+  // Prices synced by `npm run stripe:sync` carry product metadata.slug, which
+  // lets the webhook resolve the tier from the subscription itself.
+  const syncedPrice = product.stripePriceId ?? (
+    slug === ALL_ACCESS_SLUG ? await priceIdForLookupKey(stripe, "all_access_monthly") : null
+  );
+  const lineItem = syncedPrice
+    ? { price: syncedPrice, quantity: 1 }
     : {
         price_data: {
           currency: (product.currency ?? "usd").toLowerCase(),

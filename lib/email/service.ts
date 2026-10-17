@@ -235,6 +235,37 @@ export async function sendCheckoutReceiptEmail(
 }
 
 // ---------------------------------------------------------------------------
+// Template: Download ready (agent / skill purchase)
+// ---------------------------------------------------------------------------
+
+const escapeHtml = (v: string) => v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+export async function sendDownloadReadyEmail(to: string, productName: string, sku: string) {
+  const link = `https://www.artispreneur.com/api/downloads/${encodeURIComponent(sku)}`;
+  const library = "https://www.artispreneur.com/marketplace?tab=downloads";
+  const name = escapeHtml(productName);
+  return sendEmail({
+    to,
+    subject: `Your download is ready: ${productName}`,
+    tags: [{ name: "category", value: "download" }],
+    html: baseTemplate(`
+      <h1 style="font-size:24px;font-weight:700;color:#fff;margin:0 0 16px;">Your download is ready</h1>
+      <p style="font-size:16px;color:#a3a3a3;line-height:1.7;margin:0 0 24px;">
+        Thanks for buying <strong style="color:#fff;">${name}</strong>. Sign in with this email to download it any time.
+        The zip includes an INSTALL.md for Claude, ChatGPT, Cursor, Codex, Grok and any MCP tool.
+      </p>
+      <a href="${link}" style="display:inline-block;padding:12px 28px;background:#c0272d;color:#fff;font-size:15px;font-weight:600;text-decoration:none;border-radius:8px;">
+        Download the zip
+      </a>
+      <p style="font-size:14px;color:#a3a3a3;line-height:1.7;margin:24px 0 0;">
+        All your purchases: <a href="${library}" style="color:#f5c100;">${library}</a>
+      </p>
+    `),
+    text: `Your download is ready: ${productName}. Sign in with this email and download it here: ${link} . All purchases: ${library}`,
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Template: Team Invite
 // ---------------------------------------------------------------------------
 

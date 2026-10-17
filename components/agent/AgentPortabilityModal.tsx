@@ -80,6 +80,10 @@ export function AgentPortabilityModal({
     setDownloading(true);
     try {
       const res = await fetch("/api/skills/export-all");
+      if (res.status === 402) {
+        const data = await res.json().catch(() => ({}));
+        if (typeof data?.buy === "string" && data.buy.startsWith("/")) { window.location.assign(data.buy); return; }
+      }
       if (!res.ok) throw new Error("Skills export failed");
       const blob = await res.blob();
       const blobUrl = URL.createObjectURL(blob);
