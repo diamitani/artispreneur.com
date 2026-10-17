@@ -54,6 +54,8 @@ import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { CHAT_RESERVE_TOKENS } from "@/lib/budgets";
 import { reservePaidAi, settlePaidAi } from "@/lib/ai/paid-budget";
+import { gatewayCostUsd, settleRunCredits } from "@/lib/credits/server";
+import { noAiResponse } from "@/lib/credits/no-ai";
 import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
 import { agentModelId } from "@/lib/agent/model";
 import { buildDeskBrief } from "@/lib/desks/config";
@@ -68,6 +70,39 @@ import {
 } from "@/lib/desks/server";
 import { retrieveKeyword } from "@/lib/rag/retrieve";
 import { retrieve, formatRagContext, ragCitationSummary } from "@/lib/rag";
+
+/**
+ * Tools a BYOK run may use: they only read/write the artist's own records or
+ * run deterministic engines, so they cost Artispreneur nothing. Excluded:
+ * sandbox compile, computer use, video render, AI audio ingest, and connected
+ * app actions (metered by Composio on our plan).
+ */
+function costFreeTools(ctx: {
+  desk: DeskSaveContext | null;
+  skillGate: SkillGate | null;
+  toolCtx: Awaited<ReturnType<typeof getChatToolContext>>;
+  userId: string;
+}) {
+  const desk = ctx.desk ?? undefined;
+  const gate = ctx.skillGate ?? undefined;
+  return {
+    ...(ctx.toolCtx ? { [DIRECTORY_TOOL_NAME]: createDirectorySearchTool(ctx.toolCtx) } : {}),
+    [DOCUMENT_TOOL_NAME]: createDocumentTool(desk, gate, { costFree: true }),
+    [EPK_VARIANT_TOOL_NAME]: createEpkVariantTool(),
+    [EPK_VALIDATE_TOOL_NAME]: createEpkValidateTool(),
+    [EPK_BUILD_TOOL_NAME]: createEpkBuildTool(desk, gate, { costFree: true }),
+    [CATALOGUE_SPLITS_TOOL_NAME]: createSplitSheetTool(desk, gate),
+    [CATALOGUE_EXPORT_TOOL_NAME]: createCatalogueExportTool(gate),
+    ...(ctx.skillGate
+      ? {
+          [USE_SKILL_TOOL_NAME]: createUseSkillTool(ctx.skillGate),
+          [SUB_AGENT_TOOL_NAME]: createSubAgentTool(ctx.skillGate),
+          [CONTACTS_TOOL_NAME]: createContactsTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
+          [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
+        }
+      : {}),
+  };
+}
 
 interface IncomingMessage {
   role: "user" | "assistant" | "system";
@@ -97,10 +132,26 @@ export async function POST(req: NextRequest) {
   catch { return NextResponse.json({ error: "Your key settings are unavailable. No AI credits were used." }, { status: 503 }); }
   let settled = false;
   let streamFailed = false;
-  const settle = async (actual: number) => { if (!credential && !settled) { settled = true; await settlePaidAi(user.id, CHAT_RESERVE_TOKENS, actual, "reservationId" in budget ? budget.reservationId as string | undefined : undefined).catch(() => {}); } };
-  const budget = credential ? { allowed: true, storeError: false, needsKey: false } : await reservePaidAi(user.id, CHAT_RESERVE_TOKENS);
+  // Gateway generation ids for this turn; their real cost settles the credit reservation.
+  const generationIds: string[] = [];
+  const budget: Awaited<ReturnType<typeof reservePaidAi>> = credential
+    ? { allowed: true, storeError: false, needsKey: false }
+    : await reservePaidAi(user.id, CHAT_RESERVE_TOKENS);
+  const settle = async (actual: number) => {
+    if (credential || settled) return;
+    settled = true;
+    if (budget.credits && budget.reservationId) {
+      // A turn that failed before any model call cost nothing; otherwise charge the real cost.
+      const cost = generationIds.length === 0 && actual === 0 ? 0 : await gatewayCostUsd(generationIds);
+      await settleRunCredits(user.id, budget.reservationId, budget.credits.reserved, cost, modelIdForBilling);
+      return;
+    }
+    await settlePaidAi(user.id, CHAT_RESERVE_TOKENS, actual, budget.reservationId).catch(() => {});
+  };
+  let modelIdForBilling = agentModelId();
   if (!budget.allowed) {
-    if (budget.needsKey) return NextResponse.json({ error: "Free AI needs your own key. Add it in Settings, or choose an Artispreneur AI plan." }, { status: 402 });
+    if (budget.needsKey) return noAiResponse("needs_key");
+    if (budget.creditReason) return noAiResponse(budget.creditReason);
     if (budget.storeError) {
       return NextResponse.json(
         {
@@ -220,6 +271,7 @@ export async function POST(req: NextRequest) {
 
   // --- Live mode: stream via AI Gateway ---
   const modelId = credential ? `${credential.provider}/${userModelId(credential)}` : agentModelId();
+  modelIdForBilling = modelId;
   try {
     const model = credential ? userModel(credential) : paidModel(modelId);
     // Directory search is tier-enforced server-side; without Supabase the
@@ -295,13 +347,21 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
           }
         : {}),
     };
+    // BYOK runs on the artist's own key, so it gets every tool that costs
+    // Artispreneur nothing (database reads/writes, deterministic engines).
+    // Tools that spend our money (sandbox, computer use, video render, paid
+    // quality checks, AI audio analysis) stay on the credits path only.
+    const byokTools = credential ? costFreeTools({ desk, skillGate, toolCtx, userId: user.id }) : {};
     const streamOnce = () => streamText({
       model,
-      system: credential ? `${credential.provider === "google" ? SYSTEM_PROMPT : system}\nBYOK mode: Return a facts-only review draft. No tools are available. Never claim to save, send, publish, verify, pay or perform an action. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
+      system: credential ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
       messages,
-      // BYOK is review-only. No helper models, paid sandbox or backend AI tools.
-      tools: credential ? {} : tools,
-      stopWhen: stepCountIs(credential ? 1 : 10),
+      tools: credential ? byokTools : tools,
+      stopWhen: stepCountIs(10),
+      onLanguageModelCallEnd: ({ providerMetadata }) => {
+        const id = (providerMetadata?.gateway as { generationId?: unknown } | undefined)?.generationId;
+        if (typeof id === "string") generationIds.push(id);
+      },
       maxOutputTokens: 1800,
       // Do not export BYOK prompts, headers or credentials via telemetry.
       telemetry: { functionId: deskKind, isEnabled: !credential },
@@ -356,7 +416,12 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
           },
           streamOnce,
         );
-    return result.toUIMessageStreamResponse({ headers: convHeaders, onError: error => { streamFailed = true; return credential ? providerError(error).message : "AI request failed. Try again later."; } });
+    return result.toUIMessageStreamResponse({ headers: convHeaders, onError: error => {
+      streamFailed = true;
+      // Best effort: settle whatever already ran. settle() is idempotent with onEnd.
+      void settle(generationIds.length ? 1 : 0);
+      return credential ? providerError(error).message : "AI request failed. Try again later.";
+    } });
   } catch (err) {
     const safe = credential ? providerError(err) : { status: 502, message: "AI request failed. Try again later." };
     const message = safe.message;

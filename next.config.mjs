@@ -12,6 +12,10 @@ const nextConfig = {
     // Enables instrumentation.ts register() at server boot (Next 14).
     // Used for central env validation (lib/env.ts) and tracing.
     instrumentationHook: true,
+    // Paid downloads zip these repo folders at request time (lib/downloads/package.ts).
+    outputFileTracingIncludes: {
+      "/api/downloads/[sku]": ["./agents/agents/**/*", "./artispreneur-epk-agent/**/*", "./agents/skills/**/*"],
+    },
   },
   // Old department pages that are the same deliverable as a shop skill
   // (mirrors MARKETING_SLUG_MAP in lib/products.ts).

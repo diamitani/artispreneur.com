@@ -19,6 +19,7 @@
 | J | [`06-build-guide.md`](06-build-guide.md) | Every task, checkbox by checkbox, PreD → D4 |
 | K | [`07-execution-handoff.md`](07-execution-handoff.md) | Copy-paste prompt to start a build agent, with guardrails |
 | — | [`08-openai-acquisition-thesis.md`](08-openai-acquisition-thesis.md) | The plan to become an OpenAI acquisition target within 3 years, and what that realistically looks like |
+| — | [`09-platform-review-and-decisions.md`](09-platform-review-and-decisions.md) | Oct 17 review: diagram, scorecard (UI, agent, BYOK, billing, MCP, CRM, dashboard, marketplace), decisions, switch-on checklist |
 
 ## The one-paragraph version
 

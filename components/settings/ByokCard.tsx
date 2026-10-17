@@ -28,7 +28,7 @@ export function ByokCard() {
   }
   return <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
     <h2 className="font-display text-lg">AI with your own key</h2>
-    <p className="mt-2 text-sm text-ink-soft">Use your Google Gemini, OpenAI or xAI Grok API account for chat and supported review drafts. Your provider quota and charges apply. A ChatGPT subscription is not an OpenAI API balance. We never silently switch to our paid credits when your key fails.</p>
+    <p className="mt-2 text-sm text-ink-soft">Run your agent team on your own Google Gemini, OpenAI or xAI Grok API account. With a key saved, agent chat uses no Artispreneur credits: the agent can search the directory, build EPKs, write split sheets and save to your Vault. Video renders, the print sandbox and connected-app actions (Gmail, Drive…) aren&apos;t available on your own key yet. Your provider quota and charges apply. A ChatGPT subscription is not an OpenAI API balance. We never silently switch to our paid credits when your key fails.</p>
     <details className="mt-4 text-sm"><summary className="cursor-pointer font-semibold">Get a Google AI Studio key</summary><ol className="mt-2 list-decimal space-y-2 pl-5">
       <li>Open <a className="underline" href="https://aistudio.google.com/" target="_blank" rel="noreferrer">Google AI Studio</a> and sign in with your Google/Gmail account.</li>
       <li>Review and accept Google terms if eligible. New users get a default project and key; otherwise open the API Keys page and create a key in a project you own.</li>

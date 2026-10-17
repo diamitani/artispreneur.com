@@ -106,11 +106,27 @@ async function* runChat(
 
   if (!res.ok || !res.body) {
     let detail = "";
+    let actions: { label: string; href: string }[] = [];
     try {
       const data = await res.json();
       detail = typeof data?.error === "string" ? data.error : "";
+      if (Array.isArray(data?.actions)) {
+        actions = data.actions.filter((a: unknown): a is { label: string; href: string } =>
+          !!a && typeof (a as { label?: unknown }).label === "string" &&
+          typeof (a as { href?: unknown }).href === "string" && (a as { href: string }).href.startsWith("/"));
+      }
     } catch {
       /* not JSON, fall through */
+    }
+    // No AI available (no credits / no key): say so plainly and offer every way forward.
+    if (res.status === 402 && detail) {
+      yield {
+        content: [{
+          type: "text",
+          text: `${detail}\n\n${actions.map((a) => `- [${a.label}](${a.href})`).join("\n")}`,
+        } satisfies TextMessagePart],
+      };
+      return;
     }
     yield {
       content: [

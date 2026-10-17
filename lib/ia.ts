@@ -96,6 +96,8 @@ export const IA_SECTIONS: IaSection[] = [
     links: [
       { href: "/app/shop/directory", label: "Industry contacts", description: "Venues, press, radio, curators and more" },
       { href: "/app/shop/directory/resources", label: "Free resources", description: "Verified free tools and services for artists" },
+      { href: "/app/workspace?tab=contacts", label: "My contacts (CRM)", description: "Everyone you're pitching, with stages and follow-ups" },
+      { href: "/app/workspace?tab=submissions", label: "Submissions", description: "Where you've pitched and what came back" },
     ],
   },
   {

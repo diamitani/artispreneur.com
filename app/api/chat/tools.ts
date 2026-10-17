@@ -343,7 +343,8 @@ export function createEpkValidateTool() {
 
 export const EPK_BUILD_TOOL_NAME = "build_complete_epk";
 
-export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
+/** `costFree` (BYOK runs) skips the paid TypeSafe quality check; the deterministic claims audit still runs. */
+export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opts: { costFree?: boolean } = {}) {
   return tool({
     description:
       "Build and save the artist's full Electronic Press Kit (EPK Design System v2: hero, stats, bio, release cards, discography, press, shows, rider, listen links, booking CTA; standalone HTML + print-ready 3-page layout (use Save as PDF) + master/enhanced markdown + discography CSV). " +
@@ -425,7 +426,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate) {
       // Jev System One quality gate on the compiled dossier (falls back to
       // deterministic checks without TYPESAFE_API_KEY). Advisory: never blocks a save.
       let jevQuality: { tier: string; passesGate: boolean; improvements: string[] } | null = null;
-      try {
+      if (!opts.costFree) try {
         const { evaluateDeliverableQuality } = await import("@/lib/agent/jev-quality");
         const q = await evaluateDeliverableQuality("epk", epkPackage.enhancedMarkdown, normalized.artistName);
         jevQuality = { tier: q.tier, passesGate: q.passesGate, improvements: q.improvements };
@@ -542,7 +543,11 @@ async function gateDeliverable(gate: SkillGate | undefined, slug: string | undef
 }
 
 
-export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
+/**
+ * `costFree` (BYOK runs): skip the paid TypeSafe quality check and the Vercel
+ * Sandbox round-trip; PDF requests get the same printable HTML in-process.
+ */
+export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opts: { costFree?: boolean } = {}) {
   return tool({
     description:
       "Create the finished deliverable document for the service you're running — the EPK, bio, rollout plan, pitch list, budget, checklist, or whatever the artist asked you to produce. Call this ONCE the work is complete and you have everything you need (ask the artist for missing facts first — never invent their name, credits, links, or numbers). The document appears in chat as a download card. Write it in clean Markdown with headings. Every document passes through a quality gate before delivery.",
@@ -582,7 +587,7 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
         improvements: string[];
         isMock: boolean;
       } | null = null;
-      try {
+      if (!opts.costFree) try {
         const { evaluateDeliverableQuality } = await import("@/lib/agent/jev-quality");
         const deliverableType = (type === "epk" || type === "bio" || type === "press_release" || type === "pitch") ? type :
           type === "rollout" ? "rollout_plan" :
@@ -604,6 +609,9 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate) {
       if (outputFormat === "html") {
         // Convert markdown to clean, styled HTML
         outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
+      } else if (outputFormat === "pdf" && opts.costFree) {
+        outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
+        outputFormat = "html";
       } else if (outputFormat === "pdf") {
         // PDF compilation via sandbox (falls back to HTML)
         try {
