@@ -7,6 +7,7 @@ import { SignOutButton } from "@/components/auth/SignOutButton";
 import { AiPlansCard } from "@/components/settings/AiPlansCard";
 import { AgentPilot } from "@/components/AgentPilot";
 import { ByokCard } from "@/components/settings/ByokCard";
+import { CreditsCard } from "@/components/settings/CreditsCard";
 import { GptConnectionCard } from "@/components/settings/GptConnectionCard";
 import { PortalButton } from "@/components/billing/PortalButton";
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   description: "Account settings for the Artispreneur agent console.",
 };
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: { searchParams?: { purchase?: string } }) {
   const supabase = createServerAuthClient();
   const {
     data: { user },
@@ -83,8 +84,9 @@ export default async function SettingsPage() {
           </a>
         </section>
 
-        {process.env.ARTISPRENEUR_AI_PLANS_ENABLED === "true" && <AiPlansCard />}
-        {process.env.ARTISPRENEUR_BYOK_ENABLED === "true" && <><ByokCard /><AgentPilot /></>}
+        <CreditsCard justPurchased={searchParams?.purchase === "success"} />
+        {process.env.ARTISPRENEUR_AI_PLANS_ENABLED === "true" && process.env.ARTISPRENEUR_CREDITS_ENABLED !== "true" && <AiPlansCard />}
+        {process.env.ARTISPRENEUR_BYOK_ENABLED === "true" && <div id="byok"><ByokCard /><AgentPilot /></div>}
         <GptConnectionCard />
 
         <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">

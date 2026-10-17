@@ -1,0 +1,72 @@
+/**
+ * Credit pricing. Pure functions and constants; no I/O.
+ *
+ * 1 credit = $0.01 to the artist. A run is charged its real Vercel AI Gateway
+ * cost (list price, no gateway markup) times MARGIN, rounded up. Patrick's
+ * call (2026-10-17): 3x.
+ *
+ * Buckets (see supabase/migrations/028_credit_wallet.sql): plan credits come
+ * with a subscription and top up monthly; free credits are a one-time starter
+ * grant whose spend is capped globally per day; paid credits are packs.
+ */
+import type { Tier } from "@/lib/tiers";
+
+export const CREDIT_USD = 0.01;
+export const MARGIN = 3;
+
+/** Credits to charge for a real gateway cost in USD. Never less than 1 for a paid call. */
+export function creditsForCost(costUsd: number): number {
+  if (!Number.isFinite(costUsd) || costUsd <= 0) return 0;
+  // Round to micro-dollars first so float noise (0.1 * 3) can't add a credit.
+  const charged = Math.round(costUsd * MARGIN * 1e6) / 1e6;
+  return Math.max(1, Math.ceil(charged / CREDIT_USD - 1e-9));
+}
+
+/** What a balance is worth to the artist, for display. */
+export function creditsToUsd(credits: number): number {
+  return Math.round(credits * CREDIT_USD * 100) / 100;
+}
+
+/** One-time grant for every new account: about 10 short agent runs on the default model. */
+export const STARTER_CREDITS = 100;
+
+/** Monthly credits included with a plan. Topped up (not stacked) each month. */
+export const PLAN_MONTHLY_CREDITS: Record<Tier, number> = {
+  free: 0,
+  all_access: 1000,
+  label: 3000,
+};
+
+/** Reservation bounds for one agent turn. Settles down to the real cost. */
+export const RUN_RESERVE_MIN = 3;
+export const RUN_RESERVE_MAX = 40;
+
+/** Default global cap on free-credit spend per UTC day (3,000 credits = $10 of real cost at 3x). */
+export const DEFAULT_FREE_POOL_DAILY_CREDITS = 3000;
+
+export function freePoolDailyCredits(env: Record<string, string | undefined> = process.env): number {
+  const n = Number(env.ARTISPRENEUR_FREE_POOL_DAILY_CREDITS);
+  return Number.isSafeInteger(n) && n >= 0 ? n : DEFAULT_FREE_POOL_DAILY_CREDITS;
+}
+
+export interface CreditPack {
+  id: "pack-5" | "pack-20" | "pack-50";
+  name: string;
+  priceCents: number;
+  credits: number;
+}
+
+export const CREDIT_PACKS: readonly CreditPack[] = [
+  { id: "pack-5", name: "500 credits", priceCents: 500, credits: 500 },
+  { id: "pack-20", name: "2,100 credits", priceCents: 2000, credits: 2100 },
+  { id: "pack-50", name: "5,500 credits", priceCents: 5000, credits: 5500 },
+];
+
+export function getCreditPack(id: unknown): CreditPack | undefined {
+  return CREDIT_PACKS.find((p) => p.id === id);
+}
+
+/** Month key for plan grants, e.g. "2026-10" (UTC). */
+export function planMonth(date = new Date()): string {
+  return date.toISOString().slice(0, 7);
+}

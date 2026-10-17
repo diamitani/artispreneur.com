@@ -5,6 +5,8 @@ import { isAiPlan } from "@/lib/ai/plans";
 import { resolveSubscriptionTier } from "@/lib/stripe-tiers";
 import { tierForProductSlug } from "@/lib/tiers";
 import { createServiceClient } from "@/lib/supabase/server";
+import { getCreditPack } from "@/lib/credits/pricing";
+import { grantCreditPack } from "@/lib/credits/server";
 
 /**
  * POST /api/billing/webhook — Stripe event receiver.
@@ -89,6 +91,28 @@ export async function POST(req: NextRequest) {
       }
     }
   } catch { return NextResponse.json({ error: "subscription_sync_unavailable" }, { status: 500 }); }
+
+  // Credit packs are granted before the stripe_events dedupe: the grant is
+  // idempotent per checkout session in SQL, and a failed grant returns 500 so
+  // Stripe retries instead of the dedupe swallowing the retry.
+  if (event.type === "checkout.session.completed") {
+    const checkout = event.data.object as Stripe.Checkout.Session;
+    if (checkout.metadata?.kind === "credit_pack") {
+      const pack = getCreditPack(checkout.metadata.pack_id);
+      const userId = checkout.metadata.user_id;
+      if (!pack || !userId || !/^[0-9a-f-]{36}$/i.test(userId)) {
+        console.error(`[billing/webhook] credit pack session ${checkout.id} has bad metadata.`);
+        return NextResponse.json({ received: true });
+      }
+      if (checkout.payment_status !== "paid") return NextResponse.json({ received: true, pending: true });
+      try {
+        await grantCreditPack(userId, pack, checkout.id);
+      } catch {
+        return NextResponse.json({ error: "credit_grant_failed" }, { status: 500 });
+      }
+      return NextResponse.json({ received: true });
+    }
+  }
 
   // --- Idempotency: record the event first ---
   const sb = createServiceClient();

@@ -1,9 +1,31 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/server";
 import { checkAndReserveBudget, settleTokenUsage } from "@/lib/budgets";
+import { creditsEnabled, reserveRunCredits } from "@/lib/credits/server";
 import { aiAllowance } from "./entitlement";
-export async function reservePaidAi(userId: string, tokens: number) {
-  if (process.env.ARTISPRENEUR_BYOK_ENABLED !== "true") { const result = await checkAndReserveBudget(userId, tokens); return { ...result, needsKey: false }; }
+
+export type PaidAiReservation = {
+  allowed: boolean;
+  storeError: boolean;
+  needsKey: boolean;
+  reservationId?: string;
+  /** Set when the run is paid from the credit wallet (ARTISPRENEUR_CREDITS_ENABLED). */
+  credits?: { reserved: number; balance: number };
+  /** Why credits were refused, so the UI can offer the right fix. */
+  creditReason?: "insufficient_credits" | "free_pool_exhausted";
+};
+
+export async function reservePaidAi(userId: string, tokens: number): Promise<PaidAiReservation> {
+  if (creditsEnabled()) {
+    const r = await reserveRunCredits(userId);
+    if (r.allowed) {
+      return { allowed: true, storeError: false, needsKey: false, reservationId: r.reservationId,
+        credits: { reserved: r.reserved, balance: r.balance } };
+    }
+    if (r.reason === "store_error") return { allowed: false, storeError: true, needsKey: false };
+    return { allowed: false, storeError: false, needsKey: false, creditReason: r.reason };
+  }
+  if (process.env.ARTISPRENEUR_BYOK_ENABLED !== "true") { const result = await checkAndReserveBudget(userId, tokens); return { ...result, storeError: Boolean(result.storeError), needsKey: false }; }
   try {
     const cap = await aiAllowance(userId);
     if (!cap) return { allowed: false, storeError: false, needsKey: true };
