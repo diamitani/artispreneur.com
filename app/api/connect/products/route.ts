@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createConnectedProduct, listConnectedProducts, getStripeClient } from "@/lib/stripe-connect";
+import { requireConnectOwner } from "@/lib/stripe-connect-auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,6 +42,10 @@ export async function POST(req: NextRequest) {
     }
 
     const { accountId, name, description, unitAmountCents, currency, images } = parsed.data;
+
+    // Only the creator who owns this connected account may add products to it.
+    const access = await requireConnectOwner(accountId);
+    if (!access.allowed) return NextResponse.json({ error: access.error }, { status: access.status });
 
     const stripe = getStripeClient();
     if (!stripe) {

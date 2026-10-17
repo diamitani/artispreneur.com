@@ -59,23 +59,15 @@ export default function ConnectedAccountStorefrontPage() {
     setPurchasingProdId(product.id);
     try {
       const priceId = product.default_price?.id;
-      const unitAmountCents = product.default_price?.unit_amount || 1000;
-      const currency = product.default_price?.currency || "usd";
 
-      // 10% platform application fee collected by Artispreneur
-      const applicationFeeAmountCents = Math.round(unitAmountCents * 0.1);
-
+      // The server reads the price from Stripe and adds the platform fee itself.
       const res = await fetch("/api/connect/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           accountId,
           priceId: priceId?.startsWith("price_demo_") ? undefined : priceId,
-          productName: product.name,
-          unitAmountCents,
-          currency,
           quantity: 1,
-          applicationFeeAmountCents,
         }),
       });
 
