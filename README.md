@@ -65,3 +65,4 @@ The app is built for Vercel (see `vercel.json`). CI runs lint, typecheck, and bu
 - [`docs/24-ceo-review-vault-shop-contracts.md`](docs/24-ceo-review-vault-shop-contracts.md): CEO review of The Artist Vault, The Artist Shop and Vault Contracts
 - [`docs/25-design-review-vault-shop.md`](docs/25-design-review-vault-shop.md): design review of those screens
 - [`docs/26-design-handoff-vault-contracts.md`](docs/26-design-handoff-vault-contracts.md): developer handoff spec
+- [`docs/28-artispreneur-os/`](docs/28-artispreneur-os/README.md): Artispreneur OS plan: workspaces, agent and skill registry, workflow ledger, OpenAI acquisition thesis
