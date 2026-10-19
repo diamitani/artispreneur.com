@@ -5,7 +5,7 @@ import { asIntakeProfile, type IntakeProfile } from "@/lib/intake";
 import { listLibrary } from "@/lib/library/server";
 import { factsFromLibrary } from "@/lib/home";
 import { countArtistContracts } from "@/lib/vault/contracts";
-import { buildRoadmap, customStepsFromTasks, type Roadmap, type RoadmapFacts } from "@/lib/roadmap";
+import { CUSTOM_STEP_PREFIX, buildRoadmap, customStepsFromTasks, type CustomStep, type CustomStepStatus, type Roadmap, type RoadmapFacts } from "@/lib/roadmap";
 import type { LibraryItem } from "@/lib/library/map";
 
 export interface ArtistState {
@@ -48,4 +48,72 @@ export async function loadArtistState(sb: SupabaseClient, userId: string): Promi
   };
   const custom = customStepsFromTasks((workspace.data as { tasks?: unknown } | null)?.tasks);
   return { profile, profileComplete, roadmap: buildRoadmap(facts, custom), library, facts, unavailable };
+}
+
+// ---------------------------------------------------------------------------
+// Writes: steps the artist adds live in project_workspaces.tasks (shown on
+// Home and in /app/projects). Optimistic concurrency on `revision`.
+// ---------------------------------------------------------------------------
+
+export type WriteResult = { ok: true; step: CustomStep } | { ok: false; error: string };
+
+function categoryFor(title: string): string {
+  if (/\b(show|gig|tour|book|venue|festival|open mic)\b/i.test(title)) return "Live & Booking";
+  if (/\b(track|release|upload|master|isrc|single|ep|album)\b/i.test(title)) return "Catalogue & Assets";
+  if (/\b(pro|ascap|bmi|sesac|royalt|mlc|publish)\b/i.test(title)) return "PRO & Royalties";
+  if (/\b(llc|ein|bank|entity|tax)\b/i.test(title)) return "Legal & Entity";
+  if (/\b(merch|sell|store|sync|license)\b/i.test(title)) return "Monetization";
+  return "Marketing & PR";
+}
+
+async function mutateTasks(
+  sb: SupabaseClient,
+  userId: string,
+  change: (tasks: Record<string, unknown>[]) => { tasks: Record<string, unknown>[]; step: CustomStep } | { error: string },
+): Promise<WriteResult> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { data, error } = await sb.from("project_workspaces").select("tasks,revision").eq("user_id", userId).maybeSingle();
+    if (error) return { ok: false, error: "Your roadmap storage isn't available right now." };
+    const current = Array.isArray(data?.tasks) ? (data!.tasks as Record<string, unknown>[]) : [];
+    const next = change(current);
+    if ("error" in next) return { ok: false, error: next.error };
+    const now = new Date().toISOString();
+    if (!data) {
+      const ins = await sb.from("project_workspaces").insert({ user_id: userId, tasks: next.tasks, agent_setup: null, revision: 1, updated_at: now });
+      if (!ins.error) return { ok: true, step: next.step };
+      continue; // created concurrently: re-read and retry
+    }
+    const rev = Number(data.revision) || 1;
+    const upd = await sb.from("project_workspaces").update({ tasks: next.tasks, revision: rev + 1, updated_at: now })
+      .eq("user_id", userId).eq("revision", rev).select("revision").maybeSingle();
+    if (upd.error) return { ok: false, error: "Your roadmap couldn't be saved right now." };
+    if (upd.data) return { ok: true, step: next.step };
+  }
+  return { ok: false, error: "Your roadmap changed while saving. Nothing was changed; try again." };
+}
+
+export function addRoadmapStep(sb: SupabaseClient, userId: string, input: { title: string; description?: string; due?: string }): Promise<WriteResult> {
+  return mutateTasks(sb, userId, (tasks) => {
+    if (customStepsFromTasks(tasks).length >= 50) return { error: "The roadmap holds up to 50 added steps." };
+    const id = `${CUSTOM_STEP_PREFIX}${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const dueOffset = input.due ? Math.max(0, Math.round((Date.parse(`${input.due}T00:00:00Z`) - Date.now()) / 86_400_000)) : 14;
+    const task = {
+      id, title: input.title, description: input.description ?? "", status: "todo",
+      category: categoryFor(input.title), phase: "Phase 1: Foundation", priority: "medium",
+      assignee: "Artist (You)", dueDateOffsetDays: dueOffset, starterPrompt: `Help me with: ${input.title}`,
+      ...(input.due ? { due: input.due } : {}), source: "artie",
+    };
+    const step: CustomStep = { id, title: input.title, description: input.description ?? "", status: "todo", ...(input.due ? { due: input.due } : {}) };
+    return { tasks: [...tasks, task], step };
+  });
+}
+
+export function setRoadmapStepStatus(sb: SupabaseClient, userId: string, stepId: string, status: CustomStepStatus): Promise<WriteResult> {
+  return mutateTasks(sb, userId, (tasks) => {
+    const i = tasks.findIndex((t) => t?.id === stepId);
+    if (i < 0 || !stepId.startsWith(CUSTOM_STEP_PREFIX)) return { error: "That step isn't on the roadmap." };
+    const updated = { ...tasks[i], status };
+    const step = customStepsFromTasks([updated])[0];
+    return { tasks: tasks.map((t, j) => (j === i ? updated : t)), step };
+  });
 }

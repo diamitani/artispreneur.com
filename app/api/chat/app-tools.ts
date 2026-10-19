@@ -20,6 +20,7 @@ import {
   listConnectedAccounts,
   listTools,
 } from "@/lib/composio";
+import { confirmField, gateWrite, type WriteTurn } from "./write-gate";
 import {
   classifyAction,
   compactInputSchema,
@@ -206,14 +207,15 @@ function likePattern(q: string): string {
   return `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 }
 
-export function createContactsTool(ctx: { sb: SupabaseClient; userId: string }) {
+export function createContactsTool(ctx: { sb: SupabaseClient; userId: string } & WriteTurn) {
   const table = "artist_contacts";
   const notReady = { error: "The contacts list isn't set up yet (database migration 021). Keep a list in a document for now." };
   return tool({
     description:
       "The artist's contacts (their CRM): every booker, journalist, curator, label and collaborator they work with, and where each one stands. " +
       "Use it as the source of truth: check it before outreach (who was already pitched, who is due a follow-up), add people the artist wants to reach, and update stages when things happen. " +
-      "Actions: list (optional query, stage, due_only), add (contact), update (id + contact fields).",
+      "Actions: list (optional query, stage, due_only), add (contact), update (id + contact fields). " +
+      "add and update change the account, so they're two-turn: call without confirm to propose, ask the artist \"Go ahead?\", then repeat the same call with confirm=true after they agree.",
     inputSchema: z.object({
       action: z.enum(["list", "add", "update"]),
       query: z.string().max(80).optional().describe("list: name contains this text"),
@@ -221,8 +223,9 @@ export function createContactsTool(ctx: { sb: SupabaseClient; userId: string }) 
       due_only: z.boolean().optional().describe("list: only contacts whose follow-up is due"),
       id: z.string().uuid().optional().describe("update: the contact's id"),
       contact: contactInput.optional().describe("add/update: the fields to set"),
+      confirm: z.boolean().optional().describe(confirmField),
     }),
-    execute: async ({ action, query, stage, due_only, id, contact }) => {
+    execute: async ({ action, query, stage, due_only, id, contact, confirm }) => {
       if (action === "list") {
         let q = ctx.sb.from(table).select("*").eq("user_id", ctx.userId).order("updated_at", { ascending: false }).limit(100);
         if (stage) q = q.eq("stage", stage);
@@ -246,9 +249,12 @@ export function createContactsTool(ctx: { sb: SupabaseClient; userId: string }) 
         const { count, error: countError } = await ctx.sb.from(table).select("id", { count: "exact", head: true }).eq("user_id", ctx.userId);
         if (countError) return isMissingTable(countError) ? notReady : { error: "Couldn't save the contact." };
         if ((count ?? 0) >= MAX_CONTACTS_PER_USER) return { error: `The contacts list is full (${MAX_CONTACTS_PER_USER}).` };
+        const who = [parsed.data.name, parsed.data.role].filter(Boolean).join(", ");
+        const gated = await gateWrite(ctx, `${CONTACTS_TOOL_NAME}:add`, parsed.data, `I'll add ${who || "this contact"} to your contacts.`, confirm);
+        if (gated) return gated;
         const { data, error } = await ctx.sb.from(table).insert({ ...rowFromInput(parsed.data), user_id: ctx.userId }).select("*").single();
         if (error || !data) return isMissingTable(error) ? notReady : { error: "Couldn't save the contact." };
-        return { added: true, contact: contactFromRow(data) };
+        return { ok: true, changed: true, added: true, contact: contactFromRow(data), view_at: "/app/workspace?tab=contacts" };
       }
 
       if (!id) return { error: "update needs the contact's id (list first)." };
@@ -256,6 +262,12 @@ export function createContactsTool(ctx: { sb: SupabaseClient; userId: string }) 
       if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Contact is invalid." };
       const changes = rowFromInput(parsed.data);
       if (Object.keys(changes).length === 0) return { error: "Nothing to update." };
+      const found = await ctx.sb.from(table).select("name").eq("id", id).eq("user_id", ctx.userId).maybeSingle();
+      if (found.error) return isMissingTable(found.error) ? notReady : { error: "Couldn't update the contact." };
+      if (!found.data) return { error: "Contact not found." };
+      const gated = await gateWrite(ctx, `${CONTACTS_TOOL_NAME}:update`, { id, ...parsed.data },
+        `I'll update ${found.data.name || "this contact"} (${Object.keys(parsed.data).join(", ")}).`, confirm);
+      if (gated) return gated;
       const { data, error } = await ctx.sb
         .from(table)
         .update({ ...changes, updated_at: new Date().toISOString() })
@@ -265,7 +277,7 @@ export function createContactsTool(ctx: { sb: SupabaseClient; userId: string }) 
         .maybeSingle();
       if (error) return isMissingTable(error) ? notReady : { error: "Couldn't update the contact." };
       if (!data) return { error: "Contact not found." };
-      return { updated: true, contact: contactFromRow(data) };
+      return { ok: true, changed: true, updated: true, contact: contactFromRow(data), view_at: "/app/workspace?tab=contacts" };
     },
   });
 }
@@ -284,7 +296,7 @@ const submissionInput = z.object({
   notes: z.string().max(2000).optional(),
 });
 
-export function createSubmissionsTool(ctx: { sb: SupabaseClient; userId: string }) {
+export function createSubmissionsTool(ctx: { sb: SupabaseClient; userId: string } & WriteTurn) {
   const table = "artist_submissions";
   const notReady = { error: "The submissions tracker isn't set up yet (database migration 026). Keep a list in a document for now." };
   return tool({
@@ -292,14 +304,16 @@ export function createSubmissionsTool(ctx: { sb: SupabaseClient; userId: string 
       "The artist's submissions tracker: festivals, showcases, contests, playlist and blog submissions, radio, grants and sync briefs, with deadlines, fees and status. " +
       "Check it before suggesting opportunities (skip what's already tracked), add the ones the artist wants to go for, and update status as they apply. " +
       "Actions: list (optional upcoming_only for deadlines in the next 14 days), add (submission), update (id + fields). " +
-      "Never invent deadlines or fees; only record what the artist or the official page states. The artist submits each form themselves and pays any fee themselves.",
+      "Never invent deadlines or fees; only record what the artist or the official page states. The artist submits each form themselves and pays any fee themselves. " +
+      "This is NOT the roadmap (use add_roadmap_step for that). add and update are two-turn: propose without confirm, ask \"Go ahead?\", then repeat with confirm=true after they agree.",
     inputSchema: z.object({
       action: z.enum(["list", "add", "update"]),
       upcoming_only: z.boolean().optional().describe("list: only open items with a deadline in the next 14 days"),
       id: z.string().uuid().optional().describe("update: the submission's id"),
       submission: submissionInput.optional().describe("add/update: the fields to set"),
+      confirm: z.boolean().optional().describe(confirmField),
     }),
-    execute: async ({ action, upcoming_only, id, submission }) => {
+    execute: async ({ action, upcoming_only, id, submission, confirm }) => {
       if (action === "list") {
         const { data, error } = await ctx.sb
           .from(table)
@@ -319,13 +333,16 @@ export function createSubmissionsTool(ctx: { sb: SupabaseClient; userId: string 
         const { count, error: countError } = await ctx.sb.from(table).select("id", { count: "exact", head: true }).eq("user_id", ctx.userId);
         if (countError) return isMissingTable(countError) ? notReady : { error: "Couldn't save the submission." };
         if ((count ?? 0) >= MAX_SUBMISSIONS_PER_USER) return { error: `The tracker is full (${MAX_SUBMISSIONS_PER_USER}).` };
+        const gated = await gateWrite(ctx, `${SUBMISSIONS_TOOL_NAME}:add`, parsed.data,
+          `I'll add "${parsed.data.title ?? "this opportunity"}"${parsed.data.deadline ? ` (deadline ${parsed.data.deadline})` : ""} to your submissions tracker.`, confirm);
+        if (gated) return gated;
         const { data, error } = await ctx.sb
           .from(table)
           .insert({ ...submissionRowFromInput(parsed.data), user_id: ctx.userId })
           .select("*")
           .single();
         if (error || !data) return isMissingTable(error) ? notReady : { error: "Couldn't save the submission." };
-        return { added: true, submission: submissionFromRow(data) };
+        return { ok: true, changed: true, added: true, submission: submissionFromRow(data), view_at: "/app/workspace?tab=submissions" };
       }
 
       if (!id) return { error: "update needs the submission's id (list first)." };
@@ -333,6 +350,12 @@ export function createSubmissionsTool(ctx: { sb: SupabaseClient; userId: string 
       if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Submission is invalid." };
       const changes = submissionRowFromInput(parsed.data);
       if (Object.keys(changes).length === 0) return { error: "Nothing to update." };
+      const found = await ctx.sb.from(table).select("title").eq("id", id).eq("user_id", ctx.userId).maybeSingle();
+      if (found.error) return isMissingTable(found.error) ? notReady : { error: "Couldn't update the submission." };
+      if (!found.data) return { error: "Submission not found." };
+      const gated = await gateWrite(ctx, `${SUBMISSIONS_TOOL_NAME}:update`, { id, ...parsed.data },
+        `I'll update "${found.data.title || "this submission"}" (${Object.keys(parsed.data).join(", ")}).`, confirm);
+      if (gated) return gated;
       const { data, error } = await ctx.sb
         .from(table)
         .update({ ...changes, updated_at: new Date().toISOString() })
@@ -342,7 +365,7 @@ export function createSubmissionsTool(ctx: { sb: SupabaseClient; userId: string 
         .maybeSingle();
       if (error) return isMissingTable(error) ? notReady : { error: "Couldn't update the submission." };
       if (!data) return { error: "Submission not found." };
-      return { updated: true, submission: submissionFromRow(data) };
+      return { ok: true, changed: true, updated: true, submission: submissionFromRow(data), view_at: "/app/workspace?tab=submissions" };
     },
   });
 }

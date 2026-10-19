@@ -12,6 +12,8 @@ export interface AccountContextInput {
   profile: IntakeProfile | null;
   roadmap: Roadmap | null;
   unavailable?: string[];
+  /** Writes Artie proposed that are waiting for the artist's yes (agent_proposals). */
+  pending?: { action: string; payload: unknown; summary: string }[];
 }
 
 export const GROUNDING_RULES = `GROUNDING (non-negotiable):
@@ -35,6 +37,12 @@ export function buildAccountContext(i: AccountContextInput): string {
   }
   if (i.unavailable?.length) {
     parts.push(`- Couldn't load right now: ${i.unavailable.join(", ")}. Say so if it matters; don't fill the gap.`);
+  }
+  if (i.pending?.length) {
+    parts.push(
+      "- Waiting for the artist's yes (nothing changed yet). If their latest message clearly agrees, repeat the SAME tool call with these exact arguments plus confirm=true; if it doesn't, don't run it:\n" +
+        i.pending.map((p) => `  - ${p.summary} → ${p.action} ${JSON.stringify(p.payload)}`).join("\n"),
+    );
   }
   return [
     "\n\n" + GROUNDING_RULES,

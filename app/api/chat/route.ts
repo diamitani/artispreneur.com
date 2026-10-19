@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { propagateAttributes } from "@langfuse/tracing";
 import { flushLangfuse } from "@/lib/observability/langfuse";
@@ -71,12 +72,18 @@ import {
 import { retrieveKeyword } from "@/lib/rag/retrieve";
 import { buildAccountContext } from "@/lib/agent/account-context";
 import { loadArtistState } from "@/lib/roadmap-server";
+import { listPendingProposals } from "@/lib/agent/proposals";
 import { tierDisplayName } from "@/lib/tiers";
 import {
+  ADD_ROADMAP_STEP_TOOL_NAME,
   GET_PROFILE_TOOL_NAME,
   GET_ROADMAP_TOOL_NAME,
+  UPDATE_ROADMAP_STEP_TOOL_NAME,
+  createAddRoadmapStepTool,
   createGetProfileTool,
   createGetRoadmapTool,
+  createUpdateRoadmapStepTool,
+  type RoadmapWriteCtx,
 } from "./roadmap-tools";
 import { retrieve, formatRagContext, ragCitationSummary } from "@/lib/rag";
 
@@ -91,6 +98,7 @@ function costFreeTools(ctx: {
   skillGate: SkillGate | null;
   toolCtx: Awaited<ReturnType<typeof getChatToolContext>>;
   userId: string;
+  turn: Pick<RoadmapWriteCtx, "turnId" | "latestUserText">;
 }) {
   const desk = ctx.desk ?? undefined;
   const gate = ctx.skillGate ?? undefined;
@@ -108,8 +116,10 @@ function costFreeTools(ctx: {
           [SUB_AGENT_TOOL_NAME]: createSubAgentTool(ctx.skillGate),
           [GET_ROADMAP_TOOL_NAME]: createGetRoadmapTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
           [GET_PROFILE_TOOL_NAME]: createGetProfileTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
-          [CONTACTS_TOOL_NAME]: createContactsTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
-          [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
+          [ADD_ROADMAP_STEP_TOOL_NAME]: createAddRoadmapStepTool({ sb: ctx.skillGate.sb, userId: ctx.userId, ...ctx.turn }),
+          [UPDATE_ROADMAP_STEP_TOOL_NAME]: createUpdateRoadmapStepTool({ sb: ctx.skillGate.sb, userId: ctx.userId, ...ctx.turn }),
+          [CONTACTS_TOOL_NAME]: createContactsTool({ sb: ctx.skillGate.sb, userId: ctx.userId, ...ctx.turn }),
+          [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: ctx.skillGate.sb, userId: ctx.userId, ...ctx.turn }),
         }
       : {}),
   };
@@ -195,6 +205,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "At least one message is required." }, { status: 400 });
   }
   const lastUserText = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  // One id per request: a write proposed in this turn can only be confirmed in a later one.
+  const turn = { turnId: randomUUID(), latestUserText: lastUserText };
 
   // --- Desk context: brief + saved conversation (desk chats only) ---
   let system = SYSTEM_PROMPT;
@@ -227,10 +239,12 @@ export async function POST(req: NextRequest) {
   if (isSupabaseConfigured()) {
     try {
       const sb = desk?.sb ?? createServiceClient();
-      const [state, tier] = await Promise.all([loadArtistState(sb, user.id), getTier(sb, user.id)]);
+      const [state, tier, pending] = await Promise.all([
+        loadArtistState(sb, user.id), getTier(sb, user.id), listPendingProposals(sb, user.id),
+      ]);
       system += buildAccountContext({
         today: new Date(), planName: tierDisplayName(tier),
-        profile: state.profile, roadmap: state.roadmap, unavailable: state.unavailable,
+        profile: state.profile, roadmap: state.roadmap, unavailable: state.unavailable, pending,
       });
     } catch (err) {
       console.error("[api/chat] account context:", err instanceof Error ? err.message : err);
@@ -329,7 +343,7 @@ export async function POST(req: NextRequest) {
 - High-Confidence Skill Match: ${skillResult?.skillSlug ? skillResult.skillSlug : "None detected"}
 - Execution Readiness: ${skillResult?.readyToExecute ? "READY TO EXECUTE" : "GATHER MORE CONTEXT"}
 
-INSTRUCTION: Based on the System One Assessment above, you MUST adopt the persona of the 'Assigned Team Routing' and immediately execute the 'High-Confidence Skill Match' using your tools if 'Execution Readiness' is 'READY TO EXECUTE'. Do not ask for permission if the skill is matched and ready.`
+INSTRUCTION: Based on the System One Assessment above, you MUST adopt the persona of the 'Assigned Team Routing' and immediately execute the 'High-Confidence Skill Match' using your tools if 'Execution Readiness' is 'READY TO EXECUTE'. Reading, drafting and planning steps need no permission; any change to the artist's account (roadmap, contacts, submissions) still needs their "Go ahead?" first.`
       : system;
 
     const appCtx = {
@@ -363,9 +377,12 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
             // The artist's real roadmap and profile (live reads).
             [GET_ROADMAP_TOOL_NAME]: createGetRoadmapTool({ sb: skillGate.sb, userId: user.id }),
             [GET_PROFILE_TOOL_NAME]: createGetProfileTool({ sb: skillGate.sb, userId: user.id }),
+            // Roadmap writes: two-turn confirmation (propose, artist says yes, confirm).
+            [ADD_ROADMAP_STEP_TOOL_NAME]: createAddRoadmapStepTool({ sb: skillGate.sb, userId: user.id, ...turn }),
+            [UPDATE_ROADMAP_STEP_TOOL_NAME]: createUpdateRoadmapStepTool({ sb: skillGate.sb, userId: user.id, ...turn }),
             // The contacts CRM: the system of record for outreach.
-            [CONTACTS_TOOL_NAME]: createContactsTool({ sb: skillGate.sb, userId: user.id }),
-            [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: skillGate.sb, userId: user.id }),
+            [CONTACTS_TOOL_NAME]: createContactsTool({ sb: skillGate.sb, userId: user.id, ...turn }),
+            [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: skillGate.sb, userId: user.id, ...turn }),
           }
         : {}),
       // Connected apps (Gmail, Drive, Calendar, socials...). Reads run now;
@@ -381,7 +398,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // Artispreneur nothing (database reads/writes, deterministic engines).
     // Tools that spend our money (sandbox, computer use, video render, paid
     // quality checks, AI audio analysis) stay on the credits path only.
-    const byokTools = credential ? costFreeTools({ desk, skillGate, toolCtx, userId: user.id }) : {};
+    const byokTools = credential ? costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn }) : {};
     const streamOnce = () => streamText({
       model,
       system: credential ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
