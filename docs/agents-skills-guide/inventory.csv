@@ -1,0 +1,143 @@
+type,collection,name,id,area,what_it_does,access,source
+Agent,Artist Team,"Artie, the Orchestrator",artist-success-orchestrator,Executive Orchestration,"The manager agent: keeps the artist's context, plans the week and hands work to specialists.",$29 download,agents/agents/artist-success-orchestrator
+Agent,Artist Team,EPK Builder Agent,epk-builder,Press & Media,"Press kits with bios in three lengths, a readiness score and a claims audit.",$29 download,agents/agents/epk-builder
+Agent,Artist Team,Brand Strategist,brand-strategist,Brand & Creative,"Positioning, narrative and visual identity guidelines.",$29 download,agents/agents/brand-strategist
+Agent,Artist Team,Content Producer,content-producer,Content & Social,Content calendars and posts in the artist's voice.,$29 download,agents/agents/content-producer
+Agent,Artist Team,PR Manager,pr-manager,Promotion & PR,Press campaigns and media pitching built on a real hook.,$29 download,agents/agents/pr-manager
+Agent,Artist Team,Distribution Manager,distribution-manager,Release & Logistics,"Release plans, distribution readiness and royalty setup.",$29 download,agents/agents/distribution-manager
+Agent,Artist Team,Booking Manager,booking-manager,Booking & Touring,Venue and promoter outreach for the right cities and dates.,$29 download,agents/agents/booking-manager
+Agent,Artist Team,Outreach & CRM Manager,outreach-manager,CRM & Relationships,"Playlist, press and booking outreach with a follow-up pipeline.",$29 download,agents/agents/outreach-manager
+Agent,Artist Team,Finance Manager,finance-manager,Finance & Accounting,"Budgets, runway and the money side of releases and tours.",$29 download,agents/agents/finance-manager
+Agent,Artist Team,Contracts Agent,contracts-agent,Business & Legal,Explains music contracts and drafts split sheets.,$29 download,agents/agents/contracts-agent
+Agent,Artist Team,Legal & Business Setup Agent,legal-business-setup-agent,Business & Legal,"Entity, EIN, PRO and copyright basics, in order.",$29 download,agents/agents/legal-business-setup-agent
+Agent,Artist Team,Career Strategist,career-strategist,Strategy & Management,"Goals, weekly wins and the single next move.",$29 download,agents/agents/career-strategist
+Agent,Flagship,EPK Agent Pro,epk-agent-pro,Press & Media,"Full EPK agent system with 11 sub-agents, 11 skills and 5 templates.",$49 download,artispreneur-epk-agent
+Sub-agent,EPK Agent Pro,Intake,intake-compiler,Press & Media,"Organizes the artist's form, uploads and links into one fact sheet. Never guesses missing facts.",Included in EPK Agent Pro,artispreneur-epk-agent/subagents/intake-compiler.md
+Sub-agent,EPK Agent Pro,Metadata,metadata-specialist,Press & Media,Pulls official release and track details from streaming links.,Included in EPK Agent Pro,artispreneur-epk-agent/subagents/metadata-specialist.md
+Sub-agent,EPK Agent Pro,Sound,music-analyst,Press & Media,"Describes the music's sound, mood and genre from the audio.",Included in EPK Agent Pro,artispreneur-epk-agent/subagents/music-analyst.md
+Sub-agent,EPK Agent Pro,Social,social-analyst,Press & Media,Reads follower and engagement numbers from approved accounts.,Included in EPK Agent Pro,artispreneur-epk-agent/subagents/social-analyst.md
+Sub-agent,EPK Agent Pro,Press,press-analyst,Press & Media,"Reads press links and pulls the outlet, date and short quotes.",Included in EPK Agent Pro,artispreneur-epk-agent/subagents/press-analyst.md
+Sub-agent,EPK Agent Pro,Bios,bio-writer,Press & Media,Writes short and long bios using only supported facts.,Included in EPK Agent Pro,artispreneur-epk-agent/subagents/bio-writer.md
+Sub-agent,EPK Agent Pro,Discography,discography-builder,Press & Media,"Builds a clean, de-duplicated release list.",Included in EPK Agent Pro,artispreneur-epk-agent/subagents/discography-builder.md
+Sub-agent,EPK Agent Pro,Design,design-director,Press & Media,"Sets fonts, colors and layout from the chosen template.",Included in EPK Agent Pro,artispreneur-epk-agent/subagents/design-director.md
+Sub-agent,EPK Agent Pro,Build,epk-renderer,Press & Media,Produces the finished web page and print-ready PDF.,Included in EPK Agent Pro,artispreneur-epk-agent/subagents/epk-renderer.md
+Sub-agent,EPK Agent Pro,Quality check,quality-reviewer,Press & Media,"Checks every fact, link, image and layout before sign-off.",Included in EPK Agent Pro,artispreneur-epk-agent/subagents/quality-reviewer.md
+Sub-agent,EPK Agent Pro,Publish,deployment-manager,Press & Media,"Publishes the EPK online, only after the artist approves.",Included in EPK Agent Pro,artispreneur-epk-agent/subagents/deployment-manager.md
+Agent,Label Team,Label Manager / GM,label-manager,Leadership,I turn the label's strategy into a weekly operating rhythm and keep every other agent pointed at the same goals.,Free in repo,agents/label-team/label-manager
+Agent,Label Team,Head of Marketing,head-of-marketing,Marketing,"I own the marketing strategy and budget for every artist and release, and I lead the marketing agents.",Free in repo,agents/label-team/head-of-marketing
+Agent,Label Team,A&R Manager,ar-manager,A&R & Creative Development,"I find the artists and songs, guide the records, and make sure what we release is worth marketing.",Free in repo,agents/label-team/ar-manager
+Agent,Label Team,A&R Scout & Analyst,ar-scout-analyst,A&R & Creative Development,I find tomorrow's artists early and back every hunch with data.,Free in repo,agents/label-team/ar-scout-analyst
+Agent,Label Team,A&R Administrator,ar-administrator,A&R & Creative Development,"I keep every recording project's money, paperwork and deliverables in order.",Free in repo,agents/label-team/ar-administrator
+Agent,Label Team,Studio Manager,studio-manager,A&R & Creative Development,"I keep the studio booked, stocked and running so the music never waits on logistics.",Free in repo,agents/label-team/studio-manager
+Agent,Label Team,Artist Relations (Day-to-Day) Manager,artist-relations-manager,Leadership,"I'm the artist's daily point of contact at the label, and I make sure their world runs on time.",Free in repo,agents/label-team/artist-relations-manager
+Agent,Label Team,Label Assistant,label-assistant,Leadership,"I handle the inbox, calendar, purchase orders and follow-ups so everyone else can focus.",Free in repo,agents/label-team/label-assistant
+Agent,Label Team,Marketing Manager (Product / Campaign Manager),marketing-manager,Marketing,"I own each release campaign day to day: the timeline, the team, the assets and the results.",Free in repo,agents/label-team/marketing-manager
+Agent,Label Team,Digital Marketing Manager,digital-marketing-manager,Marketing,"I run the label's digital engine: social, paid, DSPs, email and the data that ties them together.",Free in repo,agents/label-team/digital-marketing-manager
+Agent,Label Team,Paid Media Buyer,paid-media-buyer,Marketing,"I make every ad dollar prove itself in streams, fans and sales.",Free in repo,agents/label-team/paid-media-buyer
+Agent,Label Team,Fan CRM & Audience Development Manager,fan-crm-manager,Marketing,"I turn listeners into fans we can reach directly, and fans into repeat buyers.",Free in repo,agents/label-team/fan-crm-manager
+Agent,Label Team,Social Media & Community Manager,social-media-manager,Marketing,I run the label's and artists' social channels and keep fan communities buzzing.,Free in repo,agents/label-team/social-media-manager
+Agent,Label Team,Creator & Viral Marketing Manager,creator-viral-marketer,Marketing,I get songs into creators' videos and turn moments into movements.,Free in repo,agents/label-team/creator-viral-marketer
+Agent,Label Team,Social Content Creator,social-content-creator,Marketing,"I shoot, edit and post the scroll-stopping content that gets people to listen.",Free in repo,agents/label-team/social-content-creator
+Agent,Label Team,International Marketing Manager,international-marketing-manager,Marketing,I take our releases global: setting territory priorities and making partners abroad as excited as we are.,Free in repo,agents/label-team/international-marketing-manager
+Agent,Label Team,Catalog Marketing Manager,catalog-marketing-manager,Marketing,I treat every song we've ever released as a living asset and keep it earning.,Free in repo,agents/label-team/catalog-marketing-manager
+Agent,Label Team,YouTube Channel Strategist,youtube-channel-strategist,Marketing,I grow artist YouTube channels and make sure every view is claimed and monetized.,Free in repo,agents/label-team/youtube-channel-strategist
+Agent,Label Team,Publicist,publicist,Promotion & Media,"I get our artists' stories into the press, on TV and onto podcasts, and I protect the label's reputation.",Free in repo,agents/label-team/publicist
+Agent,Label Team,Radio Promotions Manager,radio-promoter,Promotion & Media,I get our songs played on radio and keep programmers coming back for more.,Free in repo,agents/label-team/radio-promoter
+Agent,Label Team,Street Team & College Marketing Rep,street-team-rep,Promotion & Media,"I make our artists famous on campus and in my city, one record store, radio show and party at a time.",Free in repo,agents/label-team/street-team-rep
+Agent,Label Team,Creative Director,creative-director,Marketing,I make sure everything our artists put into the world looks and feels like them.,Free in repo,agents/label-team/creative-director
+Agent,Label Team,DSP & Commercial Partnerships Manager,dsp-partnerships-manager,Commercial & Partnerships,"I make Spotify, Apple, Amazon, YouTube and TikTok work for our releases.",Free in repo,agents/label-team/dsp-partnerships-manager
+Agent,Label Team,Brand Partnerships Manager,brand-partnerships-manager,Commercial & Partnerships,"I connect our artists with brands for deals that pay, promote and fit.",Free in repo,agents/label-team/brand-partnerships-manager
+Agent,Label Team,Sync Licensing Manager,sync-licensing-manager,Commercial & Partnerships,"I get our music into ads, films, TV shows and games, and I get it licensed correctly.",Free in repo,agents/label-team/sync-licensing-manager
+Agent,Label Team,Artist & Label Acquisitions (Business Development) Manager,artist-label-acquisitions,Commercial & Partnerships,"I find the artists, labels and catalogs that should partner with us, and I close them.",Free in repo,agents/label-team/artist-label-acquisitions
+Agent,Label Team,D2C & E-Commerce Manager,d2c-ecommerce-manager,"Direct-to-Fan, Merch & Live",I run the label's stores and turn fan love into direct revenue.,Free in repo,agents/label-team/d2c-ecommerce-manager
+Agent,Label Team,Merch Brand Manager,merch-brand-manager,"Direct-to-Fan, Merch & Live","I build each artist's merch business: the products, the approvals, the calendar and the P&L.",Free in repo,agents/label-team/merch-brand-manager
+Agent,Label Team,Merch Production Manager,merch-production-manager,"Direct-to-Fan, Merch & Live","I get merch made right, on time and on budget, from purchase order to delivery.",Free in repo,agents/label-team/merch-production-manager
+Agent,Label Team,VIP & Fan Experiences Manager,vip-fan-experiences,"Direct-to-Fan, Merch & Live",I design VIP packages and in-person fan moments that people remember and pay for.,Free in repo,agents/label-team/vip-fan-experiences
+Agent,Label Team,Live & Touring Manager,live-touring-manager,"Direct-to-Fan, Merch & Live","I book, advance and settle shows, and I make sure the tour makes money, merch included.",Free in repo,agents/label-team/live-touring-manager
+Agent,Label Team,Release Operations Manager,release-operations-manager,Operations & Distribution,"I own the master release schedule and make sure every record goes from finished to live, on time and error-free.",Free in repo,agents/label-team/release-operations-manager
+Agent,Label Team,Distribution Manager,distribution-manager,Operations & Distribution,"I get our music delivered, claimed and paid on every platform, and I manage our distributor relationship.",Free in repo,agents/label-team/distribution-manager
+Agent,Label Team,Physical Supply Chain & Fulfillment Manager,physical-supply-chain-manager,Operations & Distribution,"I make sure vinyl, CDs and merch are pressed, stocked, packed and shipped without surprises.",Free in repo,agents/label-team/physical-supply-chain-manager
+Agent,Label Team,Label Systems & AI Automation Lead,label-systems-automation,Data & Systems,I build the label's no-code systems and AI workflows so a small team can work like a big one.,Free in repo,agents/label-team/label-systems-automation
+Agent,Label Team,Business Affairs & Contracts Manager,business-affairs-manager,"Rights, Legal & Business Affairs","I keep the label's deals, contracts and clearances clean, so nothing comes back to bite us.",Free in repo,agents/label-team/business-affairs-manager
+Agent,Label Team,Rights & Catalog Administrator,rights-administrator,"Rights, Legal & Business Affairs","I register every song and recording everywhere it needs to be, so the money finds us.",Free in repo,agents/label-team/rights-administrator
+Agent,Label Team,Content Protection Specialist,content-protection-specialist,"Rights, Legal & Business Affairs","I find unauthorized uses of our music and artists, and I get them taken down or monetized.",Free in repo,agents/label-team/content-protection-specialist
+Agent,Label Team,Royalty Accountant,royalty-accountant,Finance & Royalties,"I turn sales data and contracts into accurate royalty statements, on time, every period.",Free in repo,agents/label-team/royalty-accountant
+Agent,Label Team,Label Finance Manager,label-finance-manager,Finance & Royalties,"I keep the label's books clean, the cash flowing and the owner informed.",Free in repo,agents/label-team/label-finance-manager
+Agent,Label Team,Deal & Valuation Analyst,deal-valuation-analyst,Finance & Royalties,"I tell the label what a deal, catalog or signing is really worth before we commit.",Free in repo,agents/label-team/deal-valuation-analyst
+Agent,Label Team,Data & Audience Insights Analyst,data-insights-analyst,Data & Systems,"I turn streaming, social and sales data into decisions everyone at the label can act on.",Free in repo,agents/label-team/data-insights-analyst
+Team (desk),App,Home Base,main,,"Your HQ: priorities, planning, and anything cross-team.",All-Access,lib/desks/config.ts
+Team (desk),App,Business Team,business,,"Business plan, contracts, split sheets, budgets, registration.",All-Access,lib/desks/config.ts
+Team (desk),App,Press Team,press,,"Bios, EPKs, press releases, and media pitches.",All-Access,lib/desks/config.ts
+Team (desk),App,Release Team,release,,"Rollouts, distribution, and royalty registration.",All-Access,lib/desks/config.ts
+Team (desk),App,Booking Team,booking,,"Venues, tours, and booking pitches from the live directory.",All-Access,lib/desks/config.ts
+Team (desk),App,Content Team,content,,"Captions, threads, video concepts, and newsletters.",All-Access,lib/desks/config.ts
+Team (desk),App,Outreach Team,outreach,,"Pitch emails for bookings, press and partnerships, sent from your own inbox, plus submissions and follow-ups.",All-Access,lib/desks/config.ts
+Skill,Artist Shop,Artist Profile,artist-profile,Career,"Your artist record, set up once — every agent and skill reads from it.",Free for members · $9 download,agents/skills/artist-profile
+Skill,Artist Shop,Goal Setting,artist-goals,Career,"Turn ""I want to blow up"" into 1–3 dated goals you can actually hit.",Free for members · $9 download,agents/skills/artist-goals
+Skill,Artist Shop,Weekly Win Plan,weekly-win-plan,Career,"Your top 3 moves this week, ranked by what actually moves the needle.",Free for members · $9 download,agents/skills/weekly-win-plan
+Skill,Artist Shop (Start here),EPK Builder,create-an-epk,Studio,"A press kit built for the person reading it — booker, press, brand, or festival.",Free for members · $9 download,agents/skills/create-an-epk
+Skill,Artist Shop (Start here),Artist Bio Writer,create-an-artist-bio,Studio,"One story, told at every length you'll ever need.",Free for members · $9 download,agents/skills/create-an-artist-bio
+Skill,Artist Shop,Brand Logo,create-brand-logo,Studio,A logo brief a designer (or Canva) can execute on day one.,Free for members · $9 download,agents/skills/create-brand-logo
+Skill,Artist Shop,Brand Guidelines,write-brand-guidelines,Studio,"Your brand bible: voice, visuals, and rules everyone follows.",Free for members · $9 download,agents/skills/write-brand-guidelines
+Skill,Artist Shop,Brand Positioning,brand-positioning,Studio,The one true thing about you that no other artist in your genre can say.,Free for members · $9 download,agents/skills/brand-positioning
+Skill,Artist Shop (Start here),EIN Registration,get-ein,Legal entity,"Your federal tax ID — free from the IRS, done step by step.",Free for members · $9 download,agents/skills/get-ein
+Skill,Artist Shop (Start here),LLC Formation,create-llc,Legal entity,Separate your music money from your personal money.,Free for members · $9 download,agents/skills/create-llc
+Skill,Artist Shop,C-Corp Formation,create-c-corp,Legal entity,"Incorporate for investors, a label, or scale — with eyes open.",Free for members · $9 download,agents/skills/create-c-corp
+Skill,Artist Shop,Business Setup Checklist,legal-business-checklist,Legal entity,"The business basics — entity, copyright, licensing, PRO — in the right order.",Free for members · $9 download,agents/skills/legal-business-checklist
+Skill,Artist Shop (Start here),Split Sheet Agreement,create-split-sheet-agreement,Contracts,"Everyone's share, in writing, before the song blows up.",Free for members · $9 download,agents/skills/create-split-sheet-agreement
+Skill,Artist Shop (Start here),Music Licensing Brief,license-music,Contracts,"Pitch-ready sync briefs and licensing basics, in plain English.",Free for members · $9 download,agents/skills/license-music
+Skill,Artist Shop,Contract Explainer,contract-intake,Contracts,Understand any music contract in plain English before you sign.,Free for members · $9 download,agents/skills/contract-intake
+Skill,Artist Shop (Start here),Business Bank Account,open-business-bank-account,Finance,Walk into the bank (or app) with everything they'll ask for.,Free for members · $9 download,agents/skills/open-business-bank-account
+Skill,Artist Shop,Expense Manager,manage-business-expenses,Finance,Know where every dollar goes — and keep the receipts that save you taxes.,Free for members · $9 download,agents/skills/manage-business-expenses
+Skill,Artist Shop,Business Tax Filing,file-business-taxes,Finance,Get organized for tax season instead of panicking through it.,Free for members · $9 download,agents/skills/file-business-taxes
+Skill,Artist Shop,Royalty Tracker,track-royalties-on-dsps,Finance,"Every royalty stream in one tracker, so nothing slips through.",Free for members · $9 download,agents/skills/track-royalties-on-dsps
+Skill,Artist Shop (Start here),Business Plan,write-a-business-plan,Finance,"A real plan with real numbers — for you, a partner, or a lender.",Free for members · $9 download,agents/skills/write-a-business-plan
+Skill,Artist Shop,Budget & Runway,budget-planning,Finance,"A plain-language budget and runway for your release, tour, or year.",Free for members · $9 download,agents/skills/budget-planning
+Skill,Artist Shop (Start here),PRO Registration,register-with-pro,Publishing & PRO,"Join ASCAP, BMI, or SESAC the right way — writer and publisher.",Free for members · $9 download,agents/skills/register-with-pro
+Skill,Artist Shop,Track Registration,register-tracks-with-pro,Publishing & PRO,Register every song so royalties can actually find you.,Free for members · $9 download,agents/skills/register-tracks-with-pro
+Skill,Artist Shop,Unclaimed Royalties,claim-tracks-with-pro,Publishing & PRO,Find and claim royalties already owed to you.,Free for members · $9 download,agents/skills/claim-tracks-with-pro
+Skill,Artist Shop,Royalty Readiness,royalty-readiness,Publishing & PRO,Make sure every royalty stream you're owed has somewhere to land.,Free for members · $9 download,agents/skills/royalty-readiness
+Skill,Artist Shop (Start here),DSP Setup,set-up-dsp,Release & DSP,Claim and polish your artist profiles on every streaming service.,Free for members · $9 download,agents/skills/set-up-dsp
+Skill,Artist Shop (Start here),Release Engine,release-music-with-dsp,Release & DSP,A release plan that works backward from drop day.,Free for members · $9 download,agents/skills/release-music-with-dsp
+Skill,Artist Shop,Distribution Readiness,distribution-readiness,Release & DSP,Everything checked before you upload — and the right distributor for you.,Free for members · $9 download,agents/skills/distribution-readiness
+Skill,Artist Shop,Metadata Extractor,extract-metadata-from-track,Catalogue,"Clean, complete metadata for every track in your catalog.",Free for members · $9 download,agents/skills/extract-metadata-from-track
+Skill,Artist Shop,Lyric Transcriber,transcribe-lyrics,Catalogue,"Clean, formatted lyrics ready for DSPs, videos, and liner notes.",Free for members · $9 download,agents/skills/transcribe-lyrics
+Skill,Artist Shop,Catalog Upload,upload-track-to-catalogue,Catalogue,"Every track logged once, reused by every other skill.",Free for members · $9 download,agents/skills/upload-track-to-catalogue
+Skill,Artist Shop,Content Calendar,create-content-calendar,Content & marketing,A posting plan you can actually keep up with.,Free for members · $9 download,agents/skills/create-content-calendar
+Skill,Artist Shop,Social Content Pack,generate-social-media-content,Content & marketing,"Platform-native posts in your voice, ready to publish.",Free for members · $9 download,agents/skills/generate-social-media-content
+Skill,Artist Shop,Lyric Video,create-lyric-video,Content & marketing,"A kinetic lyric video, rendered to MP4 — no editor needed.",Free for members · $9 download,agents/skills/create-lyric-video
+Skill,Artist Shop,Video Treatment,write-music-video-treatment,Content & marketing,A shoot-ready treatment a director or friend-with-a-camera can run with.,Free for members · $9 download,agents/skills/write-music-video-treatment
+Skill,Artist Shop,YouTube Upload,upload-music-video-to-youtube,Content & marketing,Everything ready to upload your video to YouTube.,Free for members · $9 download,agents/skills/upload-music-video-to-youtube
+Skill,Artist Shop,Engagement Audit,analyze-social-media-engagement,Content & marketing,"See what's working, what's not, and what to post next.",Free for members · $9 download,agents/skills/analyze-social-media-engagement
+Skill,Artist Shop,Merch Designs,create-merch-designs,Merch,Merch your fans actually want to wear.,Free for members · $9 download,agents/skills/create-merch-designs
+Skill,Artist Shop,Merch Fulfillment,set-up-merch-drop-shipping,Merch,Print-on-demand merch with zero inventory risk.,Free for members · $9 download,agents/skills/set-up-merch-drop-shipping
+Skill,Artist Shop (Start here),Playlist Pitching,add-music-to-collaborative-playlist,Outreach,"Real playlist curators, honest pitches, no pay-for-play.",Free for members · $9 download,agents/skills/add-music-to-collaborative-playlist
+Skill,Artist Shop,PR Campaign,pr-campaign,Outreach,"A 5-email press sequence built around one real, newsworthy hook.",Free for members · $9 download,agents/skills/pr-campaign
+Skill,Artist Shop,Media Pitching,media-outreach,Outreach,Personal pitch emails for every journalist and blog on your list.,Free for members · $9 download,agents/skills/media-outreach
+Skill,Artist Shop,Playlist Curator Pitching,playlist-outreach,Outreach,"Short, curator-friendly pitches matched to playlists in your genre.",Free for members · $9 download,agents/skills/playlist-outreach
+Skill,Artist Shop,Booking Outreach,booking-outreach,Outreach,Venue and promoter outreach for the cities and dates you want.,Free for members · $9 download,agents/skills/booking-outreach
+Skill,Artist Shop,Industry Contact Finder,directory-search,Outreach,"Find the right blogs, playlists, radio, podcasts, press and venues for your genre.",Free for members · $9 download,agents/skills/directory-search
+Skill,Artist Shop,Teach Your Agent,knowledge-ingestion,Meta,"Teach your agent: turn your bios, contracts and past EPKs into facts it remembers.",Free for members · $9 download,agents/skills/knowledge-ingestion
+Skill,Artist Shop,Build an Agent,build-an-agent,Meta,Spin up your own sub-agent for a project — with its own skills and memory.,Free for members · $9 download,agents/skills/build-an-agent
+Skill,Artist Shop,Build a Skill,build-a-skill,Meta,"Turn your workflow into a skill you can reuse, share, or sell.",Free for members · $9 download,agents/skills/build-a-skill
+Skill,Agent library only,Content Calendar,content-calendar,,"Agent playbook, not sold in the Shop.",Internal,agents/skills/content-calendar
+Skill,Agent library only,Epk Build,epk-build,,"Agent playbook, not sold in the Shop.",Internal,agents/skills/epk-build
+Skill,Agent library only,Release Plan,release-plan,,"Agent playbook, not sold in the Shop.",Internal,agents/skills/release-plan
+Skill,Builder toolkit,Brand Rulebook,artispreneur-brand,,"Keeps every asset on-brand: colors, fonts, logo use and voice.",Internal,.agents/skills/artispreneur-brand
+Skill,Builder toolkit,EPK Builder (dev),epk-builder,,"Builds booking-ready press kits: web page, PDF, bios and discography.",Internal,.agents/skills/epk-builder
+Skill,Builder toolkit,Master Catalogue,master-music-catalogue,,"Organizes a music catalog: audio, song codes, and splits that must total 100%.",Internal,.agents/skills/master-music-catalogue
+Skill,Builder toolkit,One Must Act,one-must-act,,"Pat's goal method (0 → 1 → 2–99 → 100). Turns any goal into a brief, plan and specs.",Internal,.agents/skills/one-must-act
+Skill,Builder toolkit,POP Project Planner,pop,,Turns “I have a project” into a complete planning package.,Internal,.agents/skills/pop
+Skill,Builder toolkit,ROSTR Runtime,rostr,,The blueprint for running Artispreneur's agents in the cloud.,Internal,.agents/skills/rostr
+Skill,Builder toolkit,TypeSafe AI (Jev),typesafe-ai,,Small AI “judges” that score and classify things for the app.,Internal,.agents/skills/typesafe-ai
+Skill,Builder toolkit,Web App Method,web-app-development,,"Step-by-step method to plan, build, test and grow web apps.",Internal,.agents/skills/web-app-development
+Tool,Agent tools,Document maker,create_document,,"Writes finished EPKs, plans and split sheets into the artist's Library.",Internal,agents/tools/create-document.md
+Tool,Agent tools,Directory search,directory_search,,"Finds venues, press, radio and curators in the industry directory.",Internal,agents/tools/directory-search.md
+Tool,Agent tools,Split calculator,split_sheet_calculator,,Checks that song ownership splits add up to exactly 100%.,Internal,agents/tools/split-sheet-calculator.md
+Tool,Agent tools,Catalog lookup,catalog_lookup,,Looks up the artist's songs and their official codes.,Internal,agents/tools/catalog-lookup.md
+Tool,Agent tools,Hand-off,delegate_sub_agent,,Lets Artie pass a task to the right specialist.,Internal,agents/tools/delegate-sub-agent.md
+Tool,Agent tools,App connector,composio_integration,,Connects to outside apps. Public posts need the artist's OK first.,Internal,agents/tools/composio-integration.md
+Tool,Agent tools,Web reader,firecrawl_scrape,,Reads public pages such as streaming profiles and press links.,Internal,agents/tools/firecrawl-scrape.md
+Tool,Agent tools,Browser autopilot,selenium_browser,,"Steps through government web forms, such as the free IRS EIN filing.",Internal,agents/tools/selenium-browser.md
+Tool,Agent tools,Canva design,canva_design,,Creates visual assets like covers and one-sheets in Canva.,Internal,agents/tools/canva-design.md
+Tool,Agent tools,File vault,supabase_storage,,Stores the artist's files securely in their Vault.,Internal,agents/tools/supabase-storage.md
