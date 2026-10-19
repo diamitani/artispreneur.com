@@ -69,6 +69,15 @@ import {
   recordUserTurn,
 } from "@/lib/desks/server";
 import { retrieveKeyword } from "@/lib/rag/retrieve";
+import { buildAccountContext } from "@/lib/agent/account-context";
+import { loadArtistState } from "@/lib/roadmap-server";
+import { tierDisplayName } from "@/lib/tiers";
+import {
+  GET_PROFILE_TOOL_NAME,
+  GET_ROADMAP_TOOL_NAME,
+  createGetProfileTool,
+  createGetRoadmapTool,
+} from "./roadmap-tools";
 import { retrieve, formatRagContext, ragCitationSummary } from "@/lib/rag";
 
 /**
@@ -97,6 +106,8 @@ function costFreeTools(ctx: {
       ? {
           [USE_SKILL_TOOL_NAME]: createUseSkillTool(ctx.skillGate),
           [SUB_AGENT_TOOL_NAME]: createSubAgentTool(ctx.skillGate),
+          [GET_ROADMAP_TOOL_NAME]: createGetRoadmapTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
+          [GET_PROFILE_TOOL_NAME]: createGetProfileTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
           [CONTACTS_TOOL_NAME]: createContactsTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
           [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
         }
@@ -211,6 +222,22 @@ export async function POST(req: NextRequest) {
       console.error("[api/chat] desk persistence:", err instanceof Error ? err.message : err);
     }
   }
+  // --- Account context: date, plan, profile and the real roadmap (Home's source of truth) ---
+  // Placed before the skill index so the artist's own data isn't buried.
+  if (isSupabaseConfigured()) {
+    try {
+      const sb = desk?.sb ?? createServiceClient();
+      const [state, tier] = await Promise.all([loadArtistState(sb, user.id), getTier(sb, user.id)]);
+      system += buildAccountContext({
+        today: new Date(), planName: tierDisplayName(tier),
+        profile: state.profile, roadmap: state.roadmap, unavailable: state.unavailable,
+      });
+    } catch (err) {
+      console.error("[api/chat] account context:", err instanceof Error ? err.message : err);
+      system += buildAccountContext({ today: new Date(), planName: "unknown", profile: null, roadmap: null, unavailable: ["profile", "roadmap"] });
+    }
+  }
+
   // --- Skills: one agent, many skills, gated by the artist's entitlements ---
   let skillGate: SkillGate | null = null;
   if (isSupabaseConfigured()) {
@@ -230,12 +257,12 @@ export async function POST(req: NextRequest) {
     system += buildActiveSkillFocus(skillSlug);
   }
 
-  // --- Artist profile + private uploaded source material (personalize agents) ---
+  // --- Private uploaded source material (the profile itself is in ACCOUNT CONTEXT above) ---
   if (isSupabaseConfigured()) {
     try {
       const sb = desk?.sb ?? createServiceClient();
       const artistContext = await getArtistContext(sb, user.id);
-      system += formatArtistContextForSystem(artistContext);
+      system += formatArtistContextForSystem({ profile: null, assets: artistContext.assets });
     } catch (err) {
       console.error("[api/chat] artist context:", err instanceof Error ? err.message : err);
     }
@@ -333,6 +360,9 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         ? {
             [USE_SKILL_TOOL_NAME]: createUseSkillTool(skillGate),
             [SUB_AGENT_TOOL_NAME]: createSubAgentTool(skillGate),
+            // The artist's real roadmap and profile (live reads).
+            [GET_ROADMAP_TOOL_NAME]: createGetRoadmapTool({ sb: skillGate.sb, userId: user.id }),
+            [GET_PROFILE_TOOL_NAME]: createGetProfileTool({ sb: skillGate.sb, userId: user.id }),
             // The contacts CRM: the system of record for outreach.
             [CONTACTS_TOOL_NAME]: createContactsTool({ sb: skillGate.sb, userId: user.id }),
             [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: skillGate.sb, userId: user.id }),

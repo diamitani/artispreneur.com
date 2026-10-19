@@ -2,16 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle, Circle } from "@phosphor-icons/react/dist/ssr";
 import { createServerAuthClient, createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { asIntakeProfile } from "@/lib/intake";
-import { listLibrary } from "@/lib/library/server";
 import type { LibraryItem } from "@/lib/library/map";
+import { loadArtistState } from "@/lib/roadmap-server";
+import { buildRoadmap, type Roadmap } from "@/lib/roadmap";
 import { buildHome, factsFromLibrary } from "@/lib/home";
 import { getSkill } from "@/lib/skills/catalog";
 import { EmptyState, PageHeader, Panel, ProgressBar, StatTile } from "@/components/console/kit";
 import { QuickConnect } from "@/components/integrations/QuickConnect";
 import { GetOfficialCta } from "@/components/official/GetOfficialCta";
 import { HomeContractsPanel } from "@/components/vault/HomeContractsPanel";
-import { countArtistContracts } from "@/lib/vault/contracts";
 import { contactFromRow, type ArtistContact } from "@/lib/contacts";
 import { listRecentActions } from "@/lib/integrations/server";
 import { buildHq, type HqAction } from "@/lib/label/hq";
@@ -35,6 +34,8 @@ export default async function HomePage() {
   let contacts: ArtistContact[] = [];
   let actions: HqAction[] = [];
   let submissions: ArtistSubmission[] = [];
+  // Same roadmap Ask Artie reads (lib/roadmap.ts). Empty starter view until loaded.
+  let roadmap: Roadmap = buildRoadmap({ hasProfile: false, trackCount: 0, contractCount: 0, epkCount: 0, hasReadyEpk: false, hasStripeConnect: false });
 
   if (isSupabaseConfigured()) {
     try {
@@ -43,19 +44,17 @@ export default async function HomePage() {
       } = await createServerAuthClient().auth.getUser();
       if (user) {
         const sb = createServiceClient();
-        const [lib, profile, songs, contracts, contactRows, recent, submissionRows] = await Promise.all([
-          listLibrary(sb, user.id),
-          sb.from("profiles").select("intake").eq("user_id", user.id).maybeSingle(),
-          sb.from("catalog_tracks").select("id", { count: "exact", head: true }).eq("user_id", user.id),
-          countArtistContracts(sb, user.id),
+        const [state, contactRows, recent, submissionRows] = await Promise.all([
+          loadArtistState(sb, user.id),
           // Label HQ reads the system of record. Missing tables just mean empty.
           sb.from("artist_contacts").select("*").eq("user_id", user.id).limit(500),
           listRecentActions(sb, user.id, 50).catch(() => ({ rows: [], missing: true })),
           sb.from("artist_submissions").select("*").eq("user_id", user.id).limit(500),
         ]);
-        library = lib;
-        songCount = songs.error ? null : songs.count ?? 0;
-        contractCount = contracts;
+        library = state.library;
+        songCount = state.unavailable.includes("catalog") ? null : state.facts.trackCount;
+        contractCount = state.unavailable.includes("contracts") ? null : state.facts.contractCount;
+        roadmap = state.roadmap;
         contacts = (contactRows.data ?? []).map(contactFromRow);
         submissions = (submissionRows.data ?? []).map(submissionFromRow);
         actions = recent.rows.map((r) => ({
@@ -65,9 +64,8 @@ export default async function HomePage() {
           status: r.status,
           createdAt: r.created_at,
         }));
-        const intake = asIntakeProfile((profile.data as { intake?: unknown } | null)?.intake);
-        artistName = intake?.artistName?.trim() ?? "";
-        hasRecord = Boolean(artistName);
+        artistName = state.profile?.artistName?.trim() ?? "";
+        hasRecord = state.profileComplete;
       }
     } catch {
       /* show the starter view rather than an error page */
@@ -77,7 +75,6 @@ export default async function HomePage() {
   const view = buildHome(factsFromLibrary(library, hasRecord));
   const hq = buildHq({ contacts, actions, submissions });
   const doneCount = view.foundation.filter((f) => f.done).length;
-  const epkCount = library.filter((i) => i.kind === "epk" || i.typeLabel === "EPK").length;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
@@ -92,14 +89,7 @@ export default async function HomePage() {
       />
 
       {/* 5-Step Foundation Checklist */}
-      <OnboardingChecklist
-        hasProfile={hasRecord}
-        trackCount={songCount ?? 0}
-        contractCount={contractCount ?? 0}
-        epkCount={epkCount}
-        hasReadyEpk={view.foundation.find((f) => f.key === "epk")?.done ?? false}
-        artistName={artistName}
-      />
+      <OnboardingChecklist roadmap={roadmap} artistName={artistName} />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <StatTile value={`${doneCount} of ${view.foundation.length}`} label="foundation steps done" />
