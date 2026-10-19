@@ -94,8 +94,8 @@ export function CourseClient({ course, guide, ebookHref }: CourseClientProps) {
             </h3>
             <ul className="mt-4 space-y-2">
               {course.modules.map((m) => (
-                <li key={m.n}>
-                  <label className="flex cursor-pointer items-start gap-3 rounded-ap px-2 py-2 transition-colors hover:bg-muted">
+                <li key={m.n} className="flex items-start gap-1">
+                  <label className="flex flex-1 cursor-pointer items-start gap-3 rounded-ap px-2 py-2 transition-colors hover:bg-muted">
                     <input
                       type="checkbox"
                       className="mt-1 size-4 accent-[#c0272d]"
@@ -111,8 +111,24 @@ export function CourseClient({ course, guide, ebookHref }: CourseClientProps) {
                       }
                     >
                       {m.n}. {m.title}
+                      {typeof m.duration_sec === "number" && (
+                        <span className="ml-1 whitespace-nowrap text-xs text-ink-faint">
+                          ({Math.floor(m.duration_sec / 60)}:
+                          {String(Math.round(m.duration_sec % 60)).padStart(2, "0")})
+                        </span>
+                      )}
                     </span>
                   </label>
+                  {m.video_url && (
+                    <a
+                      href={m.video_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2.5 shrink-0 text-xs font-semibold text-brand hover:text-brand-deep hover:underline"
+                    >
+                      Watch ↗
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
