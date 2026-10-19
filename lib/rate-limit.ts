@@ -170,6 +170,9 @@ const ENDPOINT_LIMITS: Record<string, { minute: number; hour: number }> = {
   // progress email, so it gets a much tighter window to stop it being used for spam.
   official: { minute: 30, hour: 300 },
   "official-email": { minute: 3, hour: 10 },
+  // Free Royalty Health Check (/royalty-check): anonymous, keyed by IP. Each request
+  // sends a confirmation email and is reviewed by hand, so keep it tight.
+  "royalty-check": { minute: 3, hour: 10 },
 };
 
 /**

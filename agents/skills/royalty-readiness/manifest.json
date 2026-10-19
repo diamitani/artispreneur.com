@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "id": "artispreneur.skill.royalty-readiness",
   "name": "Royalty Readiness",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "entrypoint": {
     "type": "tool",
     "name": "royalty-readiness"

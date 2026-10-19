@@ -324,3 +324,53 @@ export async function sendOfficialProgressEmail(
     text: `Your Get Official checklist\n\nDone: ${opts.doneTitles.join(", ") || "nothing yet"}\nNext: ${opts.nextTitle ?? "all done"}\n\nPick up where you left off: ${opts.resumeUrl}`,
   });
 }
+
+// ---------------------------------------------------------------------------
+// Free Royalty Health Check (/royalty-check)
+// ---------------------------------------------------------------------------
+
+/** Confirmation to the artist: what we'll check, and when to expect the report. */
+export async function sendRoyaltyCheckReceivedEmail(
+  to: string,
+  opts: { artistName: string; songCount: number; atRisk: string[] },
+) {
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
+  const risks = opts.atRisk.length
+    ? `<p style="font-size:15px;color:#a3a3a3;line-height:1.7;margin:0 0 8px;">From your answers, these look like the biggest gaps:</p>${opts.atRisk
+        .map((t) => `<p style="font-size:14px;color:#d4d4d4;margin:0 0 6px;">⚠️ ${esc(t)}</p>`)
+        .join("")}`
+    : `<p style="font-size:15px;color:#a3a3a3;line-height:1.7;margin:0;">From your answers, your setup looks solid. The song-by-song check will tell us for sure.</p>`;
+  const songs = `${opts.songCount} song${opts.songCount === 1 ? "" : "s"}`;
+  return sendEmail({
+    to,
+    subject: "We got your Royalty Health Check",
+    tags: [{ name: "category", value: "royalty-check" }],
+    html: baseTemplate(`
+      <h1 style="font-size:26px;font-weight:700;color:#fff;margin:0 0 16px;">Thanks, ${esc(opts.artistName)}</h1>
+      <p style="font-size:16px;color:#a3a3a3;line-height:1.7;margin:0 0 24px;">We'll look up your ${songs} in the public databases for the PROs, The MLC and SoundExchange, then email you a report with anything missing and exactly how to fix it. Expect it within 3 business days.</p>
+      <div style="background:#111;border:1px solid #1f1f1f;border-radius:12px;padding:24px;margin-bottom:24px;">${risks}</div>
+      <p style="font-size:12px;color:#737373;line-height:1.6;margin:0;">We never ask for your passwords or sign in to your accounts, and we don't file anything for you. Reply to this email if you want to add songs.</p>
+    `),
+    text: `Thanks, ${opts.artistName}\n\nWe'll look up your ${songs} in the public databases for the PROs, The MLC and SoundExchange, then email you a report within 3 business days.\n\n${
+      opts.atRisk.length ? `Biggest gaps from your answers:\n${opts.atRisk.map((t) => `- ${t}`).join("\n")}` : "From your answers, your setup looks solid."
+    }\n\nWe never ask for your passwords and we don't file anything for you.`,
+  });
+}
+
+/** Heads-up to the operator that a request is waiting. Only sent when OPERATOR_ALERT_EMAIL is set. */
+export async function sendRoyaltyCheckOperatorAlert(opts: { artistName: string; email: string; songCount: number; listeners: string }) {
+  const to = process.env.OPERATOR_ALERT_EMAIL;
+  if (!to) return { success: false };
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
+  return sendEmail({
+    to,
+    subject: `New Royalty Health Check: ${opts.artistName}`,
+    tags: [{ name: "category", value: "royalty-check-operator" }],
+    html: baseTemplate(`
+      <h1 style="font-size:22px;font-weight:700;color:#fff;margin:0 0 16px;">New Royalty Health Check</h1>
+      <p style="font-size:15px;color:#d4d4d4;line-height:1.7;margin:0 0 24px;">${esc(opts.artistName)} (${esc(opts.email)}) sent ${opts.songCount} songs. Monthly listeners: ${esc(opts.listeners)}.</p>
+      <a href="https://www.artispreneur.com/admin/royalty-checks" style="display:inline-block;padding:12px 28px;background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;font-size:15px;font-weight:600;text-decoration:none;border-radius:8px;">Open the queue →</a>
+    `),
+    text: `New Royalty Health Check: ${opts.artistName} (${opts.email}), ${opts.songCount} songs, ${opts.listeners} monthly listeners.\nhttps://www.artispreneur.com/admin/royalty-checks`,
+  });
+}

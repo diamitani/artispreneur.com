@@ -22,6 +22,7 @@ const GROUPS: NavGroup[] = [
       { label: "How it works", href: "/#how", note: "Your AI manager and team, step by step" },
       { label: "Agents & skills", href: "/services", note: "Run a skill, get a finished deliverable" },
       { label: "Get Official", href: "/official", note: "EIN, LLC, PRO and bank setup, guided" },
+      { label: "Royalty Health Check", href: "/royalty-check", note: "Free: find songs that aren't collecting" },
       { label: "Contracts", href: "/contracts", note: "Split sheets and agreements, pre-filled" },
       { label: "For labels & managers", href: "/for-managers", note: "One workspace for your whole roster" },
       { label: "For developers", href: "/developers", note: "MCP server, API and plugins" },
