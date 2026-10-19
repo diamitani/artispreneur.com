@@ -70,7 +70,7 @@ Ordered so each step is useful on its own and none of them needs funding or new 
 
 ### 4.2 Rights fields on the catalog *(one migration, after 4.1 confirms demand)*
 
-These are what make the catalog "sellable" and what a label acquirer would pay for. One migration (`030_catalog_rights.sql`) would add:
+These are what make the catalog "sellable" and what a label acquirer would pay for. One migration (`031_catalog_rights.sql`; `030` is the Health Check table) would add:
 
 | Add | Why |
 | --- | --- |
@@ -156,10 +156,38 @@ All figures from the Label OS documents are their own estimates. They flag that 
 | # | Task | Who | Size |
 | --- | --- | --- | --- |
 | 1 | Settle the ownership question in section 2 | 🔑 Patrick | 30 min |
-| 2 | Fix the rights-stream wording in the 3 royalty skills (4.6) | Engineer / Claude | 1 hour |
-| 3 | Build the free Health Check form and report template (4.1). Form + manual lookups + an Artie-drafted report is enough | Engineer / Claude + Patrick | 2–3 days |
+| 2 | ✅ Fix the rights-stream wording (4.6). Only `royalty-readiness` needed it; the other two were already right | Done Oct 19 | — |
+| 3 | ✅ Build the free Health Check form, queue and report (4.1). See section 9 | Done Oct 19 | — |
 | 4 | Run 15 artists through it by hand and log the results | 🔑 Patrick | 2–3 weeks |
-| 5 | If the gate passes: migration `030_catalog_rights.sql` (4.2), then release checklist and split check (4.3, 4.4) | Engineer / Claude | 3–5 days |
+| 5 | If the gate passes: migration `031_catalog_rights.sql` (4.2), then release checklist and split check (4.3, 4.4) | Engineer / Claude | 3–5 days |
 | 6 | Add "source + date checked" labels to EPK metrics (4.5) | Engineer / Claude | 1 day |
 
 🔑 = needs Patrick's decision or time with artists.
+
+---
+
+## 9. How to run the Health Check (built October 19, 2026)
+
+**What's live after this branch is deployed:**
+
+| Piece | Where |
+| --- | --- |
+| Free form for artists, with an instant self-check | `/royalty-check` (also in the Platform menu) |
+| Your queue, lookup links, per-song findings, report and gate numbers | `/admin/royalty-checks` (button on the Operator Console) |
+| Table that stores everything | `supabase/migrations/030_royalty_checks.sql` |
+| The rules (self-check, report wording, gate math), with tests | `lib/royalty-check/check.ts`, `tests/royalty-check.test.ts` |
+
+**Switch it on (🔑 Patrick, about 10 minutes):**
+1. Apply migration `030_royalty_checks.sql` to production Supabase (same way as the other migrations).
+2. Optional: set `OPERATOR_ALERT_EMAIL` in Vercel to get an email for each new request. The artist's confirmation email already works wherever `RESEND_API_KEY` is set.
+
+**For each request:**
+1. Open `/admin/royalty-checks`. New requests are open at the top.
+2. Use the three lookup links (PRO, The MLC, SoundExchange) to search each song by title and the artist's legal name. Do this by hand; these sites limit automated searches.
+3. Mark each song Found, Missing or Wrong for each place. Add a rough dollar estimate and private notes (time spent, what they said about price).
+4. Read the report preview. Click **Copy report**, paste it into an email to the artist, read it once, send it, then click **Mark report sent**.
+5. If they upgrade, tick **Became a paying customer**.
+
+**The gate:** the panel at the top fills in as you go. After 15 reviewed artists with 5K+ monthly listeners it says *passed* (40%+ have a gap and the median gap is $250+) or *missed*. Passed → automate (4.2–4.4). Missed → offer it to managers and small labels.
+
+**What it never does:** sign in to an artist's accounts, ask for passwords, or file anything for them. The report says so too.

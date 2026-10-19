@@ -115,6 +115,9 @@ export function AdminDashboard({ operatorEmail }: { operatorEmail: string }) {
           <a href="/admin/artists" style={{ ...styles.refreshBtn, textDecoration: "none", display: "inline-block" }}>
             Artist listings
           </a>
+          <a href="/admin/royalty-checks" style={{ ...styles.refreshBtn, textDecoration: "none", display: "inline-block" }}>
+            Royalty checks
+          </a>
           <button
             onClick={() => window.location.reload()}
             style={styles.refreshBtn}

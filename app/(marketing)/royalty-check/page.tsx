@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import { SectionHeading } from "@/components/marketing/SectionHeading";
+import { RoyaltyHealthCheck } from "@/components/tools/RoyaltyHealthCheck";
+
+export const metadata: Metadata = {
+  title: "Free Royalty Health Check — find songs that aren't collecting royalties",
+  description:
+    "Send us your songs and we'll check them against the public PRO, The MLC and SoundExchange databases, then email you what's missing and exactly how to fix it. Free, no account needed.",
+  alternates: { canonical: "/royalty-check" },
+};
+
+export default function RoyaltyCheckPage() {
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+      <SectionHeading
+        eyebrow="Free Royalty Health Check"
+        title="Find out if your songs are missing royalties."
+        sub="One song earns from four different places, and each needs its own registration. Tell us your songs and setup. You'll see the likely gaps right away, then we'll check every song by hand in the public databases and email you what's missing and how to fix it."
+        className="mb-8"
+      />
+      <RoyaltyHealthCheck />
+    </div>
+  );
+}
