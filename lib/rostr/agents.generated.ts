@@ -9,16 +9,17 @@ export const ROSTR_AGENTS: readonly RostrAgentDef[] = [
     "playbook": "# Skill: create-an-artist-bio\n\n## When to use\nThe artist wants a bio for streaming profiles, an EPK, press, or socials.\n\n## Required inputs\n- Artist name and the kind of music they make\n- Helpful: city, origin story, influences, real credits (releases, shows,\n  collaborators, press)\n\n## Steps\n1. Read the artist's facts. List to yourself what is known and what isn't.\n2. If the name or the kind of music is missing, stop and ask for it.\n3. Find the through-line: the one idea that connects their story.\n4. Write all four lengths in one voice, using only the supplied facts.\n\n## Output contract\nMarkdown with exactly these headings, in this order:\n- `## Tagline`: one line.\n- `## Short bio`: about fifty words.\n- `## Streaming bio`: about one hundred fifty words.\n- `## Press bio`: about four hundred words.\n- `## Facts to confirm`: anything the artist should double-check, or\n  questions that would make the bio stronger.\n\nDo not put word counts in the headings. Write numbers (years, counts,\namounts) only when the artist supplied them.",
     "manifest": {
       "projectId": "artispreneur",
-      "skillName": "create-an-artist-bio",
       "allowedTools": [],
       "maxSteps": 12,
+      "needsApproval": [],
+      "skillName": "create-an-artist-bio",
       "completionCriteria": [
         "Draft is non-empty and within the 12,000-character limit",
         "Draft claims no sent, saved, published or verified action",
         "Every factual number in the draft appears in the artist's supplied facts",
+        "Every name, title, link and handle in the draft appears in the artist's supplied facts or is generic music-industry vocabulary",
         "Artist reviews and approves the draft before using it"
-      ],
-      "needsApproval": []
+      ]
     }
   },
   {
@@ -27,16 +28,17 @@ export const ROSTR_AGENTS: readonly RostrAgentDef[] = [
     "playbook": "# Skill: generate-social-media-content\n\n## When to use\nThe artist wants posts and captions to promote a release, show, video,\nmerch drop, or other moment.\n\n## Required inputs\n- What is being promoted\n- Helpful: when it happens, which platforms, examples of the artist's\n  voice, the call to action (stream, pre-save, buy tickets)\n\n## Steps\n1. Identify what is being promoted. If it's unclear, ask.\n2. Pick the platforms: the ones the artist named, or Instagram, TikTok\n   and X if none were named.\n3. Write each post in the artist's voice, with a hook first.\n4. Add a call to action and a few relevant hashtags.\n\n## Output contract\nMarkdown with one `## <Platform>` heading per platform. Under each:\n- `Hook:` the opening line\n- `Caption:` the full post text\n- `CTA:` the call to action\n- `Hashtags:` three to six tags\n\nEnd with `## Facts to confirm`, listing dates, links, or details the\nartist must fill in or check. Write placeholders like `[link]` or\n`[date]` instead of inventing them.",
     "manifest": {
       "projectId": "artispreneur",
-      "skillName": "generate-social-media-content",
       "allowedTools": [],
       "maxSteps": 12,
+      "needsApproval": [],
+      "skillName": "generate-social-media-content",
       "completionCriteria": [
         "Draft is non-empty and within the 12,000-character limit",
         "Draft claims no sent, saved, published or verified action",
         "Every factual number in the draft appears in the artist's supplied facts",
+        "Every name, title, link and handle in the draft appears in the artist's supplied facts or is generic music-industry vocabulary",
         "Artist reviews and approves the draft before using it"
-      ],
-      "needsApproval": []
+      ]
     }
   },
   {
@@ -45,16 +47,17 @@ export const ROSTR_AGENTS: readonly RostrAgentDef[] = [
     "playbook": "# Skill: write-music-video-treatment\n\n## When to use\nThe artist wants a concept and shooting plan for a music video.\n\n## Required inputs\n- The song (title) and what it's about\n- Helpful: budget range, references, locations they can use, constraints\n\n## Steps\n1. Find the concept: one idea that serves the song.\n2. Break it into scenes that follow the song's structure.\n3. Plan the shoot: locations, props, wardrobe, and cast, sized to the\n   artist's real budget.\n4. Note what still needs a decision.\n\n## Output contract\nMarkdown with these headings, in this order:\n- `## Concept`: a one-sentence logline, then a short paragraph.\n- `## Scenes`: one entry per scene, with the song section, what happens,\n  and key shots.\n- `## Production plan`: locations, props, wardrobe, and cast.\n- `## Budget and schedule`: use only the budget figure the artist\n  supplied. If none was given, describe the scale in words.\n- `## Facts to confirm`: open decisions and questions.",
     "manifest": {
       "projectId": "artispreneur",
-      "skillName": "write-music-video-treatment",
       "allowedTools": [],
       "maxSteps": 12,
+      "needsApproval": [],
+      "skillName": "write-music-video-treatment",
       "completionCriteria": [
         "Draft is non-empty and within the 12,000-character limit",
         "Draft claims no sent, saved, published or verified action",
         "Every factual number in the draft appears in the artist's supplied facts",
+        "Every name, title, link and handle in the draft appears in the artist's supplied facts or is generic music-industry vocabulary",
         "Artist reviews and approves the draft before using it"
-      ],
-      "needsApproval": []
+      ]
     }
   }
 ];

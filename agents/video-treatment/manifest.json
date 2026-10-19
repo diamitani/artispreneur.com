@@ -1,13 +1,14 @@
 {
   "projectId": "artispreneur",
-  "skillName": "write-music-video-treatment",
   "allowedTools": [],
   "maxSteps": 12,
+  "needsApproval": [],
+  "skillName": "write-music-video-treatment",
   "completionCriteria": [
     "Draft is non-empty and within the 12,000-character limit",
     "Draft claims no sent, saved, published or verified action",
     "Every factual number in the draft appears in the artist's supplied facts",
+    "Every name, title, link and handle in the draft appears in the artist's supplied facts or is generic music-industry vocabulary",
     "Artist reviews and approves the draft before using it"
-  ],
-  "needsApproval": []
+  ]
 }
