@@ -15,7 +15,7 @@ export type PaidAiReservation = {
   creditReason?: "insufficient_credits" | "free_pool_exhausted";
 };
 
-export async function reservePaidAi(userId: string, tokens: number): Promise<PaidAiReservation> {
+export async function reservePaidAi(userId: string, tokens: number, opts: { minLimit?: number } = {}): Promise<PaidAiReservation> {
   if (creditsEnabled()) {
     const r = await reserveRunCredits(userId);
     if (r.allowed) {
@@ -25,7 +25,7 @@ export async function reservePaidAi(userId: string, tokens: number): Promise<Pai
     if (r.reason === "store_error") return { allowed: false, storeError: true, needsKey: false };
     return { allowed: false, storeError: false, needsKey: false, creditReason: r.reason };
   }
-  if (process.env.ARTISPRENEUR_BYOK_ENABLED !== "true") { const result = await checkAndReserveBudget(userId, tokens); return { ...result, storeError: Boolean(result.storeError), needsKey: false }; }
+  if (process.env.ARTISPRENEUR_BYOK_ENABLED !== "true") { const result = await checkAndReserveBudget(userId, tokens, opts); return { ...result, storeError: Boolean(result.storeError), needsKey: false }; }
   try {
     const cap = await aiAllowance(userId);
     if (!cap) return { allowed: false, storeError: false, needsKey: true };

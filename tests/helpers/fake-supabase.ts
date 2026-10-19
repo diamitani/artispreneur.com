@@ -1,8 +1,10 @@
 /**
  * A tiny in-memory stand-in for the Supabase query builder, enough for
  * server helpers that do select / insert / update / delete with eq, is, gt,
- * ilike, order and limit. Tables not seeded behave as empty; tables listed in
- * `missing` fail like an unmigrated table (code 42P01).
+ * ilike, order and limit, plus rpc() via handlers you supply. Tables not
+ * seeded behave as empty; tables listed in `missing` fail like an unmigrated
+ * table (code 42P01). Filter methods it doesn't model (in, or, not…) are
+ * accepted and ignored.
  */
 import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -10,17 +12,38 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 type Row = Record<string, unknown>;
 type Filter = (r: Row) => boolean;
 
+export type RpcHandler = (args: Record<string, unknown>, db: FakeDb) => { data: unknown; error: unknown };
+
 export interface FakeDb {
   tables: Record<string, Row[]>;
   missing: Set<string>;
+  rpcs: Record<string, RpcHandler>;
   client: SupabaseClient;
 }
 
-export function fakeSupabase(seed: Record<string, Row[]> = {}, missing: string[] = []): FakeDb {
+export function fakeSupabase(seed: Record<string, Row[]> = {}, missing: string[] = [], rpcs: Record<string, RpcHandler> = {}): FakeDb {
   const tables: Record<string, Row[]> = Object.fromEntries(Object.entries(seed).map(([k, v]) => [k, v.map((r) => ({ ...r }))]));
-  const db: FakeDb = { tables, missing: new Set(missing), client: null as unknown as SupabaseClient };
-  db.client = { from: (t: string) => new Query(db, t) } as unknown as SupabaseClient;
+  const db: FakeDb = { tables, missing: new Set(missing), rpcs, client: null as unknown as SupabaseClient };
+  db.client = {
+    from: (t: string) => tolerant(new Query(db, t)),
+    rpc: async (name: string, args: Record<string, unknown> = {}) =>
+      db.rpcs[name] ? db.rpcs[name](args, db) : { data: null, error: { code: "PGRST202", message: `function ${name} not found` } },
+  } as unknown as SupabaseClient;
   return db;
+}
+
+/** Unknown builder methods return the query itself, so unmodelled filters don't crash. */
+function tolerant(q: Query): Query {
+  const proxy: Query = new Proxy(q, {
+    get(target, prop, receiver) {
+      if (prop in target) {
+        const v = Reflect.get(target, prop, receiver);
+        return typeof v === "function" ? (...a: unknown[]) => { const r = v.apply(target, a); return r === target ? proxy : r; } : v;
+      }
+      return typeof prop === "string" ? () => proxy : undefined;
+    },
+  });
+  return proxy;
 }
 
 type Result = { data: unknown; error: unknown; count?: number | null };
@@ -43,6 +66,7 @@ class Query implements PromiseLike<Result> {
     return this;
   }
   insert(rows: Row | Row[]) { this.op = "insert"; this.payload = rows; return this; }
+  upsert(rows: Row | Row[]) { this.op = "insert"; this.payload = rows; return this; }
   update(patch: Row) { this.op = "update"; this.payload = patch; return this; }
   delete() { this.op = "delete"; return this; }
   eq(c: string, v: unknown) { this.filters.push((r) => r[c] === v); return this; }

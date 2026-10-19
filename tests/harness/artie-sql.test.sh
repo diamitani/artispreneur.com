@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 DB="artie_test_$$"
-MIGRATIONS=(supabase/migrations/030_agent_proposals.sql)
+MIGRATIONS=(supabase/migrations/030_agent_proposals.sql supabase/migrations/031_chat_message_allowance.sql)
 psql -v ON_ERROR_STOP=1 -q -d postgres -c "create database $DB"
 trap 'psql -q -d postgres -c "drop database if exists $DB" >/dev/null' EXIT
 run() { psql -v ON_ERROR_STOP=1 -q -tA -d "$DB" "$@" 2>&1; }

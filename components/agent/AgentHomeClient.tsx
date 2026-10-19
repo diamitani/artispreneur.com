@@ -4,8 +4,10 @@ import type { FeedbackAdapter } from "@assistant-ui/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CaretDown, Check, ClockCounterClockwise, PencilSimple, Plus, Trash, X } from "@phosphor-icons/react";
 import AgentChat from "./AgentChat";
+import UsageMeter from "./UsageMeter";
 import { createArtispreneurAdapter } from "@/lib/agent/adapter";
 import type { ChatSummary } from "@/lib/agent/history";
+import type { ChatUsage } from "@/lib/agent/usage";
 import type { StoredMessage } from "@/lib/agent/projects";
 import { deskFetch, timeAgo } from "@/components/desks/ui";
 import { cn } from "@/lib/utils";
@@ -47,6 +49,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [usage, setUsage] = useState<ChatUsage | null>(null);
 
   const deskId = history.status === "ready" ? history.deskId : null;
   const deskRef = useRef<string | null>(null);
@@ -68,6 +71,18 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
     setHistory((h) => (h.status === "ready" ? h : { status: "unsaved" }));
     return null;
   }, []);
+
+  const refreshUsage = useCallback(async () => {
+    try {
+      const res = await fetch("/api/chat/usage", { cache: "no-store" });
+      if (res.ok) setUsage((await res.json()) as ChatUsage);
+    } catch {
+      /* the counter is a hint; the server still enforces the limit */
+    }
+  }, []);
+  useEffect(() => {
+    void refreshUsage();
+  }, [refreshUsage]);
 
   const startNew = useCallback((nextSeed: string | null = null) => {
     setMenuOpen(false);
@@ -140,7 +155,10 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
             setUrlChat(id);
           }
         },
-        onRunEnd: () => void refresh(),
+        onRunEnd: () => {
+          void refresh();
+          void refreshUsage();
+        },
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [session.key],
@@ -275,6 +293,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
             initialMessages={session.initialMessages}
             seed={session.seed}
             className="h-full"
+            threadOptions={{ composerNote: <UsageMeter usage={usage} /> }}
           />
         )}
       </div>

@@ -18,3 +18,26 @@ do $$ begin
   if not (select relrowsecurity from pg_class where oid = 'public.agent_proposals'::regclass) then raise exception 'RLS off'; end if;
 end $$;
 select 'PASS 030 agent_proposals: constraints, RLS, service-role only';
+
+-- 031 chat_message_usage: exactly the limit, refunds give one back, never below zero
+do $$
+declare r record; i int;
+begin
+  for i in 1..7 loop
+    select * into r from public.chat_reserve_message('11111111-1111-4111-8111-111111111111', 7);
+    if not r.allowed or r.used_count <> i then raise exception 'message % not allowed (used %)', i, r.used_count; end if;
+  end loop;
+  select * into r from public.chat_reserve_message('11111111-1111-4111-8111-111111111111', 7);
+  if r.allowed or r.used_count <> 7 then raise exception '8th message allowed'; end if;
+  perform public.chat_refund_message('11111111-1111-4111-8111-111111111111', r.usage_day);
+  select * into r from public.chat_reserve_message('11111111-1111-4111-8111-111111111111', 7);
+  if not r.allowed or r.used_count <> 7 then raise exception 'refund did not free a message'; end if;
+  for i in 1..10 loop perform public.chat_refund_message('11111111-1111-4111-8111-111111111111', r.usage_day); end loop;
+  if (select used from public.chat_message_usage where user_id = '11111111-1111-4111-8111-111111111111') <> 0 then raise exception 'refund went below zero'; end if;
+  if has_function_privilege('authenticated', 'public.chat_reserve_message(uuid,int)', 'execute')
+     or has_function_privilege('anon', 'public.chat_refund_message(uuid,date)', 'execute')
+     or has_table_privilege('authenticated', 'public.chat_message_usage', 'select') then
+    raise exception 'browser roles can reach the message counter';
+  end if;
+end $$;
+select 'PASS 031 chat_message_usage: 7 allowed, 8th refused, refunds, floor at zero, service-role only';
