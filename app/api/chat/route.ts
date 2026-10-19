@@ -73,6 +73,7 @@ import { retrieveKeyword } from "@/lib/rag/retrieve";
 import { buildAccountContext } from "@/lib/agent/account-context";
 import { loadArtistState } from "@/lib/roadmap-server";
 import { listPendingProposals } from "@/lib/agent/proposals";
+import { recentHistory } from "@/lib/agent/history";
 import { tierDisplayName } from "@/lib/tiers";
 import {
   ADD_ROADMAP_STEP_TOOL_NAME,
@@ -196,9 +197,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 });
   }
 
-  const messages = (body.messages ?? [])
+  // Restored chats can be long: the model sees the most recent messages only.
+  const messages = recentHistory((body.messages ?? [])
     .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-    .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
+    .map((m) => ({ role: m.role as "user" | "assistant", content: m.content })));
 
   if (messages.length === 0) {
     await settle(0);

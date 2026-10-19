@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbError, deskContext, isUuid } from "@/lib/desks/server";
+import { cleanTitle } from "@/lib/agent/history";
 
 type Params = { params: { id: string; conversationId: string } };
 
@@ -31,6 +32,30 @@ export async function GET(_req: NextRequest, { params }: Params) {
     .limit(400);
   if (msgErr) return dbError(msgErr, "load the conversation");
   return NextResponse.json({ conversation: conv, messages });
+}
+
+/** PATCH — rename a saved conversation. Body: { title }. */
+export async function PATCH(req: NextRequest, { params }: Params) {
+  const ctx = await deskContext();
+  if (ctx instanceof NextResponse) return ctx;
+  const { sb, user } = ctx;
+  if (!isUuid(params.id) || !isUuid(params.conversationId)) {
+    return NextResponse.json({ error: "Conversation not found" }, { status: 404 });
+  }
+  const body = (await req.json().catch(() => null)) as { title?: unknown } | null;
+  const title = cleanTitle(body?.title);
+  if (!title) return NextResponse.json({ error: "Give the chat a name (up to 80 characters)." }, { status: 400 });
+  const { data, error } = await sb
+    .from("desk_conversations")
+    .update({ title })
+    .eq("id", params.conversationId)
+    .eq("desk_id", params.id)
+    .eq("user_id", user.id)
+    .select("id, title")
+    .maybeSingle();
+  if (error) return dbError(error, "rename the conversation");
+  if (!data) return NextResponse.json({ error: "Conversation not found" }, { status: 404 });
+  return NextResponse.json({ conversation: data });
 }
 
 export async function DELETE(_req: NextRequest, { params }: Params) {

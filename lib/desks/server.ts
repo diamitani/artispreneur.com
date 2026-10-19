@@ -9,6 +9,7 @@ import {
 } from "@/lib/supabase/server";
 import { DESKS, DESK_KINDS, type ItemType } from "./config";
 import { trackAndFlush } from "@/lib/analytics/posthog-server";
+import { titleFrom } from "@/lib/agent/history";
 
 export interface DeskCtx {
   user: RequestUser;
@@ -123,10 +124,6 @@ export async function nextCanvasSlot(sb: SupabaseClient, deskId: string) {
   return canvasSlot(count ?? 0);
 }
 
-function titleFrom(text: string): string {
-  const t = text.trim().replace(/\s+/g, " ");
-  return t.length > 60 ? `${t.slice(0, 60)}…` : t || "New chat";
-}
 
 /**
  * Resolve (or create) the conversation for a desk chat turn and store the
