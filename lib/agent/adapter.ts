@@ -3,6 +3,7 @@ import type {
   TextMessagePart,
   ThreadAssistantMessagePart,
 } from "@assistant-ui/react";
+import { formatReset } from "./usage";
 
 interface ApiMessage {
   role: "user" | "assistant" | "system";
@@ -107,9 +108,13 @@ async function* runChat(
   if (!res.ok || !res.body) {
     let detail = "";
     let actions: { label: string; href: string }[] = [];
+    let resetsAt = "";
+    let code = "";
     try {
       const data = await res.json();
       detail = typeof data?.error === "string" ? data.error : "";
+      resetsAt = typeof data?.resetsAt === "string" ? data.resetsAt : "";
+      code = typeof data?.code === "string" ? data.code : "";
       if (Array.isArray(data?.actions)) {
         actions = data.actions.filter((a: unknown): a is { label: string; href: string } =>
           !!a && typeof (a as { label?: unknown }).label === "string" &&
@@ -117,6 +122,17 @@ async function* runChat(
       }
     } catch {
       /* not JSON, fall through */
+    }
+    // Daily limit: a friendly card with the reset time in the artist's own timezone.
+    if (res.status === 429 && code === "daily_limit") {
+      const when = resetsAt ? ` It resets ${formatReset(resetsAt)} (your time).` : "";
+      yield {
+        content: [{
+          type: "text",
+          text: `**Daily limit reached.** ${detail}${when} Your chats are saved, so you can pick up right here.\n\n${actions.map((a) => `- [${a.label}](${a.href})`).join("\n")}`,
+        } satisfies TextMessagePart],
+      };
+      return;
     }
     // No AI available (no credits / no key): say so plainly and offer every way forward.
     if (res.status === 402 && detail) {

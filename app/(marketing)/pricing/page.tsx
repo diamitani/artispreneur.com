@@ -11,6 +11,7 @@ import { getCourses } from "@/lib/content";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import { MARKETPLACE_SKILL_COUNT } from "@/lib/products";
 import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
+import { FREE_DAILY_MESSAGES } from "@/lib/agent/usage";
 
 export const metadata = {
   title: "Pricing — Free, All-Access & Label",
@@ -110,6 +111,7 @@ export default function PricingPage() {
               "Business-registration wizard (EIN, LLC, bank checklist)",
               "Directory contacts and CSV + Academy previews",
               "Artist Shop skills within your account allowance",
+              `Ask Artie: ${FREE_DAILY_MESSAGES} AI messages a day (resets daily; failed requests don't count)`,
             ].map((item) => (
               <li key={item} className="flex gap-3">
                 <span className="font-bold text-brand">✓</span>

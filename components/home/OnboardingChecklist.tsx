@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import type { Roadmap, RoadmapStepId } from "@/lib/roadmap";
 import Link from "next/link";
 import {
   CheckCircle,
@@ -16,90 +17,18 @@ import {
   CaretUp,
 } from "@phosphor-icons/react";
 
-export interface OnboardingStatusProps {
-  hasProfile: boolean;
-  trackCount: number;
-  contractCount: number;
-  epkCount: number;
-  hasReadyEpk?: boolean;
-  hasStripeConnect?: boolean;
-  artistName?: string;
-}
+const STEP_ICONS: Record<RoadmapStepId, React.ElementType> = {
+  profile: IdentificationCard,
+  catalog: MusicNotes,
+  splits: Signature,
+  epk: Newspaper,
+  storefront: Storefront,
+};
 
-interface StepItem {
-  id: string;
-  title: string;
-  description: string;
-  href: string;
-  ctaText: string;
-  done: boolean;
-  icon: React.ElementType;
-  timeEstimate: string;
-}
-
-export function OnboardingChecklist({
-  hasProfile,
-  trackCount,
-  contractCount,
-  epkCount,
-  hasReadyEpk = false,
-  hasStripeConnect = false,
-  artistName = "",
-}: OnboardingStatusProps) {
+/** Home roadmap. Steps come from lib/roadmap.ts, the same data Ask Artie reads. */
+export function OnboardingChecklist({ roadmap, artistName = "" }: { roadmap: Roadmap; artistName?: string }) {
   const [isExpanded, setIsExpanded] = useState(true);
-
-  const steps: StepItem[] = [
-    {
-      id: "profile",
-      title: "Set up your Artist Identity & Business Profile",
-      description: "Answer 11 quick questions so every contract, EPK, and agent knows your legal name, PRO, and career goals.",
-      href: hasProfile ? "/app/vault/identity" : "/intake",
-      ctaText: hasProfile ? "Review Profile" : "Complete Profile",
-      done: hasProfile,
-      icon: IdentificationCard,
-      timeEstimate: "3 min",
-    },
-    {
-      id: "catalog",
-      title: "Upload your first Master Track to the Vault",
-      description: "Store your lossless audio, assign ISRCs, and lock down metadata in your private master vault.",
-      href: "/app/catalog/upload",
-      ctaText: trackCount > 0 ? "Add Another Track" : "Upload Audio",
-      done: trackCount > 0,
-      icon: MusicNotes,
-      timeEstimate: "2 min",
-    },
-    {
-      id: "splits",
-      title: "Create a 100.00% Dual-Pool Split Sheet Agreement",
-      description: "Prepare proposed master and publishing splits for all contributors to review. A saved draft is not a signed agreement.",
-      href: "/app/vault/contracts/new?template=split-sheet",
-      ctaText: contractCount > 0 ? "View Agreements" : "Generate Split Sheet",
-      done: contractCount > 0,
-      icon: Signature,
-      timeEstimate: "2 min",
-    },
-    {
-      id: "epk",
-      title: "Build your Multi-Audience Electronic Press Kit (EPK)",
-      description: "Build a private EPK draft for your audience. Download HTML or use your browser to Save as PDF; review missing facts before sharing.",
-      href: "/app/epk",
-      ctaText: epkCount > 0 ? "Manage EPK" : "Build Press Kit",
-      done: hasReadyEpk,
-      icon: Newspaper,
-      timeEstimate: "3 min",
-    },
-    {
-      id: "storefront",
-      title: "Connect Stripe V2 Storefront & Monetization",
-      description: "Sell master stems, merch, and booking services with direct creator payouts and review the provider requirements and fees before activating.",
-      href: "/connect/dashboard",
-      ctaText: hasStripeConnect ? "Creator Hub" : "Connect Stripe",
-      done: hasStripeConnect,
-      icon: Storefront,
-      timeEstimate: "2 min",
-    },
-  ];
+  const steps = roadmap.steps.map((s) => ({ ...s, icon: STEP_ICONS[s.id] }));
 
   const completedCount = steps.filter((s) => s.done).length;
   const progressPercent = Math.round((completedCount / steps.length) * 100);
@@ -227,6 +156,25 @@ export function OnboardingChecklist({
               );
             })}
           </ul>
+          {roadmap.custom.length > 0 && (
+            <div className="mt-5 border-t border-line pt-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-faint">Steps you added</h3>
+              <ul className="mt-2 space-y-1.5">
+                {roadmap.custom.map((c) => (
+                  <li key={c.id} className="flex items-center gap-2 text-sm">
+                    {c.status === "completed" ? (
+                      <CheckCircle className="h-4 w-4 shrink-0 text-emerald-500" weight="fill" aria-label="Done" />
+                    ) : (
+                      <Circle className="h-4 w-4 shrink-0 text-ink-faint" aria-label="Not done yet" />
+                    )}
+                    <span className={c.status === "completed" ? "text-ink-soft line-through" : "text-ink"}>{c.title}</span>
+                    {c.due && <span className="text-xs text-ink-faint">due {c.due}</span>}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/app/projects" className="mt-2 inline-block text-xs font-semibold text-brand hover:underline">Manage in Projects</Link>
+            </div>
+          )}
         </div>
       )}
     </section>

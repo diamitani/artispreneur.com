@@ -65,6 +65,8 @@ export interface ThreadOptions {
   compact?: boolean;
   /** Show 👍/👎 on answers (needs a feedback adapter on the runtime). */
   showFeedback?: boolean;
+  /** Shown under the composer (e.g. the daily message allowance). */
+  composerNote?: ReactNode;
 }
 
 const STARTERS: ThreadStarter[] = [
@@ -186,6 +188,7 @@ const ThreadEmpty: FC<{ opts: ThreadOptions }> = ({ opts }) => (
     </p>
     <div className={cn("w-full", opts.compact ? "mt-5" : "mt-8")}>
       <Composer hero={!opts.compact} placeholder={opts.placeholder} />
+      {opts.composerNote}
     </div>
     <div
       className={cn(
@@ -309,6 +312,7 @@ const ArtispreneurThread: FC<{ className?: string; options?: ThreadOptions }> = 
       <div className={cn("pb-4", options.compact ? "px-3" : "px-4 sm:px-8")}>
         <div className={cn("mx-auto w-full", options.compact ? "max-w-full" : "max-w-3xl")}>
           <Composer placeholder={options.placeholder} />
+          {options.composerNote}
           <p className="mt-2 text-center text-[11px] text-ink-faint">
             The agent can make mistakes. Use 👍 or 👎 to improve V2. Business filings are always reviewed and submitted by you.
           </p>

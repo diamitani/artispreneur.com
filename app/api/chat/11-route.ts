@@ -323,7 +323,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
             [USE_SKILL_TOOL_NAME]: createUseSkillTool(skillGate),
             [SUB_AGENT_TOOL_NAME]: createSubAgentTool(skillGate),
             // The contacts CRM: the system of record for outreach.
-            [CONTACTS_TOOL_NAME]: createContactsTool({ sb: skillGate.sb, userId: user.id }),
+            [CONTACTS_TOOL_NAME]: createContactsTool({ sb: skillGate.sb, userId: user.id, turnId: crypto.randomUUID(), latestUserText: "" }),
           }
         : {}),
       // Connected apps (Gmail, Drive, Calendar, socials...). Reads run now;

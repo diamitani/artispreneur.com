@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { propagateAttributes } from "@langfuse/tracing";
 import { flushLangfuse } from "@/lib/observability/langfuse";
@@ -55,6 +56,7 @@ import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { CHAT_RESERVE_TOKENS } from "@/lib/budgets";
 import { reservePaidAi, settlePaidAi } from "@/lib/ai/paid-budget";
 import { gatewayCostUsd, settleRunCredits } from "@/lib/credits/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { noAiResponse } from "@/lib/credits/no-ai";
 import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
 import { agentModelId } from "@/lib/agent/model";
@@ -69,6 +71,25 @@ import {
   recordUserTurn,
 } from "@/lib/desks/server";
 import { retrieveKeyword } from "@/lib/rag/retrieve";
+import { buildAccountContext } from "@/lib/agent/account-context";
+import { loadArtistState } from "@/lib/roadmap-server";
+import { listPendingProposals } from "@/lib/agent/proposals";
+import { recentHistory } from "@/lib/agent/history";
+import { FREE_CHAT_TOKEN_BACKSTOP, messageLimitFor, nextUtcMidnight } from "@/lib/agent/usage";
+import { refundChatMessage, reserveChatMessage } from "@/lib/agent/usage-server";
+import { creditsEnabled } from "@/lib/credits/server";
+import { tierDisplayName } from "@/lib/tiers";
+import {
+  ADD_ROADMAP_STEP_TOOL_NAME,
+  GET_PROFILE_TOOL_NAME,
+  GET_ROADMAP_TOOL_NAME,
+  UPDATE_ROADMAP_STEP_TOOL_NAME,
+  createAddRoadmapStepTool,
+  createGetProfileTool,
+  createGetRoadmapTool,
+  createUpdateRoadmapStepTool,
+  type RoadmapWriteCtx,
+} from "./roadmap-tools";
 import { retrieve, formatRagContext, ragCitationSummary } from "@/lib/rag";
 
 /**
@@ -82,6 +103,7 @@ function costFreeTools(ctx: {
   skillGate: SkillGate | null;
   toolCtx: Awaited<ReturnType<typeof getChatToolContext>>;
   userId: string;
+  turn: Pick<RoadmapWriteCtx, "turnId" | "latestUserText">;
 }) {
   const desk = ctx.desk ?? undefined;
   const gate = ctx.skillGate ?? undefined;
@@ -97,8 +119,12 @@ function costFreeTools(ctx: {
       ? {
           [USE_SKILL_TOOL_NAME]: createUseSkillTool(ctx.skillGate),
           [SUB_AGENT_TOOL_NAME]: createSubAgentTool(ctx.skillGate),
-          [CONTACTS_TOOL_NAME]: createContactsTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
-          [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
+          [GET_ROADMAP_TOOL_NAME]: createGetRoadmapTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
+          [GET_PROFILE_TOOL_NAME]: createGetProfileTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
+          [ADD_ROADMAP_STEP_TOOL_NAME]: createAddRoadmapStepTool({ sb: ctx.skillGate.sb, userId: ctx.userId, ...ctx.turn }),
+          [UPDATE_ROADMAP_STEP_TOOL_NAME]: createUpdateRoadmapStepTool({ sb: ctx.skillGate.sb, userId: ctx.userId, ...ctx.turn }),
+          [CONTACTS_TOOL_NAME]: createContactsTool({ sb: ctx.skillGate.sb, userId: ctx.userId, ...ctx.turn }),
+          [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: ctx.skillGate.sb, userId: ctx.userId, ...ctx.turn }),
         }
       : {}),
   };
@@ -107,6 +133,28 @@ function costFreeTools(ctx: {
 interface IncomingMessage {
   role: "user" | "assistant" | "system";
   content: string;
+}
+
+/**
+ * The daily limit was reached: a friendly card, not an error. The client
+ * shows the reset time in the artist's own timezone (resetsAt is UTC).
+ */
+function dailyLimitResponse(limit: number | null) {
+  return NextResponse.json(
+    {
+      error: limit
+        ? `You've used all ${limit} of today's free Ask Artie messages.`
+        : "You've reached today's fair-use allowance for your plan.",
+      code: "daily_limit",
+      limit,
+      resetsAt: nextUtcMidnight().toISOString(),
+      actions: [
+        { label: "See plans", href: "/pricing" },
+        { label: "Add your own AI key", href: "/app/settings?tab=credits#byok" },
+      ],
+    },
+    { status: 429 },
+  );
 }
 
 export async function POST(req: NextRequest) {
@@ -134,9 +182,28 @@ export async function POST(req: NextRequest) {
   let streamFailed = false;
   // Gateway generation ids for this turn; their real cost settles the credit reservation.
   const generationIds: string[] = [];
+  // --- Free plan: a daily count of answered messages (failed ones are refunded) ---
+  let heldMessage: { sb: SupabaseClient; day: string } | null = null;
+  let messageLimit: number | null = null;
+  if (!credential && !creditsEnabled() && isSupabaseConfigured()) {
+    const sb = createServiceClient();
+    messageLimit = messageLimitFor(await getTier(sb, user.id).catch(() => "free" as const));
+    if (messageLimit) {
+      const held = await reserveChatMessage(sb, user.id, messageLimit);
+      if (held.ok) heldMessage = { sb, day: held.day };
+      else if (held.reason === "limit") return dailyLimitResponse(messageLimit);
+      // store_error (e.g. migration 031 not applied yet): the token budget below still caps spend.
+    }
+  }
+  /** The request failed or produced nothing: it doesn't count. Idempotent. */
+  const refundMessage = async () => {
+    const held = heldMessage;
+    heldMessage = null;
+    if (held) await refundChatMessage(held.sb, user.id, held.day);
+  };
   const budget: Awaited<ReturnType<typeof reservePaidAi>> = credential
     ? { allowed: true, storeError: false, needsKey: false }
-    : await reservePaidAi(user.id, CHAT_RESERVE_TOKENS);
+    : await reservePaidAi(user.id, CHAT_RESERVE_TOKENS, messageLimit ? { minLimit: FREE_CHAT_TOKEN_BACKSTOP } : {});
   const settle = async (actual: number) => {
     if (credential || settled) return;
     settled = true;
@@ -150,6 +217,7 @@ export async function POST(req: NextRequest) {
   };
   let modelIdForBilling = agentModelId();
   if (!budget.allowed) {
+    await refundMessage();
     if (budget.needsKey) return noAiResponse("needs_key");
     if (budget.creditReason) return noAiResponse(budget.creditReason);
     if (budget.storeError) {
@@ -161,10 +229,7 @@ export async function POST(req: NextRequest) {
         { status: 503 },
       );
     }
-    return NextResponse.json(
-      { error: "Your plan's daily fair-use allowance was reached. It resets at 00:00 UTC." },
-      { status: 429 },
-    );
+    return dailyLimitResponse(null);
   }
 
   let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown };
@@ -172,18 +237,23 @@ export async function POST(req: NextRequest) {
     body = (await req.json()) as typeof body;
   } catch {
     await settle(0);
+    await refundMessage();
     return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 });
   }
 
-  const messages = (body.messages ?? [])
+  // Restored chats can be long: the model sees the most recent messages only.
+  const messages = recentHistory((body.messages ?? [])
     .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-    .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
+    .map((m) => ({ role: m.role as "user" | "assistant", content: m.content })));
 
   if (messages.length === 0) {
     await settle(0);
+    await refundMessage();
     return NextResponse.json({ error: "At least one message is required." }, { status: 400 });
   }
   const lastUserText = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  // One id per request: a write proposed in this turn can only be confirmed in a later one.
+  const turn = { turnId: randomUUID(), latestUserText: lastUserText };
 
   // --- Desk context: brief + saved conversation (desk chats only) ---
   let system = SYSTEM_PROMPT;
@@ -211,6 +281,24 @@ export async function POST(req: NextRequest) {
       console.error("[api/chat] desk persistence:", err instanceof Error ? err.message : err);
     }
   }
+  // --- Account context: date, plan, profile and the real roadmap (Home's source of truth) ---
+  // Placed before the skill index so the artist's own data isn't buried.
+  if (isSupabaseConfigured()) {
+    try {
+      const sb = desk?.sb ?? createServiceClient();
+      const [state, tier, pending] = await Promise.all([
+        loadArtistState(sb, user.id), getTier(sb, user.id), listPendingProposals(sb, user.id),
+      ]);
+      system += buildAccountContext({
+        today: new Date(), planName: tierDisplayName(tier),
+        profile: state.profile, roadmap: state.roadmap, unavailable: state.unavailable, pending,
+      });
+    } catch (err) {
+      console.error("[api/chat] account context:", err instanceof Error ? err.message : err);
+      system += buildAccountContext({ today: new Date(), planName: "unknown", profile: null, roadmap: null, unavailable: ["profile", "roadmap"] });
+    }
+  }
+
   // --- Skills: one agent, many skills, gated by the artist's entitlements ---
   let skillGate: SkillGate | null = null;
   if (isSupabaseConfigured()) {
@@ -230,12 +318,12 @@ export async function POST(req: NextRequest) {
     system += buildActiveSkillFocus(skillSlug);
   }
 
-  // --- Artist profile + private uploaded source material (personalize agents) ---
+  // --- Private uploaded source material (the profile itself is in ACCOUNT CONTEXT above) ---
   if (isSupabaseConfigured()) {
     try {
       const sb = desk?.sb ?? createServiceClient();
       const artistContext = await getArtistContext(sb, user.id);
-      system += formatArtistContextForSystem(artistContext);
+      system += formatArtistContextForSystem({ profile: null, assets: artistContext.assets });
     } catch (err) {
       console.error("[api/chat] artist context:", err instanceof Error ? err.message : err);
     }
@@ -266,6 +354,7 @@ export async function POST(req: NextRequest) {
 
   if (!apiKey && !credential) {
     await settle(0);
+    await refundMessage();
     return NextResponse.json({ error: "AI unavailable. Add your own key in Settings or explicitly select the configured Groq starter pilot." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 
@@ -302,7 +391,7 @@ export async function POST(req: NextRequest) {
 - High-Confidence Skill Match: ${skillResult?.skillSlug ? skillResult.skillSlug : "None detected"}
 - Execution Readiness: ${skillResult?.readyToExecute ? "READY TO EXECUTE" : "GATHER MORE CONTEXT"}
 
-INSTRUCTION: Based on the System One Assessment above, you MUST adopt the persona of the 'Assigned Team Routing' and immediately execute the 'High-Confidence Skill Match' using your tools if 'Execution Readiness' is 'READY TO EXECUTE'. Do not ask for permission if the skill is matched and ready.`
+INSTRUCTION: Based on the System One Assessment above, you MUST adopt the persona of the 'Assigned Team Routing' and immediately execute the 'High-Confidence Skill Match' using your tools if 'Execution Readiness' is 'READY TO EXECUTE'. Reading, drafting and planning steps need no permission; any change to the artist's account (roadmap, contacts, submissions) still needs their "Go ahead?" first.`
       : system;
 
     const appCtx = {
@@ -333,9 +422,15 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         ? {
             [USE_SKILL_TOOL_NAME]: createUseSkillTool(skillGate),
             [SUB_AGENT_TOOL_NAME]: createSubAgentTool(skillGate),
+            // The artist's real roadmap and profile (live reads).
+            [GET_ROADMAP_TOOL_NAME]: createGetRoadmapTool({ sb: skillGate.sb, userId: user.id }),
+            [GET_PROFILE_TOOL_NAME]: createGetProfileTool({ sb: skillGate.sb, userId: user.id }),
+            // Roadmap writes: two-turn confirmation (propose, artist says yes, confirm).
+            [ADD_ROADMAP_STEP_TOOL_NAME]: createAddRoadmapStepTool({ sb: skillGate.sb, userId: user.id, ...turn }),
+            [UPDATE_ROADMAP_STEP_TOOL_NAME]: createUpdateRoadmapStepTool({ sb: skillGate.sb, userId: user.id, ...turn }),
             // The contacts CRM: the system of record for outreach.
-            [CONTACTS_TOOL_NAME]: createContactsTool({ sb: skillGate.sb, userId: user.id }),
-            [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: skillGate.sb, userId: user.id }),
+            [CONTACTS_TOOL_NAME]: createContactsTool({ sb: skillGate.sb, userId: user.id, ...turn }),
+            [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: skillGate.sb, userId: user.id, ...turn }),
           }
         : {}),
       // Connected apps (Gmail, Drive, Calendar, socials...). Reads run now;
@@ -351,7 +446,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // Artispreneur nothing (database reads/writes, deterministic engines).
     // Tools that spend our money (sandbox, computer use, video render, paid
     // quality checks, AI audio analysis) stay on the credits path only.
-    const byokTools = credential ? costFreeTools({ desk, skillGate, toolCtx, userId: user.id }) : {};
+    const byokTools = credential ? costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn }) : {};
     const streamOnce = () => streamText({
       model,
       system: credential ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
@@ -365,7 +460,10 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       maxOutputTokens: 1800,
       // Do not export BYOK prompts, headers or credentials via telemetry.
       telemetry: { functionId: deskKind, isEnabled: !credential },
-      onError: async () => { streamFailed = true; /* Keep the reservation when usage is unknown. */ },
+      onError: async () => {
+        streamFailed = true; /* Keep the token reservation when usage is unknown. */
+        await refundMessage();
+      },
       // Fired when the stream finishes; the AI SDK awaits this before closing
       // the response, so the rows land reliably.
       onEnd: async ({ usage, steps }) => {
@@ -387,6 +485,9 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         });
         const actual = knownUsageTotal(streamFailed, usage);
         if (actual !== undefined) await settle(actual);
+        // Only answered messages count toward the free allowance.
+        const answered = (steps ?? []).some((st) => Boolean(st.text?.trim()) || (st.toolCalls?.length ?? 0) > 0);
+        if (streamFailed || !answered) await refundMessage();
         // Flush Langfuse spans here: the AI SDK awaits onEnd before closing
         // the response, so traces land reliably on serverless (Next 14 has no
         // after()). No-op when Langfuse is not configured.
@@ -420,6 +521,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       streamFailed = true;
       // Best effort: settle whatever already ran. settle() is idempotent with onEnd.
       void settle(generationIds.length ? 1 : 0);
+      void refundMessage();
       return credential ? providerError(error).message : "AI request failed. Try again later.";
     } });
   } catch (err) {
@@ -435,6 +537,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       inputSummary: { messageCount: messages.length, error: message.slice(0, 200) },
     });
     await settle(0);
+    await refundMessage();
     return NextResponse.json(
       { error: message },
       { status: safe.status, headers: convHeaders },

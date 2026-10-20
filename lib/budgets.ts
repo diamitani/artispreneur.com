@@ -120,6 +120,8 @@ async function dailyLimit(userId: string): Promise<number> {
 export async function checkAndReserveBudget(
   userId: string,
   reserveTokens: number,
+  /** Raise the day's cap for this call (free chat: see FREE_CHAT_TOKEN_BACKSTOP). */
+  opts: { minLimit?: number } = {},
 ): Promise<BudgetDecision> {
   if (!isSupabaseConfigured()) {
     warnOnce("Supabase not configured — budget checks disabled (fail open).");
@@ -133,7 +135,7 @@ export async function checkAndReserveBudget(
 
   try {
     if (!Number.isSafeInteger(reserveTokens) || reserveTokens < 0) throw new Error("invalid token reserve");
-    const limit = await dailyLimit(userId);
+    const limit = Math.max(await dailyLimit(userId), opts.minLimit ?? 0);
     const { data, error } = await createServiceClient().rpc("legacy_reserve_tokens", {
       p_user_id: userId, p_tokens: reserveTokens, p_cap: limit,
     });

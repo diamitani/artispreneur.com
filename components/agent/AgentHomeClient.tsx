@@ -1,14 +1,169 @@
 "use client";
 
 import type { FeedbackAdapter } from "@assistant-ui/react";
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { CaretDown, Check, ClockCounterClockwise, PencilSimple, Plus, Trash, X } from "@phosphor-icons/react";
 import AgentChat from "./AgentChat";
+import UsageMeter from "./UsageMeter";
+import { createArtispreneurAdapter } from "@/lib/agent/adapter";
+import type { ChatSummary } from "@/lib/agent/history";
+import type { ChatUsage } from "@/lib/agent/usage";
+import type { StoredMessage } from "@/lib/agent/projects";
+import { deskFetch, timeAgo } from "@/components/desks/ui";
+import { cn } from "@/lib/utils";
+
+interface Props {
+  seed: string | null;
+  /** `?c=` — reopen this saved chat (survives reloads). */
+  conversationId: string | null;
+}
+
+interface Session {
+  key: string;
+  conversationId: string | null;
+  initialMessages: StoredMessage[];
+  seed: string | null;
+}
+
+type HistoryState = { status: "loading" } | { status: "ready"; deskId: string } | { status: "unsaved" };
+
+/** Keep the open chat in the URL so a reload restores it. */
+function setUrlChat(id: string | null) {
+  const url = new URL(window.location.href);
+  url.searchParams.delete("seed");
+  url.searchParams.delete("t");
+  if (id) url.searchParams.set("c", id);
+  else url.searchParams.delete("c");
+  window.history.replaceState(window.history.state, "", url.pathname + url.search);
+}
 
 /**
- * Agent home client: a single ephemeral thread. A new thread is started
- * by remounting with a fresh `key` (sidebar New chat routes to /app?t=...).
+ * Ask Artie: the chat plus its saved history. Chats save to the artist's
+ * Home Base desk (desk_conversations), titled from the first message.
  */
-export default function AgentHomeClient({ seed }: { seed: string | null }) {
+export default function AgentHomeClient({ seed, conversationId }: Props) {
+  const [history, setHistory] = useState<HistoryState>({ status: "loading" });
+  const [chats, setChats] = useState<ChatSummary[]>([]);
+  const [session, setSession] = useState<Session>({ key: "new-0", conversationId: null, initialMessages: [], seed });
+  const [opening, setOpening] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [usage, setUsage] = useState<ChatUsage | null>(null);
+
+  const deskId = history.status === "ready" ? history.deskId : null;
+  const deskRef = useRef<string | null>(null);
+  deskRef.current = deskId;
+  const convRef = useRef<string | null>(null);
+  convRef.current = session.conversationId;
+
+  const refresh = useCallback(async () => {
+    try {
+      const data = await deskFetch<{ available: boolean; deskId: string | null; conversations: ChatSummary[] }>("/api/chat/history");
+      if (data.available && data.deskId) {
+        setHistory({ status: "ready", deskId: data.deskId });
+        setChats(data.conversations);
+        return data.deskId;
+      }
+    } catch {
+      /* signed out or DB not set up: chat still works, unsaved */
+    }
+    setHistory((h) => (h.status === "ready" ? h : { status: "unsaved" }));
+    return null;
+  }, []);
+
+  const refreshUsage = useCallback(async () => {
+    try {
+      const res = await fetch("/api/chat/usage", { cache: "no-store" });
+      if (res.ok) setUsage((await res.json()) as ChatUsage);
+    } catch {
+      /* the counter is a hint; the server still enforces the limit */
+    }
+  }, []);
+  useEffect(() => {
+    void refreshUsage();
+  }, [refreshUsage]);
+
+  const startNew = useCallback((nextSeed: string | null = null) => {
+    setMenuOpen(false);
+    setNotice(null);
+    setSession({ key: `new-${Date.now()}`, conversationId: null, initialMessages: [], seed: nextSeed });
+    setUrlChat(null);
+  }, []);
+
+  const open = useCallback(async (id: string, desk: string) => {
+    setMenuOpen(false);
+    setOpening(true);
+    try {
+      const { messages } = await deskFetch<{ messages: StoredMessage[] }>(`/api/desks/${desk}/conversations/${id}`);
+      setSession({ key: id, conversationId: id, initialMessages: messages, seed: null });
+      setUrlChat(id);
+      setNotice(null);
+    } catch {
+      startNew();
+      setNotice("That chat couldn't be opened. It may have been deleted.");
+    } finally {
+      setOpening(false);
+    }
+  }, [startNew]);
+
+  // First load: fetch the list, then reopen ?c= if present.
+  useEffect(() => {
+    let live = true;
+    void refresh().then((desk) => {
+      if (live && desk && conversationId) void open(conversationId, desk);
+    });
+    return () => {
+      live = false;
+    };
+  }, [refresh, open, conversationId]);
+
+  const rename = async () => {
+    if (!renaming || !deskId) return;
+    const title = renaming.title.trim();
+    if (!title) return;
+    try {
+      await deskFetch(`/api/desks/${deskId}/conversations/${renaming.id}`, { method: "PATCH", body: JSON.stringify({ title }) });
+      setChats((list) => list.map((c) => (c.id === renaming.id ? { ...c, title: title.slice(0, 80) } : c)));
+      setRenaming(null);
+    } catch {
+      setNotice("Couldn't rename that chat. Try again.");
+    }
+  };
+
+  const remove = async (chat: ChatSummary) => {
+    if (!deskId || !window.confirm(`Delete "${chat.title}"? This can't be undone.`)) return;
+    try {
+      await deskFetch(`/api/desks/${deskId}/conversations/${chat.id}`, { method: "DELETE" });
+      setChats((list) => list.filter((c) => c.id !== chat.id));
+      if (session.conversationId === chat.id) startNew();
+    } catch {
+      setNotice("Couldn't delete that chat. Try again.");
+    }
+  };
+
+  // One adapter per chat: saves into Home Base and learns the new chat's id.
+  const adapter = useMemo(
+    () =>
+      createArtispreneurAdapter({
+        extraBody: () => (deskRef.current ? { deskId: deskRef.current, conversationId: convRef.current } : {}),
+        onResponse: (res) => {
+          const id = res.headers.get("x-conversation-id");
+          if (id && id !== convRef.current) {
+            convRef.current = id;
+            setSession((s) => ({ ...s, conversationId: id }));
+            setUrlChat(id);
+          }
+        },
+        onRunEnd: () => {
+          void refresh();
+          void refreshUsage();
+        },
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [session.key],
+  );
+
   const feedback = useMemo<FeedbackAdapter>(() => ({
     submit: ({ message, type }) => {
       const responseExcerpt = message.content
@@ -25,5 +180,123 @@ export default function AgentHomeClient({ seed }: { seed: string | null }) {
     },
   }), []);
 
-  return <AgentChat seed={seed} feedback={feedback} className="h-full" />;
+  const active = chats.find((c) => c.id === session.conversationId);
+  const waiting = history.status === "loading" || opening;
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="relative flex items-center gap-2 border-b border-line px-3 py-2">
+        <button
+          type="button"
+          onClick={() => setMenuOpen((o) => !o)}
+          disabled={history.status !== "ready"}
+          aria-expanded={menuOpen}
+          aria-label="Chat history"
+          title="Chat history"
+          className="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left transition hover:bg-muted disabled:cursor-default disabled:hover:bg-transparent"
+        >
+          <ClockCounterClockwise className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden />
+          <span className="truncate text-sm font-semibold text-ink">
+            {session.conversationId ? (active?.title ?? "Saved chat") : "New chat"}
+          </span>
+          {history.status === "ready" ? (
+            <>
+              <span className="shrink-0 text-xs text-ink-faint">{chats.length} saved</span>
+              <CaretDown className={cn("h-3.5 w-3.5 shrink-0 text-ink-faint transition", menuOpen && "rotate-180")} aria-hidden />
+            </>
+          ) : history.status === "unsaved" ? (
+            <span className="shrink-0 text-xs text-ink-faint">History isn&apos;t available right now; this chat won&apos;t be saved</span>
+          ) : null}
+        </button>
+        <button
+          type="button"
+          onClick={() => startNew()}
+          aria-label="New chat"
+          title="New chat"
+          className="flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs font-semibold text-ink-soft transition hover:bg-muted hover:text-ink"
+        >
+          <Plus className="h-3.5 w-3.5" aria-hidden /> New chat
+        </button>
+
+        {menuOpen && history.status === "ready" ? (
+          <>
+            <div className="fixed inset-0 z-20" onClick={() => { setMenuOpen(false); setRenaming(null); }} aria-hidden />
+            <div role="list" aria-label="Saved chats" className="animate-fade-in absolute inset-x-3 top-full z-30 mt-1 max-h-96 overflow-y-auto rounded-xl border border-line bg-card p-1 shadow-ap">
+              {chats.length === 0 ? (
+                <p className="px-3 py-4 text-center text-xs text-ink-faint">No saved chats yet. Every chat saves automatically.</p>
+              ) : (
+                chats.map((c) => (
+                  <div key={c.id} role="listitem" className="group flex items-center rounded-lg hover:bg-muted">
+                    {renaming?.id === c.id ? (
+                      <form
+                        className="flex min-w-0 flex-1 items-center gap-1 px-2 py-1.5"
+                        onSubmit={(e) => { e.preventDefault(); void rename(); }}
+                      >
+                        <input
+                          autoFocus
+                          value={renaming.title}
+                          maxLength={80}
+                          onChange={(e) => setRenaming({ id: c.id, title: e.target.value })}
+                          onKeyDown={(e) => { if (e.key === "Escape") setRenaming(null); }}
+                          aria-label="Chat name"
+                          className="min-w-0 flex-1 rounded-md border border-line bg-bg px-2 py-1 text-sm text-ink outline-none focus:border-brand"
+                        />
+                        <button type="submit" aria-label="Save name" title="Save name" className="rounded p-1.5 text-ink-soft hover:text-ink">
+                          <Check className="h-3.5 w-3.5" />
+                        </button>
+                        <button type="button" onClick={() => setRenaming(null)} aria-label="Cancel rename" title="Cancel" className="rounded p-1.5 text-ink-faint hover:text-ink">
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </form>
+                    ) : (
+                      <>
+                        <button type="button" onClick={() => deskId && open(c.id, deskId)} className="min-w-0 flex-1 px-3 py-2 text-left">
+                          <span className={cn("block truncate text-sm", c.id === session.conversationId ? "font-semibold text-brand" : "text-ink")}>
+                            {c.title}
+                          </span>
+                          <span className="block text-[11px] text-ink-faint">
+                            {c.message_count} messages · {timeAgo(c.updated_at)}
+                          </span>
+                        </button>
+                        <div className="mr-1 flex shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
+                          <button type="button" onClick={() => setRenaming({ id: c.id, title: c.title })} aria-label={`Rename ${c.title}`} title="Rename" className="rounded p-1.5 text-ink-faint transition hover:text-ink">
+                            <PencilSimple className="h-3.5 w-3.5" />
+                          </button>
+                          <button type="button" onClick={() => remove(c)} aria-label={`Delete ${c.title}`} title="Delete" className="rounded p-1.5 text-ink-faint transition hover:text-red-600">
+                            <Trash className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                ))
+              )}
+            </div>
+          </>
+        ) : null}
+      </div>
+
+      {notice ? (
+        <p role="status" className="border-b border-line bg-muted px-4 py-2 text-xs text-ink-soft">{notice}</p>
+      ) : null}
+
+      <div className="relative min-h-0 flex-1">
+        {waiting ? (
+          <div className="flex h-full items-center justify-center">
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-brand" role="status" aria-label="Loading chat" />
+          </div>
+        ) : (
+          <AgentChat
+            key={session.key}
+            adapter={adapter}
+            feedback={feedback}
+            initialMessages={session.initialMessages}
+            seed={session.seed}
+            className="h-full"
+            threadOptions={{ composerNote: <UsageMeter usage={usage} /> }}
+          />
+        )}
+      </div>
+    </div>
+  );
 }
