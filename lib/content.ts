@@ -25,6 +25,8 @@ export interface CourseModule {
   n: string;
   title: string;
   video_url: string;
+  /** Measured length of the module video in seconds. */
+  duration_sec?: number;
   drive_video_file?: string;
   drive_file_id?: string;
   drive_filename?: string;

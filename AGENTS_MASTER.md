@@ -4,7 +4,7 @@
 **Version:** 2.0.0  
 **Status:** Production Canonical Reference  
 **Platform:** Artispreneur (`artispreneur.com`)  
-**Architecture:** Master Executive Orchestrator (`SOUL.md`) + 12 LangChain Vertical Sub-Agents + 6 Platform Desks + 54 Packaged Skills + Connected Tools & MCPs  
+**Architecture:** Master Executive Orchestrator (`SOUL.md`) + 12 LangChain Vertical Sub-Agents + 6 Platform Desks + 48 Artist Shop Skills + Connected Tools & MCPs  
 
 > For detailed tool specs, prompt files, and skill packages, explore the [`agents/`](file:///Users/patmini/artispreneur.com/agents) directory.  
 > Tracking Spreadsheet: [`AGENTS_INVENTORY.csv`](file:///Users/patmini/artispreneur.com/AGENTS_INVENTORY.csv)  
@@ -105,7 +105,7 @@ The complete directory is tracked in tabular format in [`AGENTS_INVENTORY.csv`](
 * **In-Scope:** Bios (short 50w, medium 150w, long 300w), one-sheet layouts, asset requirement checklists, tech rider specs.
 * **Out-of-Scope:** Photo retouching, sending live pitch emails to journalists.
 * **Connected Tools:** `create_document`, `catalog_lookup`, `canva_design`
-* **Owned Skills:** `epk-build`, `create-an-epk`
+* **Owned Skills:** `create-an-epk`
 * **Instruction Path:** [`agents/instructions/epk-builder.md`](file:///Users/patmini/artispreneur.com/agents/instructions/epk-builder.md)
 
 #### 2. `brand-strategist`
@@ -127,7 +127,7 @@ The complete directory is tracked in tabular format in [`AGENTS_INVENTORY.csv`](
 * **In-Scope:** 30-day posting schedules, hook/caption libraries, video shot lists, content pillars.
 * **Out-of-Scope:** Video rendering / timeline editing (delegates to HyperFrames engine).
 * **Connected Tools:** `create_document`, `composio_integration`
-* **Owned Skills:** `content-calendar`, `social-content-pack`, `video-treatment`
+* **Owned Skills:** `create-content-calendar`, `generate-social-media-content`, `write-music-video-treatment`
 * **Instruction Path:** [`agents/instructions/content-producer.md`](file:///Users/patmini/artispreneur.com/agents/instructions/content-producer.md)
 
 #### 4. `pr-manager`
@@ -149,7 +149,7 @@ The complete directory is tracked in tabular format in [`AGENTS_INVENTORY.csv`](
 * **In-Scope:** Release timelines, drop-week checklists, metadata validation, Spotify for Artists pitch prep.
 * **Out-of-Scope:** Direct distribution upload without authorized distributor credentials.
 * **Connected Tools:** `catalog_lookup`, `create_document`, `firecrawl_scrape`
-* **Owned Skills:** `release-plan`, `distribution-readiness`, `royalty-readiness`, `release-engine`
+* **Owned Skills:** `release-music-with-dsp`, `distribution-readiness`, `royalty-readiness`
 * **Instruction Path:** [`agents/instructions/distribution-manager.md`](file:///Users/patmini/artispreneur.com/agents/instructions/distribution-manager.md)
 
 #### 6. `booking-manager`
@@ -160,7 +160,7 @@ The complete directory is tracked in tabular format in [`AGENTS_INVENTORY.csv`](
 * **In-Scope:** Venue search, booking pitch drafting, calendar hold request letters, routing itineraries.
 * **Out-of-Scope:** Signing binding performance contracts or collecting cash at doors.
 * **Connected Tools:** `directory_search`, `create_document`
-* **Owned Skills:** `booking-outreach`, `playlist-pitching`
+* **Owned Skills:** `booking-outreach`, `add-music-to-collaborative-playlist`
 * **Instruction Path:** [`agents/instructions/booking-manager.md`](file:///Users/patmini/artispreneur.com/agents/instructions/booking-manager.md)
 
 #### 7. `outreach-manager`
@@ -281,7 +281,7 @@ artispreneur.com/
     ├── deploy.sh                 <-- Shortcut runner for deploy_agents.sh
     ├── instructions/             <-- Full system prompts and persona instructions
     ├── tools/                    <-- Tool documentation & interface specs
-    ├── skills/                   <-- 54 packaged Skills with SKILL.md playbooks
+    ├── skills/                   <-- 48 Artist Shop skills with SKILL.md playbooks
     ├── manifests/                <-- Machine-readable YAML registries
     ├── langchain/                <-- TypeScript LangChain runtime
     └── scripts/                  <-- Verification and utility scripts
