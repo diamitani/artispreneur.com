@@ -40,7 +40,7 @@ export default function SupportPage() {
         </h1>
         <p className="mt-4 leading-relaxed text-ink-soft">
           Real humans run Artispreneur. If something is broken, confusing, or
-          charged wrong, tell us and we'll fix it or explain it.
+          charged wrong, tell us and we will fix it or explain it.
         </p>
         {SECTIONS.map((s) => (
           <section key={s.heading} className="mt-8">
