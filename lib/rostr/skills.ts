@@ -41,6 +41,36 @@ const CRITERIA: Record<string, readonly string[]> = {
     "Distinguish master and publishing ownership, and mark unclear clearance as unknown",
     "Do not claim licenses were granted or send a pitch without the artist's review",
   ],
+  "royalty-gap-audit": [
+    "Produce a song-by-song gap list (FOUND/MISSING/WRONG/NOT-CHECKED) across PRO, The MLC, and SoundExchange",
+    "The artist performs each registry lookup by hand; never claim a lookup was performed when it was not",
+    "Every fix route names the official site and the documentation the artist needs; nothing is filed on the artist's behalf",
+  ],
+  "royalty-recovery-plan": [
+    "Every dollar figure is an estimate computed from artist-supplied numbers with the formula and rate source shown",
+    "Rank fixes by estimated value, confidence, and effort; never present estimates as money found or owed",
+    "Artispreneur never files claims or collects on the artist's behalf; the artist submits everything themselves",
+  ],
+  "artist-registration-plan": [
+    "Rank registrations across PRO, The MLC, SoundExchange, distributor, and situational routes (AFM & SAG-AFTRA Fund, PPL/PRS) with what each needs",
+    "Confirm current fees and eligibility on each official site rather than quoting remembered numbers",
+    "Never collect SSNs, tax IDs, or registry passwords; the artist enters those on official sites only",
+  ],
+  "artist-news-check": [
+    "Every news finding carries a source URL and a date; unverifiable items are marked UNVERIFIED and excluded",
+    "Flag EPK sections as CURRENT, UPDATE SUGGESTED, or CONFIRM WITH ARTIST; never import stats or quotes without artist confirmation",
+    "Never invent coverage, quotes, or metrics",
+  ],
+  "royalty-coverage-audit": [
+    "Rebuild the catalog with writers, shares, ISRC/ISWC and mark unverifiable rows UNVERIFIED",
+    "Every finding carries its source and date checked; cases are ordered deadline-first",
+    "Cross-check writers, shares, and ID codes across registries and record mismatches as leads, not conclusions",
+  ],
+  "registry-lookup-worksheet": [
+    "List only official free public search URLs and the exact query used per search, with the date checked",
+    "The artist performs all searches; never automate queries against registry databases or request credentials",
+    "Record both conflicting values and both sources for every mismatch lead",
+  ],
 };
 
 const contracts: RostrSkillContract[] = registry.map((entry) => {
