@@ -60,6 +60,16 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
     ],
   },
   {
+    heading: "ChatGPT plugin (MCP) requests",
+    body: [
+      "If you use Artispreneur inside ChatGPT through our plugin (the MCP server at artispreneur.com/mcp), those requests are anonymous: we don't learn your ChatGPT identity, and using the plugin doesn't create an Artispreneur account.",
+      "The release-readiness checklist runs only on the six statuses you pick in the conversation (ready, missing, or unknown). Your answers are used to compute the checklist in the moment; we don't save them to an account or profile.",
+      "The desk, skill, and starter-prompt tools serve the same public catalog content shown on this site. They don't read or write any user account data.",
+      "As with the rest of the site, our hosting provider keeps standard security and request logs (IP address, browser, timestamps) for a limited window to keep the service secure and reliable, and our per-IP rate limiter holds recent request counts briefly in memory.",
+      "Please don't send passwords, account credentials, or unreleased music files through the plugin. The tools don't need them, and we'd rather not receive them.",
+    ],
+  },
+  {
     heading: "Security",
     body: [
       "We use industry-standard measures — encrypted connections, access controls, least-privilege infrastructure — to protect your data. No system is perfectly secure, and we'll tell you promptly if something goes wrong on our end.",
@@ -82,7 +92,7 @@ export default function PrivacyPage() {
       <h1 className="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">
         Privacy Policy
       </h1>
-      <p className="mt-3 text-sm text-ink-faint">Last updated: September 2026</p>
+      <p className="mt-3 text-sm text-ink-faint">Last updated: October 2026</p>
       <p className="mt-4 leading-relaxed text-ink-soft">
         Short version: we collect what we need to run your workspace, payments
         go through Stripe (we never see your card), and we never sell your data.
