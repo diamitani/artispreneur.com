@@ -610,5 +610,77 @@
     "version": "1.0",
     "sourcePresent": true,
     "schemaPresent": true
+  },
+  {
+    "id": "royalty-gap-audit",
+    "source": "agents/skills/royalty-gap-audit/SKILL.md",
+    "owner": "legal-business-setup-agent",
+    "desk": null,
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "internal",
+    "title": "Royalty Gap Audit",
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
+  },
+  {
+    "id": "royalty-recovery-plan",
+    "source": "agents/skills/royalty-recovery-plan/SKILL.md",
+    "owner": "legal-business-setup-agent",
+    "desk": null,
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "internal",
+    "title": "Royalty Recovery Plan",
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
+  },
+  {
+    "id": "artist-registration-plan",
+    "source": "agents/skills/artist-registration-plan/SKILL.md",
+    "owner": "legal-business-setup-agent",
+    "desk": null,
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "internal",
+    "title": "Artist Registration Plan",
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
+  },
+  {
+    "id": "artist-news-check",
+    "source": "agents/skills/artist-news-check/SKILL.md",
+    "owner": "epk-builder / pr-manager",
+    "desk": null,
+    "outputSchema": "schemas/agent-output.schema.json",
+    "kind": "internal",
+    "title": "Artist News Check",
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
+  },
+  {
+    "id": "royalty-coverage-audit",
+    "source": "agents/skills/royalty-coverage-audit/SKILL.md",
+    "owner": "legal-business-setup-agent",
+    "desk": null,
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "internal",
+    "title": "Royalty Coverage Audit",
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
+  },
+  {
+    "id": "registry-lookup-worksheet",
+    "source": "agents/skills/registry-lookup-worksheet/SKILL.md",
+    "owner": "legal-business-setup-agent",
+    "desk": null,
+    "outputSchema": "schemas/project.schema.json",
+    "kind": "internal",
+    "title": "Registry Lookup Worksheet",
+    "version": "1.0",
+    "sourcePresent": true,
+    "schemaPresent": true
   }
 ]
