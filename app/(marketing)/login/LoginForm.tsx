@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { trackFunnel } from "@/lib/analytics/funnel";
 
 /**
  * Email + password sign-in form. Posts to /api/auth/password (server-side)
@@ -22,6 +23,39 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Mode } = {
   const [state, setState] = useState<"idle" | "working" | "done" | "error">("idle");
   const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const [error, setError] = useState("");
+  const [googleEnabled, setGoogleEnabled] = useState(false);
+
+  // Google sign-in only appears when this deployment has it configured -
+  // no dead buttons. /api/auth/google answers honestly either way.
+  useEffect(() => {
+    fetch("/api/auth/google", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { enabled?: boolean }) => setGoogleEnabled(d.enabled === true))
+      .catch(() => setGoogleEnabled(false));
+  }, []);
+
+  async function startGoogle() {
+    trackFunnel("google_oauth_clicked", { mode });
+    setState("working");
+    setError("");
+    try {
+      const res = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ next }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok || !body.url) {
+        setError(body.error ?? "Google sign-in is not available right now — use email and password below.");
+        setState("error");
+        return;
+      }
+      window.location.href = body.url;
+    } catch {
+      setError("Network error — check your connection and try again.");
+      setState("error");
+    }
+  }
 
   const nextIsIntake = next === "/intake" || next.startsWith("/intake?");
 
@@ -31,6 +65,7 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Mode } = {
     setError("");
     setNeedsConfirmation(false);
     try {
+      trackFunnel(mode === "signup" ? "signup_submitted" : "signin_submitted", { method: "password" });
       const res = await fetch("/api/auth/password", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -47,6 +82,7 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Mode } = {
         setState("done");
         return;
       }
+      trackFunnel(mode === "signup" ? "signup_succeeded" : "signin_succeeded", { method: "password" });
       window.location.href = next;
     } catch {
       setError("Network error — check your connection and try again.");
@@ -102,6 +138,24 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Mode } = {
           </button>
         ))}
       </div>
+
+      {googleEnabled && (
+        <div className="mb-4">
+          <button
+            type="button"
+            onClick={() => void startGoogle()}
+            disabled={state === "working"}
+            className="w-full rounded-ap border border-line bg-card px-4 py-3 text-sm font-semibold text-ink shadow-ap transition-colors hover:bg-elevated disabled:opacity-50"
+          >
+            Continue with Google
+          </button>
+          <p className="mt-3 flex items-center gap-3 text-xs text-ink-faint">
+            <span className="h-px flex-1 bg-line" />
+            or with email
+            <span className="h-px flex-1 bg-line" />
+          </p>
+        </div>
+      )}
 
       <form
         onSubmit={submit}

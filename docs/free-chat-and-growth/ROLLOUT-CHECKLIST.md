@@ -70,3 +70,23 @@ Ordered by expected friction removed per benchmark practice:
   No sends authorized.
 - Stripe webhook + $9.99 price reactivation (known checkout blocker from
   2026-10-20 trace) - still needs Patrick's "fix it".
+
+
+## Gemini free-pool leg - terms gates before setting FREE_POOL_GOOGLE_API_KEY
+
+Verified from https://ai.google.dev/gemini-api/terms (2026-10-23):
+1. 18+: the API must not be used in an API client "directed towards or likely
+   to be accessed by" under-18s. Artispreneur has no age gate today - add an
+   18+ line to signup/terms acceptance BEFORE enabling the Gemini leg.
+2. Regions: unpaid quota may not serve API-client users in the EEA,
+   Switzerland or the UK ("You may use only Paid Services when making API
+   Clients available to users" there). No geo-gating exists. Options:
+   (a) launch the pool Groq-only (FREE_POOL_GROQ_API_KEY set, Google key
+   unset) until geo handling exists; (b) upgrade the pool project to paid
+   tier. Default recommendation: (a).
+3. Data use: unpaid-quota prompts AND responses may be used to improve Google
+   products, with possible human review; sensitive/personal info must not be
+   submitted. This branch adds the composer disclosure under the free
+   allowance meter (NEXT_PUBLIC_FREE_POOL_NOTICE=1 - set it with the pool
+   keys). Groq's own terms apply to the Groq leg too; the notice names both.
+4. Setting FREE_POOL_GOOGLE_API_KEY is an explicit acceptance of the above.

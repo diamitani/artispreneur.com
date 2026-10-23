@@ -10,6 +10,15 @@ import { cn } from "@/lib/utils";
  * an amber warning at 2 left, and a friendly card at 0 with the reset time in
  * the artist's own timezone. Renders nothing for plans without a count.
  */
+/**
+ * Shown with the free-plan allowance when this deployment serves free chat
+ * from the shared free-tier pool (NEXT_PUBLIC_FREE_POOL_NOTICE=1, set in the
+ * same rollout as the pool keys). Free-tier provider terms matter here:
+ * unpaid quota content can be used by the provider to improve its products,
+ * so artists deserve the heads-up before they type, not just in BYOK docs.
+ */
+const POOL_NOTICE = process.env.NEXT_PUBLIC_FREE_POOL_NOTICE === "1";
+
 export default function UsageMeter({ usage }: { usage: ChatUsage | null }) {
   // Local time needs the browser: format after mount to avoid a hydration mismatch.
   const [reset, setReset] = useState<string | null>(null);
@@ -41,6 +50,12 @@ export default function UsageMeter({ usage }: { usage: ChatUsage | null }) {
       className={cn("mt-2 text-center text-xs", low ? "font-semibold text-amber-700 dark:text-amber-300" : "text-ink-faint")}
     >
       {usageLine(usage)}
+      {POOL_NOTICE ? (
+        <span className="block font-normal text-ink-faint">
+          Free chats are answered on Artispreneur&apos;s shared free-tier AI (Groq/Google). Provider terms apply to what you type - don&apos;t share sensitive or personal details.{" "}
+          <Link href="/app/settings?tab=credits#byok" className="underline underline-offset-2">Your own key</Link> keeps chats on your account.
+        </span>
+      ) : null}
       {low ? (
         <>
           {" "}· resets {reset ?? "at midnight UTC"} ·{" "}
