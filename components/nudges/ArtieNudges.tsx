@@ -143,7 +143,7 @@ export function ArtieNudges() {
   return (
     <aside
       data-artie-tip={tip.id}
-      className="fixed bottom-4 right-4 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-ap border border-line bg-elevated p-4 shadow-ap"
+      className="fixed bottom-4 right-4 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-ap border border-line bg-elevated p-4 shadow-ap max-sm:bottom-auto max-sm:left-4 max-sm:right-4 max-sm:top-16 max-sm:w-auto"
       role="status"
       aria-live="polite"
     >

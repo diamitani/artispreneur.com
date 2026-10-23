@@ -44,7 +44,7 @@ const TRUST = [
 ];
 
 const LOOP = [
-  { n: "01", icon: IdentificationCard, title: "Tell us about your music", body: "Answer 11 quick questions: who you are, what you’ve released, what you want next. This becomes your artist profile." },
+  { n: "01", icon: IdentificationCard, title: "Tell us about your music", body: "Answer a few quick questions: who you are, what you’ve released, what you want next. This becomes your artist profile." },
   { n: "02", icon: ListChecks, title: "Get your to-do list", body: "We put the next steps in order: register your songs, make a press kit, set up your business. No guessing what comes first." },
   { n: "03", icon: Robot, title: "Get help doing it", body: "Pick a task. Your assistant writes the first draft using your info. You read it, change it, and approve it." },
   { n: "04", icon: ShareNetwork, title: "Keep it all in one place", body: "Save your outputs in your workspace. Download HTML or use browser Save as PDF when available. Review older outputs after changing your source facts." },
@@ -79,7 +79,7 @@ export default function MarketingHome() {
               </ButtonLink>
             </div>
             <p className="mt-4 text-sm text-ink-faint">
-              Answer 11 quick questions and get a step-by-step to-do list for your music career. Free. No card needed.
+              Answer a few quick questions and get a step-by-step to-do list for your music career. Free. No card needed.
             </p>
           </div>
 
@@ -387,7 +387,7 @@ export default function MarketingHome() {
             Your music deserves a business behind it.
           </h2>
           <p className="mt-4 max-w-xl text-lg text-[#e9e4da]">
-            Answer 11 quick questions. Get a step-by-step plan and finish your first task today.
+            Answer a few quick questions. Get a step-by-step plan and finish your first task today.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <ButtonLink href="/intake" size="lg" variant="gold">

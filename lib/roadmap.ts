@@ -60,7 +60,7 @@ export function buildRoadmap(f: RoadmapFacts, custom: CustomStep[] = []): Roadma
     {
       id: "profile", n: 1,
       title: "Set up your Artist Identity & Business Profile",
-      description: "Answer 11 quick questions so every contract, EPK, and agent knows your legal name, PRO, and career goals.",
+      description: "Answer a few quick questions so every contract, EPK, and agent knows your legal name, PRO, and career goals.",
       href: f.hasProfile ? "/app/vault/identity" : "/intake",
       ctaText: f.hasProfile ? "Review Profile" : "Complete Profile",
       timeEstimate: "3 min", done: f.hasProfile,
