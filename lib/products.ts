@@ -16,6 +16,30 @@
 /** One-time purchase vs. recurring subscription. */
 export type BillingModel = "one-time" | "subscription";
 
+/**
+ * Purchase availability. "planned" products stay in the catalog for
+ * waitlist interest only and must never reach checkout. Products that
+ * omit this field are available.
+ */
+export type ProductAvailability = "available" | "planned";
+
+/** Billing period for a subscription product. Annual is a billing period variant of the same product, not a second product. */
+export type BillingCadence = "monthly" | "annual";
+
+/**
+ * One billing period variant of a canonical product. Display and
+ * checkout must both read amountCents from this entry so the price a
+ * visitor sees is always the price Stripe charges for that cadence.
+ */
+export interface BillingCadencePrice {
+  cadence: BillingCadence;
+  amountCents: number;
+  stripePriceId: string | null;
+  /** Optional reference amount for a variant. Not used for All-Access: no savings framing is shown for the annual only price. */
+  compareAtAnnualAmountCents?: number;
+  availability?: ProductAvailability;
+}
+
 export interface Product {
   /** Canonical identifier used by the run gate, purchases, and Stripe. */
   slug: string;
@@ -35,6 +59,13 @@ export interface Product {
   currency: string;
   /** Stripe Price ID — null until the pricing/Stripe worker wires it up. */
   stripePriceId: string | null;
+  /** Purchase availability; omit means "available". See ProductAvailability. */
+  availability?: ProductAvailability;
+  /**
+   * Optional billing period variants (monthly vs annual) that share
+   * this canonical product slug. See BillingCadencePrice.
+   */
+  billingCadencePrices?: BillingCadencePrice[];
 }
 
 /**
@@ -51,22 +82,45 @@ export function formatPriceCents(amountCents: number): string {
 /* Subscriptions — Patrick's pricing (updated 2026-10-03)              */
 /* ------------------------------------------------------------------ */
 /* Free $0 (artist ID: profile, business-reg wizard, directory,        */
-/* Academy previews) needs no product row. The two paid tiers:         */
-/*   All-Access $9.99/mo — every skill + AI manager, unlimited runs.   */
-/*   Label $99/mo PER ARTIST SEAT — roster dashboard, team seats,      */
-/*   consolidated royalty analytics. Seat count syncs the Stripe       */
-/*   subscription quantity (see Phase 3 workspaces).                   */
+/* Academy previews) needs no product row. The subscription tiers:     */
+/*   All-Access $96.45/yr, billed annually (Patrick, FINAL, 2026-10-23). */
+/*   Label — PLANNED / waitlist only, NOT purchasable (F8, 2026-10-23). */
+/*   Its planned price point is $99/mo per artist seat for a future    */
+/*   roster dashboard, team seats, and consolidated royalty            */
+/*   analytics. It stays in the catalog with availability "planned"    */
+/*   so no checkout path can sell it until Patrick flips it live.      */
 /* "Label Pass" is DEAD — it appears in no official doc and must not  */
 /* reappear in code, copy, or Stripe.                                 */
 
 import { AI_PLANS } from "./ai/plans";
 
 export const ALL_ACCESS_SLUG = "all-access";
-/** $9.99 per month for artists — monthly, cancel anytime (set by Patrick, 2026-10-03). */
-export const ALL_ACCESS_PRICE_CENTS = 999;
+/**
+ * $96.45 per year for artists, billed annually, cancel anytime.
+ * FINAL price set by Patrick on 2026-10-23 (03:06 CT). This supersedes
+ * both the earlier monthly price and the earlier annual draft price:
+ * All-Access has exactly one canonical price and it is annual. There
+ * is no monthly All-Access price.
+ */
+export const ALL_ACCESS_PRICE_CENTS = 9645;
+/** Alias for the canonical annual price, for cadence aware callers. Same value as ALL_ACCESS_PRICE_CENTS. */
+export const ALL_ACCESS_ANNUAL_PRICE_CENTS = ALL_ACCESS_PRICE_CENTS;
+/**
+ * Effective monthly cost of the annual price, in cents, rounded to the
+ * nearest cent: 9645 / 12 = 803.75, so about $8.04 per month. This is
+ * arithmetic on the real annual price only. It is not a monthly plan
+ * and no monthly All-Access checkout exists.
+ */
+export const ALL_ACCESS_EFFECTIVE_MONTHLY_CENTS = Math.round(ALL_ACCESS_PRICE_CENTS / 12);
+
+export const PER_RELEASE_SLUG = "per-release-campaign";
 
 export const LABEL_SLUG = "label";
-/** $99/month per artist seat. */
+/**
+ * Planned price point only ($99/month per artist seat). Label is NOT
+ * purchasable; this constant documents the planned price and is not a
+ * live checkout price.
+ */
 export const LABEL_PRICE_CENTS = 9900;
 
 /** One-time full directory CSV / verified contact export (founder: $19.99). */
@@ -79,11 +133,39 @@ const ALL_ACCESS: Product = {
   group: "Subscriptions",
   department: "Subscriptions",
   blurb:
-    "Full Agent Access — $9.99/month, cancel anytime. All 7 team agents, 5× token capacity, directory CSV export, and the full Academy. Every Artist Shop skill is free for signed-in members. Token usage billed separately.",
+    "Full Agent Access: $96.45/year, billed annually, cancel anytime. All 7 team agents, 5× token capacity, directory CSV export, and the full Academy. Every Artist Shop skill is free for signed-in members. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.",
   billingModel: "subscription",
   amountCents: ALL_ACCESS_PRICE_CENTS,
   currency: "usd",
-  stripePriceId: null,
+  stripePriceId: process.env.STRIPE_PRICE_ALL_ACCESS_ANNUAL ?? null,
+  availability: "available",
+  billingCadencePrices: [
+    {
+      cadence: "annual",
+      amountCents: ALL_ACCESS_ANNUAL_PRICE_CENTS,
+      stripePriceId: process.env.STRIPE_PRICE_ALL_ACCESS_ANNUAL ?? null,
+    },
+  ],
+};
+
+const PER_RELEASE: Product = {
+  slug: PER_RELEASE_SLUG,
+  name: "Per-release campaign",
+  group: "Release & DSP",
+  department: "Release & DSP",
+  blurb:
+    "Scoped drop support: checklist, rollout, paid and earned reach. Waitlist only until pricing is finalized.",
+  billingModel: "one-time",
+  // Proposed launch price only, not a live price: $29 one time (2900 cents).
+  // Anchor reasoning: category alternatives for release support and distro
+  // add ons cluster around $19.99 to $59.99 per year, and $29 sits inside
+  // that range as a one time per release charge. Do not set amountCents to
+  // the proposed price and do not expose checkout until Patrick approves
+  // the price point and a Stripe price ID exists in STRIPE_PRICE_PER_RELEASE.
+  amountCents: 0,
+  currency: "usd",
+  stripePriceId: process.env.STRIPE_PRICE_PER_RELEASE ?? null,
+  availability: "planned",
 };
 
 const LABEL: Product = {
@@ -92,11 +174,12 @@ const LABEL: Product = {
   group: "Subscriptions",
   department: "Subscriptions",
   blurb:
-    "For indie labels, management companies, and producers: multi-artist roster dashboard, team seats, consolidated royalty analytics. $99/mo per artist seat. Token usage billed separately.",
+    "Planned and waitlist only, not available for purchase. For indie labels, management companies, and producers: a multi-artist roster dashboard, team seats, and consolidated royalty analytics are planned for Label.",
   billingModel: "subscription",
   amountCents: LABEL_PRICE_CENTS,
   currency: "usd",
   stripePriceId: null,
+  availability: "planned",
 };
 
 const DIRECTORY_DOWNLOAD: Product = {
@@ -149,6 +232,7 @@ export const PRODUCTS: Product[] = [
   // Release & DSP
   { slug: "set-up-dsp", name: "DSP Setup", group: "Release & DSP", department: "Release & DSP", blurb: "Get your artist profiles live everywhere.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
   { slug: "release-music-with-dsp", name: "Release Engine", group: "Release & DSP", department: "Release & DSP", blurb: "Rollout plan plus a drop-week checklist that actually ships.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  PER_RELEASE,
   // Catalogue — NOTE: $9 is the below-COGS tier, intentionally left as-is.
   { slug: "extract-metadata-from-track", name: "Metadata Extractor", group: "Catalogue", department: "Catalogue", blurb: "Pull clean metadata from any track.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
   { slug: "transcribe-lyrics", name: "Lyric Transcriber", group: "Catalogue", department: "Catalogue", blurb: "Accurate lyric transcription from your audio.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
@@ -198,7 +282,11 @@ export function getProduct(slug: string): Product | undefined {
 
 /** True for Artist Shop marketplace skills (excludes directory one-time export). */
 export function isMarketplaceSkillProduct(p: Product): boolean {
-  return p.billingModel === "one-time" && p.slug !== DIRECTORY_DOWNLOAD_SLUG;
+  // A "planned" product (WS4 per-release scaffold) is in the catalog for
+  // pricing architecture only: it has no skill package and is not a
+  // marketplace skill until Patrick launches it. Excluding planned keeps
+  // the products <-> skills 1:1 the catalog join enforces.
+  return p.billingModel === "one-time" && p.slug !== DIRECTORY_DOWNLOAD_SLUG && p.availability !== "planned";
 }
 
 /** True when a marketplace skill costs nothing — free for signed-in members. */
@@ -216,9 +304,136 @@ export function getMarketplaceSkillProducts(): Product[] {
   return PRODUCTS.filter(isMarketplaceSkillProduct);
 }
 
-/** Subscription products only (All-Access, Label) — for the pricing page. */
+/**
+ * Subscription products only (All-Access, Label), for catalog and
+ * pricing display. Includes planned products; use
+ * getPurchasableSubscriptionProducts() for anything checkout related.
+ */
 export function getSubscriptionProducts(): Product[] {
   return PRODUCTS.filter((p) => p.billingModel === "subscription");
+}
+
+/** True when a product may be sent to checkout. Planned products never qualify. */
+export function isPurchasableProduct(p: Product): boolean {
+  return p.availability !== "planned";
+}
+
+/** Subscription products that can be purchased now (excludes planned Label). */
+export function getPurchasableSubscriptionProducts(): Product[] {
+  return getSubscriptionProducts().filter(isPurchasableProduct);
+}
+
+/**
+ * Every billing period variant for a product, for display. Subscription
+ * products without explicit variants synthesize a single monthly variant
+ * from the canonical product fields (used by non All-Access plans only:
+ * All-Access carries an explicit annual variant). One-time products
+ * have no cadences.
+ */
+export function getBillingCadencePrices(product: Product): BillingCadencePrice[] {
+  if (product.billingCadencePrices) return product.billingCadencePrices;
+  if (product.billingModel !== "subscription") return [];
+  return [
+    {
+      cadence: "monthly",
+      amountCents: product.amountCents,
+      stripePriceId: product.stripePriceId,
+      availability: product.availability,
+    },
+  ];
+}
+
+/** One billing period variant by cadence, or undefined when the product has none. */
+export function getBillingCadencePrice(
+  product: Product,
+  cadence: BillingCadence,
+): BillingCadencePrice | undefined {
+  return getBillingCadencePrices(product).find((v) => v.cadence === cadence);
+}
+
+/**
+ * Billing period variants that can be checked out through an explicit
+ * Stripe price ID. A variant counts only when the product and the
+ * variant are both available and a Stripe price ID is configured in
+ * env. When the env ID for a cadence is unset, that cadence is not in
+ * this list, so callers can disable its checkout honestly instead of
+ * starting a broken Stripe call. Note: a checkout request with no
+ * cadence requested keeps a legacy fallback in the checkout route
+ * (synced lookup price, then inline price data at the same canonical
+ * amount and interval), so existing slug only callers keep working.
+ */
+export function getPurchasableBillingCadencePrices(product: Product): BillingCadencePrice[] {
+  const baseAvailability: ProductAvailability = product.availability ?? "available";
+  if (baseAvailability === "planned") return [];
+
+  return getBillingCadencePrices(product).filter((variant) => {
+    const availability = variant.availability ?? baseAvailability;
+    return availability !== "planned" && Boolean(variant.stripePriceId);
+  });
+}
+
+/**
+ * Floor for any future discounted All-Access checkout, in cents.
+ * WS4b (points discount and referral) applies discounts on top of the
+ * canonical annual price and must never resolve below this floor:
+ * half of 9645, rounded up, is 4823.
+ */
+export const ALL_ACCESS_MINIMUM_CHECKOUT_CENTS = 4823;
+
+/** The single resolved price a checkout session must charge for a product. */
+export interface CheckoutPriceResolution {
+  amountCents: number;
+  stripePriceId: string | null;
+  cadence: BillingCadence | null;
+  /** Recurring interval for inline price data, or null for one time products. */
+  interval: "month" | "year" | null;
+}
+
+/**
+ * THE checkout amount resolution for the whole app. The checkout route
+ * charges exactly what this helper returns, and display surfaces read
+ * the same canonical fields, so display and checkout can never drift.
+ * WS4b wraps this helper to apply discounts: discount the returned
+ * amountCents, never the constants directly, and never below
+ * ALL_ACCESS_MINIMUM_CHECKOUT_CENTS for All-Access.
+ * Returns null when the product is not purchasable or the requested
+ * cadence does not exist for the product (for All-Access, a monthly
+ * cadence request returns null: annual is the only variant).
+ */
+export function resolveCheckoutPrice(
+  product: Product,
+  cadence?: BillingCadence,
+): CheckoutPriceResolution | null {
+  if (!isPurchasableProduct(product)) return null;
+  if (product.billingCadencePrices && product.billingCadencePrices.length > 0) {
+    const variant = cadence
+      ? getBillingCadencePrice(product, cadence)
+      : product.billingCadencePrices[0];
+    if (!variant) return null;
+    const variantAvailability = variant.availability ?? product.availability ?? "available";
+    if (variantAvailability === "planned") return null;
+    return {
+      amountCents: variant.amountCents,
+      stripePriceId: variant.stripePriceId,
+      cadence: variant.cadence,
+      interval: variant.cadence === "annual" ? "year" : "month",
+    };
+  }
+  if (product.billingModel === "subscription") {
+    if (cadence && cadence !== "monthly") return null;
+    return {
+      amountCents: product.amountCents,
+      stripePriceId: product.stripePriceId,
+      cadence: "monthly",
+      interval: "month",
+    };
+  }
+  return {
+    amountCents: product.amountCents,
+    stripePriceId: product.stripePriceId,
+    cadence: null,
+    interval: null,
+  };
 }
 
 /* ------------------------------------------------------------------ */

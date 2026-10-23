@@ -50,7 +50,16 @@ const nextConfig = {
       { source: "/epk/profile", destination: "/artists", permanent: false },
       { source: "/epk/:template(general|booking|partnerships)", destination: "/services/create-an-epk", permanent: false },
     ];
-    return [...services, ...console, ...epk];
+    // WS13 campaign short links (CAMPAIGN-TEST-PACKAGE-2026-10-23, Part 5.2):
+    // /royalty-health-check is the C1 short link for /recover (/royalty-check
+    // itself is the app flow and stays); /contracts is the C2 short link for
+    // /split-sheets; /news permanently lands on the WS8 news section at /daily.
+    const campaign = [
+      { source: "/royalty-health-check", destination: "/recover", permanent: true },
+      { source: "/contracts", destination: "/split-sheets", permanent: true },
+      { source: "/news", destination: "/daily", permanent: true },
+    ];
+    return [...services, ...console, ...epk, ...campaign];
   },
   webpack: (config, { isServer, webpack }) => {
     if (!isServer) {

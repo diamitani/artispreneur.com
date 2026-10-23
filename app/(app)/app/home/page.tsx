@@ -18,6 +18,9 @@ import { submissionFromRow, type ArtistSubmission } from "@/lib/submissions";
 import { LabelHq } from "@/components/label/LabelHq";
 import { OnboardingChecklist } from "@/components/home/OnboardingChecklist";
 import { FreeMessagesPanel } from "@/components/home/FreeMessagesPanel";
+import { ActivationPanel } from "@/components/release/ActivationPanel";
+import { getTier } from "@/lib/entitlements";
+import type { Tier } from "@/lib/tiers";
 
 
 export const metadata: Metadata = {
@@ -30,6 +33,7 @@ export default async function HomePage() {
   let library: LibraryItem[] = [];
   let artistName = "";
   let hasRecord = false;
+  let tier: Tier = "free"; // fail closed, same rule as lib/entitlements
   let contractCount: number | null = null; // null = could not load (or migration 024 not applied)
   let songCount: number | null = null; // null = could not load, which is not the same as zero
   let contacts: ArtistContact[] = [];
@@ -67,6 +71,7 @@ export default async function HomePage() {
         }));
         artistName = state.profile?.artistName?.trim() ?? "";
         hasRecord = state.profileComplete;
+        tier = await getTier(sb, user.id).catch(() => "free" as Tier);
       }
     } catch {
       /* show the starter view rather than an error page */
@@ -94,6 +99,10 @@ export default async function HomePage() {
 
       {/* Visible free-message counter (20/day) + BYOK escape hatch */}
       <FreeMessagesPanel />
+
+      {/* WS3: release countdown + royalty audit gate + activation steps.
+          /app/overview redirects here, so this is the activation checklist surface. */}
+      <ActivationPanel tier={tier} artistName={artistName} hasDeliverable={library.length > 0 || (songCount ?? 0) > 0} />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <StatTile value={`${doneCount} of ${view.foundation.length}`} label="foundation steps done" />

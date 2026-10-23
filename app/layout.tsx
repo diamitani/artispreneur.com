@@ -3,6 +3,7 @@ import { Inter, Playfair_Display } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import TrackBeacon from "@/components/TrackBeacon";
+import AttributionCapture from "@/components/attribution/AttributionCapture";
 import { RevenueCatProvider } from "@/components/billing/RevenueCatProvider";
 import { PostHogProvider } from "@/lib/analytics/posthog-provider";
 import "./globals.css";
@@ -57,6 +58,7 @@ export default function RootLayout({
         </PostHogProvider>
         <Analytics />
         <TrackBeacon />
+        <AttributionCapture />
       </body>
     </html>
   );

@@ -17,7 +17,6 @@ import {
 } from "../../lib/content";
 import {
   ALL_ACCESS_PRICE_CENTS,
-  LABEL_PRICE_CENTS,
   formatPriceCents,
   PRODUCTS,
 } from "../../lib/products";
@@ -210,9 +209,11 @@ function exportPricing(): RagChunk[] {
 
   const products = PRODUCTS.map(
     (p) =>
-      `- ${p.name} (${p.slug}): ${formatPriceCents(p.amountCents)}` +
-      (p.billingModel === "subscription" ? "/mo" : " one-time") +
-      ` — ${p.blurb}`,
+      p.availability === "planned"
+        ? `- ${p.name} (${p.slug}): planned, not available for purchase — ${p.blurb}`
+        : `- ${p.name} (${p.slug}): ${formatPriceCents(p.amountCents)}` +
+          (p.billingModel === "subscription" ? "/mo" : " one-time") +
+          ` — ${p.blurb}`,
   ).join("\n");
 
   return [
@@ -230,8 +231,8 @@ function exportPricing(): RagChunk[] {
         `Rules:\n` +
         `- IRS EIN = $0. Never invent an EIN fee.\n` +
         `- LLC filing = state fee only; amount varies by state — do NOT invent a dollar figure; send artist to their Secretary of State.\n` +
-        `- All-Access = ${formatPriceCents(ALL_ACCESS_PRICE_CENTS)}/mo; tokens billed separately.\n` +
-        `- Label = ${formatPriceCents(LABEL_PRICE_CENTS)}/mo per artist seat.\n` +
+        `- All-Access = ${formatPriceCents(ALL_ACCESS_PRICE_CENTS)}/mo. The free plan includes 20 assistant messages/day on free models, and artists can bring their own free AI key for unlimited use. Paid plans include a larger token allowance; state that plainly as a plan fact when it is relevant.\n` +
+        `- Label is planned and waitlist only; it is not available for purchase. Do not quote a Label price as a live price.\n` +
         `- PRO membership terms belong to ASCAP/BMI/SESAC — do not invent dues.\n` +
         `- Guided Free Package steps on /free are free; paid agent assists are labeled on /services and /pricing.\n` +
         `Canonical pages: /start, /pricing, /free.`,

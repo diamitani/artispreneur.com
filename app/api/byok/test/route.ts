@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getRequestUser } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
-import { byokProvider, listByokKeys, testByokKey, type ByokProviderId } from "@/lib/byok";
+import { byokProvider, listByokKeys, testByokKey, validateByokBaseUrl, type ByokProviderId } from "@/lib/byok";
 import { createServiceClient } from "@/lib/supabase/server";
 import { decryptKey } from "@/lib/ai/key-crypto";
 
@@ -28,7 +28,22 @@ export async function POST(req: NextRequest) {
     const body = (await req.json()) as { provider?: unknown; key?: unknown; baseUrl?: unknown; saved?: unknown };
     const provider = byokProvider(body.provider);
     if (!provider) return NextResponse.json({ error: "Choose a provider." }, { status: 422, headers });
-    const baseUrl = typeof body.baseUrl === "string" && /^https?:\/\//.test(body.baseUrl) ? body.baseUrl : null;
+    // SSRF guard (F6): a supplied baseUrl must pass the shared policy in
+    // lib/byok-url.ts (https-only remote hosts, private/loopback rejected,
+    // http loopback only for Ollama). An invalid address is a hard 422 —
+    // never silently fetched and never swapped for the provider default.
+    // testByokKey re-validates (including stored URLs) before fetching.
+    let baseUrl: string | null = null;
+    if (typeof body.baseUrl === "string" && body.baseUrl.trim() !== "") {
+      const validation = validateByokBaseUrl(body.baseUrl, provider.id);
+      if (!validation.ok) {
+        return NextResponse.json(
+          { error: "That provider address is not allowed. Use the provider's public https address." },
+          { status: 422, headers },
+        );
+      }
+      baseUrl = validation.url;
+    }
 
     let key = typeof body.key === "string" ? body.key.trim() : "";
     let effectiveBase = baseUrl;

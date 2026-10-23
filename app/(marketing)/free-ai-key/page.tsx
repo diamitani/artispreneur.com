@@ -18,7 +18,7 @@ export default function FreeAiKeyPage() {
     <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
       <Eyebrow>Free AI key guide</Eyebrow>
       <h1 className="mt-4 font-display text-4xl leading-tight sm:text-5xl">
-        Your own free AI key means unlimited Artie, at $0.
+        20 free AI messages a day, bring your own free key
       </h1>
       <p className="mt-5 max-w-2xl text-base leading-7 text-ink-soft">
         Every Artispreneur account includes 20 assistant messages a day on free models. Add your own free API key

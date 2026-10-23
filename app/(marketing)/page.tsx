@@ -27,6 +27,7 @@ import { ContractsSection } from "@/components/marketing/ContractsSection";
 import { AcademySpotlightSection } from "@/components/marketing/AcademySpotlightSection";
 import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
 import { TryArtie } from "@/components/marketing/TryArtie";
+import { EntitySchema } from "@/components/content/blocks";
 
 /**
  * Marketing homepage — Design System v2 ("Laurel") + IA v2 ("Artist Record").
@@ -58,6 +59,7 @@ export default function MarketingHome() {
 
   return (
     <>
+      <EntitySchema />
       {/* ───────────────────────── Hero ───────────────────────── */}
       <section className="relative overflow-hidden">
         <div className="ap-paper absolute inset-x-0 top-0 -z-10 h-[78%]" aria-hidden="true" />

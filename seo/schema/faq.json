@@ -1,0 +1,13 @@
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "<question, rendered visibly on the page>",
+      "acceptedAnswer": { "@type": "Answer", "text": "<answer, rendered visibly on the page>" }
+    }
+  ],
+  "_rule": "FAQ schema is emitted ONLY where the same Q&A renders visibly on the page (directory hubs, blog articles). Never for hidden or off-page questions.",
+  "_usedBy": "components/content/DirectoryHubPage.tsx, app/(marketing)/blog/[slug]/page.tsx"
+}

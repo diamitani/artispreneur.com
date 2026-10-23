@@ -7,6 +7,7 @@ import {
   deleteByokKey,
   listByokKeys,
   saveByokKey,
+  validateByokBaseUrl,
   type ByokProviderId,
 } from "@/lib/byok";
 
@@ -60,10 +61,20 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: "Choose a provider and paste a valid key." }, { status: 422, headers });
     }
     const model = typeof body.model === "string" && body.model.trim().length <= 120 ? body.model.trim() : null;
-    const baseUrl =
-      typeof body.baseUrl === "string" && /^https?:\/\//.test(body.baseUrl.trim()) && body.baseUrl.trim().length <= 300
-        ? body.baseUrl.trim()
-        : null;
+    // SSRF guard (F6): never store a base URL the test/chat fetch paths
+    // would refuse (policy in lib/byok-url.ts). A supplied-but-invalid
+    // address is a hard 422 rather than a silent drop.
+    let baseUrl: string | null = null;
+    if (typeof body.baseUrl === "string" && body.baseUrl.trim() !== "") {
+      const validation = validateByokBaseUrl(body.baseUrl, provider.id);
+      if (!validation.ok) {
+        return NextResponse.json(
+          { error: "That provider address is not allowed. Use the provider's public https address." },
+          { status: 422, headers },
+        );
+      }
+      baseUrl = validation.url;
+    }
     await saveByokKey(user.id, provider.id as ByokProviderId, key, { model, baseUrl });
     return NextResponse.json({ saved: true, provider: provider.id, last4: key.slice(-4) }, { headers });
   } catch {

@@ -23,7 +23,7 @@ const WAYS = [
     icon: Robot,
     title: "Add it to your agent",
     body: "All-Access adds all 7 team agents, 5× token capacity, directory CSV export, and the full Academy — one agent that knows your whole career and grows with it.",
-    foot: "$9.99/month · cancel anytime",
+    foot: "$96.45/year · one annual plan",
   },
   {
     icon: DownloadSimple,
@@ -170,18 +170,18 @@ export default function ArtistShop() {
             },
             {
               name: "All-Access",
-              price: "$9.99/mo",
-              note: `All 7 team agents, 5× token capacity, directory CSV export, the full Academy — plus every skill free for members. Token usage billed separately.`,
+              price: "$96.45/year",
+              note: `All 7 team agents, 5× token capacity, directory CSV export, and the full Academy, plus every skill free for members. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.`,
               cta: "Go All-Access",
               href: "/pricing",
               featured: true,
             },
             {
               name: "Label",
-              price: "$99/mo per artist",
-              note: "Run a roster: team seats and consolidated royalty analytics.",
-              cta: "See Label",
-              href: "/pricing",
+              price: "Planned",
+              note: "Planned and waitlist only, not available for purchase. For labels and managers: a multi-artist roster, team seats, and consolidated royalty analytics are planned.",
+              cta: "Join the waitlist",
+              href: "/for-managers",
             },
           ].map((p) => (
             <div

@@ -1,0 +1,9 @@
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "<Hub name> in the Artispreneur Industry Directory",
+  "url": "https://www.artispreneur.com/directory/<kind>/<slug>",
+  "description": "<40-60 word answer block, verbatim from the page>",
+  "isPartOf": { "@type": "WebSite", "name": "Artispreneur", "url": "https://www.artispreneur.com/" },
+  "_usedBy": "components/content/DirectoryHubPage.tsx via lib/seo/directory-hubs.ts; BreadcrumbList from lib/seo/site.ts breadcrumbJsonLd(); FAQPage emitted alongside when the hub renders its FAQ section."
+}
