@@ -111,11 +111,18 @@ function tipFor(pathname: string, state: SessionState): Tip | null {
   return lost ?? exact ?? null;
 }
 
+// Auth pages (/signup, /login) are conversion surfaces, not browsing: never
+// show unsolicited acquisition tips there. Any overlay covers either the form
+// CTA or the heading on mobile, so suppression is the honest fix.
+const AUTH_PATH_PREFIXES = ["/signup", "/login"];
+
 export function ArtieNudges() {
   const pathname = usePathname() ?? "/";
   const [tip, setTip] = useState<Tip | null>(null);
+  const isAuthPage = AUTH_PATH_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
 
   useEffect(() => {
+    if (isAuthPage) { setTip(null); return; }
     const state = loadState();
     state.pageViews += 1;
     saveState(state);
@@ -139,7 +146,7 @@ export function ArtieNudges() {
     return () => clearTimeout(timer);
   }, [pathname]);
 
-  if (!tip) return null;
+  if (!tip || isAuthPage) return null;
   return (
     <aside
       data-artie-tip={tip.id}
