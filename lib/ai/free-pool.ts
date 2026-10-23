@@ -53,7 +53,20 @@ const EEA_UK_CH = new Set([
 
 export type PoolRegion = { country: string | null };
 
+/**
+ * HARD DISABLE: end-user eligibility controls are not implemented.
+ * Google's terms require API-client users to be 18+. The in-product notice
+ * is DISCLOSURE only - it neither verifies nor attests age - and the
+ * server-side terms ACK is an operator act, not an end-user consent or age
+ * check. Until a real eligibility control ships (e.g. an 18+ attestation
+ * captured per user and enforced server-side on every pooled request),
+ * this stays false and the Gemini leg can never construct, regardless of
+ * env flags or region. Flip only in the same change that ships the control.
+ */
+const GOOGLE_LEG_ELIGIBILITY_CONTROLS_LIVE = false;
+
 export function googleLegAllowed(region: PoolRegion): { ok: boolean; reason: string } {
+  if (!GOOGLE_LEG_ELIGIBILITY_CONTROLS_LIVE) return { ok: false, reason: "eligibility_controls_not_implemented" };
   if (!process.env.FREE_POOL_GOOGLE_API_KEY) return { ok: false, reason: "no_key" };
   if (process.env.FREE_POOL_GOOGLE_TERMS_ACK !== "accepted") return { ok: false, reason: "terms_not_acknowledged" };
   if (process.env.NEXT_PUBLIC_FREE_POOL_NOTICE !== "1") return { ok: false, reason: "disclosure_not_live" };

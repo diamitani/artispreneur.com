@@ -18,7 +18,9 @@ test("pool providers are free-tier accounts only, ordered Groq then Google, neve
   assert.match(pool, /FREE_POOL_GROQ_API_KEY/);
   assert.match(pool, /FREE_POOL_GOOGLE_API_KEY/);
   // Groq is attempted before Google (documented order).
-  assert.ok(pool.indexOf("groqPool()") < pool.indexOf("googlePool()"), "groq first");
+  assert.ok(pool.indexOf("groqPool()") < pool.indexOf("googlePool(region)"), "groq first");
+  // Gemini leg stays hard-disabled until end-user age-eligibility controls ship.
+  assert.match(pool, /GOOGLE_LEG_ELIGIBILITY_CONTROLS_LIVE = false/);
   // Kill switch restores the gateway path.
   assert.match(pool, /ARTISPRENEUR_FREE_CHAT_PATH === "gateway"/);
 });

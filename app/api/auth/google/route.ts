@@ -23,7 +23,7 @@ function env(name: string): string {
   return v;
 }
 
-export function enabled(): boolean {
+function enabled(): boolean {
   return process.env.GOOGLE_OAUTH_ENABLED === "true";
 }
 

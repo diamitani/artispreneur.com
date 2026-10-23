@@ -128,21 +128,20 @@ async function chat() {
   return { status: res.status, json, text };
 }
 
-test("pool failover: Groq error falls through to Gemini and the message still counts", async () => {
-  db.streamPlan = ["error", "ok"];
+test("pool serves via Groq; Gemini leg stays disabled until eligibility controls ship", async () => {
+  db.streamPlan = ["ok"];
   const res = await chat();
   assert.equal(res.status, 200);
-  assert.equal(db.streamCalls.length, 2);
+  assert.equal(db.streamCalls.length, 1);
   assert.match(db.streamCalls[0].modelId, /gpt-oss-120b/);
-  assert.match(db.streamCalls[1].modelId, /flash-lite/);
   assert.equal(db.refunds, 0, "answered message must not be refunded");
 });
 
-test("all pool providers down: 429 free_pool_busy, message refunded, no paid-gateway fallback", async () => {
-  db.streamPlan = ["error", "error"];
+test("Groq pool down (Gemini hard-disabled): 429 free_pool_busy, message refunded, no paid-gateway fallback", async () => {
+  db.streamPlan = ["error"];
   const res = await chat();
   assert.equal(res.status, 429);
-  assert.equal(db.streamCalls.length, 2, "exactly one attempt per pool provider");
+  assert.equal(db.streamCalls.length, 1, "Gemini leg disabled: exactly one pool attempt (Groq)");
   assert.equal(db.refunds, 1, "busy pool must not consume the daily message");
   assert.ok(res.json, "expected JSON error body");
   assert.match(String((res.json as Record<string, unknown>).code ?? (res.json as Record<string, unknown>).error), /free_pool_busy/);
@@ -173,25 +172,23 @@ test("key-crypto: new BYOK providers round-trip and reject wrong user/provider",
 test("free-pool env wiring: provider order + gateway kill switch", async () => {
   const { freePoolProviders, freeChatPath } = await import("../../lib/ai/free-pool.ts");
   const providers = freePoolProviders({ country: "US" });
-  assert.deepEqual(providers.map(p => p.provider), ["groq", "google"]);
+  assert.deepEqual(providers.map(p => p.provider), ["groq"], "Gemini leg hard-disabled until eligibility controls ship");
   assert.equal(freeChatPath(), "pool");
   process.env.ARTISPRENEUR_FREE_CHAT_PATH = "gateway";
   assert.equal(freeChatPath(), "gateway");
   delete process.env.ARTISPRENEUR_FREE_CHAT_PATH;
 });
 
-test("Gemini leg fails closed: no ack, no disclosure, unknown or EEA region -> Groq only", async () => {
+test("Gemini leg hard-disabled: eligibility controls not implemented -> always Groq only", async () => {
   const { freePoolProviders, googleLegAllowed } = await import("../../lib/ai/free-pool.ts");
-  // Region gating with ack + disclosure set (they are, suite-wide):
-  assert.deepEqual(freePoolProviders({ country: "DE" }).map(p => p.provider), ["groq"], "EEA fails closed");
-  assert.deepEqual(freePoolProviders({ country: "GB" }).map(p => p.provider), ["groq"], "UK fails closed");
-  assert.deepEqual(freePoolProviders({ country: "CH" }).map(p => p.provider), ["groq"], "Switzerland fails closed");
-  assert.deepEqual(freePoolProviders({ country: null }).map(p => p.provider), ["groq"], "unknown region fails closed");
-  assert.equal(googleLegAllowed({ country: "US" }).ok, true);
-  delete process.env.FREE_POOL_GOOGLE_TERMS_ACK;
-  assert.equal(googleLegAllowed({ country: "US" }).reason, "terms_not_acknowledged");
-  process.env.FREE_POOL_GOOGLE_TERMS_ACK = "accepted";
-  delete process.env.NEXT_PUBLIC_FREE_POOL_NOTICE;
-  assert.equal(googleLegAllowed({ country: "US" }).reason, "disclosure_not_live");
-  process.env.NEXT_PUBLIC_FREE_POOL_NOTICE = "1";
+  // Even with key + terms ack + disclosure + US region (all set suite-wide),
+  // the leg cannot construct: disclosure is not age eligibility enforcement.
+  const gate = googleLegAllowed({ country: "US" });
+  assert.equal(gate.ok, false);
+  assert.equal(gate.reason, "eligibility_controls_not_implemented");
+  for (const country of ["US", "DE", "GB", "CH", null]) {
+    assert.deepEqual(freePoolProviders({ country }).map(p => p.provider), ["groq"], `Groq only for region ${country}`);
+  }
+  // When the eligibility control ships and the constant flips, the gates
+  // underneath still apply: terms ack, live disclosure, known non-EEA/UK/CH region.
 });
