@@ -30,9 +30,47 @@ function groqPool() {
   };
 }
 
-function googlePool() {
-  const key = process.env.FREE_POOL_GOOGLE_API_KEY;
-  if (!key) return null;
+/**
+ * Gemini leg fails CLOSED. Google's Gemini API Additional Terms
+ * (https://ai.google.dev/gemini-api/terms, verified 2026-10-23) make the
+ * unpaid quota unusable for a shared pool unless all of these hold:
+ *  - the operator explicitly accepted the terms for this deployment
+ *    (FREE_POOL_GOOGLE_TERMS_ACK=accepted),
+ *  - the in-product data-use disclosure is live
+ *    (NEXT_PUBLIC_FREE_POOL_NOTICE=1 - it carries the 18+ / provider-terms
+ *    notice under the free allowance meter),
+ *  - the request is NOT from the EEA, Switzerland or the UK, where unpaid
+ *    quota may not serve API-client users at all. Region comes from
+ *    Vercel's x-vercel-ip-country header; when it is unknown (local dev,
+ *    other hosts) the leg stays off. No operator memory required: unset any
+ *    of these and the pool simply runs Groq-only.
+ */
+const EEA_UK_CH = new Set([
+  "AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IS","IE",
+  "IT","LV","LI","LT","LU","MT","NL","NO","PL","PT","RO","SK","SI","ES","SE",
+  "GB","CH",
+]);
+
+export type PoolRegion = { country: string | null };
+
+export function googleLegAllowed(region: PoolRegion): { ok: boolean; reason: string } {
+  if (!process.env.FREE_POOL_GOOGLE_API_KEY) return { ok: false, reason: "no_key" };
+  if (process.env.FREE_POOL_GOOGLE_TERMS_ACK !== "accepted") return { ok: false, reason: "terms_not_acknowledged" };
+  if (process.env.NEXT_PUBLIC_FREE_POOL_NOTICE !== "1") return { ok: false, reason: "disclosure_not_live" };
+  if (!region.country) return { ok: false, reason: "region_unknown" };
+  if (EEA_UK_CH.has(region.country.toUpperCase())) return { ok: false, reason: "region_requires_paid_tier" };
+  return { ok: true, reason: "ok" };
+}
+
+function googlePool(region: PoolRegion) {
+  const gate = googleLegAllowed(region);
+  if (!gate.ok) {
+    if (process.env.FREE_POOL_GOOGLE_API_KEY && gate.reason !== "no_key") {
+      console.warn(`[free-pool] Gemini leg disabled: ${gate.reason}`);
+    }
+    return null;
+  }
+  const key = process.env.FREE_POOL_GOOGLE_API_KEY!;
   const modelId = process.env.FREE_POOL_GOOGLE_MODEL ?? "gemini-2.5-flash-lite";
   return {
     provider: "google" as const,
@@ -43,13 +81,14 @@ function googlePool() {
 
 export type FreePoolModel = NonNullable<ReturnType<typeof groqPool>> | NonNullable<ReturnType<typeof googlePool>>;
 
-/** Configured pool providers, in preference order. Empty when unconfigured. */
-export function freePoolProviders(): FreePoolModel[] {
-  return [groqPool(), googlePool()].filter((p): p is FreePoolModel => p !== null);
+/** Configured pool providers, in preference order. Empty when unconfigured.
+ *  Region gates the Gemini leg per-request (EEA/UK/CH or unknown -> Groq only). */
+export function freePoolProviders(region: PoolRegion = { country: null }): FreePoolModel[] {
+  return [groqPool(), googlePool(region)].filter((p): p is FreePoolModel => p !== null);
 }
 
-export function freePoolConfigured(): boolean {
-  return Boolean(process.env.FREE_POOL_GROQ_API_KEY || process.env.FREE_POOL_GOOGLE_API_KEY);
+export function freePoolConfigured(region: PoolRegion = { country: null }): boolean {
+  return freePoolProviders(region).length > 0;
 }
 
 /**

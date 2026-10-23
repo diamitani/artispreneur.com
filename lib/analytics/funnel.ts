@@ -2,9 +2,11 @@
 
 /**
  * Funnel measurement over the analytics that are actually live in
- * production: GA4 (gtag, loaded in the root layout) and Vercel Analytics
- * custom events. PostHog stays dark until a key exists; these calls are
- * no-ops when the scripts are absent, so events never break the product.
+ * production: GA4 (gtag, loaded in the root layout) is the verified sink.
+ * Vercel Analytics custom events are fired too but are only RECORDED on
+ * Vercel Pro/Enterprise plans (vercel.com/docs/analytics/custom-events,
+ * verified 2026-10-23); on Hobby the call no-ops harmlessly. PostHog stays
+ * dark until a key exists. Analytics must never break the product.
  */
 export function trackFunnel(event: string, properties?: Record<string, unknown>): void {
   if (typeof window === "undefined") return;

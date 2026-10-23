@@ -52,7 +52,7 @@ export default function UsageMeter({ usage }: { usage: ChatUsage | null }) {
       {usageLine(usage)}
       {POOL_NOTICE ? (
         <span className="block font-normal text-ink-faint">
-          Free chats are answered on Artispreneur&apos;s shared free-tier AI (Groq/Google). Provider terms apply to what you type - don&apos;t share sensitive or personal details.{" "}
+          Free chats are answered on Artispreneur&apos;s shared free-tier AI (Groq/Google), 18+ only. Provider terms apply to what you type - don&apos;t share sensitive or personal details.{" "}
           <Link href="/app/settings?tab=credits#byok" className="underline underline-offset-2">Your own key</Link> keeps chats on your account.
         </span>
       ) : null}

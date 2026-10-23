@@ -17,6 +17,9 @@ const USER = "12345678-1234-4234-8234-123456789abc";
 process.env.AI_GATEWAY_API_KEY = "test-gateway-key";
 process.env.FREE_POOL_GROQ_API_KEY = "test-groq-key";
 process.env.FREE_POOL_GOOGLE_API_KEY = "test-google-key";
+// Gemini leg gates (fail-closed): terms ack + live disclosure + known non-EEA region.
+process.env.FREE_POOL_GOOGLE_TERMS_ACK = "accepted";
+process.env.NEXT_PUBLIC_FREE_POOL_NOTICE = "1";
 process.env.BYOK_ENCRYPTION_KEY = "a".repeat(64);
 delete process.env.ARTISPRENEUR_FREE_CHAT_PATH;
 delete process.env.ARTISPRENEUR_BYOK_ENABLED;
@@ -115,7 +118,7 @@ const { POST } = await import("../../app/api/chat/route.ts");
 async function chat() {
   const req = new Request("http://test/api/chat", {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", "x-vercel-ip-country": "US" },
     body: JSON.stringify({ messages: [{ role: "user", content: "hello artie" }] }),
   });
   const res = await POST(req as never);
@@ -169,10 +172,26 @@ test("key-crypto: new BYOK providers round-trip and reject wrong user/provider",
 
 test("free-pool env wiring: provider order + gateway kill switch", async () => {
   const { freePoolProviders, freeChatPath } = await import("../../lib/ai/free-pool.ts");
-  const providers = freePoolProviders();
+  const providers = freePoolProviders({ country: "US" });
   assert.deepEqual(providers.map(p => p.provider), ["groq", "google"]);
   assert.equal(freeChatPath(), "pool");
   process.env.ARTISPRENEUR_FREE_CHAT_PATH = "gateway";
   assert.equal(freeChatPath(), "gateway");
   delete process.env.ARTISPRENEUR_FREE_CHAT_PATH;
+});
+
+test("Gemini leg fails closed: no ack, no disclosure, unknown or EEA region -> Groq only", async () => {
+  const { freePoolProviders, googleLegAllowed } = await import("../../lib/ai/free-pool.ts");
+  // Region gating with ack + disclosure set (they are, suite-wide):
+  assert.deepEqual(freePoolProviders({ country: "DE" }).map(p => p.provider), ["groq"], "EEA fails closed");
+  assert.deepEqual(freePoolProviders({ country: "GB" }).map(p => p.provider), ["groq"], "UK fails closed");
+  assert.deepEqual(freePoolProviders({ country: "CH" }).map(p => p.provider), ["groq"], "Switzerland fails closed");
+  assert.deepEqual(freePoolProviders({ country: null }).map(p => p.provider), ["groq"], "unknown region fails closed");
+  assert.equal(googleLegAllowed({ country: "US" }).ok, true);
+  delete process.env.FREE_POOL_GOOGLE_TERMS_ACK;
+  assert.equal(googleLegAllowed({ country: "US" }).reason, "terms_not_acknowledged");
+  process.env.FREE_POOL_GOOGLE_TERMS_ACK = "accepted";
+  delete process.env.NEXT_PUBLIC_FREE_POOL_NOTICE;
+  assert.equal(googleLegAllowed({ country: "US" }).reason, "disclosure_not_live");
+  process.env.NEXT_PUBLIC_FREE_POOL_NOTICE = "1";
 });

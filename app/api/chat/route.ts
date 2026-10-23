@@ -224,9 +224,12 @@ export async function POST(req: NextRequest) {
   };
   // Free plan with a configured pool and no own key: serve from the shared
   // free-tier pool. No gateway reservation - pool turns cost no paid tokens.
+  // Region gates the Gemini pool leg (EEA/UK/CH or unknown -> Groq only);
+  // the header is Vercel's and absent elsewhere, which fails closed.
+  const poolRegion = { country: req.headers.get("x-vercel-ip-country") };
   const poolProviders: FreePoolModel[] =
     !credential && !creditsEnabled() && messageLimit && freeChatPath() === "pool"
-      ? freePoolProviders()
+      ? freePoolProviders(poolRegion)
       : [];
   const usePool = poolProviders.length > 0;
   const budget: Awaited<ReturnType<typeof reservePaidAi>> = credential || usePool
