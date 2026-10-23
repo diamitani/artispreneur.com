@@ -3,6 +3,12 @@ import { getCourses, getServiceSlugs } from "@/lib/content";
 import { EPK_SLUGS } from "@/lib/epk/public-epks";
 import { listPublicArtists } from "@/lib/artist-listings";
 import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
+import {
+  blogSitemapEntries,
+  coursesSitemapEntries,
+  directorySitemapEntries,
+  newsSitemapEntries,
+} from "@/lib/seo/sitemaps";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.artispreneur.com";
@@ -70,5 +76,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ? [{ url: `${base}/artists`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 }]
     : [];
 
-  return [...staticRoutes, ...directoryHome, ...courses, ...services, ...epks, ...artists];
+  // WS8 content surfaces, aggregated from the same builders that serve the
+  // segmented sitemaps (/sitemap-directory.xml, /sitemap-courses.xml,
+  // /sitemap-blog.xml, /sitemap-news.xml). The course entries above already
+  // cover /academy + course pages, so the courses segment contributes only
+  // its index entry if it is not already present.
+  const ws8 = [
+    ...directorySitemapEntries(),
+    ...coursesSitemapEntries(),
+    ...blogSitemapEntries(),
+    ...newsSitemapEntries(),
+  ]
+    .filter((e) => !staticRoutes.some((r) => r.url === e.url))
+    .filter((e) => !courses.some((r) => r.url === e.url))
+    .map((e) => ({
+      url: e.url,
+      lastModified: e.lastModified,
+      changeFrequency: e.changeFrequency,
+      priority: e.priority,
+    }));
+
+  return [...staticRoutes, ...directoryHome, ...courses, ...services, ...epks, ...artists, ...ws8];
 }

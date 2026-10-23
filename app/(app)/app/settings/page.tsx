@@ -11,6 +11,7 @@ import { CreditsCard } from "@/components/settings/CreditsCard";
 import { ConnectedAppsCard } from "@/components/settings/ConnectedAppsCard";
 import { GptConnectionCard } from "@/components/settings/GptConnectionCard";
 import { PortalButton } from "@/components/billing/PortalButton";
+import { PointsReferralCard } from "@/components/settings/PointsReferralCard";
 
 export const metadata: Metadata = {
   title: "Settings",
@@ -97,6 +98,7 @@ export default async function SettingsPage({ searchParams }: { searchParams?: { 
           </Link>
         </section>
 
+        {user ? <PointsReferralCard userId={user.id} /> : null}
         <CreditsCard justPurchased={searchParams?.purchase === "success"} />
         {process.env.ARTISPRENEUR_AI_PLANS_ENABLED === "true" && process.env.ARTISPRENEUR_CREDITS_ENABLED !== "true" && <AiPlansCard />}
         {process.env.ARTISPRENEUR_BYOK_ENABLED === "true" && <div id="byok"><ByokCard /><AgentPilot /></div>}

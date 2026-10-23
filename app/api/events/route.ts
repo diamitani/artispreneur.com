@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { takeToken } from "@/lib/rate-limit";
+import { FUNNEL_EVENT_TYPES, sanitizeAttributionMeta } from "@/lib/attribution";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,11 @@ export const dynamic = "force-dynamic";
  * Strictly shaped: whitelisted types, short strings, small flat meta with
  * no PII-shaped keys or values. Fails open with 202 {stored:false} when the
  * table is not there yet — an analytics hiccup must never break the page.
+ *
+ * WS12: the whitelist also carries the canonical funnel spine
+ * (landing_view, signup_completed, activation_completed, pricing_viewed,
+ * checkout_started, paid_subscribed, refund, day30_retained) and every
+ * event may carry the attribution property keys from lib/attribution.ts.
  */
 
 const TYPES = new Set([
@@ -26,24 +32,37 @@ const TYPES = new Set([
   "chat_trial_capped",
   "byok_guide_viewed",
   "chat_cap_reached",
+  // WS3 retention measurement (lib/activation/events.ts)
+  "activation",
+  "cap_hit",
+  "audit_started",
+  "audit_completed",
+  "release_set",
+  // WS7 intent routing (lib/intent-router.ts)
+  "intent_detected",
+  "pal_plan_created",
+  "skill_executed",
+  "skill_confirmed",
+  "skill_dismissed",
+  // WS12 canonical funnel spine (lib/attribution.ts, Campaign Test
+  // Package 1.2). signup_started was already whitelisted above; the
+  // Set dedupes it.
+  ...FUNNEL_EVENT_TYPES,
 ]);
 
-const PII_KEY = /email|ssn|password|token|key|phone|address/i;
-const EMAIL_VALUE = /[^\s@]+@[^\s@]+\.[^\s@]+/;
-
+/**
+ * WS12: meta cleaning is delegated to the shared attribution-aware
+ * sanitizer in lib/attribution.ts. It preserves the original rules
+ * (PII-shaped keys dropped, email-shaped values dropped, flat scalars
+ * only, short strings) and extends them append-only: the attribution
+ * property keys (utm_*, landing_page, session_id, artist_subtype,
+ * referrer_user_id, referral_link_id, amount_paid_cents,
+ * signer_anon_id) are validated and given priority on ALL events, so
+ * the funnel attribution set is never lost to the generic key cap, and
+ * an unlisted utm_campaign value is dropped instead of stored.
+ */
 function cleanMeta(raw: unknown): Record<string, string | number | boolean> {
-  const out: Record<string, string | number | boolean> = {};
-  if (!raw || typeof raw !== "object") return out;
-  for (const [k, v] of Object.entries(raw as Record<string, unknown>).slice(0, 10)) {
-    if (PII_KEY.test(k)) continue;
-    if (typeof v === "string") {
-      if (EMAIL_VALUE.test(v)) continue;
-      out[k.slice(0, 40)] = v.slice(0, 120);
-    } else if (typeof v === "number" || typeof v === "boolean") {
-      out[k.slice(0, 40)] = v;
-    }
-  }
-  return out;
+  return sanitizeAttributionMeta(raw);
 }
 
 export async function POST(req: NextRequest) {

@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { vanityTargetForPath } from "@/lib/vanity";
 
 /**
  * Root middleware — Supabase session refresh (per Supabase's Next.js docs).
@@ -42,7 +43,42 @@ import { createServerClient } from "@supabase/ssr";
  * pass-through so the marketing site keeps working.
  */
 export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // Vanity profile URLs (Patrick, 2026-10-23): /@<slug> and /<slug>
+  // rewrite to the artist profile at /artists/<slug>. Reserved route
+  // segments are never rewritten (lib/vanity.ts), and the profile page
+  // itself returns a real 404 on a miss, so this cannot soft-404.
+  const vanityTarget = vanityTargetForPath(pathname);
+  if (vanityTarget) {
+    const url = request.nextUrl.clone();
+    url.pathname = vanityTarget;
+    return NextResponse.rewrite(url);
+  }
+
+  // The matcher below also admits root-level vanity candidates; only
+  // the historically auth-scoped paths continue into session refresh.
+  // Everything else passes straight through, exactly as it did when
+  // the matcher never admitted it.
+  if (!/^\/(app|admin|api|login|signup|auth)(\/|$)/.test(pathname)) {
+    return NextResponse.next({ request });
+  }
+
   let response = NextResponse.next({ request });
+
+  // WS4b referral capture: a ?ref=CODE param on an auth matched path
+  // (signup, login, app) sets the first touch referral cookie when none
+  // exists yet. First touch wins; later touches never overwrite it.
+  // The canonical link format is /ref/CODE (app/ref/[code]/route.ts).
+  const refParam = request.nextUrl.searchParams.get("ref");
+  if (refParam && !request.cookies.get("ap_ref")?.value && /^AP[0-9A-HJ-NP-Z]{8}$/.test(refParam)) {
+    response.cookies.set("ap_ref", refParam, {
+      maxAge: 90 * 24 * 60 * 60,
+      path: "/",
+      sameSite: "lax",
+      httpOnly: true,
+    });
+  }
 
   const url = process.env.SUPABASE_URL;
   const anonKey = process.env.SUPABASE_ANON_KEY;
@@ -75,7 +111,12 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Auth-relevant paths only — marketing routes never match, so they skip
-  // the session refresh entirely.
-  matcher: ["/app/:path*", "/admin", "/admin/:path*", "/api/:path*", "/login", "/login/:path*", "/signup", "/signup/:path*", "/auth/:path*"],
+  // Auth-relevant paths, plus a root-level pattern that admits vanity
+  // profile candidates (single segment, no file extension, not api/app/
+  // admin/auth/_next). The function body passes non-auth paths straight
+  // through, so marketing routes still skip the session refresh.
+  matcher: [
+    "/app/:path*", "/admin", "/admin/:path*", "/api/:path*", "/login", "/login/:path*", "/signup", "/signup/:path*", "/auth/:path*",
+    "/((?!api/|app/|admin|auth/|_next/|.*\\..*).*)",
+  ],
 };

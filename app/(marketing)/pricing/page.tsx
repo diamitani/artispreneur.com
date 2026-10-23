@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { CheckoutButton } from "@/components/billing/CheckoutButton";
-import { formatPrice } from "@/components/billing/format";
 import {
   ALL_ACCESS_SLUG,
   ALL_ACCESS_PRICE_CENTS,
+  ALL_ACCESS_EFFECTIVE_MONTHLY_CENTS,
+  formatPriceCents,
   getMarketplaceSkillProducts,
+  getProduct,
+  getPurchasableBillingCadencePrices,
 } from "@/lib/products";
 import { getCourses } from "@/lib/content";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
@@ -15,8 +18,7 @@ import { FREE_DAILY_MESSAGES } from "@/lib/agent/usage";
 
 export const metadata = {
   title: "Pricing — Free, All-Access & Label",
-  description:
-    "Start free with Directory contacts and CSV. All-Access is $9.99/month. Label roster features are planned, not available for purchase.",
+  description: `Start free with Directory contacts and CSV. All-Access is ${formatPriceCents(ALL_ACCESS_PRICE_CENTS)} per year, billed annually. Label roster features are planned, not available for purchase.`,
 };
 
 function allAccessIncludes(courseCount: number) {
@@ -26,7 +28,7 @@ function allAccessIncludes(courseCount: number) {
     `${DIRECTORY_TOTAL_LABEL}-contact industry directory with CSV export`,
     `The full Academy (${courseCount} courses) + unlimited contracts + PRO/royalty setup + EPK builder`,
     "Every new service we ship, included automatically",
-    "Cancel anytime — keep access until the end of your billing period",
+    "Cancel anytime. You keep access until the end of your paid year",
   ];
 }
 
@@ -50,7 +52,11 @@ const FAQS = [
   },
   {
     q: "Can I cancel All-Access anytime?",
-    a: "Yes. All-Access is $9.99 a month with no contract. Cancel from your settings and you keep full access until the end of the month you've paid for. Your saved work stays in your workspace either way.",
+    a: `Yes. All-Access is ${formatPriceCents(ALL_ACCESS_PRICE_CENTS)} a year, billed annually. Cancel from your settings and you keep full access until the end of the year you paid for. Your saved work stays in your workspace either way.`,
+  },
+  {
+    q: "Is there a monthly All-Access plan?",
+    a: `No. All-Access is one annual plan at ${formatPriceCents(ALL_ACCESS_PRICE_CENTS)} per year. That works out to about ${formatPriceCents(ALL_ACCESS_EFFECTIVE_MONTHLY_CENTS)} per month, billed once a year, and it covers your full release cycle.`,
   },
   {
     q: "Do I need an account for the free stuff?",
@@ -63,11 +69,43 @@ const FAQS = [
   },
 ];
 
-export default function PricingPage() {
+export default async function PricingPage() {
+  // WS4b: signed in visitors see their points discount on All-Access.
+  // Fail graceful: no user, or points storage not live yet, shows the
+  // standard annual offer unchanged.
+  let pointsNote: { balance: number; discountCents: number; discountedPrice: string } | null = null;
+  try {
+    const { createServerAuthClient } = await import("@/lib/supabase/server");
+    const supabase = createServerAuthClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const { syncPointsAndBalance } = await import("@/lib/points");
+      const { applyPointsDiscount } = await import("@/lib/points");
+      const summary = await syncPointsAndBalance(user.id);
+      if (summary && summary.balance > 0) {
+        const plan = applyPointsDiscount({ amountCents: ALL_ACCESS_PRICE_CENTS }, summary.balance);
+        if (plan.discounted) {
+          pointsNote = {
+            balance: summary.balance,
+            discountCents: plan.discountCents,
+            discountedPrice: formatPriceCents(plan.amountCents),
+          };
+        }
+      }
+    }
+  } catch {
+    pointsNote = null;
+  }
+
   const courseCount = getCourses().length;
   const oneTimeProducts = getMarketplaceSkillProducts();
   const allAccessIncludesList = allAccessIncludes(courseCount);
-  const allAccessPrice = formatPrice(ALL_ACCESS_PRICE_CENTS);
+  const allAccessPrice = formatPriceCents(ALL_ACCESS_PRICE_CENTS);
+  const allAccessEffectiveMonthly = formatPriceCents(ALL_ACCESS_EFFECTIVE_MONTHLY_CENTS);
+  const allAccessProduct = getProduct(ALL_ACCESS_SLUG);
+  const annualPurchasable = allAccessProduct
+    ? getPurchasableBillingCadencePrices(allAccessProduct).some((v) => v.cadence === "annual")
+    : false;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
@@ -78,6 +116,12 @@ export default function PricingPage() {
         align="center"
         className="mb-6"
       />
+      <p className="mx-auto mb-4 max-w-2xl text-center text-base font-semibold leading-relaxed text-ink">
+        We share in your wealth and growth, not just another taker. Our money
+        is tied to your outcomes: one flat annual plan, points you earn by
+        building your profile, and referral credit when artists you bring in
+        subscribe.
+      </p>
       <p className="mx-auto mb-12 max-w-2xl text-center text-sm leading-relaxed text-ink-soft">
         Guided Business Registration Setup on{" "}
         <Link href="/free" className="font-semibold text-brand hover:underline">
@@ -141,14 +185,19 @@ export default function PricingPage() {
           </h2>
           <p className="mt-4 font-display text-5xl font-bold text-ink">
             {allAccessPrice}
-            <span className="text-xl font-semibold text-ink-soft">/month</span>
+            <span className="text-xl font-semibold text-ink-soft">/year</span>
           </p>
           <span className="inline-block mt-2 self-start rounded-full bg-brand/10 text-brand px-3 py-1 text-xs font-semibold">
-            Monthly · Cancel anytime
+            Annual · Cancel anytime
           </span>
           <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            The full music business operating system: all 7 teams, every skill, and directory access. Billed monthly, with no contract.
+            The full music business operating system: all 7 teams, every skill, and directory access. One annual plan at about {allAccessEffectiveMonthly} per month, billed once a year. You invest for the year, and your plan covers your full release cycle.
           </p>
+          {pointsNote ? (
+            <p className="mt-3 rounded-ap border border-brand/30 bg-brand/5 px-4 py-3 text-sm text-ink">
+              You have {pointsNote.balance} points = {formatPriceCents(pointsNote.discountCents)} off. Your first year would be {pointsNote.discountedPrice}, applied automatically at checkout.
+            </p>
+          ) : null}
           <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
             {allAccessIncludesList.map((item) => (
               <li key={item} className="flex gap-3">
@@ -157,11 +206,26 @@ export default function PricingPage() {
               </li>
             ))}
           </ul>
-          <CheckoutButton
-            slug={ALL_ACCESS_SLUG}
-            label="Go All-Access"
-            className="mt-8 w-full rounded-ap bg-brand px-6 py-3.5 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-          />
+          {annualPurchasable ? (
+            <CheckoutButton
+              slug={ALL_ACCESS_SLUG}
+              label="Go All-Access"
+              className="mt-8 w-full rounded-ap bg-brand px-6 py-3.5 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+            />
+          ) : (
+            <>
+              <button
+                type="button"
+                disabled
+                className="mt-8 w-full cursor-not-allowed rounded-ap bg-ink-faint px-6 py-3.5 font-semibold text-white opacity-60"
+              >
+                Annual checkout coming soon
+              </button>
+              <p className="mt-3 text-center text-xs text-ink-soft">
+                Billing for this plan is being connected. The annual price above is final.
+              </p>
+            </>
+          )}
           <p className="mt-4 text-xs text-ink-faint">
             Secure checkout via Stripe · cancel from your settings anytime
           </p>
@@ -175,12 +239,16 @@ export default function PricingPage() {
           <h2 className="mt-4 font-display text-2xl font-bold text-ink">
             Label
           </h2>
+          <p className="mt-4 font-display text-5xl font-bold text-ink">
+            Planned
+          </p>
           <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            Planned: multi-artist context, team roles and roster analytics.
-            These features are not available for purchase yet.
+            Planned and waitlist only: multi-artist context, team roles and
+            roster analytics. These features are not available for purchase
+            yet, and there is no Label checkout.
           </p>
           <Link href="/for-managers" className="mt-8 rounded-ap border border-line px-6 py-3 text-center font-semibold text-ink">
-            View the label workflow
+            Join the waitlist
           </Link>
         </article>
       </section>

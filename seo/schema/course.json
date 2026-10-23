@@ -1,0 +1,12 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Course",
+  "name": "<course.title from lib/content.ts getCourse()>",
+  "description": "<course.excerpt>",
+  "url": "https://www.artispreneur.com/academy/<slug>",
+  "provider": { "@id": "https://www.artispreneur.com/#organization" },
+  "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online", "courseWorkload": "<course.duration_note>" },
+  "offers": { "@type": "Offer", "category": "Free", "price": "0", "priceCurrency": "USD" },
+  "_companion": "ItemList of module titles is emitted as a second JSON-LD block on the same page (lesson outline).",
+  "_usedBy": "app/(marketing)/academy/[slug]/page.tsx"
+}

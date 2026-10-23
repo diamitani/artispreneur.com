@@ -162,6 +162,19 @@ export function clampLimit(limit: number | undefined, max = 100): number {
 }
 
 /**
+ * Upper bound for offset: deep offsets force the region-first path to run
+ * its two exact-count queries and then window far into the table for an
+ * empty page. The directory holds ~54k listings, so 100k already pages
+ * past the end; anything deeper is abuse-shaped, not browsing.
+ */
+export const MAX_DIRECTORY_OFFSET = 100_000;
+
+export function clampOffset(offset: number | undefined): number {
+  const n = Number.isFinite(offset) ? Math.floor(offset as number) : 0;
+  return Math.min(Math.max(n || 0, 0), MAX_DIRECTORY_OFFSET);
+}
+
+/**
  * Run a directory search. Returns rows shaped like the DB (flat
  * contact_email / contact_phone on the authed path).
  */
@@ -172,7 +185,7 @@ export async function searchDirectory(
 ): Promise<DirectoryPage<DirectoryListing | DirectoryListingPublic>> {
   const table = opts.authed ? FULL_TABLE : PUBLIC_TABLE;
   const limit = clampLimit(query.limit);
-  const offset = Math.max(query.offset ?? 0, 0);
+  const offset = clampOffset(query.offset);
   const sortKey = resolveSortKey(query.sort);
   const ascending = (query.dir ?? "asc") !== "desc";
 

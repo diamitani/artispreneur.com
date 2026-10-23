@@ -14,8 +14,12 @@
 import "server-only";
 import { createServiceClient } from "./supabase/server";
 import { decryptKey, encryptKey } from "./ai/key-crypto";
+import { isIpLiteral, isPrivateOrReservedHost, validateByokBaseUrl } from "./byok-url";
 import { createOpenAI } from "@ai-sdk/openai";
 import type { LanguageModel } from "ai";
+
+export { validateByokBaseUrl } from "./byok-url";
+export type { ByokUrlValidation } from "./byok-url";
 
 export const BYOK_PROVIDERS = [
   {
@@ -191,9 +195,13 @@ export function byokModelId(secret: ByokKeySecret): string {
 export function buildByokModel(secret: ByokKeySecret): { model: LanguageModel; modelId: string } {
   const def = byokProvider(secret.provider);
   const modelId = byokModelId(secret);
+  // Defense in depth (F6): a stored base URL that fails the SSRF policy
+  // (e.g. a row saved before the guard shipped) is ignored in favor of
+  // the provider's canonical endpoint — never fetched server-side.
+  const custom = secret.baseUrl ? validateByokBaseUrl(secret.baseUrl, secret.provider) : null;
   const client = createOpenAI({
     name: secret.provider,
-    baseURL: secret.baseUrl || def?.baseURL || "https://api.openai.com/v1",
+    baseURL: (custom?.ok ? custom.url : null) || def?.baseURL || "https://api.openai.com/v1",
     // Ollama ignores its key; every other provider needs one. Never log this.
     apiKey: secret.key || "ollama",
   });
@@ -201,8 +209,39 @@ export function buildByokModel(secret: ByokKeySecret): { model: LanguageModel; m
 }
 
 /**
+ * Best-effort DNS pre-check for a DNS-named host: true when ANY resolved
+ * address is private/loopback/link-local. Uses only the Node builtin
+ * resolver (no new dependency). Limitation, stated honestly: fetch()
+ * re-resolves the name afterwards, so a fast-flipping DNS record
+ * (rebinding / TOCTOU) can still slip past — fully closing that needs
+ * IP-pinned fetches, which fetch() cannot express. A lookup failure
+ * does not block: the subsequent fetch resolves through the same
+ * system resolver and fails generically if the name does not resolve.
+ */
+async function hostnameResolvesToPrivate(hostname: string): Promise<boolean> {
+  try {
+    const { lookup } = await import("node:dns/promises");
+    const records = await lookup(hostname, { all: true, verbatim: true });
+    return records.some((r) => isPrivateOrReservedHost(r.address));
+  } catch {
+    return false;
+  }
+}
+
+/** Single generic failure verdict — upstream detail never leaves the server. */
+const TEST_FAILED_MESSAGE = "Key test failed. Check the key and the provider address, then try again.";
+
+/**
  * Validate a key with the cheapest possible call: GET {base}/models.
  * No generation, no token spend. Returns a plain verdict, never the key.
+ *
+ * SSRF posture (F6): the target must pass validateByokBaseUrl (https-only
+ * remote hosts, private/loopback/link-local literals rejected, http
+ * loopback allowed only for Ollama); DNS names get the best-effort
+ * resolution pre-check above; redirects are never followed (a public
+ * URL could bounce to a private one); the call is timeout-bounded; and
+ * the verdict is a generic ok/fail — upstream status and body are never
+ * returned, so the endpoint is no longer a status oracle.
  */
 export async function testByokKey(
   provider: ByokProviderId,
@@ -211,23 +250,40 @@ export async function testByokKey(
 ): Promise<{ ok: boolean; message: string }> {
   const def = byokProvider(provider);
   if (!def) return { ok: false, message: "Unknown provider." };
-  const base = (baseUrl || def.baseURL).replace(/\/$/, "");
+  const hasCustomBase = typeof baseUrl === "string" && baseUrl.trim() !== "";
+  const validation = validateByokBaseUrl(hasCustomBase ? baseUrl : def.baseURL, provider);
+  if (!validation.ok) {
+    return {
+      ok: false,
+      message:
+        provider === "ollama"
+          ? "That provider address is not allowed. Use a localhost Ollama address or a public https tunnel URL."
+          : "That provider address is not allowed. Use the provider's public https address.",
+    };
+  }
+  const base = validation.url;
+  const host = new URL(base).hostname;
+  if (!isIpLiteral(host) && (await hostnameResolvesToPrivate(host))) {
+    return { ok: false, message: "That provider address is not allowed. Use the provider's public https address." };
+  }
   try {
     const res = await fetch(`${base}/models`, {
       headers: key ? { Authorization: `Bearer ${key}` } : {},
       signal: AbortSignal.timeout(8000),
+      redirect: "manual",
     });
+    // Drain nothing, trust nothing: the body is never read or returned,
+    // and every non-2xx (including a 3xx we refuse to follow) collapses
+    // to the same generic failure.
     if (res.ok) return { ok: true, message: "Key works. The provider accepted it." };
-    if (res.status === 401 || res.status === 403)
-      return { ok: false, message: "The provider rejected this key. Check it and try again." };
-    return { ok: false, message: `The provider answered ${res.status}. Try again in a moment.` };
+    return { ok: false, message: TEST_FAILED_MESSAGE };
   } catch {
     return {
       ok: false,
       message:
         provider === "ollama"
-          ? "Could not reach that Ollama address from our server. A localhost address only works through a tunnel URL (see the guide)."
-          : "Could not reach the provider. Try again in a moment.",
+          ? "Key test failed. A localhost Ollama address only works from our server through a tunnel URL (see the guide)."
+          : TEST_FAILED_MESSAGE,
     };
   }
 }

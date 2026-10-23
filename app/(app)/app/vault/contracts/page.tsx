@@ -9,6 +9,9 @@ import { MIGRATION_NOTICE } from "@/lib/vault/api";
 import { getSection } from "@/lib/ia";
 import { Badge, EmptyState, Notice, PageHeader, SubNav, type BadgeTone } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
+import { ContractSendsPanel } from "@/components/vault/ContractSendsPanel";
+import { listContractSends } from "@/lib/contracts/sends";
+import { isESignConfigured } from "@/lib/contracts/provider";
 
 export const metadata: Metadata = {
   title: "Contracts · The Artist Vault",
@@ -31,6 +34,7 @@ export default async function ContractsPage({ searchParams }: { searchParams: { 
   const { userId } = await loadRecordForPage();
   const section = getSection("vault");
   const { contracts, ready } = userId ? await listArtistContracts(createServiceClient(), userId) : { contracts: [], ready: false };
+  const { sends } = userId ? await listContractSends(userId) : { sends: [] };
   const filter = (Object.keys(STATUS_LABELS) as ContractStatus[]).find((s) => s === searchParams.status) ?? null;
   const visible = contracts.filter((c) => (filter ? c.status === filter : c.status !== "archived"));
   const counts = contracts.reduce<Record<string, number>>((acc, c) => ({ ...acc, [c.status]: (acc[c.status] ?? 0) + 1 }), {});
@@ -124,6 +128,8 @@ export default async function ContractsPage({ searchParams }: { searchParams: { 
           ))}
         </ul>
       )}
+
+      {userId && <ContractSendsPanel sends={sends} sendingAvailable={isESignConfigured()} />}
 
       <p className="flex items-start gap-2 text-sm text-ink-soft">
         <LockKey className="mt-0.5 h-4 w-4 shrink-0 text-success" weight="fill" />
