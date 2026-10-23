@@ -18,8 +18,9 @@ import {
 } from "@phosphor-icons/react";
 import { GetOfficialCta } from "@/components/official/GetOfficialCta";
 import { trackFunnel } from "@/lib/analytics/funnel";
+import { INTAKE_ASKED, INTAKE_SHORT, INTAKE_WIZARD_STORAGE_KEY, allIntakeAskedAnswered } from "@/lib/intake";
 
-const STORAGE_KEY = "artispreneur.intake.v1";
+const STORAGE_KEY = INTAKE_WIZARD_STORAGE_KEY;
 const PENDING_KEY = "artispreneur.intake.pendingSave.v1";
 const VIDEO_ID = "WoRdoyFeY1o";
 const VIDEO_TITLE = "Artispreneur Onboarding & Artist Business Operating System Tour";
@@ -139,20 +140,12 @@ function chipsFor(q: IntakeQuestion): string[] {
   return q.chips.includes("Something else") ? q.chips : [...q.chips, "Other…"];
 }
 
-/**
- * Short-intake pilot (NEXT_PUBLIC_INTAKE_SHORT=1): ask 5 questions and let
- * Artie collect PRO/EPK/bottleneck in chat later. The roadmap builder treats
- * unasked answers as unknown and skips the moves that depend on them - no
- * invented output, same plan semantics for what is asked.
- */
-const SHORT = process.env.NEXT_PUBLIC_INTAKE_SHORT === "1";
-/** Indexes into QUESTIONS, in ask order. */
-const ASKED: readonly number[] = SHORT ? [0, 1, 2, 3, 6] : [0, 1, 2, 3, 4, 5, 6, 7];
+// Short-intake pilot: SHORT/ASKED/completion live in lib/intake so the
+// wizard and the nudge layer cannot drift apart.
+const SHORT = INTAKE_SHORT;
+const ASKED = INTAKE_ASKED;
 const TOTAL = ASKED.length;
-
-function allAskedAnswered(a: string[]): boolean {
-  return ASKED.every((i) => Boolean(a[i]));
-}
+const allAskedAnswered = allIntakeAskedAnswered;
 
 function emptyAnswers(): string[] {
   return new Array<string>(QUESTIONS.length).fill("");

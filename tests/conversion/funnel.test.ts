@@ -4,11 +4,23 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 test("short intake asks 5 questions and keeps the #1-goal question (index 6)", () => {
+  // Single source of truth lives in lib/intake (shared by wizard + nudges).
+  const lib = readFileSync("lib/intake.ts", "utf8");
+  assert.match(lib, /INTAKE_ASKED: readonly number\[\] = INTAKE_SHORT \? \[0, 1, 2, 3, 6\]/);
+  assert.match(lib, /allIntakeAskedAnswered/);
   const src = readFileSync("components/intake/IntakeWizard.tsx", "utf8");
-  assert.match(src, /ASKED: readonly number\[\] = SHORT \? \[0, 1, 2, 3, 6\]/);
-  assert.match(src, /allAskedAnswered/);
+  assert.match(src, /INTAKE_ASKED/);
   // Unasked fields are marked honestly in the agent brief, never invented.
   assert.match(src, /not asked yet \(short intake\)/);
+});
+
+test("Artie tips: intake-start tips are suppressed once intake is complete", () => {
+  const src = readFileSync("components/nudges/ArtieNudges.tsx", "utf8");
+  assert.match(src, /INTAKE_WIZARD_STORAGE_KEY/);
+  assert.match(src, /tip\.ctaHref === "\/intake"/);
+  // Checked both before scheduling the dwell timer and again when it fires,
+  // so finishing the questions mid-dwell never shows a backwards tip.
+  assert.equal((src.match(/isIntakeStartTip\(candidate\) && intakeComplete\(\)/g) ?? []).length, 2);
 });
 
 test("OAuth route: disabled deployment answers 503 honestly (no fake readiness)", async () => {

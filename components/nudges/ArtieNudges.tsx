@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { INTAKE_WIZARD_STORAGE_KEY, allIntakeAskedAnswered } from "@/lib/intake";
 
 /**
  * Artie tips: lightweight proactive help based on what the visitor is
@@ -116,6 +117,31 @@ function tipFor(pathname: string, state: SessionState): Tip | null {
 // CTA or the heading on mobile, so suppression is the honest fix.
 const AUTH_PATH_PREFIXES = ["/signup", "/login"];
 
+/**
+ * True when this browser has a completed intake saved. Tips whose CTA sends
+ * the visitor back into the intake ("Start the questions", "Get my free
+ * plan") are backwards once the roadmap exists, so they are suppressed from
+ * that point on. Checked again when a dwell timer fires: a visitor who
+ * finishes the questions while a tip is pending must never see it.
+ * Anonymous-flow check only; a signed-in artist on a second device restores
+ * from the account and is out of scope for this session-only layer.
+ */
+function intakeComplete(): boolean {
+  try {
+    const raw = window.localStorage.getItem(INTAKE_WIZARD_STORAGE_KEY);
+    if (!raw) return false;
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) && allIntakeAskedAnswered(parsed as string[]);
+  } catch {
+    return false;
+  }
+}
+
+/** Tips that route into the intake; pointless or backwards once it is done. */
+function isIntakeStartTip(tip: Tip): boolean {
+  return tip.ctaHref === "/intake";
+}
+
 export function ArtieNudges() {
   const pathname = usePathname() ?? "/";
   const [tip, setTip] = useState<Tip | null>(null);
@@ -129,10 +155,12 @@ export function ArtieNudges() {
 
     const candidate = tipFor(pathname, state);
     if (!candidate) { setTip(null); return; }
+    if (isIntakeStartTip(candidate) && intakeComplete()) { setTip(null); return; }
 
     const show = () => {
       const fresh = loadState();
       if (fresh.shown.length >= 2 || fresh.shown.includes(candidate.id) || fresh.dismissed.includes(candidate.id)) return;
+      if (isIntakeStartTip(candidate) && intakeComplete()) return;
       fresh.shown.push(candidate.id);
       saveState(fresh);
       setTip(candidate);
