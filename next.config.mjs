@@ -8,6 +8,9 @@
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Dev-only preview pages (/dev-preview) set DEV_PREVIEW_NOSTRICT=1 to disable
+  // strict-mode double effects so proactive UI states can be screenshotted.
+  reactStrictMode: process.env.DEV_PREVIEW_NOSTRICT === "1" ? false : true,
   experimental: {
     // Enables instrumentation.ts register() at server boot (Next 14).
     // Used for central env validation (lib/env.ts) and tracing.

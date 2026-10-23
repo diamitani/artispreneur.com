@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{font-family:Georgia,serif;background:#faf7f2;margin:0;padding:32px;color:#1c1917}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:17px;margin:24px 0 8px;color:#9f1239}
+.note{font-family:system-ui;font-size:13px;color:#57534e;max-width:900px}
+.row{display:flex;gap:28px;margin-top:14px;flex-wrap:wrap}
+.phone{width:280px;border:1px solid #d6d3d1;border-radius:18px;background:#fff;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.phone h3{font-size:16px;margin:0 0 10px}
+.q{border:1px solid #e7e5e4;border-radius:10px;padding:9px;margin:8px 0;font-family:system-ui;font-size:13px}
+.btn{display:block;text-align:center;background:#9f1239;color:#fff;border-radius:8px;padding:10px;margin-top:12px;font-family:system-ui;font-size:14px;font-weight:600}
+.btn.g{background:#fff;color:#1c1917;border:1px solid #d6d3d1}
+.small{font-family:system-ui;font-size:11px;color:#78716c;margin-top:8px}
+.tag{display:inline-block;font-family:system-ui;font-size:10px;background:#fee2e2;color:#9f1239;border-radius:6px;padding:2px 6px;margin-bottom:8px}
+.strike{text-decoration:line-through;color:#a8a29e}
+.plan{border-left:3px solid #9f1239;padding-left:10px;margin:10px 0;font-family:system-ui;font-size:13px}
+</style></head><body>
+<h1>Conversion redesign preview (proposal, not implemented in product)</h1>
+<p class="note">Current funnel: homepage → 11 one-at-a-time intake questions → email/password signup → app. Proposed: show value first, cut questions, remove password friction. Denominator note: visitor→signup benchmark 13.3% (FirstPageSage, 86 SaaS); Patrick's 10% target is at/under benchmark, 20% above.</p>
+<h2>1. Intake: 11 questions → 5 (the rest asked by Artie later)</h2>
+<div class="row">
+<div class="phone"><span class="tag">TODAY</span><h3>Question 3 of 11</h3><div class="q">What is your artist name?</div><div class="q">What genre?</div><div class="q strike">Biggest goal this year?</div><div class="q strike">Release frequency?</div><div class="q strike">Team members?</div><div class="q strike">Social links?</div><div class="q strike">Biggest challenge?</div><div class="q strike">Monthly budget?</div><div class="q strike">…3 more</div><div class="small">Every extra screen loses visitors before they ever see the product.</div></div>
+<div class="phone"><span class="tag">PROPOSED</span><h3>Question 3 of 5</h3><div class="q">Artist name</div><div class="q">Genre</div><div class="q">Biggest goal this year</div><div class="q">Where are you stuck?</div><div class="q">Release plans</div><div class="btn">See my free plan →</div><div class="small">5 questions ≈ 90 seconds. Everything else: Artie asks in chat once value is proven.</div></div>
+</div>
+<h2>2. Value before the signup wall: plan preview</h2>
+<div class="row">
+<div class="phone"><span class="tag">TODAY</span><h3>Sign up to continue</h3><div class="q">Email address</div><div class="q">Password</div><div class="btn">Create account</div><div class="small">No Google login. Password setup is the #1 drop-off point; visitor has seen nothing yet.</div></div>
+<div class="phone"><span class="tag">PROPOSED</span><h3>Your first plan is ready</h3><div class="plan">1. Register your artist name (this week)</div><div class="plan">2. Build your press kit</div><div class="plan">3. Pitch 5 blogs from the directory</div><div class="btn">Save my plan — Continue with Google</div><div class="btn g">Continue with email</div><div class="small">Preview first, account only to save. One-tap OAuth removes the password.</div></div>
+</div>
+<h2>3. Signup: add Google OAuth</h2>
+<div class="row">
+<div class="phone"><span class="tag">TODAY</span><h3>Create account</h3><div class="q">Email</div><div class="q">Password</div><div class="q">Confirm password</div><div class="btn">Sign up</div></div>
+<div class="phone"><span class="tag">PROPOSED</span><h3>Create account</h3><div class="btn g">Continue with Google</div><div class="small" style="text-align:center">or</div><div class="q">Email</div><div class="q">Password</div><div class="btn">Sign up with email</div><div class="small">Supabase Google provider: config only, no new backend. Implementation: ~1 day incl. testing.</div></div>
+</div>
+<p class="note" style="margin-top:20px">Measurement first: PostHog (code exists, needs a key) on intake_step / signup_start / signup_complete / plan_preview_shown before rolling out, so 10% vs 20% is measured, not guessed. Rollout order: (0) analytics, (1) OAuth button, (2) plan preview, (3) intake cut — each behind a flag, ship one at a time.</p>
+</body></html>

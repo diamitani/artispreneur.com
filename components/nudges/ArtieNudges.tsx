@@ -29,7 +29,8 @@ interface Tip {
   pageViewTrigger: number;
 }
 
-const DWELL_MS = 35_000;
+// Tunable without a deploy; the 2000ms floor only exists for dev previews.
+const DWELL_MS = Math.max(2_000, Number(process.env.NEXT_PUBLIC_ARTIE_TIP_DWELL_MS ?? 35_000) || 35_000);
 const SESSION_KEY = "artie_tips_v1";
 
 const TIPS: Tip[] = [
