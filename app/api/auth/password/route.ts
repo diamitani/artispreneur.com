@@ -14,12 +14,17 @@ import { cookies } from "next/headers";
  *   confirmation, no session is returned and the client should show a
  *   "check your inbox" notice instead of redirecting.
  */
-const BodySchema = z.object({
-  email: z.string().email("Enter a valid email address."),
-  password: z.string().min(6, "Password must be at least 6 characters."),
-  mode: z.enum(["signin", "signup"]),
-  next: z.string().startsWith("/").max(200).optional(),
-});
+const BodySchema = z
+  .object({
+    email: z.string().email("Enter a valid email address."),
+    password: z.string().min(6, "Password must be at least 6 characters.").optional(),
+    mode: z.enum(["signin", "signup", "magic"]),
+    next: z.string().startsWith("/").max(200).optional(),
+  })
+  .refine((b) => b.mode === "magic" || Boolean(b.password), {
+    message: "Password is required.",
+    path: ["password"],
+  });
 
 function safeNext(value: string | undefined, fallback = "/app/home"): string {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
@@ -52,7 +57,8 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { email, password, mode } = parsed.data;
+  const { email, mode } = parsed.data;
+  const password = parsed.data.password ?? "";
   const next = safeNext(parsed.data.next, mode === "signup" ? "/intake" : "/app/home");
 
   try {
@@ -70,6 +76,22 @@ export async function POST(req: NextRequest) {
         },
       },
     );
+
+    if (mode === "magic") {
+      // Passwordless: Supabase emails a one-time sign-in link. New visitors
+      // get an account created by the same link (shouldCreateUser), so this
+      // doubles as the lowest-friction signup path.
+      const linkUrl = new URL("/auth/callback", req.nextUrl.origin);
+      linkUrl.searchParams.set("next", next);
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: linkUrl.toString(), shouldCreateUser: true },
+      });
+      if (error) {
+        return NextResponse.json({ error: error.message }, { status: 400 });
+      }
+      return NextResponse.json({ ok: true, magicSent: true });
+    }
 
     if (mode === "signup") {
       const confirmationUrl = new URL("/auth/callback", req.nextUrl.origin);

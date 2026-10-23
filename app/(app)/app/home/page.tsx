@@ -17,6 +17,7 @@ import { buildHq, type HqAction } from "@/lib/label/hq";
 import { submissionFromRow, type ArtistSubmission } from "@/lib/submissions";
 import { LabelHq } from "@/components/label/LabelHq";
 import { OnboardingChecklist } from "@/components/home/OnboardingChecklist";
+import { FreeMessagesPanel } from "@/components/home/FreeMessagesPanel";
 
 
 export const metadata: Metadata = {
@@ -90,6 +91,9 @@ export default async function HomePage() {
 
       {/* 5-Step Foundation Checklist */}
       <OnboardingChecklist roadmap={roadmap} artistName={artistName} />
+
+      {/* Visible free-message counter (20/day) + BYOK escape hatch */}
+      <FreeMessagesPanel />
 
       <div className="grid gap-3 sm:grid-cols-3">
         <StatTile value={`${doneCount} of ${view.foundation.length}`} label="foundation steps done" />

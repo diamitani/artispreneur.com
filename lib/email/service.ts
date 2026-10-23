@@ -44,7 +44,7 @@ interface SendEmailParams {
   tags?: Array<{ name: string; value: string }>;
 }
 
-async function sendEmail(params: SendEmailParams): Promise<{ success: boolean; id?: string }> {
+export async function sendEmail(params: SendEmailParams): Promise<{ success: boolean; id?: string }> {
   const resend = getResend();
   if (!resend) {
     console.warn("[email] Resend not configured — skipping:", params.subject);

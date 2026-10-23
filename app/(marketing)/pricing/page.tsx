@@ -38,7 +38,7 @@ const FAQS = [
   },
   {
     q: "What are token costs?",
-    a: "Running AI costs tokens, and that usage is billed on top of your subscription — itemized on your invoice. Your subscription covers the platform; the tokens your runs actually burn are billed separately. Typical artist usage runs a few dollars a month.",
+    a: "The free plan includes 20 assistant messages a day on free models, and it never touches a card. Add your own free AI key (Gemini, OpenRouter and others, see /free-ai-key) and chats are unlimited at no cost. On paid plans, your subscription covers the platform; any heavy assistant usage beyond your plan allowance is itemized in your account, so you always see it before anything is charged.",
   },
   {
     q: "Can I get a refund?",

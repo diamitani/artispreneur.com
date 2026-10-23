@@ -55,13 +55,25 @@ export async function GET(req: Request) {
       { authed: Boolean(user) },
     );
 
-    return NextResponse.json({
-      tier_applied,
-      total: page.total,
-      limit: Math.min(Math.max(page.results.length, 0), 100),
-      offset: Math.max(parseInt(params.get("offset") ?? "0", 10) || 0, 0),
-      results: page.results,
-    });
+    return NextResponse.json(
+      {
+        tier_applied,
+        total: page.total,
+        limit: Math.min(Math.max(page.results.length, 0), 100),
+        offset: Math.max(parseInt(params.get("offset") ?? "0", 10) || 0, 0),
+        results: page.results,
+      },
+      {
+        // Public browse results are identical for every anonymous visitor:
+        // let the CDN absorb repeat searches instead of re-running the query
+        // (the /directory page measured 7.25s cold). Signed-in responses
+        // carry contact data and stay private/uncached.
+        headers:
+          tier_applied === "public"
+            ? { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" }
+            : { "Cache-Control": "private, no-store" },
+      },
+    );
   } catch (err) {
     const message = err instanceof Error ? err.message : "Directory query failed";
     return NextResponse.json({ error: message }, { status: 502 });

@@ -537,7 +537,7 @@ export const FREE_PACKAGE_STEPS: FreePackageStep[] = [
 
 export const TAGLINE = "Art Means Business.";
 /** Plain-language hero for independent artists (no AI/SaaS jargon up front). */
-export const HERO_HEADLINE = "Your music career, organized in one place.";
+export const HERO_HEADLINE = "Get your music career organized, and your first task done, this week.";
 /** Founder lock (AP-QW-1) — updated per new design mockup. */
 export const HERO_SUBHEAD =
   "Artispreneur empowers artists to become entrepreneurs. We equip you with a custom AI Manager to help you navigate the music industry and a Label workspace to organize your work and generate income off your assets.";

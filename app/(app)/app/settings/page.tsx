@@ -85,6 +85,18 @@ export default async function SettingsPage({ searchParams }: { searchParams?: { 
           </a>
         </section>
 
+        <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
+          <h2 className="font-display text-lg">Your AI keys</h2>
+          <p className="mt-2 text-sm text-ink-soft">
+            Add your own free AI key (Gemini, OpenRouter, Groq and more) and Ask Artie runs on it with no daily message cap.
+            Keys are encrypted at rest and never shown again after saving. Step-by-step guide:{" "}
+            <Link href="/free-ai-key" className="underline">how to get a free AI key</Link>.
+          </p>
+          <Link href="/app/settings/keys" className="mt-4 inline-block rounded-ap border border-brand px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white">
+            Manage AI keys
+          </Link>
+        </section>
+
         <CreditsCard justPurchased={searchParams?.purchase === "success"} />
         {process.env.ARTISPRENEUR_AI_PLANS_ENABLED === "true" && process.env.ARTISPRENEUR_CREDITS_ENABLED !== "true" && <AiPlansCard />}
         {process.env.ARTISPRENEUR_BYOK_ENABLED === "true" && <div id="byok"><ByokCard /><AgentPilot /></div>}

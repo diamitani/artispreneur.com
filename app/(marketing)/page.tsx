@@ -26,6 +26,7 @@ import { GetOfficialCta } from "@/components/official/GetOfficialCta";
 import { ContractsSection } from "@/components/marketing/ContractsSection";
 import { AcademySpotlightSection } from "@/components/marketing/AcademySpotlightSection";
 import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
+import { TryArtie } from "@/components/marketing/TryArtie";
 
 /**
  * Marketing homepage — Design System v2 ("Laurel") + IA v2 ("Artist Record").
@@ -44,7 +45,7 @@ const TRUST = [
 ];
 
 const LOOP = [
-  { n: "01", icon: IdentificationCard, title: "Tell us about your music", body: "Answer 11 quick questions: who you are, what you’ve released, what you want next. This becomes your artist profile." },
+  { n: "01", icon: IdentificationCard, title: "Tell us about your music", body: "Answer 3 quick questions to see your plan preview, then a few more to finish your artist profile: who you are, what you’ve released, what you want next." },
   { n: "02", icon: ListChecks, title: "Get your to-do list", body: "We put the next steps in order: register your songs, make a press kit, set up your business. No guessing what comes first." },
   { n: "03", icon: Robot, title: "Get help doing it", body: "Pick a task. Your assistant writes the first draft using your info. You read it, change it, and approve it." },
   { n: "04", icon: ShareNetwork, title: "Keep it all in one place", body: "Save your outputs in your workspace. Download HTML or use browser Save as PDF when available. Review older outputs after changing your source facts." },
@@ -70,16 +71,16 @@ export default function MarketingHome() {
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
               Artispreneur helps artists become entrepreneurs. Built for independent artists, producers and songwriters. We provide a dedicated workspace for your music business and an AI team to help you grow.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/intake" size="lg">
-                Get my free career plan <ArrowRight className="h-4 w-4" />
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <ButtonLink href="/quiz" size="lg">
+                Start free — get your artist plan <ArrowRight className="h-4 w-4" />
               </ButtonLink>
-              <ButtonLink href="/#how" size="lg" variant="secondary">
-                See how it works
-              </ButtonLink>
+              <Link href="#try" className="text-sm font-semibold text-brand hover:underline">
+                Or try the assistant first, no signup
+              </Link>
             </div>
             <p className="mt-4 text-sm text-ink-faint">
-              Answer 11 quick questions and get a step-by-step to-do list for your music career. Free. No card needed.
+              Free, no credit card. Includes 20 free assistant messages a day, and a step-by-step plan built from 3 quick questions.
             </p>
           </div>
 
@@ -113,6 +114,13 @@ export default function MarketingHome() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ───────────────────────── Try Artie (ungated first value) ───────────────────────── */}
+      <section id="try" className="scroll-mt-20 border-t border-line">
+        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+          <TryArtie />
         </div>
       </section>
 
@@ -357,7 +365,7 @@ export default function MarketingHome() {
           </div>
           <div className="mt-12 grid gap-4 lg:grid-cols-3">
             {[
-              { name: "Free", price: "$0", per: "forever", body: "Your artist profile, the step-by-step business setup guide, Directory contacts and CSV, and Academy previews.", cta: "Start free", href: "/intake", featured: false },
+              { name: "Free", price: "$0", per: "forever", body: "Your artist profile, the step-by-step business setup guide, Directory contacts and CSV, Academy previews, and 20 assistant messages a day on free models. Unlimited assistant chats when you add your own free AI key.", cta: "Start free", href: "/quiz", featured: false },
               { name: "All-Access", price: allAccess, per: "per month", body: "All seven assistants, 5× more assistant use, contact list downloads and the full Academy.", cta: "Get All-Access", href: "/pricing", featured: true },
               { name: "Label", price: "Planned", per: "not available for purchase", body: "Multi-artist context, team roles and roster analytics are planned. Current label prompts prepare drafts for a single operator.", cta: "View workflow", href: "/for-managers", featured: false },
             ].map((p) => (
@@ -374,7 +382,7 @@ export default function MarketingHome() {
             ))}
           </div>
           <p className="mt-6 text-center text-sm text-ink-faint">
-            Assistant usage is billed separately on paid plans. <Link href="/pricing" className="font-semibold text-brand hover:underline">See full pricing</Link>
+            Free includes 20 assistant messages a day. Paid plans show any extra usage itemized before you are charged. <Link href="/pricing" className="font-semibold text-brand hover:underline">See full pricing</Link>
           </p>
         </div>
       </section>
@@ -387,15 +395,15 @@ export default function MarketingHome() {
             Your music deserves a business behind it.
           </h2>
           <p className="mt-4 max-w-xl text-lg text-[#e9e4da]">
-            Answer 11 quick questions. Get a step-by-step plan and finish your first task today.
+            Answer 3 quick questions. Get a step-by-step plan and finish your first task today.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/intake" size="lg" variant="gold">
-              Get my free career plan
+          <div className="mt-8 flex flex-col items-center gap-4">
+            <ButtonLink href="/quiz" size="lg" variant="gold">
+              Start free — get your artist plan
             </ButtonLink>
-            <ButtonLink href="/login" size="lg" variant="secondary" className="border-transparent">
-              Log in
-            </ButtonLink>
+            <Link href="/login" className="text-sm font-semibold text-[#e9e4da] underline underline-offset-4 hover:text-white">
+              Already have an account? Log in
+            </Link>
           </div>
         </div>
       </section>

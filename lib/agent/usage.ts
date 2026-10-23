@@ -5,15 +5,17 @@
  */
 import type { Tier } from "@/lib/tiers";
 
-export const FREE_DAILY_MESSAGES = 7;
+export const FREE_DAILY_MESSAGES = 20;
 /** Show the "running low" warning at this many left. */
 export const LOW_MESSAGES_WARNING = 2;
 /**
- * Token safety net for free chat. Each message reserves 20K tokens, so the
- * old 100K budget ran out at ~6 messages. This keeps 7 reachable while still
- * capping spend; the message count is the real limit.
+ * Token safety net for free chat. Free turns now run on the free pool
+ * (lib/ai/free-pool.ts), never the paid gateway, so this backstop only
+ * guards the legacy budget path if it is ever re-enabled for free users.
+ * 20 messages must stay reachable: at a 20K reserve per message the floor
+ * is 400K. The message count is the real limit.
  */
-export const FREE_CHAT_TOKEN_BACKSTOP = 250_000;
+export const FREE_CHAT_TOKEN_BACKSTOP = 400_000;
 
 export function messageLimitFor(tier: Tier | string | null | undefined): number | null {
   return !tier || tier === "free" ? FREE_DAILY_MESSAGES : null;
@@ -58,5 +60,5 @@ export function usageLine(u: ChatUsage): string {
 
 /** The limit card text (client renders it with the local reset time). */
 export function limitMessage(u: Pick<ChatUsage, "limit" | "resetsAt">, now = new Date(), timeZone?: string): string {
-  return `You've used all ${u.limit} of today's free Ask Artie messages. They reset ${formatReset(u.resetsAt, now, timeZone)} (your time). Upgrade for a much bigger daily allowance, or add your own AI key.`;
+  return `You've used all ${u.limit} of today's free Ask Artie messages. They reset ${formatReset(u.resetsAt, now, timeZone)} (your time). Add your own free AI key for unlimited messages, or upgrade for a much bigger daily allowance.`;
 }

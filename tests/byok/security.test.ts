@@ -29,9 +29,9 @@ test("ciphertext is service-role only and claims are owner/run bound", () => {
 });
 test("BYOK cannot call paid helpers or silently fall back after a key failure", () => {
  const chat=readFileSync("app/api/chat/route.ts","utf8");
- assert.match(chat,/lastUser && !credential/);assert.match(chat,/credential \? retrieveKeyword : retrieve/);
- // BYOK gets only the cost-free tool set: no sandbox, computer use, video, AI ingest or metered app actions.
- assert.match(chat,/tools: credential \? byokTools : tools/);
+ assert.match(chat,/lastUser && !onOwnKey && !isFreeTier/);assert.match(chat,/credential \|\| byokSecret \|\| isFreeTier \? retrieveKeyword : retrieve/);
+ // BYOK (and free-pool) turns get only the cost-free tool set: no sandbox, computer use, video, AI ingest or metered app actions.
+ assert.match(chat,/tools: onOwnKey \|\| isFreeTier \? byokTools : tools/);
  const free=chat.slice(chat.indexOf("function costFreeTools("), chat.indexOf("interface IncomingMessage"));
  for (const paid of ["SANDBOX_COMPILER_TOOL_NAME","COMPUTER_USE_TOOL_NAME","VIDEO_TOOL_NAME","CATALOGUE_INGEST_TOOL_NAME","RUN_APP_ACTION_TOOL_NAME","FIND_APP_ACTIONS_TOOL_NAME"]) assert.ok(!free.includes(paid), paid);
  assert.match(free,/createDocumentTool\(desk, gate, \{ costFree: true \}\)/);
@@ -40,7 +40,7 @@ test("BYOK cannot call paid helpers or silently fall back after a key failure", 
  assert.equal((tools.match(/if \(!opts\.costFree\) try \{\n\s+const \{ evaluateDeliverableQuality \}/g) ?? []).length, 2, "paid quality checks are skipped in cost-free mode");
  const store=readFileSync("lib/ai/user-key.ts","utf8");assert.match(store,/if \(error\) throw/);
  // BYOK turns never reserve or settle Artispreneur budget or credits.
- assert.match(chat,/if \(credential \|\| settled\) return;/);
+ assert.match(chat,/if \(credential \|\| byokSecret \|\| isFreeTier \|\| settled\) return;/);
 });
 test("AI plans preserve approved amounts and disclose bounded fair use",()=>{
  assert.equal(AI_PLANS['ai-regular'].amountCents,1999);assert.equal(AI_PLANS['ai-unlimited'].amountCents,19900);

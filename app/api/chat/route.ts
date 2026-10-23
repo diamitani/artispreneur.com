@@ -75,8 +75,13 @@ import { buildAccountContext } from "@/lib/agent/account-context";
 import { loadArtistState } from "@/lib/roadmap-server";
 import { listPendingProposals } from "@/lib/agent/proposals";
 import { recentHistory } from "@/lib/agent/history";
-import { FREE_CHAT_TOKEN_BACKSTOP, messageLimitFor, nextUtcMidnight } from "@/lib/agent/usage";
+import { messageLimitFor, nextUtcMidnight } from "@/lib/agent/usage";
 import { refundChatMessage, reserveChatMessage } from "@/lib/agent/usage-server";
+import { scoreRequest } from "@/lib/model-router";
+import { getFreePoolRoute } from "@/lib/ai/free-pool";
+import { buildByokModel, getPreferredByokKey } from "@/lib/byok";
+import { anonIdFor, refundAnonTrial, reserveAnonTrial } from "@/lib/chat-quota";
+import { takeToken } from "@/lib/rate-limit";
 import { creditsEnabled } from "@/lib/credits/server";
 import { tierDisplayName } from "@/lib/tiers";
 import {
@@ -146,25 +151,140 @@ function dailyLimitResponse(limit: number | null) {
         ? `You've used all ${limit} of today's free Ask Artie messages.`
         : "You've reached today's fair-use allowance for your plan.",
       code: "daily_limit",
+      // Spec alias fields for the free cap (the adapter renders both codes).
+      messagesUsed: limit,
+      byokUrl: "/app/settings/keys",
+      upgradeUrl: "/pricing",
+      guideUrl: "/free-ai-key",
       limit,
       resetsAt: nextUtcMidnight().toISOString(),
       actions: [
+        { label: "Add your own free AI key", href: "/free-ai-key" },
         { label: "See plans", href: "/pricing" },
-        { label: "Add your own AI key", href: "/app/settings?tab=credits#byok" },
       ],
     },
     { status: 429 },
   );
 }
 
+/** Free pool unavailable: honest, structured, and never a paid-gateway fallback. */
+function freePoolUnavailableResponse() {
+  return NextResponse.json(
+    {
+      error:
+        "The free assistant is paused because no free model is configured right now. Add your own free AI key to keep going, it takes about two minutes, or try again later.",
+      code: "FREE_POOL_UNAVAILABLE",
+      byokUrl: "/app/settings/keys",
+      guideUrl: "/free-ai-key",
+      upgradeUrl: "/pricing",
+    },
+    { status: 503, headers: { "Cache-Control": "no-store" } },
+  );
+}
+
+const TRIAL_SYSTEM = `You are Artie, the Artispreneur assistant for independent music artists. This is a short no-signup trial, so you have no tools and no access to the artist's account. Be specific and useful: real steps, real numbers, platform-aware advice. Never invent facts about this artist; ask for anything material you do not know. Keep it tight. At the end, add one short line noting that a free Artispreneur account saves this work and includes 20 free messages a day.`;
+
 export async function POST(req: NextRequest) {
+  // Body first: the anonymous trial branch needs the messages before auth.
+  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; anonTrial?: unknown };
+  try {
+    body = (await req.json()) as typeof body;
+  } catch {
+    return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 });
+  }
+  const cleanMessages = (body.messages ?? [])
+    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+    .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
+
   // --- Phase 0 hardening: auth + rate limits + per-user budget ---
   const user = await getRequestUser();
   if (!user) {
-    return NextResponse.json(
-      { error: "Authentication required. Sign in to use Artispreneur chat." },
-      { status: 401 },
-    );
+    // Anonymous trial: 3 messages/day per hashed IP, free pool ONLY, no
+    // tools, no account data. Anything else still requires sign-in.
+    if (body.anonTrial !== true) {
+      return NextResponse.json(
+        { error: "Authentication required. Sign in to use Artispreneur chat." },
+        { status: 401 },
+      );
+    }
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const bucket = await takeToken({ key: `anon-chat:${ip}`, capacity: 10, refillPerSecond: 10 / 3600 });
+    if (!bucket.allowed) {
+      return NextResponse.json({ error: "Trial rate limit. Try again in a little while." }, { status: 429, headers: { "Retry-After": String(bucket.retryAfterSeconds) } });
+    }
+    if (cleanMessages.length === 0) {
+      return NextResponse.json({ error: "At least one message is required." }, { status: 400 });
+    }
+    const anonId = anonIdFor(ip, req.headers.get("user-agent") ?? "");
+    const trial = await reserveAnonTrial(anonId);
+    if (!trial.storeOk) {
+      return NextResponse.json(
+        {
+          error: "The free trial is not available right now. Create a free account to use the assistant: 20 free messages a day, no card needed.",
+          code: "FREE_POOL_UNAVAILABLE",
+          signupUrl: "/signup?next=/app/home",
+          guideUrl: "/free-ai-key",
+        },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    if (!trial.allowed) {
+      return NextResponse.json(
+        {
+          error: "That was your 3 free trial messages for today. Create a free account to keep going: 20 free messages a day, and your work is saved.",
+          code: "ANON_TRIAL_CAP",
+          limit: trial.limit,
+          used: trial.used,
+          signupUrl: "/signup?next=/app/home",
+          guideUrl: "/free-ai-key",
+        },
+        { status: 429 },
+      );
+    }
+    const trialScore = scoreRequest({
+      lastUserText: [...cleanMessages].reverse().find((m) => m.role === "user")?.content ?? "",
+      messageCount: cleanMessages.length,
+    });
+    const trialRoute = getFreePoolRoute(trialScore.complexity);
+    if (!trialRoute) {
+      await refundAnonTrial(anonId);
+      return NextResponse.json(
+        {
+          error: "The free trial is paused because no free model is configured right now. A free account plus your own free AI key works any time.",
+          code: "FREE_POOL_UNAVAILABLE",
+          signupUrl: "/signup?next=/app/home",
+          guideUrl: "/free-ai-key",
+        },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    try {
+      const trialResult = streamText({
+        model: trialRoute.model,
+        system: TRIAL_SYSTEM,
+        messages: cleanMessages.slice(-6),
+        maxOutputTokens: 800,
+        onEnd: async ({ usage }) => {
+          await logRun({
+            endpoint: "/api/chat",
+            service: "chat-anon-trial",
+            model: trialRoute.modelId,
+            userId: null,
+            tokensIn: safeTokens(usage?.inputTokens),
+            tokensOut: safeTokens(usage?.outputTokens),
+            status: "complete",
+            inputSummary: { route: trialRoute.provider, costUsd: 0, complexity: trialScore.complexity },
+          });
+        },
+        onError: async () => {
+          await refundAnonTrial(anonId);
+        },
+      });
+      return trialResult.toUIMessageStreamResponse();
+    } catch {
+      await refundAnonTrial(anonId);
+      return NextResponse.json({ error: "The trial could not answer just now. Try again in a moment." }, { status: 502 });
+    }
   }
   const rate = await checkEndpointRateLimit(user.id, "chat");
   if (!rate.allowed) {
@@ -178,6 +298,11 @@ export async function POST(req: NextRequest) {
   let credential;
   try { credential = await getUserKey(user.id); }
   catch { return NextResponse.json({ error: "Your key settings are unavailable. No AI credits were used." }, { status: 503 }); }
+  // Multi-provider BYOK (migration 032 store). A store error here must not
+  // block the artist: fall back to the legacy key, the free pool, or paid.
+  let byokSecret: Awaited<ReturnType<typeof getPreferredByokKey>> = null;
+  try { byokSecret = await getPreferredByokKey(user.id); } catch { byokSecret = null; }
+  const hasOwnKey = Boolean(credential || byokSecret);
   let settled = false;
   let streamFailed = false;
   // Gateway generation ids for this turn; their real cost settles the credit reservation.
@@ -185,7 +310,7 @@ export async function POST(req: NextRequest) {
   // --- Free plan: a daily count of answered messages (failed ones are refunded) ---
   let heldMessage: { sb: SupabaseClient; day: string } | null = null;
   let messageLimit: number | null = null;
-  if (!credential && !creditsEnabled() && isSupabaseConfigured()) {
+  if (!hasOwnKey && !creditsEnabled() && isSupabaseConfigured()) {
     const sb = createServiceClient();
     messageLimit = messageLimitFor(await getTier(sb, user.id).catch(() => "free" as const));
     if (messageLimit) {
@@ -201,11 +326,16 @@ export async function POST(req: NextRequest) {
     heldMessage = null;
     if (held) await refundChatMessage(held.sb, user.id, held.day);
   };
-  const budget: Awaited<ReturnType<typeof reservePaidAi>> = credential
-    ? { allowed: true, storeError: false, needsKey: false }
-    : await reservePaidAi(user.id, CHAT_RESERVE_TOKENS, messageLimit ? { minLimit: FREE_CHAT_TOKEN_BACKSTOP } : {});
+  // Free plan turns run on the free pool (or the artist's own key): no paid
+  // budget reservation is taken for them at all. That is the token fix —
+  // a free message can no longer reserve or settle against the gateway.
+  const isFreeTier = Boolean(messageLimit) && !creditsEnabled();
+  const budget: Awaited<ReturnType<typeof reservePaidAi>> =
+    credential || byokSecret || isFreeTier
+      ? { allowed: true, storeError: false, needsKey: false }
+      : await reservePaidAi(user.id, CHAT_RESERVE_TOKENS, {});
   const settle = async (actual: number) => {
-    if (credential || settled) return;
+    if (credential || byokSecret || isFreeTier || settled) return;
     settled = true;
     if (budget.credits && budget.reservationId) {
       // A turn that failed before any model call cost nothing; otherwise charge the real cost.
@@ -232,19 +362,8 @@ export async function POST(req: NextRequest) {
     return dailyLimitResponse(null);
   }
 
-  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown };
-  try {
-    body = (await req.json()) as typeof body;
-  } catch {
-    await settle(0);
-    await refundMessage();
-    return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 });
-  }
-
   // Restored chats can be long: the model sees the most recent messages only.
-  const messages = recentHistory((body.messages ?? [])
-    .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-    .map((m) => ({ role: m.role as "user" | "assistant", content: m.content })));
+  const messages = recentHistory(cleanMessages);
 
   if (messages.length === 0) {
     await settle(0);
@@ -333,7 +452,7 @@ export async function POST(req: NextRequest) {
   let ragCitations: string[] = [];
   try {
     const deskForRag = deskKind.startsWith("desk:") ? deskKind.slice(5) : null;
-    const hits = await (credential ? retrieveKeyword : retrieve)({
+    const hits = await (credential || byokSecret || isFreeTier ? retrieveKeyword : retrieve)({
       query: lastUserText,
       topK: 6,
       desk: deskForRag,
@@ -352,17 +471,45 @@ export async function POST(req: NextRequest) {
 
   const apiKey = process.env.AI_GATEWAY_API_KEY;
 
-  if (!apiKey && !credential) {
+  if (!apiKey && !credential && !byokSecret && !isFreeTier) {
     await settle(0);
     await refundMessage();
     return NextResponse.json({ error: "AI unavailable. Add your own key in Settings or explicitly select the configured Groq starter pilot." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 
-  // --- Live mode: stream via AI Gateway ---
-  const modelId = credential ? `${credential.provider}/${userModelId(credential)}` : agentModelId();
+  // --- Routing: BYOK first, then the free pool for the free plan, and the
+  // paid gateway ONLY for paid tiers / credit runs. ---
+  const routeScore = scoreRequest({
+    lastUserText,
+    messageCount: messages.length,
+    historyChars: messages.reduce((n, m) => n + m.content.length, 0),
+  });
+  let freeRoute: ReturnType<typeof getFreePoolRoute> = null;
+  let modelId: string;
+  let routedModel: import("ai").LanguageModel;
+  if (byokSecret) {
+    const built = buildByokModel(byokSecret);
+    routedModel = built.model;
+    modelId = built.modelId;
+  } else if (credential) {
+    modelId = `${credential.provider}/${userModelId(credential)}`;
+    routedModel = userModel(credential);
+  } else if (isFreeTier) {
+    freeRoute = getFreePoolRoute(routeScore.complexity);
+    if (!freeRoute) {
+      await refundMessage();
+      return freePoolUnavailableResponse();
+    }
+    routedModel = freeRoute.model;
+    modelId = freeRoute.modelId;
+  } else {
+    modelId = agentModelId();
+    routedModel = paidModel(modelId);
+  }
+  const onOwnKey = Boolean(credential || byokSecret);
   modelIdForBilling = modelId;
   try {
-    const model = credential ? userModel(credential) : paidModel(modelId);
+    const model = routedModel;
     // Directory search is tier-enforced server-side; without Supabase the
     // agent still chats, just without live directory data.
     const toolCtx = await getChatToolContext();
@@ -370,7 +517,7 @@ export async function POST(req: NextRequest) {
     const lastUser = [...messages].reverse().find((m) => m.role === "user");
     
     // TypeSafe AI Integration: Dual-pass evaluation for Department and Skill
-    const [jevResult, skillResult] = lastUser && !credential 
+    const [jevResult, skillResult] = lastUser && !onOwnKey && !isFreeTier
       ? await Promise.all([
           evaluateArtistIntent(lastUser.content, userTier),
           evaluateSkillIntent(lastUser.content)
@@ -446,12 +593,12 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // Artispreneur nothing (database reads/writes, deterministic engines).
     // Tools that spend our money (sandbox, computer use, video render, paid
     // quality checks, AI audio analysis) stay on the credits path only.
-    const byokTools = credential ? costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn }) : {};
+    const byokTools = onOwnKey || isFreeTier ? costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn }) : {};
     const streamOnce = () => streamText({
       model,
-      system: credential ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
+      system: onOwnKey ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : isFreeTier ? `${system}\nFree plan: you are running on a free model. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
       messages,
-      tools: credential ? byokTools : tools,
+      tools: onOwnKey || isFreeTier ? byokTools : tools,
       stopWhen: stepCountIs(10),
       onLanguageModelCallEnd: ({ providerMetadata }) => {
         const id = (providerMetadata?.gateway as { generationId?: unknown } | undefined)?.generationId;
@@ -459,7 +606,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       },
       maxOutputTokens: 1800,
       // Do not export BYOK prompts, headers or credentials via telemetry.
-      telemetry: { functionId: deskKind, isEnabled: !credential },
+      telemetry: { functionId: deskKind, isEnabled: !onOwnKey && !isFreeTier },
       onError: async () => {
         streamFailed = true; /* Keep the token reservation when usage is unknown. */
         await refundMessage();
@@ -481,6 +628,11 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
             messageCount: messages.length,
             stepCount: Array.isArray(steps) ? steps.length : 0,
             ragCitations,
+            route: byokSecret ? "byok-multi" : credential ? "byok-legacy" : freeRoute ? freeRoute.provider : "paid-gateway",
+            provider: modelId.split("/")[0],
+            costUsd: onOwnKey || freeRoute ? 0 : undefined,
+            complexity: routeScore.complexity,
+            toolsDegraded: onOwnKey || isFreeTier ? "cost-free-tools-only" : undefined,
           },
         });
         const actual = knownUsageTotal(streamFailed, usage);
@@ -506,7 +658,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // Langfuse v4 trace attributes: user/session land on every observation in
     // this trace. Paid path only — BYOK calls are never traced (their
     // telemetry stays off above), so wrapping is skipped for credentials.
-    const result = credential
+    const result = onOwnKey || isFreeTier
       ? await streamOnce()
       : await propagateAttributes(
           {
@@ -522,10 +674,10 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       // Best effort: settle whatever already ran. settle() is idempotent with onEnd.
       void settle(generationIds.length ? 1 : 0);
       void refundMessage();
-      return credential ? providerError(error).message : "AI request failed. Try again later.";
+      return onOwnKey ? providerError(error).message : freeRoute ? "The free model could not answer just now. Your message was not counted, try again in a moment." : "AI request failed. Try again later.";
     } });
   } catch (err) {
-    const safe = credential ? providerError(err) : { status: 502, message: "AI request failed. Try again later." };
+    const safe = onOwnKey ? providerError(err) : { status: 502, message: "AI request failed. Try again later." };
     const message = safe.message;
     await logRun({
       endpoint: "/api/chat",

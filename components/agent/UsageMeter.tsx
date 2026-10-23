@@ -6,7 +6,7 @@ import { LOW_MESSAGES_WARNING, formatReset, usageLine, type ChatUsage } from "@/
 import { cn } from "@/lib/utils";
 
 /**
- * The free-plan allowance under the composer: "4 of 7 messages left today",
+ * The free-plan allowance under the composer: "16 of 20 messages left today",
  * an amber warning at 2 left, and a friendly card at 0 with the reset time in
  * the artist's own timezone. Renders nothing for plans without a count.
  */
@@ -27,7 +27,7 @@ export default function UsageMeter({ usage }: { usage: ChatUsage | null }) {
         </p>
         <p className="mt-2 flex flex-wrap gap-3 font-semibold">
           <Link href="/pricing" className="underline underline-offset-2">See plans</Link>
-          <Link href="/app/settings?tab=credits#byok" className="underline underline-offset-2">Add your own AI key</Link>
+          <Link href="/app/settings/keys" className="underline underline-offset-2">Add your own free AI key</Link>
         </p>
       </div>
     );

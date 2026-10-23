@@ -8,15 +8,21 @@ import { useSearchParams } from "next/navigation";
  * so no Supabase key ever ships to the browser. Toggles between sign-in
  * and account creation.
  */
-type Mode = "signin" | "signup";
+type Mode = "signin" | "signup" | "magic";
 
-export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Mode } = {}) {
+const GOOGLE_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
+
+export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Exclude<Mode, "magic"> } = {}) {
   const searchParams = useSearchParams();
   const next =
     searchParams.get("next") ??
     (defaultMode === "signup" ? "/intake" : "/app/home");
   const linkError = searchParams.get("error");
-  const [mode, setMode] = useState<Mode>(defaultMode);
+  // ?mode=signup (used by signup-intent links) opens on account creation.
+  const [mode, setMode] = useState<Mode>(
+    searchParams.get("mode") === "signup" ? "signup" : defaultMode,
+  );
+  const [magicSent, setMagicSent] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [state, setState] = useState<"idle" | "working" | "done" | "error">("idle");
@@ -34,12 +40,17 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Mode } = {
       const res = await fetch("/api/auth/password", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, password, mode, next }),
+        body: JSON.stringify({ email, password: mode === "magic" ? undefined : password, mode, next }),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(body.error ?? "Couldn't sign you in — try again.");
         setState("error");
+        return;
+      }
+      if (body.magicSent) {
+        setMagicSent(true);
+        setState("done");
         return;
       }
       if (body.needsConfirmation) {
@@ -52,6 +63,30 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Mode } = {
       setError("Network error — check your connection and try again.");
       setState("error");
     }
+  }
+
+  if (state === "done" && magicSent) {
+    return (
+      <div className="rounded-ap border border-line bg-card p-6 text-center shadow-ap">
+        <p className="font-display text-xl">Check your inbox.</p>
+        <p className="mt-2 text-sm text-ink-soft">
+          We emailed a sign-in link to{" "}
+          <span className="font-semibold text-ink">{email}</span>. Click it and you are in,
+          no password needed. New here? The same link creates your free account.
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setMode("signin");
+            setMagicSent(false);
+            setState("idle");
+          }}
+          className="mt-4 font-semibold text-brand hover:underline"
+        >
+          Back to sign in →
+        </button>
+      </div>
+    );
   }
 
   if (state === "done" && needsConfirmation) {
@@ -83,25 +118,55 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Mode } = {
     setError("");
   };
 
+  async function googleSignIn() {
+    setError("");
+    try {
+      const { createBrowserClient } = await import("@supabase/ssr");
+      const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+      if (!url || !anon) throw new Error("Google sign-in is not configured.");
+      const supabase = createBrowserClient(url, anon);
+      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo },
+      });
+      if (oauthError) throw oauthError;
+    } catch {
+      setError("Google sign-in could not start. Use email below instead.");
+      setState("error");
+    }
+  }
+
   return (
     <div>
-      <div className="mb-6 grid grid-cols-2 gap-1 rounded-ap border border-line bg-elevated p-1">
-        {(["signin", "signup"] as Mode[]).map((m) => (
+      <div className="mb-6 grid grid-cols-3 gap-1 rounded-ap border border-line bg-elevated p-1">
+        {(["signin", "signup", "magic"] as Mode[]).map((m) => (
           <button
             key={m}
             type="button"
             onClick={() => switchMode(m)}
             aria-pressed={mode === m}
-            className={`rounded-ap px-4 py-2 text-sm font-semibold transition-colors ${
+            className={`rounded-ap px-3 py-2 text-sm font-semibold transition-colors ${
               mode === m
                 ? "bg-card text-ink shadow-ap"
                 : "text-ink-faint hover:text-ink"
             }`}
           >
-            {m === "signin" ? "Sign in" : "Create account"}
+            {m === "signin" ? "Sign in" : m === "signup" ? "Create account" : "Email me a link"}
           </button>
         ))}
       </div>
+
+      {GOOGLE_ENABLED && (
+        <button
+          type="button"
+          onClick={() => void googleSignIn()}
+          className="mb-4 w-full rounded-ap border border-line bg-card px-4 py-3 font-semibold text-ink shadow-ap transition-colors hover:border-ink"
+        >
+          Continue with Google
+        </button>
+      )}
 
       <form
         onSubmit={submit}
@@ -124,25 +189,35 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Mode } = {
           className="w-full rounded-ap border border-line bg-bg px-4 py-3 text-ink placeholder:text-ink-faint focus:border-brand focus:outline-none"
         />
 
-        <label
-          htmlFor="login-password"
-          className="mb-2 mt-4 block text-sm font-semibold text-ink"
-        >
-          Password
-        </label>
-        <input
-          id="login-password"
-          type="password"
-          required
-          minLength={6}
-          autoComplete={mode === "signin" ? "current-password" : "new-password"}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder={
-            mode === "signin" ? "Your password" : "Choose a password (6+ characters)"
-          }
-          className="w-full rounded-ap border border-line bg-bg px-4 py-3 text-ink placeholder:text-ink-faint focus:border-brand focus:outline-none"
-        />
+        {mode !== "magic" && (
+          <>
+            <label
+              htmlFor="login-password"
+              className="mb-2 mt-4 block text-sm font-semibold text-ink"
+            >
+              Password
+            </label>
+            <input
+              id="login-password"
+              type="password"
+              required
+              minLength={6}
+              autoComplete={mode === "signin" ? "current-password" : "new-password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder={
+                mode === "signin" ? "Your password" : "Choose a password (6+ characters)"
+              }
+              className="w-full rounded-ap border border-line bg-bg px-4 py-3 text-ink placeholder:text-ink-faint focus:border-brand focus:outline-none"
+            />
+          </>
+        )}
+        {mode === "magic" && (
+          <p className="mt-4 text-sm text-ink-soft">
+            No password. We email you a one-time link that signs you in, and creates
+            your free account if you are new.
+          </p>
+        )}
 
         {state === "error" && error && (
           <p className="mt-3 text-sm text-brand" role="alert">
@@ -160,12 +235,16 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Mode } = {
           className="mt-4 w-full rounded-ap bg-brand px-4 py-3 font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-60"
         >
           {state === "working"
-            ? mode === "signin"
-              ? "Signing in…"
-              : "Creating account…"
-            : mode === "signin"
-              ? "Sign in"
-              : "Create account"}
+            ? mode === "magic"
+              ? "Sending link…"
+              : mode === "signin"
+                ? "Signing in…"
+                : "Creating account…"
+            : mode === "magic"
+              ? "Email me a sign-in link"
+              : mode === "signin"
+                ? "Sign in"
+                : "Create account"}
         </button>
         <p className="mt-3 text-xs text-ink-faint">
           Your roadmap is free to build. Create an account only to save it and

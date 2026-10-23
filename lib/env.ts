@@ -26,6 +26,16 @@ const EnvSchema = z.object({
   STRIPE_SUBSCRIPTION_PRICE_ID: z.string().min(1).optional(),
   // AI inference
   AI_GATEWAY_API_KEY: z.string().min(1).optional(),
+  // Free pool (the free plan never touches the gateway): a Gemini AI Studio
+  // key and/or an OpenRouter key restricted to :free models. Either suffices.
+  GOOGLE_GENERATIVE_AI_API_KEY: z.string().min(1).optional(),
+  GEMINI_API_KEY: z.string().min(1).optional(),
+  OPENROUTER_API_KEY: z.string().min(1).optional(),
+  // BYOK storage encryption (64 hex chars) + optional Jev routing hints.
+  BYOK_ENCRYPTION_KEY: z.string().min(1).optional(),
+  JEV_ENABLED: z.string().optional(),
+  CRON_SECRET: z.string().min(1).optional(),
+  RESEND_FROM_EMAIL: z.string().min(1).optional(),
   // In-app skill execution (Rostr v2 harness)
   ARTISPRENEUR_HARNESS_ENABLED: z.string().optional(),
   // Transactional email (Phase 3)
@@ -57,6 +67,8 @@ const FEATURE_MAP: Array<{ feature: string; vars: Array<keyof AppEnv> }> = [
   { feature: "supabase", vars: ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"] },
   { feature: "stripe", vars: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"] },
   { feature: "ai_gateway", vars: ["AI_GATEWAY_API_KEY"] },
+  { feature: "free_pool", vars: ["GOOGLE_GENERATIVE_AI_API_KEY"] },
+  { feature: "byok", vars: ["BYOK_ENCRYPTION_KEY"] },
   { feature: "harness", vars: ["ARTISPRENEUR_HARNESS_ENABLED"] },
   { feature: "email", vars: ["RESEND_API_KEY"] },
   { feature: "integrations", vars: ["COMPOSIO_API_KEY"] },
