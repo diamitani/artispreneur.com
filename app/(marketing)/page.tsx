@@ -24,6 +24,7 @@ import { Eyebrow } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
 import { GetOfficialCta } from "@/components/official/GetOfficialCta";
 import { ContractsSection } from "@/components/marketing/ContractsSection";
+import { ToolsShowcase } from "@/components/marketing/ToolsShowcase";
 import { AcademySpotlightSection } from "@/components/marketing/AcademySpotlightSection";
 import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
 import { TryArtie } from "@/components/marketing/TryArtie";
@@ -251,7 +252,7 @@ export default function MarketingHome() {
               <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
                 <div>
                   <MusicNotes className="h-7 w-7 text-brand" />
-                  <h3 className="mt-4 font-display text-2xl font-bold text-ink">Your music catalogue</h3>
+                  <h3 className="mt-4 font-display text-2xl font-bold text-ink">Catana — your music catalogue</h3>
                   <p className="mt-2 max-w-xl text-ink-soft">
                     Upload your finished songs and keep every detail in one place: title, tempo, key, ISRC and who owns
                     what. Or paste a YouTube or SoundCloud link and we fill in the basics for you.
@@ -322,6 +323,9 @@ export default function MarketingHome() {
           </div>
         </div>
       </section>
+
+      {/* ───────────────────────── The Artist Shop — tools grid ───────────────────────── */}
+      <ToolsShowcase />
 
       {/* ───────────────────────── Music contracts ───────────────────────── */}
       <ContractsSection />
