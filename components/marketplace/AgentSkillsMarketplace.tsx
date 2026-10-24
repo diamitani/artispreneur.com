@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -15,6 +15,7 @@ import { PRODUCTS, type Product } from "@/lib/products";
 import { isFlagshipSkill } from "@/lib/skills/flagship";
 import { getSkill } from "@/lib/skills/catalog";
 import { cn } from "@/lib/utils";
+import { InstallToolButton } from "@/components/tools/InstallToolButton";
 
 interface AgentSkillsMarketplaceProps {
   initialFilter?: "all" | "free" | "paid";
@@ -24,12 +25,28 @@ interface AgentSkillsMarketplaceProps {
 
 export default function AgentSkillsMarketplace({
   initialFilter = "all",
-  title = "Agent Skills",
+  title = "Agent Tools",
   subtitle = "Hire AI agents to get real music business work done.",
 }: AgentSkillsMarketplaceProps) {
   const [activeFilter, setActiveFilter] = useState<"all" | "free" | "paid">(initialFilter);
   const [selectedGroup, setSelectedGroup] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
+  // Installed tool slugs, when the member is signed in and the workspace
+  // table is live. null = unknown (signed out or setup pending): no buttons.
+  const [installedSlugs, setInstalledSlugs] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/tools/installations")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.installs) return;
+        setInstalledSlugs(new Set(data.installs.map((i: { slug: string }) => i.slug)));
+      })
+      .catch(() => null);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const groups = useMemo(() => {
     const set = new Set<string>();
@@ -108,7 +125,7 @@ export default function AgentSkillsMarketplace({
             <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-faint" />
             <input
               type="text"
-              placeholder="Search agents..."
+              placeholder="Search tools..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-ap border border-line bg-card py-1.5 pl-9 pr-3 text-xs text-ink placeholder:text-ink-faint focus:border-brand focus:outline-none"
@@ -192,13 +209,29 @@ export default function AgentSkillsMarketplace({
                     <span className="text-[10px] text-ink-faint ml-1">one-time / or All-Access</span>
                   )}
                 </div>
-                <Link
-                  href={`/services/${skill.slug}`}
-                  className="inline-flex items-center gap-1 rounded-ap bg-brand/10 px-3 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand hover:text-white"
-                >
-                  <span>{isRunnable ? "View options" : "Coming soon"}</span>
-                  <ArrowRight className="h-3 w-3" />
-                </Link>
+                <span className="flex items-center gap-2">
+                  {installedSlugs !== null && isRunnable && (
+                    <InstallToolButton
+                      slug={skill.slug}
+                      initialInstalled={installedSlugs.has(skill.slug)}
+                      onChange={(on) =>
+                        setInstalledSlugs((prev) => {
+                          const next = new Set(prev ?? []);
+                          if (on) next.add(skill.slug);
+                          else next.delete(skill.slug);
+                          return next;
+                        })
+                      }
+                    />
+                  )}
+                  <Link
+                    href={`/services/${skill.slug}`}
+                    className="inline-flex items-center gap-1 rounded-ap bg-brand/10 px-3 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand hover:text-white"
+                  >
+                    <span>{isRunnable ? "View options" : "Coming soon"}</span>
+                    <ArrowRight className="h-3 w-3" />
+                  </Link>
+                </span>
               </div>
             </div>
           );
@@ -207,7 +240,7 @@ export default function AgentSkillsMarketplace({
 
       {filteredSkills.length === 0 && (
         <div className="rounded-ap border border-line bg-muted/40 p-12 text-center">
-          <p className="text-sm font-semibold text-ink">No agent skills match your query.</p>
+          <p className="text-sm font-semibold text-ink">No tools match your query.</p>
           <p className="mt-1 text-xs text-ink-soft">Try changing your search keywords or active filters.</p>
           <button
             type="button"

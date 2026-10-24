@@ -109,9 +109,10 @@ export function AcademySpotlightSection() {
                     className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
                   <div className="absolute inset-0 bg-ink/20 transition-colors group-hover:bg-ink/10" />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="flex size-16 items-center justify-center rounded-full bg-brand text-white shadow-ap transition-transform group-hover:scale-110 sm:size-20">
-                      <Play className="ml-1 h-7 w-7" weight="fill" />
+                  {/* Bottom-right: a centered button covers the title baked into the cover art (found clipped on mobile, 2026-10-23). */}
+                  <div className="absolute inset-0 flex items-end justify-end p-3 sm:p-4">
+                    <span className="flex size-14 items-center justify-center rounded-full bg-brand text-white shadow-ap transition-transform group-hover:scale-110 sm:size-16">
+                      <Play className="ml-1 h-6 w-6" weight="fill" />
                     </span>
                   </div>
                   <span className="absolute bottom-3 left-3 rounded-full bg-ink/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur">

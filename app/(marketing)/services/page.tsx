@@ -7,16 +7,16 @@ import { PROMPT_COUNT } from "@/lib/prompts";
 import { DESKS, DESK_KINDS } from "@/lib/desks/config";
 
 export const metadata = {
-  title: "Artist Shop — every skill for your music business",
+  title: "Artist Shop — every tool for your music business",
   description:
-    "Every skill an independent artist needs: EIN, LLC, PRO registration, EPKs, bios, release plans, PR, booking, budgets and more — plus a library of ready-to-use prompts. Run them free in your Artispreneur Workspace.",
+    "Every tool an independent artist needs: EIN, LLC, PRO registration, EPKs, bios, release plans, PR, booking, budgets and more — plus a library of ready-to-use prompts. Run them free in your Artispreneur Workspace.",
 };
 
 const WAYS = [
   {
     icon: Lightning,
     title: "Run it free",
-    body: "Every skill is free for signed-in members. The agent runs it with you in the right team and the finished deliverable lands in your Artist Vault.",
+    body: "Every tool is free for signed-in members. The agent runs it with you in the right team and the finished deliverable lands in your Artist Vault.",
     foot: "Free · for members",
   },
   {
@@ -28,7 +28,7 @@ const WAYS = [
   {
     icon: DownloadSimple,
     title: "Take it with you",
-    body: "Own a skill in Workspace, then download its SKILL.md for Claude Code or paste it into other AI tools — Workspace remains the home for running work.",
+    body: "Own a tool in Workspace, then download its SKILL.md plugin for Claude Code or paste it into other AI tools — Workspace remains the home for running work.",
     foot: "Free for members",
   },
 ];
@@ -70,13 +70,13 @@ export default function ArtistShop() {
             Start the business. Ship the music.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft sm:text-xl">
-            {all.length} skills for every part of your music business — EIN, LLC, PRO, EPK, bio, release plan, PR,
+            {all.length} tools for every part of your music business — EIN, LLC, PRO, EPK, bio, release plan, PR,
             booking, budgets, and more. Each one opens in the right Workspace team agent, and the result is saved to
             your Artist Vault. Plus <Link href="/prompts" className="font-semibold text-brand hover:underline">{PROMPT_COUNT} ready-to-use prompts</Link>.
           </p>
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
             {[
-              [String(all.length), "skills"],
+              [String(all.length), "tools"],
               [String(getSkillCategories().length), "categories"],
               [String(PROMPT_COUNT), "prompts"],
               ["Free", "for members"],
@@ -111,7 +111,7 @@ export default function ArtistShop() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6" aria-label="All skills">
+      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6" aria-label="All tools">
         <SkillShop skills={shop} />
       </section>
 
@@ -120,10 +120,10 @@ export default function ArtistShop() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-ink">How it works</p>
             <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
-              One agent. Every skill. The right team every time.
+              One agent. Every tool. The right team every time.
             </h2>
             <p className="mt-4 max-w-lg leading-relaxed text-white/70">
-              Your agent routes each skill to the team that owns it — Press, Release, Booking, Outreach, Content,
+              Your agent routes each tool to the team that owns it — Press, Release, Booking, Outreach, Content,
               Business, or Home Base. Workspace is teams plus Library: where the business actually runs.
             </p>
             <Link
@@ -141,7 +141,7 @@ export default function ArtistShop() {
                 <div key={k} className="rounded-lg border border-white/10 bg-white/[0.06] px-2 py-2 text-center text-xs font-semibold">
                   {DESKS[k].name.replace(" Team", "")}
                   <span className="mt-0.5 block text-[10px] font-normal text-white/50">
-                    {all.filter((s) => s.desk === k).length} skills
+                    {all.filter((s) => s.desk === k).length} tools
                   </span>
                 </div>
               ))}
@@ -162,16 +162,16 @@ export default function ArtistShop() {
         <div className="grid gap-4 md:grid-cols-3">
           {[
             {
-              name: "Skills",
+              name: "Tools",
               price: "Free",
-              note: "Every skill and every prompt, free for signed-in members. Keep the deliverable and the package.",
+              note: "Every tool and every prompt, free for signed-in members. Keep the deliverable and the plugin.",
               cta: "Browse prompts",
               href: "/prompts",
             },
             {
               name: "All-Access",
               price: "$96.45/year",
-              note: `All 7 team agents, 5× token capacity, directory CSV export, and the full Academy, plus every skill free for members. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.`,
+              note: `All 7 team agents, 5× token capacity, directory CSV export, and the full Academy, plus every tool free for members. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.`,
               cta: "Go All-Access",
               href: "/pricing",
               featured: true,

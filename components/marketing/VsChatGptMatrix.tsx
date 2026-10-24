@@ -111,8 +111,45 @@ export function VsChatGptMatrix({ className = "" }: { className?: string }) {
         </p>
       </div>
 
+      {/* Mobile: stacked cards (a 3-col table with this much text cannot fit 390px) */}
+      <div className="space-y-4 md:hidden">
+        {COMPARISON_ROWS.map((row) => (
+          <div key={row.feature} className="rounded-2xl border border-line bg-card p-5 shadow-ap">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">
+              {row.category}
+            </span>
+            <strong className="mt-0.5 block font-semibold text-ink">{row.feature}</strong>
+            <div className="mt-3 flex items-start gap-2.5 text-xs text-ink-soft">
+              <div className="mt-0.5 shrink-0 rounded-full bg-rose-500/10 p-1 text-rose-500">
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </div>
+              <span>{row.chatGpt.text}</span>
+            </div>
+            <div className={`mt-3 flex items-start gap-2.5 rounded-xl border border-brand/20 p-3 text-xs ${row.artispreneur.highlight ? "bg-brand/[0.06]" : "bg-brand/[0.03]"}`}>
+              <div className="mt-0.5 shrink-0 rounded-full bg-emerald-500/10 p-1 text-emerald-600">
+                <Check className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
+              </div>
+              <span className="font-medium text-ink">{row.artispreneur.text}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-line bg-elevated p-6 md:hidden">
+        <p className="font-semibold text-ink text-sm">
+          Ready to stop prompting from scratch and build a real music business?
+        </p>
+        <p className="mt-0.5 text-xs text-ink-soft">Get started free in 3 minutes. No credit card required.</p>
+        <Link
+          href="/signup?next=/free"
+          className="mt-4 inline-flex items-center gap-2 rounded-ap bg-brand px-5 py-2.5 font-semibold text-white shadow-ap transition hover:bg-brand-deep"
+        >
+          Start Your Free Workspace <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+      </div>
+
       {/* Desktop / Tablet Comparison Table */}
-      <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-ap">
+      <div className="hidden overflow-hidden rounded-2xl border border-line bg-card shadow-ap md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -171,7 +208,7 @@ export function VsChatGptMatrix({ className = "" }: { className?: string }) {
         </div>
 
         {/* Footer CTA */}
-        <div className="border-t border-line bg-elevated p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="hidden border-t border-line bg-elevated p-6 md:flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
             <p className="font-semibold text-ink text-sm">
               Ready to stop prompting from scratch and build a real music business?

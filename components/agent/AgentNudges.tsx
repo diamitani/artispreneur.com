@@ -66,8 +66,19 @@ function emit(type: string, meta: Record<string, string | number | boolean> = {}
   }
 }
 
+// Auth pages (/signup, /login) are conversion surfaces, not browsing: never
+// show unsolicited acquisition nudges there. The card would sit on top of the
+// form on small screens, so suppression is the honest fix.
+const AUTH_PATH_PREFIXES = ["/signup", "/login"];
+
+/** True once this browser has seen the personalized quiz plan. */
+function quizPlanSeen(): boolean {
+  try { return window.localStorage.getItem("ap-quiz-plan-seen") === "1"; } catch { return false; }
+}
+
 export function AgentNudges() {
   const pathname = usePathname() ?? "/";
+  const isAuthPage = AUTH_PATH_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
   const [nudge, setNudge] = useState<Nudge | null>(null);
   const shownRef = useRef<string | null>(null);
   const startedAt = useRef(Date.now());
@@ -125,7 +136,10 @@ export function AgentNudges() {
     const t = setInterval(() => {
       signalsRef.current.secondsOnPage = Math.round((Date.now() - startedAt.current) / 1000);
       if (shownRef.current) return;
+      if (isAuthPage) return;
       const next = pickNudge(signalsRef.current, seenToday());
+      // Quiz-start CTAs are backwards once the visitor has their plan.
+      if (next && next.ctaHref === "/quiz" && quizPlanSeen()) return;
       if (next) {
         shownRef.current = next.id;
         markSeen(next.id);
@@ -139,7 +153,7 @@ export function AgentNudges() {
     };
   }, [pathname]);
 
-  if (!nudge) return null;
+  if (!nudge || isAuthPage) return null;
 
   const close = (kind: "clicked" | "dismissed", href?: string) => {
     emit(kind === "clicked" ? "nudge_clicked" : "nudge_dismissed", { rule: nudge.id, path: pathname });

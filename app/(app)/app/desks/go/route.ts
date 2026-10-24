@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { ensureDefaultDesks } from "@/lib/desks/server";
 import { getSkill } from "@/lib/skills/catalog";
+import { markToolUsed } from "@/lib/skills/installations-server";
 import { DESK_KINDS, type DeskKind } from "@/lib/desks/config";
 
 /**
@@ -34,6 +35,7 @@ export async function GET(req: NextRequest) {
     .eq("kind", skill ? skill.desk : kind!)
     .maybeSingle();
   if (!data) return NextResponse.redirect(new URL("/app/desks", req.url));
+  if (skill) await markToolUsed(sb, user.id, skill.slug);
   const target = skill ? `/app/desks/${data.id}?skill=${skill.slug}` : `/app/desks/${data.id}`;
   return NextResponse.redirect(new URL(target, req.url));
 }

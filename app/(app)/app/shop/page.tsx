@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 const SHELVES: { icon: Icon; name: string; body: string; href: string; cta: string }[] = [
-  { icon: Lightning, name: "Skills", body: `${MARKETPLACE_SKILL_COUNT} skills that finish one job and save the result to your Vault. Free for members.`, href: "#skills", cta: "Browse below" },
+  { icon: Lightning, name: "Tools", body: `${MARKETPLACE_SKILL_COUNT} tools that finish one job and save the result to your Vault. Free for members.`, href: "#skills", cta: "Browse below" },
   { icon: Signature, name: "Contract templates", body: `${CONTRACT_COUNT} music agreements, pre-filled from your Vault: split sheets, beat leases, management and more.`, href: "/app/vault/contracts/new", cta: "Pick a template" },
   { icon: Handshake, name: "Services", body: "A human expert for what agents can't do. Request one and we'll set it up.", href: "/app/shop/services", cta: "Request a service" },
   { icon: UsersThree, name: "Industry directory", body: "Curators, venues, press and labels. Save contacts straight into your Vault.", href: "/app/shop/directory", cta: "Open directory" },
@@ -88,7 +88,7 @@ export default function ShopPage() {
       </div>
       <div id="skills">
         <AgentSkillsMarketplace
-          title="Skills"
+          title="Tools"
           subtitle="Pick a job. The right agent runs it with you and saves the finished work to your Vault."
         />
       </div>

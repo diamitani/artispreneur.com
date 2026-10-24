@@ -99,10 +99,10 @@ export function AppShell({
               type="button"
               onClick={openPalette}
               className="flex h-10 items-center gap-2 rounded-full border border-line bg-card px-3 text-sm text-ink-faint transition-colors hover:border-ink hover:text-ink sm:w-64"
-              aria-label="Search pages and skills"
+              aria-label="Search pages and tools"
             >
               <MagnifyingGlass className="h-4 w-4" />
-              <span className="hidden sm:inline">Search or run a skill…</span>
+              <span className="hidden sm:inline">Search or run a tool…</span>
               <kbd className="ml-auto hidden rounded border border-line px-1.5 text-[11px] sm:inline">⌘K</kbd>
             </button>
             <Link
@@ -173,7 +173,7 @@ function SidebarBody({
           href="/app/shop"
           className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-brand text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
         >
-          Run a skill
+          Run a tool
         </Link>
         <button
           type="button"

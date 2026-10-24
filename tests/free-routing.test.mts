@@ -95,3 +95,24 @@ test("nudge rules: cap states win, anonymous quiz invite needs 3 pageviews", () 
     "byok-explainer-15",
   );
 });
+
+test("nudges: auth pages never show acquisition nudges; quiz CTAs stop after the plan is seen", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync("components/agent/AgentNudges.tsx", "utf8");
+  // Suppressed at both the pick site and the render site.
+  assert.match(src, /AUTH_PATH_PREFIXES = \["\/signup", "\/login"\]/);
+  assert.match(src, /if \(isAuthPage\) return;/);
+  assert.match(src, /if \(!nudge \|\| isAuthPage\) return null;/);
+  // Backwards quiz invites are skipped once the plan marker exists.
+  assert.match(src, /next\.ctaHref === "\/quiz" && quizPlanSeen\(\)/);
+  const quiz = readFileSync("app/(marketing)/quiz/QuizFunnel.tsx", "utf8");
+  // The marker is written at the 3-question gate and at full completion.
+  assert.equal((quiz.match(/QUIZ_PLAN_SEEN_KEY, "1"/g) ?? []).length, 2);
+});
+
+test("pricing surfaces: homepage All-Access card labels the annual price per year", async () => {
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync("app/(marketing)/page.tsx", "utf8");
+  assert.match(src, /price: allAccess, per: "per year"/);
+  assert.doesNotMatch(src, /price: allAccess, per: "per month"/);
+});

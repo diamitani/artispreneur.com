@@ -32,7 +32,7 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
     heading: "Connect",
     links: [
       { label: "Marketplace", href: "/marketplace" },
-      { label: "Agents & skills to download", href: "/marketplace?tab=downloads" },
+      { label: "Agents & tools to download", href: "/marketplace?tab=downloads" },
       { label: "Industry directory", href: "/directory" },
       ...(ARTIST_DIRECTORY_LISTED ? [{ label: "Artists", href: "/artists" }] : []),
       { label: "Contact", href: `mailto:${CONTACT_EMAIL}` },

@@ -7,6 +7,9 @@ import { loadArtistState } from "@/lib/roadmap-server";
 import { buildRoadmap, type Roadmap } from "@/lib/roadmap";
 import { buildHome, factsFromLibrary } from "@/lib/home";
 import { getSkill } from "@/lib/skills/catalog";
+import { listInstallations } from "@/lib/skills/installations-server";
+import type { InstalledSkill } from "@/lib/skills/installations";
+import { InstalledToolsPanel } from "@/components/tools/InstalledToolsPanel";
 import { EmptyState, PageHeader, Panel, ProgressBar, StatTile } from "@/components/console/kit";
 import { QuickConnect } from "@/components/integrations/QuickConnect";
 import { GetOfficialCta } from "@/components/official/GetOfficialCta";
@@ -39,6 +42,7 @@ export default async function HomePage() {
   let contacts: ArtistContact[] = [];
   let actions: HqAction[] = [];
   let submissions: ArtistSubmission[] = [];
+  let installs: InstalledSkill[] = []; // workspace tool installs; empty until migration 037 lands
   // Same roadmap Ask Artie reads (lib/roadmap.ts). Empty starter view until loaded.
   let roadmap: Roadmap = buildRoadmap({ hasProfile: false, trackCount: 0, contractCount: 0, epkCount: 0, hasReadyEpk: false, hasStripeConnect: false });
 
@@ -72,6 +76,14 @@ export default async function HomePage() {
         artistName = state.profile?.artistName?.trim() ?? "";
         hasRecord = state.profileComplete;
         tier = await getTier(sb, user.id).catch(() => "free" as Tier);
+        // Workspace tool installs. Missing table just means none yet, same
+        // honest-empty posture as the other panels above.
+        try {
+          const installed = await listInstallations(sb, user.id);
+          installs = installed.installs;
+        } catch {
+          installs = [];
+        }
       }
     } catch {
       /* show the starter view rather than an error page */
@@ -111,6 +123,8 @@ export default async function HomePage() {
       </div>
 
       <LabelHq view={hq} />
+
+      <InstalledToolsPanel installs={installs} />
 
       <QuickConnect />
 

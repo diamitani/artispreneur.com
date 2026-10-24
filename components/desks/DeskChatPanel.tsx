@@ -8,6 +8,7 @@ import { createArtispreneurAdapter } from "@/lib/agent/adapter";
 import type { DeskConversation, DeskMessage, DeskStarter } from "@/lib/desks/config";
 import { cn } from "@/lib/utils";
 import { DeskTile, deskFetch, timeAgo } from "./ui";
+import { SkillGamePlan } from "@/components/tools/SkillGamePlan";
 
 export interface ChatRequest {
   /** Bumps to trigger. */
@@ -234,6 +235,8 @@ export default function DeskChatPanel({
           </>
         )}
       </div>
+
+      {session.skillSlug && <SkillGamePlan slug={session.skillSlug} />}
 
       <div className="relative min-h-0 flex-1">
         {loading ? (

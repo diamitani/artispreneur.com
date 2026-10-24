@@ -24,6 +24,7 @@ import { Eyebrow } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
 import { GetOfficialCta } from "@/components/official/GetOfficialCta";
 import { ContractsSection } from "@/components/marketing/ContractsSection";
+import { ToolsShowcase } from "@/components/marketing/ToolsShowcase";
 import { AcademySpotlightSection } from "@/components/marketing/AcademySpotlightSection";
 import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
 import { TryArtie } from "@/components/marketing/TryArtie";
@@ -251,7 +252,7 @@ export default function MarketingHome() {
               <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
                 <div>
                   <MusicNotes className="h-7 w-7 text-brand" />
-                  <h3 className="mt-4 font-display text-2xl font-bold text-ink">Your music catalogue</h3>
+                  <h3 className="mt-4 font-display text-2xl font-bold text-ink">Catana — your music catalogue</h3>
                   <p className="mt-2 max-w-xl text-ink-soft">
                     Upload your finished songs and keep every detail in one place: title, tempo, key, ISRC and who owns
                     what. Or paste a YouTube or SoundCloud link and we fill in the basics for you.
@@ -323,6 +324,9 @@ export default function MarketingHome() {
         </div>
       </section>
 
+      {/* ───────────────────────── The Artist Shop — tools grid ───────────────────────── */}
+      <ToolsShowcase />
+
       {/* ───────────────────────── Music contracts ───────────────────────── */}
       <ContractsSection />
 
@@ -368,7 +372,7 @@ export default function MarketingHome() {
           <div className="mt-12 grid gap-4 lg:grid-cols-3">
             {[
               { name: "Free", price: "$0", per: "forever", body: "Your artist profile, the step-by-step business setup guide, Directory contacts and CSV, Academy previews, and 20 assistant messages a day on free models. Unlimited assistant chats when you add your own free AI key.", cta: "Start free", href: "/quiz", featured: false },
-              { name: "All-Access", price: allAccess, per: "per month", body: "All seven assistants, 5× more assistant use, contact list downloads and the full Academy.", cta: "Get All-Access", href: "/pricing", featured: true },
+              { name: "All-Access", price: allAccess, per: "per year", body: "All seven assistants, 5× more assistant use, contact list downloads and the full Academy.", cta: "Get All-Access", href: "/pricing", featured: true },
               { name: "Label", price: "Planned", per: "not available for purchase", body: "Multi-artist context, team roles and roster analytics are planned. Current label prompts prepare drafts for a single operator.", cta: "View workflow", href: "/for-managers", featured: false },
             ].map((p) => (
               <div key={p.name} className={p.featured ? "ap-stage relative rounded-ap p-7 text-white shadow-ap-xl" : "ap-card p-7"}>
