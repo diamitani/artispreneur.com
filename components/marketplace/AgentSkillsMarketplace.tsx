@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -15,6 +15,7 @@ import { PRODUCTS, type Product } from "@/lib/products";
 import { isFlagshipSkill } from "@/lib/skills/flagship";
 import { getSkill } from "@/lib/skills/catalog";
 import { cn } from "@/lib/utils";
+import { InstallToolButton } from "@/components/tools/InstallToolButton";
 
 interface AgentSkillsMarketplaceProps {
   initialFilter?: "all" | "free" | "paid";
@@ -30,6 +31,22 @@ export default function AgentSkillsMarketplace({
   const [activeFilter, setActiveFilter] = useState<"all" | "free" | "paid">(initialFilter);
   const [selectedGroup, setSelectedGroup] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
+  // Installed tool slugs, when the member is signed in and the workspace
+  // table is live. null = unknown (signed out or setup pending): no buttons.
+  const [installedSlugs, setInstalledSlugs] = useState<Set<string> | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/tools/installations")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (cancelled || !data?.installs) return;
+        setInstalledSlugs(new Set(data.installs.map((i: { slug: string }) => i.slug)));
+      })
+      .catch(() => null);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const groups = useMemo(() => {
     const set = new Set<string>();
@@ -192,13 +209,29 @@ export default function AgentSkillsMarketplace({
                     <span className="text-[10px] text-ink-faint ml-1">one-time / or All-Access</span>
                   )}
                 </div>
-                <Link
-                  href={`/services/${skill.slug}`}
-                  className="inline-flex items-center gap-1 rounded-ap bg-brand/10 px-3 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand hover:text-white"
-                >
-                  <span>{isRunnable ? "View options" : "Coming soon"}</span>
-                  <ArrowRight className="h-3 w-3" />
-                </Link>
+                <span className="flex items-center gap-2">
+                  {installedSlugs !== null && isRunnable && (
+                    <InstallToolButton
+                      slug={skill.slug}
+                      initialInstalled={installedSlugs.has(skill.slug)}
+                      onChange={(on) =>
+                        setInstalledSlugs((prev) => {
+                          const next = new Set(prev ?? []);
+                          if (on) next.add(skill.slug);
+                          else next.delete(skill.slug);
+                          return next;
+                        })
+                      }
+                    />
+                  )}
+                  <Link
+                    href={`/services/${skill.slug}`}
+                    className="inline-flex items-center gap-1 rounded-ap bg-brand/10 px-3 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand hover:text-white"
+                  >
+                    <span>{isRunnable ? "View options" : "Coming soon"}</span>
+                    <ArrowRight className="h-3 w-3" />
+                  </Link>
+                </span>
               </div>
             </div>
           );

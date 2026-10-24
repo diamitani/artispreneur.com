@@ -4,6 +4,9 @@ import { createServerAuthClient, createServiceClient, isSupabaseConfigured } fro
 import { getTier } from "@/lib/entitlements";
 import { EmptyState, PageHeader, Panel, StatTile } from "@/components/console/kit";
 import { loadRoster } from "@/lib/spine/server";
+import { listInstallations } from "@/lib/skills/installations-server";
+import type { InstalledSkill } from "@/lib/skills/installations";
+import { InstalledToolsPanel } from "@/components/tools/InstalledToolsPanel";
 
 export const metadata: Metadata = {
   title: "Label roster",
@@ -42,6 +45,14 @@ export default async function LabelOsPage() {
   }
   const roster = await loadRoster(sb, userId);
   const r = roster.rollup;
+  // The owner's armed tools run on this workspace's desks. Roster-wide tool
+  // sharing (owner installs for every artist) is a separate product decision.
+  let installs: InstalledSkill[] = [];
+  try {
+    installs = (await listInstallations(sb, userId)).installs;
+  } catch {
+    installs = [];
+  }
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       <PageHeader eyebrow="Label OS" title={roster.name} subtitle="Every number below re-derives from spine and audit rows for your roster. Estimated recoverable is shown as a range with its basis, or not at all." />
@@ -50,6 +61,9 @@ export default async function LabelOsPage() {
           <p className="text-sm text-ink-soft">Your workspace table is not active yet, so this view shows just you. Once the workspace is provisioned, invited roster artists appear here against your {roster.seats} seats.</p>
         </Panel>
       )}
+      <div className="mt-6">
+        <InstalledToolsPanel installs={installs} />
+      </div>
       <div className="mt-8 grid gap-4 sm:grid-cols-4">
         <StatTile value={r.totalArtists} label="Roster artists" />
         <StatTile value={`${r.averageCoveragePct}%`} label="Average coverage" />

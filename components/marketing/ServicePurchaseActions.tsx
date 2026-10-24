@@ -9,6 +9,9 @@ import {
 import { CheckoutButton } from "@/components/billing/CheckoutButton";
 import { formatPrice } from "@/components/billing/format";
 import { getSkill } from "@/lib/skills/catalog";
+import { createServiceClient } from "@/lib/supabase/server";
+import { listInstallations } from "@/lib/skills/installations-server";
+import { InstallToolButton } from "@/components/tools/InstallToolButton";
 
 interface ServicePurchaseActionsProps {
   serviceSlug: string;
@@ -55,6 +58,23 @@ const STYLES = {
  * Anonymous → "Buy $X" + "Sign in for a free preview".
  * Services with no purchasable product mapped keep the legacy "Use now".
  */
+
+/** Install control for the detail page: signed-in members only, runnable skills only. */
+async function installControl(slug: string, userId: string | null, variant: "card" | "detail") {
+  if (variant !== "detail" || !userId || !getSkill(slug)) return null;
+  // Missing workspace table (or any read failure) renders the not-installed
+  // state: a tap then either installs or reports setup pending (503) —
+  // honest either way, never a fake "installed".
+  let installed = false;
+  try {
+    const result = await listInstallations(createServiceClient(), userId);
+    installed = result.installs.some((i) => i.skill.slug === slug);
+  } catch {
+    installed = false;
+  }
+  return <InstallToolButton slug={slug} initialInstalled={installed} variant="detail" />;
+}
+
 export async function ServicePurchaseActions({
   serviceSlug,
   variant,
@@ -131,6 +151,7 @@ export async function ServicePurchaseActions({
             Download package
           </a>
         )}
+        {freeUser && (await installControl(product.slug, freeUser.id, variant))}
       </div>
     );
   }
@@ -228,6 +249,7 @@ export async function ServicePurchaseActions({
       )}
       {primary}
       {secondary}
+      {user && entitled && (await installControl(product.slug, user.id, variant))}
     </div>
   );
 }
