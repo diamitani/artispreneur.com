@@ -328,9 +328,9 @@ function LockedSkillCard({ result }: { result: LockedResult }) {
         <LockSimple className="size-5" weight="duotone" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-display text-sm font-bold text-ink">{result.name ?? "This skill"} is locked</p>
+        <p className="truncate font-display text-sm font-bold text-ink">{result.name ?? "This tool"} is locked</p>
         <p className="text-xs text-ink-soft">
-          {result.price ? `${result.price} once, or` : ""} every skill with All-Access ($96.45/year)
+          {result.price ? `${result.price} once, or` : ""} every tool with All-Access ($96.45/year)
         </p>
       </div>
       {result.unlock_url && (
@@ -359,7 +359,7 @@ export const UseSkillToolUI = makeAssistantToolUI<{ slug?: string }, UseSkillRes
   render: ({ args, result, status }) => {
     if (isLocked(result)) return <LockedSkillCard result={result} />;
     const running = status?.type === "running" || !result;
-    const label = result?.name ?? args?.slug ?? "skill";
+    const label = result?.name ?? args?.slug ?? "tool";
     return (
       <div className="my-2 flex w-fit max-w-full items-center gap-2 rounded-full border border-line bg-muted px-3 py-1.5 text-xs text-ink-soft">
         {running ? (
