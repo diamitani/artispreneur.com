@@ -33,7 +33,8 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "free", "free-ai-key", "intake", "label", "label-os", "legal", "login",
   "marketplace", "mission", "oauth", "official", "points-and-referrals",
   "pricing", "prompts", "quiz", "recover", "resources", "royalty-check",
-  "services", "signup", "split-sheets", "start", "support", "worth",
+  "services", "signup", "split-sheets", "start", "support", "tools",
+  "worth",
 ]);
 
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-_]*$/;
