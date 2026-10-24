@@ -351,7 +351,7 @@ function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: bo
       )}
 
       <Link href="/services" className="mt-12 inline-block font-semibold text-brand hover:underline">
-        ← All skills
+        ← All tools
       </Link>
     </div>
   );
