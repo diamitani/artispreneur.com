@@ -122,7 +122,7 @@ export default function SkillShop({
                 <div>
                   <p className="font-display text-lg font-bold text-ink">Need something more specific?</p>
                   <p className="mt-1 max-w-md text-sm leading-relaxed text-ink-soft">
-                    Browse the prompt library for hundreds of ready-to-run prompts, or request a new skill and we&apos;ll build it.
+                    Browse the prompt library for hundreds of ready-to-run prompts, or request a new tool and we&apos;ll build it.
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
@@ -130,7 +130,7 @@ export default function SkillShop({
                     href="#request-skill"
                     className="rounded-ap bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand hover:text-white"
                   >
-                    Request a skill
+                    Request a tool
                   </a>
                   <Link
                     href="/prompts"

@@ -120,7 +120,7 @@ export default function ArtistShop() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-ink">How it works</p>
             <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
-              One agent. Every skill. The right team every time.
+              One agent. Every tool. The right team every time.
             </h2>
             <p className="mt-4 max-w-lg leading-relaxed text-white/70">
               Your agent routes each tool to the team that owns it — Press, Release, Booking, Outreach, Content,
