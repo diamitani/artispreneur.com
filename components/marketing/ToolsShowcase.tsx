@@ -87,7 +87,7 @@ export function ToolsShowcase() {
               href="/label-os"
               className="inline-flex h-11 items-center rounded-[10px] border border-line bg-card px-5 text-sm font-semibold text-ink transition hover:border-brand/40"
             >
-              Arm your label workspace
+              Run a label? See Label OS
             </Link>
           </div>
         </div>

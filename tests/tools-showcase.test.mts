@@ -21,6 +21,19 @@ test("every showcased tool slug resolves to a real runnable skill", () => {
   }
 });
 
+test("every catalog skill carries the full arming package (plugin, starter, desk)", () => {
+  // Backs the landing claim "each one arms your agent to do a real job":
+  // arming = the desk loads the playbook via use_skill and the starter
+  // queues the guided run. Structural guarantee, not runtime proof.
+  for (const s of getSkills()) {
+    assert.ok(s.playbook.length > 0, `"${s.slug}" missing agent playbook (SKILL.md body)`);
+    assert.ok(s.starter.length > 0, `"${s.slug}" missing starter prompt`);
+    assert.ok(s.deliverables.length > 0, `"${s.slug}" missing deliverables`);
+    assert.ok(s.desk.length > 0, `"${s.slug}" missing desk assignment`);
+    assert.ok(s.icon.length > 0, `"${s.slug}" missing icon`);
+  }
+});
+
 test("showcase 'browse all' count matches the live catalog", () => {
   const total = getSkills().length;
   assert.ok(total >= TOOLS_SHOWCASE_SLUGS.length, "catalog must cover the showcase");
