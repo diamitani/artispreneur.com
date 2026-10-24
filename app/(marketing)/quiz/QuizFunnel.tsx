@@ -18,6 +18,9 @@ import {
 
 type Stage = "hook" | "quiz" | "gate" | "result" | "method" | "pricing";
 
+/** Set once the visitor has seen their personalized plan (quiz gate). */
+const QUIZ_PLAN_SEEN_KEY = "ap-quiz-plan-seen";
+
 function emitEvent(type: string) {
   void fetch("/api/events", {
     method: "POST",
@@ -46,11 +49,15 @@ export function QuizFunnel({ directoryLabel, courseCount }: QuizFunnelProps) {
     if (qIndex === 2) {
       // The 3-question gate: show a real, personalized plan preview and
       // offer the save (signup) before asking for more answers.
+      // The marker tells the nudge layer to stop inviting this visitor to
+      // take the quiz they just finished.
+      try { window.localStorage.setItem(QUIZ_PLAN_SEEN_KEY, "1"); } catch { /* private mode */ }
       setStage("gate");
     } else if (qIndex + 1 < QUESTIONS.length) {
       setQIndex(qIndex + 1);
     } else {
       emitEvent("quiz_completed");
+      try { window.localStorage.setItem(QUIZ_PLAN_SEEN_KEY, "1"); } catch { /* private mode */ }
       setStage("result");
     }
   }

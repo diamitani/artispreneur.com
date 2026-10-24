@@ -368,7 +368,7 @@ export default function MarketingHome() {
           <div className="mt-12 grid gap-4 lg:grid-cols-3">
             {[
               { name: "Free", price: "$0", per: "forever", body: "Your artist profile, the step-by-step business setup guide, Directory contacts and CSV, Academy previews, and 20 assistant messages a day on free models. Unlimited assistant chats when you add your own free AI key.", cta: "Start free", href: "/quiz", featured: false },
-              { name: "All-Access", price: allAccess, per: "per month", body: "All seven assistants, 5× more assistant use, contact list downloads and the full Academy.", cta: "Get All-Access", href: "/pricing", featured: true },
+              { name: "All-Access", price: allAccess, per: "per year", body: "All seven assistants, 5× more assistant use, contact list downloads and the full Academy.", cta: "Get All-Access", href: "/pricing", featured: true },
               { name: "Label", price: "Planned", per: "not available for purchase", body: "Multi-artist context, team roles and roster analytics are planned. Current label prompts prepare drafts for a single operator.", cta: "View workflow", href: "/for-managers", featured: false },
             ].map((p) => (
               <div key={p.name} className={p.featured ? "ap-stage relative rounded-ap p-7 text-white shadow-ap-xl" : "ap-card p-7"}>
