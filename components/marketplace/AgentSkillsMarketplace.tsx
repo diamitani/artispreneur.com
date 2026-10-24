@@ -25,7 +25,7 @@ interface AgentSkillsMarketplaceProps {
 
 export default function AgentSkillsMarketplace({
   initialFilter = "all",
-  title = "Agent Skills",
+  title = "Agent Tools",
   subtitle = "Hire AI agents to get real music business work done.",
 }: AgentSkillsMarketplaceProps) {
   const [activeFilter, setActiveFilter] = useState<"all" | "free" | "paid">(initialFilter);
@@ -125,7 +125,7 @@ export default function AgentSkillsMarketplace({
             <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-faint" />
             <input
               type="text"
-              placeholder="Search agents..."
+              placeholder="Search tools..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-ap border border-line bg-card py-1.5 pl-9 pr-3 text-xs text-ink placeholder:text-ink-faint focus:border-brand focus:outline-none"
@@ -240,7 +240,7 @@ export default function AgentSkillsMarketplace({
 
       {filteredSkills.length === 0 && (
         <div className="rounded-ap border border-line bg-muted/40 p-12 text-center">
-          <p className="text-sm font-semibold text-ink">No agent skills match your query.</p>
+          <p className="text-sm font-semibold text-ink">No tools match your query.</p>
           <p className="mt-1 text-xs text-ink-soft">Try changing your search keywords or active filters.</p>
           <button
             type="button"

@@ -368,7 +368,7 @@ export const UseSkillToolUI = makeAssistantToolUI<{ slug?: string }, UseSkillRes
           <PuzzlePiece className="size-3.5 text-brand" weight="fill" />
         )}
         <span className="truncate">
-          {running ? "Loading skill…" : result?.error ? "Skill not found" : <>Using skill: <b className="text-ink">{label}</b></>}
+          {running ? "Loading tool…" : result?.error ? "Tool not found" : <>Using tool: <b className="text-ink">{label}</b></>}
           {result?.access === "preview" && " · free preview"}
         </span>
       </div>

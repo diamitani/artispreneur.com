@@ -24,7 +24,7 @@ export default function RequestSkillForm({
   const [mailto, setMailto] = useState("");
 
   const subjectPreview = useMemo(
-    () => (skillName.trim() ? `Request: ${skillName.trim()}` : "Request a skill"),
+    () => (skillName.trim() ? `Request: ${skillName.trim()}` : "Request a tool"),
     [skillName],
   );
 
@@ -77,10 +77,10 @@ export default function RequestSkillForm({
           ? "rounded-2xl border border-line bg-card p-5 shadow-sm"
           : "rounded-2xl border border-dashed border-line bg-muted/40 p-6 sm:p-8"
       }
-      aria-label="Request a skill"
+      aria-label="Request a tool"
     >
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-faint">Soft marketplace</p>
-      <h2 className="mt-2 font-display text-xl font-bold text-ink sm:text-2xl">Request a skill</h2>
+      <h2 className="mt-2 font-display text-xl font-bold text-ink sm:text-2xl">Request a tool</h2>
       <p className="mt-1 max-w-xl text-sm leading-relaxed text-ink-soft">
         First-party only for weekend launch — no seller marketplace, uploads, payouts, or reviews.
         Tell us what you need; we prioritize Lab drops and flagship expansions.
@@ -88,7 +88,7 @@ export default function RequestSkillForm({
 
       <div className={`mt-5 grid gap-3 ${compact ? "" : "sm:grid-cols-2"}`}>
         <label className="block text-sm">
-          <span className="mb-1 block font-medium text-ink">Skill you want</span>
+          <span className="mb-1 block font-medium text-ink">Tool you want</span>
           <input
             required
             value={skillName}

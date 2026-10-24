@@ -287,9 +287,9 @@ function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: bo
                 ))}
               </ul>
             </Block>
-            <Block icon={DownloadSimple} title="Inside the package">
+            <Block icon={DownloadSimple} title="Inside the plugin">
               <p className="text-sm leading-relaxed text-ink-soft">
-                Own this skill and download it as a portable package — a <code className="rounded bg-muted px-1">SKILL.md</code>{" "}
+                Own this tool and download it as a portable plugin — a <code className="rounded bg-muted px-1">SKILL.md</code>{" "}
                 plugin for Claude Code that also works as instructions in other AI tools.
               </p>
               <details className="group mt-4 rounded-xl border border-line">
@@ -317,7 +317,7 @@ function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: bo
                 <Stack className="h-4 w-4 text-ink-faint" aria-hidden /> Runs on your {desk.name}
               </li>
               <li className="flex items-center gap-2">
-                <DownloadSimple className="h-4 w-4 text-ink-faint" aria-hidden /> Downloadable skill package
+                <DownloadSimple className="h-4 w-4 text-ink-faint" aria-hidden /> Downloadable agent plugin
               </li>
             </ul>
             <ServicePurchaseActions serviceSlug={skill.slug} variant="detail" />

@@ -148,7 +148,7 @@ export async function ServicePurchaseActions({
         )}
         {freeUser && getSkill(product.slug) && (
           <a href={`/api/skills/${product.slug}/package`} className={s.secondary}>
-            Download package
+            Download plugin
           </a>
         )}
         {freeUser && (await installControl(product.slug, freeUser.id, variant))}
@@ -232,11 +232,11 @@ export async function ServicePurchaseActions({
     </Link>
   ) : entitled && getSkill(product.slug) ? (
     <a href={`/api/skills/${product.slug}/package`} className={s.secondary}>
-      Download package
+      Download plugin
     </a>
   ) : (
     <Link href="/pricing" className={s.secondary}>
-      Unlock every skill
+      Unlock every tool
     </Link>
   );
 
