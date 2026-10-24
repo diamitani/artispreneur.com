@@ -98,7 +98,7 @@ export default function SkillShop({
 
       <p className="mt-6 text-sm text-ink-faint" aria-live="polite">
         {shown.length === skills.length
-          ? `${skills.length} skills — every one runs in your Workspace`
+          ? `${skills.length} tools — every one runs in your Workspace`
           : `${shown.length} of ${skills.length} skills`}
       </p>
       {shown.length === 0 ? (

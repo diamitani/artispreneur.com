@@ -28,7 +28,7 @@ const WAYS = [
   {
     icon: DownloadSimple,
     title: "Take it with you",
-    body: "Own a skill in Workspace, then download its SKILL.md for Claude Code or paste it into other AI tools — Workspace remains the home for running work.",
+    body: "Own a tool in Workspace, then download its SKILL.md plugin for Claude Code or paste it into other AI tools — Workspace remains the home for running work.",
     foot: "Free for members",
   },
 ];
