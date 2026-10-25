@@ -57,7 +57,7 @@ export function ByokKeysManager() {
       const r = await fetch("/api/byok", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider, apiKey, model: model || undefined, baseUrl: baseUrl || undefined }),
+        body: JSON.stringify({ provider, key: apiKey, model: model || undefined, baseUrl: baseUrl || undefined }),
       });
       const data = await r.json();
       if (!r.ok) {
@@ -81,7 +81,7 @@ export function ByokKeysManager() {
       const r = await fetch("/api/byok/test", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider, apiKey: apiKey || undefined, baseUrl: baseUrl || undefined }),
+        body: JSON.stringify({ provider, key: apiKey || undefined, baseUrl: baseUrl || undefined }),
       });
       const data = await r.json();
       setMessage(r.ok ? `Key works. ${typeof data.modelsSeen === "number" ? `${data.modelsSeen} models visible on this key.` : ""}` : data.error ?? "Test failed.");
@@ -96,10 +96,8 @@ export function ByokKeysManager() {
     setBusy(true);
     setMessage("");
     try {
-      const r = await fetch("/api/byok", {
+      const r = await fetch(`/api/byok?provider=${encodeURIComponent(p)}`, {
         method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider: p }),
       });
       const data = await r.json();
       if (!r.ok) {
