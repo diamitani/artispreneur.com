@@ -21,12 +21,12 @@ interface Item {
   name: string;
   description: string;
   amountCents: number;
-  recurring?: "month";
+  recurring?: "month" | "year";
   metadata: Record<string, string>;
 }
 
 const ITEMS: Item[] = [
-  { lookupKey: "all_access_monthly", name: "All-Access", description: "Every agent and skill, 1,000 AI credits a month, full Academy.", amountCents: ALL_ACCESS_PRICE_CENTS, recurring: "month", metadata: { slug: ALL_ACCESS_SLUG, kind: "subscription" } },
+  { lookupKey: "all_access_annual", name: "All-Access", description: "Every agent and skill, the full Academy, directory contacts and 5x assistant capacity. Billed annually.", amountCents: ALL_ACCESS_PRICE_CENTS, recurring: "year", metadata: { slug: ALL_ACCESS_SLUG, kind: "subscription" } },
   { lookupKey: "label_seat_monthly", name: "Label (per artist seat)", description: "Roster workspace, team seats, 3,000 AI credits a month per seat.", amountCents: LABEL_PRICE_CENTS, recurring: "month", metadata: { slug: LABEL_SLUG, kind: "subscription" } },
   ...CREDIT_PACKS.map((p) => ({ lookupKey: p.lookupKey, name: `AI credits: ${p.name}`, description: "Prepaid Artispreneur AI credits. 1 credit = $0.01. Never expire.", amountCents: p.priceCents, metadata: { kind: "credit_pack", pack_id: p.id } })),
   ...DOWNLOADS.map((d) => ({ lookupKey: d.lookupKey, name: `Download: ${d.name}`, description: d.blurb.slice(0, 300), amountCents: d.priceCents, metadata: { kind: "download", sku: d.sku } })),
@@ -45,7 +45,7 @@ async function main() {
     const same = existing && existing.active && existing.unit_amount === item.amountCents &&
       (existing.recurring?.interval ?? undefined) === item.recurring;
     if (same) { console.log(`ok      ${item.lookupKey.padEnd(44)} $${(item.amountCents / 100).toFixed(2)}`); continue; }
-    console.log(`${existing ? "update" : "create"}  ${item.lookupKey.padEnd(44)} $${(item.amountCents / 100).toFixed(2)}${item.recurring ? "/mo" : ""}`);
+    console.log(`${existing ? "update" : "create"}  ${item.lookupKey.padEnd(44)} $${(item.amountCents / 100).toFixed(2)}${item.recurring === "year" ? "/yr" : item.recurring ? "/mo" : ""}`);
     if (!apply) continue;
 
     let product: Stripe.Product;

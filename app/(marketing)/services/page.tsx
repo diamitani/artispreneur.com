@@ -23,7 +23,7 @@ const WAYS = [
     icon: Robot,
     title: "Add it to your agent",
     body: "All-Access adds all 7 team agents, 5× token capacity, directory CSV export, and the full Academy — one agent that knows your whole career and grows with it.",
-    foot: "$96.45/year · one annual plan",
+    foot: "$99/year · one annual plan",
   },
   {
     icon: DownloadSimple,
@@ -170,7 +170,7 @@ export default function ArtistShop() {
             },
             {
               name: "All-Access",
-              price: "$96.45/year",
+              price: "$99/year",
               note: `All 7 team agents, 5× token capacity, directory CSV export, and the full Academy, plus every tool free for members. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.`,
               cta: "Go All-Access",
               href: "/pricing",

@@ -164,11 +164,11 @@ export default function AcademyIndex() {
           Academy is included in All-Access
         </h2>
         <p className="mt-3 max-w-3xl leading-relaxed text-ink-soft">
-          All-Access is $96.45 per year, annual only, and the full Academy
+          All-Access is $99 per year, annual only, and the full Academy
           catalog of {courses.length} courses is included. Preview the first
           lesson of any course free before you decide. Building out your
           artist profile earns points worth up to 50 percent off, which can
-          lower the price to the $48.23 floor. See{" "}
+          lower the price to the $49.50 floor. See{" "}
           <Link href="/points-and-referrals" className="font-semibold text-brand hover:underline">
             how points and referrals work
           </Link>{" "}

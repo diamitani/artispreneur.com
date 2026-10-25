@@ -1,7 +1,8 @@
 -- Encrypted keys: no browser/client role can read even ciphertext.
+-- Providers widened to google/openai/xai to match lib/ai/user-key.ts validProvider (2026-10-24).
 create table if not exists public.user_ai_keys (
  user_id uuid primary key references auth.users(id) on delete cascade,
- provider text not null check (provider in ('google','openai')),
+ provider text not null check (provider in ('google','openai','xai')),
  ciphertext text not null,
  updated_at timestamptz not null default now()
 );

@@ -227,7 +227,7 @@ export default function MissionPage() {
         <p className="mt-4 max-w-3xl leading-relaxed text-white/80">
           That line is the deal, not a slogan. Artispreneur earns when
           artists grow: success fees on recovered money, at 10 to 15 percent
-          of royalties actually recovered only; the $96.45 annual plan,
+          of royalties actually recovered only; the $99 annual plan,
           priced as an investment the artist recoups; and an admin share on
           collections. We share in your growth when you get there, not
           before.

@@ -5,7 +5,7 @@
  *   free       $0            — artist ID: profile, business-reg wizard,
  *                              directory browsing, Academy previews,
  *                              one free preview per service.
- *   all_access $96.45/year  — all 7 team agents, 5x token capacity,
+ *   all_access $99/year  — all 7 team agents, 5x token capacity,
  *                              directory CSV export, full Academy. Monthly,
  *                              cancel anytime (updated 2026-10-03). Token usage billed
  *                              separately. Artist Shop skills are free for members.

@@ -40,22 +40,22 @@ async function loadProducts(overrides: Record<string, string | undefined>) {
 
 /* ---------------- Canonical annual price ---------------- */
 
-test("All-Access canonical price is $96.45 per year and nothing else", () => {
-  assert.equal(ALL_ACCESS_PRICE_CENTS, 9645);
-  assert.equal(ALL_ACCESS_ANNUAL_PRICE_CENTS, 9645);
-  assert.equal(formatPriceCents(ALL_ACCESS_PRICE_CENTS), "$96.45");
+test("All-Access canonical price is $99 per year and nothing else", () => {
+  assert.equal(ALL_ACCESS_PRICE_CENTS, 9900);
+  assert.equal(ALL_ACCESS_ANNUAL_PRICE_CENTS, 9900);
+  assert.equal(formatPriceCents(ALL_ACCESS_PRICE_CENTS), "$99");
   const allAccess = getProduct(ALL_ACCESS_SLUG)!;
   assert.ok(allAccess);
-  assert.equal(allAccess.amountCents, 9645);
+  assert.equal(allAccess.amountCents, 9900);
   assert.equal(allAccess.billingModel, "subscription");
   assert.equal(isPurchasableProduct(allAccess), true);
 });
 
 test("effective monthly framing is arithmetic on the real annual price", () => {
-  // 9645 / 12 = 803.75, rounded to 804 cents ($8.04). Not a monthly plan.
-  assert.equal(ALL_ACCESS_EFFECTIVE_MONTHLY_CENTS, 804);
-  assert.equal(ALL_ACCESS_EFFECTIVE_MONTHLY_CENTS, Math.round(9645 / 12));
-  assert.equal(formatPriceCents(ALL_ACCESS_EFFECTIVE_MONTHLY_CENTS), "$8.04");
+  // 9900 / 12 = 825 cents ($8.25). Not a monthly plan.
+  assert.equal(ALL_ACCESS_EFFECTIVE_MONTHLY_CENTS, 825);
+  assert.equal(ALL_ACCESS_EFFECTIVE_MONTHLY_CENTS, Math.round(9900 / 12));
+  assert.equal(formatPriceCents(ALL_ACCESS_EFFECTIVE_MONTHLY_CENTS), "$8.25");
 });
 
 test("All-Access exposes exactly one purchase variant: annual", () => {
@@ -63,14 +63,14 @@ test("All-Access exposes exactly one purchase variant: annual", () => {
   const variants = getBillingCadencePrices(allAccess);
   assert.equal(variants.length, 1);
   assert.equal(variants[0].cadence, "annual");
-  assert.equal(variants[0].amountCents, 9645);
+  assert.equal(variants[0].amountCents, 9900);
   assert.equal(variants[0].compareAtAnnualAmountCents, undefined);
   assert.equal(getBillingCadencePrice(allAccess, "monthly"), undefined);
 });
 
 test("discount floor for WS4b is half the canonical price, rounded up", () => {
-  assert.equal(ALL_ACCESS_MINIMUM_CHECKOUT_CENTS, 4823);
-  assert.equal(ALL_ACCESS_MINIMUM_CHECKOUT_CENTS, Math.ceil(9645 / 2));
+  assert.equal(ALL_ACCESS_MINIMUM_CHECKOUT_CENTS, 4950);
+  assert.equal(ALL_ACCESS_MINIMUM_CHECKOUT_CENTS, Math.ceil(9900 / 2));
 });
 
 /* ---------------- Display == checkout ---------------- */
@@ -81,13 +81,13 @@ test("display amount equals checkout amount for the annual price", () => {
   const resolvedDefault = resolveCheckoutPrice(allAccess);
   assert.ok(resolvedDefault);
   assert.equal(resolvedDefault.amountCents, displayCents);
-  assert.equal(resolvedDefault.amountCents, 9645);
+  assert.equal(resolvedDefault.amountCents, 9900);
   assert.equal(resolvedDefault.cadence, "annual");
   assert.equal(resolvedDefault.interval, "year");
   const resolvedAnnual = resolveCheckoutPrice(allAccess, "annual");
   assert.ok(resolvedAnnual);
   assert.equal(resolvedAnnual.amountCents, displayCents);
-  assert.equal(formatPriceCents(resolvedAnnual.amountCents), "$96.45");
+  assert.equal(formatPriceCents(resolvedAnnual.amountCents), "$99");
 });
 
 test("a monthly All-Access checkout resolution does not exist", () => {
@@ -97,7 +97,7 @@ test("a monthly All-Access checkout resolution does not exist", () => {
 
 /* ---------------- Stripe env gating ---------------- */
 
-test("with the annual Stripe price env set, annual is purchasable at 9645", async () => {
+test("with the annual Stripe price env set, annual is purchasable at 9900", async () => {
   const mod = await loadProducts({
     STRIPE_PRICE_ALL_ACCESS_ANNUAL: "price_annual_test",
   });
@@ -105,7 +105,7 @@ test("with the annual Stripe price env set, annual is purchasable at 9645", asyn
   const purchasable = mod.getPurchasableBillingCadencePrices(allAccess);
   assert.equal(purchasable.length, 1);
   assert.equal(purchasable[0].cadence, "annual");
-  assert.equal(purchasable[0].amountCents, 9645);
+  assert.equal(purchasable[0].amountCents, 9900);
   assert.equal(purchasable[0].stripePriceId, "price_annual_test");
   const resolved = mod.resolveCheckoutPrice(allAccess, "annual");
   assert.ok(resolved);
@@ -123,7 +123,7 @@ test("with the annual Stripe price env missing, annual is not purchasable", asyn
   // Stripe price ID is null so the route and pricing page gate on it.
   const resolved = mod.resolveCheckoutPrice(allAccess, "annual");
   assert.ok(resolved);
-  assert.equal(resolved.amountCents, 9645);
+  assert.equal(resolved.amountCents, 9900);
   assert.equal(resolved.stripePriceId, null);
   assert.equal(allAccess.stripePriceId, null);
 });

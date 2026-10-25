@@ -72,7 +72,7 @@ export default function MarketingHome() {
             </h1>
             <span className="ap-rule mt-6" />
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
-              Artispreneur helps artists become entrepreneurs. Built for independent artists, producers and songwriters. We provide a dedicated workspace for your music business and an AI team to help you grow.
+              Artispreneur is the premium workspace for independent artists, producers and songwriters: contracts that fill in for you, press kits ready to send, industry contacts on tap, and an AI team that writes the first draft. You review and approve.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <ButtonLink href="/quiz" size="lg">
