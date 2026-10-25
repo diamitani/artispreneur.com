@@ -78,7 +78,7 @@ import { recentHistory } from "@/lib/agent/history";
 import { messageLimitFor, nextUtcMidnight } from "@/lib/agent/usage";
 import { refundChatMessage, reserveChatMessage } from "@/lib/agent/usage-server";
 import { scoreRequest } from "@/lib/model-router";
-import { getFreePoolRoute } from "@/lib/ai/free-pool";
+import { getFreePoolRoute, resolveFreePoolRoute } from "@/lib/ai/free-pool";
 import { buildByokModel, getPreferredByokKey } from "@/lib/byok";
 import { anonIdFor, refundAnonTrial, reserveAnonTrial } from "@/lib/chat-quota";
 import { takeToken } from "@/lib/rate-limit";
@@ -245,7 +245,7 @@ export async function POST(req: NextRequest) {
       lastUserText: [...cleanMessages].reverse().find((m) => m.role === "user")?.content ?? "",
       messageCount: cleanMessages.length,
     });
-    const trialRoute = getFreePoolRoute(trialScore.complexity);
+    const trialRoute = await resolveFreePoolRoute(trialScore.complexity);
     if (!trialRoute) {
       await refundAnonTrial(anonId);
       return NextResponse.json(
@@ -495,7 +495,7 @@ export async function POST(req: NextRequest) {
     modelId = `${credential.provider}/${userModelId(credential)}`;
     routedModel = userModel(credential);
   } else if (isFreeTier) {
-    freeRoute = getFreePoolRoute(routeScore.complexity);
+    freeRoute = await resolveFreePoolRoute(routeScore.complexity);
     if (!freeRoute) {
       await refundMessage();
       return freePoolUnavailableResponse();

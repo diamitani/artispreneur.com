@@ -15,10 +15,11 @@
 import "server-only";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
-import type { LanguageModel } from "ai";
+import { generateText, type LanguageModel } from "ai";
 import {
   GEMINI_FREE_MODELS,
   isFreeModel,
+  openRouterFreeCandidatesFor,
   openRouterFreeModelFor,
   type Complexity,
 } from "@/lib/model-router";
@@ -70,6 +71,58 @@ export function getFreePoolRoute(complexity: Complexity): FreePoolRoute | null {
       model: openrouter.chat(modelId),
       supportsTools: true,
     };
+  }
+  return null;
+}
+
+function openRouterRoute(orKey: string, modelId: string): FreePoolRoute {
+  const openrouter = createOpenAI({
+    name: "openrouter",
+    baseURL: "https://openrouter.ai/api/v1",
+    apiKey: orKey,
+  });
+  return {
+    provider: "openrouter-free",
+    modelId: `openrouter/${modelId}`,
+    model: openrouter.chat(modelId),
+    supportsTools: true,
+  };
+}
+
+/**
+ * Probe the OpenRouter free pool and return the first candidate that actually
+ * answers right now. Free-pool models deprecate without notice and rate-limit
+ * (429) under shared load, so a static pick fails users hard; a tiny probe
+ * per message is the honest price of a $0 path. Returns null when every
+ * candidate is down (caller shows the honest "paused" message and refunds).
+ */
+export async function resolveFreePoolRoute(complexity: Complexity): Promise<FreePoolRoute | null> {
+  const gKey = geminiFreeKey();
+  if (gKey) {
+    const modelId = GEMINI_FREE_MODELS[0];
+    return {
+      provider: "gemini-free",
+      modelId: `google/${modelId}`,
+      model: createGoogleGenerativeAI({ apiKey: gKey })(modelId),
+      supportsTools: true,
+    };
+  }
+  const orKey = openRouterKey();
+  if (!orKey) return null;
+  for (const modelId of openRouterFreeCandidatesFor(complexity)) {
+    if (!isFreeModel(modelId)) continue; // hard stop: never a paid model on the free path
+    const route = openRouterRoute(orKey, modelId);
+    try {
+      await generateText({
+        model: route.model,
+        prompt: "Reply with: ok",
+        maxOutputTokens: 4,
+        abortSignal: AbortSignal.timeout(20000),
+      });
+      return route;
+    } catch {
+      // Dead or rate-limited candidate: try the next one.
+    }
   }
   return null;
 }
