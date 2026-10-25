@@ -45,7 +45,8 @@ test("OpenRouter routing only ever returns :free allowlist models", () => {
     assert.ok(model.endsWith(":free"), model);
     assert.ok((OPENROUTER_FREE_MODELS as readonly string[]).includes(model), model);
   }
-  assert.equal(isFreeModel("deepseek/deepseek-chat-v3.1:free"), true);
+  assert.equal(isFreeModel("nvidia/nemotron-3-ultra-550b-a55b:free"), true);
+  assert.equal(isFreeModel("google/gemma-4-31b-it:free"), true);
   assert.equal(isFreeModel("openai/gpt-4o"), false);
   assert.equal(isFreeModel("anthropic/claude-sonnet-4"), false);
   assert.equal(isFreeModel("google/gemini-2.5-pro"), false);

@@ -67,26 +67,39 @@ export function scoreRequest(input: {
  * code must never turn into a paid OpenRouter call on the free plan.
  */
 export const OPENROUTER_FREE_MODELS = [
-  "deepseek/deepseek-chat-v3.1:free",
-  "meta-llama/llama-3.3-70b-instruct:free",
-  "qwen/qwen3-235b-a22b:free",
-  "google/gemma-3-27b-it:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "google/gemma-4-31b-it:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "liquid/lfm-2.5-2.6b:free",
 ] as const;
 
 export function isFreeModel(modelId: string): boolean {
   return modelId.endsWith(":free") && (OPENROUTER_FREE_MODELS as readonly string[]).includes(modelId);
 }
 
-/** Pick the OpenRouter free model for a complexity band. */
-export function openRouterFreeModelFor(complexity: Complexity): string {
+/**
+ * Ordered OpenRouter free candidates for a complexity band, best first.
+ * ":free" pool models churn (deprecations) and rate-limit (429) often, so
+ * callers that can probe should walk this list instead of trusting one id.
+ */
+export function openRouterFreeCandidatesFor(complexity: Complexity): string[] {
+  const ultra = "nvidia/nemotron-3-ultra-550b-a55b:free";
+  const gemmaBig = "google/gemma-4-31b-it:free";
+  const gemmaA4b = "google/gemma-4-26b-a4b-it:free";
+  const lfm = "liquid/lfm-2.5-2.6b:free";
   switch (complexity) {
     case "complex":
-      return "qwen/qwen3-235b-a22b:free";
+      return [ultra, gemmaBig, gemmaA4b, lfm];
     case "standard":
-      return "meta-llama/llama-3.3-70b-instruct:free";
+      return [gemmaBig, ultra, gemmaA4b, lfm];
     default:
-      return "google/gemma-3-27b-it:free";
+      return [lfm, gemmaA4b, gemmaBig, ultra];
   }
+}
+
+/** Pick the preferred OpenRouter free model for a complexity band. */
+export function openRouterFreeModelFor(complexity: Complexity): string {
+  return openRouterFreeCandidatesFor(complexity)[0];
 }
 
 /** Gemini free-pool models, best first. */
