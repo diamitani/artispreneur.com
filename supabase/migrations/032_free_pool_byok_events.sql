@@ -47,8 +47,12 @@ create table if not exists public.chat_usage_daily (
 );
 create unique index if not exists chat_usage_daily_user_day
   on public.chat_usage_daily (user_id, usage_date) where user_id is not null;
+-- NOT partial: PostgREST upsert on_conflict=(anon_id,usage_date) cannot infer
+-- a partial unique index, so a partial index here breaks the anonymous trial
+-- (42P10) and fails the trial closed. NULL anon_id rows (signed-in usage) are
+-- still permitted because NULLs are distinct in a unique index.
 create unique index if not exists chat_usage_daily_anon_day
-  on public.chat_usage_daily (anon_id, usage_date) where anon_id is not null;
+  on public.chat_usage_daily (anon_id, usage_date);
 alter table public.chat_usage_daily enable row level security;
 revoke all on public.chat_usage_daily from public, anon, authenticated;
 grant select, insert, update, delete on public.chat_usage_daily to service_role;
