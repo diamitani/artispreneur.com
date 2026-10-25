@@ -83,7 +83,7 @@ export function PitchListEntry() {
             <p className="mt-5 text-xs leading-relaxed text-white/60">
               Honest limits: this directory does not promise warm intros or
               replies, and contact data varies by listing. Searching and
-              starting a list are free. All-Access is $96.45 per year, annual
+              starting a list are free. All-Access is $99 per year, annual
               only, for full platform access and saved work across releases.
             </p>
           </div>

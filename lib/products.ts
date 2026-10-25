@@ -83,7 +83,7 @@ export function formatPriceCents(amountCents: number): string {
 /* ------------------------------------------------------------------ */
 /* Free $0 (artist ID: profile, business-reg wizard, directory,        */
 /* Academy previews) needs no product row. The subscription tiers:     */
-/*   All-Access $96.45/yr, billed annually (Patrick, FINAL, 2026-10-23). */
+/*   All-Access $99/yr, billed annually (Patrick, FINAL, 2026-10-24).     */
 /*   Label — PLANNED / waitlist only, NOT purchasable (F8, 2026-10-23). */
 /*   Its planned price point is $99/mo per artist seat for a future    */
 /*   roster dashboard, team seats, and consolidated royalty            */
@@ -96,18 +96,19 @@ import { AI_PLANS } from "./ai/plans";
 
 export const ALL_ACCESS_SLUG = "all-access";
 /**
- * $96.45 per year for artists, billed annually, cancel anytime.
- * FINAL price set by Patrick on 2026-10-23 (03:06 CT). This supersedes
- * both the earlier monthly price and the earlier annual draft price:
+ * $99 per year for artists, billed annually, cancel anytime.
+ * FINAL price set by Patrick on 2026-10-24. This supersedes the
+ * 2026-10-23 $96.45 price, the earlier monthly price and the earlier
+ * annual draft price:
  * All-Access has exactly one canonical price and it is annual. There
  * is no monthly All-Access price.
  */
-export const ALL_ACCESS_PRICE_CENTS = 9645;
+export const ALL_ACCESS_PRICE_CENTS = 9900;
 /** Alias for the canonical annual price, for cadence aware callers. Same value as ALL_ACCESS_PRICE_CENTS. */
 export const ALL_ACCESS_ANNUAL_PRICE_CENTS = ALL_ACCESS_PRICE_CENTS;
 /**
  * Effective monthly cost of the annual price, in cents, rounded to the
- * nearest cent: 9645 / 12 = 803.75, so about $8.04 per month. This is
+ * nearest cent: 9900 / 12 = 825, so about $8.25 per month. This is
  * arithmetic on the real annual price only. It is not a monthly plan
  * and no monthly All-Access checkout exists.
  */
@@ -133,7 +134,7 @@ const ALL_ACCESS: Product = {
   group: "Subscriptions",
   department: "Subscriptions",
   blurb:
-    "Full Agent Access: $96.45/year, billed annually, cancel anytime. All 7 team agents, 5× token capacity, directory CSV export, and the full Academy. Every Artist Shop skill is free for signed-in members. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.",
+    "Full Agent Access: $99/year, billed annually, cancel anytime. All 7 team agents, 5× token capacity, directory CSV export, and the full Academy. Every Artist Shop skill is free for signed-in members. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.",
   billingModel: "subscription",
   amountCents: ALL_ACCESS_PRICE_CENTS,
   currency: "usd",
@@ -376,9 +377,9 @@ export function getPurchasableBillingCadencePrices(product: Product): BillingCad
  * Floor for any future discounted All-Access checkout, in cents.
  * WS4b (points discount and referral) applies discounts on top of the
  * canonical annual price and must never resolve below this floor:
- * half of 9645, rounded up, is 4823.
+ * half of 9900 is 4950.
  */
-export const ALL_ACCESS_MINIMUM_CHECKOUT_CENTS = 4823;
+export const ALL_ACCESS_MINIMUM_CHECKOUT_CENTS = 4950;
 
 /** The single resolved price a checkout session must charge for a product. */
 export interface CheckoutPriceResolution {

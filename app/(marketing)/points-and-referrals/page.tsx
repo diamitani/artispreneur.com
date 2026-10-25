@@ -29,7 +29,7 @@ import { referralEarningCents } from "@/lib/referral";
 export const metadata: Metadata = {
   title: "Build your profile, cut your price in half; your link pays you 20%",
   description:
-    "Complete your Artispreneur artist profile to earn points worth up to 50% off All-Access at $96.45 a year, down to a $48.23 floor. Share your personal link and earn 20% credit on what artists actually pay.",
+    "Complete your Artispreneur artist profile to earn points worth up to 50% off All-Access at $99 a year, down to a $49.50 floor. Share your personal link and earn 20% credit on what artists actually pay.",
   alternates: { canonical: "/points-and-referrals" },
 };
 

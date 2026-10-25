@@ -234,7 +234,7 @@ export async function POST(req: NextRequest) {
       // A fully discounted subscription needs no card; ordinary totals still do.
       // Promotion codes are disabled when a WS4b points discount already
       // applied: stacking a promo on the discounted inline price could push
-      // the total below the ALL_ACCESS_MINIMUM_CHECKOUT_CENTS floor ($48.23).
+      // the total below the ALL_ACCESS_MINIMUM_CHECKOUT_CENTS floor ($49.50).
       ...(slug === ALL_ACCESS_SLUG ? {
         allow_promotion_codes: effectiveAmountCents >= resolved.amountCents,
         payment_method_collection: "if_required" as const,

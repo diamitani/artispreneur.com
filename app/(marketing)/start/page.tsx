@@ -7,7 +7,7 @@ import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 export const metadata = {
   title: "Start a music business for $100 or less",
   description:
-    "Honest checklist: EIN $0, state LLC fee called out separately, All-Access $96.45 per year, annual only. Software + federal EIN stays at or under $100. Start in Workspace.",
+    "Honest checklist: EIN $0, state LLC fee called out separately, All-Access $99 per year, annual only. Software + federal EIN stays at or under $100. Start in Workspace.",
 };
 
 export default function StartHundredPathPage() {

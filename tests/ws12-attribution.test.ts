@@ -240,7 +240,7 @@ test("meta sanitizer validates attribution keys and strips PII like WS3", () => 
     utm_campaign: "c99_bogus",
     utm_source: "meta",
     session_id: "s".repeat(100),
-    amount_paid_cents: 4823,
+    amount_paid_cents: 4950,
     email: "artist@example.com",
     contact_note: "reach me at artist@example.com",
     nested: { nope: true },
@@ -249,7 +249,7 @@ test("meta sanitizer validates attribution keys and strips PII like WS3", () => 
   assert.equal(meta.utm_campaign, undefined, "bogus campaign dropped from meta");
   assert.equal(meta.utm_source, "meta");
   assert.equal((meta.session_id as string).length, 64);
-  assert.equal(meta.amount_paid_cents, 4823);
+  assert.equal(meta.amount_paid_cents, 4950);
   assert.deepEqual(Object.keys(meta).sort(), ["amount_paid_cents", "ok_flag", "session_id", "utm_source"]);
   assert.equal(sanitizeAttributionMeta({ amount_paid_cents: -5 }).amount_paid_cents, undefined);
   assert.deepEqual(sanitizeAttributionMeta(null), {});
@@ -305,11 +305,11 @@ test("referral credit event meta exposes amount_paid_cents for the 20 percent co
   const meta = buildReferralCreditEventMeta({
     referrerUserId: "user-referrer",
     referralLinkId: "AP12345678",
-    amountPaidCents: 4823,
+    amountPaidCents: 4950,
   });
   assert.equal(meta.referrer_user_id, "user-referrer");
   assert.equal(meta.referral_link_id, "AP12345678");
-  assert.equal(meta.amount_paid_cents, 4823);
+  assert.equal(meta.amount_paid_cents, 4950);
 });
 
 /* ---------------- Signer seam ---------------- */

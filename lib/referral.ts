@@ -17,9 +17,9 @@
  *   refund and lost dispute webhook events reverse the earning,
  *   idempotently, keyed by the Stripe session id.
  * - Stacking is independent: points discount applies first, then the
- *   20 percent is computed on the paid amount. Example: 9645 full price,
- *   max points discount pays 4823, referrer earns 965 (20 percent of
- *   4823, rounded). No points: referrer earns 1929.
+ *   20 percent is computed on the paid amount. Example: 9900 full price,
+ *   max points discount pays 4950, referrer earns 990 (20 percent of
+ *   4950). No points: referrer earns 1980.
  *
  * Storage is fail graceful: without migration 034 every storage helper
  * returns null or false and callers proceed without referral state.

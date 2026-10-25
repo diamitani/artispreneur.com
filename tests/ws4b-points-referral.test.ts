@@ -64,7 +64,7 @@ test("points table is defined from real profile fields and can reach the cap", (
     assert.ok(ids.includes(`listing_link_${key}`), `missing link action ${key}`);
   }
   assert.ok(MAX_EARNABLE_POINTS >= MAX_POINTS_DISCOUNT_CENTS, "full discount must be reachable");
-  assert.equal(MAX_POINTS_DISCOUNT_CENTS, 4822);
+  assert.equal(MAX_POINTS_DISCOUNT_CENTS, 4950);
 });
 
 test("completion detection reads listing and intake fields only", () => {
@@ -117,24 +117,24 @@ test("balance is computed from ledger entries", () => {
 
 /* ---------------- Points: cap, floor, discount math ---------------- */
 
-test("50 percent cap and 4823 floor hold at every balance", () => {
-  assert.equal(ALL_ACCESS_PRICE_CENTS, 9645);
-  assert.equal(ALL_ACCESS_MINIMUM_CHECKOUT_CENTS, 4823);
-  assert.equal(discountCentsForBalance(999999, 9645), 4822);
-  assert.equal(discountCentsForBalance(4822, 9645), 4822);
-  assert.equal(discountCentsForBalance(100, 9645), 100);
-  assert.equal(discountCentsForBalance(0, 9645), 0);
-  const plan = applyPointsDiscount({ amountCents: 9645 }, 999999);
-  assert.equal(plan.amountCents, 4823);
-  assert.equal(plan.discountCents, 4822);
-  assert.equal(plan.pointsToRedeem, 4822);
+test("50 percent cap and 4950 floor hold at every balance", () => {
+  assert.equal(ALL_ACCESS_PRICE_CENTS, 9900);
+  assert.equal(ALL_ACCESS_MINIMUM_CHECKOUT_CENTS, 4950);
+  assert.equal(discountCentsForBalance(999999, 9900), 4950);
+  assert.equal(discountCentsForBalance(4950, 9900), 4950);
+  assert.equal(discountCentsForBalance(100, 9900), 100);
+  assert.equal(discountCentsForBalance(0, 9900), 0);
+  const plan = applyPointsDiscount({ amountCents: 9900 }, 999999);
+  assert.equal(plan.amountCents, 4950);
+  assert.equal(plan.discountCents, 4950);
+  assert.equal(plan.pointsToRedeem, 4950);
 });
 
 test("discount wraps resolveCheckoutPrice output, not the constants", () => {
   const resolved = resolveCheckoutPrice(getProduct(ALL_ACCESS_SLUG)!, "annual")!;
-  assert.equal(resolved.amountCents, 9645);
+  assert.equal(resolved.amountCents, 9900);
   const plan = applyPointsDiscount(resolved, 2000);
-  assert.equal(plan.amountCents, 7645);
+  assert.equal(plan.amountCents, 7900);
   assert.equal(plan.pointsToRedeem, 2000);
 });
 
@@ -169,31 +169,31 @@ test("first touch attribution wins over later touches", () => {
 /* ---------------- Referral: earning math and stacking ---------------- */
 
 test("stacking: points discount first, then 20 percent on amount actually paid", () => {
-  // Full price, no points: 9645 -> referrer earns 1929 ($19.29).
-  assert.equal(referralEarningCents(9645), 1929);
-  // Max points: pays 4823 -> referrer earns 965 ($9.65).
-  const plan = applyPointsDiscount({ amountCents: 9645 }, MAX_EARNABLE_POINTS);
-  assert.equal(plan.amountCents, 4823);
-  assert.equal(referralEarningCents(plan.amountCents), 965);
+  // Full price, no points: 9900 -> referrer earns 1980 ($19.80).
+  assert.equal(referralEarningCents(9900), 1980);
+  // Max points: pays 4950 -> referrer earns 990 ($9.90).
+  const plan = applyPointsDiscount({ amountCents: 9900 }, MAX_EARNABLE_POINTS);
+  assert.equal(plan.amountCents, 4950);
+  assert.equal(referralEarningCents(plan.amountCents), 990);
   // Partial points stack independently of the referral rate.
-  const partial = applyPointsDiscount({ amountCents: 9645 }, 1000);
-  assert.equal(referralEarningCents(partial.amountCents), Math.round(8645 * 0.2));
+  const partial = applyPointsDiscount({ amountCents: 9900 }, 1000);
+  assert.equal(referralEarningCents(partial.amountCents), Math.round(8900 * 0.2));
 });
 
 test("self referral and refunded payments earn nothing", () => {
   assert.deepEqual(
-    decideReferralEarning({ referrerUserId: "u1", referredUserId: "u1", amountPaidCents: 9645 }),
+    decideReferralEarning({ referrerUserId: "u1", referredUserId: "u1", amountPaidCents: 9900 }),
     { ok: false, reason: "self_referral" },
   );
   assert.deepEqual(
-    decideReferralEarning({ referrerUserId: "u1", referredUserId: "u2", amountPaidCents: 9645, refunded: true }),
+    decideReferralEarning({ referrerUserId: "u1", referredUserId: "u2", amountPaidCents: 9900, refunded: true }),
     { ok: false, reason: "refunded" },
   );
   assert.deepEqual(
-    decideReferralEarning({ referrerUserId: "u1", referredUserId: "u2", amountPaidCents: 4823 }),
-    { ok: true, earningCents: 965 },
+    decideReferralEarning({ referrerUserId: "u1", referredUserId: "u2", amountPaidCents: 4950 }),
+    { ok: true, earningCents: 990 },
   );
-  assert.equal(decideReferralEarning({ referrerUserId: null, referredUserId: "u2", amountPaidCents: 9645 }).ok, false);
+  assert.equal(decideReferralEarning({ referrerUserId: null, referredUserId: "u2", amountPaidCents: 9900 }).ok, false);
   assert.equal(decideReferralEarning({ referrerUserId: "u1", referredUserId: "u2", amountPaidCents: 0 }).ok, false);
 });
 
@@ -220,7 +220,7 @@ test("refund reversal negates the earning exactly once", () => {
 test("pure helpers never throw on missing or malformed storage shaped input", () => {
   assert.equal(computePointsBalance([{ delta: Number.NaN } as PointsLedgerEntry]), 0);
   assert.equal(computeReferralCreditBalance([{ deltaCents: Number.NaN } as ReferralEarningEntry]), 0);
-  assert.equal(discountCentsForBalance(-50, 9645), 0);
+  assert.equal(discountCentsForBalance(-50, 9900), 0);
   assert.equal(referralEarningCents(-1), 0);
 });
 

@@ -10,8 +10,8 @@
  *
  * Invariants (pinned by tests/ws4b-points-referral.test.ts):
  * - Discount never exceeds 50 percent of the canonical annual price:
- *   max discount is 4822 cents on 9645, so the checkout floor is
- *   ALL_ACCESS_MINIMUM_CHECKOUT_CENTS = 4823.
+ *   max discount is 4950 cents on 9900, so the checkout floor is
+ *   ALL_ACCESS_MINIMUM_CHECKOUT_CENTS = 4950.
  * - Balance is always computed from ledger entries, never stored as a
  *   mutable counter.
  * - Completing the same action twice earns once: the earn path is
@@ -36,8 +36,8 @@ import type { IntakeAnswers } from "./intake";
 /** 1 point = 1 cent of All-Access discount. */
 export const POINTS_PER_CENT = 1;
 
-/** Largest points discount allowed on All-Access: 50 percent of 9645, rounded down so the floor holds. */
-export const MAX_POINTS_DISCOUNT_CENTS = Math.floor(ALL_ACCESS_PRICE_CENTS / 2); // 4822
+/** Largest points discount allowed on All-Access: 50 percent of 9900, rounded down so the floor holds. */
+export const MAX_POINTS_DISCOUNT_CENTS = Math.floor(ALL_ACCESS_PRICE_CENTS / 2); // 4950
 
 export interface PointAction {
   id: string;
@@ -80,7 +80,7 @@ export const POINT_ACTIONS: PointAction[] = [
   { id: "epk_status", label: "EPK status stated", points: 500, hint: "Tell us your EPK status in your artist profile." },
 ];
 
-/** Total points available if every action is completed: 5300, above the 4822 cap, so the full discount is reachable. */
+/** Total points available if every action is completed: 5300, above the 4950 cap, so the full discount is reachable. */
 export const MAX_EARNABLE_POINTS = POINT_ACTIONS.reduce((sum, a) => sum + a.points, 0);
 
 const ACTION_BY_ID = new Map(POINT_ACTIONS.map((a) => [a.id, a]));

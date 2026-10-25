@@ -910,7 +910,7 @@ export function createUseSkillTool(gate: SkillGate) {
           name: skill.name,
           price: skill.price,
           unlock_url: `/services/${slug}`,
-          note: `${skill.name} is locked. Give brief general guidance only, then tell the artist they can unlock it for ${skill.price} (or every skill with All-Access at $96.45/year) at /services/${slug}.`,
+          note: `${skill.name} is locked. Give brief general guidance only, then tell the artist they can unlock it for ${skill.price} (or every skill with All-Access at $99/year) at /services/${slug}.`,
         };
       }
       return {
