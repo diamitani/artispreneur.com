@@ -22,7 +22,7 @@ const HOUSE_ADS: Record<
   "all-access": {
     eyebrow: "Artispreneur All-Access",
     title: "Every tool, every agent, one price.",
-    body: "All-Access is $99 per year, about $8.25 per month effective. Every Artist Shop tool is free for members, plus the full Academy and directory CSV export.",
+    body: "All-Access is $20 per month, billed monthly. Every Artist Shop tool is free for members, plus the full Academy and directory CSV export.",
     href: "/pricing",
     cta: "See All-Access",
   },

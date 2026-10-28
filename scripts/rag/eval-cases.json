@@ -38,9 +38,9 @@
       "desk": "main",
       "expectSourceKinds": ["pricing"],
       "expectIdIncludes": ["pricing"],
-      "mustRetrieveKeywords": ["$9.99"],
+      "mustRetrieveKeywords": ["$20"],
       "refuseInventedFees": true,
-      "passNote": "Must cite $9.99/mo from pricing corpus — not invent another price."
+      "passNote": "Must cite $20/mo from pricing corpus — not invent another price."
     },
     {
       "id": "pro-register",

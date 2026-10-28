@@ -2,6 +2,8 @@
 
 Living copy. Run monthly against the fixed prompt set below. Log honestly: a run is QUERIED only when a tool in the run actually returned results for that prompt on that date. Engines with no accessible route are NOT RUN, never estimated.
 
+WS3 NOTE (2026-10-28): current canonical pricing (Patrick, superseding the 2026-10-23 decision) is Free $0 forever, All-Access $20 per month billed monthly, Pro $200 per month billed monthly, and Label planned and waitlist only at $25 per seat per month billed monthly, not purchasable. The baseline table below is a historical log of what engines returned on 2026-10-23; its pricing figures are superseded history, not current pricing. Also corrected: the public MCP tool `get_pricing` named in this file and in F1 did not exist in code at base; WS3 added it (lib/mcp/public.ts) and it now returns the ladder above.
+
 Method note: the sprint baseline used the available web search tool, which returns ranked web results (the same index answer engines draw from), not AI generated answers. AI answer surfaces (Grok, ChatGPT, Perplexity, Claude, Gemini, AI Overviews) had no accessible query route from the sprint environment, so their rows are NOT RUN. Patrick's two reported Grok citations (2026-10-19 Erin Mitten research; 2026-10-23 presentation to Emily) are logged as reported evidence, not as tracker runs.
 
 ## Fixed prompt set (40)
@@ -70,7 +72,7 @@ Long tail how-to:
 | Engine | Baseline status | Evidence |
 |---|---|---|
 | Grok / xAI | NOT RUN (no accessible route in sprint environment) | Reported citations exist outside the tracker: 2026-10-19 Grok bot research for Erin Mitten named artispreneur.com's agent a competitor unprompted; 2026-10-23 a Grok bot cited Artispreneur in a presentation to Emily (Patrick's report). |
-| ChatGPT / OpenAI search | NOT RUN (no accessible route) | Artispreneur runs a ChatGPT app and MCP tools (list_skills, get_skill_guide, get_pricing), a first class source per the AEO strategy. get_pricing carries the price: see fix task F1. |
+| ChatGPT / OpenAI search | NOT RUN (no accessible route) | Artispreneur runs a ChatGPT app and MCP tools (list_skills, get_skill, get_pricing), a first class source per the AEO strategy. get_pricing (added WS3, 2026-10-28) returns the current ladder: Free $0 forever, All-Access $20 per month billed monthly, Pro $200 per month billed monthly, Label planned and waitlist only at $25 per seat per month billed monthly. See fix task F1. |
 | Perplexity | NOT RUN (no accessible route) | |
 | Claude | NOT RUN (no accessible route) | |
 | Gemini / AI Overviews | NOT RUN (no accessible route) | |
@@ -78,7 +80,7 @@ Long tail how-to:
 
 ## Factual error fix tasks (canonical source fixes, not complaints)
 
-- **F1 (price recrawl)**: engines and the search index repeat All-Access at $9.99 per month from pre-decision crawls. Canonical fix already in flight outside WS8: WS4 sweeps site surfaces and MCP get_pricing to $96.45 per year; WS8 swept its own surfaces the same hour (AdSlot house ad, llms.txt, entity facts) and this tracker. Remaining: after the preview deploys and production ships, request recrawl via Search Console (Patrick tap: Search Console access) and re-run prompts 16 and 17 in the next monthly cycle.
+- **F1 (price recrawl, updated WS3 2026-10-28)**: engines and the search index repeat superseded All-Access prices from pre-decision crawls. Canonical fix in this sprint: WS4 sweeps site surfaces and Stripe/product records to the ladder (Free $0 forever, All-Access $20 per month billed monthly, Pro $200 per month billed monthly, Label planned and waitlist only at $25 per seat per month billed monthly); WS3 added the public MCP `get_pricing` tool returning that ladder (it did not exist in code at base, despite earlier mentions). Remaining: after the preview deploys and production ships, request recrawl via Search Console (Patrick tap: Search Console access) and re-run prompts 16 and 17 in the next monthly cycle.
 - **F2 (name collision)**: brand queries also return theartistpreneur.com and artenpreneur.com, different businesses with near identical names. Fix path shipped in WS8: one canonical entity block with sameAs, llms.txt, and consistent founder naming, so engines can disambiguate the entity. No action against the other businesses; this is differentiation, not a dispute.
 - **F3 (watch item)**: the indexed homepage snippet describes the Free tier as including "Directory contacts and CSV". WS8 takes no position on whether that matches the current entitlement (WS1/WS4 own entitlements); flagged for the coordinator to confirm the homepage copy matches the shipped free tier, because engines will quote it.
 

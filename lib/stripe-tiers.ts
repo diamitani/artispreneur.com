@@ -20,7 +20,7 @@
 import "server-only";
 import type Stripe from "stripe";
 import { getProduct, PRODUCTS } from "./products";
-import { tierForProductSlug, type Tier } from "./tiers";
+import { tierAtLeast, tierForProductSlug, type Tier } from "./tiers";
 
 export interface ResolvedSubscription {
   tier: Tier | null;
@@ -56,11 +56,14 @@ export async function resolveSubscriptionTier(
       const price = item.price;
       const mapped =
         tierFromProductMetadata(price.product) ?? tierFromPriceId(price.id);
+      // Highest-ranked tier wins (free 0 < all_access 1 < pro 2 < label 3),
+      // so a Pro item is never dropped and never downgraded by a later
+      // All-Access item. Label seats are summed separately.
       if (mapped === "label") {
         labelSeats += item.quantity ?? 1;
-        tier = "label";
-      } else if (mapped === "all_access" && tier !== "label") {
-        tier = "all_access";
+      }
+      if (mapped && (!tier || tierAtLeast(mapped, tier))) {
+        tier = mapped;
       } else if (!mapped) {
         // Unknown price on the subscription — check the canonical catalog
         // by product slug as a last resort before giving up on the item.
@@ -71,9 +74,9 @@ export async function resolveSubscriptionTier(
         const slugTier = bySlug ? tierForProductSlug(bySlug.slug) : null;
         if (slugTier === "label") {
           labelSeats += item.quantity ?? 1;
-          tier = "label";
-        } else if (slugTier === "all_access" && tier !== "label") {
-          tier = "all_access";
+        }
+        if (slugTier && (!tier || tierAtLeast(slugTier, tier))) {
+          tier = slugTier;
         }
       }
     }

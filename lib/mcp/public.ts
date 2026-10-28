@@ -6,6 +6,23 @@ import { z } from "zod";
 export const PROTOCOL_VERSIONS = ["2025-03-26", "2025-06-18", "2025-11-25"] as const;
 const MAX_BODY_BYTES = 16_384;
 const DRAFT_NOTE = "Return a draft in the conversation using supplied facts only. Mark missing facts [CONFIRM]. Do not call app-only tools, access accounts, save, send, publish, file, sign or pay. Catalog tools retrieve instructions only; the release-readiness tool computes a self-reported checklist, not a launch approval. No tool executes a skill or builds an artifact. Legal and tax content is general information for professional review.";
+/**
+ * Pricing ladder (Patrick, 2026-10-28). Static on purpose: this public
+ * server has no DB, Stripe, or product-catalog imports, so it cannot read
+ * lib/products.ts at runtime. Supersedes all prior pricing. WS4 owns the Stripe/product records and must keep them
+ * in agreement with these figures. Label is planned and waitlist only, so
+ * its price is a displayed planned price, not a checkout price.
+ */
+export const PRICING_LADDER = {
+  currency: "usd",
+  canonical_page: "/pricing",
+  tiers: [
+    { slug: "free", name: "Free", price: "$0", price_cents: 0, billing: "forever", availability: "available", note: "Free forever." },
+    { slug: "all_access", name: "All-Access", price: "$20", price_cents: 2000, billing: "monthly", availability: "available", note: "Billed monthly." },
+    { slug: "pro", name: "Pro", price: "$200", price_cents: 20000, billing: "monthly", availability: "available", note: "Billed monthly. Includes everything in All-Access, plus 20x token capacity, priority processing and expanded allowances." },
+    { slug: "label", name: "Label", price: "$25", price_cents_per_seat: 2500, billing: "monthly, per seat", availability: "planned", note: "Planned and waitlist only, not available for purchase." },
+  ],
+} as const;
 const desk = z.enum(DESK_KINDS);
 const readinessSchema = z.object({
   master: z.enum(["ready", "missing", "unknown"]),
@@ -16,6 +33,7 @@ const readinessSchema = z.object({
   promotion: z.enum(["ready", "missing", "unknown"]),
 }).strict();
 const schemas = {
+  get_pricing: z.object({}).strict(),
   check_release_readiness: readinessSchema,
   list_desks: z.object({}).strict(),
   list_skills: z.object({ desk: desk.optional() }).strict(),
@@ -24,6 +42,7 @@ const schemas = {
 };
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 export const PUBLIC_TOOLS = [
+  { name: "get_pricing", title: "Artispreneur pricing", description: "Current Artispreneur subscription pricing. Free is $0 forever. All-Access is $20 per month, billed monthly. Pro is $200 per month, billed monthly, and includes everything in All-Access, plus 20x token capacity, priority processing and expanded allowances. Label is planned and waitlist only at $25 per seat per month, billed monthly, and is not available for purchase. See /pricing for current access.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
   {
     name: "check_release_readiness",
     title: "Check music release readiness",
@@ -140,6 +159,7 @@ export function callPublicTool(name: string, args: unknown) {
   if (!Object.prototype.hasOwnProperty.call(schemas, name)) throw new Error("Unknown tool");
   const parsed = schemas[name as keyof typeof schemas].safeParse(args ?? {});
   if (!parsed.success) throw new Error("Invalid tool arguments");
+  if (name === "get_pricing") return toolResult({ currency: PRICING_LADDER.currency, canonical_page: PRICING_LADDER.canonical_page, tiers: PRICING_LADDER.tiers });
   if (name === "check_release_readiness") return toolResult(checkReleaseReadiness(parsed.data));
   if (name === "list_desks") return toolResult({ desks: DESK_KINDS.map((kind) => ({ kind, name: DESKS[kind].name, tagline: DESKS[kind].tagline, starters: DESKS[kind].starters.map((s, index) => ({ index, title: s.title })) })) });
   if (name === "list_skills") {

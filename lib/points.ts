@@ -1,17 +1,21 @@
 /**
- * Points (WS4b): profile completion points for All-Access.
+ * Points (WS4b, monthly adaptation WS1 2026-10-28): profile completion
+ * points for paid monthly tiers.
  *
  * Mapping: 1 point = 1 cent of discount. This is the simplest defensible
  * mapping because the balance a user sees in settings is exactly the
  * dollar discount they can apply, with no conversion step to explain or
  * drift. Points are earned once per completed profile action, recorded
- * in the points_ledger (migration 034), and redeemed only at All-Access
- * annual checkout.
+ * in the points_ledger (migration 034), and redeemed only at monthly
+ * checkout.
  *
- * Invariants (pinned by tests/ws4b-points-referral.test.ts):
- * - Discount never exceeds 50 percent of the canonical annual price:
- *   max discount is 4950 cents on 9900, so the checkout floor is
- *   ALL_ACCESS_MINIMUM_CHECKOUT_CENTS = 4950.
+ * Invariants (pinned by tests/ws4b-points-referral.test.ts, updated for
+ * the monthly ladder by the coordinator when WS4 lands):
+ * - Discount never exceeds 50 percent of the canonical monthly price:
+ *   on All-Access that is a max discount of 1000 cents on 2000, so the
+ *   checkout floor is ALL_ACCESS_MINIMUM_CHECKOUT_CENTS = 1000.
+ *   The same 50 percent rule applies to every monthly tier; see
+ *   POINTS_MONTHLY_FLOORS_CENTS for the draft floors.
  * - Balance is always computed from ledger entries, never stored as a
  *   mutable counter.
  * - Completing the same action twice earns once: the earn path is
@@ -36,8 +40,29 @@ import type { IntakeAnswers } from "./intake";
 /** 1 point = 1 cent of All-Access discount. */
 export const POINTS_PER_CENT = 1;
 
-/** Largest points discount allowed on All-Access: 50 percent of 9900, rounded down so the floor holds. */
-export const MAX_POINTS_DISCOUNT_CENTS = Math.floor(ALL_ACCESS_PRICE_CENTS / 2); // 4950
+/** Largest points discount allowed on All-Access: 50 percent of the monthly price, rounded down so the floor holds (1000 on 2000 once WS4 lands). */
+export const MAX_POINTS_DISCOUNT_CENTS = Math.floor(ALL_ACCESS_PRICE_CENTS / 2);
+
+/**
+ * Draft monthly floors for points redemption, 50 percent off each
+ * monthly payment: All-Access $10, Pro $100, Label $12.50 per seat.
+ * These are WS1 draft values from the 2026-10-28 ladder decision, not
+ * Stripe prices; WS4 owns the canonical prices in lib/products.ts and
+ * the coordinator should confirm these floors still equal half of the
+ * canonical monthly price for each tier when it lands.
+ */
+export const POINTS_MONTHLY_FLOORS_CENTS = {
+  "all-access": 1000,
+  pro: 10000,
+  label: 1250,
+} as const;
+
+export type PointsTierSlug = keyof typeof POINTS_MONTHLY_FLOORS_CENTS;
+
+/** Draft floor in cents for a monthly payment on a tier (50 percent off). */
+export function pointsMonthlyFloorCents(tier: PointsTierSlug): number {
+  return POINTS_MONTHLY_FLOORS_CENTS[tier];
+}
 
 export interface PointAction {
   id: string;
@@ -80,7 +105,7 @@ export const POINT_ACTIONS: PointAction[] = [
   { id: "epk_status", label: "EPK status stated", points: 500, hint: "Tell us your EPK status in your artist profile." },
 ];
 
-/** Total points available if every action is completed: 5300, above the 4950 cap, so the full discount is reachable. */
+/** Total points available if every action is completed: 5300, above the All-Access monthly cap, so the full monthly discount is reachable. */
 export const MAX_EARNABLE_POINTS = POINT_ACTIONS.reduce((sum, a) => sum + a.points, 0);
 
 const ACTION_BY_ID = new Map(POINT_ACTIONS.map((a) => [a.id, a]));
@@ -192,13 +217,18 @@ export function pendingEarnEntries(
 }
 
 /**
- * Discount in cents for a points balance against a checkout amount.
- * Never more than the balance, never more than MAX_POINTS_DISCOUNT_CENTS,
- * never enough to push the amount below the floor.
+ * Discount in cents for a points balance against a monthly checkout
+ * amount. Never more than the balance, never more than 50 percent of
+ * the checkout amount, never enough to push the amount below the floor.
+ * The 50 percent cap is computed from the amount itself (not from the
+ * All-Access constant alone) so the same function serves Pro and Label
+ * monthly payments: pass the tier floor from
+ * POINTS_MONTHLY_FLOORS_CENTS as floorCents for non All-Access tiers.
+ * For All-Access the per amount cap equals MAX_POINTS_DISCOUNT_CENTS.
  */
 export function discountCentsForBalance(balance: number, amountCents: number, floorCents: number = ALL_ACCESS_MINIMUM_CHECKOUT_CENTS): number {
   if (balance <= 0 || amountCents <= floorCents) return 0;
-  return Math.max(0, Math.min(balance, MAX_POINTS_DISCOUNT_CENTS, amountCents - floorCents));
+  return Math.max(0, Math.min(balance, Math.floor(amountCents / 2), amountCents - floorCents));
 }
 
 export interface PointsDiscountPlan {

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import { Eyebrow } from "@/components/ui/primitives";
-import { POINT_ACTIONS, MAX_POINTS_DISCOUNT_CENTS } from "@/lib/points";
+import { POINT_ACTIONS, MAX_POINTS_DISCOUNT_CENTS, POINTS_MONTHLY_FLOORS_CENTS } from "@/lib/points";
 import {
   ALL_ACCESS_PRICE_CENTS,
   ALL_ACCESS_MINIMUM_CHECKOUT_CENTS,
@@ -29,7 +29,7 @@ import { referralEarningCents } from "@/lib/referral";
 export const metadata: Metadata = {
   title: "Build your profile, cut your price in half; your link pays you 20%",
   description:
-    "Complete your Artispreneur artist profile to earn points worth up to 50% off All-Access at $99 a year, down to a $49.50 floor. Share your personal link and earn 20% credit on what artists actually pay.",
+    "Complete your Artispreneur artist profile to earn points worth up to 50% off a monthly All-Access payment, down to a $10 floor per month. Share your personal link and earn 20% credit on what artists actually pay each month.",
   alternates: { canonical: "/points-and-referrals" },
 };
 
@@ -44,6 +44,8 @@ const fullPriceEarning = formatPriceCents(
 const floorPriceEarning = formatPriceCents(
   referralEarningCents(ALL_ACCESS_MINIMUM_CHECKOUT_CENTS),
 );
+const proFloorPrice = formatPriceCents(POINTS_MONTHLY_FLOORS_CENTS.pro);
+const labelFloorPrice = formatPriceCents(POINTS_MONTHLY_FLOORS_CENTS.label);
 
 export default function PointsAndReferralsPage() {
   return (
@@ -89,7 +91,7 @@ export default function PointsAndReferralsPage() {
                 All-Access, full price
               </span>
               <span className="mt-1 block text-xs font-semibold text-ink-soft">
-                {fullPrice} per year, annual only
+                {fullPrice} per month, billed monthly
               </span>
             </li>
             <li className="rounded-[10px] border border-line bg-card px-4 py-3">
@@ -97,7 +99,7 @@ export default function PointsAndReferralsPage() {
                 With max profile points
               </span>
               <span className="mt-1 block text-xs font-semibold text-ink-soft">
-                {floorPrice} per year. Points save up to {maxDiscount}.
+                {floorPrice} per month. Points save up to {maxDiscount}.
               </span>
             </li>
             <li className="rounded-[10px] border border-line bg-card px-4 py-3">
@@ -105,8 +107,8 @@ export default function PointsAndReferralsPage() {
                 Your link, at full price
               </span>
               <span className="mt-1 block text-xs font-semibold text-ink-soft">
-                An artist pays {fullPrice}; you earn {fullPriceEarning} in
-                account credit.
+                An artist pays {fullPrice} per month; you earn{" "}
+                {fullPriceEarning} in account credit each month they pay.
               </span>
             </li>
           </ul>
@@ -124,10 +126,13 @@ export default function PointsAndReferralsPage() {
         </h2>
         <p className="mt-3 max-w-3xl leading-relaxed text-ink-soft">
           Points are earned once for each part of your artist profile you
-          build out: 1 point is 1 cent of discount on All-Access. The
-          discount is capped at 50 percent off, so the lowest price points
-          can reach is {floorPrice} for the year, the floor price. The table
-          below is the live earn table, the same one your dashboard uses.
+          build out: 1 point is 1 cent of discount. The
+          discount is capped at 50 percent off a monthly payment, so the lowest
+          monthly price points can reach on All-Access is {floorPrice} per
+          month, the floor price. Draft floors on other tiers are{" "}
+          {proFloorPrice} per month on Pro and {labelFloorPrice} per seat per
+          month on Label. The table below is the live earn table, the same
+          one your dashboard uses.
         </p>
         <div className="mt-8 overflow-x-auto rounded-ap border border-line bg-card">
           <table className="w-full text-left text-sm">
@@ -153,7 +158,7 @@ export default function PointsAndReferralsPage() {
         </div>
         <p className="mt-4 text-sm text-ink-soft">
           The full table earns more than the cap, so the maximum discount is
-          honestly reachable. Points apply at All-Access checkout, and an
+          honestly reachable. Points apply at monthly checkout, and an
           abandoned checkout consumes nothing.
         </p>
       </section>
@@ -171,7 +176,7 @@ export default function PointsAndReferralsPage() {
             },
             {
               title: "20 percent of what they actually pay",
-              body: "You earn 20 percent of the amount actually paid, after any points discount they used. Not 20 percent of a list price nobody paid: of the real payment.",
+              body: "You earn 20 percent of the amount actually paid each month, after any points discount they used. Not 20 percent of a list price nobody paid: of the real monthly payment.",
             },
             {
               title: "Paid as account credit",
@@ -204,8 +209,8 @@ export default function PointsAndReferralsPage() {
         </h2>
         <p className="mt-3 max-w-3xl leading-relaxed text-ink-soft">
           One artist builds a full profile and pays with max points. Their
-          referrer still earns on that sale, computed on the amount actually
-          paid. Both numbers, shown plainly:
+          referrer still earns on that monthly payment, computed on the amount
+          actually paid. Both numbers, shown plainly:
         </p>
         <div className="mt-8 grid gap-4 text-center md:grid-cols-3">
           <div className="rounded-[10px] border border-line bg-card p-6">
@@ -215,7 +220,7 @@ export default function PointsAndReferralsPage() {
             <p className="mt-2 font-display text-3xl font-bold text-ink">
               {fullPrice}
             </p>
-            <p className="mt-1 text-sm text-ink-soft">9,645 cents per year</p>
+            <p className="mt-1 text-sm text-ink-soft">per month, billed monthly</p>
           </div>
           <div className="rounded-[10px] border border-line bg-card p-6">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-faint">
@@ -224,7 +229,7 @@ export default function PointsAndReferralsPage() {
             <p className="mt-2 font-display text-3xl font-bold text-ink">
               {floorPrice}
             </p>
-            <p className="mt-1 text-sm text-ink-soft">4,823 cents per year</p>
+            <p className="mt-1 text-sm text-ink-soft">per month, with max points</p>
           </div>
           <div className="rounded-[10px] border border-line bg-card p-6">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-faint">
@@ -234,13 +239,13 @@ export default function PointsAndReferralsPage() {
               {floorPriceEarning}
             </p>
             <p className="mt-1 text-sm text-ink-soft">
-              965 cents: 20 percent of 4,823, in account credit
+              20 percent of {floorPrice}, in account credit, each month
             </p>
           </div>
         </div>
         <p className="mt-6 text-sm text-ink-soft">
           At full price with no points, the same link earns {fullPriceEarning}{" "}
-          on a {fullPrice} sale. Points never reduce the referral rule; the
+          on a {fullPrice} monthly payment. Points never reduce the referral rule; the
           referral is always 20 percent of the amount actually paid.
         </p>
       </section>
@@ -271,14 +276,19 @@ export default function PointsAndReferralsPage() {
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-ink-soft">
             <li>Points and referral stack independently.</li>
             <li>
-              Referral is 20 percent of the amount actually paid, paid as
-              account credit by default.
+              Referral is 20 percent of the amount actually paid each month,
+              paid as account credit by default.
             </li>
             <li>No self referral.</li>
             <li>Earnings reverse on a refund.</li>
             <li>
-              Floor price with max points is {floorPrice} on the {fullPrice}{" "}
-              annual plan. There is no monthly plan.
+              Points are redeemable up to 50 percent off a monthly payment.
+              Draft floors: All-Access {floorPrice} per month, Pro{" "}
+              {proFloorPrice} per month, Label {labelFloorPrice} per seat per
+              month.
+            </li>
+            <li>
+              All paid tiers are billed monthly.
             </li>
           </ul>
         </div>

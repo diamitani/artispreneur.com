@@ -4,24 +4,34 @@ import { getStripe, STRIPE_CONFIGURED } from "@/lib/stripe";
 import { getRequestUser } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { trackAndFlush } from "@/lib/analytics/posthog-server";
-import { priceIdForLookupKey } from "@/lib/stripe-prices";
+import { isSyncedPriceOnlyTier, lookupKeyForSubscriptionSlug, priceIdForLookupKey } from "@/lib/stripe-prices";
 // Product allowlist (Worker C owns lib/products.ts):
 //   resolveProductSlug(slug) -> canonical slug (marketing slugs map to products)
 //   getProduct(slug) -> Product | undefined
 //   Product: { slug, name, billingModel: "one-time" | "subscription",
 //              stripePriceId: string | null, amountCents, currency }
 import { isAiPlan } from "@/lib/ai/plans";
-import { ALL_ACCESS_SLUG, DIRECTORY_DOWNLOAD_SLUG, LABEL_SLUG, getProduct, isFreeSkillProduct, isPurchasableProduct, resolveCheckoutPrice, resolveProductSlug } from "@/lib/products";
+import { ALL_ACCESS_SLUG, DIRECTORY_DOWNLOAD_SLUG, LABEL_SLUG, PRO_SLUG, getProduct, isFreeSkillProduct, isPurchasableProduct, resolveCheckoutPrice, resolveProductSlug } from "@/lib/products";
 
 /**
  * POST /api/billing/checkout — create a Stripe Checkout Session for a product.
  *
  * Body: { slug, billingCadence? } — product slug, resolved through the
- * local allowlist. All-Access accepts billingCadence "annual" only and
- * charges the canonical annual price resolved by resolveCheckoutPrice.
+ * local allowlist. Ladder tiers (All-Access $20/mo, Pro $200/mo) accept
+ * billingCadence "monthly" only (or no cadence, which defaults to
+ * monthly); an "annual" request is rejected with 400 and never falls
+ * back to any annual price, because no annual price exists.
  * Auth required (mirrors /api/services/run). Subscription products
- * (all-access, label) use mode 'subscription'; everything else uses 'payment'.
+ * use mode 'subscription'; everything else uses 'payment'.
  * Entitlements are granted by the webhook (/api/billing/webhook), never here.
+ *
+ * LADDER SAFETY: All-Access and Pro are synced-price-only. The route
+ * charges the env Stripe price ID or the synced lookup-key price, and
+ * when neither exists it returns 503 ("checkout unavailable for that
+ * tier until its Stripe price exists") without calling Stripe — it
+ * never falls back to inline price_data for these tiers. Inline
+ * price_data survives only for non-ladder products (one-time items and
+ * legacy AI plans) at their canonical amounts.
  */
 
 const CheckoutSchema = z.object({
@@ -105,11 +115,12 @@ export async function POST(req: NextRequest) {
   const isSubscription = product.billingModel === "subscription";
   const mode = isSubscription ? "subscription" : "payment";
 
-  // All-Access is annual only: a monthly cadence request has no variant
-  // and fails graceful here instead of reaching Stripe.
-  if (slug === ALL_ACCESS_SLUG && parsed.data.billingCadence === "monthly") {
+  // Ladder tiers are monthly only: an annual cadence request has no
+  // variant and is rejected outright — never silently remapped to a
+  // monthly price and never resolved to any annual price (none exists).
+  if ((slug === ALL_ACCESS_SLUG || slug === PRO_SLUG) && parsed.data.billingCadence === "annual") {
     return NextResponse.json(
-      { error: "All-Access is billed annually. There is no monthly All-Access plan." },
+      { error: `${product.name} is billed monthly. There is no annual ${product.name} plan.` },
       { status: 400 },
     );
   }
@@ -125,24 +136,25 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // An explicitly requested annual checkout requires the configured
-  // Stripe price ID for the annual price. When the env ID is unset the
-  // request fails graceful with an honest state, never a broken Stripe
-  // call and never a hardcoded price ID. A request with no cadence
-  // keeps the legacy fallback below (synced lookup price, then inline
-  // price data at the same canonical amount and interval).
-  if (parsed.data.billingCadence === "annual" && !resolved.stripePriceId) {
+  // Prices synced by `npm run stripe:sync` carry product metadata.slug, which
+  // lets the webhook resolve the tier from the subscription itself.
+  // Resolution order for every product: env Stripe price ID, then the
+  // synced lookup-key price (ladder tiers only). Ladder tiers are
+  // synced-price-only: when neither exists, checkout is UNAVAILABLE
+  // for that tier (503, no Stripe call, no charge) until its Stripe
+  // price is created — see .sprint/STRIPE-PRICES-TO-CREATE.md. The
+  // inline price_data fallback below runs ONLY for non-ladder
+  // products, at their canonical amounts.
+  const ladderLookupKey = lookupKeyForSubscriptionSlug(slug);
+  const syncedPrice = resolved.stripePriceId ?? (
+    ladderLookupKey ? await priceIdForLookupKey(stripe, ladderLookupKey) : null
+  );
+  if (isSyncedPriceOnlyTier(slug) && !syncedPrice) {
     return NextResponse.json(
-      { error: "Annual checkout is coming soon. Billing for this plan is not connected yet." },
+      { error: `${product.name} checkout is not available yet: its Stripe price has not been created. Please try again later.` },
       { status: 503 },
     );
   }
-
-  // Prices synced by `npm run stripe:sync` carry product metadata.slug, which
-  // lets the webhook resolve the tier from the subscription itself.
-  const syncedPrice = resolved.stripePriceId ?? (
-    slug === ALL_ACCESS_SLUG && !parsed.data.billingCadence ? await priceIdForLookupKey(stripe, "all_access_annual") : null
-  );
   const recurringInterval = resolved.interval ?? "month";
   let lineItem = syncedPrice
     ? { price: syncedPrice, quantity: 1 }
@@ -158,10 +170,13 @@ export async function POST(req: NextRequest) {
 
   // --- WS4b points discount + referral attribution (All-Access only) ---
   // Points wrap resolveCheckoutPrice: the discount is computed on the
-  // resolved amount, never below ALL_ACCESS_MINIMUM_CHECKOUT_CENTS.
-  // When a discount lands, the line item switches to inline price data
-  // at the discounted amount (the route's existing fallback mechanism);
-  // no Stripe coupon object is needed. Points are NOT consumed here:
+  // resolved amount, never below ALL_ACCESS_MINIMUM_CHECKOUT_CENTS
+  // ($10.00, half the $20/mo price). When a discount lands, the line
+  // item switches to inline price data at the discounted amount; this
+  // is the ONLY inline path for a ladder tier, it runs only after the
+  // synced-price gate above passed (so the tier is live), and its
+  // amount derives from the resolved monthly amount — never from a
+  // retired price. No Stripe coupon object is needed. Points are NOT consumed here:
   // the webhook records the redemption on checkout completion, keyed
   // by session id, so an abandoned checkout consumes nothing. When
   // points storage is absent (migration 034 unapplied), the checkout
@@ -234,7 +249,7 @@ export async function POST(req: NextRequest) {
       // A fully discounted subscription needs no card; ordinary totals still do.
       // Promotion codes are disabled when a WS4b points discount already
       // applied: stacking a promo on the discounted inline price could push
-      // the total below the ALL_ACCESS_MINIMUM_CHECKOUT_CENTS floor ($49.50).
+      // the total below the ALL_ACCESS_MINIMUM_CHECKOUT_CENTS floor ($10.00).
       ...(slug === ALL_ACCESS_SLUG ? {
         allow_promotion_codes: effectiveAmountCents >= resolved.amountCents,
         payment_method_collection: "if_required" as const,

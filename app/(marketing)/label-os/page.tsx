@@ -11,10 +11,10 @@ import { RosterReviewForm } from "./RosterReviewForm";
  * book a roster review form; roster pain (the three leaks); product; seat
  * math at 5, 10 and 25 seats with the free roster health check on 3 artists;
  * proof and risk reversal with FAQ.
- * Primary CTA: Book a roster review. Seat offer presented as the package
- * writes it: $99 per artist seat per month. Pricing page and products.ts
- * are not edited by WS13; the tension between this offer and the current
- * in-app Label posture is flagged in the WS13 report, not resolved here.
+ * Primary CTA: Book a roster review. Label is on waitlist; the displayed
+ * seat price is $25 per artist seat per month, billed monthly, per the
+ * 2026-10-28 pricing ladder (WS2 sweep). Pricing page and products.ts
+ * are owned by WS1 and WS4 respectively and are not edited here.
  *
  * TODO(WS12): emit landing_view (label_landing_view) with the Part 1
  * attribution properties through the WS12 client helper when it lands in
@@ -27,7 +27,7 @@ import { RosterReviewForm } from "./RosterReviewForm";
 export const metadata: Metadata = {
   title: "Label OS: your whole roster, registered and claimed",
   description:
-    "One workspace where every artist on your roster has registrations checked, royalty gaps flagged, and releases tracked in one place. $99 per artist seat per month.",
+    "One workspace where every artist on your roster has registrations checked, royalty gaps flagged, and releases tracked in one place. $25 per artist seat per month, billed monthly. Label is on waitlist.",
   alternates: { canonical: "/label-os" },
 };
 
@@ -62,9 +62,9 @@ const PRODUCT = [
 ];
 
 const SEAT_MATH = [
-  { seats: 5, monthly: "$495 per month", yearly: "$5,940 per year" },
-  { seats: 10, monthly: "$990 per month", yearly: "$11,880 per year" },
-  { seats: 25, monthly: "$2,475 per month", yearly: "$29,700 per year" },
+  { seats: 5, monthly: "$125 per month" },
+  { seats: 10, monthly: "$250 per month" },
+  { seats: 25, monthly: "$625 per month" },
 ];
 
 const FAQ = [
@@ -107,8 +107,8 @@ export default function LabelOsPage() {
             claimed, and who has money sitting uncollected.
           </p>
           <p className="mt-4 text-sm font-medium text-ink-soft">
-            $99 per artist seat per month. Built for rosters of 5 to 50
-            artists.
+            $25 per artist seat per month, billed monthly. Label is on
+            waitlist. Built for rosters of 5 to 50 artists.
           </p>
 
           {/* Roster dashboard visual: labeled schematic, not a screenshot. */}
@@ -209,9 +209,9 @@ export default function LabelOsPage() {
       <section className="mt-16 rounded-ap border border-line bg-elevated p-8">
         <h2 className="font-display text-3xl font-bold text-ink">Seat math</h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-ink-soft">
-          $99 per artist seat per month. No platform fee on top, and the entry
-          offer is a free roster health check on 3 artists, so the first view
-          of your roster costs nothing.
+          $25 per artist seat per month, billed monthly. Label is on
+          waitlist, and the entry offer is a free roster health check on 3
+          artists, so the first view of your roster costs nothing.
         </p>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {SEAT_MATH.map((s) => (
@@ -223,7 +223,6 @@ export default function LabelOsPage() {
                 {s.seats} seats
               </p>
               <p className="mt-2 text-sm font-semibold text-ink">{s.monthly}</p>
-              <p className="mt-1 text-sm text-ink-soft">{s.yearly}</p>
             </div>
           ))}
         </div>

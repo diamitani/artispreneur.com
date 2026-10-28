@@ -8,11 +8,30 @@ function request(body: unknown, headers: Record<string, string> = {}, method = "
   return new Request("https://www.artispreneur.com/mcp", { method, headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...headers }, ...(method === "POST" ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {}) });
 }
 const rpc = (method: string, params?: unknown) => ({ jsonrpc: "2.0", id: 1, method, ...(params ? { params } : {}) });
-test("five read-only tools, never account or execution tools", () => {
-  assert.deepEqual(PUBLIC_TOOLS.map((t) => t.name), ["check_release_readiness", "list_desks", "list_skills", "get_skill", "get_desk_prompt"]);
+test("six read-only tools, never account or execution tools", () => {
+  assert.deepEqual(PUBLIC_TOOLS.map((t) => t.name), ["get_pricing", "check_release_readiness", "list_desks", "list_skills", "get_skill", "get_desk_prompt"]);
   for (const t of PUBLIC_TOOLS) assert.equal(t.annotations.readOnlyHint, true);
   const source = readFileSync(new URL("../lib/mcp/public.ts", import.meta.url), "utf8");
   assert.doesNotMatch(source, /from ["'].*(?:supabase|workforce|agents\/|harness|gpt\/auth)/);
+});
+test("get_pricing returns the 2026-10-28 ladder and no superseded figure", () => {
+  const r = callPublicTool("get_pricing", {});
+  assert.equal(r.isError, false);
+  const tiers = r.structuredContent.tiers as { slug: string; price: string; billing: string; availability: string }[];
+  assert.deepEqual(tiers.map((t) => [t.slug, t.price, t.billing, t.availability]), [
+    ["free", "$0", "forever", "available"],
+    ["all_access", "$20", "monthly", "available"],
+    ["pro", "$200", "monthly", "available"],
+    ["label", "$25", "monthly, per seat", "planned"],
+  ]);
+  assert.equal(r.structuredContent.canonical_page, "/pricing");
+  const proTier = (r.structuredContent.tiers as { slug: string; note: string }[]).find((t) => t.slug === "pro");
+  assert.match(proTier?.note ?? "", /20x token capacity/);
+  const blob = JSON.stringify(r.structuredContent);
+  for (const stale of ["$99", "$96.45", "9.99", "annual"]) assert.ok(!blob.includes(stale), stale);
+  assert.match(blob, /waitlist only/);
+  assert.deepEqual(JSON.parse(r.content[0].text), r.structuredContent);
+  assert.throws(() => callPublicTool("get_pricing", { tier: "all_access" }));
 });
 test("allowlist consists of actual public shop skills; every tool returns real catalog content", () => {
   const catalog = getSkills();
@@ -44,7 +63,7 @@ test("initialize, notification, ping, list and call are valid MCP JSON responses
   assert.equal(init.headers.get("mcp-session-id"), null);
   assert.equal((await handlePublicMcp(request({ jsonrpc: "2.0", method: "notifications/initialized" }))).status, 202);
   assert.deepEqual((await (await handlePublicMcp(request(rpc("ping")))).json()).result, {});
-  assert.equal((await (await handlePublicMcp(request(rpc("tools/list")))).json()).result.tools.length, 5);
+  assert.equal((await (await handlePublicMcp(request(rpc("tools/list")))).json()).result.tools.length, 6);
   const call = await (await handlePublicMcp(request(rpc("tools/call", { name: "get_skill", arguments: { slug: "create-an-epk" } })))).json();
   assert.equal(call.result.structuredContent.slug, "create-an-epk");
   assert.deepEqual(JSON.parse(call.result.content[0].text), call.result.structuredContent);

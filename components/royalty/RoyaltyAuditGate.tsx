@@ -332,7 +332,7 @@ export function RoyaltyAuditGate({
           <p className="mt-1 text-sm leading-relaxed text-ink-soft">
             All-Access unlocks the filings and recovery plan for every gap above, ordered deadline cases first so
             the time sensitive SoundExchange and PRO cases come before the rest, plus a downloadable audit you can
-            hand to a collaborator or admin. {formatPriceCents(ALL_ACCESS_PRICE_CENTS)}/yr, billed annually, cancel
+            hand to a collaborator or admin. {formatPriceCents(ALL_ACCESS_PRICE_CENTS)}/mo, billed monthly, cancel
             anytime. The gap scan stays free forever, and the standalone Royalty Health Check at{" "}
             <Link href="/royalty-check" className="font-semibold text-brand hover:underline">
               /royalty-check

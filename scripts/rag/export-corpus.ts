@@ -16,7 +16,6 @@ import {
   TAGLINE,
 } from "../../lib/content";
 import {
-  ALL_ACCESS_PRICE_CENTS,
   formatPriceCents,
   PRODUCTS,
 } from "../../lib/products";
@@ -200,21 +199,34 @@ function exportLabelOps(): RagChunk[] {
 }
 
 function exportPricing(): RagChunk[] {
-  const lines = START_PATH_LINE_ITEMS.map(
-    (i) =>
-      `- ${i.label}: ${i.costLabel}` +
-      (i.inSoftwareCeiling ? " (counts toward ≤$100 software+federal ceiling)" : " (NOT in $100 ceiling — pay state/official)") +
-      `\n  ${i.detail}`,
-  ).join("\n");
+  // Pricing ladder (Patrick, 2026-10-28). The All-Access cost label in
+  // lib/content.ts (START_PATH_LINE_ITEMS, WS1/WS4 owned, not edited here)
+  // still carries the prior annual price at base, and the All-Access blurb
+  // in lib/products.ts (WS4 owned) still carries the prior annual price,
+  // so this export overrides both with the
+  // ladder instead of copying them verbatim. Once WS4 updates those sources,
+  // the overrides below stay correct and can be simplified to a passthrough.
+  const lines = START_PATH_LINE_ITEMS.map((i) => {
+    const costLabel = i.id === "all-access" ? "$20/mo" : i.costLabel;
+    const ceiling = i.inSoftwareCeiling
+      ? " (counts toward the $100 software plus federal ceiling)"
+      : " (NOT in $100 ceiling, pay state or official)";
+    return `- ${i.label}: ${costLabel}${ceiling}\n  ${i.detail}`;
+  }).join("\n");
 
-  const products = PRODUCTS.map(
-    (p) =>
-      p.availability === "planned"
-        ? `- ${p.name} (${p.slug}): planned, not available for purchase — ${p.blurb}`
-        : `- ${p.name} (${p.slug}): ${formatPriceCents(p.amountCents)}` +
+  const products = PRODUCTS.map((p) => {
+    if (p.slug === "all-access") {
+      return `- ${p.name} (${p.slug}): $20/mo : Full Agent Access: $20 per month, billed monthly. All 7 team agents, 5x token capacity, directory CSV export, and the full Academy. Every Artist Shop skill is free for signed-in members. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.`;
+    }
+    if (p.slug === "label") {
+      return `- ${p.name} (${p.slug}): $25 per seat per month, planned and waitlist only, not available for purchase : ${p.blurb}`;
+    }
+    return p.availability === "planned"
+      ? `- ${p.name} (${p.slug}): planned, not available for purchase — ${p.blurb}`
+      : `- ${p.name} (${p.slug}): ${formatPriceCents(p.amountCents)}` +
           (p.billingModel === "subscription" ? "/mo" : " one-time") +
-          ` — ${p.blurb}`,
-  ).join("\n");
+          ` — ${p.blurb}`;
+  }).join("\n");
 
   return [
     {
@@ -231,8 +243,10 @@ function exportPricing(): RagChunk[] {
         `Rules:\n` +
         `- IRS EIN = $0. Never invent an EIN fee.\n` +
         `- LLC filing = state fee only; amount varies by state — do NOT invent a dollar figure; send artist to their Secretary of State.\n` +
-        `- All-Access = ${formatPriceCents(ALL_ACCESS_PRICE_CENTS)}/mo. The free plan includes 20 assistant messages/day on free models, and artists can bring their own free AI key for unlimited use. Paid plans include a larger token allowance; state that plainly as a plan fact when it is relevant.\n` +
-        `- Label is planned and waitlist only; it is not available for purchase. Do not quote a Label price as a live price.\n` +
+        `- Free = $0 forever.\n` +
+        `- All-Access = $20/mo, billed monthly. The free plan includes 20 assistant messages/day on free models, and artists can bring their own free AI key for unlimited use. Paid plans include a larger token allowance; state that plainly as a plan fact when it is relevant.\n` +
+        `- Pro = $200/mo, billed monthly, includes everything in All-Access, plus 20x token capacity, priority processing and expanded allowances.\n` +
+        `- Label = $25 per seat per month, billed monthly, planned and waitlist only; it is not available for purchase. Quote the $25 per seat per month figure only as a planned price, never as a live checkout price.\n` +
         `- PRO membership terms belong to ASCAP/BMI/SESAC — do not invent dues.\n` +
         `- Guided Free Package steps on /free are free; paid agent assists are labeled on /services and /pricing.\n` +
         `Canonical pages: /start, /pricing, /free.`,
@@ -247,7 +261,7 @@ function exportPricing(): RagChunk[] {
       sourceUrl: "/pricing",
       lastUpdated: TODAY,
       text:
-        `Canonical product prices (lib/products.ts). Do not invent other list prices.\n\n${products}`,
+        `Canonical product prices (lib/products.ts). Do not invent other list prices.\n\n${products}\n\nSubscription ladder (Patrick, 2026-10-28; all billed monthly):\n- Free: $0 forever\n- All-Access: $20 per month\n- Pro: $200 per month\n- Label: $25 per seat per month, planned and waitlist only, not available for purchase`,
       keywords: ["price", "pricing", "subscription", "all-access", "label", "skill"],
     },
   ];

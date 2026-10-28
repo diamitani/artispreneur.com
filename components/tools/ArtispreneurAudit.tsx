@@ -211,7 +211,7 @@ export function ArtispreneurAudit() {
                   onClick={() => setPaywallOpen(true)}
                   className="rounded-ap bg-brand px-5 py-2 text-xs font-semibold text-white shadow-ap hover:bg-brand-deep transition"
                 >
-                  ⚡ Unlock Artispreneur Pro to Fix All Gaps
+                  ⚡ Unlock All-Access to Fix All Gaps
                 </button>
               )}
             </div>
@@ -275,14 +275,14 @@ export function ArtispreneurAudit() {
                   Want our AI co-pilot to handle this for you?
                 </h3>
                 <p className="mt-1 text-xs text-ink-soft">
-                  Artispreneur Pro gives you unlimited EPK runs, split sheet generation, 41,800+ directory contacts, and 17 business courses.
+                  All-Access gives you unlimited EPK runs, split sheet generation, 41,800+ directory contacts, and 17 business courses.
                 </p>
               </div>
               <button
                 onClick={() => setPaywallOpen(true)}
                 className="whitespace-nowrap rounded-ap bg-brand px-6 py-3 font-semibold text-white shadow-ap hover:bg-brand-deep transition"
               >
-                {isPro ? "Go to Agent Console" : "Upgrade to All-Access ($99/year)"}
+                {isPro ? "Go to Agent Console" : "Upgrade to All-Access ($20/month)"}
               </button>
             </div>
           </div>

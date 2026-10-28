@@ -10,14 +10,14 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
   {
     heading: "What you're buying",
     body: [
-      "Artispreneur's Artist Shop skills are free for signed-in members: guided runs of our services (EPKs, bios, release plans, royalty registration help, and similar). What you receive is a digital deliverable produced with you in your workspace — documents, plans, registrations-in-progress, and structured data. Nothing physical is shipped, and no government filing is ever submitted on your behalf: business filings are always reviewed and submitted by you.",
-      "All-Access and Label are recurring subscriptions that renew each billing period until you cancel. All-Access adds a 5x token budget for AI runs, the 78K-contact directory with CSV export, and the full Academy. Label adds a multi-artist roster dashboard, team seats, and consolidated royalty analytics, billed per artist seat.",
+      "Artispreneur's Artist Shop skills are free for signed-in members: guided runs of our services (EPKs, bios, release plans, royalty registration help, and similar). What you receive is a digital deliverable produced with you in your workspace: documents, plans, registrations-in-progress, and structured data. Nothing physical is shipped, and no government filing is ever submitted on your behalf: business filings are always reviewed and submitted by you.",
+      "All-Access and Pro are monthly subscriptions that renew each month until you cancel. All-Access adds a 5x token budget for AI runs, the 78K-contact directory with CSV export, and the full Academy. Pro includes everything in All-Access, plus higher limits (20x token capacity, up from 5x on All-Access), priority processing and expanded allowances. Label is planned, not available for purchase yet. When it launches, Label will add a multi-artist roster dashboard, team seats, and consolidated royalty analytics, billed per artist seat per month.",
     ],
   },
   {
     heading: "No guaranteed outcomes",
     body: [
-      "We build the work product; we don't guarantee the result. Using a skill or holding a subscription does not guarantee streams, placements, bookings, royalty income, sync deals, or any specific business outcome. The music industry is unpredictable — anyone who promises you a hit is lying.",
+      "We build the work product; we don't guarantee the result. Using a skill or holding a subscription does not guarantee streams, placements, bookings, royalty income, sync deals, or any specific business outcome. The music industry is unpredictable. Anyone who promises you a hit is lying.",
       "Royalty estimates, venue lists, and directory data are provided as working tools, not financial or legal advice. Always verify filing details with the relevant agency (IRS, your PRO, your Secretary of State) before you submit anything.",
     ],
   },
@@ -25,7 +25,7 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
     heading: "Your account",
     body: [
       "You need an account to buy anything. You're responsible for keeping your sign-in credentials private and for everything done under your account.",
-      "One account per person. All-Access is for a single artist — sharing your All-Access login so others can run services is a violation of these terms and can get the account suspended. Label plans include team seats: invite your people through the roster dashboard instead.",
+      "One account per person. All-Access is for a single artist. Sharing your All-Access login so others can run services is a violation of these terms and can get the account suspended. When Label launches, Label plans will include team seats: invite your people through the roster dashboard instead.",
       "You must be at least 18 (or the age of majority where you live) to make a purchase, or have a parent or guardian complete the purchase for you.",
     ],
   },
@@ -33,14 +33,14 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
     heading: "Acceptable use",
     body: [
       "Use the services for your own legitimate artist business. Don't use them to harass anyone, to generate spam or deceptive content, to infringe someone else's copyright or trademark, or to try to break, scrape, or overload the platform.",
-      "The deliverables we produce with you are yours to use in your career — put them in press kits, pitches, and filings. What's not yours: the platform itself, our models, prompts, and software, which stay ours.",
+      "The deliverables we produce with you are yours to use in your career. Put them in press kits, pitches, and filings. What's not yours: the platform itself, our models, prompts, and software, which stay ours.",
     ],
   },
   {
     heading: "Payments",
     body: [
       "Payments are processed by Stripe. We never see or store your card number. Prices are in US dollars and shown before you pay; taxes may apply depending on where you live.",
-      "Subscriptions renew automatically each billing period. You can cancel anytime from the billing portal in your settings — you keep access until the end of the period you've paid for, and there are no prorated refunds for partial periods. Label is billed per artist seat: adding or removing roster seats adjusts your subscription quantity automatically, prorated by Stripe.",
+      "Subscriptions are billed monthly and renew automatically each month until you cancel. You can cancel anytime from the billing portal in your settings. You keep access until the end of the month you've paid for, and there are no prorated refunds for partial months. When Label launches, it will be billed per artist seat per month: adding or removing roster seats will adjust your subscription quantity automatically, prorated by Stripe.",
     ],
   },
   {
@@ -53,7 +53,7 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
   {
     heading: "Limitation of liability",
     body: [
-      "To the maximum extent the law allows, our liability for any claim related to a purchase is limited to what you actually paid for the service or subscription period in question. We're not liable for indirect or consequential damages — lost gigs, lost deals, lost royalties you hoped to earn.",
+      "To the maximum extent the law allows, our liability for any claim related to a purchase is limited to what you actually paid for the service or subscription month in question. We're not liable for indirect or consequential damages: lost gigs, lost deals, lost royalties you hoped to earn.",
       "Nothing here limits rights you have under consumer-protection law that can't be waived.",
     ],
   },
