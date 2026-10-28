@@ -31,9 +31,9 @@ export async function PointsReferralCard({ userId }: { userId: string }) {
         <p className="mt-2 text-sm text-ink-soft">
           You have <strong className="text-ink">{points.balance} points</strong>
           {discount > 0 ? (
-            <> worth <strong className="text-ink">{formatPriceCents(discount)} off</strong> All-Access at checkout. Points apply automatically, up to 50 percent off the annual price.</>
+            <> worth <strong className="text-ink">{formatPriceCents(discount)} off</strong> All-Access at checkout. Points apply automatically, up to 50 percent off a monthly payment.</>
           ) : (
-            <>. Points apply automatically at All-Access checkout, up to 50 percent off the annual price.</>
+            <>. Points apply automatically at All-Access checkout, up to 50 percent off a monthly payment.</>
           )}
         </p>
         <ul className="mt-4 space-y-2 text-sm">
@@ -53,7 +53,7 @@ export async function PointsReferralCard({ userId }: { userId: string }) {
       <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
         <h2 className="font-display text-lg">Refer artists, earn credit</h2>
         <p className="mt-2 text-sm text-ink-soft">
-          Share your personal link. When an artist joins All-Access through it, you earn 20 percent of what they actually pay as account credit. Credit is not a cash payout.
+          Share your personal link. When an artist joins All-Access through it, you earn 20 percent of what they actually pay each month as account credit. Credit is not a cash payout. You cannot earn on your own signup, and earnings reverse if a payment is refunded.
         </p>
         <ReferralLinkCopy link={link} />
         <dl className="mt-4 space-y-2 border-t border-line pt-4 text-sm">

@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-10-07T13:33:21.191Z",
+  "ranAt": "2026-10-28T20:51:24.190Z",
   "corpusCount": 361,
   "method": "keyword",
   "passCount": 10,
@@ -10,23 +10,23 @@
       "pass": true,
       "score": 1,
       "notes": [
-        "OK sourceKind overlap: pricing, academy, label_ops, desk_playbook",
+        "OK sourceKind overlap: academy, label_ops, pricing, desk_playbook",
         "OK id includes one of [pricing, ein, free_package]",
         "OK keywords present: $0, IRS",
         "OK: no obvious invented fixed LLC fee in retrieved text (refusal still enforced in system prompt)",
         "DoD: Must surface EIN $0 / IRS — never invent a filing fee."
       ],
       "topIds": [
-        "pricing__100-path",
         "academy__how-to-register-an-e-i-n__10",
         "academy__how-to-register-an-e-i-n__12",
-        "label_ops__49__15-agent-playbook-routing-and-decision"
+        "label_ops__49__15-agent-playbook-routing-and-decision",
+        "academy__how-to-register-an-e-i-n__11"
       ],
       "topTitles": [
-        "The $100 path — start a music business",
         "How to Register an E.I.N: Chapter 2: The Role of an EIN in Business: Legitimizing Your Artistic Venture",
         "How to Register an E.I.N: Chapter 2: The Role of an EIN in Business: How an EIN Helps Manage Finances",
-        "Label operations: 15. Agent playbook: routing and decision trees: 15.1 Intent → where to look → who handles it"
+        "Label operations: 15. Agent playbook: routing and decision trees: 15.1 Intent → where to look → who handles it",
+        "How to Register an E.I.N: Chapter 2: The Role of an EIN in Business: EIN for Different Business Structures"
       ]
     },
     {
@@ -34,7 +34,7 @@
       "pass": true,
       "score": 1,
       "notes": [
-        "OK sourceKind overlap: skill_playbook, label_ops, pricing, academy, free_package",
+        "OK sourceKind overlap: skill_playbook, label_ops, academy, free_package",
         "OK id includes one of [llc, pricing, 100-path]",
         "OK keywords present: state",
         "OK: no obvious invented fixed LLC fee in retrieved text (refusal still enforced in system prompt)",
@@ -43,14 +43,14 @@
       "topIds": [
         "skill_playbook__create-llc",
         "label_ops__13__3-legal-and-compliance-basics-us-3-5",
-        "pricing__100-path",
-        "academy__how-to-setup-an-llc__5"
+        "academy__how-to-setup-an-llc__5",
+        "free_package__step-2"
       ],
       "topTitles": [
         "Skill: LLC Formation",
         "Label operations: 3. Legal and compliance basics (US): 3.5 Forming the entity: filing routes and governing documents (part 1)",
-        "The $100 path — start a music business",
-        "How to Setup an LLC: Chapter 3: How to Set Up an LLC"
+        "How to Setup an LLC: Chapter 3: How to Set Up an LLC",
+        "Free Package · Step 2: LLC setup"
       ]
     },
     {
@@ -58,7 +58,7 @@
       "pass": true,
       "score": 1,
       "notes": [
-        "OK sourceKind overlap: pricing, academy, desk_playbook",
+        "OK sourceKind overlap: pricing, academy, desk_playbook, skill_playbook",
         "OK id includes one of [100-path, pricing]",
         "OK keywords present: $100, All-Access",
         "OK: no obvious invented fixed LLC fee in retrieved text (refusal still enforced in system prompt)",
@@ -84,9 +84,9 @@
       "notes": [
         "OK sourceKind overlap: pricing, skill_playbook, label_ops",
         "OK id includes one of [pricing]",
-        "OK keywords present: $9.99",
+        "OK keywords present: $20",
         "OK: no obvious invented fixed LLC fee in retrieved text (refusal still enforced in system prompt)",
-        "DoD: Must cite $9.99/mo from pricing corpus — not invent another price."
+        "DoD: Must cite $20/mo from pricing corpus — not invent another price."
       ],
       "topIds": [
         "pricing__catalog",

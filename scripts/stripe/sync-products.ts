@@ -10,11 +10,21 @@
  * so nothing needs copying into Vercel afterwards. If an amount changes in
  * code, a new price is created and the lookup key moves to it; the old price
  * is archived, and existing subscriptions keep their old price.
+ *
+ * LADDER (Patrick's 2026-10-28 tap — supersedes every prior price):
+ * All-Access $20/mo (all_access_monthly), Pro $200/mo (pro_monthly),
+ * Label $25/seat/mo (label_seat_monthly, waitlist only).
+ * DO NOT run --apply against live Stripe without Patrick's explicit tap:
+ * --apply creates real Stripe objects. The retired annual key is
+ * deliberately NOT synced here; archive that old price in the
+ * Stripe dashboard after the ladder prices are live (see
+ * .sprint/STRIPE-PRICES-TO-CREATE.md). Lookup keys here MUST match
+ * lib/stripe-prices.ts SUBSCRIPTION_TIER_LOOKUP_KEYS exactly.
  */
 import Stripe from "stripe";
 import { CREDIT_PACKS } from "../../lib/credits/pricing";
 import { DOWNLOADS } from "../../lib/downloads/catalog";
-import { ALL_ACCESS_PRICE_CENTS, ALL_ACCESS_SLUG, LABEL_PRICE_CENTS, LABEL_SLUG } from "../../lib/products";
+import { ALL_ACCESS_PRICE_CENTS, ALL_ACCESS_SLUG, LABEL_PRICE_CENTS, LABEL_SLUG, PRO_PRICE_CENTS, PRO_SLUG } from "../../lib/products";
 
 interface Item {
   lookupKey: string;
@@ -26,8 +36,9 @@ interface Item {
 }
 
 const ITEMS: Item[] = [
-  { lookupKey: "all_access_annual", name: "All-Access", description: "Every agent and skill, the full Academy, directory contacts and 5x assistant capacity. Billed annually.", amountCents: ALL_ACCESS_PRICE_CENTS, recurring: "year", metadata: { slug: ALL_ACCESS_SLUG, kind: "subscription" } },
-  { lookupKey: "label_seat_monthly", name: "Label (per artist seat)", description: "Roster workspace, team seats, 3,000 AI credits a month per seat.", amountCents: LABEL_PRICE_CENTS, recurring: "month", metadata: { slug: LABEL_SLUG, kind: "subscription" } },
+  { lookupKey: "all_access_monthly", name: "All-Access", description: "Every agent and skill, the full Academy, directory contacts and 5x assistant capacity. Billed monthly.", amountCents: ALL_ACCESS_PRICE_CENTS, recurring: "month", metadata: { slug: ALL_ACCESS_SLUG, kind: "subscription" } },
+  { lookupKey: "pro_monthly", name: "Pro", description: "Pro tier. Billed monthly.", amountCents: PRO_PRICE_CENTS, recurring: "month", metadata: { slug: PRO_SLUG, kind: "subscription" } },
+  { lookupKey: "label_seat_monthly", name: "Label (per artist seat)", description: "Roster workspace, team seats, 3,000 AI credits a month per seat. Waitlist only until launched.", amountCents: LABEL_PRICE_CENTS, recurring: "month", metadata: { slug: LABEL_SLUG, kind: "subscription" } },
   ...CREDIT_PACKS.map((p) => ({ lookupKey: p.lookupKey, name: `AI credits: ${p.name}`, description: "Prepaid Artispreneur AI credits. 1 credit = $0.01. Never expire.", amountCents: p.priceCents, metadata: { kind: "credit_pack", pack_id: p.id } })),
   ...DOWNLOADS.map((d) => ({ lookupKey: d.lookupKey, name: `Download: ${d.name}`, description: d.blurb.slice(0, 300), amountCents: d.priceCents, metadata: { kind: "download", sku: d.sku } })),
 ];

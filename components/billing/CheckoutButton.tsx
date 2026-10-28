@@ -6,13 +6,14 @@ interface CheckoutButtonProps {
   slug: string;
   label: string;
   className?: string;
+  billingCadence?: "monthly" | "annual";
 }
 
 /**
  * Starts a Stripe Checkout session for a product and redirects to it.
  * Anonymous users are sent to /login first (the API returns 401).
  */
-export function CheckoutButton({ slug, label, className }: CheckoutButtonProps) {
+export function CheckoutButton({ slug, label, className, billingCadence }: CheckoutButtonProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -24,7 +25,7 @@ export function CheckoutButton({ slug, label, className }: CheckoutButtonProps) 
       const res = await fetch("/api/billing/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug }),
+        body: JSON.stringify(billingCadence ? { slug, billingCadence } : { slug }),
       });
       if (res.status === 401) {
         window.location.href = "/login";

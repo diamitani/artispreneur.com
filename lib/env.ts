@@ -55,9 +55,11 @@ const EnvSchema = z.object({
   // Sprint 2026-10-23 additions. All optional: every feature below
   // fails graceful (honest "not configured" state) when its vars are
   // absent; these entries exist so the boot log tells the truth.
-  // WS4 pricing: Stripe price ids for the annual-only All-Access plan
-  // and the planned per-release product.
-  STRIPE_PRICE_ALL_ACCESS_ANNUAL: z.string().min(1).optional(),
+  // Pricing ladder 2026-10-28: Stripe price ids for the monthly
+  // All-Access and Pro plans, plus the planned per-release product.
+  // The retired annual All-Access price id is intentionally NOT read.
+  STRIPE_PRICE_ALL_ACCESS_MONTHLY: z.string().min(1).optional(),
+  STRIPE_PRICE_PRO_MONTHLY: z.string().min(1).optional(),
   STRIPE_PRICE_PER_RELEASE: z.string().min(1).optional(),
   // WS10 contract sender (self-hosted DocuSeal): API base + token,
   // webhook secret, and one provider template id per template slug.
@@ -101,7 +103,8 @@ const FEATURE_MAP: Array<{ feature: string; vars: Array<keyof AppEnv> }> = [
   { feature: "analytics", vars: ["NEXT_PUBLIC_POSTHOG_KEY"] },
   { feature: "esign", vars: ["ESIGN_BASE_URL", "ESIGN_API_TOKEN", "ESIGN_WEBHOOK_SECRET"] },
   { feature: "mlc_lookup", vars: ["MLC_API_BASE_URL", "MLC_API_KEY"] },
-  { feature: "all_access_annual_price", vars: ["STRIPE_PRICE_ALL_ACCESS_ANNUAL"] },
+  { feature: "all_access_monthly_price", vars: ["STRIPE_PRICE_ALL_ACCESS_MONTHLY"] },
+  { feature: "pro_monthly_price", vars: ["STRIPE_PRICE_PRO_MONTHLY"] },
 ];
 
 /**

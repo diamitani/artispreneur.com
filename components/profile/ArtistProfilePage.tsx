@@ -273,7 +273,7 @@ export default function ArtistProfilePage({
             </p>
           </div>
           <p className="mt-1 text-sm text-ink-soft">
-            Points come from building out this profile and apply as a discount on the All-Access year plan at checkout.
+            Points come from building out this profile and apply as a discount on the All-Access monthly plan at checkout.
           </p>
           <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={completeness.percent} aria-valuemin={0} aria-valuemax={100} aria-label="Profile completeness">
             <div className="h-full rounded-full bg-brand" style={{ width: `${completeness.percent}%` }} />

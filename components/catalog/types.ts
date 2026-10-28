@@ -95,7 +95,7 @@ export interface CatalogTrack {
 }
 
 export interface StorageQuota {
-  tier: "free" | "all_access" | "label";
+  tier: "free" | "all_access" | "pro" | "label";
   usedBytes: number;
   limitBytes: number;
   remainingBytes: number;

@@ -7,7 +7,7 @@ import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 export const metadata = {
   title: "Start a music business for $100 or less",
   description:
-    "Honest checklist: EIN $0, state LLC fee called out separately, All-Access $99 per year, annual only. Software + federal EIN stays at or under $100. Start in Workspace.",
+    "Honest checklist: EIN $0, state LLC fee called out separately, All-Access $20 per month, billed monthly. Software + federal EIN stays at or under $100. Start in Workspace.",
 };
 
 export default function StartHundredPathPage() {
@@ -48,7 +48,7 @@ export default function StartHundredPathPage() {
           Under $100 — software + federal EIN
         </h2>
         <p className="mt-2 text-sm text-ink-soft">
-          Artispreneur All-Access ({allAccess} per year, billed annually) plus a
+          Artispreneur All-Access ({allAccess} per month, billed monthly) plus a
           free IRS EIN keeps the Artispreneur + federal piece well under $100.
           Free includes 20 assistant messages/day on free models, and
           All-Access carries 5× token capacity.

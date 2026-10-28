@@ -113,7 +113,7 @@ export function RosterReviewForm() {
         Book a roster review
       </button>
       <p className="mt-3 text-xs leading-relaxed text-ink-faint">
-        $99 per artist seat per month. Built for rosters of 5 to 50 artists.
+        $25 per artist seat per month, billed monthly. Label is on waitlist. Built for rosters of 5 to 50 artists.
       </p>
     </form>
   );
