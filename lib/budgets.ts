@@ -45,6 +45,14 @@ export const TOKEN_BUDGETS_TABLE = "token_budgets";
 export const DEFAULT_DAILY_TOKEN_BUDGET = 100_000;
 /** All-Access subscribers get a 5x daily allowance. */
 export const ALL_ACCESS_DAILY_TOKEN_BUDGET = 500_000;
+/**
+ * Pro subscribers get a 20x daily allowance (pricing page: "20x token
+ * capacity, up from 5x on All-Access"; base is DEFAULT_DAILY_TOKEN_BUDGET).
+ * Pro exceeds Label here, as it already does on monthly credits
+ * (4000 vs 3000, WS3): Label is a per-seat roster product, not a
+ * higher-token single-artist tier.
+ */
+export const PRO_DAILY_TOKEN_BUDGET = 2_000_000;
 /** Label tier (multi-artist) gets a 10x daily allowance. */
 export const LABEL_DAILY_TOKEN_BUDGET = 1_000_000;
 
@@ -99,6 +107,7 @@ async function emitSpendEvent(
 async function dailyLimit(userId: string): Promise<number> {
   try {
     const tier = await getTier(createServiceClient(), userId);
+    if (tier === "pro") return PRO_DAILY_TOKEN_BUDGET;
     if (tier === "label") return LABEL_DAILY_TOKEN_BUDGET;
     if (tier === "all_access") return ALL_ACCESS_DAILY_TOKEN_BUDGET;
   } catch {

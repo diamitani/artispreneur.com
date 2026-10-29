@@ -28,7 +28,9 @@ export function CheckoutButton({ slug, label, className, billingCadence }: Check
         body: JSON.stringify(billingCadence ? { slug, billingCadence } : { slug }),
       });
       if (res.status === 401) {
-        window.location.href = "/login";
+        // Return the buyer to pricing after sign-in instead of dropping
+        // them on the workspace home with the purchase forgotten.
+        window.location.href = "/login?next=/pricing";
         return;
       }
       let data: { url?: string; error?: string } = {};

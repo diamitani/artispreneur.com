@@ -185,6 +185,18 @@ export async function POST(req: NextRequest) {
             );
           }
         } else if (session.mode === "subscription") {
+          // Never grant a paid tier on an unpaid checkout session: a
+          // subscription-mode session can complete with payment_status
+          // "unpaid" (failed first payment, subscription incomplete).
+          // The tier is granted when payment succeeds — this event with
+          // payment_status "paid"/"no_payment_required", or a later
+          // subscription.updated to active.
+          if (session.payment_status === "unpaid") {
+            console.error(
+              `[billing/webhook] checkout.session.completed ${session.id} unpaid — tier grant withheld until payment succeeds.`,
+            );
+            break;
+          }
           const customerId = asStringId(session.customer);
           const subscriptionId = asStringId(session.subscription);
           // product_slug was allowlist-validated at checkout time.
@@ -287,8 +299,24 @@ export async function POST(req: NextRequest) {
         break;
       }
 
+      case "customer.subscription.created":
       case "customer.subscription.updated": {
         const sub = event.data.object as Stripe.Subscription;
+        // customer.subscription.created fires before first payment
+        // (status incomplete for Checkout subscriptions), so it must
+        // never grant a tier on its own. Only sync when already
+        // active/trialing (trial, or a recovered event for an active
+        // subscription whose checkout.session.completed was lost).
+        // NOTE: the live Stripe endpoint must also subscribe to
+        // customer.subscription.created for this case to ever fire;
+        // until then this case is a backstop, not the granting path.
+        if (
+          event.type === "customer.subscription.created" &&
+          sub.status !== "active" &&
+          sub.status !== "trialing"
+        ) {
+          break;
+        }
         const active = sub.status === "active" || sub.status === "trialing";
         // Re-derive tier + seats from the live subscription: this covers
         // portal-driven upgrades/downgrades and Label seat changes, which
