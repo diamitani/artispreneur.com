@@ -24,14 +24,19 @@ export function ContractsSection() {
           <h2 className="mt-3 font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">{C.headline}</h2>
           <p className="mt-4 max-w-xl text-lg text-ink-soft">{C.subhead(CONTRACT_COUNT)}</p>
 
-          <ul className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+          <ul className="mt-8 divide-y divide-line border-y border-line">
             {C.benefits.map((b, i) => {
               const Icon = ICONS[i];
               return (
-                <li key={b.title}>
-                  <Icon className="h-6 w-6 text-brand" aria-hidden="true" />
-                  <h3 className="mt-2 font-display text-lg font-bold text-ink">{b.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-ink-soft">{b.body}</p>
+                <li key={b.title} className="py-5">
+                  <div className="flex items-center gap-3">
+                    <Icon className="h-6 w-6 shrink-0 text-brand" aria-hidden="true" />
+                    <h3 className="font-display text-lg font-bold text-ink">{b.title}</h3>
+                  </div>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-soft">{b.body}</p>
+                  <Link href={b.href} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
+                    {b.cta} <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
                 </li>
               );
             })}

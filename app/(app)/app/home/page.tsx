@@ -7,6 +7,9 @@ import { loadArtistState } from "@/lib/roadmap-server";
 import { buildRoadmap, type Roadmap } from "@/lib/roadmap";
 import { buildHome, factsFromLibrary } from "@/lib/home";
 import { getSkill } from "@/lib/skills/catalog";
+import { listInstallations } from "@/lib/skills/installations-server";
+import type { InstalledSkill } from "@/lib/skills/installations";
+import { InstalledToolsPanel } from "@/components/tools/InstalledToolsPanel";
 import { EmptyState, PageHeader, Panel, ProgressBar, StatTile } from "@/components/console/kit";
 import { QuickConnect } from "@/components/integrations/QuickConnect";
 import { GetOfficialCta } from "@/components/official/GetOfficialCta";
@@ -17,6 +20,10 @@ import { buildHq, type HqAction } from "@/lib/label/hq";
 import { submissionFromRow, type ArtistSubmission } from "@/lib/submissions";
 import { LabelHq } from "@/components/label/LabelHq";
 import { OnboardingChecklist } from "@/components/home/OnboardingChecklist";
+import { FreeMessagesPanel } from "@/components/home/FreeMessagesPanel";
+import { ActivationPanel } from "@/components/release/ActivationPanel";
+import { getTier } from "@/lib/entitlements";
+import type { Tier } from "@/lib/tiers";
 
 
 export const metadata: Metadata = {
@@ -29,11 +36,13 @@ export default async function HomePage() {
   let library: LibraryItem[] = [];
   let artistName = "";
   let hasRecord = false;
+  let tier: Tier = "free"; // fail closed, same rule as lib/entitlements
   let contractCount: number | null = null; // null = could not load (or migration 024 not applied)
   let songCount: number | null = null; // null = could not load, which is not the same as zero
   let contacts: ArtistContact[] = [];
   let actions: HqAction[] = [];
   let submissions: ArtistSubmission[] = [];
+  let installs: InstalledSkill[] = []; // workspace tool installs; empty until migration 037 lands
   // Same roadmap Ask Artie reads (lib/roadmap.ts). Empty starter view until loaded.
   let roadmap: Roadmap = buildRoadmap({ hasProfile: false, trackCount: 0, contractCount: 0, epkCount: 0, hasReadyEpk: false, hasStripeConnect: false });
 
@@ -66,6 +75,15 @@ export default async function HomePage() {
         }));
         artistName = state.profile?.artistName?.trim() ?? "";
         hasRecord = state.profileComplete;
+        tier = await getTier(sb, user.id).catch(() => "free" as Tier);
+        // Workspace tool installs. Missing table just means none yet, same
+        // honest-empty posture as the other panels above.
+        try {
+          const installed = await listInstallations(sb, user.id);
+          installs = installed.installs;
+        } catch {
+          installs = [];
+        }
       }
     } catch {
       /* show the starter view rather than an error page */
@@ -91,6 +109,13 @@ export default async function HomePage() {
       {/* 5-Step Foundation Checklist */}
       <OnboardingChecklist roadmap={roadmap} artistName={artistName} />
 
+      {/* Visible free-message counter (20/day) + BYOK escape hatch */}
+      <FreeMessagesPanel />
+
+      {/* WS3: release countdown + royalty audit gate + activation steps.
+          /app/overview redirects here, so this is the activation checklist surface. */}
+      <ActivationPanel tier={tier} artistName={artistName} hasDeliverable={library.length > 0 || (songCount ?? 0) > 0} />
+
       <div className="grid gap-3 sm:grid-cols-3">
         <StatTile value={`${doneCount} of ${view.foundation.length}`} label="foundation steps done" />
         <StatTile value={library.length} label="saved outputs" />
@@ -98,6 +123,8 @@ export default async function HomePage() {
       </div>
 
       <LabelHq view={hq} />
+
+      <InstalledToolsPanel installs={installs} />
 
       <QuickConnect />
 

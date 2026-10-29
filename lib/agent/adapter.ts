@@ -124,7 +124,7 @@ async function* runChat(
       /* not JSON, fall through */
     }
     // Daily limit: a friendly card with the reset time in the artist's own timezone.
-    if (res.status === 429 && code === "daily_limit") {
+    if (res.status === 429 && (code === "daily_limit" || code === "FREE_CAP")) {
       const when = resetsAt ? ` It resets ${formatReset(resetsAt)} (your time).` : "";
       yield {
         content: [{

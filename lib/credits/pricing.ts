@@ -30,10 +30,21 @@ export function creditsToUsd(credits: number): number {
 /** One-time grant for every new account: about 10 short agent runs on the default model. */
 export const STARTER_CREDITS = 100;
 
-/** Monthly credits included with a plan. Topped up (not stacked) each month. */
+/**
+ * Monthly credits included with a plan. Topped up (not stacked) each month.
+ * Pro grant derivation (WS3, 2026-10-28, coordinator follow-up): Pro token
+ * capacity is 20x vs 5x on All-Access, a 4x ratio, so Pro gets 4x the
+ * All-Access grant: 1000 x 4 = 4000 credits. That figure is derived from
+ * the spec ratio, not a separately approved credit figure, so the
+ * coordinator should confirm it before Pro goes live. Label stays 3000;
+ * its grant was not in the Pro spec and is not changed here. Without a
+ * Pro entry this Record would fail typecheck and Pro subscribers would
+ * silently receive no monthly plan grant.
+ */
 export const PLAN_MONTHLY_CREDITS: Record<Tier, number> = {
   free: 0,
   all_access: 1000,
+  pro: 4000,
   label: 3000,
 };
 

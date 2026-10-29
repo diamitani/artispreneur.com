@@ -4,6 +4,9 @@
  * Implements account-based storage management:
  * - Free tier: 5.0 GB default master audio storage
  * - All-access tier: 50.0 GB
+ * - Pro tier: 200.0 GB (derived below: 4x All-Access, matching Pro's 20x
+ *   token capacity vs 5x on All-Access, and below Label's 250 GB so the
+ *   tier order free < all_access < pro < label is preserved)
  * - Label tier: 250.0 GB
  *
  * Enforces pre-upload quota checks, updates usage in profiles, and manages
@@ -18,6 +21,11 @@ export const CATALOG_AUDIO_BUCKET = "catalog-audio";
 export const DEFAULT_STORAGE_LIMITS: Record<Tier, number> = {
   free: 5 * 1024 * 1024 * 1024, // 5 GB default
   all_access: 50 * 1024 * 1024 * 1024, // 50 GB
+  // Pro: 50 GB x (20x / 5x) = 200 GB. Same 4x derivation as the Pro monthly
+  // credit grant in lib/credits/pricing.ts. Deliberately below Label's
+  // 250 GB: scaling by price (10x) would put Pro above Label and break
+  // the tier order, so the token-capacity ratio is the derivation used.
+  pro: 200 * 1024 * 1024 * 1024, // 200 GB
   label: 250 * 1024 * 1024 * 1024, // 250 GB
 };
 
@@ -106,7 +114,7 @@ export async function getUserStorageQuota(
       .maybeSingle();
 
     if (profile) {
-      if (profile.tier === "all_access" || profile.tier === "label") {
+      if (profile.tier === "all_access" || profile.tier === "pro" || profile.tier === "label") {
         tier = profile.tier as Tier;
       }
       limitBytes = Number(profile.storage_limit_bytes) || DEFAULT_STORAGE_LIMITS[tier];

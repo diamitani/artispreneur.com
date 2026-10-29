@@ -24,6 +24,15 @@ export const LOW_MESSAGES_WARNING = 2;
  * settles to real usage (~11-13k for short turns), so 20 answered messages
  * land around 220-260k actual; 400k keeps 20 reachable on heavier turns
  * while still capping spend. The message count is the real limit.
+export const FREE_DAILY_MESSAGES = 20;
+/** Show the "running low" warning at this many left. */
+export const LOW_MESSAGES_WARNING = 2;
+/**
+ * Token safety net for free chat. Free turns now run on the free pool
+ * (lib/ai/free-pool.ts), never the paid gateway, so this backstop only
+ * guards the legacy budget path if it is ever re-enabled for free users.
+ * 20 messages must stay reachable: at a 20K reserve per message the floor
+ * is 400K. The message count is the real limit.
  */
 export const FREE_CHAT_TOKEN_BACKSTOP = 400_000;
 
@@ -70,5 +79,5 @@ export function usageLine(u: ChatUsage): string {
 
 /** The limit card text (client renders it with the local reset time). */
 export function limitMessage(u: Pick<ChatUsage, "limit" | "resetsAt">, now = new Date(), timeZone?: string): string {
-  return `You've used all ${u.limit} of today's free Ask Artie messages. They reset ${formatReset(u.resetsAt, now, timeZone)} (your time). Upgrade for a much bigger daily allowance, or add your own AI key.`;
+  return `You've used all ${u.limit} of today's free Ask Artie messages. They reset ${formatReset(u.resetsAt, now, timeZone)} (your time). Add your own free AI key for unlimited messages, or upgrade for a much bigger daily allowance.`;
 }

@@ -47,6 +47,147 @@ export default function ServiceDetailPage({
   return <LegacyServicePage params={params} />;
 }
 
+/**
+ * WS13 pre-spend fix for C3 (EPK): the Verified Proof section and a live
+ * example EPK above the signup form, per CAMPAIGN-TEST-PACKAGE-2026-10-23.md
+ * Campaign 3, Landing page (five sections: hero with live example, Verified
+ * Proof, what is inside, booker view with a sample pitch email, pricing and
+ * FAQ). Rendered only on /services/create-an-epk, in this page's existing
+ * Block style, above the grid that carries the purchase card.
+ * The live example is the real public EPK for Pat Dia at /epk/pat-dia.
+ * The pitch email is a labeled SAMPLE.
+ * TODO(WS12): emit epk_landing_view / epk_example_opened with the Part 1
+ * attribution properties through the WS12 client helper when it lands in
+ * tree. No WS12 landing helper exists at build time; do not fork it here.
+ */
+function EpkCampaignSections() {
+  return (
+    <div className="mt-10 grid gap-5">
+      <section className="rounded-2xl border border-line bg-ink p-6 text-white shadow-ap sm:p-7">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
+          An EPK bookers actually trust
+        </p>
+        <p className="mt-3 max-w-2xl leading-relaxed text-white/85">
+          Bookers skip EPKs they cannot trust. Open a live example first: a
+          real Artispreneur EPK, published as one live link, exactly what a
+          booker receives.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link
+            href="/epk/pat-dia"
+            className="inline-flex h-11 items-center rounded-[10px] bg-gold px-5 text-sm font-semibold text-ink transition hover:brightness-95"
+          >
+            Open the live example EPK
+          </Link>
+          <Link
+            href="/signup?next=/app/epk"
+            className="inline-flex h-11 items-center rounded-[10px] border border-white/40 px-5 text-sm font-semibold text-white transition hover:bg-white/10"
+          >
+            Build My Verified EPK
+          </Link>
+        </div>
+      </section>
+
+      <Block icon={ShieldCheck} title="Verified Proof: why this EPK is different">
+        <ul className="space-y-2.5 text-sm leading-relaxed text-ink-soft">
+          <li className="flex gap-2">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+            Streaming proof comes from verified sources you connect or supply, and every stat in the kit is sourced or removed by the claim check before anything is published.
+          </li>
+          <li className="flex gap-2">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+            Audience numbers are the current ones from your own profiles, not a count a bot scraped from a namesake artist last year.
+          </li>
+          <li className="flex gap-2">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+            Press quotes run with their outlet attached, and only when you supplied them. Nothing is fabricated, estimated or borrowed.
+          </li>
+          <li className="flex gap-2">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden />
+            Scraped EPKs fail because the photo, the listener count or the link belongs to someone else. A booker checks one number, finds it wrong, and moves on before your music plays.
+          </li>
+        </ul>
+      </Block>
+
+      <div className="grid gap-5 md:grid-cols-2">
+        <Block icon={Stack} title="What is inside, in one link">
+          <ul className="space-y-2 text-sm leading-relaxed text-ink-soft">
+            {[
+              "Bio written for the reader: booker, press, brand or festival",
+              "Music and focus track, with the links a booker needs",
+              "Video and live clips, where you have them",
+              "Photos that are actually yours",
+              "Press quotes with sources",
+              "Tour dates and past shows you can back up",
+              "Contact and booking details, current",
+            ].map((item) => (
+              <li key={item} className="flex gap-2">
+                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" weight="fill" aria-hidden />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </Block>
+        <Block icon={ChatCircleText} title="The booker view: the first 30 seconds">
+          <p className="text-sm leading-relaxed text-ink-soft">
+            A booker, promoter or supervisor opens one link and checks three
+            things fast: who you are, whether your numbers hold up, and how
+            to reach you. This EPK is laid out in that order. Here is the
+            pitch that carries it:
+          </p>
+          <div className="mt-4 rounded-xl border border-line bg-muted/60 p-4 text-sm leading-relaxed text-ink-soft">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-gold-ink">
+              Sample pitch email
+            </p>
+            <p className="mt-2 font-semibold text-ink">
+              Subject: [Artist name], [city], available [date range]
+            </p>
+            <p className="mt-2">
+              Hi [name], I am [artist name], a [genre] artist from [city].
+              My verified EPK is one link: [your live EPK link]. Streaming,
+              audience and press proof are all on that page and current.
+              Happy to send a rider or hold dates if the slot fits.
+            </p>
+            <p className="mt-2 text-xs text-ink-faint">
+              SAMPLE email. Bracketed fields are yours to fill from your own
+              facts; the builder never fills them with invented claims.
+            </p>
+          </div>
+        </Block>
+      </div>
+
+      <Block icon={CheckCircle} title="Pricing and EPK questions">
+        <ul className="space-y-3 text-sm leading-relaxed text-ink-soft">
+          <li>
+            <strong className="text-ink">What does it cost?</strong> The EPK
+            Builder runs free for signed-in members from the card on this
+            page. The full Artispreneur platform, All-Access, is $20 per
+            month, billed monthly. See{" "}
+            <Link href="/pricing" className="font-semibold text-brand hover:underline">
+              Pricing
+            </Link>
+            .
+          </li>
+          <li>
+            <strong className="text-ink">How do updates work?</strong> Update
+            the EPK once in My EPKs and every booker who opens your live
+            link sees the current version. No re-sending a new PDF every
+            time your numbers move.
+          </li>
+          <li>
+            <strong className="text-ink">
+              What happens to my EPK if I cancel All-Access?
+            </strong>{" "}
+            The EPK page and print files you built are saved to My EPKs on
+            your account; cancelling ends the subscription, not the work you
+            already made.
+          </li>
+        </ul>
+      </Block>
+    </div>
+  );
+}
+
 function Block({ icon: I, title, children }: { icon: typeof CheckCircle; title: string; children: React.ReactNode }) {
   return (
     <section className="rounded-2xl border border-line bg-card p-6 shadow-sm sm:p-7">
@@ -97,6 +238,10 @@ function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: bo
           </div>
           <p className="mt-5 max-w-2xl text-xl leading-relaxed text-ink-soft">{skill.tagline}</p>
 
+          {/* WS13 C3: campaign sections lead the main column, ahead of the
+              purchase card in DOM and mobile order. */}
+          {skill.slug === "create-an-epk" && <EpkCampaignSections />}
+
           <div className="mt-10 grid gap-5">
             <Block icon={CheckCircle} title="What you walk away with">
               <ul className="space-y-2.5">
@@ -142,9 +287,9 @@ function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: bo
                 ))}
               </ul>
             </Block>
-            <Block icon={DownloadSimple} title="Inside the package">
+            <Block icon={DownloadSimple} title="Inside the plugin">
               <p className="text-sm leading-relaxed text-ink-soft">
-                Own this skill and download it as a portable package — a <code className="rounded bg-muted px-1">SKILL.md</code>{" "}
+                Own this tool and download it as a portable plugin — a <code className="rounded bg-muted px-1">SKILL.md</code>{" "}
                 plugin for Claude Code that also works as instructions in other AI tools.
               </p>
               <details className="group mt-4 rounded-xl border border-line">
@@ -172,7 +317,7 @@ function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: bo
                 <Stack className="h-4 w-4 text-ink-faint" aria-hidden /> Runs on your {desk.name}
               </li>
               <li className="flex items-center gap-2">
-                <DownloadSimple className="h-4 w-4 text-ink-faint" aria-hidden /> Downloadable skill package
+                <DownloadSimple className="h-4 w-4 text-ink-faint" aria-hidden /> Downloadable agent plugin
               </li>
             </ul>
             <ServicePurchaseActions serviceSlug={skill.slug} variant="detail" />
@@ -206,7 +351,7 @@ function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: bo
       )}
 
       <Link href="/services" className="mt-12 inline-block font-semibold text-brand hover:underline">
-        ← All skills
+        ← All tools
       </Link>
     </div>
   );

@@ -2,7 +2,6 @@
 import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import type { RagChunk } from "./types";
-import { ALL_ACCESS_PRICE_CENTS, formatPriceCents } from "../products";
 
 let cached: RagChunk[] | null = null;
 
@@ -25,7 +24,7 @@ export function loadRagCorpus(): RagChunk[] {
     const raw = JSON.parse(readFileSync(path, "utf-8")) as { chunks?: RagChunk[] } | RagChunk[];
     cached = (Array.isArray(raw) ? raw : (raw.chunks ?? [])).map((chunk) => {
       if (chunk.sourceKind !== "pricing") return chunk;
-      return { ...chunk, text: `Directory contacts and CSV are free for signed-in artists. Artist Shop skills are free within account allowances. All-Access is ${formatPriceCents(ALL_ACCESS_PRICE_CENTS)}/month. Label multi-artist context, team seats and roster analytics are planned, not available for purchase. IRS EIN is free. Government and third-party fees vary; check the official source. Saving a draft does not file or register anything. Check /pricing and /free for current access. Unknown costs stay unknown.`, lastUpdated: "2026-10-13" };
+      return { ...chunk, text: `Directory contacts and CSV are free for signed-in artists. Artist Shop skills are free within account allowances. Pricing ladder (Patrick, 2026-10-28; all billed monthly unless noted): Free is $0 forever. All-Access is $20 per month, billed monthly. Pro is $200 per month, billed monthly, and includes everything in All-Access, plus 20x token capacity, priority processing and expanded allowances. Label is planned and waitlist only at $25 per seat per month, billed monthly, not available for purchase. Label multi-artist context, team seats and roster analytics are planned. Starting a music business: IRS EIN cost is $0. Government and third-party fees vary; check the official source. Saving a draft does not file or register anything. Check /pricing and /free for current access. Unknown costs stay unknown.`, lastUpdated: "2026-10-28" };
     });
     return cached;
   } catch (err) {

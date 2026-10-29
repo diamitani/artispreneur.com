@@ -537,7 +537,7 @@ export const FREE_PACKAGE_STEPS: FreePackageStep[] = [
 
 export const TAGLINE = "Art Means Business.";
 /** Plain-language hero for independent artists (no AI/SaaS jargon up front). */
-export const HERO_HEADLINE = "Your music career, organized in one place.";
+export const HERO_HEADLINE = "One workspace for the business of music.";
 /** Founder lock (AP-QW-1) — updated per new design mockup. */
 export const HERO_SUBHEAD =
   "Artispreneur empowers artists to become entrepreneurs. We equip you with a custom AI Manager to help you navigate the music industry and a Label workspace to organize your work and generate income off your assets.";
@@ -586,10 +586,10 @@ export const START_PATH_LINE_ITEMS: StartPathLineItem[] = [
   {
     id: "all-access",
     label: "Artispreneur All-Access",
-    costLabel: "$9.99/mo",
+    costLabel: "$20/mo",
     inSoftwareCeiling: true,
     detail:
-      `Unlimited flagship team skills, all 7 teams, Academy, and the ${DIRECTORY_TOTAL_LABEL}-contact directory. Token usage for AI runs is billed separately on top (typically a few dollars a month for light use).`,
+      `Unlimited flagship team skills, all 7 teams, Academy, and the ${DIRECTORY_TOTAL_LABEL}-contact directory. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.`,
   },
   {
     id: "pro",

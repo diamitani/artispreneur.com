@@ -115,7 +115,7 @@ export default async function AgentsPage() {
                     </span>
                     {skillCount > 0 && (
                       <Badge>
-                        <Lightning className="h-3 w-3" weight="fill" /> {skillCount} {skillCount === 1 ? "skill" : "skills"}
+                        <Lightning className="h-3 w-3" weight="fill" /> {skillCount} {skillCount === 1 ? "tool" : "tools"}
                       </Badge>
                     )}
                   </div>

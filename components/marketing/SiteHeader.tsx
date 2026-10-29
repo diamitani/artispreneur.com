@@ -20,7 +20,7 @@ const GROUPS: NavGroup[] = [
     label: "Platform",
     links: [
       { label: "How it works", href: "/#how", note: "Your AI manager and team, step by step" },
-      { label: "Agents & skills", href: "/services", note: "Run a skill, get a finished deliverable" },
+      { label: "Agents & tools", href: "/services", note: "Run a tool, get a finished deliverable" },
       { label: "Get Official", href: "/official", note: "EIN, LLC, PRO and bank setup, guided" },
       { label: "Royalty Health Check", href: "/royalty-check", note: "Free: find songs that aren't collecting" },
       { label: "Contracts", href: "/contracts", note: "Split sheets and agreements, pre-filled" },
@@ -32,7 +32,7 @@ const GROUPS: NavGroup[] = [
     label: "Marketplace",
     links: [
       { label: "Hire music pros", href: "/marketplace", note: "Features, beats, mixing, studio time" },
-      { label: "Agents & skills to download", href: "/marketplace?tab=downloads", note: "Use our agents in Claude, ChatGPT, Cursor or Grok" },
+      { label: "Agents & tools to download", href: "/marketplace?tab=downloads", note: "Use our agents in Claude, ChatGPT, Cursor or Grok" },
       { label: "Sell your services", href: "/marketplace?tab=sell", note: "List your rates and get paid through Stripe" },
     ],
   },

@@ -16,7 +16,18 @@ import {
   formatPriceCents,
 } from "@/lib/products";
 
-type Stage = "hook" | "quiz" | "result" | "method" | "pricing";
+type Stage = "hook" | "quiz" | "gate" | "result" | "method" | "pricing";
+
+/** Set once the visitor has seen their personalized plan (quiz gate). */
+const QUIZ_PLAN_SEEN_KEY = "ap-quiz-plan-seen";
+
+function emitEvent(type: string) {
+  void fetch("/api/events", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ type, path: "/quiz" }),
+  }).catch(() => {});
+}
 
 interface QuizFunnelProps {
   directoryLabel: string;
@@ -35,9 +46,18 @@ export function QuizFunnel({ directoryLabel, courseCount }: QuizFunnelProps) {
   function answer(optionId: string) {
     const next = { ...answers, [question.id]: optionId };
     setAnswers(next);
-    if (qIndex + 1 < QUESTIONS.length) {
+    if (qIndex === 2) {
+      // The 3-question gate: show a real, personalized plan preview and
+      // offer the save (signup) before asking for more answers.
+      // The marker tells the nudge layer to stop inviting this visitor to
+      // take the quiz they just finished.
+      try { window.localStorage.setItem(QUIZ_PLAN_SEEN_KEY, "1"); } catch { /* private mode */ }
+      setStage("gate");
+    } else if (qIndex + 1 < QUESTIONS.length) {
       setQIndex(qIndex + 1);
     } else {
+      emitEvent("quiz_completed");
+      try { window.localStorage.setItem(QUIZ_PLAN_SEEN_KEY, "1"); } catch { /* private mode */ }
       setStage("result");
     }
   }
@@ -60,14 +80,18 @@ export function QuizFunnel({ directoryLabel, courseCount }: QuizFunnelProps) {
           The business isn&rsquo;t.
         </h1>
         <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
-          Answer 7 quick questions. We&rsquo;ll build your{" "}
+          Answer 3 quick questions to see your plan preview, then 4 more to
+          sharpen it. We&rsquo;ll build your{" "}
           <strong className="text-ink">Artist Business Profile</strong> — the
           exact pattern blocking your music business, and the three moves that
           unlock it.
         </p>
         <button
           type="button"
-          onClick={() => setStage("quiz")}
+          onClick={() => {
+            emitEvent("quiz_started");
+            setStage("quiz");
+          }}
           className="mt-10 inline-block rounded-ap bg-brand px-10 py-4 text-lg font-semibold text-white shadow-ap transition-transform hover:-translate-y-0.5 hover:bg-brand-deep"
         >
           Find my block
@@ -136,6 +160,64 @@ export function QuizFunnel({ directoryLabel, courseCount }: QuizFunnelProps) {
         >
           ← Back
         </button>
+      </div>
+    );
+  }
+
+  /* ---------------- Gate (after question 3): plan preview + save ---------------- */
+  if (stage === "gate") {
+    const gateProfile = getProfile(answers);
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+        <p className="text-center text-xs font-semibold uppercase tracking-[0.24em] text-brand">
+          Your plan preview, from 3 answers
+        </p>
+        <h2 className="mt-4 text-center font-display text-4xl font-bold text-ink sm:text-5xl">
+          {gateProfile.name}
+        </h2>
+        <p className="mx-auto mt-4 max-w-xl text-center text-lg text-ink-soft">
+          {gateProfile.headline}
+        </p>
+        <div className="mt-10 rounded-ap border border-line bg-card p-8 shadow-ap">
+          <h3 className="font-display text-xl font-bold text-ink">What we see so far</h3>
+          <ul className="mt-5 space-y-2 text-sm text-ink-soft">
+            <li className="flex gap-3">
+              <span className="font-bold text-brand">→</span>
+              <span>You&apos;re {optionLabel("stage", answers.stage ?? "").toLowerCase()}.</span>
+            </li>
+            <li className="flex gap-3">
+              <span className="font-bold text-brand">→</span>
+              <span>Your week gets eaten by {optionLabel("timeEater", answers.timeEater ?? "").toLowerCase()}.</span>
+            </li>
+            <li className="flex gap-3">
+              <span className="font-bold text-brand">→</span>
+              <span>Your first move: {gateProfile.moves[0]?.move ?? "Set up your artist profile and roadmap."}</span>
+            </li>
+          </ul>
+          <p className="mt-5 border-t border-line pt-5 text-sm text-ink-soft">
+            Save this plan to a free account and it becomes your working roadmap, with 20 free
+            assistant messages a day to act on it. Or keep going: 4 more questions sharpen the
+            full profile.
+          </p>
+        </div>
+        <div className="mt-8 flex flex-col items-center gap-4">
+          <Link
+            href="/signup?next=/intake"
+            className="inline-block rounded-ap bg-brand px-10 py-4 text-lg font-semibold text-white shadow-ap transition-transform hover:-translate-y-0.5 hover:bg-brand-deep"
+          >
+            Save my plan — create free account
+          </Link>
+          <button
+            type="button"
+            onClick={() => {
+              setQIndex(3);
+              setStage("quiz");
+            }}
+            className="text-sm font-semibold text-ink-soft hover:text-brand"
+          >
+            Keep going, 4 more questions →
+          </button>
+        </div>
       </div>
     );
   }
@@ -324,8 +406,8 @@ export function QuizFunnel({ directoryLabel, courseCount }: QuizFunnelProps) {
           className="mt-8 w-full rounded-ap bg-brand px-6 py-4 text-lg font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
         />
         <p className="mt-4 text-center text-xs text-ink-faint">
-          Secure checkout via Stripe · AI token usage billed separately on top,
-          itemized (typical artist usage: a few dollars a month)
+          Secure checkout via Stripe · Cancel anytime · The free plan includes
+          20 assistant messages a day, no card needed
         </p>
       </div>
 
@@ -344,8 +426,10 @@ export function QuizFunnel({ directoryLabel, courseCount }: QuizFunnelProps) {
             What are token costs?
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-            Running AI costs tokens, billed on top of your subscription and
-            itemized on your invoice. Your subscription covers the platform.
+            The free plan includes 20 assistant messages a day on free models,
+            and adding your own free AI key makes chats unlimited. On paid
+            plans, heavy assistant usage is itemized in your account, so you
+            always see it before anything is charged.
           </p>
         </div>
       </div>

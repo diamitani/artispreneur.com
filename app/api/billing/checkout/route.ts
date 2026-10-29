@@ -4,26 +4,39 @@ import { getStripe, STRIPE_CONFIGURED } from "@/lib/stripe";
 import { getRequestUser } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { trackAndFlush } from "@/lib/analytics/posthog-server";
-import { priceIdForLookupKey } from "@/lib/stripe-prices";
+import { isSyncedPriceOnlyTier, lookupKeyForSubscriptionSlug, priceIdForLookupKey } from "@/lib/stripe-prices";
 // Product allowlist (Worker C owns lib/products.ts):
 //   resolveProductSlug(slug) -> canonical slug (marketing slugs map to products)
 //   getProduct(slug) -> Product | undefined
 //   Product: { slug, name, billingModel: "one-time" | "subscription",
 //              stripePriceId: string | null, amountCents, currency }
 import { isAiPlan } from "@/lib/ai/plans";
-import { ALL_ACCESS_SLUG, DIRECTORY_DOWNLOAD_SLUG, LABEL_SLUG, getProduct, isFreeSkillProduct, resolveProductSlug } from "@/lib/products";
+import { ALL_ACCESS_SLUG, DIRECTORY_DOWNLOAD_SLUG, LABEL_SLUG, PRO_SLUG, getProduct, isFreeSkillProduct, isPurchasableProduct, resolveCheckoutPrice, resolveProductSlug } from "@/lib/products";
 
 /**
  * POST /api/billing/checkout — create a Stripe Checkout Session for a product.
  *
- * Body: { slug } — product slug, resolved through the local allowlist.
+ * Body: { slug, billingCadence? } — product slug, resolved through the
+ * local allowlist. Ladder tiers (All-Access $20/mo, Pro $200/mo) accept
+ * billingCadence "monthly" only (or no cadence, which defaults to
+ * monthly); an "annual" request is rejected with 400 and never falls
+ * back to any annual price, because no annual price exists.
  * Auth required (mirrors /api/services/run). Subscription products
- * (all-access, label) use mode 'subscription'; everything else uses 'payment'.
+ * use mode 'subscription'; everything else uses 'payment'.
  * Entitlements are granted by the webhook (/api/billing/webhook), never here.
+ *
+ * LADDER SAFETY: All-Access and Pro are synced-price-only. The route
+ * charges the env Stripe price ID or the synced lookup-key price, and
+ * when neither exists it returns 503 ("checkout unavailable for that
+ * tier until its Stripe price exists") without calling Stripe — it
+ * never falls back to inline price_data for these tiers. Inline
+ * price_data survives only for non-ladder products (one-time items and
+ * legacy AI plans) at their canonical amounts.
  */
 
 const CheckoutSchema = z.object({
   slug: z.string().min(1, "slug is required").max(80),
+  billingCadence: z.enum(["monthly", "annual"]).optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -75,6 +88,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Label roster features are not available for purchase yet." }, { status: 503 });
   }
 
+  // Planned products (Label above, per-release campaign, any future
+  // waitlist entry) never reach Stripe.
+  if (!isPurchasableProduct(product)) {
+    return NextResponse.json({ error: `${product.name} is not available for purchase yet.` }, { status: 503 });
+  }
+
   // --- Free marketplace skills: no checkout — run from the workspace ---
   if (isFreeSkillProduct(product)) {
     return NextResponse.json(
@@ -95,25 +114,130 @@ export async function POST(req: NextRequest) {
   if (isAiPlan(slug) && process.env.ARTISPRENEUR_AI_PLANS_ENABLED !== "true") return NextResponse.json({ error: "New AI subscriptions are not enabled yet." }, { status: 503 });
   const isSubscription = product.billingModel === "subscription";
   const mode = isSubscription ? "subscription" : "payment";
-  // Every subscription bills monthly: All-Access $9.99/mo, Label $99/mo per seat.
-  const recurringInterval = "month" as const;
+
+  // Ladder tiers are monthly only: an annual cadence request has no
+  // variant and is rejected outright — never silently remapped to a
+  // monthly price and never resolved to any annual price (none exists).
+  if ((slug === ALL_ACCESS_SLUG || slug === PRO_SLUG) && parsed.data.billingCadence === "annual") {
+    return NextResponse.json(
+      { error: `${product.name} is billed monthly. There is no annual ${product.name} plan.` },
+      { status: 400 },
+    );
+  }
+
+  // Single checkout amount resolution (lib/products.ts). WS4b wraps this
+  // helper for points and referral discounts; nothing else may compute
+  // a checkout amount for a product.
+  const resolved = resolveCheckoutPrice(product, parsed.data.billingCadence);
+  if (!resolved) {
+    return NextResponse.json(
+      { error: "That billing option is not available for this product." },
+      { status: 400 },
+    );
+  }
 
   // Prices synced by `npm run stripe:sync` carry product metadata.slug, which
   // lets the webhook resolve the tier from the subscription itself.
-  const syncedPrice = product.stripePriceId ?? (
-    slug === ALL_ACCESS_SLUG ? await priceIdForLookupKey(stripe, "all_access_monthly") : null
+  // Resolution order for every product: env Stripe price ID, then the
+  // synced lookup-key price (ladder tiers only). Ladder tiers are
+  // synced-price-only: when neither exists, checkout is UNAVAILABLE
+  // for that tier (503, no Stripe call, no charge) until its Stripe
+  // price is created — see .sprint/STRIPE-PRICES-TO-CREATE.md. The
+  // inline price_data fallback below runs ONLY for non-ladder
+  // products, at their canonical amounts.
+  const ladderLookupKey = lookupKeyForSubscriptionSlug(slug);
+  const syncedPrice = resolved.stripePriceId ?? (
+    ladderLookupKey ? await priceIdForLookupKey(stripe, ladderLookupKey) : null
   );
-  const lineItem = syncedPrice
+  if (isSyncedPriceOnlyTier(slug) && !syncedPrice) {
+    return NextResponse.json(
+      { error: `${product.name} checkout is not available yet: its Stripe price has not been created. Please try again later.` },
+      { status: 503 },
+    );
+  }
+  const recurringInterval = resolved.interval ?? "month";
+  let lineItem = syncedPrice
     ? { price: syncedPrice, quantity: 1 }
     : {
         price_data: {
           currency: (product.currency ?? "usd").toLowerCase(),
           product_data: { name: product.name },
-          unit_amount: product.amountCents,
+          unit_amount: resolved.amountCents,
           ...(isSubscription ? { recurring: { interval: recurringInterval } } : {}),
         },
         quantity: 1,
       };
+
+  // --- WS4b points discount + referral attribution (All-Access only) ---
+  // Points wrap resolveCheckoutPrice: the discount is computed on the
+  // resolved amount, never below ALL_ACCESS_MINIMUM_CHECKOUT_CENTS
+  // ($10.00, half the $20/mo price). When a discount lands, the line
+  // item switches to inline price data at the discounted amount; this
+  // is the ONLY inline path for a ladder tier, it runs only after the
+  // synced-price gate above passed (so the tier is live), and its
+  // amount derives from the resolved monthly amount — never from a
+  // retired price. No Stripe coupon object is needed. Points are NOT consumed here:
+  // the webhook records the redemption on checkout completion, keyed
+  // by session id, so an abandoned checkout consumes nothing. When
+  // points storage is absent (migration 034 unapplied), the checkout
+  // proceeds at full price with no points metadata.
+  let effectiveAmountCents = resolved.amountCents;
+  const ws4bMetadata: Record<string, string> = {};
+  // Coordinator fix (Codex integration review): a discounted checkout
+  // RESERVES its points before the Stripe session exists, so opening a
+  // second discounted checkout cannot spend the same balance twice. The
+  // webhook settles the reservation; expiry or a failed session creation
+  // releases it. Held here so the session-creation catch can release.
+  let pointsReservationId: string | null = null;
+  let pointsReservationPoints = 0;
+  if (slug === ALL_ACCESS_SLUG) {
+    try {
+      const { syncPointsAndBalance, applyPointsDiscount, getAvailablePointsBalance, reservePointsForCheckout } = await import("@/lib/points");
+      const summary = await syncPointsAndBalance(user.id);
+      if (summary && summary.balance > 0) {
+        const available = (await getAvailablePointsBalance(user.id)) ?? summary.balance;
+        const plan = applyPointsDiscount(resolved, available);
+        if (plan.discounted) {
+          const reservationId = crypto.randomUUID();
+          const reserved = await reservePointsForCheckout(user.id, plan.pointsToRedeem, reservationId);
+          if (reserved) {
+            pointsReservationId = reservationId;
+            pointsReservationPoints = plan.pointsToRedeem;
+            effectiveAmountCents = plan.amountCents;
+            lineItem = {
+              price_data: {
+                currency: (product.currency ?? "usd").toLowerCase(),
+                product_data: { name: product.name },
+                unit_amount: plan.amountCents,
+                recurring: { interval: recurringInterval },
+              },
+              quantity: 1,
+            };
+            ws4bMetadata.points_redeemed = String(plan.pointsToRedeem);
+            ws4bMetadata.points_discount_cents = String(plan.discountCents);
+            ws4bMetadata.points_reservation_id = reservationId;
+          }
+          // Not reserved (a concurrent checkout holds the balance): fall
+          // through at full price. The artist keeps their points.
+        }
+      }
+    } catch {
+      // Points unavailable: full price checkout, points untouched.
+    }
+    try {
+      const { REFERRAL_COOKIE_NAME, getStoredReferrer, recordReferralAttribution } = await import("@/lib/referral");
+      let referrerId = await getStoredReferrer(user.id);
+      const refCookie = req.cookies.get(REFERRAL_COOKIE_NAME)?.value;
+      if (!referrerId && refCookie) {
+        referrerId = await recordReferralAttribution({ referredUserId: user.id, referralCode: refCookie, source: "checkout" });
+      }
+      if (referrerId && referrerId !== user.id) {
+        ws4bMetadata.referred_by_user_id = referrerId;
+      }
+    } catch {
+      // Referral unavailable: checkout proceeds without attribution.
+    }
+  }
 
   const origin = req.nextUrl.origin;
 
@@ -123,12 +247,15 @@ export async function POST(req: NextRequest) {
       line_items: [lineItem],
       // Redeem Stripe-validated codes only for the supported All-Access plan.
       // A fully discounted subscription needs no card; ordinary totals still do.
+      // Promotion codes are disabled when a WS4b points discount already
+      // applied: stacking a promo on the discounted inline price could push
+      // the total below the ALL_ACCESS_MINIMUM_CHECKOUT_CENTS floor ($10.00).
       ...(slug === ALL_ACCESS_SLUG ? {
-        allow_promotion_codes: true,
+        allow_promotion_codes: effectiveAmountCents >= resolved.amountCents,
         payment_method_collection: "if_required" as const,
       } : {}),
-      metadata: { user_id: user.id, product_slug: product.slug },
-      ...(isSubscription ? { subscription_data: { metadata: { user_id: user.id, product_slug: product.slug } } } : {}),
+      metadata: { user_id: user.id, product_slug: product.slug, ...(resolved.cadence ? { billing_cadence: resolved.cadence } : {}), ...ws4bMetadata },
+      ...(isSubscription ? { subscription_data: { metadata: { user_id: user.id, product_slug: product.slug, ...(resolved.cadence ? { billing_cadence: resolved.cadence } : {}), ...ws4bMetadata } } } : {}),
       ...(user.email ? { customer_email: user.email } : {}),
       success_url: `${origin}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/billing/cancel`,
@@ -136,13 +263,24 @@ export async function POST(req: NextRequest) {
     await trackAndFlush(user.id, "checkout_started", {
       product_slug: product.slug,
       mode,
-      amount_cents: product.amountCents ?? null,
+      amount_cents: effectiveAmountCents ?? null,
+      billing_cadence: resolved.cadence ?? null,
       currency: (product.currency ?? "usd").toLowerCase(),
     });
     return NextResponse.json({ url: session.url });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     console.error("[billing/checkout] session creation failed:", message);
+    // The session never existed, so its points reservation must not stand.
+    if (pointsReservationId) {
+      try {
+        const { releasePointsReservation } = await import("@/lib/points");
+        await releasePointsReservation(user.id, pointsReservationPoints, pointsReservationId);
+      } catch {
+        // Release is best-effort here; the reservation TTL frees the
+        // points within 24 hours even if this write fails.
+      }
+    }
     return NextResponse.json(
       { error: "Could not start checkout. Please try again." },
       { status: 502 },

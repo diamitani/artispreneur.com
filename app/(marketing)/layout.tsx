@@ -1,6 +1,7 @@
 import { SiteHeader } from "@/components/marketing/SiteHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { ArtieNudges } from "@/components/nudges/ArtieNudges";
+import { AgentNudges } from "@/components/agent/AgentNudges";
 
 export default function MarketingLayout({
   children,
@@ -11,6 +12,7 @@ export default function MarketingLayout({
       <main id="main-content" className="flex-1">{children}</main>
       <SiteFooter />
       <ArtieNudges />
+      <AgentNudges />
     </div>
   );
 }

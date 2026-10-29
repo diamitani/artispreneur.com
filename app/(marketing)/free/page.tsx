@@ -2,6 +2,15 @@ import Link from "next/link";
 import { FREE_PACKAGE_STEPS, getCourse } from "@/lib/content";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 
+/** What the artist walks away with per step (shown on every card). */
+const STEP_OUTCOMES: Record<number, string> = {
+  1: "Your federal EIN confirmation letter, ready for banks, distributors and the IRS.",
+  2: "A filed LLC (or a clear decision to wait), with your Articles and EIN matched up.",
+  3: "A business bank account that keeps music money separate from personal money.",
+  4: "A P.R.O. account in your name, so performance royalties have somewhere to land.",
+  5: "Your tracks registered and claimed, so streams turn into statements you can read.",
+};
+
 export const metadata = {
   title: "Free Package — Business Registration Setup",
   description:
@@ -23,13 +32,25 @@ export default function FreePackagePage() {
         {" "}and included with All-Access on{" "}
         <a href="/pricing" className="font-semibold text-brand hover:underline">Pricing</a>.
       </p>
-      <p className="mb-12 max-w-2xl rounded-ap border border-line bg-elevated px-4 py-3 text-sm leading-relaxed text-ink-soft">
+      <p className="mb-6 max-w-2xl rounded-ap border border-line bg-elevated px-4 py-3 text-sm leading-relaxed text-ink-soft">
         Cost ceiling: software + federal EIN stays under $100; state LLC filing is separate. See the honest checklist on{" "}
         <Link href="/start" className="font-semibold text-brand hover:underline">
           /start
         </Link>
         .
       </p>
+      <div className="mb-12 flex flex-wrap items-center gap-3">
+        <Link
+          href="/signup?next=/app/desks"
+          className="inline-block rounded-ap bg-brand px-6 py-3 font-semibold text-white shadow-ap transition-transform hover:-translate-y-0.5"
+        >
+          Start the free setup
+        </Link>
+        <Link href="/quiz" className="text-sm font-semibold text-brand hover:underline">
+          Not sure where you stand? Take the 3-question plan check →
+        </Link>
+        <span className="text-sm text-ink-faint">Free account · 20 free assistant messages a day · no card</span>
+      </div>
 
       <ol className="space-y-6">
         {FREE_PACKAGE_STEPS.map((step) => {
@@ -50,6 +71,12 @@ export default function FreePackagePage() {
                   <p className="mt-3 leading-relaxed text-ink-soft">
                     {step.description}
                   </p>
+                  {STEP_OUTCOMES[step.n] && (
+                    <p className="mt-3 rounded-ap border border-line bg-white px-4 py-3 text-sm text-ink">
+                      <span className="font-semibold">You leave with: </span>
+                      {STEP_OUTCOMES[step.n]}
+                    </p>
+                  )}
                   {step.note && (
                     <p className="mt-3 rounded-ap bg-gold-soft/60 px-4 py-3 text-sm text-ink">
                       <span className="font-semibold">Timing note: </span>

@@ -17,19 +17,27 @@ export const HOME_CONTRACTS = {
   benefits: [
     {
       title: "Filled in for you",
-      body: "Your name, company and PRO come from your profile. Pick a song and its title and every writer’s split come from your catalog.",
+      body: "Your legal name, company and PRO come from your profile. Pick a song and its title, ISRC and each writer’s split come from your catalog. You check the details instead of typing them again.",
+      cta: "Start a pre-filled split sheet",
+      href: "/signup?next=%2Fapp%2Fvault%2Fcontracts%2Fnew%3Ftemplate%3Dsplit-sheet",
     },
     {
       title: "Warnings in plain English",
-      body: "Each agreement tells you what to watch for before you sign, like a manager’s commission that never ends.",
+      body: "Every agreement in the library carries its own watch-fors, marked red, yellow or green, so you know what to push back on before you sign, like a management commission with no end date.",
+      cta: "Browse the templates",
+      href: "/split-sheets",
     },
     {
       title: "Kept private, kept together",
-      body: "Every contract lives in your Artist Vault. Upload the signed copy and see every change ever made.",
+      body: "Every contract lives in your Artist Vault behind your sign-in. Upload the signed copy next to the draft, and each send is logged, so you can always show who got what and when.",
+      cta: "Open your Vault",
+      href: "/app/vault",
     },
     {
-      title: "An assistant that suggests",
-      body: "It can fill the blanks that are left. You read every word before you keep it.",
+      title: "An assistant that fills the blanks",
+      body: "Once your facts are in, your assistant can draft the remaining blanks using only what you’ve supplied, never inventing names, dates or percentages. Anything it can’t confirm is marked [TO CONFIRM], and you read every word before it’s kept.",
+      cta: "Try the assistant free",
+      href: "#try",
     },
   ],
   /** The mock document: every row says where the value comes from. No invented artist, names or numbers. */

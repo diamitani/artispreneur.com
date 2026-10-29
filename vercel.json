@@ -17,6 +17,12 @@
       "maxDuration": 60
     }
   },
+  "crons": [
+    {
+      "path": "/api/cron/resend-nudges",
+      "schedule": "0 14 * * *"
+    }
+  ],
   "headers": [
     {
       "headers": [

@@ -1,11 +1,19 @@
 /**
  * Paid-entitlement checks (server-side only).
  *
- * Tier model (Phase 2 — Patrick's locked pricing 2026-09-18):
- *   free       $0            — previews, directory, Academy previews
- *   all_access $9.99/month   — unlimited service runs, CSV export, 5x token budget (monthly)
- *   label      $99/mo/seat   — all of All-Access + roster dashboard, team
- *                              seats, consolidated royalty analytics
+ * Tier model (Phase 2, pricing ladder, Patrick 2026-10-28; supersedes all prior pricing):
+ *   free       $0            : previews, directory, Academy previews
+ *   all_access $20/month  : unlimited service runs, CSV export, 5x token budget (billed monthly)
+ *   pro        $200/month : everything in All-Access, plus higher limits
+ *                              (20x token budget, up from 5x on All-Access),
+ *                              priority processing and expanded allowances
+ *                              (billed monthly). Pro passes every
+ *                              tierAtLeast(tier, "all_access") gate below
+ *                              by rank, so no separate Pro gate is needed;
+ *                              no unrelated entitlement is added.
+ *   label      $25/month per seat : all of Pro + roster dashboard, team
+ *                              seats, consolidated royalty analytics;
+ *                              planned and waitlist only, not purchasable
  *
  * Source of truth is `profiles.tier` (migration 008; written by the Stripe
  * webhook). Fail closed: any error, missing row, or unknown value means
@@ -151,7 +159,8 @@ const DENIED: ServiceRunAuthorization = {
  * - Resolve the incoming slug to its canonical product slug (marketing
  *   slugs like "epk-builder" become "create-an-epk" — one product, no dupes).
  * - Completed purchase of the product itself -> allow, reason "purchase".
- * - Tier all_access or label -> allow, reason "subscription"
+ * - Tier all_access, pro, or label -> allow, reason "subscription"
+ *   (Pro passes via tierAtLeast(tier, "all_access") by rank)
  *   (unlimited runs are the subscription's promise).
  * - Else free previews remain -> atomically increment used_count (upsert)
  *   and allow, reason "preview", with the decremented previewsLeft.
@@ -183,7 +192,7 @@ export async function authorizeServiceRun(
       };
     }
 
-    // All-Access or Label subscribers get unlimited runs.
+    // All-Access, Pro, or Label subscribers get unlimited runs.
     if (await hasTierAtLeast(sb, userId, "all_access")) {
       return {
         allowed: true,

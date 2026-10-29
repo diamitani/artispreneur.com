@@ -108,7 +108,7 @@ export const IA_SECTIONS: IaSection[] = [
     purpose: PRODUCT_AREAS.shop.tagline,
     owns: ["/app/shop", "/app/marketplace", "/app/agent-services", "/learn"],
     links: [
-      { href: "/app/shop", label: "Skills", description: "Run a skill, get a finished deliverable" },
+      { href: "/app/shop", label: "Tools", description: "Run a tool, get a finished deliverable" },
       { href: "/app/shop/services", label: "Services", description: "Book human experts" },
     ],
   },

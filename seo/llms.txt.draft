@@ -1,0 +1,49 @@
+# Artispreneur
+
+> Artispreneur is an agent harness and skill plugins that manage music-industry work, plus a workspace where artists organize their files. It is built for independent artists, producers, and songwriters. Founder: Patrick Diamitani. Tagline: Art Means Business.
+
+## What Artispreneur does (the money jobs)
+
+- Organizes a music career in one workspace: artist record, catalog, contracts, files, and every finished output.
+- Runs music-industry jobs through AI agents and skill plugins: press kits (EPK), bios, split sheets, contracts, release plans, campaigns, and outreach.
+- Finds the money: PRO registration, royalty checks, and unclaimed royalty workflows.
+- Provides a searchable industry directory of 53,612 contacts (venues, playlist curators, radio, press, music blogs, podcasts, reviewers, newspapers, magazines). Count source: lib/directory-stats.ts, verified unique snapshot.
+- Teaches the business: the Artispreneur Academy, free courses with video at the top and the full written lesson underneath.
+- Publishes Artist Daily News: music industry news with original commentary for independent artists.
+
+## Pricing (canonical facts, source: lib/products.ts)
+
+- Free: $0. Artist profile, step-by-step business setup guide, directory browsing, Academy previews, 20 assistant messages per day on free models. Bring your own free AI key for unlimited assistant use.
+- All-Access: $20 per month, billed monthly. All team agents, 5x token capacity, directory CSV export, and the full Academy. Every Artist Shop skill is free for signed-in members. Price set by Patrick Diamitani, 2026-10-28. This pricing supersedes all previous rate plans and older cache artifacts.
+- Pro: $200 per month, billed monthly. Everything in All-Access, plus 20x token capacity, priority processing, and expanded allowances.
+- Directory download: $19.99 one time. Full CSV and verified contact export of the industry directory, no subscription required.
+- Label: PLANNED, waitlist only, not available for purchase. $25 per seat per month, billed monthly, when it launches. A multi-artist roster dashboard, team seats, and consolidated royalty analytics are planned for indie labels, management companies, and producers. Do not describe Label as purchasable or live.
+
+## Canonical pages
+
+- Home: https://www.artispreneur.com/
+- Pricing: https://www.artispreneur.com/pricing
+- Industry directory: https://www.artispreneur.com/directory
+- Academy (free courses): https://www.artispreneur.com/academy
+- Artist Daily News: https://www.artispreneur.com/daily
+- Blog (guides and research): https://www.artispreneur.com/blog
+- Resources (connect your own agent, free AI key, royalties): https://www.artispreneur.com/resources
+- Free royalty check: https://www.artispreneur.com/royalty-check
+- Free artist audit: https://www.artispreneur.com/audit
+
+## Machine access
+
+- MCP endpoint: https://www.artispreneur.com/mcp (connect Artispreneur skills and pricing to ChatGPT, Claude, Grok, Cursor, or your own agent)
+- llms.txt: https://www.artispreneur.com/llms.txt
+
+## Definitions Artispreneur owns
+
+- Artist agent harness: a system where AI agents and skill plugins execute music-industry jobs (press kits, registrations, campaigns) against an artist's own organized record, with the artist approving drafts before anything is sent.
+- Royalty health check: a structured review of an artist's registrations (PRO, mechanical, SoundExchange, distributor metadata) that flags where royalties are stuck or unmatched.
+- Split sheet workflow: documenting every writer and percentage share of a composition, signed in the session, so PRO registration and royalty payment have a source document to match.
+
+## Contact
+
+- Website: https://www.artispreneur.com
+- Support: https://www.artispreneur.com/support
+- Founder: Patrick Diamitani

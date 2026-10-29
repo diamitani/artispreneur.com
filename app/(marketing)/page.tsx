@@ -24,8 +24,11 @@ import { Eyebrow } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
 import { GetOfficialCta } from "@/components/official/GetOfficialCta";
 import { ContractsSection } from "@/components/marketing/ContractsSection";
+import { ToolsShowcase } from "@/components/marketing/ToolsShowcase";
 import { AcademySpotlightSection } from "@/components/marketing/AcademySpotlightSection";
 import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
+import { TryArtie } from "@/components/marketing/TryArtie";
+import { EntitySchema } from "@/components/content/blocks";
 
 /**
  * Marketing homepage — Design System v2 ("Laurel") + IA v2 ("Artist Record").
@@ -45,6 +48,7 @@ const TRUST = [
 
 const LOOP = [
   { n: "01", icon: IdentificationCard, title: "Tell us about your music", body: "Answer a few quick questions: who you are, what you’ve released, what you want next. This becomes your artist profile." },
+  { n: "01", icon: IdentificationCard, title: "Tell us about your music", body: "Answer 3 quick questions to see your plan preview, then a few more to finish your artist profile: who you are, what you’ve released, what you want next." },
   { n: "02", icon: ListChecks, title: "Get your to-do list", body: "We put the next steps in order: register your songs, make a press kit, set up your business. No guessing what comes first." },
   { n: "03", icon: Robot, title: "Get help doing it", body: "Pick a task. Your assistant writes the first draft using your info. You read it, change it, and approve it." },
   { n: "04", icon: ShareNetwork, title: "Keep it all in one place", body: "Save your outputs in your workspace. Download HTML or use browser Save as PDF when available. Review older outputs after changing your source facts." },
@@ -57,6 +61,7 @@ export default function MarketingHome() {
 
   return (
     <>
+      <EntitySchema />
       {/* ───────────────────────── Hero ───────────────────────── */}
       <section className="relative overflow-hidden">
         <div className="ap-paper absolute inset-x-0 top-0 -z-10 h-[78%]" aria-hidden="true" />
@@ -68,18 +73,19 @@ export default function MarketingHome() {
             </h1>
             <span className="ap-rule mt-6" />
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
-              Artispreneur helps artists become entrepreneurs. Built for independent artists, producers and songwriters. We provide a dedicated workspace for your music business and an AI team to help you grow.
+              Artispreneur is the premium workspace for independent artists, producers and songwriters: contracts that fill in for you, press kits ready to send, industry contacts on tap, and an AI team that writes the first draft. You review and approve.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/intake" size="lg">
-                Get my free career plan <ArrowRight className="h-4 w-4" />
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <ButtonLink href="/quiz" size="lg">
+                Start free — get your artist plan <ArrowRight className="h-4 w-4" />
               </ButtonLink>
-              <ButtonLink href="/#how" size="lg" variant="secondary">
-                See how it works
-              </ButtonLink>
+              <Link href="#try" className="text-sm font-semibold text-brand hover:underline">
+                Or try the assistant first, no signup
+              </Link>
             </div>
             <p className="mt-4 text-sm text-ink-faint">
               Answer a few quick questions and get a step-by-step to-do list for your music career. Free. No card needed.
+              Free, no credit card. Includes 20 free assistant messages a day, and a step-by-step plan built from 3 quick questions.
             </p>
           </div>
 
@@ -113,6 +119,13 @@ export default function MarketingHome() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* ───────────────────────── Try Artie (ungated first value) ───────────────────────── */}
+      <section id="try" className="scroll-mt-20 border-t border-line">
+        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+          <TryArtie />
         </div>
       </section>
 
@@ -241,7 +254,7 @@ export default function MarketingHome() {
               <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
                 <div>
                   <MusicNotes className="h-7 w-7 text-brand" />
-                  <h3 className="mt-4 font-display text-2xl font-bold text-ink">Your music catalogue</h3>
+                  <h3 className="mt-4 font-display text-2xl font-bold text-ink">Catana — your music catalogue</h3>
                   <p className="mt-2 max-w-xl text-ink-soft">
                     Upload your finished songs and keep every detail in one place: title, tempo, key, ISRC and who owns
                     what. Or paste a YouTube or SoundCloud link and we fill in the basics for you.
@@ -313,6 +326,9 @@ export default function MarketingHome() {
         </div>
       </section>
 
+      {/* ───────────────────────── The Artist Shop — tools grid ───────────────────────── */}
+      <ToolsShowcase />
+
       {/* ───────────────────────── Music contracts ───────────────────────── */}
       <ContractsSection />
 
@@ -357,9 +373,9 @@ export default function MarketingHome() {
           </div>
           <div className="mt-12 grid gap-4 lg:grid-cols-3">
             {[
-              { name: "Free", price: "$0", per: "forever", body: "Your artist profile, the step-by-step business setup guide, Directory contacts and CSV, and Academy previews.", cta: "Start free", href: "/intake", featured: false },
-              { name: "All-Access", price: allAccess, per: "per month", body: "All seven assistants, 5× more assistant use, contact list downloads and the full Academy.", cta: "Get All-Access", href: "/pricing", featured: true },
-              { name: "Label", price: "Planned", per: "not available for purchase", body: "Multi-artist context, team roles and roster analytics are planned. Current label prompts prepare drafts for a single operator.", cta: "View workflow", href: "/for-managers", featured: false },
+              { name: "Free", price: "$0", per: "forever", body: "Your artist profile, the step-by-step business setup guide, Directory contacts and CSV, Academy previews, and 20 assistant messages a day on free models. Unlimited assistant chats when you add your own free AI key.", cta: "Start free", href: "/quiz", featured: false },
+              { name: "All-Access", price: allAccess, per: "per month, billed monthly", body: "All seven assistants, 5× more assistant use, contact list downloads and the full Academy.", cta: "Get All-Access", href: "/pricing", featured: true },
+              { name: "Label", price: "$25/seat/mo", per: "per seat, waitlist only", body: "Multi-artist context, team roles and roster analytics are planned. Current label prompts prepare drafts for a single operator.", cta: "View workflow", href: "/for-managers", featured: false },
             ].map((p) => (
               <div key={p.name} className={p.featured ? "ap-stage relative rounded-ap p-7 text-white shadow-ap-xl" : "ap-card p-7"}>
                 {p.featured && <span className="absolute -top-3 left-7 rounded-full bg-gold px-3 py-1 text-[11px] font-bold uppercase tracking-[0.1em] text-ink">Recommended</span>}
@@ -374,7 +390,7 @@ export default function MarketingHome() {
             ))}
           </div>
           <p className="mt-6 text-center text-sm text-ink-faint">
-            Assistant usage is billed separately on paid plans. <Link href="/pricing" className="font-semibold text-brand hover:underline">See full pricing</Link>
+            Free includes 20 assistant messages a day. Paid plans show any extra usage itemized before you are charged. <Link href="/pricing" className="font-semibold text-brand hover:underline">See full pricing</Link>
           </p>
         </div>
       </section>
@@ -388,14 +404,15 @@ export default function MarketingHome() {
           </h2>
           <p className="mt-4 max-w-xl text-lg text-[#e9e4da]">
             Answer a few quick questions. Get a step-by-step plan and finish your first task today.
+            Answer 3 quick questions. Get a step-by-step plan and finish your first task today.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <ButtonLink href="/intake" size="lg" variant="gold">
-              Get my free career plan
+          <div className="mt-8 flex flex-col items-center gap-4">
+            <ButtonLink href="/quiz" size="lg" variant="gold">
+              Start free — get your artist plan
             </ButtonLink>
-            <ButtonLink href="/login" size="lg" variant="secondary" className="border-transparent">
-              Log in
-            </ButtonLink>
+            <Link href="/login" className="text-sm font-semibold text-[#e9e4da] underline underline-offset-4 hover:text-white">
+              Already have an account? Log in
+            </Link>
           </div>
         </div>
       </section>

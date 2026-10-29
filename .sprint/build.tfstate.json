@@ -1,0 +1,9 @@
+{
+  "project": "artispreneur-pricing-ladder",
+  "branch": "pricing-ladder-2026-10-28",
+  "base_sha": "94508cd7a69c7fa23fe43f5ba94dc7cd96799c0b",
+  "worktree": "/home/hatch/workspace/ap-pricing-ladder-wt",
+  "qa_worktree": "/home/hatch/workspace/ap-pricing-ladder-qa",
+  "report": "/home/hatch/workspace/goals/launch-artispreneur-as-my-solopreneur-vibe-coder-agent-site/files/SPRINT-REPORT-2026-10-28-pricing-ladder.md",
+  "version": 1
+}

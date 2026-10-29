@@ -74,6 +74,20 @@ export async function handleAuthCallback(
 
     // Fire welcome email + analytics (async, never blocks redirect)
     const { data: { user } } = await supabase.auth.getUser();
+    // WS12 (append-only): persist first-touch campaign attribution on
+    // signup completion. Reads the ap_attr cookie set at landing,
+    // writes the entry_* snapshot fail-gracefully (no-op until
+    // migration 040 lands), and never blocks or breaks the redirect.
+    if (user) {
+      void import("@/lib/attribution")
+        .then(async (a) => {
+          const stored = a.parseAttributionCookie(req.cookies.get(a.ATTRIBUTION_COOKIE_NAME)?.value ?? null);
+          if (stored) {
+            await a.persistSignupAttribution({ userId: user.id, attribution: stored });
+          }
+        })
+        .catch(() => {});
+    }
     if (user?.email) {
       // Import dynamically to avoid breaking when email/analytics aren't configured
       Promise.all([

@@ -1,0 +1,13 @@
+{
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  "headline": "<item.title>",
+  "description": "<item.summary, original Artispreneur summary>",
+  "datePublished": "<item.date, source published date>",
+  "dateModified": "<item.date>",
+  "mainEntityOfPage": "https://www.artispreneur.com/daily/<slug>",
+  "author": { "@id": "https://www.artispreneur.com/#patrick-diamitani" },
+  "publisher": { "@id": "https://www.artispreneur.com/#organization" },
+  "isBasedOn": "<original source URL, named and linked in the visible page>",
+  "_usedBy": "app/(marketing)/daily/[slug]/page.tsx"
+}

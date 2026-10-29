@@ -95,7 +95,7 @@ export function AgentPortabilityModal({
       a.remove();
       URL.revokeObjectURL(blobUrl);
     } catch (err: any) {
-      alert(err?.message || "Could not download skills.");
+      alert(err?.message || "Could not download tools.");
     } finally {
       setDownloading(false);
     }
@@ -177,7 +177,7 @@ export function AgentPortabilityModal({
             <div>
               <h2 className="font-display text-lg font-bold text-ink">Agent Portability & Skills</h2>
               <p className="text-xs text-ink-soft">
-                Download your agents for Claude, Cursor, or Open-Interpreter — or upload new skills
+                Download your agents for Claude, Cursor, or Open-Interpreter — or upload new tools
               </p>
             </div>
           </div>
@@ -325,8 +325,8 @@ export function AgentPortabilityModal({
               {/* Secondary Download: every skill */}
               <div className="rounded-xl border border-line bg-muted/20 p-4 flex items-center justify-between gap-4">
                 <div className="text-xs">
-                  <p className="font-bold text-ink">Everything: {MARKETPLACE_SKILL_COUNT} skills + prompts</p>
-                  <p className="text-ink-soft">Every skill and prompt, plus setup for ChatGPT, Claude, Cursor and more.</p>
+                  <p className="font-bold text-ink">Everything: {MARKETPLACE_SKILL_COUNT} tools + prompts</p>
+                  <p className="text-ink-soft">Every tool and prompt, plus setup for ChatGPT, Claude, Cursor and more.</p>
                 </div>
                 <button
                   type="button"

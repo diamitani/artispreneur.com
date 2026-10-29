@@ -4,7 +4,7 @@ import RequestSkillForm from "@/components/skills/RequestSkillForm";
 
 export const metadata: Metadata = {
   title: "Services · The Artist Shop",
-  description: "Book a human expert for what agents can't do, or request a new skill.",
+  description: "Book a human expert for what agents can't do, or request a new tool.",
 };
 
 /** The Artist Shop → Services, inside the app shell so the sidebar stays put. */

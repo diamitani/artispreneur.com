@@ -19,13 +19,19 @@ test("boot registration keeps existing exporters and adds Langfuse on top", () =
   assert.match(boot, /registerTelemetry\(new OpenTelemetry\(\)\)/);
 });
 
-test("chat traces the paid path only, never BYOK, and always flushes safely", () => {
+test("chat traces the paid path only, never BYOK or free tier, and always flushes safely", () => {
   const chat = readFileSync("app/api/chat/route.ts", "utf8");
   assert.match(chat, /propagateAttributes\(/);
   assert.match(chat, /userId: user\.id/);
-  assert.match(chat, /credential\s*\?\s*await streamOnce\(\)\s*:\s*await propagateAttributes/);
-  // BYOK prompts, headers and credentials stay out of telemetry by design.
-  assert.match(chat, /telemetry: \{ functionId: deskKind, isEnabled: !credential \}/);
+  // The trace wrap skips both BYOK (onOwnKey) and the free daily-allowance
+  // pool (isFreeTier): only platform-paid chats are traced. The free-routing
+  // sprint (258b9ff9) widened the exclusion from `credential` alone; this
+  // test tracks the current invariant, and the BYOK exclusion below is the
+  // part that must never regress.
+  assert.match(chat, /onOwnKey \|\| isFreeTier\s*\?\s*await streamOnce\(\)\s*:\s*await propagateAttributes/);
+  // BYOK prompts, headers and credentials stay out of telemetry by design,
+  // and free-pool chats stay out too.
+  assert.match(chat, /telemetry: \{ functionId: deskKind, isEnabled: !onOwnKey && !isFreeTier \}/);
   assert.match(chat, /await flushLangfuse\(\);/);
   assert.doesNotMatch(chat, /sk-lf-[A-Za-z0-9]/);
 });

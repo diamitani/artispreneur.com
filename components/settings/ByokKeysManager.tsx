@@ -1,0 +1,231 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+
+/**
+ * Multi-provider BYOK manager (migration 032 store, /api/byok).
+ * Keys are write-only: the API returns provider + last 4 characters only.
+ * A saved key removes the free plan's daily message cap entirely.
+ */
+
+type SavedKey = { provider: string; last4: string; model: string | null; updatedAt: string };
+
+const PROVIDERS: { id: string; label: string; blurb: string; keysUrl?: string }[] = [
+  { id: "gemini", label: "Google Gemini (free)", blurb: "Free tier from Google AI Studio, no card required.", keysUrl: "https://aistudio.google.com/apikey" },
+  { id: "openrouter", label: "OpenRouter (free models)", blurb: "One key, many free models marked :free.", keysUrl: "https://openrouter.ai/keys" },
+  { id: "groq", label: "Groq (free tier)", blurb: "Very fast free-tier inference.", keysUrl: "https://console.groq.com/keys" },
+  { id: "together", label: "Together AI", blurb: "Open models, some free credits at signup.", keysUrl: "https://api.together.xyz/settings/api-keys" },
+  { id: "mistral", label: "Mistral AI", blurb: "Free experiment tier available.", keysUrl: "https://console.mistral.ai/api-keys" },
+  { id: "openai", label: "OpenAI", blurb: "Your own OpenAI API balance.", keysUrl: "https://platform.openai.com/api-keys" },
+  { id: "ollama", label: "Ollama (local or cloud)", blurb: "Runs on your machine. For the hosted assistant, use a reachable Ollama endpoint or Ollama Cloud key." },
+];
+
+export function ByokKeysManager() {
+  const [saved, setSaved] = useState<SavedKey[]>([]);
+  const [provider, setProvider] = useState("gemini");
+  const [apiKey, setApiKey] = useState("");
+  const [model, setModel] = useState("");
+  const [baseUrl, setBaseUrl] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [usage, setUsage] = useState<{ limited?: boolean; used?: number; limit?: number } | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      const r = await fetch("/api/byok", { cache: "no-store" });
+      const data = await r.json();
+      if (r.ok && Array.isArray(data.keys)) setSaved(data.keys as SavedKey[]);
+      else if (!r.ok) setMessage(data.error ?? "Key storage is not available yet.");
+    } catch {
+      setMessage("Could not load your keys.");
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+    void fetch("/api/chat/usage", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setUsage(d))
+      .catch(() => setUsage(null));
+  }, [load]);
+
+  async function save() {
+    setBusy(true);
+    setMessage("");
+    try {
+      const r = await fetch("/api/byok", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ provider, key: apiKey, model: model || undefined, baseUrl: baseUrl || undefined }),
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        setMessage(data.error ?? "Could not save the key.");
+        return;
+      }
+      setApiKey("");
+      setMessage(`Saved. Ask Artie now runs on your ${data.provider} key (…${data.last4}), with no daily message cap.`);
+      await load();
+    } catch {
+      setMessage("Could not save the key. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function test() {
+    setBusy(true);
+    setMessage("");
+    try {
+      const r = await fetch("/api/byok/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ provider, key: apiKey || undefined, baseUrl: baseUrl || undefined }),
+      });
+      const data = await r.json();
+      setMessage(r.ok ? `Key works. ${typeof data.modelsSeen === "number" ? `${data.modelsSeen} models visible on this key.` : ""}` : data.error ?? "Test failed.");
+    } catch {
+      setMessage("Test failed. Check the key and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove(p: string) {
+    setBusy(true);
+    setMessage("");
+    try {
+      const r = await fetch(`/api/byok?provider=${encodeURIComponent(p)}`, {
+        method: "DELETE",
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        setMessage(data.error ?? "Could not delete the key.");
+        return;
+      }
+      setMessage("Key deleted.");
+      await load();
+    } catch {
+      setMessage("Could not delete the key.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const meta = PROVIDERS.find((p) => p.id === provider);
+
+  return (
+    <div className="space-y-4">
+      {usage?.limited && (
+        <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
+          <h2 className="font-display text-lg">Your free assistant messages</h2>
+          <p className="mt-2 text-sm text-ink-soft">
+            {typeof usage.used === "number" && typeof usage.limit === "number"
+              ? `You have used ${usage.used} of ${usage.limit} free messages today. Add your own free key below and the cap goes away.`
+              : "Add your own free key below and the daily cap goes away."}
+          </p>
+        </section>
+      )}
+
+      <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
+        <h2 className="font-display text-lg">Saved keys</h2>
+        {saved.length === 0 ? (
+          <p className="mt-2 text-sm text-ink-soft">No keys saved yet. The free plan gives you 20 assistant messages a day; your own key makes it unlimited.</p>
+        ) : (
+          <ul className="mt-3 space-y-2 text-sm">
+            {saved.map((k) => (
+              <li key={k.provider} className="flex items-center justify-between gap-4 rounded-ap border border-line bg-white px-3 py-2">
+                <span>
+                  <span className="font-semibold capitalize">{k.provider}</span>{" "}
+                  <span className="text-ink-soft">key …{k.last4}</span>
+                  {k.model && <span className="text-ink-soft"> · {k.model}</span>}
+                </span>
+                <button type="button" disabled={busy} onClick={() => void remove(k.provider)} className="rounded border border-line px-3 py-1 text-xs font-semibold">
+                  Delete
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
+        <h2 className="font-display text-lg">Add a key</h2>
+        <p className="mt-2 text-sm text-ink-soft">
+          New to this? Follow the step-by-step guide:{" "}
+          <Link href="/free-ai-key" className="underline">how to get a free AI key</Link>. Keys are encrypted before
+          storage, are never shown again, and are only used for your own chats.
+        </p>
+        <label className="mt-4 block text-sm">
+          Provider
+          <select className="mt-1 block w-full rounded border border-line bg-white p-2" value={provider} onChange={(e) => setProvider(e.target.value)} disabled={busy}>
+            {PROVIDERS.map((p) => (
+              <option key={p.id} value={p.id}>{p.label}</option>
+            ))}
+          </select>
+        </label>
+        {meta && (
+          <p className="mt-2 text-sm text-ink-soft">
+            {meta.blurb}{" "}
+            {meta.keysUrl && (
+              <a className="underline" href={meta.keysUrl} target="_blank" rel="noreferrer">Get a key</a>
+            )}
+          </p>
+        )}
+        <label className="mt-3 block text-sm">
+          API key
+          <input
+            type="password"
+            autoComplete="off"
+            spellCheck={false}
+            data-ph-no-capture
+            data-sentry-mask
+            className="ph-no-capture sentry-mask mt-1 block w-full rounded border border-line bg-white p-2"
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            disabled={busy}
+            placeholder="Paste your key"
+          />
+        </label>
+        <label className="mt-3 block text-sm">
+          Model (optional)
+          <input
+            type="text"
+            autoComplete="off"
+            spellCheck={false}
+            className="mt-1 block w-full rounded border border-line bg-white p-2"
+            value={model}
+            onChange={(e) => setModel(e.target.value)}
+            disabled={busy}
+            placeholder="Leave blank for the provider default"
+          />
+        </label>
+        {provider === "ollama" && (
+          <label className="mt-3 block text-sm">
+            Ollama base URL
+            <input
+              type="text"
+              autoComplete="off"
+              spellCheck={false}
+              className="mt-1 block w-full rounded border border-line bg-white p-2"
+              value={baseUrl}
+              onChange={(e) => setBaseUrl(e.target.value)}
+              disabled={busy}
+              placeholder="https://your-reachable-ollama-host/v1"
+            />
+          </label>
+        )}
+        <div className="mt-4 flex flex-wrap gap-3">
+          <button type="button" disabled={busy || !apiKey} onClick={() => void save()} className="rounded border border-brand px-4 py-2 text-sm font-semibold disabled:opacity-50">
+            {busy ? "Working..." : "Save key"}
+          </button>
+          <button type="button" disabled={busy} onClick={() => void test()} className="rounded border border-line px-4 py-2 text-sm">
+            Test key
+          </button>
+        </div>
+        <p role="status" className="mt-3 text-sm">{message}</p>
+      </section>
+    </div>
+  );
+}

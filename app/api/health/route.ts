@@ -21,6 +21,14 @@ export async function GET() {
     supabaseProject: supabaseProjectRef(),
     checks: {
       aiGateway: Boolean(process.env.AI_GATEWAY_API_KEY),
+      freePool: Boolean(
+        process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY || process.env.OPENROUTER_API_KEY,
+      ),
+      geminiFree: Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY),
+      openRouterFree: Boolean(process.env.OPENROUTER_API_KEY),
+      byok: /^[a-f0-9]{64}$/i.test(process.env.BYOK_ENCRYPTION_KEY ?? ""),
+      resend: Boolean(process.env.RESEND_API_KEY),
+      cron: Boolean(process.env.CRON_SECRET),
       harness: process.env.ARTISPRENEUR_HARNESS_ENABLED === "true",
       supabase: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY),
       integrations: Boolean(process.env.COMPOSIO_API_KEY),

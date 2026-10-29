@@ -1,6 +1,15 @@
 import { NextResponse } from "next/server";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
-import { searchDirectory, type DirectorySortKey, type SortDir } from "@/lib/directory";
+import {
+  clampLimit,
+  clampOffset,
+  searchDirectory,
+  type DirectorySortKey,
+  type SortDir,
+  type VerificationStatus,
+} from "@/lib/directory";
+
+const VERIFICATION_STATUSES: readonly VerificationStatus[] = ["valid", "invalid", "unchecked", "bounced"];
 
 /**
  * GET /api/directory — the industry Rolodex as a data platform.
@@ -30,6 +39,17 @@ export async function GET(req: Request) {
   const sb = createServiceClient();
   const tier_applied = user ? "signed-in" : "public";
 
+  // Bounded pagination (WS2): clamp once here with the same helpers the
+  // data layer applies, so the query, the response echo, and the actual
+  // page window can never disagree. NaN input degrades to defaults
+  // (limit 25, offset 0) instead of reaching PostgREST.
+  const limit = clampLimit(params.get("limit") ? parseInt(params.get("limit") as string, 10) : undefined);
+  const offset = clampOffset(params.get("offset") ? parseInt(params.get("offset") as string, 10) : 0);
+  const verificationStatusParam = params.get("verification_status");
+  const verification_status = VERIFICATION_STATUSES.includes(verificationStatusParam as VerificationStatus)
+    ? (verificationStatusParam as VerificationStatus)
+    : undefined;
+
   try {
     const page = await searchDirectory(
       sb,
@@ -40,28 +60,34 @@ export async function GET(req: Request) {
         genre: params.get("genre") ?? undefined,
         verified:
           verifiedParam === "true" ? true : verifiedParam === "false" ? false : undefined,
-        verification_status:
-          (params.get("verification_status") as
-            | "valid"
-            | "invalid"
-            | "unchecked"
-            | "bounced"
-            | null) ?? undefined,
+        verification_status,
         sort: (params.get("sort") as DirectorySortKey | null) ?? undefined,
         dir: (params.get("dir") as SortDir | null) ?? undefined,
-        limit: params.get("limit") ? parseInt(params.get("limit") as string, 10) : undefined,
-        offset: params.get("offset") ? parseInt(params.get("offset") as string, 10) : 0,
+        limit,
+        offset,
       },
       { authed: Boolean(user) },
     );
 
-    return NextResponse.json({
-      tier_applied,
-      total: page.total,
-      limit: Math.min(Math.max(page.results.length, 0), 100),
-      offset: Math.max(parseInt(params.get("offset") ?? "0", 10) || 0, 0),
-      results: page.results,
-    });
+    return NextResponse.json(
+      {
+        tier_applied,
+        total: page.total,
+        limit,
+        offset,
+        results: page.results,
+      },
+      {
+        // Public browse results are identical for every anonymous visitor:
+        // let the CDN absorb repeat searches instead of re-running the query
+        // (the /directory page measured 7.25s cold). Signed-in responses
+        // carry contact data and stay private/uncached.
+        headers:
+          tier_applied === "public"
+            ? { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" }
+            : { "Cache-Control": "private, no-store" },
+      },
+    );
   } catch (err) {
     const message = err instanceof Error ? err.message : "Directory query failed";
     return NextResponse.json({ error: message }, { status: 502 });

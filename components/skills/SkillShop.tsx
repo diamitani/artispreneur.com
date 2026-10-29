@@ -74,7 +74,7 @@ export default function SkillShop({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={`Search ${skills.length} skills — EIN, EPK, PRO, release, booking…`}
-            aria-label="Search skills"
+            aria-label="Search tools"
             className="w-full rounded-2xl border border-line bg-card py-3.5 pl-12 pr-11 text-base text-ink shadow-sm outline-none transition placeholder:text-ink-faint focus:border-brand/50 focus:shadow-ap"
           />
           {q && (
@@ -98,12 +98,12 @@ export default function SkillShop({
 
       <p className="mt-6 text-sm text-ink-faint" aria-live="polite">
         {shown.length === skills.length
-          ? `${skills.length} skills — every one runs in your Workspace`
+          ? `${skills.length} tools — every one runs in your Workspace`
           : `${shown.length} of ${skills.length} skills`}
       </p>
       {shown.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-line p-12 text-center">
-          <p className="font-display text-lg font-bold text-ink">No skills match “{q}”.</p>
+          <p className="font-display text-lg font-bold text-ink">No tools match “{q}”.</p>
           <p className="mt-1 text-sm text-ink-soft">
             Try “EIN”, “EPK”, or “PRO” — or search the{" "}
             <Link href="/prompts" className="font-semibold text-brand hover:underline">prompt library</Link>.
@@ -122,7 +122,7 @@ export default function SkillShop({
                 <div>
                   <p className="font-display text-lg font-bold text-ink">Need something more specific?</p>
                   <p className="mt-1 max-w-md text-sm leading-relaxed text-ink-soft">
-                    Browse the prompt library for hundreds of ready-to-run prompts, or request a new skill and we&apos;ll build it.
+                    Browse the prompt library for hundreds of ready-to-run prompts, or request a new tool and we&apos;ll build it.
                   </p>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2">
@@ -130,7 +130,7 @@ export default function SkillShop({
                     href="#request-skill"
                     className="rounded-ap bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand hover:text-white"
                   >
-                    Request a skill
+                    Request a tool
                   </a>
                   <Link
                     href="/prompts"
@@ -150,7 +150,7 @@ export default function SkillShop({
       </div>
 
       {labSkills.length > 0 && (
-        <section className="mt-14 border-t border-line pt-10" aria-label="Lab skills">
+        <section className="mt-14 border-t border-line pt-10" aria-label="Lab tools">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-ink-faint">
@@ -180,7 +180,7 @@ export default function SkillShop({
                 </li>
               ))}
               {q && shownLab.length === 0 && (
-                <li className="col-span-full text-sm text-ink-faint">No Lab skills match “{q}”.</li>
+                <li className="col-span-full text-sm text-ink-faint">No Lab tools match “{q}”.</li>
               )}
             </ul>
           )}

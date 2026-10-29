@@ -247,3 +247,21 @@ skills:
   - id: knowledge-ingestion
     path: skills/knowledge-ingestion/SKILL.md
     output_schema: schemas/agent-output.schema.json
+  - id: royalty-gap-audit
+    path: skills/royalty-gap-audit/SKILL.md
+    output_schema: schemas/project.schema.json
+  - id: royalty-recovery-plan
+    path: skills/royalty-recovery-plan/SKILL.md
+    output_schema: schemas/project.schema.json
+  - id: artist-registration-plan
+    path: skills/artist-registration-plan/SKILL.md
+    output_schema: schemas/project.schema.json
+  - id: artist-news-check
+    path: skills/artist-news-check/SKILL.md
+    output_schema: schemas/agent-output.schema.json
+  - id: royalty-coverage-audit
+    path: skills/royalty-coverage-audit/SKILL.md
+    output_schema: schemas/project.schema.json
+  - id: registry-lookup-worksheet
+    path: skills/registry-lookup-worksheet/SKILL.md
+    output_schema: schemas/project.schema.json

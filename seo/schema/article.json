@@ -1,0 +1,12 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "<post.title>",
+  "description": "<post.description>",
+  "datePublished": "<post.date>",
+  "dateModified": "<post.date>",
+  "mainEntityOfPage": "https://www.artispreneur.com/blog/<slug>",
+  "author": { "@id": "https://www.artispreneur.com/#patrick-diamitani" },
+  "publisher": { "@id": "https://www.artispreneur.com/#organization" },
+  "_usedBy": "app/(marketing)/blog/[slug]/page.tsx"
+}

@@ -1,6 +1,8 @@
 /**
- * Fix 4: the free plan gets exactly 7 answered Ask Artie messages a day;
+ * Fix 4: the free plan gets exactly 20 answered Ask Artie messages a day;
  * failed requests don't count; the limit is a friendly card with a reset time.
+ * Free turns route to the free pool (mocked here) and NEVER reserve against
+ * the paid token budget — that is the token-burn fix.
  * Runs the REAL /api/chat handler and /api/chat/usage; only the edges are
  * faked (session, database, rate limiter, model, analytics).
  *
@@ -91,6 +93,12 @@ mock.module("../lib/ai/provider.ts", { namedExports: {
   userModelId: () => "test",
   providerError: () => ({ status: 502, message: "AI request failed. Try again later." }),
 } });
+mock.module("../lib/ai/free-pool.ts", { namedExports: {
+  getFreePoolRoute: () => ({ provider: "gemini-free", modelId: "gemini/gemini-2.5-flash", model: mockModel(), supportsTools: true }),
+  freePoolConfigured: () => true,
+  geminiFreeKey: () => "test-key",
+  openRouterKey: () => null,
+} });
 mock.module("../lib/cost.ts", { namedExports: { logRun: async () => undefined, safeTokens: (v: unknown) => (typeof v === "number" ? v : 0), extractRostrCost: () => null } });
 mock.module("../lib/analytics/posthog-server.ts", { namedExports: { trackAndFlush: async () => undefined } });
 mock.module("../lib/observability/langfuse.ts", { namedExports: { flushLangfuse: async () => undefined, isLangfuseConfigured: () => false, getLangfuseSpanProcessor: () => null } });
@@ -113,21 +121,21 @@ beforeEach(() => {
   state.model = "ok"; state.tokensUsed = 0; state.tokenCap = 0;
 });
 
-test("free plan: exactly 7 answered messages, the 8th gets the limit card", async () => {
+test("free plan: exactly 20 answered messages, the 21st gets the limit card", async () => {
   for (let i = 1; i <= FREE_DAILY_MESSAGES; i++) {
     const res = await send();
     assert.equal(res.status, 200, `message ${i} should be answered`);
     assert.equal(used(), i);
   }
-  assert.ok(state.tokenCap >= 7 * 20_000 + 20_000, "the token safety net no longer stops chat at 6");
+  assert.equal(state.tokenCap, 0, "free turns never reserve against the paid token budget");
   const res = await send();
   assert.equal(res.status, 429);
   const body = await res.json();
   assert.equal(body.code, "daily_limit");
-  assert.equal(body.limit, 7);
+  assert.equal(body.limit, 20);
   assert.equal(body.resetsAt, nextUtcMidnight().toISOString());
   assert.ok(body.actions.some((a: { href: string }) => a.href === "/pricing"), "offers the plans page");
-  assert.equal(used(), 7, "the refused message isn't counted");
+  assert.equal(used(), 20, "the refused message isn't counted");
 });
 
 test("failed requests don't count", async () => {
@@ -145,11 +153,11 @@ test("failed requests don't count", async () => {
   assert.equal(used(), 1);
 });
 
-test("usage endpoint: '4 of 7 left' and paid plans have no count", async () => {
+test("usage endpoint: '17 of 20 left' and paid plans have no count", async () => {
   for (let i = 0; i < 3; i++) await send();
   const u = await (await usageGET()).json();
-  assert.deepEqual([u.limited, u.limit, u.used, u.remaining], [true, 7, 3, 4]);
-  assert.equal(usageLine(u), "4 of 7 messages left today");
+  assert.deepEqual([u.limited, u.limit, u.used, u.remaining], [true, 20, 3, 17]);
+  assert.equal(usageLine(u), "17 of 20 messages left today");
   db = makeDb("all_access");
   const paid = await (await usageGET()).json();
   assert.equal(paid.limited, false);
@@ -167,8 +175,8 @@ test("reset time reads in the artist's own timezone", () => {
   assert.equal(resetsAt, "2026-10-20T00:00:00.000Z");
   assert.equal(formatReset(resetsAt, now, "America/Chicago"), "today at 7:00 PM");
   assert.equal(formatReset(resetsAt, now, "Europe/London"), "tomorrow at 1:00 AM");
-  assert.match(limitMessage({ limit: 7, resetsAt }, now, "America/Chicago"), /all 7 .* reset today at 7:00 PM \(your time\)/);
-  assert.equal(messageLimitFor("free"), 7);
+  assert.match(limitMessage({ limit: 20, resetsAt }, now, "America/Chicago"), /all 20 .* reset today at 7:00 PM \(your time\)/);
+  assert.equal(messageLimitFor("free"), 20);
   assert.equal(messageLimitFor("label"), null);
-  assert.deepEqual(usageFrom(7, 9, now).remaining, 0);
+  assert.deepEqual(usageFrom(20, 25, now).remaining, 0);
 });

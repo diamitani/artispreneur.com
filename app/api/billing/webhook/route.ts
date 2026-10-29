@@ -212,6 +212,78 @@ export async function POST(req: NextRequest) {
             );
           }
         }
+        // --- WS4b: points redemption + referral earning ---
+        // Points are consumed only now, when the discounted checkout
+        // actually completed, keyed by session id (idempotent). The
+        // referrer earns 20 percent of amount_total, which is the
+        // amount ACTUALLY PAID after the points discount. Both helpers
+        // fail graceful when migration 034 is not applied yet.
+        if (session.payment_status === "paid" || session.payment_status === "no_payment_required") {
+          const pointsRedeemed = Number(session.metadata?.points_redeemed ?? 0);
+          if (pointsRedeemed > 0) {
+            const reservationId = session.metadata?.points_reservation_id;
+            if (reservationId) {
+              // Coordinator fix: settle the checkout-time reservation
+              // (redeem + release, each idempotent) so the points are
+              // consumed exactly once for this session.
+              const { settlePointsReservation } = await import("@/lib/points");
+              const ok = await settlePointsReservation(userId, pointsRedeemed, session.id, reservationId);
+              if (!ok) console.error(`[billing/webhook] points reservation settle failed for session ${session.id} (storage unavailable or duplicate).`);
+            } else {
+              const { redeemPointsForSession } = await import("@/lib/points");
+              const ok = await redeemPointsForSession(userId, pointsRedeemed, session.id);
+              if (!ok) console.error(`[billing/webhook] points redemption not recorded for session ${session.id} (storage unavailable or duplicate).`);
+            }
+          }
+          const referrerId = session.metadata?.referred_by_user_id;
+          if (referrerId && (session.amount_total ?? 0) > 0) {
+            const { recordReferralEarning } = await import("@/lib/referral");
+            await recordReferralEarning({
+              referrerUserId: referrerId,
+              referredUserId: userId,
+              amountPaidCents: session.amount_total ?? 0,
+              sessionId: session.id,
+              paymentIntent: asStringId(session.payment_intent),
+            });
+          }
+        }
+        break;
+      }
+
+      case "checkout.session.expired": {
+        // Coordinator fix: an expired discounted checkout releases its
+        // points reservation so the balance is spendable again. The
+        // reservation TTL (24h) is the backstop if this event is missed.
+        const session = event.data.object as Stripe.Checkout.Session;
+        const userId = session.metadata?.user_id;
+        const reservationId = session.metadata?.points_reservation_id;
+        const pointsRedeemed = Number(session.metadata?.points_redeemed ?? 0);
+        if (userId && reservationId && pointsRedeemed > 0) {
+          const { releasePointsReservation } = await import("@/lib/points");
+          await releasePointsReservation(userId, pointsRedeemed, reservationId);
+        }
+        break;
+      }
+
+      case "charge.refunded": {
+        // WS4b: a refunded payment earns the referrer nothing; reverse
+        // any earning recorded for this payment intent, idempotently.
+        const charge = event.data.object as Stripe.Charge;
+        if ((charge.amount_refunded ?? 0) > 0) {
+          const { reverseReferralEarningForPayment } = await import("@/lib/referral");
+          await reverseReferralEarningForPayment(asStringId(charge.payment_intent));
+        }
+        break;
+      }
+
+      case "charge.dispute.closed": {
+        // WS4b: a lost dispute (chargeback) reverses the referral
+        // earning like a refund. A won dispute changes nothing.
+        const dispute = event.data.object as Stripe.Dispute;
+        if (dispute.status === "lost") {
+          const { reverseReferralEarningForPayment } = await import("@/lib/referral");
+          await reverseReferralEarningForPayment(asStringId(dispute.payment_intent));
+        }
         break;
       }
 

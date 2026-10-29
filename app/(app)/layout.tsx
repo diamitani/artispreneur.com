@@ -42,6 +42,7 @@ export default async function AppGroupLayout({ children }: { children: React.Rea
       {children}
     {/* Proactive Artie tips (time-on-page / page-view based) */}
       <ArtieNudges />
+      <AgentNudges />
     </AppShell>
   );
 }

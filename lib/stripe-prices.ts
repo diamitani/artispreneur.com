@@ -1,7 +1,21 @@
 /**
  * Resolve Stripe prices by lookup key (server-only). Prices are created once
- * by `npm run stripe:sync` (scripts/stripe/sync-products.ts); until then
- * checkout falls back to inline price_data with the same amount.
+ * by `npm run stripe:sync` (scripts/stripe/sync-products.ts).
+ *
+ * LADDER SAFETY POLICY (Patrick's 2026-10-28 ladder: All-Access $20/mo,
+ * Pro $200/mo, Label $25/seat/mo planned):
+ * - Ladder subscription tiers are SYNCED-PRICE-ONLY. The checkout route
+ *   resolves them by env Stripe price ID or by the lookup key below, and
+ *   refuses the checkout (503, no Stripe call) when neither exists.
+ *   It NEVER falls back to inline price_data for a ladder tier, so a
+ *   missing or stale synced price can never silently become a charge.
+ * - Inline price_data remains ONLY for one-time products (via
+ *   oneTimeLineItem), where the amount is the canonical catalog amount
+ *   for that product — never for a subscription tier.
+ * - Lookup keys are the single source for the sync script and the
+ *   checkout route; keep them identical in both places. The retired
+ *   annual lookup key is deliberately absent: nothing in this
+ *   codebase may resolve it.
  */
 import "server-only";
 import type Stripe from "stripe";
@@ -20,6 +34,27 @@ export async function priceIdForLookupKey(stripe: Stripe, lookupKey: string): Pr
   } catch {
     return null;
   }
+}
+
+/**
+ * Synced Stripe lookup key per purchasable ladder subscription tier.
+ * These MUST match scripts/stripe/sync-products.ts exactly.
+ * Label has no entry on purpose: it is planned/waitlist-only and must
+ * never reach checkout, synced price or not.
+ */
+export const SUBSCRIPTION_TIER_LOOKUP_KEYS: Record<string, string> = {
+  "all-access": "all_access_monthly",
+  pro: "pro_monthly",
+};
+
+/** Lookup key for a ladder tier slug, or null when the slug is not a ladder tier. */
+export function lookupKeyForSubscriptionSlug(slug: string): string | null {
+  return SUBSCRIPTION_TIER_LOOKUP_KEYS[slug] ?? null;
+}
+
+/** True when the slug is a ladder subscription tier gated to synced prices only. */
+export function isSyncedPriceOnlyTier(slug: string): boolean {
+  return lookupKeyForSubscriptionSlug(slug) !== null;
 }
 
 /** A one-time checkout line item: the synced Stripe price, or inline data with the same amount. */
