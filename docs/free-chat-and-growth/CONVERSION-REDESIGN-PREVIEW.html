@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{font-family:Georgia,serif;background:#faf7f2;margin:0;padding:32px;color:#1c1917}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:17px;margin:24px 0 8px;color:#9f1239}
+.note{font-family:system-ui;font-size:13px;color:#57534e;max-width:900px}
+.row{display:flex;gap:28px;margin-top:14px;flex-wrap:wrap}
+.phone{width:280px;border:1px solid #d6d3d1;border-radius:18px;background:#fff;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.phone h3{font-size:16px;margin:0 0 10px}
+.q{border:1px solid #e7e5e4;border-radius:10px;padding:9px;margin:8px 0;font-family:system-ui;font-size:13px}
+.btn{display:block;text-align:center;background:#9f1239;color:#fff;border-radius:8px;padding:10px;margin-top:12px;font-family:system-ui;font-size:14px;font-weight:600}
+.btn.g{background:#fff;color:#1c1917;border:1px solid #d6d3d1}
+.small{font-family:system-ui;font-size:11px;color:#78716c;margin-top:8px}
+.tag{display:inline-block;font-family:system-ui;font-size:10px;background:#fee2e2;color:#9f1239;border-radius:6px;padding:2px 6px;margin-bottom:8px}
+.strike{text-decoration:line-through;color:#a8a29e}
+.plan{border-left:3px solid #9f1239;padding-left:10px;margin:10px 0;font-family:system-ui;font-size:13px}
+</style></head><body>
+<h1>Conversion redesign preview (implemented on branch behind flags, not live)</h1>
+<p class="note">Current funnel: homepage → 8 chat-style intake questions → free roadmap preview (already pre-signup) → email/password signup → app. Change: cut questions, remove password friction, measure everything. Denominator note: visitor→signup benchmark 13.3% (FirstPageSage, 86 SaaS); Patrick's 10% target is at/under benchmark, 20% above.</p>
+<h2>1. Intake: 8 questions → 5 (the rest asked by Artie later) - flag NEXT_PUBLIC_INTAKE_SHORT</h2>
+<div class="row">
+<div class="phone"><span class="tag">TODAY</span><h3>Question 3 of 8</h3><div class="q">Artist name?</div><div class="q">Genre?</div><div class="q">City?</div><div class="q">Career stage?</div><div class="q strike">PRO registered?</div><div class="q strike">Current EPK?</div><div class="q">#1 goal (cards)?</div><div class="q strike">Biggest bottleneck?</div><div class="small">Hypothesis to validate with the new funnel events: each extra screen loses visitors before the roadmap preview.</div></div>
+<div class="phone"><span class="tag">PROPOSED</span><h3>Question 3 of 5</h3><div class="q">Artist name</div><div class="q">Genre</div><div class="q">City</div><div class="q">Career stage</div><div class="q">#1 goal</div><div class="btn">See my free plan →</div><div class="small">5 questions ≈ 90 seconds. PRO/EPK/bottleneck: Artie asks in chat later; roadmap moves depending on them are skipped until then (no invented output).</div></div>
+</div>
+<h2>2. Roadmap preview before signup: already live today - keep + measure</h2>
+<div class="row">
+<div class="phone"><span class="tag">TODAY</span><h3>Sign up to continue</h3><div class="q">Email address</div><div class="q">Password</div><div class="btn">Create account</div><div class="small">No Google login. Whether the password step is the top drop-off is a hypothesis - the new signup_submitted/signup_succeeded events measure it.</div></div>
+<div class="phone"><span class="tag">TODAY, KEEP</span><h3>Your first plan is ready</h3><div class="plan">1. Register your artist name (this week)</div><div class="plan">2. Build your press kit</div><div class="plan">3. Pitch 5 blogs from the directory</div><div class="btn">Save my plan — Continue with Google</div><div class="btn g">Continue with email</div><div class="small">Preview first, account only to save. One-tap OAuth removes the password.</div></div>
+</div>
+<h2>3. Signup: add Google OAuth - implemented behind GOOGLE_OAUTH_ENABLED</h2>
+<div class="row">
+<div class="phone"><span class="tag">TODAY</span><h3>Create account</h3><div class="q">Email</div><div class="q">Password</div><div class="q">Confirm password</div><div class="btn">Sign up</div></div>
+<div class="phone"><span class="tag">PROPOSED</span><h3>Create account</h3><div class="btn g">Continue with Google</div><div class="small" style="text-align:center">or</div><div class="q">Email</div><div class="q">Password</div><div class="btn">Sign up with email</div><div class="small">Server-side flow built (/api/auth/google + /auth/callback). Remaining step is owner-side: Google provider credentials in the Supabase dashboard, then set the flag. Button only renders when enabled - no dead button.</div></div>
+</div>
+<p class="note" style="margin-top:20px">Measurement: GA4 + Vercel Analytics events (live today, no new subscription): intake_start, intake_question_answered, intake_complete, roadmap_shown, signup_submitted, signup_succeeded, google_oauth_clicked. Rollout: measure baseline, then flip one flag at a time: (1) OAuth once Supabase credentials exist, (2) short intake.</p>
+</body></html>

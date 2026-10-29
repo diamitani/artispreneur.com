@@ -1,9 +1,10 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/server";
 import { decryptKey, encryptKey } from "./key-crypto";
-export type ByokProvider = "google" | "openai" | "xai";
+export type ByokProvider = "google" | "openai" | "xai" | "openrouter" | "groq" | "ollama";
 export interface UserKey { provider: ByokProvider; key: string }
-export function validProvider(value: unknown): value is ByokProvider { return value === "google" || value === "openai" || value === "xai"; }
+const PROVIDERS: readonly ByokProvider[] = ["google", "openai", "xai", "openrouter", "groq", "ollama"];
+export function validProvider(value: unknown): value is ByokProvider { return typeof value === "string" && (PROVIDERS as readonly string[]).includes(value); }
 export async function getUserKey(userId: string): Promise<UserKey | null> {
   if (process.env.ARTISPRENEUR_BYOK_ENABLED !== "true") return null;
   const { data, error } = await createServiceClient().from("user_ai_keys")

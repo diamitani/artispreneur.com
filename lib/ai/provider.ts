@@ -4,16 +4,50 @@ import { createXai } from "@ai-sdk/xai";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createGateway } from "@ai-sdk/gateway";
 import type { UserKey } from "./user-key";
+
+/**
+ * Default model per BYOK provider. Every one is overridable by env so a
+ * retired or renamed model never needs a code change. Defaults chosen
+ * 2026-10-23: free or lowest-cost model that still handles multi-step chat.
+ *  - openrouter: "openrouter/free" routes across OpenRouter's free models.
+ *  - groq: openai/gpt-oss-120b is on Groq's free tier (org-level limits).
+ *  - ollama: gemma4:31b is an Ollama Cloud starter model; local Ollama is
+ *    not reachable from hosted deployments, so this targets Ollama Cloud.
+ */
 export function userModelId(credential: UserKey): string {
- if (credential.provider === "xai") return process.env.ARTISPRENEUR_XAI_MODEL ?? "grok-4.7";
- return credential.provider === "google" ? "gemini-2.5-flash" : "gpt-4o-mini";
+  switch (credential.provider) {
+    case "xai":
+      return process.env.ARTISPRENEUR_XAI_MODEL ?? "grok-4.7";
+    case "google":
+      return process.env.ARTISPRENEUR_GOOGLE_MODEL ?? "gemini-2.5-flash";
+    case "openai":
+      return process.env.ARTISPRENEUR_OPENAI_MODEL ?? "gpt-4o-mini";
+    case "openrouter":
+      return process.env.ARTISPRENEUR_OPENROUTER_MODEL ?? "openrouter/free";
+    case "groq":
+      return process.env.ARTISPRENEUR_GROQ_MODEL ?? "openai/gpt-oss-120b";
+    case "ollama":
+      return process.env.ARTISPRENEUR_OLLAMA_MODEL ?? "gemma4:31b";
+  }
 }
+
 export function userModel(credential: UserKey) {
- if (credential.provider === "xai") return createXai({apiKey:credential.key}).responses(userModelId(credential));
- return credential.provider === "google"
- ? createGoogleGenerativeAI({apiKey:credential.key})(userModelId(credential))
- : createOpenAI({apiKey:credential.key})(userModelId(credential));
+  switch (credential.provider) {
+    case "xai":
+      return createXai({ apiKey: credential.key }).responses(userModelId(credential));
+    case "google":
+      return createGoogleGenerativeAI({ apiKey: credential.key })(userModelId(credential));
+    case "openai":
+      return createOpenAI({ apiKey: credential.key })(userModelId(credential));
+    case "openrouter":
+      return createOpenAI({ apiKey: credential.key, baseURL: "https://openrouter.ai/api/v1" }).chat(userModelId(credential));
+    case "groq":
+      return createOpenAI({ apiKey: credential.key, baseURL: "https://api.groq.com/openai/v1" }).chat(userModelId(credential));
+    case "ollama":
+      return createOpenAI({ apiKey: credential.key, baseURL: "https://ollama.com/v1" }).chat(userModelId(credential));
+  }
 }
+
 export function paidModel(model: string) {
   const key = process.env.AI_GATEWAY_API_KEY;
   if (!key) throw new Error("model_not_configured");

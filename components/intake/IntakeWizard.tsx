@@ -17,8 +17,10 @@ import {
   Ticket,
 } from "@phosphor-icons/react";
 import { GetOfficialCta } from "@/components/official/GetOfficialCta";
+import { trackFunnel } from "@/lib/analytics/funnel";
+import { INTAKE_ASKED, INTAKE_SHORT, INTAKE_WIZARD_STORAGE_KEY, allIntakeAskedAnswered } from "@/lib/intake";
 
-const STORAGE_KEY = "artispreneur.intake.v1";
+const STORAGE_KEY = INTAKE_WIZARD_STORAGE_KEY;
 const PENDING_KEY = "artispreneur.intake.pendingSave.v1";
 const VIDEO_ID = "WoRdoyFeY1o";
 const VIDEO_TITLE = "Artispreneur Onboarding & Artist Business Operating System Tour";
@@ -137,6 +139,13 @@ function chipsFor(q: IntakeQuestion): string[] {
   if (!q.chips) return [];
   return q.chips.includes("Something else") ? q.chips : [...q.chips, "Other…"];
 }
+
+// Short-intake pilot: SHORT/ASKED/completion live in lib/intake so the
+// wizard and the nudge layer cannot drift apart.
+const SHORT = INTAKE_SHORT;
+const ASKED = INTAKE_ASKED;
+const TOTAL = ASKED.length;
+const allAskedAnswered = allIntakeAskedAnswered;
 
 function emptyAnswers(): string[] {
   return new Array<string>(QUESTIONS.length).fill("");
@@ -291,10 +300,10 @@ function buildWorkspaceBrief(a: string[], moves: RoadmapMove[]): string {
     `**Genre:** ${genre}`,
     `**Based in:** ${city}`,
     `**Stage:** ${stage}`,
-    `**PRO registered:** ${pro}`,
-    `**Has EPK:** ${epk}`,
+    `**PRO registered:** ${pro || "not asked yet (short intake) - ask in chat"}`,
+    `**Has EPK:** ${epk || "not asked yet (short intake) - ask in chat"}`,
     `**#1 goal:** ${goal}`,
-    `**Biggest bottleneck:** ${bottleneck}`,
+    `**Biggest bottleneck:** ${bottleneck || "not asked yet (short intake) - ask in chat"}`,
     "",
     "## Recommended roadmap",
     ...moves.map((m, i) => `${i + 1}. ${m.title}`),
@@ -302,6 +311,13 @@ function buildWorkspaceBrief(a: string[], moves: RoadmapMove[]): string {
     `Greet ${name} by name, confirm this roadmap with them, then start executing priority #1. Ask for any missing facts before calling tools — never invent names, links, or numbers.`,
   ];
   return lines.join("\n");
+}
+
+const firedOnce = new Set<string>();
+function trackFunnelOnce(event: string, properties?: Record<string, unknown>): void {
+  if (firedOnce.has(event)) return;
+  firedOnce.add(event);
+  trackFunnel(event, properties);
 }
 
 function AgentAvatar() {
@@ -349,7 +365,7 @@ export default function IntakeWizard() {
           savedRef.current = restored;
           // A completed anonymous roadmap should survive the account handoff.
           // Returning artists see the result immediately, not another intake gate.
-          if (restored.every(Boolean)) {
+          if (allAskedAnswered(restored)) {
             setStage("roadmap");
           }
         }
@@ -370,7 +386,7 @@ export default function IntakeWizard() {
         const restored = [profile.artistName, profile.genre, profile.city,
           profile.careerStage, profile.proStatus, profile.epkStatus,
           profile.primaryGoal, profile.bottleneck].map((v) => typeof v === "string" ? v : "");
-        if (restored.every(Boolean)) {
+        if (allAskedAnswered(restored)) {
           savedRef.current = restored;
           setAnswers(restored);
           setSaveState("saved");
@@ -391,7 +407,7 @@ export default function IntakeWizard() {
   // On return from auth, import only when the artist explicitly clicked Save.
   // Never overwrite an existing account profile with anonymous browser data.
   useEffect(() => {
-    if (stage !== "roadmap" || !answers.every(Boolean)) return;
+    if (stage !== "roadmap" || !allAskedAnswered(answers)) return;
     let cancelled = false;
     async function reconcile() {
       try {
@@ -469,7 +485,7 @@ export default function IntakeWizard() {
     timer.current = setTimeout(() => {
       setMessages((m) => [
         ...m,
-        { id: nextId.current++, role: "agent", text: QUESTIONS[index].prompt },
+        { id: nextId.current++, role: "agent", text: QUESTIONS[ASKED[index]].prompt },
       ]);
       setTyping(false);
     }, TYPING_MS);
@@ -482,18 +498,18 @@ export default function IntakeWizard() {
     startedRef.current = true;
     const saved = savedRef.current ?? emptyAnswers();
     const rebuilt: ChatMsg[] = [];
-    let firstOpen = QUESTIONS.length;
-    for (let i = 0; i < QUESTIONS.length; i++) {
-      if (!saved[i]) {
+    let firstOpen = TOTAL;
+    for (let i = 0; i < TOTAL; i++) {
+      if (!saved[ASKED[i]]) {
         firstOpen = i;
         break;
       }
-      rebuilt.push({ id: nextId.current++, role: "agent", text: QUESTIONS[i].prompt });
-      rebuilt.push({ id: nextId.current++, role: "user", text: saved[i] });
+      rebuilt.push({ id: nextId.current++, role: "agent", text: QUESTIONS[ASKED[i]].prompt });
+      rebuilt.push({ id: nextId.current++, role: "user", text: saved[ASKED[i]] });
     }
     setAnswers(saved);
     setMessages(rebuilt);
-    if (firstOpen >= QUESTIONS.length) {
+    if (firstOpen >= TOTAL) {
       setStage("roadmap");
     } else {
       setStep(firstOpen);
@@ -517,13 +533,15 @@ export default function IntakeWizard() {
       if (!value || typing) return;
       if (timer.current) clearTimeout(timer.current);
       const next = [...answers];
-      next[step] = value;
+      next[ASKED[step]] = value;
       setAnswers(next);
       persist(next);
       setMessages((m) => [...m, { id: nextId.current++, role: "user", text: value }]);
       setInput("");
       setOtherMode(false);
-      if (step >= QUESTIONS.length - 1) {
+      trackFunnel("intake_question_answered", { position: step + 1, total: TOTAL, short: SHORT });
+      if (step >= TOTAL - 1) {
+        trackFunnel("intake_complete", { total: TOTAL, short: SHORT });
         setTyping(true);
         timer.current = setTimeout(() => {
           setTyping(false);
@@ -661,7 +679,7 @@ export default function IntakeWizard() {
 
           <button
             type="button"
-            onClick={() => setStage("chat")}
+            onClick={() => { trackFunnel("intake_start", { short: SHORT }); setStage("chat"); }}
             className="mt-10 rounded-ap bg-brand px-8 py-4 text-lg font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
           >
             Build my free roadmap
@@ -810,9 +828,9 @@ export default function IntakeWizard() {
   }
 
   /* --------------------------------- CHAT -------------------------------- */
-  const q = QUESTIONS[step];
+  const q = QUESTIONS[ASKED[step]];
   const chips = chipsFor(q);
-  const answeredCount = answers.filter(Boolean).length;
+  const answeredCount = ASKED.filter((i) => Boolean(answers[i])).length;
 
   return (
     <section className="animate-fade-in">
@@ -828,7 +846,7 @@ export default function IntakeWizard() {
             Back
           </button>
           <p className="text-sm font-medium text-ink-faint" aria-live="polite">
-            Question {Math.min(step + 1, QUESTIONS.length)} of {QUESTIONS.length}
+            Question {Math.min(step + 1, TOTAL)} of {TOTAL}
           </p>
         </div>
         <div
@@ -836,12 +854,12 @@ export default function IntakeWizard() {
           role="progressbar"
           aria-valuenow={answeredCount}
           aria-valuemin={0}
-          aria-valuemax={QUESTIONS.length}
+          aria-valuemax={TOTAL}
           aria-label="Intake progress"
         >
           <div
             className="h-full rounded-full bg-brand transition-all"
-            style={{ width: `${(answeredCount / QUESTIONS.length) * 100}%` }}
+            style={{ width: `${(answeredCount / TOTAL) * 100}%` }}
           />
         </div>
 

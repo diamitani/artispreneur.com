@@ -29,6 +29,9 @@ test("ciphertext is service-role only and claims are owner/run bound", () => {
 });
 test("BYOK cannot call paid helpers or silently fall back after a key failure", () => {
  const chat=readFileSync("app/api/chat/route.ts","utf8");
+ assert.match(chat,/lastUser && !credential/);assert.match(chat,/credential \? retrieveKeyword : retrieve/);
+ // BYOK and free-pool turns get only the cost-free tool set: no sandbox, computer use, video, AI ingest or metered app actions.
+ assert.match(chat,/tools: credential \|\| usePool \? byokTools : tools/);
  assert.match(chat,/lastUser && !onOwnKey && !isFreeTier/);assert.match(chat,/credential \|\| byokSecret \|\| isFreeTier \? retrieveKeyword : retrieve/);
  // BYOK (and free-pool) turns get only the cost-free tool set: no sandbox, computer use, video, AI ingest or metered app actions.
  assert.match(chat,/tools: onOwnKey \|\| isFreeTier \? byokTools : tools/);
@@ -39,6 +42,8 @@ test("BYOK cannot call paid helpers or silently fall back after a key failure", 
  const tools=readFileSync("app/api/chat/tools.ts","utf8");
  assert.equal((tools.match(/if \(!opts\.costFree\) try \{\n\s+const \{ evaluateDeliverableQuality \}/g) ?? []).length, 2, "paid quality checks are skipped in cost-free mode");
  const store=readFileSync("lib/ai/user-key.ts","utf8");assert.match(store,/if \(error\) throw/);
+ // BYOK and free-pool turns never reserve or settle Artispreneur budget or credits.
+ assert.match(chat,/if \(credential \|\| usePool \|\| settled\) return;/);
  // BYOK turns never reserve or settle Artispreneur budget or credits.
  assert.match(chat,/if \(credential \|\| byokSecret \|\| isFreeTier \|\| settled\) return;/);
 });

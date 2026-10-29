@@ -47,6 +47,7 @@ const TRUST = [
 ];
 
 const LOOP = [
+  { n: "01", icon: IdentificationCard, title: "Tell us about your music", body: "Answer a few quick questions: who you are, what you’ve released, what you want next. This becomes your artist profile." },
   { n: "01", icon: IdentificationCard, title: "Tell us about your music", body: "Answer 3 quick questions to see your plan preview, then a few more to finish your artist profile: who you are, what you’ve released, what you want next." },
   { n: "02", icon: ListChecks, title: "Get your to-do list", body: "We put the next steps in order: register your songs, make a press kit, set up your business. No guessing what comes first." },
   { n: "03", icon: Robot, title: "Get help doing it", body: "Pick a task. Your assistant writes the first draft using your info. You read it, change it, and approve it." },
@@ -83,6 +84,7 @@ export default function MarketingHome() {
               </Link>
             </div>
             <p className="mt-4 text-sm text-ink-faint">
+              Answer a few quick questions and get a step-by-step to-do list for your music career. Free. No card needed.
               Free, no credit card. Includes 20 free assistant messages a day, and a step-by-step plan built from 3 quick questions.
             </p>
           </div>
@@ -401,6 +403,7 @@ export default function MarketingHome() {
             Your music deserves a business behind it.
           </h2>
           <p className="mt-4 max-w-xl text-lg text-[#e9e4da]">
+            Answer a few quick questions. Get a step-by-step plan and finish your first task today.
             Answer 3 quick questions. Get a step-by-step plan and finish your first task today.
           </p>
           <div className="mt-8 flex flex-col items-center gap-4">

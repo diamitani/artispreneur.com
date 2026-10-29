@@ -216,3 +216,23 @@ export function toIntakeDocument(profile: IntakeProfile): IntakeDocument {
   }
   return { version: 2, completedAt: profile.completedAt, answers, profile: derived };
 }
+
+// --- Wizard completion state (shared by IntakeWizard and ArtieNudges) ---
+
+/** localStorage key the intake wizard persists ordered answers under. */
+export const INTAKE_WIZARD_STORAGE_KEY = "artispreneur.intake.v1";
+
+/**
+ * Short-intake pilot (NEXT_PUBLIC_INTAKE_SHORT=1): ask 5 questions and let
+ * Artie collect PRO/EPK/bottleneck in chat later. Single source of truth for
+ * which ordered questions are asked; the wizard and the nudge layer both
+ * derive completion from this list.
+ */
+export const INTAKE_SHORT = process.env.NEXT_PUBLIC_INTAKE_SHORT === "1";
+/** Indexes into the wizard's QUESTIONS, in ask order. */
+export const INTAKE_ASKED: readonly number[] = INTAKE_SHORT ? [0, 1, 2, 3, 6] : [0, 1, 2, 3, 4, 5, 6, 7];
+
+/** True when every asked question has an answer in the ordered answers array. */
+export function allIntakeAskedAnswered(a: string[]): boolean {
+  return INTAKE_ASKED.every((i) => Boolean(a[i]));
+}

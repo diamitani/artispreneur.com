@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { createServerAuthClient, createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { AppShell } from "@/components/shell/AppShell";
-import { AgentNudges } from "@/components/agent/AgentNudges";
+import { ArtieNudges } from "@/components/nudges/ArtieNudges";
 import { asTier, tierDisplayName } from "@/lib/tiers";
 import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
 import { skillRunHref } from "@/lib/skills/run";
@@ -40,6 +40,8 @@ export default async function AppGroupLayout({ children }: { children: React.Rea
   return (
     <AppShell email={user.email ?? undefined} planLabel={planLabel} skills={skills}>
       {children}
+    {/* Proactive Artie tips (time-on-page / page-view based) */}
+      <ArtieNudges />
       <AgentNudges />
     </AppShell>
   );
