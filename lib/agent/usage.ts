@@ -5,25 +5,6 @@
  */
 import type { Tier } from "@/lib/tiers";
 
-/**
- * Free-plan answered messages per UTC day. Owner target (2026-10-23): at
- * least 20. The message count is the real limit; the serving path (free
- * pool vs paid gateway) decides what each message costs Artispreneur -
- * see lib/ai/free-pool.ts. Env override is a kill switch, not a promise:
- * pool capacity is shared across all free users.
- */
-export const FREE_DAILY_MESSAGES = (() => {
-  const raw = Number(process.env.ARTISPRENEUR_FREE_DAILY_MESSAGES);
-  return Number.isInteger(raw) && raw >= 1 && raw <= 100 ? raw : 20;
-})();
-/** Show the "running low" warning at this many left. */
-export const LOW_MESSAGES_WARNING = 2;
-/**
- * Token safety net for free chat when the GATEWAY path serves it (pool
- * turns spend no gateway tokens). Each message reserves 20K up front and
- * settles to real usage (~11-13k for short turns), so 20 answered messages
- * land around 220-260k actual; 400k keeps 20 reachable on heavier turns
- * while still capping spend. The message count is the real limit.
 export const FREE_DAILY_MESSAGES = 20;
 /** Show the "running low" warning at this many left. */
 export const LOW_MESSAGES_WARNING = 2;

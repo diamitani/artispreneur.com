@@ -210,6 +210,7 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Exclude<Mo
             <span className="h-px flex-1 bg-line" />
           </p>
         </div>
+      )}
       {GOOGLE_ENABLED && (
         <button
           type="button"

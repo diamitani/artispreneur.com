@@ -56,7 +56,6 @@ import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { CHAT_RESERVE_TOKENS } from "@/lib/budgets";
 import { reservePaidAi, settlePaidAi } from "@/lib/ai/paid-budget";
 import { gatewayCostUsd, settleRunCredits } from "@/lib/credits/server";
-import { freeChatPath, freePoolProviders, type FreePoolModel } from "@/lib/ai/free-pool";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { noAiResponse } from "@/lib/credits/no-ai";
 import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
@@ -161,26 +160,6 @@ function dailyLimitResponse(limit: number | null) {
       resetsAt: nextUtcMidnight().toISOString(),
       actions: [
         { label: "Add your own free AI key", href: "/free-ai-key" },
-        { label: "See plans", href: "/pricing" },
-      ],
-    },
-    { status: 429 },
-  );
-}
-
-/**
- * The shared free-tier pool is saturated (all configured providers refused,
- * usually daily org/project limits). Honest state, never a silent hop to the
- * paid gateway. The artist's message is refunded below, so it doesn't count.
- */
-function freePoolBusyResponse() {
-  return NextResponse.json(
-    {
-      error:
-        "Artispreneur's free AI pool is at its shared daily capacity right now. Your message was not counted. It resets with each provider's daily limit - or add your own AI key for an agent that is always yours.",
-      code: "free_pool_busy",
-      actions: [
-        { label: "Add your own AI key", href: "/app/settings?tab=credits#byok" },
         { label: "See plans", href: "/pricing" },
       ],
     },
@@ -347,21 +326,6 @@ export async function POST(req: NextRequest) {
     heldMessage = null;
     if (held) await refundChatMessage(held.sb, user.id, held.day);
   };
-  // Free plan with a configured pool and no own key: serve from the shared
-  // free-tier pool. No gateway reservation - pool turns cost no paid tokens.
-  // Region gates the Gemini pool leg (EEA/UK/CH or unknown -> Groq only);
-  // the header is Vercel's and absent elsewhere, which fails closed.
-  const poolRegion = { country: req.headers.get("x-vercel-ip-country") };
-  const poolProviders: FreePoolModel[] =
-    !credential && !creditsEnabled() && messageLimit && freeChatPath() === "pool"
-      ? freePoolProviders(poolRegion)
-      : [];
-  const usePool = poolProviders.length > 0;
-  const budget: Awaited<ReturnType<typeof reservePaidAi>> = credential || usePool
-    ? { allowed: true, storeError: false, needsKey: false }
-    : await reservePaidAi(user.id, CHAT_RESERVE_TOKENS, messageLimit ? { minLimit: FREE_CHAT_TOKEN_BACKSTOP } : {});
-  const settle = async (actual: number) => {
-    if (credential || usePool || settled) return;
   // Free plan turns run on the free pool (or the artist's own key): no paid
   // budget reservation is taken for them at all. That is the token fix —
   // a free message can no longer reserve or settle against the gateway.
@@ -507,29 +471,12 @@ export async function POST(req: NextRequest) {
 
   const apiKey = process.env.AI_GATEWAY_API_KEY;
 
-  if (!apiKey && !credential && !usePool) {
   if (!apiKey && !credential && !byokSecret && !isFreeTier) {
     await settle(0);
     await refundMessage();
     return NextResponse.json({ error: "AI unavailable. Add your own key in Settings or explicitly select the configured Groq starter pilot." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 
-  // --- Live mode: stream via AI Gateway ---
-  const modelId = credential
-    ? `${credential.provider}/${userModelId(credential)}`
-    : usePool
-      ? `pool/${poolProviders[0].provider}/${poolProviders[0].modelId}`
-      : agentModelId();
-  modelIdForBilling = modelId;
-  try {
-    // Provider attempts in order. BYOK: the artist's one provider. Pool:
-    // each configured free-tier provider, so a saturated first pool falls
-    // through to the next. Gateway: the single paid model.
-    const attempts = credential
-      ? [{ label: modelId, make: () => userModel(credential) }]
-      : usePool
-        ? poolProviders.map((p) => ({ label: `pool/${p.provider}/${p.modelId}`, make: () => p.model }))
-        : [{ label: modelId, make: () => paidModel(modelId) }];
   // --- Routing: BYOK first, then the free pool for the free plan, and the
   // paid gateway ONLY for paid tiers / credit runs. ---
   const routeScore = scoreRequest({
@@ -570,7 +517,6 @@ export async function POST(req: NextRequest) {
     const lastUser = [...messages].reverse().find((m) => m.role === "user");
     
     // TypeSafe AI Integration: Dual-pass evaluation for Department and Skill
-    const [jevResult, skillResult] = lastUser && !credential && !usePool
     const [jevResult, skillResult] = lastUser && !onOwnKey && !isFreeTier
       ? await Promise.all([
           evaluateArtistIntent(lastUser.content, userTier),
@@ -647,20 +593,6 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // Artispreneur nothing (database reads/writes, deterministic engines).
     // Tools that spend our money (sandbox, computer use, video render, paid
     // quality checks, AI audio analysis) stay on the credits path only.
-    const byokTools = credential || usePool ? costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn }) : {};
-    const poolSystem = `${system}\nFree pool mode: you are Artie running on Artispreneur's shared free-tier AI pool. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.`;
-    const streamOnce = (attempt: { label: string; make: () => ReturnType<typeof paidModel> | ReturnType<typeof userModel> | FreePoolModel["model"] }) => streamText({
-      model: attempt.make(),
-      system: credential
-        ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.`
-        : usePool
-          ? poolSystem
-          : dynamicSystemPrompt,
-      messages,
-      tools: credential || usePool ? byokTools : tools,
-      // Pool turns cap agentic loops: each step is another pool request, and
-      // the pool's daily request budget is shared across every free artist.
-      stopWhen: stepCountIs(usePool ? 4 : 10),
     const byokTools = onOwnKey || isFreeTier ? costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn }) : {};
     const streamOnce = () => streamText({
       model,
@@ -672,9 +604,6 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         const id = (providerMetadata?.gateway as { generationId?: unknown } | undefined)?.generationId;
         if (typeof id === "string") generationIds.push(id);
       },
-      maxOutputTokens: usePool ? 1200 : 1800,
-      // Do not export BYOK or pool prompts, headers or credentials via telemetry.
-      telemetry: { functionId: deskKind, isEnabled: !credential && !usePool },
       maxOutputTokens: 1800,
       // Do not export BYOK prompts, headers or credentials via telemetry.
       telemetry: { functionId: deskKind, isEnabled: !onOwnKey && !isFreeTier },
@@ -727,70 +656,6 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       },
     });
     // Langfuse v4 trace attributes: user/session land on every observation in
-    // this trace. Paid gateway path only - BYOK and pool calls are never
-    // traced (their telemetry stays off above), so wrapping is skipped there.
-    const runAttempt = async (attempt: (typeof attempts)[number]) => {
-      const result =
-        credential || usePool
-          ? await streamOnce(attempt)
-          : await propagateAttributes(
-              {
-                traceName: `chat:${deskKind}`,
-                userId: user.id,
-                ...(desk?.conversationId ? { sessionId: desk.conversationId } : {}),
-                metadata: { endpoint: "/api/chat", modelId },
-              },
-              () => streamOnce(attempt),
-            );
-      if (usePool) {
-        // Pool failover needs to see provider errors (429/quota) that arrive
-        // as stream parts, not sync throws. Peek at the teed fullStream until
-        // the first real content or an error, then still serve the response
-        // from its own teed stream. A provider that just hangs gets served
-        // after 20s; its mid-stream error path below refunds the message.
-        const it = result.fullStream[Symbol.asyncIterator]();
-        const peek = (async () => {
-          for (;;) {
-            const { done, value } = await it.next();
-            if (done) return "done" as const;
-            if (value.type === "error") throw new Error("pool_provider_failed");
-            if (value.type === "text-delta" || value.type === "tool-call" || value.type === "finish") return "content" as const;
-          }
-        })();
-        const timeout = new Promise<"slow">((resolve) => setTimeout(() => resolve("slow"), 20_000));
-        await Promise.race([peek, timeout]);
-      }
-      return result.toUIMessageStreamResponse({ headers: convHeaders, onError: error => {
-        streamFailed = true;
-        // Best effort: settle whatever already ran. settle() is idempotent with onEnd.
-        void settle(generationIds.length ? 1 : 0);
-        void refundMessage();
-        return credential
-          ? providerError(error).message
-          : usePool
-            ? "The free AI pool hiccuped mid-reply. Your message was not counted - send it again."
-            : "AI request failed. Try again later.";
-      } });
-    };
-    // Pool failover: try each configured free-tier provider once, in order.
-    // BYOK and gateway have exactly one attempt.
-    let lastErr: unknown = null;
-    for (const attempt of attempts) {
-      try {
-        return await runAttempt(attempt);
-      } catch (err) {
-        lastErr = err;
-        if (attempts.length > 1) {
-          console.warn("[api/chat] pool provider failed, trying next:", attempt.label);
-        }
-      }
-    }
-    if (usePool) {
-      await settle(0);
-      await refundMessage();
-      return freePoolBusyResponse();
-    }
-    throw lastErr;
     // this trace. Paid path only — BYOK calls are never traced (their
     // telemetry stays off above), so wrapping is skipped for credentials.
     const result = onOwnKey || isFreeTier
