@@ -20,10 +20,10 @@ import {
 } from "./model-router";
 import { DEFAULT_AGENT_MODEL } from "./agent/model";
 
-export type RouterTier = "free" | "all_access" | "label";
+export type RouterTier = "free" | "all_access" | "pro" | "label";
 
 export function isPaidRouterTier(tier: string | null | undefined): boolean {
-  return tier === "all_access" || tier === "label";
+  return tier === "all_access" || tier === "pro" || tier === "label";
 }
 
 export interface RouterRouteInput {
