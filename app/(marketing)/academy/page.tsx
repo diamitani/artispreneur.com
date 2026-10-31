@@ -60,6 +60,60 @@ export default function AcademyIndex() {
           </ButtonLink>
         </div>
       </section>
+
+      {/* Academy content lanes: Courses, Articles, eBooks. */}
+      <section className="mb-12">
+        <SectionHeading
+          eyebrow="The library"
+          title="Three ways to learn the business."
+          sub="Watch a course, read an article, or download the books. Every lane is the same curriculum — pick the format that fits your day."
+          className="mb-8"
+        />
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            {
+              kicker: "Courses",
+              title: "Watch the video courses",
+              body: "17 short courses: the video lesson up top, the written guide and checklist below, quizzes and certificates as you go.",
+              href: "#catalog",
+              cta: "Browse courses",
+            },
+            {
+              kicker: "Articles",
+              title: "Read the articles",
+              body: "Every course as a free in-depth article, plus tutorials and music business news as they publish.",
+              href: "/academy/articles",
+              cta: "Browse articles",
+            },
+            {
+              kicker: "eBooks",
+              title: "Download the eBooks",
+              body: "The complete 129-page collection or one book per section — free PDFs, yours to keep.",
+              href: "/academy/ebooks",
+              cta: "Browse eBooks",
+            },
+          ].map((lane) => (
+            <div
+              key={lane.kicker}
+              className="flex flex-col rounded-ap border border-line bg-card p-6 shadow-ap"
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">
+                {lane.kicker}
+              </p>
+              <h3 className="mt-2 font-display text-xl font-bold text-ink">
+                {lane.title}
+              </h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">
+                {lane.body}
+              </p>
+              <ButtonLink href={lane.href} className="mt-4 self-start">
+                {lane.cta}
+              </ButtonLink>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <SectionHeading
         eyebrow="The catalog"
         title="Learn everything the industry never taught you."

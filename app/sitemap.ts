@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getCourses, getServiceSlugs } from "@/lib/content";
+import { getArticleSlugs, getAllTagSlugs } from "@/lib/articles";
 import { EPK_SLUGS } from "@/lib/epk/public-epks";
 import { listPublicArtists } from "@/lib/artist-listings";
 import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
@@ -51,6 +52,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
+  const articles = [
+    "/academy/articles",
+    "/academy/ebooks",
+    ...getArticleSlugs().map((s) => `/academy/articles/${s}`),
+    ...getAllTagSlugs().map((t) => `/academy/articles/tag/${t}`),
+  ].map((path) => ({
+    url: `${base}${path}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+  }));
+
   const services = getServiceSlugs().map((slug) => ({
     url: `${base}/services/${slug}`,
     lastModified: now,
@@ -96,5 +109,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: e.priority,
     }));
 
-  return [...staticRoutes, ...directoryHome, ...courses, ...services, ...epks, ...artists, ...ws8];
+  return [...staticRoutes, ...directoryHome, ...courses, ...articles, ...services, ...epks, ...artists, ...ws8];
 }

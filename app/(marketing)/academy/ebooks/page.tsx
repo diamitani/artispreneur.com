@@ -179,6 +179,27 @@ export default function AcademyEbooksPage() {
         ))}
       </div>
 
+      <section className="mt-12 rounded-ap border border-line bg-elevated p-8">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center">
+          <div className="flex-1">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">
+              Articles
+            </p>
+            <h2 className="mt-3 font-display text-3xl font-bold text-ink">
+              Prefer to read online?
+            </h2>
+            <p className="mt-3 max-w-2xl leading-relaxed text-ink-soft">
+              Every course is also a free in-depth article in the Academy
+              article library — with tutorials and music business news
+              joining soon.
+            </p>
+          </div>
+          <ButtonLink href="/academy/articles" size="lg" className="shrink-0">
+            Browse the articles
+          </ButtonLink>
+        </div>
+      </section>
+
       <p className="mt-10 text-sm leading-relaxed text-ink-soft">
         Educational notice: these books are educational material, not legal, tax,
         or financial advice. Verify current requirements with official sources
