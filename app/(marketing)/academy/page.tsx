@@ -80,6 +80,29 @@ export default function AcademyIndex() {
         <CourseBrowser courses={courses} categories={categories} />
       </div>
 
+      {/* Academy eBooks: downloadable course collection. */}
+      <section className="mt-16 rounded-ap border border-line bg-elevated p-8">
+        <div className="flex flex-col gap-6 md:flex-row md:items-center">
+          <div className="flex-1">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">
+              eBook library
+            </p>
+            <h2 className="mt-3 font-display text-3xl font-bold text-ink">
+              Take the Academy with you
+            </h2>
+            <p className="mt-3 max-w-2xl leading-relaxed text-ink-soft">
+              Every Academy course, compiled into downloadable eBooks. Grab the
+              complete 129-page collection or one book per section: business
+              setup, legal and rights, brand and catalogue, release and
+              marketing. Free to download, yours to keep.
+            </p>
+          </div>
+          <ButtonLink href="/academy/ebooks" size="lg" className="shrink-0">
+            Browse the eBooks
+          </ButtonLink>
+        </div>
+      </section>
+
       {/* WS13 C9 sections 3 to 5: course format, who it is for, pricing. */}
       <section className="mt-16">
         <h2 className="font-display text-3xl font-bold text-ink">
