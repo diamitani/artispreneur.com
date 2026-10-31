@@ -5,9 +5,9 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { absoluteUrl, pageMetadata } from "@/lib/seo/site";
 
 export const metadata = pageMetadata({
-  title: "Academy eBooks | Download the Artispreneur Course Collection",
+  title: "Academy eBooks | The Artispreneur Roadmap + Course Collection",
   description:
-    "Download the Artispreneur Academy courses as eBooks: the complete 129-page collection or one book per section — business setup, legal and rights, brand and catalogue, release and marketing.",
+    "Download the Artispreneur Roadmap (Edition 1): the plain-English path to $20,000 a year from your music — plus the complete 129-page Academy course collection and one book per section.",
   path: "/academy/ebooks",
 });
 
@@ -18,8 +18,19 @@ interface Ebook {
   title: string;
   blurb: string;
   pages: number;
-  courses: string;
+  meta: string;
 }
+
+const ROADMAP: Ebook = {
+  file: "artispreneur-roadmap-edition-1.pdf",
+  cover: "/downloads/covers/roadmap-edition-1.png",
+  kicker: "The flagship guide · Edition 1",
+  title: "The Artispreneur Roadmap",
+  blurb:
+    "The plain-English path to $20,000 a year from your music. An overview of the modern music industry, 7 revenue models, and 4 roadmap stages mapped to the Academy courses — plus stage checklists, business and release plan forms, and quiz and lesson templates in the back.",
+  pages: 33,
+  meta: "33 pages · checklists + plan forms + templates",
+};
 
 const EBOOKS: Ebook[] = [
   {
@@ -30,7 +41,7 @@ const EBOOKS: Ebook[] = [
     blurb:
       "All 17 Academy courses in one book. Business setup, legal and rights, brand and catalogue, release and marketing — the whole playbook for the business of music.",
     pages: 129,
-    courses: "17 courses",
+    meta: "129 pages · 17 courses",
   },
   {
     file: "artispreneur-academy-business-setup.pdf",
@@ -40,7 +51,7 @@ const EBOOKS: Ebook[] = [
     blurb:
       "Form your LLC or corporation, get your EIN, open a business bank account, handle your business taxes, and run the operation with a CRM.",
     pages: 40,
-    courses: "5 courses",
+    meta: "40 pages · 5 courses",
   },
   {
     file: "artispreneur-academy-legal-rights.pdf",
@@ -50,7 +61,7 @@ const EBOOKS: Ebook[] = [
     blurb:
       "Copyright your music, trademark your name, register with your PRO, and license your work the right way so every use gets paid.",
     pages: 44,
-    courses: "5 courses",
+    meta: "44 pages · 5 courses",
   },
   {
     file: "artispreneur-academy-brand-catalogue.pdf",
@@ -60,7 +71,7 @@ const EBOOKS: Ebook[] = [
     blurb:
       "Brand yourself as an artist and build a music catalogue that is organized, protected, and ready to earn.",
     pages: 18,
-    courses: "2 courses",
+    meta: "18 pages · 2 courses",
   },
   {
     file: "artispreneur-academy-release-marketing.pdf",
@@ -70,14 +81,14 @@ const EBOOKS: Ebook[] = [
     blurb:
       "Distribute your music, land blogs and playlists, network the industry, and promote your own shows like a professional.",
     pages: 38,
-    courses: "5 courses",
+    meta: "38 pages · 5 courses",
   },
 ];
 
 const card = "rounded-ap border border-line bg-card p-6 shadow-ap";
 
 export default function AcademyEbooksPage() {
-  const [featured, ...sections] = EBOOKS;
+  const featured = ROADMAP;
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <JsonLd
@@ -85,7 +96,7 @@ export default function AcademyEbooksPage() {
           "@context": "https://schema.org",
           "@type": "ItemList",
           name: "Artispreneur Academy eBooks",
-          itemListElement: EBOOKS.map((e, i) => ({
+          itemListElement: [ROADMAP, ...EBOOKS].map((e, i) => ({
             "@type": "ListItem",
             position: i + 1,
             url: absoluteUrl(`/downloads/${e.file}`),
@@ -96,11 +107,11 @@ export default function AcademyEbooksPage() {
       <SectionHeading
         eyebrow="Academy eBooks"
         title="Take the Academy with you."
-        sub="Every Academy course, compiled into downloadable eBooks. Grab the complete collection or one book per section — free to download, yours to keep."
+        sub="The Artispreneur Roadmap guide plus every Academy course, compiled into downloadable eBooks — free to download, yours to keep. A new edition of the Roadmap ships when the industry changes."
         className="mb-10"
       />
 
-      {/* Featured: the complete collection */}
+      {/* Featured: the flagship Roadmap guide */}
       <section className={`${card} mb-10`}>
         <div className="flex flex-col gap-8 md:flex-row">
           <div className="shrink-0">
@@ -123,8 +134,7 @@ export default function AcademyEbooksPage() {
               {featured.blurb}
             </p>
             <p className="mt-4 text-sm font-medium text-ink-soft">
-              {featured.pages} pages &middot; {featured.courses} &middot; by Patrick
-              Diamitani
+              {featured.meta} &middot; by Patrick Diamitani
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <a
@@ -132,7 +142,7 @@ export default function AcademyEbooksPage() {
                 download
                 className={buttonStyles("primary", "lg")}
               >
-                Download the complete collection
+                Download the Roadmap
               </a>
               <ButtonLink href="/academy" variant="secondary" size="lg">
                 Browse the courses
@@ -142,12 +152,16 @@ export default function AcademyEbooksPage() {
         </div>
       </section>
 
-      {/* One book per section */}
+      {/* The course collection */}
       <h2 className="font-display text-2xl font-bold text-ink">
-        Or take one section at a time
+        The course collection
       </h2>
-      <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {sections.map((e) => (
+      <p className="mt-2 max-w-3xl leading-relaxed text-ink-soft">
+        The complete 129-page collection, or one book per section — take it one
+        section at a time.
+      </p>
+      <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+        {EBOOKS.map((e) => (
           <article key={e.file} className={`${card} flex flex-col`}>
             <Image
               src={e.cover}
@@ -165,9 +179,7 @@ export default function AcademyEbooksPage() {
             <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">
               {e.blurb}
             </p>
-            <p className="mt-4 text-xs font-medium text-ink-soft">
-              {e.pages} pages &middot; {e.courses}
-            </p>
+            <p className="mt-4 text-xs font-medium text-ink-soft">{e.meta}</p>
             <a
               href={`/downloads/${e.file}`}
               download
