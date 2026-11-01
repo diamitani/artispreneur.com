@@ -1,0 +1,28 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "vip-fan-experiences",
+      "when": "VIP packages"
+    },
+    {
+      "to": "merch-production-manager",
+      "when": "Tour merch manufacturing"
+    },
+    {
+      "to": "artist-relations-manager",
+      "when": "Artist travel and day-to-day needs"
+    },
+    {
+      "to": "label-finance-manager",
+      "when": "Settlements and tour accounting"
+    },
+    {
+      "to": "business-affairs-manager",
+      "when": "Performance contracts"
+    }
+  ]
+}

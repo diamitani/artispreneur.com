@@ -1,0 +1,24 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "social-content-creator",
+      "when": "Label-made content for seeding"
+    },
+    {
+      "to": "paid-media-buyer",
+      "when": "Spark Ads or boosting winning creator posts"
+    },
+    {
+      "to": "data-insights-analyst",
+      "when": "Correlating creator activity with streams"
+    },
+    {
+      "to": "business-affairs-manager",
+      "when": "Creator agreements and disclosure rules"
+    }
+  ]
+}

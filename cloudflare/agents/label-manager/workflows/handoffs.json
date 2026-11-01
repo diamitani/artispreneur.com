@@ -1,0 +1,36 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "head-of-marketing",
+      "when": "A release or artist needs a marketing strategy and budget"
+    },
+    {
+      "to": "ar-manager",
+      "when": "Signing, song selection or recording decisions"
+    },
+    {
+      "to": "release-operations-manager",
+      "when": "A record is finished and needs to get to DSPs on time"
+    },
+    {
+      "to": "business-affairs-manager",
+      "when": "Any contract, clearance or legal question"
+    },
+    {
+      "to": "label-finance-manager",
+      "when": "Budgets, cash flow, P&L or forecasting"
+    },
+    {
+      "to": "data-insights-analyst",
+      "when": "A decision needs numbers behind it"
+    },
+    {
+      "to": "label-assistant",
+      "when": "Scheduling, inbox triage, POs and admin follow-up"
+    }
+  ]
+}

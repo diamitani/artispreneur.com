@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://artispreneur.com/schemas/epk-intake.schema.json",
+  "title": "Artispreneur EPK Intake",
+  "type": "object",
+  "required": [
+    "artist",
+    "purpose",
+    "template"
+  ],
+  "properties": {
+    "artist": {
+      "type": "object",
+      "required": [
+        "name",
+        "genre_main"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date_of_birth": {
+          "type": "string",
+          "format": "date",
+          "x-visibility-default": "private"
+        },
+        "birth_city": {
+          "type": "string"
+        },
+        "current_city": {
+          "type": "string"
+        },
+        "hometown": {
+          "type": "string"
+        },
+        "genre_main": {
+          "type": "string"
+        },
+        "genre_additional": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "artist_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "year_started": {
+          "type": "integer",
+          "minimum": 1900,
+          "maximum": 2100
+        },
+        "pro": {
+          "type": "string"
+        },
+        "influences": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "music_theme_style": {
+          "type": "string"
+        },
+        "identity_brand": {
+          "type": "string"
+        },
+        "artist_bio": {
+          "type": "string"
+        }
+      }
+    },
+    "purpose": {
+      "type": "string",
+      "enum": [
+        "one_sheet",
+        "general",
+        "booking",
+        "media",
+        "brand"
+      ]
+    },
+    "template": {
+      "type": "string",
+      "enum": [
+        "one-sheet",
+        "general",
+        "booking",
+        "media",
+        "brand"
+      ]
+    },
+    "career": {
+      "type": "object",
+      "properties": {
+        "collaborations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "performances": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "press_links": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "additional_links": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "technical_rider": {
+          "type": "string"
+        },
+        "performance_rider": {
+          "type": "string"
+        }
+      }
+    },
+    "links": {
+      "type": "object",
+      "properties": {
+        "instagram": {
+          "type": "string",
+          "format": "uri"
+        },
+        "youtube": {
+          "type": "string",
+          "format": "uri"
+        },
+        "soundcloud": {
+          "type": "string",
+          "format": "uri"
+        },
+        "spotify": {
+          "type": "string",
+          "format": "uri"
+        },
+        "apple_music": {
+          "type": "string",
+          "format": "uri"
+        },
+        "pandora": {
+          "type": "string",
+          "format": "uri"
+        },
+        "tiktok": {
+          "type": "string",
+          "format": "uri"
+        },
+        "facebook": {
+          "type": "string",
+          "format": "uri"
+        },
+        "suno": {
+          "type": "string",
+          "format": "uri"
+        },
+        "website": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "contacts": {
+      "type": "object",
+      "properties": {
+        "manager_name": {
+          "type": "string"
+        },
+        "manager_contact": {
+          "type": "string",
+          "x-visibility-default": "private"
+        },
+        "label_name": {
+          "type": "string"
+        },
+        "label_contact": {
+          "type": "string",
+          "x-visibility-default": "private"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "x-visibility-default": "private"
+        },
+        "phone": {
+          "type": "string",
+          "x-visibility-default": "private"
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "asset_id",
+          "kind"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "portrait",
+              "logo",
+              "cover_art",
+              "press_clipping",
+              "rider",
+              "video",
+              "other"
+            ]
+          },
+          "alt_text": {
+            "type": "string"
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "private",
+              "public"
+            ]
+          }
+        }
+      }
+    },
+    "consent": {
+      "type": "object",
+      "required": [
+        "terms_accepted",
+        "source_enrichment_allowed"
+      ],
+      "properties": {
+        "terms_accepted": {
+          "type": "boolean",
+          "const": true
+        },
+        "source_enrichment_allowed": {
+          "type": "boolean"
+        },
+        "public_contact_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "public_date_of_birth": {
+          "type": "boolean",
+          "default": false
+        },
+        "deployment_allowed": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

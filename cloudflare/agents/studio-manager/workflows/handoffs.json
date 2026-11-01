@@ -1,0 +1,20 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "ar-administrator",
+      "when": "Session costs, invoices and union forms"
+    },
+    {
+      "to": "social-content-creator",
+      "when": "Studio footage ready to edit"
+    },
+    {
+      "to": "ar-manager",
+      "when": "Creative questions about a session"
+    }
+  ]
+}

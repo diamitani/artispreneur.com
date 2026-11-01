@@ -1,0 +1,11 @@
+{
+  "schema": "artispreneur.observability/v1",
+  "agent": "video-treatment",
+  "extends": "platform-observability@1",
+  "slo": {
+    "run_p95_ms": 60000,
+    "verification_failure_rate_max": 0.25,
+    "error_rate_max": 0.02
+  },
+  "extra_events": []
+}

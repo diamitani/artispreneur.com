@@ -1,0 +1,20 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "label-manager",
+      "when": "Priorities and budget for new systems"
+    },
+    {
+      "to": "business-affairs-manager",
+      "when": "Privacy and data-use questions"
+    },
+    {
+      "to": "data-insights-analyst",
+      "when": "Dashboards and reporting needs"
+    }
+  ]
+}

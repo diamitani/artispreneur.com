@@ -1,0 +1,56 @@
+{
+  "schema": "artispreneur.knowledge-base/v1",
+  "agent": "epk-builder",
+  "retrieval": "none",
+  "note": "No retrieval index is deployed in v1, so these documents are catalogued but not injected into prompts. Adding retrieval (Vectorize) is a later, separate step.",
+  "documents": [
+    {
+      "id": "artispreneur-source-index",
+      "path": "agents/references/artispreneur-source-index.md",
+      "scope": "shared",
+      "title": "Source index: where Artispreneur's guidance comes from"
+    },
+    {
+      "id": "directory-schema",
+      "path": "agents/references/directory-schema.md",
+      "scope": "shared",
+      "title": "Industry directory schema"
+    },
+    {
+      "id": "template-booking-json",
+      "path": "templates/booking.json",
+      "scope": "local",
+      "title": "EPK template: booking.json"
+    },
+    {
+      "id": "template-brand-json",
+      "path": "templates/brand.json",
+      "scope": "local",
+      "title": "EPK template: brand.json"
+    },
+    {
+      "id": "template-epk-html-hbs",
+      "path": "templates/epk.html.hbs",
+      "scope": "local",
+      "title": "EPK template: epk.html.hbs"
+    },
+    {
+      "id": "template-general-json",
+      "path": "templates/general.json",
+      "scope": "local",
+      "title": "EPK template: general.json"
+    },
+    {
+      "id": "template-media-json",
+      "path": "templates/media.json",
+      "scope": "local",
+      "title": "EPK template: media.json"
+    },
+    {
+      "id": "template-one-sheet-json",
+      "path": "templates/one-sheet.json",
+      "scope": "local",
+      "title": "EPK template: one-sheet.json"
+    }
+  ]
+}

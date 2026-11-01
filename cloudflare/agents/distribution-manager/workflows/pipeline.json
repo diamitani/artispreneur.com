@@ -1,0 +1,28 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "pipeline",
+  "execution": "specified-not-executed",
+  "description": "The multi-stage pipeline this agent's old orchestrator named. The old code only flipped a status flag; no stage did any work. It is kept as a specification for a future executable workflow.",
+  "stages": [
+    {
+      "id": "audit_readiness",
+      "description": "audit readiness"
+    },
+    {
+      "id": "validate_metadata",
+      "description": "validate metadata"
+    },
+    {
+      "id": "schedule_rollout",
+      "description": "schedule rollout"
+    },
+    {
+      "id": "draft_editorial_pitch",
+      "description": "draft editorial pitch"
+    },
+    {
+      "id": "execute_drop_week",
+      "description": "execute drop week"
+    }
+  ]
+}

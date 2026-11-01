@@ -1,0 +1,36 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "digital-marketing-manager",
+      "when": "Digital and social execution"
+    },
+    {
+      "to": "publicist",
+      "when": "Press asks and interviews"
+    },
+    {
+      "to": "radio-promoter",
+      "when": "Radio campaign"
+    },
+    {
+      "to": "dsp-partnerships-manager",
+      "when": "DSP pitching and editorial asks"
+    },
+    {
+      "to": "creative-director",
+      "when": "Artwork, photos and video concepts"
+    },
+    {
+      "to": "release-operations-manager",
+      "when": "Release setup and delivery deadlines"
+    },
+    {
+      "to": "street-team-rep",
+      "when": "Grassroots and campus activations"
+    }
+  ]
+}

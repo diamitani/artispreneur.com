@@ -1,0 +1,32 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "pipeline",
+  "execution": "specified-not-executed",
+  "description": "The multi-stage pipeline this agent's old orchestrator named. The old code only flipped a status flag; no stage did any work. It is kept as a specification for a future executable workflow.",
+  "stages": [
+    {
+      "id": "audit_business_readiness",
+      "description": "audit business readiness"
+    },
+    {
+      "id": "structure_entity",
+      "description": "structure entity"
+    },
+    {
+      "id": "guide_ein",
+      "description": "guide ein"
+    },
+    {
+      "id": "setup_pro_affiliation",
+      "description": "setup pro affiliation"
+    },
+    {
+      "id": "protect_royalties",
+      "description": "protect royalties"
+    },
+    {
+      "id": "finalize_checklist",
+      "description": "finalize checklist"
+    }
+  ]
+}

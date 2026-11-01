@@ -1,0 +1,24 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "rights-administrator",
+      "when": "Confirming ownership and splits"
+    },
+    {
+      "to": "business-affairs-manager",
+      "when": "License terms and contracts"
+    },
+    {
+      "to": "catalog-marketing-manager",
+      "when": "Promoting a placement"
+    },
+    {
+      "to": "label-finance-manager",
+      "when": "Invoicing and payment"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "d2c-ecommerce-manager",
+      "when": "Store promotions and product drops"
+    },
+    {
+      "to": "data-insights-analyst",
+      "when": "Fan lifetime value and segmentation models"
+    },
+    {
+      "to": "business-affairs-manager",
+      "when": "Privacy, consent or contest rules"
+    }
+  ]
+}

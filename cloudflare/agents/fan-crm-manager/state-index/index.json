@@ -1,0 +1,60 @@
+{
+  "schema": "artispreneur.state-index/v1",
+  "agent": "fan-crm-manager",
+  "store": "durable-object-sqlite",
+  "instance_key": "agent:artist_id",
+  "note": "One Durable Object per (agent, artist). Only the runtime writes these namespaces; agents never write state directly.",
+  "namespaces": [
+    {
+      "name": "runs",
+      "table": "runs",
+      "writer": "runtime",
+      "pii": "artist_facts",
+      "retentionDays": 30,
+      "primaryKey": "run_id",
+      "retentionColumn": "created_at",
+      "columns": {
+        "run_id": "TEXT",
+        "agent": "TEXT",
+        "skill": "TEXT",
+        "artist_hash": "TEXT",
+        "status": "TEXT",
+        "goal": "TEXT",
+        "facts": "TEXT",
+        "draft": "TEXT",
+        "checks_json": "TEXT",
+        "error_code": "TEXT",
+        "trace_id": "TEXT",
+        "model": "TEXT",
+        "created_at": "INTEGER",
+        "updated_at": "INTEGER"
+      }
+    },
+    {
+      "name": "approvals",
+      "table": "approvals",
+      "writer": "runtime",
+      "pii": "none",
+      "retentionDays": 30,
+      "primaryKey": "run_id",
+      "retentionColumn": "approved_at",
+      "columns": {
+        "run_id": "TEXT",
+        "approved_at": "INTEGER"
+      }
+    },
+    {
+      "name": "ticket_nonces",
+      "table": "ticket_nonces",
+      "writer": "runtime",
+      "pii": "ticket",
+      "retentionDays": 1,
+      "primaryKey": "nonce",
+      "retentionColumn": "used_at",
+      "columns": {
+        "nonce": "TEXT",
+        "used_at": "INTEGER"
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "live-touring-manager",
+      "when": "Tour routing, show advancing and settlements"
+    },
+    {
+      "to": "marketing-manager",
+      "when": "Campaign deliverables needing the artist"
+    },
+    {
+      "to": "label-assistant",
+      "when": "Admin, bookings and expenses"
+    },
+    {
+      "to": "label-finance-manager",
+      "when": "Artist budgets and expenses"
+    }
+  ]
+}

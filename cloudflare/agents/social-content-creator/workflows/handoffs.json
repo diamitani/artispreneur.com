@@ -1,0 +1,20 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "social-media-manager",
+      "when": "Content ready to schedule"
+    },
+    {
+      "to": "creator-viral-marketer",
+      "when": "Clips for seeding"
+    },
+    {
+      "to": "creative-director",
+      "when": "Bigger shoots or brand questions"
+    }
+  ]
+}

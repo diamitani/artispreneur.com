@@ -1,0 +1,20 @@
+{
+  "schema": "artispreneur.knowledge-base/v1",
+  "agent": "career-strategist",
+  "retrieval": "none",
+  "note": "No retrieval index is deployed in v1, so these documents are catalogued but not injected into prompts. Adding retrieval (Vectorize) is a later, separate step.",
+  "documents": [
+    {
+      "id": "artispreneur-source-index",
+      "path": "agents/references/artispreneur-source-index.md",
+      "scope": "shared",
+      "title": "Source index: where Artispreneur's guidance comes from"
+    },
+    {
+      "id": "directory-schema",
+      "path": "agents/references/directory-schema.md",
+      "scope": "shared",
+      "title": "Industry directory schema"
+    }
+  ]
+}

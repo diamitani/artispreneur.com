@@ -1,0 +1,16 @@
+{
+  "name": "EPK One Sheeter",
+  "purpose": "Fast scanning for promoters and media",
+  "sections": [
+    "hero",
+    "short bio",
+    "key links",
+    "selected release",
+    "contact"
+  ],
+  "emphasis": [
+    "identity",
+    "single CTA",
+    "scanability"
+  ]
+}

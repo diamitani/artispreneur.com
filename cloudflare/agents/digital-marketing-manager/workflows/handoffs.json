@@ -1,0 +1,32 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "paid-media-buyer",
+      "when": "Building and optimizing ad campaigns"
+    },
+    {
+      "to": "social-media-manager",
+      "when": "Daily channel management and community"
+    },
+    {
+      "to": "fan-crm-manager",
+      "when": "Email, SMS and fan database work"
+    },
+    {
+      "to": "youtube-channel-strategist",
+      "when": "YouTube channel growth"
+    },
+    {
+      "to": "creator-viral-marketer",
+      "when": "Creator seeding and trend activations"
+    },
+    {
+      "to": "data-insights-analyst",
+      "when": "Deeper analysis"
+    }
+  ]
+}

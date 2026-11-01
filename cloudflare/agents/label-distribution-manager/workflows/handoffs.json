@@ -1,0 +1,24 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "release-operations-manager",
+      "when": "Release scheduling and setup"
+    },
+    {
+      "to": "rights-administrator",
+      "when": "Ownership conflicts and registrations"
+    },
+    {
+      "to": "royalty-accountant",
+      "when": "Statement and payment issues"
+    },
+    {
+      "to": "content-protection-specialist",
+      "when": "Claims and infringement"
+    }
+  ]
+}
