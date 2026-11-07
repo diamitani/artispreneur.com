@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AuthSwitchLink } from "@/components/auth/AuthSwitchLink";
 import { LoginForm } from "./LoginForm";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 
@@ -24,9 +25,17 @@ export default function LoginPage() {
       </Suspense>
       <p className="mt-6 text-center text-sm text-ink-soft">
         New here?{" "}
-        <Link href="/signup" className="font-semibold text-brand hover:underline">
-          Create an account
-        </Link>
+        <Suspense
+          fallback={
+            <Link href="/signup" className="font-semibold text-brand hover:underline">
+              Create an account
+            </Link>
+          }
+        >
+          <AuthSwitchLink to="/signup" className="font-semibold text-brand hover:underline">
+            Create an account
+          </AuthSwitchLink>
+        </Suspense>
       </p>
     </div>
   );
