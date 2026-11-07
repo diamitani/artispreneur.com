@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { safeNext } from "@/lib/auth/safe-next";
 
 /**
  * Google sign-in, server-side (no Supabase key ships to the browser).
@@ -29,13 +30,6 @@ function enabled(): boolean {
 
 export async function GET() {
   return NextResponse.json({ enabled: enabled() });
-}
-
-function safeNext(value: unknown, fallback = "/app/home"): string {
-  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
-    return fallback;
-  }
-  return value.slice(0, 200);
 }
 
 export async function POST(req: NextRequest) {

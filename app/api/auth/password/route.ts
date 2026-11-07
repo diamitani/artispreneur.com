@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { safeNext } from "@/lib/auth/safe-next";
 
 /**
  * POST /api/auth/password — email + password sign-in / sign-up.
@@ -19,19 +20,13 @@ const BodySchema = z
     email: z.string().email("Enter a valid email address."),
     password: z.string().min(6, "Password must be at least 6 characters.").optional(),
     mode: z.enum(["signin", "signup", "magic"]),
-    next: z.string().startsWith("/").max(200).optional(),
+    // Validated by safeNext() below; unsafe values fall back, never error.
+    next: z.string().max(2048).optional(),
   })
   .refine((b) => b.mode === "magic" || Boolean(b.password), {
     message: "Password is required.",
     path: ["password"],
   });
-
-function safeNext(value: string | undefined, fallback = "/app/home"): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
-    return fallback;
-  }
-  return value;
-}
 
 function env(name: string): string {
   const v =

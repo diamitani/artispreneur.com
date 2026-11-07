@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { loginHrefFor, ORIGINAL_PATH_HEADER } from "@/lib/auth/safe-next";
 import { createServerAuthClient, createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { AppShell } from "@/components/shell/AppShell";
 import { ArtieNudges } from "@/components/nudges/ArtieNudges";
@@ -18,7 +20,10 @@ export default async function AppGroupLayout({ children }: { children: React.Rea
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login?next=/app/home");
+  // Keep the artist's intent: /app/epk, /app/vault/contracts/new?template=...
+  // etc. come back after sign-in. The middleware forwards the original path;
+  // loginHrefFor() rejects anything that is not a same-site path.
+  if (!user) redirect(loginHrefFor(headers().get(ORIGINAL_PATH_HEADER)));
 
   let planLabel = tierDisplayName("free");
   if (isSupabaseConfigured()) {

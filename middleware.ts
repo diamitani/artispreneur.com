@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { vanityTargetForPath } from "@/lib/vanity";
+import { ORIGINAL_PATH_HEADER } from "@/lib/auth/safe-next";
 
 /**
  * Root middleware — Supabase session refresh (per Supabase's Next.js docs).
@@ -64,7 +65,23 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next({ request });
   }
 
-  let response = NextResponse.next({ request });
+  // Login-intent preservation: the (app) layout redirects anonymous visitors
+  // to /login, but a Server Component layout cannot see the URL. Forward the
+  // original path + query on a request header so it can build
+  // /login?next=<this page> instead of always /app/home. Any client-supplied
+  // copy of the header is overwritten or removed; the layout still runs the
+  // value through safeNext() before use.
+  const forward = () => {
+    const headers = new Headers(request.headers);
+    if (/^\/app(\/|$)/.test(pathname)) {
+      headers.set(ORIGINAL_PATH_HEADER, `${pathname}${request.nextUrl.search}`);
+    } else {
+      headers.delete(ORIGINAL_PATH_HEADER);
+    }
+    return NextResponse.next({ request: { headers } });
+  };
+
+  let response = forward();
 
   // WS4b referral capture: a ?ref=CODE param on an auth matched path
   // (signup, login, app) sets the first touch referral cookie when none
@@ -95,7 +112,7 @@ export async function middleware(request: NextRequest) {
         cookiesToSet.forEach(({ name, value }) =>
           request.cookies.set(name, value),
         );
-        response = NextResponse.next({ request });
+        response = forward();
         cookiesToSet.forEach(({ name, value, options }) =>
           response.cookies.set(name, value, options),
         );
