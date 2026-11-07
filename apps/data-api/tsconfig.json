@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2023"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": ["@cloudflare/workers-types", "@types/node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "experimentalDecorators": false,
+    "baseUrl": ".",
+    "paths": { "@/*": ["../../*"] }
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts", "evals/**/*.ts"]
+}

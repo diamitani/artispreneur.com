@@ -31,6 +31,7 @@
     "artispreneur-music-contract-skill",
     "agents/agents",
     "artispreneur-epk-agent",
-    "paperclip-master"
+    "paperclip-master",
+    "apps/data-api"
   ]
 }

@@ -1,0 +1,42 @@
+{
+  // Artispreneur data layer — one Worker, three doors:
+  //   REST  /v1/*          for apps and developers
+  //   MCP   /mcp           for AI harnesses (Claude, ChatGPT, Cursor ...)
+  //   Runs  /v1/runs/*     durable skill-run agents (internal token only)
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "artispreneur-data-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "upload_source_maps": true,
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+
+  // Durable Objects (free plan: SQLite-backed only).
+  //   SkillRunAgent — one per run; checkpoints every step in its own SQLite.
+  //   RateLimiter   — one per IP per UTC day; counts calls durably.
+  "durable_objects": {
+    "bindings": [
+      { "name": "SkillRunAgent", "class_name": "SkillRunAgent" },
+      { "name": "RateLimiter", "class_name": "RateLimiter" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["SkillRunAgent", "RateLimiter"] }
+  ],
+
+  // Non-secret settings. Secrets (keys) are set with `npx wrangler secret put`.
+  "vars": {
+    "SUPABASE_URL": "",
+    "ANON_DAILY_LIMIT": "100",
+    "MODEL_PRIMARY": "openai/gpt-4o-mini",
+    "MODEL_FALLBACK": "anthropic/claude-sonnet-4.5",
+    "JUDGE_MODEL": "openai/gpt-4o-mini",
+    "ALLOWED_ORIGINS": "https://www.artispreneur.com,https://artispreneur.com"
+  }
+
+  // Custom domains are added only after Patrick approves the production deploy:
+  // "routes": [
+  //   { "pattern": "api.artispreneur.com", "custom_domain": true },
+  //   { "pattern": "mcp.artispreneur.com", "custom_domain": true }
+  // ]
+}

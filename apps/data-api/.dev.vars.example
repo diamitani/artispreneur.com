@@ -1,0 +1,11 @@
+# Copy to .dev.vars for `npm run dev` (git-ignored). Never commit real values.
+SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+# Public reads use the ANON key, so the database itself hides contact emails/phones.
+SUPABASE_ANON_KEY=
+# Used ONLY to insert rows into public.data_issues (report_issue / POST /v1/feedback).
+SUPABASE_SERVICE_ROLE_KEY=
+# Vercel AI Gateway key (vck_...). Used by durable runs and the LangChain judge.
+AI_GATEWAY_API_KEY=
+# Shared secret between artispreneur.com (which checks entitlements) and this Worker.
+# Leave empty to keep /v1/runs switched off (requests are refused, fail-closed).
+RUNS_INTERNAL_TOKEN=
