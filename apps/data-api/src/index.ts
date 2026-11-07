@@ -5,7 +5,7 @@
  *   - Stateless MCP handler (Agents SDK)     → src/mcp.ts
  *   - SkillRunAgent durable agents           → src/agents/skill-run-agent.ts
  */
-import { getAgentByName } from "agents";
+import { getAgentByName, routeAgentRequest } from "agents";
 import { createMcpHandler } from "agents/mcp/server";
 import { createApp, type RunsGateway } from "./app";
 import { RunInputError } from "./agents/run-engine";
@@ -14,8 +14,11 @@ import type { Env } from "./env";
 import { createMcpServer } from "./mcp";
 import { durableLimiter, RateLimiter } from "./rate-limit";
 import { PostgrestStore } from "./store";
+import { createStudioApi } from "./studio/api";
+import { authorizeAgentRoute } from "./studio/gate";
+import { StudioAgent } from "./studio/studio-agent";
 
-export { SkillRunAgent, RateLimiter };
+export { SkillRunAgent, RateLimiter, StudioAgent };
 
 function unwrap<T>(result: T | RunError): T {
   if (result && typeof result === "object" && "error" in result && (result as RunError).error === "invalid_run") {
@@ -52,6 +55,25 @@ function hostnames(list: string): string[] {
 
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const path = new URL(request.url).pathname;
+
+    // Agent Studio: persistent agents over WebSocket/HTTP, token-gated.
+    if (path.startsWith("/agents/")) {
+      const gate = (req: Request, route: { className: string; name: string }) => authorizeAgentRoute(req, route, env.STUDIO_SESSION_SECRET);
+      return (await routeAgentRequest(request, env, { onBeforeConnect: gate, onBeforeRequest: gate })) ?? Response.json({ error: "not_found" }, { status: 404 });
+    }
+    if (path.startsWith("/studio-api/")) {
+      const api = createStudioApi({
+        secret: env.STUDIO_SESSION_SECRET,
+        devMode: env.STUDIO_DEV_MODE === "true",
+        modelReady: Boolean(env.AI_GATEWAY_API_KEY),
+        shell: Boolean(env.LOADER),
+        data: Boolean(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
+        model: env.STUDIO_MODEL,
+      });
+      return api.fetch(new Request(request.url.replace("/studio-api", ""), request), env, ctx);
+    }
+
     const store = new PostgrestStore(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, env.SUPABASE_SERVICE_ROLE_KEY);
     const limit = Math.max(1, Number(env.ANON_DAILY_LIMIT) || 100);
     const mcpHandler = createMcpHandler(() => createMcpServer(store), {

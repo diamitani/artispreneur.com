@@ -9,3 +9,10 @@ AI_GATEWAY_API_KEY=
 # Shared secret between artispreneur.com (which checks entitlements) and this Worker.
 # Leave empty to keep /v1/runs switched off (requests are refused, fail-closed).
 RUNS_INTERNAL_TOKEN=
+# Agent Studio sign-in. artispreneur.com signs tokens with the SAME value
+# (set STUDIO_SESSION_SECRET and STUDIO_URL in the site's Vercel env too).
+# At least 32 random characters, e.g. `openssl rand -hex 32`.
+STUDIO_SESSION_SECRET=
+# Local development only: turns on the "Use a local test session" button and
+# the dev-only QA hooks. NEVER set this on a deployed Worker.
+STUDIO_DEV_MODE=true
