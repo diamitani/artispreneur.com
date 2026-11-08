@@ -14,6 +14,34 @@ test("six read-only tools, never account or execution tools", () => {
   const source = readFileSync(new URL("../lib/mcp/public.ts", import.meta.url), "utf8");
   assert.doesNotMatch(source, /from ["'].*(?:supabase|workforce|agents\/|harness|gpt\/auth)/);
 });
+test("every public tool keeps a descriptive title and full read-only annotations", async () => {
+  const titles = Object.fromEntries(PUBLIC_TOOLS.map((t) => [t.name, (t as { title?: string }).title]));
+  assert.deepEqual(titles, {
+    get_pricing: "Artispreneur pricing",
+    check_release_readiness: "Check music release readiness",
+    list_desks: "List artist desks",
+    list_skills: "List public artist skills",
+    get_skill: "Get artist skill playbook",
+    get_desk_prompt: "Get desk starter prompt",
+  });
+  for (const t of PUBLIC_TOOLS) {
+    assert.deepEqual(t.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }, t.name);
+    assert.deepEqual(t.securitySchemes, [{ type: "noauth" }], t.name);
+    assert.equal((t.inputSchema as { additionalProperties?: boolean }).additionalProperties, false, t.name);
+  }
+  const listed = (await (await handlePublicMcp(request(rpc("tools/list")))).json()).result.tools as { name: string; title?: string }[];
+  const expected = new Map(PUBLIC_TOOLS.map((t) => [t.name, (t as { title?: string }).title]));
+  assert.equal(listed.length, 6);
+  for (const t of listed) assert.equal(t.title, expected.get(t.name), t.name);
+});
+test("origin allowlist admits only exact first-party client origins", async () => {
+  for (const origin of ["https://chatgpt.com", "https://claude.ai", "https://claude.com", "https://www.artispreneur.com"]) {
+    assert.equal((await handlePublicMcp(request(rpc("ping"), { Origin: origin, "x-vercel-forwarded-for": "192.0.2.21" }))).status, 200, origin);
+  }
+  for (const origin of ["https://claude.ai.evil.invalid", "http://claude.ai", "https://evilclaude.ai", "https://sub.claude.com", "https://www.meta.ai", "null"]) {
+    assert.equal((await handlePublicMcp(request(rpc("ping"), { Origin: origin, "x-vercel-forwarded-for": "192.0.2.22" }))).status, 403, origin);
+  }
+});
 test("get_pricing returns the 2026-10-28 ladder and no superseded figure", () => {
   const r = callPublicTool("get_pricing", {});
   assert.equal(r.isError, false);
