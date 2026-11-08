@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import type { EmailOtpType } from "@supabase/supabase-js";
+import { safeNext } from "@/lib/auth/safe-next";
 
 function env(name: string): string {
   const v =
@@ -26,10 +27,7 @@ export async function handleAuthCallback(
   req: NextRequest,
 ): Promise<NextResponse> {
   const url = new URL(req.url);
-  const rawNext = url.searchParams.get("next") ?? "/app/home";
-  const next = rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.includes("\\")
-    ? rawNext
-    : "/app/home";
+  const next = safeNext(url.searchParams.get("next"), "/app/home");
   const code = url.searchParams.get("code");
   const tokenHash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type");

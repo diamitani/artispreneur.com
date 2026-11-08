@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { trackFunnel } from "@/lib/analytics/funnel";
+import { safeNext } from "@/lib/auth/safe-next";
 
 /**
  * Email + password sign-in form. Posts to /api/auth/password (server-side)
@@ -15,9 +16,11 @@ const GOOGLE_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
 
 export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Exclude<Mode, "magic"> } = {}) {
   const searchParams = useSearchParams();
-  const next =
-    searchParams.get("next") ??
-    (defaultMode === "signup" ? "/intake" : "/app/home");
+  // Same-site paths only (query kept); anything else falls back.
+  const next = safeNext(
+    searchParams.get("next"),
+    defaultMode === "signup" ? "/intake" : "/app/home",
+  );
   const linkError = searchParams.get("error");
   // ?mode=signup (used by signup-intent links) opens on account creation.
   const [mode, setMode] = useState<Mode>(

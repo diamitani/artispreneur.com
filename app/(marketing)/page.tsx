@@ -76,7 +76,7 @@ export default function MarketingHome() {
               Artispreneur is the premium workspace for independent artists, producers and songwriters: contracts that fill in for you, press kits ready to send, industry contacts on tap, and an AI team that writes the first draft. You review and approve.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <ButtonLink href="/quiz" size="lg">
+              <ButtonLink href="/intake" size="lg">
                 Start free — get your artist plan <ArrowRight className="h-4 w-4" />
               </ButtonLink>
               <Link href="#try" className="text-sm font-semibold text-brand hover:underline">
@@ -373,7 +373,7 @@ export default function MarketingHome() {
           </div>
           <div className="mt-12 grid gap-4 lg:grid-cols-3">
             {[
-              { name: "Free", price: "$0", per: "forever", body: "Your artist profile, the step-by-step business setup guide, Directory contacts and CSV, Academy previews, and 20 assistant messages a day on free models. Unlimited assistant chats when you add your own free AI key.", cta: "Start free", href: "/quiz", featured: false },
+              { name: "Free", price: "$0", per: "forever", body: "Your artist profile, the step-by-step business setup guide, Directory contacts and CSV, Academy previews, and 20 assistant messages a day on free models. Unlimited assistant chats when you add your own free AI key.", cta: "Start free", href: "/intake", featured: false },
               { name: "All-Access", price: allAccess, per: "per month, billed monthly", body: "All seven assistants, 5× more assistant use, contact list downloads and the full Academy.", cta: "Get All-Access", href: "/pricing", featured: true },
               { name: "Label", price: "$25/seat/mo", per: "per seat, waitlist only", body: "Multi-artist context, team roles and roster analytics are planned. Current label prompts prepare drafts for a single operator.", cta: "View workflow", href: "/for-managers", featured: false },
             ].map((p) => (
@@ -407,7 +407,7 @@ export default function MarketingHome() {
             Answer 3 quick questions. Get a step-by-step plan and finish your first task today.
           </p>
           <div className="mt-8 flex flex-col items-center gap-4">
-            <ButtonLink href="/quiz" size="lg" variant="gold">
+            <ButtonLink href="/intake" size="lg" variant="gold">
               Start free — get your artist plan
             </ButtonLink>
             <Link href="/login" className="text-sm font-semibold text-[#e9e4da] underline underline-offset-4 hover:text-white">

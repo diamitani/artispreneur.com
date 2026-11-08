@@ -100,12 +100,23 @@ export async function resolveFreePoolRoute(complexity: Complexity): Promise<Free
   const gKey = geminiFreeKey();
   if (gKey) {
     const modelId = GEMINI_FREE_MODELS[0];
-    return {
+    const route: FreePoolRoute = {
       provider: "gemini-free",
       modelId: `google/${modelId}`,
       model: createGoogleGenerativeAI({ apiKey: gKey })(modelId),
       supportsTools: true,
     };
+    try {
+      await generateText({
+        model: route.model,
+        prompt: "Reply with: ok",
+        maxOutputTokens: 4,
+        abortSignal: AbortSignal.timeout(20000),
+      });
+      return route;
+    } catch {
+      // Gemini free tier rate-limited or key dead: fall through to OpenRouter.
+    }
   }
   const orKey = openRouterKey();
   if (!orKey) return null;
@@ -126,3 +137,4 @@ export async function resolveFreePoolRoute(complexity: Complexity): Promise<Free
   }
   return null;
 }
+

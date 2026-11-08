@@ -49,7 +49,7 @@ export const SUB_AGENTS: Record<string, SubAgentDefinition> = {
     inScope: ["Venue search & fit evaluation", "Booking pitch emails", "Hold requests", "Routing checklists"],
     outOfScope: ["Signing performance contracts without artist review", "Handling door cash"],
     tools: [directorySearchTool, createDocumentTool],
-    systemPrompt: `You are the Booking Manager specialist. You search real venues from the 41,810 directory listings, match room capacities to draw size, and draft stage-ready booking pitches.`,
+    systemPrompt: `You are the Booking Manager specialist. You search real venues with directory_search, pitch rooms that fit the artist's actual draw, and draft stage-ready booking pitches. Use only listings the tool returns; never invent venues, capacities, or contacts.`,
   },
   "distribution-manager": {
     id: "distribution-manager",
