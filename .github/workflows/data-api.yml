@@ -1,0 +1,31 @@
+name: Data API (Cloudflare Worker)
+# Checks apps/data-api without changing the main CI. No deploy happens here:
+# production deploys wait for Patrick (see apps/data-api/README.md).
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+jobs:
+  data-api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/data-api/package-lock.json
+      # Root install: the Worker reuses lib/ (skills catalog, agents, verification).
+      - run: npm ci
+      - run: npm ci
+        working-directory: apps/data-api
+      - run: npm run typecheck
+        working-directory: apps/data-api
+      - run: npm test
+        working-directory: apps/data-api
+      # Bundles exactly as Cloudflare would, without deploying.
+      - run: npm run build:check
+        working-directory: apps/data-api
