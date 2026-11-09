@@ -3,15 +3,33 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Terms of Sale",
   description:
-    "Artispreneur Terms of Sale: what you're buying (digital AI-powered artist services), account terms, acceptable use, and the limits of what we promise.",
+    "Artispreneur Terms of Sale from Diamitani Industries: plans and pricing (Free, All-Access $20/mo, Pro $200/mo, Label $25/seat/mo on waitlist), MCP and API key rules, acceptable use, and liability limits.",
 };
 
 const SECTIONS: Array<{ heading: string; body: string[] }> = [
   {
+    heading: "Who we are",
+    body: [
+      "Artispreneur is operated by Diamitani Industries. Artispreneur is its music business name. These terms cover the Artispreneur platform: the website, the skills marketplace, the agents, the EPK builder, the Vault, the directory, the Academy, and the MCP server that connects Artispreneur to Meta Muse and other AI apps.",
+      "Questions about these terms: email support@artispreneur.com.",
+      "This page is a plain-language summary of the terms. It is a standard legal page, not legal advice.",
+    ],
+  },
+  {
     heading: "What you're buying",
     body: [
       "Artispreneur's Artist Shop skills are free for signed-in members: guided runs of our services (EPKs, bios, release plans, royalty registration help, and similar). What you receive is a digital deliverable produced with you in your workspace: documents, plans, registrations-in-progress, and structured data. Nothing physical is shipped, and no government filing is ever submitted on your behalf: business filings are always reviewed and submitted by you.",
-      "All-Access and Pro are monthly subscriptions that renew each month until you cancel. All-Access adds a 5x token budget for AI runs, the 78K-contact directory with CSV export, and the full Academy. Pro includes everything in All-Access, plus higher limits (20x token capacity, up from 5x on All-Access), priority processing and expanded allowances. Label is planned, not available for purchase yet. When it launches, Label will add a multi-artist roster dashboard, team seats, and consolidated royalty analytics, billed per artist seat per month.",
+      "Plans: Free costs $0. All-Access is $20 per month. Pro is $200 per month. Label is $25 per artist seat per month, and it is on a waitlist until roster features ship: you cannot buy it yet.",
+      "All-Access and Pro are monthly subscriptions that renew each month until you cancel. All-Access adds a 5x token budget for AI runs, the 78K-contact directory with CSV export, and the full Academy. Pro includes everything in All-Access, plus higher limits (20x token capacity, up from 5x on All-Access), priority processing and expanded allowances. When Label launches, it will add a multi-artist roster dashboard, team seats, and consolidated royalty analytics, billed per artist seat per month.",
+    ],
+  },
+  {
+    heading: "MCP server and API keys",
+    body: [
+      "Paid plans include access to the Artispreneur MCP server, which lets Meta Muse and other AI apps use your skills and agents. Access uses an API key tied to your account. Free accounts can use the free-taste skills through the MCP server within the free allowance. Paid skills need the matching paid plan.",
+      "Keep your key private. Do not share it, post it, or resell access to it. Anyone with your key can use your plan, and usage under your key counts against your account.",
+      "We may revoke a key that is shared, resold, or used to abuse the service, and we may suspend the account behind it. If your key leaks, tell us at support@artispreneur.com and we will replace it.",
+      "The MCP server is a read-and-build service for your own work. Do not use it to scrape the catalog, overload the platform, or access skills your plan does not include.",
     ],
   },
   {
@@ -37,6 +55,13 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
     ],
   },
   {
+    heading: "Intellectual property",
+    body: [
+      "What you make with the service is yours: your songs, lyrics, bios, EPKs, contracts, and plans belong to you.",
+      "What makes the service is ours: the Artispreneur platform, its skills, agents, prompts, models, and software belong to Diamitani Industries and are proprietary. Do not copy, resell, or redistribute them, and do not use them to build a competing service.",
+    ],
+  },
+  {
     heading: "Payments",
     body: [
       "Payments are processed by Stripe. We never see or store your card number. Prices are in US dollars and shown before you pay; taxes may apply depending on where you live.",
@@ -58,9 +83,15 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
     ],
   },
   {
+    heading: "Governing law",
+    body: [
+      "These terms are governed by the laws of Illinois, without regard to conflict-of-law rules. If we cannot resolve a dispute directly, it will be resolved under Illinois law in a court of competent jurisdiction in Illinois.",
+    ],
+  },
+  {
     heading: "Contact",
     body: [
-      "Questions about these terms, your purchase, or your account: reach us through the workspace or the contact details on the site, and a human will get back to you.",
+      "Questions about these terms, your purchase, or your account: email support@artispreneur.com, and a human will get back to you.",
     ],
   },
 ];
@@ -74,7 +105,7 @@ export default function TermsPage() {
       <h1 className="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">
         Terms of Sale
       </h1>
-      <p className="mt-3 text-sm text-ink-faint">Last updated: October 2026</p>
+      <p className="mt-3 text-sm text-ink-faint">Last updated: November 2026</p>
       <p className="mt-4 leading-relaxed text-ink-soft">
         Plain-English terms for buying services and subscriptions from
         Artispreneur. If any part of this conflicts with what a button said at

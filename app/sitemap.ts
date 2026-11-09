@@ -38,6 +38,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/legal/terms",
     "/legal/privacy",
     "/legal/refunds",
+    "/terms",
+    "/privacy",
   ].map((path) => ({
     url: `${base}${path}`,
     lastModified: now,

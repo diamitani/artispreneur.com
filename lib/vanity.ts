@@ -25,15 +25,15 @@
 /** Top-level route segments that a vanity slug may never shadow. */
 export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   // App tree roots and infrastructure
-  "api", "app", "auth", "admin", "connect", "economy", "go", "mcp", "ref",
+  "api", "app", "auth", "admin", "connect", "dev-preview", "economy", "go", "mcp", "ref",
   "epk", "_next", "static", "public", "seo", "settings", "news", "learn",
   // Marketing routes (app/(marketing) children)
   "academy", "artist", "artists", "audit", "billing", "blog", "contracts",
   "daily", "developers", "directory", "first-session", "for-managers",
   "free", "free-ai-key", "intake", "label", "label-os", "legal", "login",
   "marketplace", "mission", "oauth", "official", "points-and-referrals",
-  "pricing", "prompts", "quiz", "recover", "resources", "royalty-check",
-  "services", "signup", "split-sheets", "start", "support", "tools",
+  "pricing", "privacy", "prompts", "quiz", "recover", "resources", "royalty-check",
+  "services", "signup", "split-sheets", "start", "support", "terms", "tools",
   "worth",
 ]);
 

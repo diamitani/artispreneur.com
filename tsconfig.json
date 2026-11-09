@@ -32,6 +32,7 @@
     "agents/agents",
     "artispreneur-epk-agent",
     "paperclip-master",
-    "cloudflare"
+    "cloudflare",
+    "apps"
   ]
 }
