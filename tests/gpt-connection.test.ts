@@ -119,8 +119,9 @@ test("RPC lists the readiness tool and calls it", async () => {
 });
 test("RPC rejects extra data without echoing it", async () => {
   const call = await (await handlePublicMcp(request("tools/call", { name: "check_release_readiness", arguments: { ...ready, token: "private" } }))).json();
-  assert.equal(call.error.code, -32602);
-  assert.doesNotMatch(JSON.stringify(call), /private/);
+  // Invalid arguments are a tool execution error (MCP 2025-11-25), still without echoing the extra field or value.
+  assert.equal(call.result.isError, true);
+  assert.doesNotMatch(JSON.stringify(call), /private|token/);
 });
 test("non-allowed browser Origin is denied", async () => {
   const req = request("tools/list");

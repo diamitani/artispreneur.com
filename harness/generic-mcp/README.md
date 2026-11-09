@@ -34,11 +34,16 @@ specific bridge exists or is needed.
 
 ## What you get
 
+- `plan_release`: dated release checklist counted back from a release date, with lead-time warnings
+- `find_skills`: search the public artist skills by a plain-language need
+- `get_epk_outline`: EPK section order, required content and a fill-in scaffold for one audience
 - `check_release_readiness`: six checkpoint release check with next actions
+- `get_pricing`: current Artispreneur plans and prices
 - `list_desks`: the public artist desks and starter prompts
 - `list_skills`: allowlisted public artist skills, optionally by desk
 - `get_skill`: one skill guide, instructions only, nothing executes
 - `get_desk_prompt`: one desk starter prompt by index
+- MCP prompts: every desk starter, for clients that show prompts as commands
 
 ## Limits
 

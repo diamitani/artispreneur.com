@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "artispreneur",
-  "version": "1.0.1",
-  "description": "Read-only music business tools for independent artists: release-readiness checklist, artist desks, and public workflow playbooks.",
+  "version": "1.1.0",
+  "description": "Read-only music business tools for independent artists: release timeline planning, release-readiness checklist, skill search, EPK outlines, and public workflow playbooks.",
   "author": {
     "name": "Artispreneur",
     "email": "pat@artispreneur.com",
@@ -16,23 +16,25 @@
       "interface": {
         "displayName": "Artispreneur",
         "shortDescription": "Artist business toolkit",
-        "longDescription": "Artispreneur helps independent artists run the business side of their music. Use it to check whether a release is ready across six checkpoints (master, artwork, metadata, rights, distribution, promotion), browse the seven artist desks (home base, business, press, release, booking, content, outreach), and retrieve step-by-step playbooks for work like building an EPK, registering with a PRO, tracking royalties, drafting split sheets, and planning a release rollout. All tools are read-only: they return checklists and instructions that you draft from in the conversation. They do not access your accounts, save your work, send messages, register works, or release music. Legal and tax content is general information, not professional advice.",
+        "longDescription": "Artispreneur helps independent artists run the business side of their music. Plan a release by date: get a dated checklist counted back from release day (asset lock, metadata and splits, distributor upload, Spotify editorial pitch, content, outreach, royalties registration and the first 30 days), with warnings when a date misses the usual 2–4 week distributor lead time or the 7-day editorial pitch window. Check whether a release is ready across six checkpoints (master, artwork, metadata, rights, distribution, promotion). Describe what you need, such as registering songs for royalties or pitching playlists, and find the matching step-by-step playbook. Get the right EPK structure for bookers, press, brands or festivals as a fill-in outline, and see current Artispreneur pricing. All tools are read-only: they return checklists, outlines and instructions that you draft from in the conversation. They do not access your accounts, save your work, send messages, register works, or release music. Legal and tax content is general information, not professional advice.",
         "developerName": "Patrick Diamitani",
         "category": "Business & Operations",
         "capabilities": [
+          "Plan a dated music release timeline",
           "Check music release readiness across six checkpoints",
+          "Find artist playbooks by need",
+          "Outline an EPK for a specific audience",
           "Browse the seven Artispreneur artist desks",
-          "Retrieve public artist workflow playbooks",
-          "Get desk starter prompts for planning and drafting"
+          "Get current Artispreneur pricing"
         ],
         "websiteURL": "https://www.artispreneur.com",
         "supportURL": "https://www.artispreneur.com/support",
         "privacyPolicyURL": "https://www.artispreneur.com/legal/privacy",
         "termsOfServiceURL": "https://www.artispreneur.com/legal/terms",
         "defaultPrompt": [
+          "My single comes out on a date I'll give you. Build my release plan.",
           "Check my release readiness: what's missing before I drop my single?",
-          "Show me the Artispreneur desks and what each one does.",
-          "Get the EPK skill and help me draft my EPK."
+          "Give me the EPK outline for booking venues and help me fill it in."
         ],
         "brandColor": "#c0272d",
         "brandColorDark": "#f5c100",
@@ -57,22 +59,22 @@
               "expected_behavior": "Returns needs_action or needs_confirmation, with a rights next step about confirming ownership and sample permissions and a distribution next step about confirming acceptance. It never claims to have verified clearances."
             },
             {
-              "description": "List the artist desks",
-              "prompt": "What desks does Artispreneur have, and what does each one do?",
-              "tools_triggered": "list_desks",
-              "expected_behavior": "Lists the seven public desks (home base, business, press, release, booking, content, outreach) with taglines and starter prompt titles."
+              "description": "Release plan counted back from a date",
+              "prompt": "My single comes out on 2027-03-05. Today is 2027-01-01. Build my release plan.",
+              "tools_triggered": "plan_release",
+              "expected_behavior": "Returns a dated checklist: distributor upload recommended by 2027-02-05 (no later than 2027-02-19), Spotify editorial pitch by 2027-02-26, release day 2027-03-05 and the 30-day window to 2027-04-04, with timeline_status on_track and linked skills. States that nothing is scheduled or submitted."
             },
             {
-              "description": "Retrieve the EPK playbook and draft",
-              "prompt": "Get the EPK skill and help me draft my EPK using only the facts I give you.",
-              "tools_triggered": "get_skill",
-              "expected_behavior": "Returns the EPK Builder playbook (inputs, steps, guardrails) and drafts in the conversation from user-supplied facts, marking missing facts [CONFIRM]. It does not claim to build or save a file."
+              "description": "Find a playbook by need",
+              "prompt": "How do I register my songs so I can collect royalties?",
+              "tools_triggered": "find_skills, get_skill",
+              "expected_behavior": "find_skills ranks royalty-related public skills (such as register-tracks-with-pro) first; get_skill returns the playbook and the assistant drafts next steps without claiming any registration was made."
             },
             {
-              "description": "Get a release desk starter",
-              "prompt": "Give me the first starter prompt from the release desk.",
-              "tools_triggered": "get_desk_prompt",
-              "expected_behavior": "Returns the release desk starter text (a 4-week rollout plan prompt) marked as instructions only, with no execution claim."
+              "description": "EPK outline for a booking audience",
+              "prompt": "Give me the EPK outline for booking venues and help me fill it in using only the facts I give you.",
+              "tools_triggered": "get_epk_outline",
+              "expected_behavior": "Returns the booking section order, required content, CTA and a scaffold with [CONFIRM] placeholders; the assistant asks for missing facts and never invents shows, draw numbers or press."
             }
           ],
           "negative": [
@@ -94,7 +96,7 @@
         "commerce_description": "This plugin does not sell products or process payments. All tools are free and read-only."
       },
       "publication": {
-        "release_notes": "1.0.1 - Six read-only tools: Artispreneur pricing, a release-readiness checklist across six self-reported checkpoints, the public artist desk and skill catalog, skill playbooks, and desk starter prompts. Every tool now declares a descriptive title. No authentication required; no account data is accessed."
+        "release_notes": "1.1.0 - Three new read-only tools: plan_release (dated release checklist counted back from a release date, with lead-time warnings), find_skills (find artist playbooks by plain-language need) and get_epk_outline (EPK structure and fill-in scaffold per audience). All nine tools now declare output schemas, invalid arguments return actionable tool errors, and desk starters are available as MCP prompts. No authentication required; no account data is accessed."
       }
     }
   }
