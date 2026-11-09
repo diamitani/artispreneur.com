@@ -62,6 +62,7 @@ export function TryArtie() {
       const decoder = new TextDecoder();
       let buffer = "";
       let acc = "";
+      let streamError = "";
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
@@ -73,7 +74,14 @@ export function TryArtie() {
           const payload = line.slice(5).trim();
           if (!payload || payload === "[DONE]") continue;
           try {
-            const part = JSON.parse(payload) as { type?: string; delta?: string };
+            const part = JSON.parse(payload) as { type?: string; delta?: string; errorText?: string };
+            if (part.type === "error") {
+              streamError =
+                typeof part.errorText === "string" && part.errorText
+                  ? part.errorText
+                  : "The free trial model hit an error.";
+              continue;
+            }
             if (part.type === "text-delta" && typeof part.delta === "string") {
               acc += part.delta;
               const snapshot = acc;
@@ -84,8 +92,19 @@ export function TryArtie() {
           }
         }
       }
-      if (!acc.trim()) {
-        setMessages([...next, { role: "assistant", content: "I could not produce an answer that time. Try rephrasing the question." }]);
+      if (streamError || !acc.trim()) {
+        // The server refunds failed trial messages, so do not spend the
+        // client-side counter either; say so honestly with the next step.
+        setMessages([
+          ...next,
+          {
+            role: "assistant",
+            content:
+              (streamError || "The trial could not answer just now.") +
+              " This one did not count against your 3 free messages. Try again in a moment, or create a free account: 20 free messages a day, no card needed.",
+          },
+        ]);
+        return;
       }
       setLeft((prev) => (prev === null ? 2 : Math.max(0, prev - 1)));
       void fetch("/api/events", {
@@ -189,3 +208,4 @@ export function TryArtie() {
     </div>
   );
 }
+

@@ -66,10 +66,10 @@ export const PUBLIC_TOOLS = [
       }, required: ["rubric_version", "status", "ready_count", "total_count", "checks", "limitations"],
     },
   },
-  { name: "list_desks", description: "List public artist desks and numbered starter prompts. No account data.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
-  { name: "list_skills", description: "List the allowlisted public artist skills, optionally by desk. Not workforce role packs.", inputSchema: { type: "object", properties: { desk: { type: "string", enum: [...DESK_KINDS] } }, additionalProperties: false } },
-  { name: "get_skill", description: "Retrieve a public skill's draft-first instructions and guardrails. Does not execute it, spend credits or save anything.", inputSchema: { type: "object", properties: { slug: { type: "string", minLength: 1, maxLength: 100 } }, required: ["slug"], additionalProperties: false } },
-  { name: "get_desk_prompt", description: "Retrieve an artist desk starter by its zero-based index for drafting in this conversation. Does not run the desk.", inputSchema: { type: "object", properties: { desk: { type: "string", enum: [...DESK_KINDS] }, starter_index: { type: "integer", minimum: 0, maximum: 20 } }, required: ["desk", "starter_index"], additionalProperties: false } },
+  { name: "list_desks", title: "List artist desks", description: "List public artist desks and numbered starter prompts. No account data.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+  { name: "list_skills", title: "List public artist skills", description: "List the allowlisted public artist skills, optionally by desk. Not workforce role packs.", inputSchema: { type: "object", properties: { desk: { type: "string", enum: [...DESK_KINDS] } }, additionalProperties: false } },
+  { name: "get_skill", title: "Get artist skill playbook", description: "Retrieve a public skill's draft-first instructions and guardrails. Does not execute it, spend credits or save anything.", inputSchema: { type: "object", properties: { slug: { type: "string", minLength: 1, maxLength: 100 } }, required: ["slug"], additionalProperties: false } },
+  { name: "get_desk_prompt", title: "Get desk starter prompt", description: "Retrieve an artist desk starter by its zero-based index for drafting in this conversation. Does not run the desk.", inputSchema: { type: "object", properties: { desk: { type: "string", enum: [...DESK_KINDS] }, starter_index: { type: "integer", minimum: 0, maximum: 20 } }, required: ["desk", "starter_index"], additionalProperties: false } },
 ].map((tool) => ({
   ...tool, annotations,
   securitySchemes: [{ type: "noauth" }],
@@ -195,7 +195,7 @@ function allowedOrigin(req: Request) {
   const origin = req.headers.get("origin");
   if (!origin) return true; // Non-browser remote clients do not send Origin.
   const own = new URL(req.url).origin;
-  return [own, "https://www.artispreneur.com", "https://artispreneur.com", "https://chatgpt.com"].includes(origin);
+  return [own, "https://www.artispreneur.com", "https://artispreneur.com", "https://chatgpt.com", "https://claude.ai", "https://claude.com"].includes(origin);
 }
 /** Stateless JSON-only subset of Streamable HTTP; no session storage or SSE. */
 export async function handlePublicMcp(req: Request): Promise<Response> {

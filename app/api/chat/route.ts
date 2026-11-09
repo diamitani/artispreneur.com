@@ -280,7 +280,12 @@ export async function POST(req: NextRequest) {
           await refundAnonTrial(anonId);
         },
       });
-      return trialResult.toUIMessageStreamResponse();
+      return trialResult.toUIMessageStreamResponse({
+        onError: (error) => {
+          console.error("anon trial stream error", error);
+          return "The free trial model hit an error. Try again in a moment.";
+        },
+      });
     } catch {
       await refundAnonTrial(anonId);
       return NextResponse.json({ error: "The trial could not answer just now. Try again in a moment." }, { status: 502 });
@@ -696,3 +701,4 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     );
   }
 }
+

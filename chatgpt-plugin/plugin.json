@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "artispreneur",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Read-only music business tools for independent artists: release-readiness checklist, artist desks, and public workflow playbooks.",
   "author": {
     "name": "Artispreneur",
@@ -94,7 +94,7 @@
         "commerce_description": "This plugin does not sell products or process payments. All tools are free and read-only."
       },
       "publication": {
-        "release_notes": "1.0.0 - Initial directory submission. Five read-only tools: a release-readiness checklist across six self-reported checkpoints, the public artist desk and skill catalog, and desk starter prompts. No authentication required; no account data is accessed."
+        "release_notes": "1.0.1 - Six read-only tools: Artispreneur pricing, a release-readiness checklist across six self-reported checkpoints, the public artist desk and skill catalog, skill playbooks, and desk starter prompts. Every tool now declares a descriptive title. No authentication required; no account data is accessed."
       }
     }
   }
