@@ -1,18 +1,50 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { PUBLIC_TOOLS, PUBLIC_SKILL_SLUGS, callPublicTool, handlePublicMcp } from "../lib/mcp/public";
+import { PUBLIC_TOOLS, PUBLIC_SKILL_SLUGS, SERVER_VERSION, callPublicTool, getPublicPrompt, handlePublicMcp, listPublicPrompts } from "../lib/mcp/public";
+import { DESK_PROMPTS, planRelease, searchTerms } from "../lib/mcp/public-outcomes";
+import { EPK_VARIANT_IDS, EPK_VARIANTS } from "../lib/epk/variants";
+import { DESKS, DESK_KINDS } from "../lib/desks/config";
 import { getSkills } from "../lib/skills/catalog";
 
 function request(body: unknown, headers: Record<string, string> = {}, method = "POST") {
   return new Request("https://www.artispreneur.com/mcp", { method, headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...headers }, ...(method === "POST" ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {}) });
 }
 const rpc = (method: string, params?: unknown) => ({ jsonrpc: "2.0", id: 1, method, ...(params ? { params } : {}) });
-test("six read-only tools, never account or execution tools", () => {
-  assert.deepEqual(PUBLIC_TOOLS.map((t) => t.name), ["get_pricing", "check_release_readiness", "list_desks", "list_skills", "get_skill", "get_desk_prompt"]);
+/** Successful tool result: asserts no error and returns structuredContent. */
+function sc(r: ReturnType<typeof callPublicTool>): Record<string, any> {
+  assert.equal(r.isError, false, r.content[0].text);
+  return r.structuredContent as Record<string, any>;
+}
+/** Minimal JSON Schema check for the subset used by PUBLIC_TOOLS output schemas. */
+function conforms(value: unknown, schema: any, path = "$"): string[] {
+  const errs: string[] = [];
+  const types = schema.type === undefined ? [] : Array.isArray(schema.type) ? schema.type : [schema.type];
+  const typeOf = (v: unknown) => v === null ? "null" : Array.isArray(v) ? "array" : Number.isInteger(v) ? "integer" : typeof v;
+  const t = typeOf(value);
+  if (types.length && !types.some((x: string) => x === t || (x === "number" && t === "integer"))) return [`${path}: expected ${types.join("|")}, got ${t}`];
+  if (schema.enum && !schema.enum.includes(value)) errs.push(`${path}: not in enum`);
+  if ("const" in schema && schema.const !== value) errs.push(`${path}: const mismatch`);
+  if (t === "object" && schema.properties) {
+    const o = value as Record<string, unknown>;
+    for (const k of schema.required ?? []) if (!(k in o)) errs.push(`${path}.${k}: required`);
+    for (const [k, v] of Object.entries(o)) {
+      if (schema.properties[k]) errs.push(...conforms(v, schema.properties[k], `${path}.${k}`));
+      else if (schema.additionalProperties === false) errs.push(`${path}.${k}: not allowed`);
+    }
+  }
+  if (t === "array" && schema.items) (value as unknown[]).forEach((v, i) => errs.push(...conforms(v, schema.items, `${path}[${i}]`)));
+  return errs;
+}
+const ALL_TOOLS = ["get_pricing", "check_release_readiness", "list_desks", "list_skills", "get_skill", "get_desk_prompt", "plan_release", "find_skills", "get_epk_outline"];
+test("nine read-only tools, never account or execution tools", () => {
+  assert.deepEqual(PUBLIC_TOOLS.map((t) => t.name), ALL_TOOLS);
   for (const t of PUBLIC_TOOLS) assert.equal(t.annotations.readOnlyHint, true);
-  const source = readFileSync(new URL("../lib/mcp/public.ts", import.meta.url), "utf8");
-  assert.doesNotMatch(source, /from ["'].*(?:supabase|workforce|agents\/|harness|gpt\/auth)/);
+  for (const file of ["../lib/mcp/public.ts", "../lib/mcp/public-outcomes.ts", "../lib/epk/variants.ts"]) {
+    const source = readFileSync(new URL(file, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /from ["'].*(?:supabase|workforce|agents\/|harness|gpt\/auth|directory|desks\/server|fetch|stripe)/, file);
+    assert.doesNotMatch(source, /\bfetch\(|process\.env/, file);
+  }
 });
 test("every public tool keeps a descriptive title and full read-only annotations", async () => {
   const titles = Object.fromEntries(PUBLIC_TOOLS.map((t) => [t.name, (t as { title?: string }).title]));
@@ -23,6 +55,9 @@ test("every public tool keeps a descriptive title and full read-only annotations
     list_skills: "List public artist skills",
     get_skill: "Get artist skill playbook",
     get_desk_prompt: "Get desk starter prompt",
+    plan_release: "Plan a music release timeline",
+    find_skills: "Find artist skills for a need",
+    get_epk_outline: "Get EPK outline for an audience",
   });
   for (const t of PUBLIC_TOOLS) {
     assert.deepEqual(t.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }, t.name);
@@ -31,7 +66,7 @@ test("every public tool keeps a descriptive title and full read-only annotations
   }
   const listed = (await (await handlePublicMcp(request(rpc("tools/list")))).json()).result.tools as { name: string; title?: string }[];
   const expected = new Map(PUBLIC_TOOLS.map((t) => [t.name, (t as { title?: string }).title]));
-  assert.equal(listed.length, 6);
+  assert.equal(listed.length, 9);
   for (const t of listed) assert.equal(t.title, expected.get(t.name), t.name);
 });
 test("origin allowlist admits only exact first-party client origins", async () => {
@@ -44,43 +79,44 @@ test("origin allowlist admits only exact first-party client origins", async () =
 });
 test("get_pricing returns the 2026-10-28 ladder and no superseded figure", () => {
   const r = callPublicTool("get_pricing", {});
-  assert.equal(r.isError, false);
-  const tiers = r.structuredContent.tiers as { slug: string; price: string; billing: string; availability: string }[];
+  const out = sc(r);
+  const tiers = out.tiers as { slug: string; price: string; billing: string; availability: string }[];
   assert.deepEqual(tiers.map((t) => [t.slug, t.price, t.billing, t.availability]), [
     ["free", "$0", "forever", "available"],
     ["all_access", "$20", "monthly", "available"],
     ["pro", "$200", "monthly", "available"],
     ["label", "$25", "monthly, per seat", "planned"],
   ]);
-  assert.equal(r.structuredContent.canonical_page, "/pricing");
-  const proTier = (r.structuredContent.tiers as { slug: string; note: string }[]).find((t) => t.slug === "pro");
+  assert.equal(out.canonical_page, "/pricing");
+  const proTier = (out.tiers as { slug: string; note: string }[]).find((t) => t.slug === "pro");
   assert.match(proTier?.note ?? "", /20x token capacity/);
-  const blob = JSON.stringify(r.structuredContent);
+  const blob = JSON.stringify(out);
   for (const stale of ["$99", "$96.45", "9.99", "annual"]) assert.ok(!blob.includes(stale), stale);
   assert.match(blob, /waitlist only/);
-  assert.deepEqual(JSON.parse(r.content[0].text), r.structuredContent);
-  assert.throws(() => callPublicTool("get_pricing", { tier: "all_access" }));
+  assert.deepEqual(JSON.parse(r.content[0].text), out);
+  assert.equal(callPublicTool("get_pricing", { tier: "all_access" }).isError, true);
 });
 test("allowlist consists of actual public shop skills; every tool returns real catalog content", () => {
   const catalog = getSkills();
   for (const slug of PUBLIC_SKILL_SLUGS) {
     const actual = catalog.find((s) => s.slug === slug);
     assert.ok(actual, slug);
-    const r = callPublicTool("get_skill", { slug });
-    assert.equal(r.structuredContent.playbook, actual.playbook);
-    assert.equal(r.structuredContent.execution, "instructions_only");
-    assert.match(String(r.structuredContent.outside_app), /No tool executes/);
+    const r = sc(callPublicTool("get_skill", { slug }));
+    assert.equal(r.playbook, actual.playbook);
+    assert.equal(r.execution, "instructions_only");
+    assert.match(String(r.outside_app), /No tool executes/);
   }
-  const desks = callPublicTool("list_desks", {}).structuredContent.desks as { kind: string; starters: { index: number }[] }[];
+  const desks = sc(callPublicTool("list_desks", {})).desks as { kind: string; starters: { index: number }[] }[];
   assert.equal(desks.length, 7);
-  for (const d of desks) for (const starter of d.starters) assert.ok(callPublicTool("get_desk_prompt", { desk: d.kind, starter_index: starter.index }).structuredContent.prompt);
-  const press = callPublicTool("list_skills", { desk: "press" }).structuredContent.skills as { desk: string }[];
+  for (const d of desks) for (const starter of d.starters) assert.ok(sc(callPublicTool("get_desk_prompt", { desk: d.kind, starter_index: starter.index })).prompt);
+  const press = sc(callPublicTool("list_skills", { desk: "press" })).skills as { desk: string }[];
   assert.ok(press.length); assert.ok(press.every((s) => s.desk === "press"));
 });
 test("unknown roles, paths, account fields and invalid indices never return private data", () => {
   for (const slug of ["../../agents", "label-workforce", "__proto__"]) assert.equal(callPublicTool("get_skill", { slug }).isError, true);
-  assert.throws(() => callPublicTool("get_skill", { slug: "artist-profile", user_id: "victim" }));
-  assert.throws(() => callPublicTool("get_desk_prompt", { desk: "press", starter_index: -1 }));
+  const extra = callPublicTool("get_skill", { slug: "artist-profile", user_id: "victim" });
+  assert.equal(extra.isError, true); assert.doesNotMatch(extra.content[0].text, /victim/); assert.deepEqual(Object.keys(extra.structuredContent), ["error", "issues"]);
+  assert.equal(callPublicTool("get_desk_prompt", { desk: "press", starter_index: -1 }).isError, true);
   assert.throws(() => callPublicTool("run_desk", {}));
   assert.throws(() => callPublicTool("__proto__", {}));
   assert.equal(callPublicTool("get_desk_prompt", { desk: "press", starter_index: 20 }).isError, true);
@@ -91,7 +127,7 @@ test("initialize, notification, ping, list and call are valid MCP JSON responses
   assert.equal(init.headers.get("mcp-session-id"), null);
   assert.equal((await handlePublicMcp(request({ jsonrpc: "2.0", method: "notifications/initialized" }))).status, 202);
   assert.deepEqual((await (await handlePublicMcp(request(rpc("ping")))).json()).result, {});
-  assert.equal((await (await handlePublicMcp(request(rpc("tools/list")))).json()).result.tools.length, 6);
+  assert.equal((await (await handlePublicMcp(request(rpc("tools/list")))).json()).result.tools.length, 9);
   const call = await (await handlePublicMcp(request(rpc("tools/call", { name: "get_skill", arguments: { slug: "create-an-epk" } })))).json();
   assert.equal(call.result.structuredContent.slug, "create-an-epk");
   assert.deepEqual(JSON.parse(call.result.content[0].text), call.result.structuredContent);
@@ -114,4 +150,158 @@ test("bounded rate guard returns 429 on a burst", async () => {
   let last = 0;
   for (let i = 0; i < 61; i++) last = (await handlePublicMcp(request(rpc("ping"), { "x-vercel-forwarded-for": "192.0.2.11" }))).status;
   assert.equal(last, 429);
+});
+test("every successful tool result conforms to its declared outputSchema", () => {
+  const samples: Record<string, unknown[]> = {
+    get_pricing: [{}],
+    check_release_readiness: [{ master: "ready", artwork: "missing", metadata: "unknown", rights: "ready", distribution: "ready", promotion: "ready" }],
+    list_desks: [{}],
+    list_skills: [{}, { desk: "release" }],
+    get_skill: PUBLIC_SKILL_SLUGS.map((slug) => ({ slug })),
+    get_desk_prompt: [{ desk: "release", starter_index: 0 }],
+    plan_release: [{ release_date: "2027-03-05", as_of: "2027-01-01" }, { release_date: "2027-01-05", as_of: "2027-01-01" }],
+    find_skills: [{ need: "register my songs for royalties" }, { need: "zzqx nothing" }],
+    get_epk_outline: EPK_VARIANT_IDS.map((audience) => ({ audience })),
+  };
+  for (const tool of PUBLIC_TOOLS) {
+    assert.ok(tool.outputSchema, `${tool.name} has outputSchema`);
+    assert.ok(samples[tool.name]?.length, `${tool.name} has samples`);
+    for (const args of samples[tool.name]) {
+      const out = sc(callPublicTool(tool.name, args));
+      assert.deepEqual(conforms(out, tool.outputSchema), [], `${tool.name} ${JSON.stringify(args)}`);
+    }
+  }
+});
+test("invalid arguments are tool execution errors with field-level, non-echoing feedback", async () => {
+  const r = callPublicTool("plan_release", { release_date: "03/05/2027" });
+  assert.equal(r.isError, true);
+  const body = JSON.parse(r.content[0].text);
+  assert.match(body.error, /Invalid arguments for plan_release/);
+  assert.deepEqual(body.issues.map((i: { path: string }) => i.path), ["release_date"]);
+  const over = JSON.parse(callPublicTool("find_skills", { need: "x".repeat(201) }).content[0].text);
+  assert.equal(over.issues[0].path, "need");
+  assert.doesNotMatch(JSON.stringify(over), /xxxxxxxx/);
+  const viaRpc = await (await handlePublicMcp(request(rpc("tools/call", { name: "get_epk_outline", arguments: { audience: "label" } }), { "x-vercel-forwarded-for": "192.0.2.31" }))).json();
+  assert.equal(viaRpc.result.isError, true);
+  assert.equal(viaRpc.error, undefined);
+});
+test("plan_release counts back from the release date using the playbook lead times", () => {
+  const p = sc(callPublicTool("plan_release", { release_date: "2027-03-05", as_of: "2027-01-01" }));
+  assert.equal(p.days_until_release, 63);
+  assert.equal(p.timeline_status, "on_track");
+  assert.deepEqual(p.warnings, []);
+  const due = Object.fromEntries(p.milestones.map((m: { key: string; due_date: string | null }) => [m.key, m.due_date]));
+  assert.equal(due.distributor_upload, "2027-02-05"); // 28 days before
+  assert.equal(due.editorial_pitch, "2027-02-26"); // 7 days before
+  assert.equal(due.release_day, "2027-03-05");
+  assert.equal(due.post_release, "2027-04-04"); // 30 days after
+  assert.equal(due.pre_save, null);
+  const upload = p.milestones.find((m: { key: string }) => m.key === "distributor_upload");
+  assert.match(upload.timing, /no later than 14 days \(2027-02-19\)/);
+  for (const m of p.milestones) for (const slug of m.skills) assert.ok(PUBLIC_SKILL_SLUGS.includes(slug), `${m.key} -> ${slug}`);
+  assert.match(p.lead_time_basis, /2–4 weeks/);
+  assert.match(p.limitations, /nothing is scheduled, saved or submitted/);
+
+  const tight = sc(callPublicTool("plan_release", { release_date: "2027-01-21", as_of: "2027-01-01" }));
+  assert.equal(tight.timeline_status, "tight"); assert.equal(tight.warnings.length, 1);
+  const risky = sc(callPublicTool("plan_release", { release_date: "2027-01-05", as_of: "2027-01-01" }));
+  assert.equal(risky.timeline_status, "at_risk"); assert.equal(risky.warnings.length, 2);
+  assert.equal(risky.milestones.find((m: { key: string }) => m.key === "distributor_upload").status, "passed");
+  const editorialDue = sc(callPublicTool("plan_release", { release_date: "2027-01-12", as_of: "2027-01-01" })).milestones.find((m: { key: string }) => m.key === "editorial_pitch");
+  assert.equal(editorialDue.status, "due_soon");
+
+  for (const [args, msg] of [
+    [{ release_date: "2027-02-30", as_of: "2027-01-01" }, /real calendar date/],
+    [{ release_date: "2026-12-01", as_of: "2027-01-01" }, /before as_of/],
+    [{ release_date: "2030-01-01", as_of: "2027-01-01" }, /two years/],
+    [{ release_date: "2027-03-05", as_of: "2027-13-01" }, /as_of/],
+  ] as const) {
+    const r = callPublicTool("plan_release", args);
+    assert.equal(r.isError, true); assert.match(r.content[0].text, msg);
+  }
+  const today = planRelease({ release_date: "2027-06-01" }, Date.parse("2027-05-01T15:30:00Z"));
+  assert.ok(!("error" in today)); assert.equal((today as { as_of: string }).as_of, "2027-05-01");
+});
+test("find_skills ranks real public skills by need and never returns non-public skills", () => {
+  const royalties = sc(callPublicTool("find_skills", { need: "How do I register my songs to collect royalties?" }));
+  assert.ok(royalties.results.length >= 1 && royalties.results.length <= 5);
+  const slugs = royalties.results.map((r: { slug: string }) => r.slug);
+  assert.ok(slugs.some((s: string) => /pro|royalt/.test(s)), slugs.join(","));
+  for (const r of royalties.results) {
+    assert.ok(PUBLIC_SKILL_SLUGS.includes(r.slug));
+    assert.ok(r.matched_terms.length > 0);
+    assert.equal(r.starter, getSkills().find((s) => s.slug === r.slug)?.starter);
+  }
+  const scores = royalties.results.map((r: { score: number }) => r.score);
+  assert.deepEqual(scores, [...scores].sort((a, b) => b - a));
+  assert.match(royalties.next_step, /get_skill/);
+  const epk = sc(callPublicTool("find_skills", { need: "press kit EPK for bookers", limit: 3 }));
+  assert.equal(epk.results[0].slug, "create-an-epk");
+  assert.ok(epk.results.length <= 3);
+  const press = sc(callPublicTool("find_skills", { need: "write a bio", desk: "press" }));
+  assert.ok(press.results.every((r: { desk: string }) => r.desk === "press"));
+  const none = sc(callPublicTool("find_skills", { need: "zzqx qwvv" }));
+  assert.deepEqual(none.results, []); assert.match(none.next_step, /list_skills/);
+  assert.deepEqual(searchTerms("Pitching my songs to the playlists"), ["pitch", "song", "playlist"]);
+  assert.equal(callPublicTool("find_skills", { need: "ab" }).isError, true);
+  assert.equal(callPublicTool("find_skills", { need: "epk", limit: 11 }).isError, true);
+});
+test("get_epk_outline returns the in-app EPK variant spec plus a [CONFIRM] scaffold", () => {
+  for (const audience of EPK_VARIANT_IDS) {
+    const o = sc(callPublicTool("get_epk_outline", { audience }));
+    const spec = EPK_VARIANTS[audience];
+    assert.deepEqual(o.ordered_sections, [...spec.ordered_sections]);
+    assert.deepEqual(o.required_content, [...spec.required_content]);
+    assert.equal(o.cta, spec.cta);
+    for (const section of spec.ordered_sections) assert.ok(o.scaffold_markdown.includes(`## ${section}`), section);
+    assert.match(o.scaffold_markdown, /\[CONFIRM: artist name\]/);
+    assert.doesNotMatch(o.scaffold_markdown, /\d{3,}/); // no invented figures
+    assert.deepEqual(o.bio_word_targets, { short: 50, standard: 150, long: 300 });
+    assert.deepEqual(o.storyline_beats.map((b: { beat: string }) => b.beat), ["Origin", "Contrast", "Proof", "Mission"]);
+    assert.ok(o.claims_needing_sources.includes("stream count"));
+    for (const slug of o.related_skills) assert.ok(PUBLIC_SKILL_SLUGS.includes(slug));
+  }
+  assert.equal(callPublicTool("get_epk_outline", { audience: "label" }).isError, true);
+});
+test("prompts capability exposes every desk starter verbatim", async () => {
+  const init = await (await handlePublicMcp(request(rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "t", version: "1" } }), { "x-vercel-forwarded-for": "192.0.2.41" }))).json();
+  assert.deepEqual(init.result.capabilities, { tools: { listChanged: false }, prompts: { listChanged: false } });
+  assert.equal(init.result.serverInfo.version, SERVER_VERSION);
+  const total = DESK_KINDS.reduce((n, k) => n + DESKS[k].starters.length, 0);
+  const listed = (await (await handlePublicMcp(request(rpc("prompts/list"), { "x-vercel-forwarded-for": "192.0.2.41" }))).json()).result.prompts;
+  assert.equal(listed.length, total);
+  assert.deepEqual(listed, listPublicPrompts());
+  assert.equal(new Set(listed.map((p: { name: string }) => p.name)).size, total);
+  for (const p of DESK_PROMPTS) {
+    const got = getPublicPrompt(p.name);
+    assert.ok(got);
+    assert.equal(got.messages[0].role, "user");
+    assert.ok(got.messages[0].content.text.startsWith(DESKS[p.desk].starters[p.index].prompt));
+  }
+  const viaRpc = await (await handlePublicMcp(request(rpc("prompts/get", { name: "release-plan-my-next-release" }), { "x-vercel-forwarded-for": "192.0.2.41" }))).json();
+  assert.match(viaRpc.result.messages[0].content.text, /release rollout plan/);
+  const missing = await (await handlePublicMcp(request(rpc("prompts/get", { name: "nope" }), { "x-vercel-forwarded-for": "192.0.2.41" }))).json();
+  assert.equal(missing.error.code, -32602);
+  const cursor = await (await handlePublicMcp(request(rpc("prompts/list", { cursor: "x" }), { "x-vercel-forwarded-for": "192.0.2.41" }))).json();
+  assert.equal(cursor.error.code, -32602);
+});
+test("ChatGPT plugin review cases reference real tools and match live tool output", () => {
+  const manifest = JSON.parse(readFileSync(new URL("../chatgpt-plugin/plugin.json", import.meta.url), "utf8"));
+  const cases = manifest.extensions["com.openai"].review.test_cases;
+  assert.equal(cases.positive.length, 5); assert.equal(cases.negative.length, 3);
+  const names = new Set(PUBLIC_TOOLS.map((t) => t.name));
+  for (const c of cases.positive) for (const t of c.tools_triggered.split(",").map((x: string) => x.trim())) assert.ok(names.has(t), t);
+  const royalties = sc(callPublicTool("find_skills", { need: "How do I register my songs so I can collect royalties?" }));
+  assert.equal(royalties.results[0].slug, "register-tracks-with-pro");
+  assert.equal(sc(callPublicTool("find_skills", { need: "set up an LLC for my music business" })).results[0].slug, "create-llc");
+  const plan = sc(callPublicTool("plan_release", { release_date: "2027-03-05", as_of: "2027-01-01" }));
+  const planCase = cases.positive.find((c: { tools_triggered: string }) => c.tools_triggered === "plan_release");
+  for (const m of plan.milestones) if (["distributor_upload", "editorial_pitch", "release_day", "post_release"].includes(m.key)) assert.ok(planCase.expected_behavior.includes(m.due_date), m.key);
+  const booking = sc(callPublicTool("get_epk_outline", { audience: "booking" }));
+  assert.ok(booking.ordered_sections.length > 0);
+});
+test("unexpected fields are rejected without echoing their names or values", () => {
+  const r = callPublicTool("find_skills", { need: "epk", password: "hunter2" });
+  assert.equal(r.isError, true);
+  assert.doesNotMatch(JSON.stringify(r), /password|hunter2/);
 });

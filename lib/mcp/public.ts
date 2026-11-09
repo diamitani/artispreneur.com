@@ -1,11 +1,14 @@
 /** Public, read-only MCP. Deliberately has no auth, DB, AI or workforce imports. */
 import { DESKS, DESK_KINDS, type DeskKind } from "@/lib/desks/config";
 import { getSkills } from "@/lib/skills/catalog";
+import { EPK_VARIANT_IDS, type EpkVariant } from "@/lib/epk/variants";
+import { DESK_PROMPTS, epkOutline, findSkills, planRelease } from "./public-outcomes";
 import { z } from "zod";
 
 export const PROTOCOL_VERSIONS = ["2025-03-26", "2025-06-18", "2025-11-25"] as const;
 const MAX_BODY_BYTES = 16_384;
-const DRAFT_NOTE = "Return a draft in the conversation using supplied facts only. Mark missing facts [CONFIRM]. Do not call app-only tools, access accounts, save, send, publish, file, sign or pay. Catalog tools retrieve instructions only; the release-readiness tool computes a self-reported checklist, not a launch approval. No tool executes a skill or builds an artifact. Legal and tax content is general information for professional review.";
+const DRAFT_NOTE = "Return a draft in the conversation using supplied facts only. Mark missing facts [CONFIRM]. Do not call app-only tools, access accounts, save, send, publish, file, sign or pay. Catalog tools retrieve instructions only; planning tools (release readiness, release plan, EPK outline) compute checklists from what the artist supplies, not approvals. No tool executes a skill or builds an artifact. Legal and tax content is general information for professional review.";
+export const SERVER_VERSION = "1.2.0";
 /**
  * Pricing ladder (Patrick, 2026-10-28). Static on purpose: this public
  * server has no DB, Stripe, or product-catalog imports, so it cannot read
@@ -24,14 +27,16 @@ export const PRICING_LADDER = {
   ],
 } as const;
 const desk = z.enum(DESK_KINDS);
+const status3 = z.enum(["ready", "missing", "unknown"]);
 const readinessSchema = z.object({
-  master: z.enum(["ready", "missing", "unknown"]),
-  artwork: z.enum(["ready", "missing", "unknown"]),
-  metadata: z.enum(["ready", "missing", "unknown"]),
-  rights: z.enum(["ready", "missing", "unknown"]),
-  distribution: z.enum(["ready", "missing", "unknown"]),
-  promotion: z.enum(["ready", "missing", "unknown"]),
+  master: status3,
+  artwork: status3,
+  metadata: status3,
+  rights: status3,
+  distribution: status3,
+  promotion: status3,
 }).strict();
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
 const schemas = {
   get_pricing: z.object({}).strict(),
   check_release_readiness: readinessSchema,
@@ -39,37 +44,105 @@ const schemas = {
   list_skills: z.object({ desk: desk.optional() }).strict(),
   get_skill: z.object({ slug: z.string().min(1).max(100) }).strict(),
   get_desk_prompt: z.object({ desk, starter_index: z.number().int().min(0).max(20) }).strict(),
+  find_skills: z.object({ need: z.string().trim().min(3).max(200), desk: desk.optional(), limit: z.number().int().min(1).max(10).optional() }).strict(),
+  plan_release: z.object({ release_date: isoDate, as_of: isoDate.optional() }).strict(),
+  get_epk_outline: z.object({ audience: z.enum(EPK_VARIANT_IDS as [EpkVariant, ...EpkVariant[]]) }).strict(),
 };
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+
+/* JSON Schema helpers for inputSchema/outputSchema. */
+const str = { type: "string" } as const;
+const int = { type: "integer" } as const;
+const strArr = { type: "array", items: str } as const;
+const obj = (properties: Record<string, unknown>, required = Object.keys(properties)) => ({ type: "object", additionalProperties: false, properties, required });
+const deskEnum = { type: "string", enum: [...DESK_KINDS] };
+const skillSummary = obj({ slug: str, name: str, desk: str, category: str, tagline: str });
+const starterFields = { title: str, prompt: str, execution: { type: "string", const: "instructions_only" }, outside_app: str };
+
 export const PUBLIC_TOOLS = [
-  { name: "get_pricing", title: "Artispreneur pricing", description: "Current Artispreneur subscription pricing. Free is $0 forever. All-Access is $20 per month, billed monthly. Pro is $200 per month, billed monthly, and includes everything in All-Access, plus 20x token capacity, priority processing and expanded allowances. Label is planned and waitlist only at $25 per seat per month, billed monthly, and is not available for purchase. See /pricing for current access.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+  {
+    name: "get_pricing", title: "Artispreneur pricing",
+    description: "Current Artispreneur subscription pricing. Use when someone asks what Artispreneur costs or which plans exist. Free is $0 forever. All-Access is $20 per month, billed monthly. Pro is $200 per month, billed monthly, and includes everything in All-Access, plus 20x token capacity, priority processing and expanded allowances. Label is planned and waitlist only at $25 per seat per month, billed monthly, and is not available for purchase. See /pricing for current access.",
+    inputSchema: obj({}),
+    outputSchema: obj({ currency: str, canonical_page: str, tiers: { type: "array", items: { type: "object", additionalProperties: true, properties: { slug: str, name: str, price: str, billing: str, availability: str, note: str }, required: ["slug", "name", "price", "billing", "availability", "note"] } } }),
+  },
   {
     name: "check_release_readiness",
     title: "Check music release readiness",
-    description: "Evaluate six artist-supplied release checkpoints using Artispreneur's fixed checklist. Returns missing and unconfirmed steps with next actions. Does not verify rights, contact a distributor, save data or schedule a release. Use unknown rather than infer a status; do not send names, audio, contracts or account credentials.",
-    inputSchema: {
-      type: "object", additionalProperties: false,
-      properties: Object.fromEntries(["master", "artwork", "metadata", "rights", "distribution", "promotion"].map((key) => [key, { type: "string", enum: ["ready", "missing", "unknown"] }])),
-      required: ["master", "artwork", "metadata", "rights", "distribution", "promotion"],
-    },
-    outputSchema: {
-      type: "object", additionalProperties: false,
-      properties: {
-        rubric_version: { type: "string" },
-        status: { type: "string", enum: ["checklist_complete", "needs_action", "needs_confirmation"] },
-        ready_count: { type: "integer", minimum: 0, maximum: 6 },
-        total_count: { type: "integer", const: 6 },
-        checks: { type: "array", items: { type: "object", additionalProperties: false, properties: {
-          key: { type: "string" }, status: { type: "string", enum: ["ready", "missing", "unknown"] }, next_action: { type: "string" },
-        }, required: ["key", "status", "next_action"] } },
-        limitations: { type: "string" },
-      }, required: ["rubric_version", "status", "ready_count", "total_count", "checks", "limitations"],
-    },
+    description: "Evaluate six artist-supplied release checkpoints using Artispreneur's fixed checklist. Use when an artist asks whether a release is ready. Returns missing and unconfirmed steps with next actions. Does not verify rights, contact a distributor, save data or schedule a release. Use unknown rather than infer a status; do not send names, audio, contracts or account credentials.",
+    inputSchema: obj(Object.fromEntries(["master", "artwork", "metadata", "rights", "distribution", "promotion"].map((key) => [key, { type: "string", enum: ["ready", "missing", "unknown"] }]))),
+    outputSchema: obj({
+      rubric_version: str,
+      status: { type: "string", enum: ["checklist_complete", "needs_action", "needs_confirmation"] },
+      ready_count: { type: "integer", minimum: 0, maximum: 6 },
+      total_count: { type: "integer", const: 6 },
+      checks: { type: "array", items: obj({ key: str, status: { type: "string", enum: ["ready", "missing", "unknown"] }, next_action: str }) },
+      limitations: str,
+    }),
   },
-  { name: "list_desks", title: "List artist desks", description: "List public artist desks and numbered starter prompts. No account data.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
-  { name: "list_skills", title: "List public artist skills", description: "List the allowlisted public artist skills, optionally by desk. Not workforce role packs.", inputSchema: { type: "object", properties: { desk: { type: "string", enum: [...DESK_KINDS] } }, additionalProperties: false } },
-  { name: "get_skill", title: "Get artist skill playbook", description: "Retrieve a public skill's draft-first instructions and guardrails. Does not execute it, spend credits or save anything.", inputSchema: { type: "object", properties: { slug: { type: "string", minLength: 1, maxLength: 100 } }, required: ["slug"], additionalProperties: false } },
-  { name: "get_desk_prompt", title: "Get desk starter prompt", description: "Retrieve an artist desk starter by its zero-based index for drafting in this conversation. Does not run the desk.", inputSchema: { type: "object", properties: { desk: { type: "string", enum: [...DESK_KINDS] }, starter_index: { type: "integer", minimum: 0, maximum: 20 } }, required: ["desk", "starter_index"], additionalProperties: false } },
+  {
+    name: "list_desks", title: "List artist desks",
+    description: "List the seven public Artispreneur artist desks (home base, business, press, release, booking, content, outreach) with taglines and numbered starter prompts. No account data.",
+    inputSchema: obj({}),
+    outputSchema: obj({ desks: { type: "array", items: obj({ kind: str, name: str, tagline: str, starters: { type: "array", items: obj({ index: int, title: str }) } }) } }),
+  },
+  {
+    name: "list_skills", title: "List public artist skills",
+    description: "List all allowlisted public artist skills, optionally by desk. Use find_skills instead when the artist describes a specific need. Not workforce role packs.",
+    inputSchema: obj({ desk: deskEnum }, []),
+    outputSchema: obj({ skills: { type: "array", items: skillSummary } }),
+  },
+  {
+    name: "get_skill", title: "Get artist skill playbook",
+    description: "Retrieve a public skill's inputs, steps, guardrails and draft-first playbook by slug (from find_skills or list_skills). Does not execute it, spend credits or save anything.",
+    inputSchema: obj({ slug: { type: "string", minLength: 1, maxLength: 100 } }),
+    outputSchema: obj({ slug: str, name: str, desk: str, inputs: strArr, deliverables: strArr, steps: strArr, guardrails: strArr, playbook: str, starter: str, execution: { type: "string", const: "instructions_only" }, outside_app: str }),
+  },
+  {
+    name: "get_desk_prompt", title: "Get desk starter prompt",
+    description: "Retrieve an artist desk starter by its zero-based index (from list_desks) for drafting in this conversation. Does not run the desk.",
+    inputSchema: obj({ desk: deskEnum, starter_index: { type: "integer", minimum: 0, maximum: 20 } }),
+    outputSchema: obj({ desk: str, ...starterFields }),
+  },
+  {
+    name: "plan_release", title: "Plan a music release timeline",
+    description: "Build a dated release checklist counted back from a release date: asset lock, metadata and splits, distributor upload, Spotify editorial pitch, pre-save, content, outreach, royalties registration, release day and the first 30 days. Use when an artist has a release date (or wants one checked). Flags dates that miss the 2–4 week distributor lead time or the 7-day editorial pitch window. Each step links public skills for get_skill. Send only dates; nothing is scheduled or submitted.",
+    inputSchema: obj({
+      release_date: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "Planned release date, YYYY-MM-DD." },
+      as_of: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "Optional planning date, YYYY-MM-DD. Defaults to today (UTC)." },
+    }, ["release_date"]),
+    outputSchema: obj({
+      release_date: str, as_of: str, days_until_release: int,
+      timeline_status: { type: "string", enum: ["on_track", "tight", "at_risk"] },
+      milestones: { type: "array", items: obj({ key: str, title: str, due_date: { type: ["string", "null"] }, status: { type: "string", enum: ["upcoming", "due_soon", "passed", "undated"] }, timing: str, action: str, skills: strArr }) },
+      warnings: strArr, lead_time_basis: str, limitations: str,
+    }),
+  },
+  {
+    name: "find_skills", title: "Find artist skills for a need",
+    description: "Search Artispreneur's public artist skills by a plain-language need, such as 'register my songs for royalties', 'pitch playlists' or 'set up an LLC'. Use this before list_skills when the artist describes a goal. Returns ranked matches with deliverables and a starter prompt; then call get_skill. Do not include personal details in the query.",
+    inputSchema: obj({
+      need: { type: "string", minLength: 3, maxLength: 200, description: "What the artist wants to get done." },
+      desk: { ...deskEnum, description: "Optional desk filter." },
+      limit: { type: "integer", minimum: 1, maximum: 10, description: "Maximum results (default 5)." },
+    }, ["need"]),
+    outputSchema: obj({
+      query_terms: strArr,
+      results: { type: "array", items: obj({ slug: str, name: str, desk: str, category: str, tagline: str, typical_minutes: { type: "number" }, deliverables: strArr, starter: str, score: int, matched_terms: strArr }) },
+      next_step: str,
+    }),
+  },
+  {
+    name: "get_epk_outline", title: "Get EPK outline for an audience",
+    description: "Return the Artispreneur EPK structure for one audience (general, booking, partnerships, festival, release_campaign): ordered sections, required content, call to action, storyline beats, bio word targets, claims that need sources, and a fill-in markdown scaffold. Use before drafting an EPK in the conversation. Facts come only from the artist; nothing is built or saved.",
+    inputSchema: obj({ audience: { type: "string", enum: [...EPK_VARIANT_IDS], description: "Who the EPK is for." } }),
+    outputSchema: obj({
+      audience: str, label: str, ordered_sections: strArr, required_content: strArr, cta: str, constraints: str,
+      storyline_beats: { type: "array", items: obj({ beat: str, needs: str }) },
+      bio_word_targets: obj({ short: int, standard: int, long: int }),
+      claims_needing_sources: strArr, claim_policy: str, scaffold_markdown: str, related_skills: strArr, next_step: str,
+    }),
+  },
 ].map((tool) => ({
   ...tool, annotations,
   securitySchemes: [{ type: "noauth" }],
@@ -155,12 +228,33 @@ function publicSkills() { return getSkills().filter((s) => PUBLIC_SKILL_SLUGS.in
 function toolResult(value: Record<string, unknown>, isError = false) {
   return { content: [{ type: "text", text: JSON.stringify(value) }], structuredContent: value, isError };
 }
+/**
+ * Tool execution error (MCP 2025-11-25): actionable feedback the model can use to retry.
+ * structuredContent carries { error, issues? } for existing in-repo consumers (account MCP,
+ * data API); clients do not validate outputSchema against isError results.
+ */
+function toolError(message: string, issues?: { path: string; message: string }[]) {
+  return toolResult(issues?.length ? { error: message, issues } : { error: message }, true);
+}
+export class UnknownToolError extends Error {}
 export function callPublicTool(name: string, args: unknown) {
-  if (!Object.prototype.hasOwnProperty.call(schemas, name)) throw new Error("Unknown tool");
+  if (!Object.prototype.hasOwnProperty.call(schemas, name)) throw new UnknownToolError("Unknown tool");
   const parsed = schemas[name as keyof typeof schemas].safeParse(args ?? {});
-  if (!parsed.success) throw new Error("Invalid tool arguments");
+  if (!parsed.success) {
+    return toolError(`Invalid arguments for ${name}. Fix the listed fields and retry.`, parsed.error.issues.slice(0, 10).map((i) => ({ path: i.path.join(".") || "(root)", message: i.code === "unrecognized_keys" ? "Unexpected field. Send only the documented arguments." : i.message })));
+  }
   if (name === "get_pricing") return toolResult({ currency: PRICING_LADDER.currency, canonical_page: PRICING_LADDER.canonical_page, tiers: PRICING_LADDER.tiers });
   if (name === "check_release_readiness") return toolResult(checkReleaseReadiness(parsed.data));
+  if (name === "plan_release") {
+    const plan = planRelease(parsed.data as { release_date: string; as_of?: string });
+    if ("error" in plan && typeof plan.error === "string") return toolError(plan.error);
+    return toolResult(plan as Record<string, unknown>);
+  }
+  if (name === "find_skills") {
+    const a = parsed.data as { need: string; desk?: DeskKind; limit?: number };
+    return toolResult(findSkills(publicSkills(), a.need, { desk: a.desk, limit: a.limit ?? 5 }));
+  }
+  if (name === "get_epk_outline") return toolResult(epkOutline((parsed.data as { audience: EpkVariant }).audience));
   if (name === "list_desks") return toolResult({ desks: DESK_KINDS.map((kind) => ({ kind, name: DESKS[kind].name, tagline: DESKS[kind].tagline, starters: DESKS[kind].starters.map((s, index) => ({ index, title: s.title })) })) });
   if (name === "list_skills") {
     const filter = (parsed.data as { desk?: DeskKind }).desk;
@@ -168,13 +262,22 @@ export function callPublicTool(name: string, args: unknown) {
   }
   if (name === "get_skill") {
     const s = publicSkills().find((s) => s.slug === (parsed.data as { slug: string }).slug);
-    if (!s) return toolResult({ error: "Public skill not found. Use list_skills for supported slugs." }, true);
+    if (!s) return toolError("Public skill not found. Use find_skills or list_skills for supported slugs.");
     return toolResult({ slug: s.slug, name: s.name, desk: s.desk, inputs: s.inputs, deliverables: s.deliverables, steps: s.steps, guardrails: s.guardrails, playbook: s.playbook, starter: s.starter, execution: "instructions_only", outside_app: DRAFT_NOTE });
   }
   const a = parsed.data as { desk: DeskKind; starter_index: number };
   const starter = DESKS[a.desk].starters[a.starter_index];
-  if (!starter) return toolResult({ error: "Starter not found. Use list_desks for available indices." }, true);
-  return toolResult({ desk: a.desk, ...starter, execution: "instructions_only", outside_app: DRAFT_NOTE });
+  if (!starter) return toolError(`Starter not found. The ${a.desk} desk has starters 0-${DESKS[a.desk].starters.length - 1}; use list_desks.`);
+  return toolResult({ desk: a.desk, title: starter.title, prompt: starter.prompt, execution: "instructions_only", outside_app: DRAFT_NOTE });
+}
+/** MCP prompts: the public desk starters, usable as slash commands in clients that support prompts. */
+export function listPublicPrompts() {
+  return DESK_PROMPTS.map(({ name, title, description }) => ({ name, title, description }));
+}
+export function getPublicPrompt(name: string) {
+  const p = DESK_PROMPTS.find((x) => x.name === name);
+  if (!p) return null;
+  return { description: p.description, messages: [{ role: "user", content: { type: "text", text: `${p.text}\n\n${DRAFT_NOTE}` } }] };
 }
 // Per-instance abuse guard, not a substitute for Vercel Firewall rate rules.
 const buckets = new Map<string, { count: number; expires: number }>();
@@ -236,7 +339,7 @@ export async function handlePublicMcp(req: Request): Promise<Response> {
     const p = z.object({ protocolVersion: z.string(), capabilities: z.record(z.string(), z.unknown()), clientInfo: z.object({ name: z.string(), version: z.string() }).passthrough() }).passthrough().safeParse(m.params);
     if (!p.success) return rpcError(m.id, -32602, "Invalid initialization parameters");
     const protocolVersion = PROTOCOL_VERSIONS.find((v) => v === p.data.protocolVersion) ?? "2025-11-25";
-    return json({ jsonrpc: "2.0", id: m.id, result: { protocolVersion, capabilities: { tools: { listChanged: false } }, serverInfo: { name: "artispreneur-public", version: "1.1.0" }, instructions: DRAFT_NOTE } });
+    return json({ jsonrpc: "2.0", id: m.id, result: { protocolVersion, capabilities: { tools: { listChanged: false }, prompts: { listChanged: false } }, serverInfo: { name: "artispreneur-public", title: "Artispreneur", version: SERVER_VERSION }, instructions: DRAFT_NOTE } });
   }
   if (m.method === "ping") return json({ jsonrpc: "2.0", id: m.id, result: {} });
   if (m.method === "tools/list") {
@@ -247,7 +350,18 @@ export async function handlePublicMcp(req: Request): Promise<Response> {
     const p = z.object({ name: z.string(), arguments: z.unknown().optional(), _meta: z.record(z.string(), z.unknown()).optional() }).strict().safeParse(m.params);
     if (!p.success) return rpcError(m.id, -32602, "Invalid tool call");
     try { return json({ jsonrpc: "2.0", id: m.id, result: callPublicTool(p.data.name, p.data.arguments) }); }
-    catch { return rpcError(m.id, -32602, "Unknown tool or invalid arguments"); }
+    catch (e) { return rpcError(m.id, -32602, e instanceof UnknownToolError ? `Unknown tool: use tools/list` : "Tool call failed"); }
+  }
+  if (m.method === "prompts/list") {
+    if (m.params?.cursor !== undefined) return rpcError(m.id, -32602, "No pagination cursor supported");
+    return json({ jsonrpc: "2.0", id: m.id, result: { prompts: listPublicPrompts() } });
+  }
+  if (m.method === "prompts/get") {
+    const p = z.object({ name: z.string().max(100), arguments: z.record(z.string(), z.string()).optional(), _meta: z.record(z.string(), z.unknown()).optional() }).strict().safeParse(m.params);
+    if (!p.success) return rpcError(m.id, -32602, "Invalid prompt request");
+    const prompt = getPublicPrompt(p.data.name);
+    if (!prompt) return rpcError(m.id, -32602, "Prompt not found: use prompts/list");
+    return json({ jsonrpc: "2.0", id: m.id, result: prompt });
   }
   return rpcError(m.id, -32601, "Method not found");
 }
