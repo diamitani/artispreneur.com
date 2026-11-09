@@ -1,0 +1,28 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "pipeline",
+  "execution": "specified-not-executed",
+  "description": "The multi-stage pipeline this agent's old orchestrator named. The old code only flipped a status flag; no stage did any work. It is kept as a specification for a future executable workflow.",
+  "stages": [
+    {
+      "id": "discover_narrative",
+      "description": "discover narrative"
+    },
+    {
+      "id": "craft_positioning",
+      "description": "craft positioning"
+    },
+    {
+      "id": "design_visual_system",
+      "description": "design visual system"
+    },
+    {
+      "id": "create_brand_assets",
+      "description": "create brand assets"
+    },
+    {
+      "id": "audit_design_taste",
+      "description": "audit design taste"
+    }
+  ]
+}

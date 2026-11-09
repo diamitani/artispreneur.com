@@ -1,0 +1,40 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "marketing-manager",
+      "when": "Day-to-day release campaign execution"
+    },
+    {
+      "to": "digital-marketing-manager",
+      "when": "Digital and social channel strategy and paid media"
+    },
+    {
+      "to": "creator-viral-marketer",
+      "when": "Creator and influencer campaigns for a priority single"
+    },
+    {
+      "to": "publicist",
+      "when": "Press and media campaigns"
+    },
+    {
+      "to": "radio-promoter",
+      "when": "Radio campaigns"
+    },
+    {
+      "to": "international-marketing-manager",
+      "when": "Rolling a campaign out to other countries"
+    },
+    {
+      "to": "catalog-marketing-manager",
+      "when": "Older releases, anniversaries and catalog growth"
+    },
+    {
+      "to": "creative-director",
+      "when": "Visual identity, artwork and creative direction"
+    }
+  ]
+}

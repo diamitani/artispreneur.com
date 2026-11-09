@@ -1,0 +1,6 @@
+# Copy to .dev.vars for `wrangler dev`. Never commit real values.
+CF_AIG_TOKEN=
+AGENTS_TICKET_SECRET=
+CF_ACCOUNT_ID=
+# Optional: a local mock gateway for offline development.
+# AI_GATEWAY_BASE_URL=http://127.0.0.1:8799

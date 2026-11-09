@@ -1,0 +1,28 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "merch-brand-manager",
+      "when": "Product line planning with the artist"
+    },
+    {
+      "to": "fan-crm-manager",
+      "when": "Email/SMS promotion of drops"
+    },
+    {
+      "to": "physical-supply-chain-manager",
+      "when": "Inventory and fulfillment"
+    },
+    {
+      "to": "creative-director",
+      "when": "Store design"
+    },
+    {
+      "to": "label-finance-manager",
+      "when": "Margin and P&L"
+    }
+  ]
+}

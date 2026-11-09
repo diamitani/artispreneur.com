@@ -1,0 +1,20 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "release-operations-manager",
+      "when": "Manufacturing timelines vs. release dates"
+    },
+    {
+      "to": "d2c-ecommerce-manager",
+      "when": "Stock levels for drops"
+    },
+    {
+      "to": "label-finance-manager",
+      "when": "Inventory valuation and freight costs"
+    }
+  ]
+}

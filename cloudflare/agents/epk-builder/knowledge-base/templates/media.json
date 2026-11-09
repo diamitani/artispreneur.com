@@ -1,0 +1,17 @@
+{
+  "name": "EPK Media",
+  "purpose": "Help journalists quickly research and contact artist",
+  "sections": [
+    "hero",
+    "bio",
+    "current release",
+    "press quotes",
+    "media assets",
+    "press contact"
+  ],
+  "emphasis": [
+    "narrative",
+    "news hook",
+    "download assets"
+  ]
+}

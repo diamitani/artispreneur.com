@@ -1,0 +1,28 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "pipeline",
+  "execution": "specified-not-executed",
+  "description": "The multi-stage pipeline this agent's old orchestrator named. The old code only flipped a status flag; no stage did any work. It is kept as a specification for a future executable workflow.",
+  "stages": [
+    {
+      "id": "benchmark_career_stage",
+      "description": "benchmark career stage"
+    },
+    {
+      "id": "diagnose_bottlenecks",
+      "description": "diagnose bottlenecks"
+    },
+    {
+      "id": "formulate_roadmap",
+      "description": "formulate roadmap"
+    },
+    {
+      "id": "draft_business_plan",
+      "description": "draft business plan"
+    },
+    {
+      "id": "commit_weekly_wins",
+      "description": "commit weekly wins"
+    }
+  ]
+}

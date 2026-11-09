@@ -1,0 +1,20 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "physical-supply-chain-manager",
+      "when": "Warehouse receiving and inventory"
+    },
+    {
+      "to": "label-finance-manager",
+      "when": "Vendor payments"
+    },
+    {
+      "to": "merch-brand-manager",
+      "when": "Design or quantity changes"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "marketing-manager",
+      "when": "Aligning radio dates with the campaign"
+    },
+    {
+      "to": "release-operations-manager",
+      "when": "Radio edits and clean versions"
+    },
+    {
+      "to": "international-marketing-manager",
+      "when": "International radio partners"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "social-content-creator",
+      "when": "Social cutdowns and adaptations"
+    },
+    {
+      "to": "d2c-ecommerce-manager",
+      "when": "Store and product page design"
+    },
+    {
+      "to": "merch-brand-manager",
+      "when": "Merch artwork"
+    },
+    {
+      "to": "release-operations-manager",
+      "when": "Final artwork delivery specs"
+    }
+  ]
+}

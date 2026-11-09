@@ -1,0 +1,14 @@
+{
+  "schema": "artispreneur.knowledge-base/v1",
+  "agent": "label-assistant",
+  "retrieval": "none",
+  "note": "No retrieval index is deployed in v1, so these documents are catalogued but not injected into prompts. Adding retrieval (Vectorize) is a later, separate step.",
+  "documents": [
+    {
+      "id": "label-operating-structure",
+      "path": "agents/references/label-operations/master-music-label-operating-structure.md",
+      "scope": "shared",
+      "title": "Master doc: how a music label operates"
+    }
+  ]
+}

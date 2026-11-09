@@ -1,0 +1,6 @@
+{
+  "schema": "artispreneur.eval-fixture/v1",
+  "note": "FICTIONAL test fixture used only by evals. It is never shown to artists and never used as product data.",
+  "id": "sample-facts",
+  "text": "Artist name: Luna Ray. Genre: alt-R&B. From Chicago. Debut EP 'Night Shift' (2025). Opened for Jamila Woods at Thalia Hall (Nov 2025). ~18,000 monthly Spotify listeners. Produced by DJ Ro. Influences: SZA, Sade, Frank Ocean."
+}

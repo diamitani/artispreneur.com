@@ -1,0 +1,24 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "label-finance-manager",
+      "when": "Payments, accounts payable and budget questions"
+    },
+    {
+      "to": "business-affairs-manager",
+      "when": "Contract terms or legal questions"
+    },
+    {
+      "to": "release-operations-manager",
+      "when": "Masters and assets are complete and ready for setup"
+    },
+    {
+      "to": "royalty-accountant",
+      "when": "New royalty accounts need to be set up"
+    }
+  ]
+}

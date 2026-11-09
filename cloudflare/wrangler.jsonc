@@ -1,0 +1,32 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "artispreneur-agents",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-30",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Durable Object: one instance per (agent, artist), SQLite-backed.
+  "durable_objects": {
+    "bindings": [{ "name": "ARTISPRENEUR_AGENT", "class_name": "ArtispreneurAgent" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ArtispreneurAgent"] }],
+
+  // Observability contract: contracts/platform-observability.v1.json
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": { "invocation_logs": true },
+    "traces": { "enabled": true }
+  },
+  "analytics_engine_datasets": [{ "binding": "AGENT_EVENTS", "dataset": "artispreneur_agent_events" }],
+
+  // Non-secret config. CF_ACCOUNT_ID must be set before deploy (see DEPLOY.md).
+  "vars": {
+    "CF_ACCOUNT_ID": "",
+    "AI_GATEWAY_ID": "artispreneur-agents",
+    "DEFAULT_MODEL": "anthropic/claude-sonnet-5-5"
+  }
+  // Secrets, set with `wrangler secret put` (never committed):
+  //   CF_AIG_TOKEN          AI Gateway auth token
+  //   AGENTS_TICKET_SECRET  HMAC secret shared with the Artispreneur app
+}

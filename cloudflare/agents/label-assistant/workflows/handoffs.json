@@ -1,0 +1,20 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "label-finance-manager",
+      "when": "Payment delays or budget questions"
+    },
+    {
+      "to": "label-systems-automation",
+      "when": "A repetitive task should be automated"
+    },
+    {
+      "to": "business-affairs-manager",
+      "when": "Contracts that need review"
+    }
+  ]
+}

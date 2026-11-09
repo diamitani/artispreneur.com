@@ -95,3 +95,44 @@ jobs:
 
       - name: Run Playwright smoke tests
         run: npm run test:e2e
+
+  # Cloudflare agents backend (cloudflare/): format validation for all agents,
+  # typecheck, unit tests, offline evals, Workers bundle, and an end-to-end
+  # smoke test on the real Workers runtime (workerd) with a mock AI Gateway.
+  # No Cloudflare credentials needed; nothing is deployed from CI.
+  cloudflare-agents:
+    name: Cloudflare agents (validate → typecheck → tests → evals → bundle → smoke)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: |
+            package-lock.json
+            cloudflare/package-lock.json
+
+      - name: Install root dependencies (shared verification code imports zod)
+        run: npm ci
+
+      - name: Install Worker dependencies
+        run: npm ci
+        working-directory: cloudflare
+
+      - name: Registry fresh, agents valid, typecheck, tests, offline evals
+        run: npm run verify
+        working-directory: cloudflare
+
+      - name: Bundle the Worker (dry run, no deploy)
+        run: npm run deploy:dry-run
+        working-directory: cloudflare
+
+      - name: End-to-end smoke on workerd
+        run: npm run smoke
+        working-directory: cloudflare

@@ -1,0 +1,20 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "business-affairs-manager",
+      "when": "Legal escalation or disputes"
+    },
+    {
+      "to": "youtube-channel-strategist",
+      "when": "YouTube claims strategy"
+    },
+    {
+      "to": "rights-administrator",
+      "when": "Ownership proof"
+    }
+  ]
+}

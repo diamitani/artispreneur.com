@@ -1,0 +1,24 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "sync-licensing-manager",
+      "when": "A sync placement creates a catalog moment"
+    },
+    {
+      "to": "d2c-ecommerce-manager",
+      "when": "Deluxe, vinyl or exclusive catalog products"
+    },
+    {
+      "to": "rights-administrator",
+      "when": "Metadata or rights issues on older releases"
+    },
+    {
+      "to": "data-insights-analyst",
+      "when": "Finding resurging tracks"
+    }
+  ]
+}

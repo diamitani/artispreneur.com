@@ -1,0 +1,32 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "pipeline",
+  "execution": "specified-not-executed",
+  "description": "The multi-stage pipeline this agent's old orchestrator named. The old code only flipped a status flag; no stage did any work. It is kept as a specification for a future executable workflow.",
+  "stages": [
+    {
+      "id": "intake_financials",
+      "description": "intake financials"
+    },
+    {
+      "id": "model_budget",
+      "description": "model budget"
+    },
+    {
+      "id": "audit_royalties",
+      "description": "audit royalties"
+    },
+    {
+      "id": "categorize_expenses",
+      "description": "categorize expenses"
+    },
+    {
+      "id": "calculate_breakeven",
+      "description": "calculate breakeven"
+    },
+    {
+      "id": "apply_disclaimers",
+      "description": "apply disclaimers"
+    }
+  ]
+}

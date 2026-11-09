@@ -1,0 +1,7 @@
+{
+  "schema": "artispreneur.knowledge-base/v1",
+  "agent": "__SLUG__",
+  "retrieval": "none",
+  "note": "No retrieval index is deployed in v1, so documents are catalogued but not injected into prompts.",
+  "documents": []
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "pipeline",
+  "execution": "specified-not-executed",
+  "description": "The multi-stage pipeline this agent's old orchestrator named. The old code only flipped a status flag; no stage did any work. It is kept as a specification for a future executable workflow.",
+  "stages": [
+    {
+      "id": "intake_contract",
+      "description": "intake contract"
+    },
+    {
+      "id": "extract_clauses",
+      "description": "extract clauses"
+    },
+    {
+      "id": "audit_red_flags",
+      "description": "audit red flags"
+    },
+    {
+      "id": "validate_splits",
+      "description": "validate splits"
+    },
+    {
+      "id": "assemble_deliverable",
+      "description": "assemble deliverable"
+    },
+    {
+      "id": "safety_gate",
+      "description": "safety gate"
+    }
+  ]
+}

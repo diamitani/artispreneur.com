@@ -1,0 +1,28 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "pipeline",
+  "execution": "specified-not-executed",
+  "description": "The multi-stage pipeline this agent's old orchestrator named. The old code only flipped a status flag; no stage did any work. It is kept as a specification for a future executable workflow.",
+  "stages": [
+    {
+      "id": "ingest_contacts",
+      "description": "ingest contacts"
+    },
+    {
+      "id": "segment_pipeline",
+      "description": "segment pipeline"
+    },
+    {
+      "id": "establish_cadence",
+      "description": "establish cadence"
+    },
+    {
+      "id": "draft_followups",
+      "description": "draft followups"
+    },
+    {
+      "id": "enforce_compliance",
+      "description": "enforce compliance"
+    }
+  ]
+}

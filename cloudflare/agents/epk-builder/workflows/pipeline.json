@@ -1,0 +1,56 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "pipeline",
+  "execution": "specified-not-executed",
+  "description": "The multi-stage pipeline this agent's old orchestrator named. The old code only flipped a status flag; no stage did any work. It is kept as a specification for a future executable workflow.",
+  "stages": [
+    {
+      "id": "validate_intake",
+      "description": "validate intake"
+    },
+    {
+      "id": "compile_master",
+      "description": "compile master"
+    },
+    {
+      "id": "enrich_music",
+      "description": "enrich music"
+    },
+    {
+      "id": "enrich_social",
+      "description": "enrich social"
+    },
+    {
+      "id": "analyze_links",
+      "description": "analyze links"
+    },
+    {
+      "id": "compile_enhanced",
+      "description": "compile enhanced"
+    },
+    {
+      "id": "build_discography",
+      "description": "build discography"
+    },
+    {
+      "id": "generate_bios",
+      "description": "generate bios"
+    },
+    {
+      "id": "generate_design_system",
+      "description": "generate design system"
+    },
+    {
+      "id": "render_html",
+      "description": "render html"
+    },
+    {
+      "id": "render_pdf",
+      "description": "render pdf"
+    },
+    {
+      "id": "quality_review",
+      "description": "quality review"
+    }
+  ]
+}

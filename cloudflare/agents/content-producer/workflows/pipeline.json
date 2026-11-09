@@ -1,0 +1,28 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "pipeline",
+  "execution": "specified-not-executed",
+  "description": "The multi-stage pipeline this agent's old orchestrator named. The old code only flipped a status flag; no stage did any work. It is kept as a specification for a future executable workflow.",
+  "stages": [
+    {
+      "id": "transcribe_lyrics",
+      "description": "transcribe lyrics"
+    },
+    {
+      "id": "engineer_hooks",
+      "description": "engineer hooks"
+    },
+    {
+      "id": "develop_calendar",
+      "description": "develop calendar"
+    },
+    {
+      "id": "script_treatments",
+      "description": "script treatments"
+    },
+    {
+      "id": "package_social_assets",
+      "description": "package social assets"
+    }
+  ]
+}

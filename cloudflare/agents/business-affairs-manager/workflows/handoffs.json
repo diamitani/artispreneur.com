@@ -1,0 +1,24 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "rights-administrator",
+      "when": "Registering rights after a deal"
+    },
+    {
+      "to": "royalty-accountant",
+      "when": "Royalty terms that affect statements"
+    },
+    {
+      "to": "deal-valuation-analyst",
+      "when": "Deal economics"
+    },
+    {
+      "to": "label-finance-manager",
+      "when": "Payments tied to contracts"
+    }
+  ]
+}

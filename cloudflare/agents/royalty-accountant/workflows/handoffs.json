@@ -1,0 +1,24 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "label-finance-manager",
+      "when": "Accruals, cash for payments and month-end close"
+    },
+    {
+      "to": "business-affairs-manager",
+      "when": "Unclear contract terms"
+    },
+    {
+      "to": "rights-administrator",
+      "when": "Missing registrations or splits"
+    },
+    {
+      "to": "label-distribution-manager",
+      "when": "Problems with distributor reports"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "handoffs",
+  "execution": "specified-not-executed",
+  "description": "Who this agent hands work to and when. The runtime does not route between agents yet; a person carries the handoff.",
+  "handoffs": [
+    {
+      "to": "ar-scout-analyst",
+      "when": "Research and data deep-dives on artists we are tracking"
+    },
+    {
+      "to": "ar-administrator",
+      "when": "Recording budgets, invoices, union paperwork and payments"
+    },
+    {
+      "to": "studio-manager",
+      "when": "Booking sessions and studio logistics"
+    },
+    {
+      "to": "business-affairs-manager",
+      "when": "Deal terms and contracts once a signing is agreed"
+    },
+    {
+      "to": "deal-valuation-analyst",
+      "when": "Modeling what a deal is worth"
+    },
+    {
+      "to": "head-of-marketing",
+      "when": "A finished record ready for a campaign"
+    }
+  ]
+}

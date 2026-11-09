@@ -1,0 +1,50 @@
+{
+  "schema": "artispreneur.observability-base/v1",
+  "version": 1,
+  "service": "artispreneur-agents",
+  "description": "Platform-wide observability contract. Every agent's observability/contract.json extends this and may only tighten SLOs or add optional fields. The runtime refuses to emit anything not declared here.",
+  "trace": {
+    "propagation": "w3c-traceparent",
+    "id_field": "trace_id",
+    "notes": "trace_id comes from an incoming traceparent header, else the Cloudflare cf-ray id, else a generated id. Workers native tracing is enabled in wrangler.jsonc; events carry trace_id so logs join to traces."
+  },
+  "events": [
+    { "name": "agent.run.requested", "level": "info", "required": ["run_id", "agent", "skill", "artist_hash", "trace_id"], "optional": ["goal_chars", "facts_chars"] },
+    { "name": "agent.run.rejected", "level": "warn", "required": ["agent", "reason", "status", "trace_id"], "optional": ["run_id", "skill", "artist_hash"] },
+    { "name": "agent.model.call", "level": "info", "required": ["run_id", "agent", "model", "ok", "latency_ms", "input_chars", "output_chars", "trace_id"], "optional": ["prompt_tokens", "completion_tokens"] },
+    { "name": "agent.run.verified", "level": "info", "required": ["run_id", "agent", "skill", "passed", "failed", "not_run", "trace_id"], "optional": [] },
+    { "name": "agent.run.completed", "level": "info", "required": ["run_id", "agent", "skill", "status", "duration_ms", "trace_id"], "optional": ["model_latency_ms", "prompt_tokens", "completion_tokens", "checks_failed"] },
+    { "name": "agent.run.failed", "level": "error", "required": ["run_id", "agent", "skill", "error_code", "duration_ms", "trace_id"], "optional": ["model_latency_ms"] },
+    { "name": "agent.run.approved", "level": "info", "required": ["run_id", "agent", "trace_id"], "optional": ["artist_hash"] },
+    { "name": "agent.contract.violation", "level": "error", "required": ["agent", "event", "problem"], "optional": ["trace_id"] }
+  ],
+  "rejection_reasons": [
+    "ticket_missing", "ticket_malformed", "ticket_bad_signature", "ticket_expired", "ticket_wrong_agent",
+    "ticket_wrong_scope", "ticket_wrong_subject", "ticket_ttl_too_long", "ticket_replayed",
+    "unknown_agent", "unknown_skill", "skill_not_ready", "facts_required", "bad_request",
+    "run_not_found", "not_approvable", "service_unconfigured"
+  ],
+  "metrics": [
+    {
+      "name": "agent_run",
+      "kind": "analytics-engine",
+      "dataset_binding": "AGENT_EVENTS",
+      "emitted_on": ["agent.run.completed", "agent.run.failed"],
+      "index": "agent",
+      "blobs": ["agent", "skill", "status_or_error", "model", "population"],
+      "doubles": ["duration_ms", "model_latency_ms", "prompt_tokens", "completion_tokens", "checks_failed"],
+      "notes": "Analytics Engine allows one index and a fixed blob/double order, so the order here is the contract: never reorder, only append."
+    }
+  ],
+  "redaction": {
+    "never_emit": ["facts", "draft", "prompt", "system", "goal", "authorization", "ticket", "token", "secret", "email", "artist_id"],
+    "hash": ["artist_id"],
+    "notes": "Lengths and counts are fine. Artist-supplied text, drafts, prompts and credentials never enter logs, metrics or AI Gateway metadata."
+  },
+  "slo_defaults": { "run_p95_ms": 60000, "verification_failure_rate_max": 0.25, "error_rate_max": 0.02 },
+  "alerts": [
+    { "name": "run-error-rate", "when": "errors / runs > slo.error_rate_max over 15m" },
+    { "name": "verification-failure-rate", "when": "verification_failed / runs > slo.verification_failure_rate_max over 1h" },
+    { "name": "contract-violation", "when": "any agent.contract.violation" }
+  ]
+}
