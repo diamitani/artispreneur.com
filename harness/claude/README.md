@@ -1,19 +1,19 @@
 # Artispreneur for Claude
 
-Two ways in, same core. Both are live today; neither needs an Artispreneur
-account for the public tools.
+Three ways in. The public connector and plugins need no Artispreneur account.
 
-## Option 1: Claude custom connector (claude.ai and Claude Desktop)
+## Option 1: Claude connector (claude.ai, Claude Desktop, Cowork)
 
-1. Open Claude Settings, then Connectors.
-2. Choose "Add custom connector".
-3. Name: `Artispreneur`. Remote MCP server URL:
+Artispreneur's public MCP server is listed in Claude's connector directory.
+To add it by URL instead: Settings > Connectors > Add custom connector, name
+`Artispreneur`, URL:
 
-   https://www.artispreneur.com/mcp
+    https://www.artispreneur.com/mcp
 
-4. Save. The five public tools appear: `check_release_readiness`,
-   `list_desks`, `list_skills`, `get_skill`, `get_desk_prompt`.
-   All are read only; the server holds no account data.
+No sign-in. Nine read-only tools: `get_pricing`, `check_release_readiness`,
+`list_desks`, `list_skills`, `get_skill`, `get_desk_prompt`, `plan_release`,
+`find_skills`, `get_epk_outline`, plus the desk starter prompts. The server
+holds no account data and never saves, sends, publishes, files or pays.
 
 ## Option 2: Claude Code
 
@@ -21,27 +21,47 @@ account for the public tools.
 claude mcp add --transport http artispreneur https://www.artispreneur.com/mcp
 ```
 
-## Option 3: Claude plugin package (this folder)
+## Option 3: Claude plugins (skills and desk agents)
 
-This folder is a Claude plugin package: `plugin.json` (the plugin manifest)
-plus `.mcp.json` (the MCP server declaration the plugin bundles). Claude
-plugins are distributed as marketplace packages; an artist installs the
-plugin and gets the MCP server above with no manual URL step.
+`claude-plugins/` at the repo root holds generated Claude plugins, and
+`.claude-plugin/marketplace.json` (repo root) is the marketplace catalog
+`artispreneur`:
 
-Manifest field notes (from the Claude plugin format as documented by
-Anthropic): `name`, `version`, and `description` are the standard manifest
-fields, `author.name` identifies the publisher, and a sibling `.mcp.json`
-with an `mcpServers` map is the standard way a plugin ships MCP servers.
-The `homepage`, `license`, and `keywords` fields are conventional manifest
-metadata; verify them against the current plugin spec at submission time.
+- `artispreneur`: the bundle. All 48 public skills, all 7 desks as agents and
+  as `<desk>-desk` skills (claude.ai chat ignores agents), and the public MCP
+  server.
+- `artispreneur-<skill-slug>`: one plugin per skill, for example
+  `artispreneur-create-llc`.
+- `artispreneur-<desk>`: one plugin per desk, for example
+  `artispreneur-business-team`.
 
-Status: package prepared, NOT submitted to any plugin marketplace.
+```
+/plugin marketplace add diamitani/artispreneur.com
+/plugin install artispreneur@artispreneur
+/plugin install artispreneur-create-llc@artispreneur
+```
+
+That works only for people who can clone this repository (it is private).
+`claude-plugins/` is self-contained, with its own
+`.claude-plugin/marketplace.json`, so it can be pushed as the root of a
+public repository for public installs and for Anthropic's plugin directory.
+
+Regenerate after any skill or desk change, never hand-edit:
+
+```bash
+npm run claude-plugins:build    # writes claude-plugins/ and .claude-plugin/
+claude plugin validate --strict claude-plugins/plugins/artispreneur
+```
+
+`tests/claude-plugins.test.ts` fails when the committed files drift from
+`lib/skills/catalog.ts`, `lib/desks/config.ts` or `lib/mcp/public.ts`.
+
+Status: plugins built and validated, NOT submitted to any directory.
 Submission is Patrick's tap.
 
 ## Account tools
 
-Signed in account tools (directory search with full results, your catalog,
-contracts) live on the account gateway at
-https://www.artispreneur.com/api/mcp and authenticate with the artist's
-connection key or session. They are deliberately not part of this public
-plugin.
+Signed-in account tools (the artist's directory searches, CRM contacts,
+catalog and saved work) live on the separate account server at
+https://www.artispreneur.com/mcp/account and sign in with OAuth. They are
+deliberately not part of the public connector or the plugins.
