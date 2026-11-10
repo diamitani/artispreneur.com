@@ -309,3 +309,19 @@ test("unexpected fields are rejected without echoing their names or values", () 
   assert.equal(r.isError, true);
   assert.doesNotMatch(JSON.stringify(r), /password|hunter2/);
 });
+test("developers page tells Claude to use the public MCP URL without sign-in, and keeps account MCP as a separate OAuth option", () => {
+  const src = readFileSync(new URL("../app/(marketing)/developers/page.tsx", import.meta.url), "utf8");
+  assert.match(src, /name: "Public MCP \(no sign-in\)", url: `\$\{SITE\}\/mcp`/);
+  assert.match(src, /name: "Account MCP \(sign in\)", url: `\$\{SITE\}\/mcp\/account`/);
+  const claude = src.match(/name: "Claude, Claude Cowork and Claude Code", steps: `([^`]+)`/)?.[1] ?? "";
+  assert.ok(claude, "Claude client steps missing");
+  assert.match(claude, /paste \$\{SITE\}\/mcp → Connect/);
+  assert.doesNotMatch(claude, /paste \$\{SITE\}\/mcp\/account/);
+  assert.match(claude, /No Artispreneur account or sign-in is required/);
+  assert.match(claude, /claude mcp add --transport http artispreneur \$\{SITE\}\/mcp/);
+  assert.match(claude, /add \$\{SITE\}\/mcp\/account instead and sign in with OAuth/);
+  assert.match(src, /Start with the public MCP server at \$\{SITE\}\/mcp/);
+  const cursor = src.match(/name: "Cursor, Windsurf, Codex", steps: `([^`]+)`/)?.[1] ?? "";
+  assert.match(cursor, /\$\{SITE\}\/mcp\/account/);
+  assert.doesNotMatch(src, /name: "Claude and Claude Cowork", steps: `[^`]*paste \$\{SITE\}\/mcp\/account/);
+});
