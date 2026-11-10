@@ -1,47 +1,95 @@
 # Artispreneur for Claude
 
-Two ways in, same core. Both are live today; neither needs an Artispreneur
-account for the public tools.
+Three ways in. All use the free, public, read-only MCP server at
+`https://www.artispreneur.com/mcp` (Streamable HTTP, no sign-in). It has
+nine read-only tools: `get_pricing`, `check_release_readiness`,
+`list_desks`, `list_skills`, `get_skill`, `get_desk_prompt`,
+`plan_release`, `find_skills` and `get_epk_outline`, plus the desk starter
+prompts. Nothing it does saves, sends, publishes, files or pays.
 
-## Option 1: Claude custom connector (claude.ai and Claude Desktop)
+## Option 1: Claude connector (claude.ai and Claude Desktop)
 
-1. Open Claude Settings, then Connectors.
-2. Choose "Add custom connector".
-3. Name: `Artispreneur`. Remote MCP server URL:
+Artispreneur is listed in Claude's connector directory. To add it by hand on
+a paid plan: Customize (or Settings) > Connectors > Add custom connector,
+name `Artispreneur`, URL `https://www.artispreneur.com/mcp`. No OAuth or API
+key is needed.
 
-   https://www.artispreneur.com/mcp
+## Option 2: Claude plugin (skills + desk agents + the MCP server)
 
-4. Save. The five public tools appear: `check_release_readiness`,
-   `list_desks`, `list_skills`, `get_skill`, `get_desk_prompt`.
-   All are read only; the server holds no account data.
+The plugin lives at [`plugins/artispreneur/`](../../plugins/artispreneur/)
+and the marketplace file at
+[`.claude-plugin/marketplace.json`](../../.claude-plugin/marketplace.json).
+It contains every public Artispreneur skill (48, one `SKILL.md` each), the
+seven desks as Claude Code subagents (Home Base, Business, Press, Release,
+Booking, Content, Outreach), and `.mcp.json` pointing at the public server.
 
-## Option 2: Claude Code
+Claude Code:
+
+```bash
+claude plugin marketplace add diamitani/artispreneur.com --sparse .claude-plugin plugins
+claude plugin install artispreneur@artispreneur
+```
+
+The `--sparse` flag checks out only the plugin, not the whole website
+repository. Without it the add still works but clones everything.
+
+This repository is private, so the marketplace commands work only for
+accounts with access to it. Public installs need the plugin folder and
+marketplace file in a public repository (see Directory submission).
+
+One session from a local checkout: `claude --plugin-dir ./plugins/artispreneur`.
+
+claude.ai / Claude Desktop: Customize > Plugins > Add > Upload plugin with a
+zip of `plugins/artispreneur/`. Skills and the connector load in chat;
+agents load only in Claude Code and Cowork.
+
+The folder is generated. Do not hand-edit it: change the catalog
+(`lib/mcp/public.ts` PUBLIC_SKILL_SLUGS, `lib/skills/catalog.ts`,
+`lib/desks/config.ts`), bump `CLAUDE_PLUGIN_VERSION` in
+`lib/export/claude-plugin.ts`, then run:
+
+```bash
+npm run claude-plugin:build
+npx tsx scripts/build-claude-plugin.ts --check   # CI-style drift check
+claude plugin validate --strict ./plugins/artispreneur
+claude plugin validate --strict .
+```
+
+`tests/claude-plugin.test.ts` (part of `npm test`) fails when the committed
+files drift from the catalog.
+
+Status: the plugin is NOT submitted to Anthropic's plugin directory. See
+"Directory submission" below.
+
+## Option 3: Claude Code, MCP server only
 
 ```bash
 claude mcp add --transport http artispreneur https://www.artispreneur.com/mcp
 ```
 
-## Option 3: Claude plugin package (this folder)
+## Directory submission (not done; needs Patrick)
 
-This folder is a Claude plugin package: `plugin.json` (the plugin manifest)
-plus `.mcp.json` (the MCP server declaration the plugin bundles). Claude
-plugins are distributed as marketplace packages; an artist installs the
-plugin and gets the MCP server above with no manual URL step.
+Anthropic's plugin directory takes submissions at
+https://claude.ai/directory/manage > Submit new > Plugin bundle, from a
+GitHub repository (docs: https://claude.com/docs/plugins/submit and
+https://claude.com/docs/plugins/pre-submission-checklist). Requirements that
+matter here:
 
-Manifest field notes (from the Claude plugin format as documented by
-Anthropic): `name`, `version`, and `description` are the standard manifest
-fields, `author.name` identifies the publisher, and a sibling `.mcp.json`
-with an `mcpServers` map is the standard way a plugin ships MCP servers.
-The `homepage`, `license`, and `keywords` fields are conventional manifest
-metadata; verify them against the current plugin spec at submission time.
-
-Status: package prepared, NOT submitted to any plugin marketplace.
-Submission is Patrick's tap.
+- A paid claude.ai plan, with GitHub connected to claude.ai and push access
+  to the repository.
+- The repository must be public before the listing goes live (it can be
+  private while validating, with the Claude GitHub App installed).
+- The repository must be under 50 MiB as GitHub archives it, under 256 MiB
+  unpacked, and under 10,000 files. This website repository is far larger,
+  so the directory will refuse to validate it ("Repository too large to
+  validate"). Submit from a small dedicated repository that holds only
+  `plugins/artispreneur/` (and optionally the marketplace file).
+- README of at least 40 words and a license (both present), and the four
+  data-handling answers and compliance acknowledgements, which only the
+  account owner can give.
 
 ## Account tools
 
-Signed in account tools (directory search with full results, your catalog,
-contracts) live on the account gateway at
-https://www.artispreneur.com/api/mcp and authenticate with the artist's
-connection key or session. They are deliberately not part of this public
-plugin.
+Signed-in account tools are on a separate OAuth server at
+`https://www.artispreneur.com/mcp/account`. They are deliberately not part of
+the public plugin or connector.

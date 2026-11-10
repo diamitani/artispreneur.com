@@ -1,0 +1,23 @@
+{
+  "name": "artispreneur",
+  "description": "Artispreneur's Claude Code plugin marketplace: music-business skills and desk agents for independent artists.",
+  "owner": {
+    "name": "Artispreneur Inc.",
+    "url": "https://www.artispreneur.com"
+  },
+  "plugins": [
+    {
+      "name": "artispreneur",
+      "source": "./plugins/artispreneur",
+      "description": "Music-business skills and desk agents for independent artists, managers and labels: EPKs, bios, release plans, royalties and PRO registration, business setup, content, booking and outreach. Bundles the free, read-only Artispreneur MCP server. Drafts only; nothing is sent, filed or paid.",
+      "category": "productivity",
+      "tags": [
+        "music",
+        "artists",
+        "epk",
+        "release-planning",
+        "royalties"
+      ]
+    }
+  ]
+}

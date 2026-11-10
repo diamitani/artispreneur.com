@@ -19,7 +19,7 @@ checked by `tests/router-v1.test.mts` (catalog sync) and `tests/mcp.test.ts`
 
 | Folder | Surface | Status |
 | --- | --- | --- |
-| `claude/` | Claude custom connector + Claude plugin package | Install today via the MCP URL. Plugin package prepared, not submitted. |
+| `claude/` | Claude connector + Claude plugin (48 skills, 7 desk agents, MCP) at `plugins/artispreneur/` | Connector published in Claude's directory. Plugin installable from this repo's marketplace; not submitted to Anthropic's plugin directory. |
 | `generic-mcp/` | Any MCP client (Cursor, Windsurf, Cline, ...) | Install today via the server card snippets. |
 | `grok/` | Grok (xAI) | Install today via the MCP URL where Grok offers MCP connections. Marketplace manifest prepared, NOT submitted, shape partially unverified (see its README). |
 | `chatgpt/` | ChatGPT custom connector / Apps surface | Install today via the MCP URL. Store submission is a separate, owner approved step. |
