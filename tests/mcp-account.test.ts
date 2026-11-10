@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ACCOUNT_TOOL_NAMES, ACCOUNT_TOOLS, handleAccountMcp, resourceMetadataUrl } from "../lib/mcp/account";
 import { protectedResourceMetadata } from "../lib/mcp/oauth";
+import { servesProtectedResourceMetadata } from "../lib/mcp/account-path";
 
 const rpc = (body: unknown, headers: Record<string, string> = {}) => new Request("https://www.artispreneur.com/mcp/account", {
   method: "POST",
@@ -25,6 +26,13 @@ test("protected resource metadata names the resource and Supabase as the auth se
   assert.deepEqual(m.authorization_servers, ["https://abc.supabase.co/auth/v1"]);
   assert.deepEqual(m.bearer_methods_supported, ["header"]);
   assert.equal(resourceMetadataUrl(), "https://www.artispreneur.com/.well-known/oauth-protected-resource/mcp/account");
+});
+
+test("protected resource metadata exists only for /mcp/account, never for the public /mcp server", () => {
+  assert.equal(servesProtectedResourceMetadata(["mcp", "account"]), true);
+  for (const p of [undefined, [], ["mcp"], ["mcp", "account", "x"], ["account"]]) {
+    assert.equal(servesProtectedResourceMetadata(p), false, JSON.stringify(p));
+  }
 });
 
 test("every account tool has annotations.title equal to its title", () => {
