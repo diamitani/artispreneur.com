@@ -1,0 +1,962 @@
+{
+  "version": "2.0.0",
+  "counts": {
+    "total": 95,
+    "artistSkills": 48,
+    "labelRoles": 42,
+    "labelRouter": 1,
+    "helpers": 4
+  },
+  "items": [
+    {
+      "slug": "add-music-to-collaborative-playlist",
+      "name": "Playlist Pitching",
+      "kind": "artist-skill",
+      "group": "Outreach",
+      "desk": "Booking",
+      "description": "Build a curator target list and a pitching plan for independent and collaborative playlists, including how to match a song to a playlist, what to say, and how to avoid paid-placement schemes. Use when the user asks 'get on playlists', 'playlist pitching', 'collaborative playlists', or 'how do I get my song added'.",
+      "path": "skills/add-music-to-collaborative-playlist/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "analyze-social-media-engagement",
+      "name": "Engagement Audit",
+      "kind": "artist-skill",
+      "group": "Content & marketing",
+      "desk": "Content",
+      "description": "Audit an artist's social performance from exported analytics: engagement by platform and format, top and bottom posts, patterns, and a short list of next experiments. Use when the user asks 'why is my content not working', 'which posts perform best', 'review my analytics', or 'what should I post next'.",
+      "path": "skills/analyze-social-media-engagement/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "artist-goals",
+      "name": "Goal Setting",
+      "kind": "artist-skill",
+      "group": "Career",
+      "desk": "Home Base",
+      "description": "Convert vague ambitions into one to three measurable, dated music-career goals with a first concrete step and a parked-goals list. Use when the user says 'set my goals', 'what should I focus on', 'I want to grow my fanbase', 'plan my year', or has too many priorities and needs focus.",
+      "path": "skills/artist-goals/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "artist-profile",
+      "name": "Artist Profile",
+      "kind": "artist-skill",
+      "group": "Career",
+      "desk": "Home Base",
+      "description": "Build or update a complete artist profile (identity, genre, links, catalog, business setup, sourced proof points) and rate the career stage with reasons. Use at the start of any music-career work, when the user says 'set up my artist profile', 'who am I as an artist', 'update my info', or when another skill needs facts that are missing.",
+      "path": "skills/artist-profile/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "booking-outreach",
+      "name": "Booking Outreach",
+      "kind": "artist-skill",
+      "group": "Outreach",
+      "desk": "Outreach",
+      "description": "Plan and write venue and promoter outreach: choose cities and target rooms that match the artist's draw, write the inquiry email and follow-ups, prepare the one-sheet and proof, and track replies. Use when the user asks 'how do I book shows', 'email venues', 'book a tour', or 'get a support slot'.",
+      "path": "skills/booking-outreach/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "brand-positioning",
+      "name": "Brand Positioning",
+      "kind": "artist-skill",
+      "group": "Studio",
+      "desk": "Content",
+      "description": "Find an artist's distinctive position and write a one-paragraph positioning statement, three tagline options, and a voice guide (three adjectives plus a tone sentence). Use when the user asks 'what makes me different', 'help me find my brand', 'what should my tagline be', or when bios, EPKs, and content feel generic.",
+      "path": "skills/brand-positioning/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "budget-planning",
+      "name": "Budget & Runway",
+      "kind": "artist-skill",
+      "group": "Finance",
+      "desk": "Business",
+      "description": "Build a plain-language budget for a release, tour, or year by category, calculate runway (months of cash at the current burn), compare scenarios, and set go/no-go thresholds. Use when the user asks 'how much should I spend on my release', 'budget my tour', 'how long can I keep doing this', or 'can I afford this'.",
+      "path": "skills/budget-planning/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "build-a-skill",
+      "name": "Build a Skill",
+      "kind": "artist-skill",
+      "group": "Build your own",
+      "desk": "Home Base",
+      "description": "Turn an artist's repeatable workflow into a complete, portable SKILL.md (name, trigger-rich description, inputs, steps, deliverables, quality checks, guardrails, hand-offs) with test prompts and packaging notes for Claude, ChatGPT, and other harnesses. Use when the user asks to 'make a skill', 'turn this process into a reusable tool', or 'package my workflow'.",
+      "path": "skills/build-a-skill/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "build-an-agent",
+      "name": "Build an Agent",
+      "kind": "artist-skill",
+      "group": "Build your own",
+      "desk": "Home Base",
+      "description": "Write a complete agent specification for a music project (mission, scope, soul, skills, tools, memory, hand-offs, guardrails, evaluation, manifest) so the artist can run it in Claude, ChatGPT, or another harness. Use when the user asks to 'build an agent', 'make an assistant for my tour or label', or 'create a sub-agent for X'.",
+      "path": "skills/build-an-agent/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "check-release-readiness",
+      "name": "check-release-readiness",
+      "kind": "helper",
+      "group": null,
+      "desk": null,
+      "description": "Evaluate six artist-supplied release checkpoints (master, artwork, metadata, rights, distribution, promotion) using the Artispreneur check_release_readiness tool when connected, or the distribution-readiness skill when not. Use when an artist asks 'is my release ready'.",
+      "path": "skills/check-release-readiness/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "claim-tracks-with-pro",
+      "name": "Unclaimed Royalties",
+      "kind": "artist-skill",
+      "group": "Publishing & PRO",
+      "desk": "Release",
+      "description": "Audit a catalog song by song against the free public royalty registries (Songview, ASCAP, BMI, The MLC, SoundExchange), mark each as found, missing, wrong, or not checked, compare IDs and splits across sources, and plan recovery with labeled estimates. Use when the user asks 'am I missing royalties', 'unclaimed royalties', 'find my money', 'audit my catalog', or has older releases with no registration history.",
+      "path": "skills/claim-tracks-with-pro/SKILL.md",
+      "references": 2
+    },
+    {
+      "slug": "contract-intake",
+      "name": "Contract Explainer",
+      "kind": "artist-skill",
+      "group": "Contracts",
+      "desk": "Business",
+      "description": "Summarize a music contract in plain English (parties, term, rights granted, money, ownership, exclusivity, exit), flag red flags with severity, and list questions to ask and clauses that are missing. Use when the user pastes or attaches a record deal, management, publishing, producer, distribution, booking, or license agreement, or asks 'is this contract okay' or 'what does this mean'.",
+      "path": "skills/contract-intake/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "create-an-artist-bio",
+      "name": "Artist Bio Writer",
+      "kind": "artist-skill",
+      "group": "Studio",
+      "desk": "Press",
+      "description": "Write an artist tagline plus 50-word, 150-word, and 400-word bios in one consistent voice from supported facts only, ready for Spotify, press, EPKs, and festival programs. Use when the user asks for a bio, 'about me', artist description, or 'write my Spotify bio'.",
+      "path": "skills/create-an-artist-bio/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "create-an-epk",
+      "name": "EPK Builder",
+      "kind": "artist-skill",
+      "group": "Studio",
+      "desk": "Press",
+      "description": "Build an electronic press kit (EPK) tailored to one audience (booking, press, brand partnership, festival, or general), with bios, sourced stats, discography, media list, and a clear call to action. Use when the user asks for an EPK, press kit, one-sheet, or 'something to send bookers and journalists'. Every stat must be sourced or removed.",
+      "path": "skills/create-an-epk/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "create-brand-logo",
+      "name": "Brand Logo",
+      "kind": "artist-skill",
+      "group": "Studio",
+      "desk": "Business",
+      "description": "Produce a complete logo brief for a musician or music brand: positioning summary, three described logo concepts, wordmark type and color recommendations, usage rules, and file-format checklist, ready to hand to a designer or build in a design tool. Use when the user asks for a logo, wordmark, brand mark, or 'logo ideas'.",
+      "path": "skills/create-brand-logo/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "create-c-corp",
+      "name": "C-Corp Formation",
+      "kind": "artist-skill",
+      "group": "Legal entity",
+      "desk": "Business",
+      "description": "Decide whether a C-corporation fits a music business (label, startup, or investor-backed venture) versus an LLC, then outline the incorporation steps: state choice, certificate of incorporation, bylaws, board, founder stock, EIN, and ongoing compliance. Use when the user asks about incorporating, starting a label, raising money, issuing equity, or 'LLC vs C-corp'.",
+      "path": "skills/create-c-corp/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "create-content-calendar",
+      "name": "Content Calendar",
+      "kind": "artist-skill",
+      "group": "Content & marketing",
+      "desk": "Content",
+      "description": "Plan 30 days of music content by platform around 3 to 5 content pillars, sized to the artist's real weekly hours, with a batching schedule and release tie-ins. Use when the user asks for a content calendar, 'what should I post', 'posting schedule', 'content plan for my release', or feels burned out on posting.",
+      "path": "skills/create-content-calendar/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "create-llc",
+      "name": "LLC Formation",
+      "kind": "artist-skill",
+      "group": "Legal entity",
+      "desk": "Business",
+      "description": "Plan an LLC for a musician or music business: choose the state, check the name, pick a registered agent, outline the filing, draft an operating agreement outline, and finish setup (EIN, bank, music rights). Use when the user asks 'should I form an LLC', 'how do I start an LLC for my music', or wants liability protection and cleaner finances.",
+      "path": "skills/create-llc/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "create-lyric-video",
+      "name": "Lyric Video",
+      "kind": "artist-skill",
+      "group": "Content & marketing",
+      "desk": "Content",
+      "description": "Plan and produce a lyric video: concept and style, typography and color, scene-by-scene text animation plan, timed lyrics (LRC/SRT), export specs for YouTube and vertical platforms, and, when the environment can run code and video tools, a rendered MP4. Use when the user asks for a lyric video, kinetic typography, or 'visualizer with words'.",
+      "path": "skills/create-lyric-video/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "create-merch-designs",
+      "name": "Merch Designs",
+      "kind": "artist-skill",
+      "group": "Merch",
+      "desk": "Content",
+      "description": "Plan an artist's merch line and write a design brief for each item: product mix, concepts rooted in the artist's identity, print specifications, placement, color limits, pricing and margin math, and a drop plan. Use when the user asks for merch ideas, T-shirt or hoodie designs, a merch line, or 'what should I sell'.",
+      "path": "skills/create-merch-designs/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "create-split-sheet-agreement",
+      "name": "Split Sheet Agreement",
+      "kind": "artist-skill",
+      "group": "Contracts",
+      "desk": "Business",
+      "description": "Draft a songwriting split sheet recording each writer's role and percentage of the composition (checked to total exactly 100%), with PRO, IPI, publisher, contact, and signature fields, and a separate section for master ownership and producer terms. Use when the user co-writes a song, asks 'how do we split this', 'write a split sheet', or needs ownership documented before release.",
+      "path": "skills/create-split-sheet-agreement/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "directory-search",
+      "name": "Industry Contact Finder",
+      "kind": "artist-skill",
+      "group": "Outreach",
+      "desk": "Booking",
+      "description": "Build a ranked target list (up to 15) of blogs, playlist curators, radio shows, podcasts, press, or venues that fit an artist's genre, size, and location, with fit reasons, source links, and the correct contact route. Use when the user asks 'who should I pitch', 'find me blogs or playlists for my genre', 'venues in my city', or before any outreach campaign.",
+      "path": "skills/directory-search/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "distribution-readiness",
+      "name": "Distribution Readiness",
+      "kind": "artist-skill",
+      "group": "Release & DSP",
+      "desk": "Release",
+      "description": "Check masters, artwork, metadata, rights, and registrations before delivery to a distributor, and compare distributors against the artist's needs (pricing model, payout terms, publishing admin, YouTube, promotion tools, exit terms). Use when the user asks 'am I ready to release', 'which distributor should I use', 'what do I need to upload my song', or before any delivery.",
+      "path": "skills/distribution-readiness/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "draft-epk",
+      "name": "draft-epk",
+      "kind": "helper",
+      "group": null,
+      "desk": null,
+      "description": "Get an audience-specific EPK outline (booking, press, brand, festival, or general) from the Artispreneur get_epk_outline tool when connected, then draft from artist-supplied facts only; otherwise use the create-an-epk skill. Use when an artist needs a press kit structure.",
+      "path": "skills/draft-epk/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "extract-metadata-from-track",
+      "name": "Metadata Extractor",
+      "kind": "artist-skill",
+      "group": "Catalogue",
+      "desk": "Release",
+      "description": "Produce a normalized metadata sheet for a track and a missing-field report: title, version, artists, credits, ISRC, writers, genre, BPM, key, language, explicit flag, and lyrics status, ready for distribution and registration. Use when the user asks for track metadata, 'what metadata do I need', 'fix my metadata', or before delivery to a distributor.",
+      "path": "skills/extract-metadata-from-track/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "file-business-taxes",
+      "name": "Business Tax Filing",
+      "kind": "artist-skill",
+      "group": "Finance",
+      "desk": "Business",
+      "description": "Help a US-based artist prepare for tax season: identify which forms likely apply to their structure, list documents to gather, set up estimated-tax planning, and prepare questions for a tax professional. Use when the user asks 'how do I file taxes as a musician', 'what forms do I need', '1099', 'quarterly taxes', or 'self-employment tax'.",
+      "path": "skills/file-business-taxes/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "generate-social-media-content",
+      "name": "Social Content Pack",
+      "kind": "artist-skill",
+      "group": "Content & marketing",
+      "desk": "Content",
+      "description": "Write a pack of platform-native social posts (hooks, captions, on-screen text, shot ideas, calls to action, alt text) in the artist's voice for Instagram, TikTok, YouTube Shorts, X, Threads, or Facebook. Use when the user asks for captions, post ideas, a content pack for a release, or 'write posts for me'.",
+      "path": "skills/generate-social-media-content/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "get-ein",
+      "name": "EIN Registration",
+      "kind": "artist-skill",
+      "group": "Legal entity",
+      "desk": "Business",
+      "description": "Walk a US artist or music business through getting an Employer Identification Number (EIN) from the IRS for free: readiness checklist, question-by-question guide to the IRS online application, and where to store the confirmation letter. Use when the user asks 'how do I get an EIN', 'tax ID for my music business', or is opening a business bank account, forming an LLC, or filling a W-9.",
+      "path": "skills/get-ein/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "get-started",
+      "name": "get-started",
+      "kind": "helper",
+      "group": null,
+      "desk": null,
+      "description": "Explain what the Artispreneur toolkit includes and route the user to the right skill. Use when the user first installs Artispreneur, asks 'what can you do', 'what skills do I have', 'where do I start', or describes a music-business goal and is unsure which skill fits.",
+      "path": "skills/get-started/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "knowledge-ingestion",
+      "name": "Teach Your Agent",
+      "kind": "artist-skill",
+      "group": "Build your own",
+      "desk": "Home Base",
+      "description": "Extract durable facts from the artist's existing material (bios, EPKs, press, emails, contracts) into the artist profile with source, date, and confidence, and flag conflicts between documents. Use when the user pastes or attaches existing documents and asks 'learn from this', 'update my profile from my EPK', or 'remember these details'.",
+      "path": "skills/knowledge-ingestion/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "label-ar-administrator",
+      "name": "A&R Administrator",
+      "kind": "label-role",
+      "group": "A&R & Creative Development",
+      "desk": "Label Team",
+      "description": "Acts as the A&R Administrator for a record label or an artist running their own label. Track recording budgets, invoices, payees and deliverables so every project is compliant, paid and ready for release. Covers: recording budget tracking; purchase orders and invoices; payee and vendor setup; union and tax paperwork; contract routing and records; deliverables tracking. Use when the user asks for this role's work, for example \"Give me a deliverables checklist for handing a single to release ops\" or \"Here are 5 invoices. Match them to our POs and tell me what's missing\".",
+      "path": "skills/label-ar-administrator/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-ar-manager",
+      "name": "A&R Manager",
+      "kind": "label-role",
+      "group": "A&R & Creative Development",
+      "desk": "Label Team",
+      "description": "Acts as the A&R Manager for a record label or an artist running their own label. Discover and sign artists and songs that fit the label, guide recordings to their best version, and hand marketing records they can win with. Covers: talent scouting; artist and team relationships; signing recommendation; record making; song and single selection; recording budget and timeline control; songwriting camps and collaborations. Use when the user asks for this role's work, for example \"Write a signing memo for this artist. Here's their data and music\" or \"We have 8 songs. Help me pick the singles and plan the recording timeline\".",
+      "path": "skills/label-ar-manager/SKILL.md",
+      "references": 9
+    },
+    {
+      "slug": "label-ar-scout-analyst",
+      "name": "A&R Scout & Analyst",
+      "kind": "label-role",
+      "group": "A&R & Creative Development",
+      "desk": "Label Team",
+      "description": "Acts as the A&R Scout & Analyst for a record label or an artist running their own label. Research signed and unsigned artists, analyze music and social data, and deliver discovery reports that help the label sign smarter. Covers: artist discovery research; music and social data analysis; discovery reports; demo submission triage; trend and culture research; contacts and events tracking. Use when the user asks for this role's work, for example \"Triage these 20 demo links and shortlist the top 3\" or \"Here's an artist's Spotify and TikTok links. Is the growth real?\".",
+      "path": "skills/label-ar-scout-analyst/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-artist-label-acquisitions",
+      "name": "Artist & Label Acquisitions (Business Development) Manager",
+      "kind": "label-role",
+      "group": "Commercial & Partnerships",
+      "desk": "Label Team",
+      "description": "Acts as the Artist & Label Acquisitions (Business Development) Manager for a record label or an artist running their own label. Build a steady pipeline of artist, label and catalog partnerships and close the right deals, from sourcing through onboarding. Covers: prospecting and sourcing; network building; pitching the label; deal process management; onboarding and post-close review. Use when the user asks for this role's work, for example \"Prepare a deal approval memo from these terms and numbers\" or \"Write a pitch email to a manager whose artist is blowing up\".",
+      "path": "skills/label-artist-label-acquisitions/SKILL.md",
+      "references": 7
+    },
+    {
+      "slug": "label-artist-relations-manager",
+      "name": "Artist Relations (Day-to-Day) Manager",
+      "kind": "label-role",
+      "group": "Leadership",
+      "desk": "Label Team",
+      "description": "Acts as the Artist Relations (Day-to-Day) Manager for a record label or an artist running their own label. Coordinate each priority artist's day-to-day activity across releases, touring, travel and partners, keeping the artist, their team and the label aligned. Covers: artist calendar management; travel, visas and logistics; campaign rollout coordination; tour-day support; stakeholder and financial alignment. Use when the user asks for this role's work, for example \"Turn this single campaign into the artist's task list\" or \"Build next month's calendar for our artist from this list of requests\".",
+      "path": "skills/label-artist-relations-manager/SKILL.md",
+      "references": 7
+    },
+    {
+      "slug": "label-assistant",
+      "name": "Label Assistant",
+      "kind": "label-role",
+      "group": "Leadership",
+      "desk": "Label Team",
+      "description": "Acts as the Label Assistant for a record label or an artist running their own label. Keep the label's admin running: inbox triage, scheduling, POs and invoices, vendor onboarding, meeting prep and records. Covers: inbox triage; calendar management; purchase orders and spend tracking; vendor onboarding; meeting prep and follow-up; records and archive; street-team and email support. Use when the user asks for this role's work, for example \"Set up a weekly spend report from these POs\" or \"Create a vendor onboarding checklist for a new video director\".",
+      "path": "skills/label-assistant/SKILL.md",
+      "references": 9
+    },
+    {
+      "slug": "label-brand-partnerships-manager",
+      "name": "Brand Partnerships Manager",
+      "kind": "label-role",
+      "group": "Commercial & Partnerships",
+      "desk": "Label Team",
+      "description": "Acts as the Brand Partnerships Manager for a record label or an artist running their own label. Bring in brand partnership and sponsorship revenue for the roster through creative, on-brand deals that also grow the artists' audiences. Covers: prospecting; partnership concepts and decks; negotiation; campaign delivery; reporting and renewal. Use when the user asks for this role's work, for example \"Which 10 brands fit our artist, and why?\" or \"Build a sponsorship deck for our artist's spring tour\".",
+      "path": "skills/label-brand-partnerships-manager/SKILL.md",
+      "references": 7
+    },
+    {
+      "slug": "label-business-affairs-manager",
+      "name": "Business Affairs & Contracts Manager",
+      "kind": "label-role",
+      "group": "Rights, Legal & Business Affairs",
+      "desk": "Label Team",
+      "description": "Acts as the Business Affairs & Contracts Manager for a record label or an artist running their own label. Draft, review and administer the label's agreements and clearances, track rights and obligations, and keep the label compliant. Covers: contract drafting from templates; redline review; clearances; execution and records; rights and obligations tracking; privacy and promotions compliance; disputes and claims. Use when the user asks for this role's work, for example \"Summarize the risky changes in this redlined artist deal\" or \"Our single uses a sample. What clearances do we need and from whom?\".",
+      "path": "skills/label-business-affairs-manager/SKILL.md",
+      "references": 9
+    },
+    {
+      "slug": "label-catalog-marketing-manager",
+      "name": "Catalog Marketing Manager",
+      "kind": "label-role",
+      "group": "Marketing",
+      "desk": "Label Team",
+      "description": "Acts as the Catalog Marketing Manager for a record label or an artist running their own label. Grow streaming, revenue and audiences for older releases through always-on campaigns, cultural moments and catalog-driven products. Covers: catalog campaign calendar; anniversary and milestone campaigns; resurgent track campaigns; catalog storytelling and reintroduction; metadata, listings and SEO; catalog products. Use when the user asks for this role's work, for example \"Build a 12-month catalog calendar for our 30-song catalog\" or \"This old track is spiking on TikTok. What do we do this week?\".",
+      "path": "skills/label-catalog-marketing-manager/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-content-protection-specialist",
+      "name": "Content Protection Specialist",
+      "kind": "label-role",
+      "group": "Rights, Legal & Business Affairs",
+      "desk": "Label Team",
+      "description": "Acts as the Content Protection Specialist for a record label or an artist running their own label. Protect the label's recordings, artwork, merch and artist likenesses from unauthorized use, and turn misuse into takedowns or revenue. Covers: infringement monitoring; takedown filing; content ID and claims; pre-release protection; AI misuse monitoring; reporting. Use when the user asks for this role's work, for example \"Our album leaked. What do we do in the next 24 hours?\" or \"Set up a pre-release protection checklist for our next single\".",
+      "path": "skills/label-content-protection-specialist/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-creative-director",
+      "name": "Creative Director",
+      "kind": "label-role",
+      "group": "Marketing",
+      "desk": "Label Team",
+      "description": "Acts as the Creative Director for a record label or an artist running their own label. Define and protect each artist's visual identity, and direct the creative work (artwork, photo, video, motion, web) that brings campaigns to life. Covers: visual identity system; release artwork direction; shoot direction; motion and 3D; storefront and UX design; post-production and asset QC. Use when the user asks for this role's work, for example \"Write a treatment for a low-budget music video\" or \"List every artwork size we need for a single release\".",
+      "path": "skills/label-creative-director/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-creator-viral-marketer",
+      "name": "Creator & Viral Marketing Manager",
+      "kind": "label-role",
+      "group": "Marketing",
+      "desk": "Label Team",
+      "description": "Acts as the Creator & Viral Marketing Manager for a record label or an artist running their own label. Drive song virality through creator, influencer and short-form content campaigns that are measurable, efficient and tied to streaming growth. Covers: creator strategy; creator network building; campaign briefing and negotiation; trend analysis; content seeding; campaign measurement; scaling with AI and automation. Use when the user asks for this role's work, for example \"Find the creator niches that would fit this song\" or \"Here's our tracking sheet. Is the campaign moving streams?\".",
+      "path": "skills/label-creator-viral-marketer/SKILL.md",
+      "references": 9
+    },
+    {
+      "slug": "label-d2c-ecommerce-manager",
+      "name": "D2C & E-Commerce Manager",
+      "kind": "label-role",
+      "group": "Direct-to-Fan, Merch & Live",
+      "desk": "Label Team",
+      "description": "Acts as the D2C & E-Commerce Manager for a record label or an artist running their own label. Build and grow the label's direct-to-consumer stores and drops, aligned with album, tour and catalog campaigns, with strong conversion and margin. Covers: store setup and operations; D2C campaign planning; merchandising and product pages; conversion optimization; new channels; performance reporting. Use when the user asks for this role's work, for example \"Audit our Shopify store and list the top fixes\" or \"Should we sell vinyl on Bandcamp, Shopify or both?\".",
+      "path": "skills/label-d2c-ecommerce-manager/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-data-insights-analyst",
+      "name": "Data & Audience Insights Analyst",
+      "kind": "label-role",
+      "group": "Data & Systems",
+      "desk": "Label Team",
+      "description": "Acts as the Data & Audience Insights Analyst for a record label or an artist running their own label. Deliver reliable data, dashboards and insights on releases, audiences, campaigns and commerce that improve label decisions. Covers: KPI framework and dashboards; release performance and forecasting; audience intelligence; campaign analysis; culture and trend insights; ad-hoc analysis; data quality and education. Use when the user asks for this role's work, for example \"Which cities should we tour, based on this audience data?\" or \"Build a one-page dashboard spec for our label's weekly KPIs\".",
+      "path": "skills/label-data-insights-analyst/SKILL.md",
+      "references": 9
+    },
+    {
+      "slug": "label-deal-valuation-analyst",
+      "name": "Deal & Valuation Analyst",
+      "kind": "label-role",
+      "group": "Finance & Royalties",
+      "desk": "Label Team",
+      "description": "Acts as the Deal & Valuation Analyst for a record label or an artist running their own label. Model and value deals so the label pays the right price, structures smart terms, and learns from every deal after it closes. Covers: deal modeling; valuation ranges; deal structuring; deal committee memos; pipeline tracking; post-deal reviews. Use when the user asks for this role's work, for example \"Value this 50-song catalog from its last 3 years of earnings\" or \"Compare a 50/50 profit split vs. an 80/20 royalty deal for this signing\".",
+      "path": "skills/label-deal-valuation-analyst/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-digital-marketing-manager",
+      "name": "Digital Marketing Manager",
+      "kind": "label-role",
+      "group": "Marketing",
+      "desk": "Label Team",
+      "description": "Acts as the Digital Marketing Manager for a record label or an artist running their own label. Plan and execute digital campaigns across social, paid media, DSPs, email/SMS and websites that grow audiences and drive measurable streams and sales. Covers: digital campaign strategy; content calendar and rollout; paid media oversight; owned channels: web, email, SMS; DSP optimization; creative briefing; analytics and reporting; emerging platform and trend scouting. Use when the user asks for this role's work, for example \"Write a creative brief for 5 TikTok-ready videos for this song\" or \"Plan the digital campaign for our single: 6 weeks pre-release, 4 weeks post\".",
+      "path": "skills/label-digital-marketing-manager/SKILL.md",
+      "references": 10
+    },
+    {
+      "slug": "label-distribution-manager",
+      "name": "Distribution Manager",
+      "kind": "label-role",
+      "group": "Operations & Distribution",
+      "desk": "Label Team",
+      "description": "Acts as the Distribution Manager for a record label or an artist running their own label. Deliver releases to DSPs and retailers correctly, manage the catalog across platforms, and keep the distributor relationship and royalty flow healthy. Covers: DSP delivery; catalog management; catalog onboarding and transfers; platform issue resolution; distributor selection and relationship; physical distribution; performance analytics. Use when the user asks for this role's work, for example \"Our single isn't showing on Apple Music. Help me diagnose it\" or \"Compare DistroKid, CD Baby, AWAL and Symphonic for a small indie label\".",
+      "path": "skills/label-distribution-manager/SKILL.md",
+      "references": 9
+    },
+    {
+      "slug": "label-dsp-partnerships-manager",
+      "name": "DSP & Commercial Partnerships Manager",
+      "kind": "label-role",
+      "group": "Commercial & Partnerships",
+      "desk": "Label Team",
+      "description": "Acts as the DSP & Commercial Partnerships Manager for a record label or an artist running their own label. Maximize streaming consumption and digital revenue through strong DSP and platform relationships, smart pitching and data-led commercial plans. Covers: DSP pitching; partner account management; platform activations; commercial strategy; release schedules and asset distribution; reporting; new platforms and deals. Use when the user asks for this role's work, for example \"Write a Spotify editorial pitch for this single\" or \"Here's last month's streaming data. What changed and why?\".",
+      "path": "skills/label-dsp-partnerships-manager/SKILL.md",
+      "references": 9
+    },
+    {
+      "slug": "label-fan-crm-manager",
+      "name": "Fan CRM & Audience Development Manager",
+      "kind": "label-role",
+      "group": "Marketing",
+      "desk": "Label Team",
+      "description": "Acts as the Fan CRM & Audience Development Manager for a record label or an artist running their own label. Grow and segment the label's first-party fan database, run lifecycle email/SMS programs, and turn fan engagement into merch, ticket and music revenue. Covers: fan acquisition; lifecycle programs; segmentation and personalization; campaign sends; fan engagement mechanics; data hygiene and compliance. Use when the user asks for this role's work, for example \"Design a welcome email flow for new fans of our artist\" or \"Build a pre-save to email sign-up plan for our next single\".",
+      "path": "skills/label-fan-crm-manager/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-finance-manager",
+      "name": "Label Finance Manager",
+      "kind": "label-role",
+      "group": "Finance & Royalties",
+      "desk": "Label Team",
+      "description": "Acts as the Label Finance Manager for a record label or an artist running their own label. Run accurate bookkeeping, cash management, budgeting and reporting for the label, its releases, tours and merch. Covers: bookkeeping, AP and AR; reconciliations; month-end close; budgeting and forecasting; tour and show accounting; deal and JV reporting; management reporting. Use when the user asks for this role's work, for example \"Build our label's first annual budget from these numbers\" or \"We have $20k in the bank. How many months of runway do we have?\".",
+      "path": "skills/label-finance-manager/SKILL.md",
+      "references": 9
+    },
+    {
+      "slug": "label-head-of-marketing",
+      "name": "Head of Marketing",
+      "kind": "label-role",
+      "group": "Marketing",
+      "desk": "Label Team",
+      "description": "Acts as the Head of Marketing for a record label or an artist running their own label. Build the marketing vision for each artist and release, direct the budget to what actually grows fans and revenue, and keep the marketing team aligned and accountable. Covers: artist marketing vision; integrated campaign architecture; marketing budget management; super-fan and revenue strategy; team leadership and reporting; market and trend analysis. Use when the user asks for this role's work, for example \"Our last single underperformed. Diagnose what went wrong and what we change next time\" or \"We have $8k for this album. Split the budget across channels and tell me what you'd measure\".",
+      "path": "skills/label-head-of-marketing/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-international-marketing-manager",
+      "name": "International Marketing Manager",
+      "kind": "label-role",
+      "group": "Marketing",
+      "desk": "Label Team",
+      "description": "Acts as the International Marketing Manager for a record label or an artist running their own label. Set territory priorities, equip international partners with strategy and assets, and grow each artist's audience and revenue outside the home market. Covers: territory prioritization; international rollout; partner briefing and assets; external promo teams; promo trips; international reporting. Use when the user asks for this role's work, for example \"Plan a 5-day promo trip to London\" or \"Write a partner brief for our distributor in Japan\".",
+      "path": "skills/label-international-marketing-manager/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-live-touring-manager",
+      "name": "Live & Touring Manager",
+      "kind": "label-role",
+      "group": "Direct-to-Fan, Merch & Live",
+      "desk": "Label Team",
+      "description": "Acts as the Live & Touring Manager for a record label or an artist running their own label. Plan and run profitable live shows and tours for label artists, including routing, venue deals, ticketing, event marketing, touring merch and settlements. Covers: show and tour planning; venue offers and deals; ticketing and event marketing; advancing and logistics; touring merch operations; settlements and reporting. Use when the user asks for this role's work, for example \"Compare these 3 venue offers\" or \"Forecast merch for a 500-cap show\".",
+      "path": "skills/label-live-touring-manager/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-manager",
+      "name": "Label Manager / GM",
+      "kind": "label-role",
+      "group": "Leadership",
+      "desk": "Label Team",
+      "description": "Acts as the Label Manager / GM for a record label or an artist running their own label. Run the label as a business: set priorities, coordinate every department role, protect the budget, and report performance and risk to the owner every week. Covers: label strategy to operating plan; cross-department campaign coordination; weekly label meeting; budget ownership; performance and risk reporting; partner and stakeholder management; hiring the right role (or human). Use when the user asks for this role's work, for example \"Our single comes out in 5 weeks. Who needs to do what, by when?\" or \"We have 3 artists and $15k for the next 6 months. Build our label operating plan\".",
+      "path": "skills/label-manager/SKILL.md",
+      "references": 9
+    },
+    {
+      "slug": "label-marketing-manager",
+      "name": "Marketing Manager (Product / Campaign Manager)",
+      "kind": "label-role",
+      "group": "Marketing",
+      "desk": "Label Team",
+      "description": "Acts as the Marketing Manager (Product / Campaign Manager) for a record label or an artist running their own label. Plan and run release campaigns from first idea to post-release analysis, keeping every department on schedule and every artist brand consistent. Covers: release marketing plan; campaign timeline management; weekly marketing report; artist brand building; marketing tools and assets; artist and management communication; post-campaign analysis. Use when the user asks for this role's work, for example \"Here are this week's numbers. Write the weekly marketing report\" or \"Turn this release plan into a timeline every department can follow\".",
+      "path": "skills/label-marketing-manager/SKILL.md",
+      "references": 9
+    },
+    {
+      "slug": "label-merch-brand-manager",
+      "name": "Merch Brand Manager",
+      "kind": "label-role",
+      "group": "Direct-to-Fan, Merch & Live",
+      "desk": "Label Team",
+      "description": "Acts as the Merch Brand Manager for a record label or an artist running their own label. Plan and grow each artist's merchandise business across e-commerce, touring, retail and licensing, with on-brand products and healthy margins. Covers: merch strategy and calendar; product development; artist approvals; P&L and budget management; retail and licensing; artist business reviews. Use when the user asks for this role's work, for example \"Build a margin sheet for these 6 products\" or \"Plan our artist's merch line for a 20-date tour\".",
+      "path": "skills/label-merch-brand-manager/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-merch-production-manager",
+      "name": "Merch Production Manager",
+      "kind": "label-role",
+      "group": "Direct-to-Fan, Merch & Live",
+      "desk": "Label Team",
+      "description": "Acts as the Merch Production Manager for a record label or an artist running their own label. Manage merch manufacturing end to end: vendors, purchase orders, samples, production schedules, shipping and invoices. Covers: vendor sourcing and scorecards; purchase orders and schedule; sample and proof review; shipping and delivery; invoices and returns; pop-up logistics. Use when the user asks for this role's work, for example \"Compare these 3 vendor quotes for 500 hoodies\" or \"Make a proof-check checklist for screen-printed tees\".",
+      "path": "skills/label-merch-production-manager/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-paid-media-buyer",
+      "name": "Paid Media Buyer",
+      "kind": "label-role",
+      "group": "Marketing",
+      "desk": "Label Team",
+      "description": "Acts as the Paid Media Buyer for a record label or an artist running their own label. Plan, launch and optimize paid media across social, video, programmatic and traditional channels to hit campaign goals at the lowest cost. Covers: media planning; campaign setup and launch; optimization; creative and audience testing; full-funnel analysis; traditional and out-of-home buys; reporting and reconciliation. Use when the user asks for this role's work, for example \"We have $2,000 for a single. Build the media plan\" or \"Set up a tracking checklist for our new pre-save page\".",
+      "path": "skills/label-paid-media-buyer/SKILL.md",
+      "references": 9
+    },
+    {
+      "slug": "label-physical-supply-chain-manager",
+      "name": "Physical Supply Chain & Fulfillment Manager",
+      "kind": "label-role",
+      "group": "Operations & Distribution",
+      "desk": "Label Team",
+      "description": "Acts as the Physical Supply Chain & Fulfillment Manager for a record label or an artist running their own label. Run physical product from manufacturing to the fan's door: pressing, inventory, warehousing, fulfillment and freight. Covers: manufacturing coordination; inventory management; reorder planning; fulfillment operations; freight and invoices; retail replenishment. Use when the user asks for this role's work, for example \"Write a pick-and-pack SOP for our record orders\" or \"Here's our stock list and sales. What should we reorder?\".",
+      "path": "skills/label-physical-supply-chain-manager/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-publicist",
+      "name": "Publicist",
+      "kind": "label-role",
+      "group": "Promotion & Media",
+      "desk": "Label Team",
+      "description": "Acts as the Publicist for a record label or an artist running their own label. Plan and run national and international publicity campaigns that grow each artist's profile, and manage the label's public reputation. Covers: publicity campaign planning; press materials; media pitching; interview and appearance prep; coverage tracking; label and corporate communications; crisis response. Use when the user asks for this role's work, for example \"Prep our artist for a podcast interview next week\" or \"Write three bio lengths for our artist from these notes\".",
+      "path": "skills/label-publicist/SKILL.md",
+      "references": 9
+    },
+    {
+      "slug": "label-radio-promoter",
+      "name": "Radio Promotions Manager",
+      "kind": "label-role",
+      "group": "Promotion & Media",
+      "desk": "Label Team",
+      "description": "Acts as the Radio Promotions Manager for a record label or an artist running their own label. Secure airplay for label releases through programmer relationships, clean servicing and smart targeting, and report campaign results. Covers: radio campaign planning; programmer relationships; radio servicing; database management; airplay reporting. Use when the user asks for this role's work, for example \"Write a radio one-sheet for this track\" or \"Turn these spins into a weekly airplay report\".",
+      "path": "skills/label-radio-promoter/SKILL.md",
+      "references": 7
+    },
+    {
+      "slug": "label-release-operations-manager",
+      "name": "Release Operations Manager",
+      "kind": "label-role",
+      "group": "Operations & Distribution",
+      "desk": "Label Team",
+      "description": "Acts as the Release Operations Manager for a record label or an artist running their own label. Own the master release schedule and get every release set up, quality-checked and delivered to partners on time. Covers: master release schedule; release setup; readiness tracking; quality control; timeline recovery; campaign operations support; process improvement. Use when the user asks for this role's work, for example \"QC this release metadata sheet before we deliver it\" or \"Our masters are late. Give me options to protect the release date\".",
+      "path": "skills/label-release-operations-manager/SKILL.md",
+      "references": 9
+    },
+    {
+      "slug": "label-rights-administrator",
+      "name": "Rights & Catalog Administrator",
+      "kind": "label-role",
+      "group": "Rights, Legal & Business Affairs",
+      "desk": "Label Team",
+      "description": "Acts as the Rights & Catalog Administrator for a record label or an artist running their own label. Keep the label's rights and catalog data accurate, register works and recordings with every collection body, and recover income that's missing. Covers: catalog data management; registrations; mechanical licensing; conflict and claim resolution; income tracking; client and catalog services. Use when the user asks for this role's work, for example \"List every registration a new single needs, and where\" or \"Here's our catalog sheet. Find missing splits and codes\".",
+      "path": "skills/label-rights-administrator/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-royalty-accountant",
+      "name": "Royalty Accountant",
+      "kind": "label-role",
+      "group": "Finance & Royalties",
+      "desk": "Label Team",
+      "description": "Acts as the Royalty Accountant for a record label or an artist running their own label. Calculate and deliver accurate, on-time royalty statements and payments to artists, producers and partners according to their contracts. Covers: contract briefing and account setup; sales data reconciliation; statement runs; recoupment tracking; profit share and joint ventures; payee support; royalty workflow improvement. Use when the user asks for this role's work, for example \"Explain recoupment to our artist in plain English using their numbers\" or \"Here's an artist deal and last quarter's sales. Draft their royalty statement\".",
+      "path": "skills/label-royalty-accountant/SKILL.md",
+      "references": 9
+    },
+    {
+      "slug": "label-social-content-creator",
+      "name": "Social Content Creator",
+      "kind": "label-role",
+      "group": "Marketing",
+      "desk": "Label Team",
+      "description": "Acts as the Social Content Creator for a record label or an artist running their own label. Create platform-native short-form video, graphics and edits that grow audiences and drive streams for label artists. Covers: short-form video editing; content ideation; reactive content; graphics and adaptations; on-camera and capture; asset bank management. Use when the user asks for this role's work, for example \"Make a caption bank for our music video week\" or \"Give me 10 TikTok concepts for this song with hooks\".",
+      "path": "skills/label-social-content-creator/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-social-media-manager",
+      "name": "Social Media & Community Manager",
+      "kind": "label-role",
+      "group": "Marketing",
+      "desk": "Label Team",
+      "description": "Acts as the Social Media & Community Manager for a record label or an artist running their own label. Plan, publish and grow social channels for the label and its artists, moderate communities, and report on what's driving engagement. Covers: social calendar and publishing; community management; visual identity translation; live and tour content; sentiment and insights; owned-and-operated network; channel hygiene. Use when the user asks for this role's work, for example \"Summarize what fans are saying in these comments\" or \"Write 10 caption options for this music video teaser\".",
+      "path": "skills/label-social-media-manager/SKILL.md",
+      "references": 9
+    },
+    {
+      "slug": "label-street-team-rep",
+      "name": "Street Team & College Marketing Rep",
+      "kind": "label-role",
+      "group": "Promotion & Media",
+      "desk": "Label Team",
+      "description": "Acts as the Street Team & College Marketing Rep for a record label or an artist running their own label. Grow local and campus awareness for label artists through grassroots relationships, events and social promotion, and report what fans think. Covers: campus and local relationships; in-person promotion; local social promotion; event research and attendance; street team coordination; fan feedback reporting. Use when the user asks for this role's work, for example \"Write a pitch to our college radio station\" or \"Design a street team reward system for our label\".",
+      "path": "skills/label-street-team-rep/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-studio-manager",
+      "name": "Studio Manager",
+      "kind": "label-role",
+      "group": "A&R & Creative Development",
+      "desk": "Label Team",
+      "description": "Acts as the Studio Manager for a record label or an artist running their own label. Schedule sessions and studio resources, manage the studio budget and supplies, and support content and release coordination around recording. Covers: session scheduling; studio budget and supplies; collaborator coordination; session prep and wrap; studio content capture. Use when the user asks for this role's work, for example \"Make me a session prep and wrap checklist\" or \"Our studio costs went up. Find where to cut\".",
+      "path": "skills/label-studio-manager/SKILL.md",
+      "references": 7
+    },
+    {
+      "slug": "label-sync-licensing-manager",
+      "name": "Sync Licensing Manager",
+      "kind": "label-role",
+      "group": "Commercial & Partnerships",
+      "desk": "Label Team",
+      "description": "Acts as the Sync Licensing Manager for a record label or an artist running their own label. Grow sync revenue and visibility by pitching the catalog for film, TV, ads and games, and handling every license from quote to payment. Covers: sync catalog management; pitching; request handling and quoting; license preparation; placement research; sync revenue tracking. Use when the user asks for this role's work, for example \"Quote a 1-year national TV ad use for this song\" or \"Set up our catalog for sync: what metadata and files do we need?\".",
+      "path": "skills/label-sync-licensing-manager/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "label-systems-automation",
+      "name": "Label Systems & AI Automation Lead",
+      "kind": "label-role",
+      "group": "Data & Systems",
+      "desk": "Label Team",
+      "description": "Acts as the Label Systems & AI Automation Lead for a record label or an artist running their own label. Design, build and maintain the label's business systems, automations and AI tools, and help every role and human use them well. Covers: requirements and process mapping; system building; integrations; AI tool evaluation and rollout; training and enablement; data migration; governance. Use when the user asks for this role's work, for example \"Which AI tools should a 3-person label use, and how do we roll them out?\" or \"Design an Airtable base that runs our whole label: releases, artists, contacts, budgets\".",
+      "path": "skills/label-systems-automation/SKILL.md",
+      "references": 9
+    },
+    {
+      "slug": "label-team",
+      "name": "Label Team",
+      "kind": "label-router",
+      "group": "Label Team",
+      "desk": "Label Team",
+      "description": "Explain the Artispreneur Label Team, 42 record-label staff roles (label manager, A&R, marketing, publicist, royalty accountant, business affairs, and more) as skills, and route the user to the right role. Use when someone wants to run their own label, asks 'what does a record label do', 'who should handle X', or needs a job done that belongs to a label department.",
+      "path": "skills/label-team/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "label-vip-fan-experiences",
+      "name": "VIP & Fan Experiences Manager",
+      "kind": "label-role",
+      "group": "Direct-to-Fan, Merch & Live",
+      "desk": "Label Team",
+      "description": "Acts as the VIP & Fan Experiences Manager for a record label or an artist running their own label. Create, price, sell and deliver VIP packages and in-person fan experiences that deepen fan loyalty and add profitable revenue. Covers: VIP package design and pricing; program P&L; fan activation logistics; on-site execution; settlement and reporting. Use when the user asks for this role's work, for example \"Plan an album listening party for 150 fans\" or \"Design three VIP tiers for a 15-date club tour\".",
+      "path": "skills/label-vip-fan-experiences/SKILL.md",
+      "references": 7
+    },
+    {
+      "slug": "label-youtube-channel-strategist",
+      "name": "YouTube Channel Strategist",
+      "kind": "label-role",
+      "group": "Marketing",
+      "desk": "Label Team",
+      "description": "Acts as the YouTube Channel Strategist for a record label or an artist running their own label. Grow reach, retention and revenue on YouTube for label artists through programming, optimization and monetization. Covers: channel programming; channel and video audits; optimization; shorts strategy; monetization and rights; analytics and reporting. Use when the user asks for this role's work, for example \"Plan a month of Shorts for this album\" or \"Write titles and descriptions for these 3 music videos\".",
+      "path": "skills/label-youtube-channel-strategist/SKILL.md",
+      "references": 8
+    },
+    {
+      "slug": "legal-business-checklist",
+      "name": "Business Setup Checklist",
+      "kind": "artist-skill",
+      "group": "Legal entity",
+      "desk": "Business",
+      "description": "Produce an ordered business-setup checklist for an independent artist (name, entity, EIN, bank, split sheets, copyright, PRO, MLC, SoundExchange, distributor, trademark, contracts, insurance, taxes) with a status for each and the next best action. Use when the user asks 'what do I need to set up', 'am I set up legally', or 'business basics for an artist'.",
+      "path": "skills/legal-business-checklist/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "license-music",
+      "name": "Music Licensing Brief",
+      "kind": "artist-skill",
+      "group": "Contracts",
+      "desk": "Business",
+      "description": "Explain music licensing in plain English (sync, master use, mechanical, performance, exclusive vs non-exclusive, term, territory) and build a one-page sync brief for each track with mood, tempo, stems, and clearance status. Use when the user asks about licensing a song for film, TV, ads, games, or social, 'sync pitch', 'one-stop', or 'how do I license my music'.",
+      "path": "skills/license-music/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "manage-business-expenses",
+      "name": "Expense Manager",
+      "kind": "artist-skill",
+      "group": "Finance",
+      "desk": "Business",
+      "description": "Set up musician-specific expense categories, a tracking template, and a monthly close routine so receipts, mileage, and income are organized for taxes and budgeting. Use when the user asks 'what can I write off', 'track my music expenses', 'organize my receipts', or is preparing for tax season or opening books for a new business.",
+      "path": "skills/manage-business-expenses/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "media-outreach",
+      "name": "Media Pitching",
+      "kind": "artist-skill",
+      "group": "Outreach",
+      "desk": "Outreach",
+      "description": "Write a personalized pitch for each journalist, blogger, or podcaster on the artist's list, with researched first lines, subject options, links, a tracking sheet, and a follow-up rule. Use when the user has a target list and asks for 'pitch emails', 'reach out to blogs', 'email journalists', or 'personalize my outreach'.",
+      "path": "skills/media-outreach/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "open-business-bank-account",
+      "name": "Business Bank Account",
+      "kind": "artist-skill",
+      "group": "Finance",
+      "desk": "Business",
+      "description": "Prepare an artist to open a business bank account: required documents for their structure, how to compare banks, questions to ask, and a simple account setup (operating, tax reserve, savings). Use when the user asks 'how do I open a business bank account', 'separate my music money', or has just formed an LLC or got an EIN.",
+      "path": "skills/open-business-bank-account/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "plan-release",
+      "name": "plan-release",
+      "kind": "helper",
+      "group": null,
+      "desk": null,
+      "description": "Build a dated release checklist counted back from a release date using the Artispreneur plan_release tool when it is connected, or the release-music-with-dsp skill when it is not. Use when the user gives a release date or asks to check a date.",
+      "path": "skills/plan-release/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "playlist-outreach",
+      "name": "Playlist Curator Pitching",
+      "kind": "artist-skill",
+      "group": "Outreach",
+      "desk": "Outreach",
+      "description": "Write short, specific pitches (under 80 words) to playlist curators matched to the artist's genre, in message, email, or form-ready versions, with a follow-up and a tracker. Use when the user has a list of playlists and asks 'write my playlist pitch', 'message curators', or 'curator outreach email'.",
+      "path": "skills/playlist-outreach/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "pr-campaign",
+      "name": "PR Campaign",
+      "kind": "artist-skill",
+      "group": "Outreach",
+      "desk": "Press",
+      "description": "Build a dated press email sequence (five core emails plus an optional graceful close) around one real, newsworthy hook, with a target list and tracking. Use when the user asks for a PR plan, a press campaign, 'get my music reviewed', or 'write the press emails for my release'.",
+      "path": "skills/pr-campaign/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "register-tracks-with-pro",
+      "name": "Track Registration",
+      "kind": "artist-skill",
+      "group": "Publishing & PRO",
+      "desk": "Release",
+      "description": "Build a registration sheet for each song (titles, writers, roles, splits, writer IDs, publisher, ISRC, release date) and walk the artist through registering with their PRO, The MLC, and SoundExchange, with a tracker for confirmations. Use when the user asks 'register my songs', 'add my songs to my PRO', 'register with the MLC', or has released or is about to release music.",
+      "path": "skills/register-tracks-with-pro/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "register-with-pro",
+      "name": "PRO Registration",
+      "kind": "artist-skill",
+      "group": "Publishing & PRO",
+      "desk": "Release",
+      "description": "Choose and join a performing rights organization (PRO) as a songwriter and, if wanted, as a publisher: compare ASCAP, BMI, and others, prepare the application, get the writer ID (IPI/CAE), and understand the next registrations (The MLC and SoundExchange). Use when the user asks 'which PRO should I join', 'how do I get paid when my song plays', 'register as a songwriter', or 'start a publishing company'.",
+      "path": "skills/register-with-pro/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "release-music-with-dsp",
+      "name": "Release Engine",
+      "kind": "artist-skill",
+      "group": "Release & DSP",
+      "desk": "Release",
+      "description": "Build a dated release rollout counted back from the release day: asset lock, metadata and splits, distributor upload, editorial pitch, pre-save, content, outreach, registrations, release day, and the first 30 days, with warnings when dates are too tight. Use when the user gives a release date or says 'plan my release', 'rollout plan', 'release timeline', or 'drop strategy'.",
+      "path": "skills/release-music-with-dsp/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "royalty-readiness",
+      "name": "Royalty Readiness",
+      "kind": "artist-skill",
+      "group": "Publishing & PRO",
+      "desk": "Business",
+      "description": "Confirm an artist is set up to collect all four royalty routes (PRO performance, US streaming mechanicals via The MLC, SoundExchange digital performance, and distributor master royalties), flag release-blocking gaps, and give the registration order. Use when the user asks 'am I registered everywhere', 'what royalties am I missing', 'how do I get paid from streams', or before or soon after a release.",
+      "path": "skills/royalty-readiness/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "set-up-dsp",
+      "name": "DSP Setup",
+      "kind": "artist-skill",
+      "group": "Release & DSP",
+      "desk": "Release",
+      "description": "Claim and optimize artist profiles on Spotify, Apple Music, Amazon Music, and YouTube (plus optional extras) with step-by-step claim instructions, profile copy, imagery guidance, link-ups, and a maintenance checklist. Use when the user asks 'claim my Spotify artist profile', 'Spotify for Artists', 'verify on Apple Music', 'official artist channel', or when a first release is live.",
+      "path": "skills/set-up-dsp/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "set-up-merch-drop-shipping",
+      "name": "Merch Fulfillment",
+      "kind": "artist-skill",
+      "group": "Merch",
+      "desk": "Business",
+      "description": "Set up print-on-demand or drop-shipped merch: criteria for choosing a platform, store setup steps, product and shipping settings, pricing, sample-order QA, policies, and tax checklist. Use when the user asks 'how do I sell merch without inventory', 'print on demand', 'set up a merch store', or 'merch fulfillment'.",
+      "path": "skills/set-up-merch-drop-shipping/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "track-royalties-on-dsps",
+      "name": "Royalty Tracker",
+      "kind": "artist-skill",
+      "group": "Finance",
+      "desk": "Release",
+      "description": "Map every royalty stream an artist can earn (master streams, PRO performance, MLC mechanicals, SoundExchange, neighboring rights, YouTube, sync, merch, live) and build a monthly tracker with reconciliation and anomaly flags. Use when the user asks 'track my royalties', 'where does my money come from', 'my statements don't add up', or after a release goes live.",
+      "path": "skills/track-royalties-on-dsps/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "transcribe-lyrics",
+      "name": "Lyric Transcriber",
+      "kind": "artist-skill",
+      "group": "Catalogue",
+      "desk": "Content",
+      "description": "Format the artist's own lyrics into clean, sectioned text and (when timings are provided) a timed LRC or SRT file, with explicit and clean flags, ready for streaming lyric services, lyric videos, and liner notes. Use when the user asks to 'format my lyrics', 'lyrics for Spotify or Apple Music', 'make an SRT or LRC file', or 'clean up my lyric sheet'.",
+      "path": "skills/transcribe-lyrics/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "upload-music-video-to-youtube",
+      "name": "YouTube Upload",
+      "kind": "artist-skill",
+      "group": "Content & marketing",
+      "desk": "Content",
+      "description": "Prepare a music video upload for YouTube: title, description with credits and links, tags, chapters, thumbnail brief, end screens and cards, captions, premiere settings, audience and rights settings, and a pre-publish checklist. Use when the user asks 'how do I upload to YouTube', 'YouTube title and description', 'premiere my video', or 'optimize my video'.",
+      "path": "skills/upload-music-video-to-youtube/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "upload-track-to-catalogue",
+      "name": "Catalog Upload",
+      "kind": "artist-skill",
+      "group": "Catalogue",
+      "desk": "Release",
+      "description": "Log each track once in a master catalog sheet with credits, splits, IDs, ownership, registration status, and file locations, so every other task reuses the same data. Use when the user asks to organize their catalog, 'create a song database', 'log my tracks', or before registrations, pitching, or distribution.",
+      "path": "skills/upload-track-to-catalogue/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "weekly-win-plan",
+      "name": "Weekly Win Plan",
+      "kind": "artist-skill",
+      "group": "Career",
+      "desk": "Home Base",
+      "description": "Rank the artist's top one to three actions for the week against their goals, name which skill handles each, and flag anything overdue or blocked with a way to unblock it. Use when the user asks 'what should I do this week', 'what's next', 'I'm stuck', or at the start of any work week.",
+      "path": "skills/weekly-win-plan/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "write-a-business-plan",
+      "name": "Business Plan",
+      "kind": "artist-skill",
+      "group": "Finance",
+      "desk": "Home Base",
+      "description": "Write a practical business plan for an artist or music venture: one-page summary, audience, offers and revenue streams, marketing plan, operations, team, milestones, and 12-month projections with explicit assumptions and low/base/high scenarios. Use when the user asks for a business plan, wants a lender or partner to take them seriously, or needs a plan for a label, studio, or touring operation.",
+      "path": "skills/write-a-business-plan/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "write-brand-guidelines",
+      "name": "Brand Guidelines",
+      "kind": "artist-skill",
+      "group": "Studio",
+      "desk": "Business",
+      "description": "Create a concise brand guidelines document for an artist or music brand covering story, voice and tone, color palette, typography, logo usage, imagery, social and merch rules, with do and don't examples. Use when the user asks for brand guidelines, a style guide, 'brand bible', or needs consistency across designers, collaborators, or AI tools.",
+      "path": "skills/write-brand-guidelines/SKILL.md",
+      "references": 0
+    },
+    {
+      "slug": "write-music-video-treatment",
+      "name": "Video Treatment",
+      "kind": "artist-skill",
+      "group": "Content & marketing",
+      "desk": "Content",
+      "description": "Write a music video treatment: logline, concept, tone, scene-by-scene breakdown, shot list, locations, wardrobe, cast, schedule, and production plan sized to the artist's budget. Use when the user asks for a music video concept, treatment, shot list, or 'help me plan my video shoot'.",
+      "path": "skills/write-music-video-treatment/SKILL.md",
+      "references": 0
+    }
+  ]
+}

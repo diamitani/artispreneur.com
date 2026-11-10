@@ -1,0 +1,19 @@
+{
+  "name": "artispreneur",
+  "owner": { "name": "Artispreneur", "email": "pat@artispreneur.com", "url": "https://www.artispreneur.com" },
+  "metadata": {
+    "description": "Artispreneur's music-business toolkit for AI assistants: 48 artist skills and a 42-role record-label team.",
+    "version": "2.0.0"
+  },
+  "plugins": [
+    {
+      "name": "artispreneur",
+      "source": "./plugins/artispreneur",
+      "description": "Complete music-business toolkit: 48 artist skills (royalties, releases, EPKs, bookings, contracts, content) plus a 42-role record-label team, with optional live tools.",
+      "version": "2.0.0",
+      "homepage": "https://www.artispreneur.com",
+      "category": "business",
+      "keywords": ["music business", "independent artists", "record label", "royalties", "EPK", "release plan"]
+    }
+  ]
+}
