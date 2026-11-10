@@ -9,6 +9,7 @@ import {
   coursesSitemapEntries,
   directorySitemapEntries,
   newsSitemapEntries,
+  pressSitemapEntries,
 } from "@/lib/seo/sitemaps";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -101,6 +102,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...coursesSitemapEntries(),
     ...blogSitemapEntries(),
     ...newsSitemapEntries(),
+    ...pressSitemapEntries(),
   ]
     .filter((e) => !staticRoutes.some((r) => r.url === e.url))
     .filter((e) => !courses.some((r) => r.url === e.url))

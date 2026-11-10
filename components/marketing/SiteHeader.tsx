@@ -43,6 +43,7 @@ const GROUPS: NavGroup[] = [
       { label: "Academy", href: "/academy", note: "Short courses on the music business" },
       { label: "Articles", href: "/academy/articles", note: "Academy articles, tutorials and music business news" },
       { label: "Prompt library", href: "/prompts", note: "Copy-ready prompts for any AI tool" },
+      { label: "Press", href: "/press", note: "News, product updates and our press kit" },
       ...(ARTIST_DIRECTORY_LISTED ? [{ label: "Artists", href: "/artists", note: "Public artist pages and EPKs" }] : []),
       { label: "Free tools", href: "/free", note: "Business setup checklists, no account needed" },
     ],

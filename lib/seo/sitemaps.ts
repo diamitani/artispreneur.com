@@ -10,6 +10,7 @@ import { BLOG_POSTS, categorySlug, getBlogCategories } from "@/lib/blog/posts";
 import { DAILY_ITEMS, DAILY_TOPICS, getDailyByTopic } from "@/lib/daily/news";
 import { ALL_DIRECTORY_HUBS, hubPath } from "@/lib/seo/directory-hubs";
 import { SITE_URL } from "@/lib/seo/site";
+import { PRESS_ARTICLES } from "@/lib/press/articles";
 
 export interface SitemapEntry {
   url: string;
@@ -71,6 +72,23 @@ export function blogSitemapEntries(): SitemapEntry[] {
     ...BLOG_POSTS.map((p) => ({
       url: `${SITE_URL}/blog/${p.slug}`,
       lastModified: new Date(`${p.date}T12:00:00Z`),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+  ];
+}
+
+export function pressSitemapEntries(): SitemapEntry[] {
+  return [
+    {
+      url: `${SITE_URL}/press`,
+      lastModified: now(),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
+    ...PRESS_ARTICLES.map((a) => ({
+      url: `${SITE_URL}/press/${a.slug}`,
+      lastModified: new Date(`${a.date}T12:00:00Z`),
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
