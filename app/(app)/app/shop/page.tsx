@@ -26,7 +26,7 @@ const SHELVES: { icon: Icon; name: string; body: string; href: string; cta: stri
 ];
 
 export default function ShopPage() {
-  const section = getSection("shop");
+  const section = getSection("agents");
   return (
     <div className="space-y-8">
       <div className="mx-auto max-w-7xl space-y-6 px-4 pt-8 sm:px-6 sm:pt-10">
@@ -40,7 +40,7 @@ export default function ShopPage() {
             </ButtonLink>
           }
         />
-        <SubNav label="Shop pages" active="/app/shop" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
+        <SubNav label="Agents & MCP pages" active="/app/shop" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SHELVES.map((s) => (
             <li key={s.name}>

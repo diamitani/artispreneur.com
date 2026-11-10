@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 export default async function IdentityPage() {
   const { record, userId, email } = await loadRecordForPage();
-  const section = getSection("vault");
+  const section = getSection("cms");
   const loaded = userId ? await loadBusinessIdentity(createServiceClient(), userId) : null;
   const identity = loaded
     ? identityWithRecordDefaults(loaded.identity, { artistName: record?.artistName, city: record?.profile?.city, email })
@@ -30,7 +30,7 @@ export default async function IdentityPage() {
         title="Business identity"
         description="Type these once. Every contract you create in the Vault is pre-filled with them."
       />
-      <SubNav label="Vault pages" active="/app/vault/identity" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
+      <SubNav label="CMS pages" active="/app/vault/identity" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
       {loaded && !loaded.ready && <Notice tone="warn">Business identity storage isn’t set up yet. Apply migration 024 in Supabase.</Notice>}
       {!identity ? (
         <Notice tone="warn">Sign in to edit your business identity.</Notice>

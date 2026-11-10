@@ -62,7 +62,7 @@ export default async function AgentsPage() {
         description="Artie runs your business from your record. Each team is a specialist that knows its side of the industry."
         actions={<ButtonLink href="/app/desks" variant="secondary">Manage teams</ButtonLink>}
       />
-      <SubNav label="Agent pages" active="/app/agents" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
+      <SubNav label="Agents & MCP pages" active="/app/agents" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
 
       {/* Artie */}
       <section className="ap-stage overflow-hidden rounded-[20px] p-6 text-white sm:p-10">

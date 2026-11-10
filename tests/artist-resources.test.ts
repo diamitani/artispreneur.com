@@ -9,7 +9,7 @@ import {
   isFreeResource,
   resourceHost,
 } from "../lib/artist-resources";
-import { IA_SECTIONS, sectionForPath } from "../lib/ia";
+import { APP_HOME, HIDDEN_FROM_MENU, IA_SECTIONS, PRIMARY_SECTIONS, sectionForPath } from "../lib/ia";
 
 test("every resource has a unique id and a unique https URL host+path", () => {
   const ids = new Set<string>();
@@ -74,16 +74,44 @@ test("featured free picks exist and are free", () => {
   }
 });
 
-test("Directory is its own section in the side dash", () => {
-  const dir = IA_SECTIONS.find((s) => s.id === "directory");
-  assert.ok(dir, "directory section missing");
-  assert.equal(dir.href, "/app/shop/directory");
-  assert.ok(dir.links.some((l) => l.href === "/app/shop/directory/resources"));
-  assert.equal(sectionForPath("/app/shop/directory"), "directory");
-  assert.equal(sectionForPath("/app/shop/directory/resources"), "directory");
-  assert.equal(sectionForPath("/app/shop/directory/abc-123"), "directory");
-  // The rest of the shop keeps its own door.
-  assert.equal(sectionForPath("/app/shop"), "shop");
-  assert.equal(sectionForPath("/app/shop/services"), "shop");
-  assert.ok(!IA_SECTIONS.find((s) => s.id === "shop")!.links.some((l) => l.href.includes("directory")));
+test("Directory lives in the Database section of the side dash", () => {
+  const db = IA_SECTIONS.find((s) => s.id === "database");
+  assert.ok(db, "database section missing");
+  assert.ok(db.links.some((l) => l.href === "/app/shop/directory"));
+  assert.ok(db.links.some((l) => l.href === "/app/shop/directory/resources"));
+  assert.equal(sectionForPath("/app/shop/directory"), "database");
+  assert.equal(sectionForPath("/app/shop/directory/resources"), "database");
+  assert.equal(sectionForPath("/app/shop/directory/abc-123"), "database");
+  // The rest of the shop (tools, services) belongs to Agents & MCP.
+  assert.equal(sectionForPath("/app/shop"), "agents");
+  assert.equal(sectionForPath("/app/shop/services"), "agents");
+  assert.ok(!IA_SECTIONS.find((s) => s.id === "agents")!.links.some((l) => l.href.includes("directory")));
+});
+
+test("IA v4: six dashboard sections, Overview first", () => {
+  assert.deepEqual(
+    IA_SECTIONS.map((s) => s.label),
+    ["Overview", "Database", "CMS", "Parse Sandbox", "Agents & MCP", "Settings & Billing"],
+  );
+  assert.equal(IA_SECTIONS[0].href, APP_HOME);
+  assert.ok(!PRIMARY_SECTIONS.some((s) => s.id === "settings"), "Settings sits at the foot of the rail");
+  assert.equal(sectionForPath("/app/home"), "overview");
+  assert.equal(sectionForPath("/app/catalog/upload"), "database");
+  assert.equal(sectionForPath("/app/vault/contracts/new"), "cms");
+  assert.equal(sectionForPath("/app/epk"), "cms");
+  assert.equal(sectionForPath("/app/parse"), "parse");
+  assert.equal(sectionForPath("/app/settings/keys"), "settings");
+  // The full-screen chat is still a route, owned by Agents & MCP.
+  assert.equal(sectionForPath("/app"), "agents");
+});
+
+test("IA v4: desks, Worth, Label OS and the storefront are not in any menu", () => {
+  const hrefs = IA_SECTIONS.flatMap((s) => [s.href, ...s.links.map((l) => l.href)]);
+  for (const hidden of HIDDEN_FROM_MENU) {
+    assert.ok(!hrefs.some((h) => h === hidden || h.startsWith(`${hidden}/`)), `${hidden} must not be in the menu`);
+  }
+  // Artie is a drawer now, not a menu destination.
+  assert.ok(!hrefs.includes("/app"), "the chat route is not a menu item");
+  // Hidden desk routes still highlight Agents & MCP when deep-linked.
+  assert.equal(sectionForPath("/app/desks/abc-123"), "agents");
 });

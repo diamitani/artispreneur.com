@@ -32,7 +32,7 @@ const QUICK_STARTS = ["split-sheet", "non-exclusive-beat-license-agreement", "pr
 
 export default async function ContractsPage({ searchParams }: { searchParams: { status?: string } }) {
   const { userId } = await loadRecordForPage();
-  const section = getSection("vault");
+  const section = getSection("cms");
   const { contracts, ready } = userId ? await listArtistContracts(createServiceClient(), userId) : { contracts: [], ready: false };
   const { sends } = userId ? await listContractSends(userId) : { sends: [] };
   const filter = (Object.keys(STATUS_LABELS) as ContractStatus[]).find((s) => s === searchParams.status) ?? null;
@@ -51,7 +51,7 @@ export default async function ContractsPage({ searchParams }: { searchParams: { 
           </ButtonLink>
         }
       />
-      <SubNav label="Vault pages" active="/app/vault/contracts" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
+      <SubNav label="CMS pages" active="/app/vault/contracts" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
 
       {userId && !ready && <Notice tone="warn">{MIGRATION_NOTICE}</Notice>}
 

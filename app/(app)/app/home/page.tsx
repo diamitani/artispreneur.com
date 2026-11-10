@@ -27,7 +27,7 @@ import type { Tier } from "@/lib/tiers";
 
 
 export const metadata: Metadata = {
-  title: "Home",
+  title: "Overview",
   description: "Where your career stands and your next three moves.",
 };
 export const dynamic = "force-dynamic";

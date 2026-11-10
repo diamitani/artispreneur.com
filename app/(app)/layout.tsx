@@ -9,11 +9,12 @@ import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
 import { skillRunHref } from "@/lib/skills/run";
 
 /**
- * App Shell v2 for the (app) route group (IA v2 — Artist Record model).
+ * App Shell for the (app) route group (IA v4 — dashboard first).
  *
  * Auth-gated: no session, no workspace. Anonymous visitors bounce to /login.
- * Every signed-in surface shares one shell: five sections (Home, Record,
- * The Artist Vault, The Artist Shop, Agents) + Settings, defined in lib/ia.ts.
+ * Every signed-in surface shares one shell: six sections (Overview, Database,
+ * CMS, Parse Sandbox, Agents & MCP, Settings & Billing), defined in
+ * lib/ia.ts, plus the Ask Artie drawer.
  */
 export default async function AppGroupLayout({ children }: { children: React.ReactNode }) {
   const supabase = createServerAuthClient();

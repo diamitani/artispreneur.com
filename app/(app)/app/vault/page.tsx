@@ -33,7 +33,7 @@ const IDENTITY_PREVIEW = ["legalName", "entityName", "state", "proAffiliation"] 
 
 export default async function VaultPage() {
   const { record, userId, email } = await loadRecordForPage();
-  const section = getSection("vault");
+  const section = getSection("cms");
   const sb = userId ? createServiceClient() : null;
   const [{ identity: saved, ready: identityReady }, { contracts, ready: contractsReady }] = sb && userId
     ? await Promise.all([loadBusinessIdentity(sb, userId), listArtistContracts(sb, userId)])
@@ -115,7 +115,7 @@ export default async function VaultPage() {
           </ButtonLink>
         }
       />
-      <SubNav label="Vault pages" active="/app/vault" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
+      <SubNav label="CMS pages" active="/app/vault" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
 
       {!record && <Notice tone="warn">Your Vault couldn’t be loaded right now. Refresh in a minute.</Notice>}
 

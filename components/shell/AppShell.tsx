@@ -4,19 +4,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ChatCircleDots, List, MagnifyingGlass, X } from "@phosphor-icons/react";
-import { IA_SECTIONS, SETTINGS_LINK, getSection, sectionForPath } from "@/lib/ia";
+import { PRIMARY_SECTIONS, SETTINGS_LINK, getSection, sectionForPath } from "@/lib/ia";
 import { cn } from "@/lib/utils";
 import { BrandLockup } from "@/components/ui/primitives";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { SECTION_ICONS, SettingsIcon } from "./nav-icons";
 import { CommandPalette, type PaletteSkill } from "./CommandPalette";
+import { ArtieDrawer } from "./ArtieDrawer";
 
 /**
  * App Shell v2 — the frame around every signed-in page.
  *
  * Desktop: left rail with the IA sections; the active section expands
- * to show its pages. Top bar: section name, ⌘K search, "Ask Artie".
- * Mobile: compact top bar + a bottom tab bar with the same five sections
+ * to show its pages; Settings & Billing sits at the foot. Top bar: section
+ * name, ⌘K search, "Ask Artie" (opens the chat as a side drawer on any page).
+ * Mobile: compact top bar + a bottom tab bar with the five primary sections
  * (thumb-reachable, 390px-safe).
  */
 export function AppShell({
@@ -37,8 +39,12 @@ export function AppShell({
   const immersive = pathname === "/app" || /^\/app\/desks\/[^/]+$/.test(pathname);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [artieOpen, setArtieOpen] = useState(false);
+  // /app is the full-screen chat already; the drawer would be a second copy.
+  const onFullChat = pathname === "/app";
 
   const openPalette = useCallback(() => setPaletteOpen(true), []);
+  const closeArtie = useCallback(() => setArtieOpen(false), []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -51,7 +57,10 @@ export function AppShell({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  useEffect(() => setDrawerOpen(false), [pathname]);
+  useEffect(() => {
+    setDrawerOpen(false);
+    setArtieOpen(false);
+  }, [pathname]);
 
   return (
     <div className="min-h-screen bg-muted text-ink">
@@ -105,13 +114,18 @@ export function AppShell({
               <span className="hidden sm:inline">Search or run a tool…</span>
               <kbd className="ml-auto hidden rounded border border-line px-1.5 text-[11px] sm:inline">⌘K</kbd>
             </button>
-            <Link
-              href="/app"
-              className="hidden h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-black sm:inline-flex"
-            >
-              <ChatCircleDots className="h-4 w-4" weight="fill" />
-              Ask Artie
-            </Link>
+            {!onFullChat && (
+              <button
+                type="button"
+                onClick={() => setArtieOpen(true)}
+                aria-expanded={artieOpen}
+                aria-label="Ask Artie"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-ink px-3 text-sm font-semibold text-white transition-colors hover:bg-black sm:px-4"
+              >
+                <ChatCircleDots className="h-4 w-4" weight="fill" />
+                <span className="hidden sm:inline">Ask Artie</span>
+              </button>
+            )}
           </div>
         </header>
 
@@ -126,7 +140,7 @@ export function AppShell({
         aria-label="Primary"
         className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        {IA_SECTIONS.map((s) => {
+        {PRIMARY_SECTIONS.map((s) => {
           const Icon = SECTION_ICONS[s.id];
           const on = s.id === activeId;
           return (
@@ -145,6 +159,7 @@ export function AppShell({
       )}
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} skills={skills} />
+      {!onFullChat && <ArtieDrawer open={artieOpen} onClose={closeArtie} />}
     </div>
   );
 }
@@ -186,7 +201,7 @@ function SidebarBody({
 
       <nav className="flex-1 overflow-y-auto px-3 py-2" aria-label="Sections">
         <ul className="space-y-0.5">
-          {IA_SECTIONS.map((s) => {
+          {PRIMARY_SECTIONS.map((s) => {
             const Icon = SECTION_ICONS[s.id];
             const on = s.id === activeId;
             return (

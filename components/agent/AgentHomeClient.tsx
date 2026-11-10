@@ -16,6 +16,11 @@ interface Props {
   seed: string | null;
   /** `?c=` — reopen this saved chat (survives reloads). */
   conversationId: string | null;
+  /**
+   * Keep the open chat in the page URL (`?c=`). True on the full-screen /app
+   * page; false in the side drawer, which must not rewrite other pages' URLs.
+   */
+  syncUrl?: boolean;
 }
 
 interface Session {
@@ -41,7 +46,7 @@ function setUrlChat(id: string | null) {
  * Ask Artie: the chat plus its saved history. Chats save to the artist's
  * Home Base desk (desk_conversations), titled from the first message.
  */
-export default function AgentHomeClient({ seed, conversationId }: Props) {
+export default function AgentHomeClient({ seed, conversationId, syncUrl = true }: Props) {
   const [history, setHistory] = useState<HistoryState>({ status: "loading" });
   const [chats, setChats] = useState<ChatSummary[]>([]);
   const [session, setSession] = useState<Session>({ key: "new-0", conversationId: null, initialMessages: [], seed });
@@ -56,6 +61,8 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   deskRef.current = deskId;
   const convRef = useRef<string | null>(null);
   convRef.current = session.conversationId;
+  const syncUrlRef = useRef(syncUrl);
+  syncUrlRef.current = syncUrl;
 
   const refresh = useCallback(async () => {
     try {
@@ -88,7 +95,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
     setMenuOpen(false);
     setNotice(null);
     setSession({ key: `new-${Date.now()}`, conversationId: null, initialMessages: [], seed: nextSeed });
-    setUrlChat(null);
+    if (syncUrlRef.current) setUrlChat(null);
   }, []);
 
   const open = useCallback(async (id: string, desk: string) => {
@@ -97,7 +104,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
     try {
       const { messages } = await deskFetch<{ messages: StoredMessage[] }>(`/api/desks/${desk}/conversations/${id}`);
       setSession({ key: id, conversationId: id, initialMessages: messages, seed: null });
-      setUrlChat(id);
+      if (syncUrlRef.current) setUrlChat(id);
       setNotice(null);
     } catch {
       startNew();
@@ -152,7 +159,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
           if (id && id !== convRef.current) {
             convRef.current = id;
             setSession((s) => ({ ...s, conversationId: id }));
-            setUrlChat(id);
+            if (syncUrlRef.current) setUrlChat(id);
           }
         },
         onRunEnd: () => {
