@@ -76,7 +76,8 @@ test("all tools declare anonymous, safe, retryable semantics", () => {
   for (const tool of PUBLIC_TOOLS) {
     assert.deepEqual(tool.securitySchemes, [{ type: "noauth" }]);
     assert.deepEqual(tool._meta.securitySchemes, tool.securitySchemes);
-    assert.deepEqual(tool.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
+    assert.equal(tool.annotations.title, tool.title);
+    assert.deepEqual(tool.annotations, { title: tool.title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
   }
 });
 test("complete checklist is self-reported, not launch approval", () => {
