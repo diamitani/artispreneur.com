@@ -1,0 +1,31 @@
+{
+  "name": "artispreneur-directory-search",
+  "displayName": "Artispreneur Industry Contact Finder",
+  "version": "1.2.0",
+  "description": "Industry Contact Finder: Plan a high-fit list of blogs, playlists, radio, podcasts, press and venues, and organize contacts you supply. Use when an artist, manager or label asks for this (Outreach). One Artispreneur skill; drafts only, nothing is sent, filed or paid.",
+  "author": {
+    "name": "Artispreneur Inc.",
+    "url": "https://www.artispreneur.com"
+  },
+  "homepage": "https://www.artispreneur.com/developers",
+  "repository": "https://github.com/diamitani/artispreneur.com",
+  "license": "UNLICENSED",
+  "keywords": [
+    "industry-contacts",
+    "blogs",
+    "radio",
+    "podcasts",
+    "venues",
+    "industry-contact-finder",
+    "outreach",
+    "music",
+    "music-business",
+    "independent-artists",
+    "artispreneur"
+  ],
+  "icon": "./assets/icon.svg",
+  "documentationUrl": "https://www.artispreneur.com/developers",
+  "supportUrl": "https://www.artispreneur.com/support",
+  "privacyPolicyUrl": "https://www.artispreneur.com/legal/privacy",
+  "termsOfServiceUrl": "https://www.artispreneur.com/legal/terms"
+}

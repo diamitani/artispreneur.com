@@ -27,11 +27,11 @@ If the Artispreneur MCP server bundled with this plugin is connected (tools such
 Load the matching skill before you draft:
 
 - `artispreneur:write-a-business-plan`: Business Plan. A real plan with real numbers — for you, a partner, or a lender.
-- `artispreneur:artist-profile`: Artist Profile. Your artist record, set up once — every agent and tool reads from it.
+- `artispreneur:artist-profile`: Artist Profile. One complete artist record (identity, genre, stage, city, links) with a career-stage assessment and gaps.
 - `artispreneur:artist-goals`: Goal Setting. Turn "I want to blow up" into 1–3 dated goals you can actually hit.
 - `artispreneur:weekly-win-plan`: Weekly Win Plan. Your top 3 moves this week, ranked by what actually moves the needle.
-- `artispreneur:knowledge-ingestion`: Teach Your Agent. Teach your agent: turn your bios, contracts and past EPKs into facts it remembers.
-- `artispreneur:build-an-agent`: Build an Agent. Spin up your own sub-agent for a project — with its own tools and memory.
+- `artispreneur:knowledge-ingestion`: Teach Your Agent. Turn pasted bios, contracts and past EPKs into confirmed, structured facts and a list of conflicts.
+- `artispreneur:build-an-agent`: Build an Agent. Design a project sub-agent: mission, scope, skills, guardrails and starter prompts.
 - `artispreneur:build-a-skill`: Build a Skill. Turn your workflow into a tool you can reuse, share, or sell.
 
 ## Starters this desk handles

@@ -1,11 +1,11 @@
 ---
 name: knowledge-ingestion
-description: "Teach Your Agent: Teach your agent: turn your bios, contracts and past EPKs into facts it remembers. Use when an artist, manager or label asks for this (Meta)."
+description: "Teach Your Agent: Turn pasted bios, contracts and past EPKs into confirmed, structured facts and a list of conflicts. Use when an artist, manager or label asks for this (Meta)."
 ---
 
 # Teach Your Agent
 
-Teach your agent: turn your bios, contracts and past EPKs into facts it remembers.
+Turn pasted bios, contracts and past EPKs into confirmed, structured facts and a list of conflicts.
 
 Artispreneur desk: Home Base (agent `artispreneur:home-base` in Claude Code). Category: Meta. Typical hands-on time: about 10 minutes.
 

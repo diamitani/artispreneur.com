@@ -1,11 +1,11 @@
 ---
 name: upload-track-to-catalogue
-description: "Catalog Upload: Every track logged once, reused by every other tool. Use when an artist, manager or label asks for this (Catalogue)."
+description: "Catalog Upload: One complete catalog record per track: metadata, credits, splits, rights and registration status. Use when an artist, manager or label asks for this (Catalogue)."
 ---
 
 # Catalog Upload
 
-Every track logged once, reused by every other tool.
+One complete catalog record per track: metadata, credits, splits, rights and registration status.
 
 Artispreneur desk: Release Team (agent `artispreneur:release-team` in Claude Code). Category: Catalogue. Typical hands-on time: about 10 minutes.
 

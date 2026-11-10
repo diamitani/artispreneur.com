@@ -61,6 +61,32 @@ files drift from the catalog.
 Status: the plugin is NOT submitted to Anthropic's plugin directory. See
 "Directory submission" below.
 
+## Option 2b: individual plugins (one per skill, one per desk)
+
+So each skill and desk is its own searchable listing, the same marketplace
+also lists 55 single-purpose plugins generated from the same catalog:
+
+- `artispreneur-<skill-slug>` (48), for example `artispreneur-create-llc`:
+  one skill.
+- `artispreneur-<desk>` (7): `artispreneur-home-base`,
+  `artispreneur-business-team`, `artispreneur-press-team`,
+  `artispreneur-release-team`, `artispreneur-booking-team`,
+  `artispreneur-content-team`, `artispreneur-outreach-team`: the desk as a
+  subagent plus a `<desk>-desk` skill for claude.ai chat (which ignores
+  agents).
+
+Each has its own `plugin.json` (displayName, description, keywords), README,
+LICENSE, icon and `.mcp.json`, and a marketplace entry with category, tags and
+keywords. Install one the same way:
+
+```bash
+claude plugin install artispreneur-create-llc@artispreneur
+```
+
+`tests/claude-plugins-individual.test.ts` covers them. Anthropic's directory
+takes one submission per plugin folder and at most 10 submissions per
+organization per 24 hours, so listing all 56 takes at least six days.
+
 ## Option 3: Claude Code, MCP server only
 
 ```bash

@@ -1,11 +1,11 @@
 ---
 name: create-lyric-video
-description: "Lyric Video: A kinetic lyric video, rendered to MP4 — no editor needed. Use when an artist, manager or label asks for this (Content & marketing)."
+description: "Lyric Video: Plan a kinetic lyric video: timed lyric lines, format, style and a scene list ready for an editor to render. Use when an artist, manager or label asks for this (Content & marketing)."
 ---
 
 # Lyric Video
 
-A kinetic lyric video, rendered to MP4 — no editor needed.
+Plan a kinetic lyric video: timed lyric lines, format, style and a scene list ready for an editor to render.
 
 Artispreneur desk: Content Team (agent `artispreneur:content-team` in Claude Code). Category: Content & marketing. Typical hands-on time: about 15 minutes.
 

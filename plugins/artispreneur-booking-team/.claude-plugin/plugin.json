@@ -1,0 +1,28 @@
+{
+  "name": "artispreneur-booking-team",
+  "displayName": "Artispreneur Booking Team",
+  "version": "1.2.0",
+  "description": "Artispreneur Booking Team desk agent for independent musicians: Venues, tours, and booking pitches from the live directory. Includes the desk as a Claude subagent and as a skill for claude.ai chat. Drafts only; nothing is sent, filed or paid.",
+  "author": {
+    "name": "Artispreneur Inc.",
+    "url": "https://www.artispreneur.com"
+  },
+  "homepage": "https://www.artispreneur.com/developers",
+  "repository": "https://github.com/diamitani/artispreneur.com",
+  "license": "UNLICENSED",
+  "keywords": [
+    "booking-team",
+    "music-agent",
+    "playlist-pitching",
+    "industry-contact-finder",
+    "music",
+    "music-business",
+    "independent-artists",
+    "artispreneur"
+  ],
+  "icon": "./assets/icon.svg",
+  "documentationUrl": "https://www.artispreneur.com/developers",
+  "supportUrl": "https://www.artispreneur.com/support",
+  "privacyPolicyUrl": "https://www.artispreneur.com/legal/privacy",
+  "termsOfServiceUrl": "https://www.artispreneur.com/legal/terms"
+}

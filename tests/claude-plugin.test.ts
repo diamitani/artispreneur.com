@@ -76,7 +76,7 @@ test("manifest, MCP config and marketplace follow the Claude plugin format", () 
   assert.deepEqual(mcpConfig(), { mcpServers: { artispreneur: { type: "http", url: "https://www.artispreneur.com/mcp" } } });
   assert.equal(PUBLIC_MCP_URL, "https://www.artispreneur.com/mcp");
   const mp = marketplaceManifest();
-  assert.equal(mp.plugins.length, 1);
+  assert.equal(mp.plugins.length, 1 + 48 + 7, "bundle + one plugin per public skill and desk");
   assert.equal(mp.plugins[0].name, m.name, "entry name must equal the manifest name");
   assert.equal(mp.plugins[0].source, `./${CLAUDE_PLUGIN_DIR}`);
   assert.ok(files[".claude-plugin/marketplace.json"]);

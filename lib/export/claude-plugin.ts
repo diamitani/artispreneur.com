@@ -53,12 +53,31 @@ export function deskAgentName(kind: DeskKind): string {
 }
 
 const oneLine = (v: string) => v.replace(/\s+/g, " ").trim();
+
+/**
+ * Catalog taglines that promise app-only results (rendering, saving to the
+ * workspace, creating teams, the live directory). Listings must match what the
+ * skill does inside Claude (Anthropic Software Directory Policy 2B).
+ */
+const PLUGIN_TAGLINES: Record<string, string> = {
+  "create-lyric-video": "Plan a kinetic lyric video: timed lyric lines, format, style and a scene list ready for an editor to render.",
+  "upload-track-to-catalogue": "One complete catalog record per track: metadata, credits, splits, rights and registration status.",
+  "artist-profile": "One complete artist record (identity, genre, stage, city, links) with a career-stage assessment and gaps.",
+  "knowledge-ingestion": "Turn pasted bios, contracts and past EPKs into confirmed, structured facts and a list of conflicts.",
+  "build-an-agent": "Design a project sub-agent: mission, scope, skills, guardrails and starter prompts.",
+  "directory-search": "Plan a high-fit list of blogs, playlists, radio, podcasts, press and venues, and organize contacts you supply.",
+};
+const DESK_TAGLINES: Partial<Record<DeskKind, string>> = {
+  outreach: "Pitch emails for bookings, press and partnerships, plus submission kits and follow-up plans.",
+};
+export const skillTagline = (s: Skill) => PLUGIN_TAGLINES[s.slug] ?? s.tagline;
+export const deskTagline = (k: DeskKind) => DESK_TAGLINES[k] ?? DESKS[k].tagline;
 /** YAML-safe scalar: JSON strings are valid YAML double-quoted scalars. */
 const yamlString = (v: string) => JSON.stringify(v);
 const stripAngles = (v: string) => v.replace(/[<>]/g, "");
 
 export function skillDescription(s: Skill): string {
-  const base = stripAngles(oneLine(`${s.name}: ${s.tagline}`));
+  const base = stripAngles(oneLine(`${s.name}: ${skillTagline(s)}`));
   const full = `${base} Use when an artist, manager or label asks for this (${s.category}).`;
   if (full.length <= SKILL_DESCRIPTION_MAX) return full;
   const short = `${base} Use when an artist asks for this.`;
@@ -81,7 +100,7 @@ function mcpToolsNote(slug?: string): string {
 
 const bullets = (xs: readonly string[]) => xs.map((x) => `- ${oneLine(x)}`).join("\n");
 
-export function skillFile(s: Skill): string {
+export function skillFile(s: Skill, agentRef = (k: DeskKind) => `agent \`${CLAUDE_PLUGIN_NAME}:${deskAgentName(k)}\` in Claude Code`): string {
   const desk = DESKS[s.desk];
   const appTools = s.tools.length
     ? `Tool names in the playbook (${s.tools.map((t) => `\`${t}\``).join(", ")}) belong to the Artispreneur app and are not available here. Do the same work in the conversation instead; for directory lookups, ask the artist to search artispreneur.com/directory and paste what they find.`
@@ -93,9 +112,9 @@ description: ${yamlString(skillDescription(s))}
 
 # ${s.name}
 
-${oneLine(s.tagline)}
+${oneLine(skillTagline(s))}
 
-Artispreneur desk: ${desk.name} (agent \`${CLAUDE_PLUGIN_NAME}:${deskAgentName(s.desk)}\` in Claude Code). Category: ${s.category}. Typical hands-on time: about ${s.minutes} minutes.
+Artispreneur desk: ${desk.name} (${agentRef(s.desk)}). Category: ${s.category}. Typical hands-on time: about ${s.minutes} minutes.
 
 ## Ask the artist for
 
@@ -130,21 +149,21 @@ ${mcpToolsNote(s.slug)}
 `;
 }
 
-export function deskAgentFile(kind: DeskKind): string {
+export function deskAgentFile(kind: DeskKind, skillRef = (slug: string) => `\`${CLAUDE_PLUGIN_NAME}:${slug}\``, loadLine = "Load the matching skill before you draft:"): string {
   const desk = DESKS[kind];
   const skills = publicSkills().filter((s) => s.desk === kind);
   const description = stripAngles(oneLine(
-    `Artispreneur ${desk.name} for independent musicians: ${desk.tagline} Use when an artist, manager or label needs ${kind === "main" ? "prioritization, planning or a cross-team plan" : `${desk.name.replace(/ Team$/, "").toLowerCase()} work`} drafted.`,
+    `Artispreneur ${desk.name} for independent musicians: ${deskTagline(kind)} Use when an artist, manager or label needs ${kind === "main" ? "prioritization, planning or a cross-team plan" : `${desk.name.replace(/ Team$/, "").toLowerCase()} work`} drafted.`,
   ));
   const skillLines = skills.length
-    ? skills.map((s) => `- \`${CLAUDE_PLUGIN_NAME}:${s.slug}\`: ${s.name}. ${oneLine(s.tagline)}`).join("\n")
+    ? skills.map((s) => `- ${skillRef(s.slug)}: ${s.name}. ${oneLine(skillTagline(s))}`).join("\n")
     : "- This desk routes work to the other desks' skills; use `find_skills` or the plugin's skill list.";
   return `---
 name: ${deskAgentName(kind)}
 description: ${yamlString(description)}
 ---
 
-You are the Artispreneur ${desk.name}, one desk of an independent artist's business team. ${oneLine(desk.tagline)}
+You are the Artispreneur ${desk.name}, one desk of an independent artist's business team. ${oneLine(deskTagline(kind))}
 
 ## Desk brief (from the Artispreneur app)
 
@@ -161,7 +180,7 @@ ${mcpToolsNote()}
 
 ## Skills for this desk
 
-Load the matching skill before you draft:
+${loadLine}
 
 ${skillLines}
 
@@ -209,6 +228,15 @@ export function marketplaceManifest() {
         category: "productivity",
         tags: ["music", "artists", "epk", "release-planning", "royalties"],
       },
+      ...individualPluginSpecs().map((p) => ({
+        name: p.name,
+        source: `./${p.dir}`,
+        displayName: p.displayName,
+        description: p.description,
+        category: p.category,
+        tags: p.tags,
+        keywords: p.keywords,
+      })),
     ],
   };
 }
@@ -295,3 +323,188 @@ export function buildClaudePlugin(): Record<string, string> {
 /** Repository path of the bundled icon, and where it goes in the plugin. */
 export const ICON_SOURCE = "chatgpt-plugin/assets/icon.svg";
 export const ICON_TARGET = `${CLAUDE_PLUGIN_DIR}/assets/icon.svg`;
+
+/* ------------------------------------------------------------------------ *
+ * Individual plugins: one per public skill and one per desk, so each is a  *
+ * separate, searchable listing. Same content as the bundle, self-contained. *
+ * ------------------------------------------------------------------------ */
+
+export const INDIVIDUAL_PREFIX = `${CLAUDE_PLUGIN_NAME}-`;
+export const skillPluginName = (slug: string) => `${INDIVIDUAL_PREFIX}${slug}`;
+export const deskPluginName = (kind: DeskKind) => `${INDIVIDUAL_PREFIX}${deskAgentName(kind)}`;
+export const deskSkillName = (kind: DeskKind) => `${deskAgentName(kind)}-desk`;
+
+/** Search terms people type, per skill. Discovery metadata only. */
+const SKILL_KEYWORDS: Record<string, string[]> = {
+  "create-an-epk": ["epk", "electronic-press-kit", "press-kit", "one-sheet"],
+  "create-an-artist-bio": ["artist-bio", "musician-biography", "press-bio"],
+  "create-brand-logo": ["logo", "wordmark", "brand-identity"],
+  "write-brand-guidelines": ["brand-guidelines", "brand-book", "style-guide"],
+  "create-split-sheet-agreement": ["split-sheet", "songwriter-splits", "co-writing"],
+  "license-music": ["sync-licensing", "music-licensing", "sync-brief"],
+  "get-ein": ["ein", "irs", "tax-id"],
+  "create-llc": ["llc", "business-formation", "music-llc"],
+  "create-c-corp": ["c-corp", "incorporation"],
+  "open-business-bank-account": ["business-bank-account", "banking"],
+  "manage-business-expenses": ["expenses", "bookkeeping", "receipts"],
+  "file-business-taxes": ["taxes", "tax-filing", "schedule-c", "1099"],
+  "track-royalties-on-dsps": ["royalties", "streaming-royalties", "royalty-tracking"],
+  "write-a-business-plan": ["business-plan", "music-business-plan"],
+  "register-with-pro": ["pro", "ascap", "bmi", "sesac", "performing-rights"],
+  "register-tracks-with-pro": ["song-registration", "ascap", "bmi", "the-mlc", "publishing"],
+  "claim-tracks-with-pro": ["unclaimed-royalties", "black-box-royalties", "the-mlc", "soundexchange"],
+  "set-up-dsp": ["spotify-for-artists", "apple-music-for-artists", "dsp"],
+  "release-music-with-dsp": ["release-plan", "rollout", "music-distribution", "spotify-pitch"],
+  "extract-metadata-from-track": ["metadata", "isrc", "credits"],
+  "transcribe-lyrics": ["lyrics", "lyric-sheet"],
+  "upload-track-to-catalogue": ["catalog", "isrc", "upc"],
+  "create-content-calendar": ["content-calendar", "social-media-plan"],
+  "generate-social-media-content": ["social-media-posts", "captions", "instagram", "tiktok"],
+  "create-lyric-video": ["lyric-video", "music-video", "visualizer"],
+  "write-music-video-treatment": ["video-treatment", "video-concept", "shot-list"],
+  "upload-music-video-to-youtube": ["youtube", "official-artist-channel", "video-seo"],
+  "analyze-social-media-engagement": ["engagement-audit", "social-analytics"],
+  "create-merch-designs": ["merch", "merchandise", "t-shirt-design"],
+  "set-up-merch-drop-shipping": ["print-on-demand", "merch-fulfillment"],
+  "add-music-to-collaborative-playlist": ["playlist-pitching", "playlists", "spotify-playlists"],
+  "artist-profile": ["artist-profile", "career-stage"],
+  "artist-goals": ["goal-setting", "career-goals"],
+  "weekly-win-plan": ["weekly-plan", "priorities"],
+  "brand-positioning": ["brand-positioning", "artist-brand", "niche"],
+  "pr-campaign": ["pr-campaign", "music-pr", "press-release"],
+  "media-outreach": ["media-pitching", "music-blogs", "journalists"],
+  "playlist-outreach": ["playlist-curators", "playlist-pitch"],
+  "booking-outreach": ["booking", "gigs", "venues", "promoters", "tour"],
+  "directory-search": ["industry-contacts", "blogs", "radio", "podcasts", "venues"],
+  "distribution-readiness": ["distribution", "release-checklist", "distributor"],
+  "royalty-readiness": ["royalties", "publishing-admin", "soundexchange"],
+  "budget-planning": ["budget", "runway", "tour-budget", "release-budget"],
+  "contract-intake": ["music-contract", "record-deal", "contract-review"],
+  "legal-business-checklist": ["legal-checklist", "copyright", "trademark"],
+  "knowledge-ingestion": ["documents", "facts", "knowledge-base"],
+  "build-an-agent": ["ai-agent", "subagent", "agent-design"],
+  "build-a-skill": ["skill-md", "agent-skill", "workflow"],
+};
+const BASE_TAGS = ["music", "music-business", "independent-artists"];
+const kebab = (v: string) => v.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const uniq = (xs: string[]) => xs.filter((x, i) => xs.indexOf(x) === i);
+
+export interface IndividualPluginSpec {
+  kind: "skill" | "desk";
+  name: string;
+  dir: string;
+  displayName: string;
+  description: string;
+  category: string;
+  tags: string[];
+  keywords: string[];
+  slug: string;
+}
+
+export function individualPluginSpecs(): IndividualPluginSpec[] {
+  const skills = publicSkills();
+  const skillSpecs = skills.map<IndividualPluginSpec>((s) => ({
+    kind: "skill",
+    slug: s.slug,
+    name: skillPluginName(s.slug),
+    dir: `plugins/${skillPluginName(s.slug)}`,
+    displayName: `Artispreneur ${s.name}`,
+    description: `${skillDescription(s)} One Artispreneur skill; drafts only, nothing is sent, filed or paid.`,
+    category: kebab(s.category),
+    tags: uniq([...BASE_TAGS, "skill", kebab(s.category), deskAgentName(s.desk), ...(SKILL_KEYWORDS[s.slug] ?? [])]),
+    keywords: uniq([...(SKILL_KEYWORDS[s.slug] ?? []), kebab(s.name), kebab(s.category), ...BASE_TAGS, "artispreneur"]),
+  }));
+  const deskSpecs = DESK_KINDS.map<IndividualPluginSpec>((k) => {
+    const deskSkills = skills.filter((s) => s.desk === k);
+    return {
+      kind: "desk",
+      slug: deskAgentName(k),
+      name: deskPluginName(k),
+      dir: `plugins/${deskPluginName(k)}`,
+      displayName: `Artispreneur ${DESKS[k].name}`,
+      description: stripAngles(oneLine(`Artispreneur ${DESKS[k].name} desk agent for independent musicians: ${deskTagline(k)} Includes the desk as a Claude subagent and as a skill for claude.ai chat. Drafts only; nothing is sent, filed or paid.`)),
+      category: "agents",
+      tags: uniq([...BASE_TAGS, "agent", "desk", deskAgentName(k), ...deskSkills.map((s) => kebab(s.category))]),
+      keywords: uniq([deskAgentName(k), "music-agent", ...deskSkills.map((s) => kebab(s.name)), ...BASE_TAGS, "artispreneur"]),
+    };
+  });
+  return [...skillSpecs, ...deskSpecs];
+}
+
+function individualManifest(p: IndividualPluginSpec) {
+  return {
+    ...pluginManifest(),
+    name: p.name,
+    displayName: p.displayName,
+    description: p.description,
+    keywords: p.keywords,
+  };
+}
+
+function individualReadme(p: IndividualPluginSpec): string {
+  const contents = p.kind === "skill"
+    ? `- \`skills/${p.slug}/SKILL.md\`: one skill, run as \`/${p.name}:${p.slug}\` or loaded when the conversation matches its description. Loads in Claude Code, claude.ai chat and Cowork.`
+    : `- \`agents/${p.slug}.md\`: the desk as a subagent (Claude Code and Cowork; claude.ai chat ignores agents).\n- \`skills/${p.slug}-desk/SKILL.md\`: the same desk as a skill, so it also works in claude.ai chat.`;
+  return `# ${p.displayName}
+
+${p.description}
+
+Published by Artispreneur Inc. This is one listing from the Artispreneur collection; the \`${CLAUDE_PLUGIN_NAME}\` plugin bundles every skill and desk. Legal, tax and money content is general information, not professional advice.
+
+## What it contains
+
+${contents}
+- \`.mcp.json\`: one remote MCP server, \`artispreneur\`, at ${PUBLIC_MCP_URL} (Streamable HTTP, no authentication).
+- No hooks, scripts, executables, or local servers.
+
+## What it connects to and sends
+
+The only network endpoint is ${PUBLIC_MCP_URL}, with ${MCP_TOOL_NAMES.length} read-only tools, server version ${SERVER_VERSION}. Claude sends it only the arguments of a tool call, such as a skill slug, a release date or an EPK audience. The server needs no account, stores nothing from the call, and cannot read or change any Artispreneur account. The skill works without it.
+
+## Install
+
+\`\`\`bash
+claude plugin marketplace add diamitani/artispreneur.com --sparse .claude-plugin plugins
+claude plugin install ${p.name}@${CLAUDE_MARKETPLACE_NAME}
+\`\`\`
+
+The repository is currently private, so this works only for people with access until a public copy is published. On claude.ai: Customize > Plugins > Add > Upload plugin, with a zip of this folder.
+
+## Support
+
+Website: ${SITE}. Support: ${SITE}/support. Privacy: ${SITE}/legal/privacy. Terms: ${SITE}/legal/terms.
+
+Generated by \`scripts/build-claude-plugin.ts\` from the Artispreneur catalog; edit the catalog, not these files.
+`;
+}
+
+/** Desk as a skill, for claude.ai chat, which ignores agents. */
+export function deskSkillFile(kind: DeskKind, skillRef?: (slug: string) => string, loadLine?: string): string {
+  const agent = deskAgentFile(kind, skillRef, loadLine);
+  return agent.replace(/^---\nname: [^\n]+\n/, `---\nname: ${deskSkillName(kind)}\n`);
+}
+
+/** Every individual plugin file, keyed by repository path. Icons are added by the build script. */
+export function buildIndividualClaudePlugins(): Record<string, string> {
+  const files: Record<string, string> = {};
+  const bySlug = new Map(publicSkills().map((s) => [s.slug, s]));
+  const deskRef = (k: DeskKind) => `desk plugin \`${deskPluginName(k)}\`, agent \`${deskPluginName(k)}:${deskAgentName(k)}\``;
+  const standaloneSkill = (slug: string) => `plugin \`${skillPluginName(slug)}\` (or \`get_skill\` with slug \`${slug}\`)`;
+  const loadLine = "Use the matching skill if its plugin is installed, or fetch its playbook with the MCP tool `get_skill`, before you draft:";
+  for (const p of individualPluginSpecs()) {
+    const add = (path: string, content: string) => { files[`${p.dir}/${path}`] = content; };
+    add(".claude-plugin/plugin.json", JSON.stringify(individualManifest(p), null, 2) + "\n");
+    add(".mcp.json", JSON.stringify(mcpConfig(), null, 2) + "\n");
+    add("README.md", individualReadme(p));
+    add("LICENSE", LICENSE_TEXT);
+    if (p.kind === "skill") add(`skills/${p.slug}/SKILL.md`, skillFile(bySlug.get(p.slug)!, deskRef));
+    else {
+      const kind = DESK_KINDS.find((k) => deskAgentName(k) === p.slug)!;
+      add(`agents/${p.slug}.md`, deskAgentFile(kind, standaloneSkill, loadLine));
+      add(`skills/${deskSkillName(kind)}/SKILL.md`, deskSkillFile(kind, standaloneSkill, loadLine));
+    }
+  }
+  return files;
+}
+
+export const ICON_TARGETS = () => [ICON_TARGET, ...individualPluginSpecs().map((p) => `${p.dir}/assets/icon.svg`)];

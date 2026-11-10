@@ -1,11 +1,11 @@
 ---
 name: build-an-agent
-description: "Build an Agent: Spin up your own sub-agent for a project — with its own tools and memory. Use when an artist, manager or label asks for this (Meta)."
+description: "Build an Agent: Design a project sub-agent: mission, scope, skills, guardrails and starter prompts. Use when an artist, manager or label asks for this (Meta)."
 ---
 
 # Build an Agent
 
-Spin up your own sub-agent for a project — with its own tools and memory.
+Design a project sub-agent: mission, scope, skills, guardrails and starter prompts.
 
 Artispreneur desk: Home Base (agent `artispreneur:home-base` in Claude Code). Category: Meta. Typical hands-on time: about 10 minutes.
 

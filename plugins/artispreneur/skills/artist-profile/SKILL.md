@@ -1,11 +1,11 @@
 ---
 name: artist-profile
-description: "Artist Profile: Your artist record, set up once — every agent and tool reads from it. Use when an artist, manager or label asks for this (Career)."
+description: "Artist Profile: One complete artist record (identity, genre, stage, city, links) with a career-stage assessment and gaps. Use when an artist, manager or label asks for this (Career)."
 ---
 
 # Artist Profile
 
-Your artist record, set up once — every agent and tool reads from it.
+One complete artist record (identity, genre, stage, city, links) with a career-stage assessment and gaps.
 
 Artispreneur desk: Home Base (agent `artispreneur:home-base` in Claude Code). Category: Career. Typical hands-on time: about 10 minutes.
 

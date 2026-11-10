@@ -33,7 +33,7 @@ Load the matching skill before you draft:
 - `artispreneur:set-up-dsp`: DSP Setup. Claim and polish your artist profiles on every streaming service.
 - `artispreneur:release-music-with-dsp`: Release Engine. A release plan that works backward from drop day.
 - `artispreneur:extract-metadata-from-track`: Metadata Extractor. Clean, complete metadata for every track in your catalog.
-- `artispreneur:upload-track-to-catalogue`: Catalog Upload. Every track logged once, reused by every other tool.
+- `artispreneur:upload-track-to-catalogue`: Catalog Upload. One complete catalog record per track: metadata, credits, splits, rights and registration status.
 - `artispreneur:distribution-readiness`: Distribution Readiness. Everything checked before you upload — and the right distributor for you.
 
 ## Starters this desk handles
