@@ -1,0 +1,123 @@
+import Link from "next/link";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { Breadcrumbs, EntitySchema } from "@/components/content/blocks";
+import {
+  PRESS_BOILERPLATE,
+  PRESS_CONTACT_EMAIL,
+  PRESS_LOGO_PATH,
+  formatPressDate,
+  pressArticlesByDate,
+} from "@/lib/press/articles";
+import { MCP_DEMO_VIDEO_URL } from "@/lib/integrations";
+import { absoluteUrl, pageMetadata } from "@/lib/seo/site";
+
+export const metadata = pageMetadata({
+  title: "Press | Artispreneur News, Announcements and Press Kit",
+  description:
+    "Artispreneur announcements and product updates for independent artists, plus our press kit: company boilerplate, logo, demo video and press contact.",
+  path: "/press",
+});
+
+export default function PressIndex() {
+  const articles = pressArticlesByDate();
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+      <EntitySchema />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "Artispreneur Press",
+          itemListElement: articles.map((a, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            url: absoluteUrl(`/press/${a.slug}`),
+            name: a.title,
+          })),
+        }}
+      />
+      <Breadcrumbs items={[{ name: "Press", path: "/press" }]} />
+      <h1 className="font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">Press</h1>
+      <p className="mt-4 max-w-2xl text-lg text-ink-soft">
+        Announcements and product updates from Artispreneur, written for the independent artists who use it.
+      </p>
+
+      <section aria-labelledby="press-articles" className="mt-10">
+        <h2 id="press-articles" className="sr-only">Articles</h2>
+        <ul className="space-y-6">
+          {articles.map((a) => (
+            <li key={a.slug} className="rounded-ap border border-line bg-elevated p-6 shadow-ap">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
+                {a.kind} · <time dateTime={a.date}>{formatPressDate(a.date)}</time>
+              </p>
+              <h3 className="mt-2 font-display text-2xl font-bold text-ink">
+                <Link href={`/press/${a.slug}`} className="hover:text-brand">
+                  {a.title}
+                </Link>
+              </h3>
+              <p className="mt-2 leading-relaxed text-ink-soft">{a.description}</p>
+              <Link href={`/press/${a.slug}`} className="mt-3 inline-block font-semibold text-brand hover:underline">
+                Read the article
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="press-kit" aria-labelledby="press-kit-heading" className="mt-14 scroll-mt-20 rounded-ap border border-line bg-card p-6 sm:p-8">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">For journalists and partners</p>
+        <h2 id="press-kit-heading" className="mt-2 font-display text-3xl font-bold text-ink">Press kit</h2>
+
+        <h3 className="mt-6 font-semibold text-ink">About Artispreneur</h3>
+        <p className="mt-2 leading-relaxed text-ink-soft">{PRESS_BOILERPLATE}</p>
+
+        <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+          <div>
+            <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Company</dt>
+            <dd className="mt-1 text-ink">Artispreneur, Inc. (Iowa)</dd>
+          </div>
+          <div>
+            <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Founder</dt>
+            <dd className="mt-1 text-ink">Patrick Diamitani</dd>
+          </div>
+          <div>
+            <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Press contact</dt>
+            <dd className="mt-1">
+              <a href={`mailto:${PRESS_CONTACT_EMAIL}`} className="font-semibold text-brand hover:underline">
+                {PRESS_CONTACT_EMAIL}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Website</dt>
+            <dd className="mt-1 text-ink">www.artispreneur.com</dd>
+          </div>
+        </dl>
+
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a
+            href={PRESS_LOGO_PATH}
+            download
+            className="inline-flex rounded-full border border-line bg-elevated px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand"
+          >
+            Download the logo (PNG)
+          </a>
+          <a
+            href={MCP_DEMO_VIDEO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex rounded-full border border-line bg-elevated px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand"
+          >
+            Watch the demo video
+          </a>
+          <Link
+            href="/developers"
+            className="inline-flex rounded-full border border-line bg-elevated px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand"
+          >
+            MCP server and integrations
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}

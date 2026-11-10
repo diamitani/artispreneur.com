@@ -34,6 +34,7 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
       { label: "Marketplace", href: "/marketplace" },
       { label: "Agents & tools to download", href: "/marketplace?tab=downloads" },
       { label: "Industry directory", href: "/directory" },
+      { label: "Press", href: "/press" },
       ...(ARTIST_DIRECTORY_LISTED ? [{ label: "Artists", href: "/artists" }] : []),
       { label: "Contact", href: `mailto:${CONTACT_EMAIL}` },
     ],

@@ -29,6 +29,7 @@ import { AcademySpotlightSection } from "@/components/marketing/AcademySpotlight
 import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
 import { TryArtie } from "@/components/marketing/TryArtie";
 import { EntitySchema } from "@/components/content/blocks";
+import { HeroIntegrations, IntegrationsSection } from "@/components/marketing/IntegrationsStrip";
 
 /**
  * Marketing homepage — Design System v2 ("Laurel") + IA v2 ("Artist Record").
@@ -87,6 +88,7 @@ export default function MarketingHome() {
               Answer a few quick questions and get a step-by-step to-do list for your music career. Free. No card needed.
               Free, no credit card. Includes 20 free assistant messages a day, and a step-by-step plan built from 3 quick questions.
             </p>
+            <HeroIntegrations />
           </div>
 
           {/* Product composition: the real to-do list every new artist gets (no invented artist, numbers or stats) */}
@@ -156,6 +158,9 @@ export default function MarketingHome() {
           </ul>
         </div>
       </section>
+
+      {/* ───────────────────────── Integrations (Claude live; others in review) ───────────────────────── */}
+      <IntegrationsSection />
 
       {/* ───────────────────────── What is Artispreneur ───────────────────────── */}
       <section>
