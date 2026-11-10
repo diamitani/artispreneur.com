@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { ACCOUNT_TOOL_NAMES, handleAccountMcp, resourceMetadataUrl } from "../lib/mcp/account";
+import { ACCOUNT_TOOL_NAMES, ACCOUNT_TOOLS, handleAccountMcp, resourceMetadataUrl } from "../lib/mcp/account";
 import { protectedResourceMetadata } from "../lib/mcp/oauth";
 
 const rpc = (body: unknown, headers: Record<string, string> = {}) => new Request("https://www.artispreneur.com/mcp/account", {
@@ -25,6 +25,11 @@ test("protected resource metadata names the resource and Supabase as the auth se
   assert.deepEqual(m.authorization_servers, ["https://abc.supabase.co/auth/v1"]);
   assert.deepEqual(m.bearer_methods_supported, ["header"]);
   assert.equal(resourceMetadataUrl(), "https://www.artispreneur.com/.well-known/oauth-protected-resource/mcp/account");
+});
+
+test("every account tool has annotations.title equal to its title", () => {
+  assert.deepEqual(ACCOUNT_TOOL_NAMES, ["whoami", "search_directory", "list_contacts", "add_contact", "list_catalog", "list_deliverables"]);
+  for (const t of ACCOUNT_TOOLS) assert.equal(t.annotations.title, t.title, t.name);
 });
 
 test("account tools stay inside the artist's own records and spend nothing", () => {

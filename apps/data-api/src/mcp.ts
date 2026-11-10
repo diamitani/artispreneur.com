@@ -56,7 +56,7 @@ export function createMcpServer(store: SpineStore) {
       title: "Search the music industry",
       description: "One search across venues, industry contacts (press, radio, curators, labels), events and open opportunities. Use first when the artist's request spans types. " + RECORD_NOTE,
       inputSchema: schemas.search,
-      annotations: READ_ONLY,
+      annotations: { title: "Search the music industry", ...READ_ONLY },
     },
     (args) => guard(() => searchAll(store, args)),
   );
@@ -67,7 +67,7 @@ export function createMcpServer(store: SpineStore) {
       title: "Find venues",
       description: "Live music venues by city, state, genre or keyword. 20 per page; use offset for more. " + RECORD_NOTE,
       inputSchema: schemas.venues,
-      annotations: READ_ONLY,
+      annotations: { title: "Find venues", ...READ_ONLY },
     },
     (args) => guard(() => findVenues(store, args)),
   );
@@ -78,7 +78,7 @@ export function createMcpServer(store: SpineStore) {
       title: "Find industry contacts",
       description: "Press, radio, playlist curators, studios, labels and publishers by category, city, state, genre or keyword. Public fields only (name, organization category, city, website). " + RECORD_NOTE,
       inputSchema: schemas.contacts,
-      annotations: READ_ONLY,
+      annotations: { title: "Find industry contacts", ...READ_ONLY },
     },
     (args) => guard(() => findContacts(store, args)),
   );
@@ -89,7 +89,7 @@ export function createMcpServer(store: SpineStore) {
       title: "Find events",
       description: "Upcoming shows, festivals and showcases by city and date range (YYYY-MM-DD). Says so plainly when no events are loaded yet. " + RECORD_NOTE,
       inputSchema: schemas.events,
-      annotations: READ_ONLY,
+      annotations: { title: "Find events", ...READ_ONLY },
     },
     (args) => guard(() => findEvents(store, args)),
   );
@@ -100,7 +100,7 @@ export function createMcpServer(store: SpineStore) {
       title: "Find open opportunities",
       description: "Open calls (grants, showcases, festivals, sync briefs, residencies, jobs) that have not passed their deadline. Says so plainly when none are loaded yet. " + RECORD_NOTE,
       inputSchema: schemas.opportunities,
-      annotations: READ_ONLY,
+      annotations: { title: "Find open opportunities", ...READ_ONLY },
     },
     (args) => guard(() => findOpportunities(store, args)),
   );
@@ -111,7 +111,7 @@ export function createMcpServer(store: SpineStore) {
       title: "List artist skills",
       description: "The public Artispreneur skill catalog (EPK, bio, PRO registration, split sheets, release planning ...), optionally filtered by desk.",
       inputSchema: schemas.listSkills,
-      annotations: READ_ONLY,
+      annotations: { title: "List artist skills", ...READ_ONLY },
     },
     (args) => guard(() => listSkills(args) as Record<string, unknown>),
   );
@@ -122,7 +122,7 @@ export function createMcpServer(store: SpineStore) {
       title: "Get a skill",
       description: "A skill's full instructions (inputs, steps, playbook, guardrails, starter prompt) so you can run it in this conversation with only the artist's own facts.",
       inputSchema: schemas.getSkill,
-      annotations: READ_ONLY,
+      annotations: { title: "Get a skill", ...READ_ONLY },
     },
     (args) => guard(() => getSkill(args)),
   );
@@ -133,7 +133,7 @@ export function createMcpServer(store: SpineStore) {
       title: "Report wrong data or a bad output",
       description: "File a report when a record is wrong, a contact asks to be removed (kind: opt_out), or a skill output was bad. A person reviews every report. Never include private information the user did not ask you to send.",
       inputSchema: schemas.reportIssue,
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+      annotations: { title: "Report wrong data or a bad output", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
     (args) => guard(() => reportIssue(store, args, "mcp")),
   );

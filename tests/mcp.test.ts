@@ -60,14 +60,18 @@ test("every public tool keeps a descriptive title and full read-only annotations
     get_epk_outline: "Get EPK outline for an audience",
   });
   for (const t of PUBLIC_TOOLS) {
-    assert.deepEqual(t.annotations, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }, t.name);
+    assert.equal(t.annotations.title, t.title, t.name);
+    assert.deepEqual(t.annotations, { title: t.title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }, t.name);
     assert.deepEqual(t.securitySchemes, [{ type: "noauth" }], t.name);
     assert.equal((t.inputSchema as { additionalProperties?: boolean }).additionalProperties, false, t.name);
   }
-  const listed = (await (await handlePublicMcp(request(rpc("tools/list")))).json()).result.tools as { name: string; title?: string }[];
+  const listed = (await (await handlePublicMcp(request(rpc("tools/list")))).json()).result.tools as { name: string; title?: string; annotations?: { title?: string } }[];
   const expected = new Map(PUBLIC_TOOLS.map((t) => [t.name, (t as { title?: string }).title]));
   assert.equal(listed.length, 9);
-  for (const t of listed) assert.equal(t.title, expected.get(t.name), t.name);
+  for (const t of listed) {
+    assert.equal(t.title, expected.get(t.name), t.name);
+    assert.equal(t.annotations?.title, expected.get(t.name), t.name);
+  }
 });
 test("origin allowlist admits only exact first-party client origins", async () => {
   for (const origin of ["https://chatgpt.com", "https://claude.ai", "https://claude.com", "https://www.artispreneur.com"]) {

@@ -1,4 +1,4 @@
-# Artispreneur public MCP (read-only, server 1.2.0)
+# Artispreneur public MCP (read-only, server 1.2.1)
 
 After this branch is deployed, `/mcp` on that deployment is a stateless, JSON-only Streamable HTTP endpoint. It exposes nine read-only tools and the desk starters as MCP prompts, all backed by the same source-controlled catalog used by the site:
 
@@ -14,7 +14,7 @@ After this branch is deployed, `/mcp` on that deployment is a stateless, JSON-on
 
 Prompts: `prompts/list` and `prompts/get` expose every desk starter verbatim (name `<desk>-<starter-title-slug>`, for example `release-plan-my-next-release`), with the draft-only note appended.
 
-Every tool declares an `outputSchema`, and successful results return matching `structuredContent` plus the same JSON as text. Invalid arguments return a tool execution error (`isError: true`) with field-level issues so the model can retry (MCP 2025-11-25); unknown tools and malformed requests remain JSON-RPC errors.
+Every tool also declares `annotations.title` (the same string as its `title`) for directory listings, plus an `outputSchema`, and successful results return matching `structuredContent` plus the same JSON as text. Invalid arguments return a tool execution error (`isError: true`) with field-level issues so the model can retry (MCP 2025-11-25); unknown tools and malformed requests remain JSON-RPC errors.
 
 These tools retrieve instructions for ChatGPT to use in the conversation. They do not run the Artispreneur AI, make an EPK/PDF, charge credits, access profiles or directory contacts, read saved work, save, send or publish. App-only actions named inside playbooks are not connected here. Never claim they ran. Private label-workforce packs are excluded by design: an explicit public-shop slug allowlist, no agent/file loader, and no user-data imports. New public products need an allowlist review.
 

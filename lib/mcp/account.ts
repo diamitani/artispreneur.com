@@ -32,7 +32,7 @@ const INSTRUCTIONS = "You are connected to the user's own Artispreneur account. 
 const read = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const oauth = [{ type: "oauth2", scopes: ["openid", "email", "profile"] }];
 
-const ACCOUNT_TOOLS = [
+export const ACCOUNT_TOOLS = [
   { name: "whoami", title: "My Artispreneur account", description: "The signed-in artist's email, plan and AI credit balance.", inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: read },
   { name: "search_directory", title: "Search the music industry directory", description: "Search verified venues, press, radio, playlist curators and labels. Returns names, cities and contact fields the account can see.", inputSchema: { type: "object", additionalProperties: false, properties: {
     query: { type: "string", maxLength: 120 }, category: { type: "string", maxLength: 40, description: "e.g. venues, press, radio, playlists, blogs, podcasts" }, state: { type: "string", maxLength: 40 }, limit: { type: "integer", minimum: 1, maximum: 25 },
@@ -43,7 +43,7 @@ const ACCOUNT_TOOLS = [
   } }, annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } },
   { name: "list_catalog", title: "List my catalog", description: "The artist's tracks with ISRC, status, genre, key and BPM.", inputSchema: { type: "object", additionalProperties: false, properties: { title: { type: "string", maxLength: 120 } } }, annotations: read },
   { name: "list_deliverables", title: "List my saved deliverables", description: "EPKs, bios, plans and other work saved in the artist's Vault, newest first.", inputSchema: { type: "object", additionalProperties: false, properties: { limit: { type: "integer", minimum: 1, maximum: 50 } } }, annotations: read },
-].map((t) => ({ ...t, securitySchemes: oauth, _meta: { securitySchemes: oauth } }));
+].map((t) => ({ ...t, annotations: { title: t.title, ...t.annotations }, securitySchemes: oauth, _meta: { securitySchemes: oauth } }));
 
 export const ACCOUNT_TOOL_NAMES = ACCOUNT_TOOLS.map((t) => t.name);
 
