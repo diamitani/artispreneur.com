@@ -11,6 +11,7 @@
 
 export const PUBLIC_MCP_URL = "https://www.artispreneur.com/mcp";
 export const CLAUDE_DIRECTORY_URL = "https://claude.ai/directory/connectors/artispreneur";
+export const CHATGPT_PLUGIN_URL = "https://chatgpt.com/plugins/plugin_asdk_app_6af347c0b5ec8191a793d2913df25f20?open_in_app";
 export const CLAUDE_CODE_COMMAND = `claude mcp add --transport http artispreneur ${PUBLIC_MCP_URL}`;
 export const MCP_DEMO_VIDEO_URL = "https://youtu.be/c_U80w_zJi4";
 export const PUBLIC_MCP_VERSION = "1.2.1";
@@ -50,9 +51,11 @@ export const INTEGRATIONS: Integration[] = [
   {
     id: "chatgpt",
     name: "ChatGPT",
-    status: "in-review",
-    statusLabel: "Coming soon",
-    body: "Our ChatGPT app has been submitted and is waiting on review.",
+    status: "live",
+    statusLabel: "Now in ChatGPT",
+    body: "Find Artispreneur in the ChatGPT plugin directory and add it. Free, no Artispreneur account needed.",
+    href: CHATGPT_PLUGIN_URL,
+    hrefLabel: "Add it in ChatGPT",
   },
   {
     id: "grok-bot-cursor",
