@@ -32,3 +32,16 @@ export function chatRunLimits(route: "paid" | "free" | "byok"): RunLimits {
   }
   return { maxSteps: intEnv("AGENT_MAX_STEPS_FREE", 10, 1, 25), maxOutputTokens: 1800 };
 }
+
+/**
+ * Background jobs (LONG_RUN_BACKEND=cloudflare) have no request timeout, so
+ * they may take more steps than a live turn:
+ *   AGENT_JOB_MAX_STEPS        default 40, 1–50 (the runtime clamps to 50 too)
+ *   AGENT_MAX_OUTPUT_TOKENS    shared with paid chat turns
+ */
+export function jobRunLimits(): RunLimits {
+  return {
+    maxSteps: intEnv("AGENT_JOB_MAX_STEPS", 40, 1, 50),
+    maxOutputTokens: intEnv("AGENT_MAX_OUTPUT_TOKENS", 4096, 256, 16000),
+  };
+}
