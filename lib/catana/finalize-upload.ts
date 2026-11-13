@@ -6,7 +6,8 @@
  */
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { extractAudioMetadata } from "@/lib/catana/audio-parser";
+import type { ParsedAudioMetadata } from "@/lib/catana/audio-parser";
+import { extractCatalogMetadata, toParsedAudioMetadata, type CatalogMetadataResult } from "@/lib/catana/metadata-pipeline";
 import { evaluateCatanaTrack } from "@/lib/catana/typesafe";
 import { adjustUserStorageUsed, type StorageQuotaInfo } from "@/lib/catana/storage";
 import { safeUploadFileName } from "@/lib/catana/upload-flow";
@@ -34,7 +35,8 @@ export type FinalizeUploadResult =
       ok: true;
       track: Record<string, unknown>;
       storage: StorageQuotaInfo;
-      metadata: ReturnType<typeof extractAudioMetadata>;
+      metadata: ParsedAudioMetadata;
+      extraction: Pick<CatalogMetadataResult, "missing" | "nextFixes" | "completeness" | "parser" | "warnings" | "analysis">;
       aiEvaluation: Awaited<ReturnType<typeof evaluateCatanaTrack>>;
     }
   | { ok: false; status: number; error: string };
@@ -45,13 +47,9 @@ const TRACK_COLUMNS =
 export async function finalizeCatalogUpload(input: FinalizeUploadInput): Promise<FinalizeUploadResult> {
   const { sb, userId, bucketName, storagePath, fileName, mimeType, sizeBytes, head, quota } = input;
 
-  const extracted = extractAudioMetadata(head, fileName, mimeType);
-  // Only WAV headers carry a real duration; for everything else estimate from the
-  // full file size (the head buffer alone would badly under-count).
-  if (extracted.audioFormat !== "wav") {
-    extracted.durationSeconds = Math.max(30, Math.round(sizeBytes / ((128 * 1024) / 8)));
-  }
-  extracted.fileSizeBytes = sizeBytes;
+  // Real values only (music-metadata + filename + PCM analysis); unknown stays empty.
+  const extraction = await extractCatalogMetadata(head, { fileName, mimeType, sizeBytes });
+  const extracted = toParsedAudioMetadata(extraction, fileName, sizeBytes);
 
   const title = input.title || extracted.title || fileName.replace(/\.[^/.]+$/, "");
   const artist = input.artist || extracted.artist || "Independent Artist";
@@ -80,7 +78,7 @@ export async function finalizeCatalogUpload(input: FinalizeUploadInput): Promise
       duration_seconds: extracted.durationSeconds || null,
       bpm: extracted.bpm || null,
       musical_key: extracted.musicalKey || null,
-      primary_genre: aiEvaluation.primaryGenre || extracted.genre || "Hip-Hop / Rap",
+      primary_genre: extracted.genre || aiEvaluation.primaryGenre || null,
       sub_genres: extracted.album ? [extracted.album] : [],
       audio_file_url: storagePath,
       audio_file_size: sizeBytes,
@@ -98,6 +96,13 @@ export async function finalizeCatalogUpload(input: FinalizeUploadInput): Promise
         storage_bucket: bucketName,
         storage_path: storagePath,
         mime_type: mimeType,
+        extraction: {
+          parser: extraction.parser,
+          container: extraction.container,
+          sources: Object.fromEntries(Object.entries(extraction.fields).map(([k, v]) => [k, v?.source])),
+          missing: extraction.missing,
+          analysis: extraction.analysis,
+        },
         ai_evaluation: {
           completeness_tier: aiEvaluation.completenessTier,
           sync_suitability: aiEvaluation.syncSuitability,
@@ -142,5 +147,19 @@ export async function finalizeCatalogUpload(input: FinalizeUploadInput): Promise
     remainingBytes: Math.max(0, quota.limitBytes - updatedUsed),
   };
 
-  return { ok: true, track: track as Record<string, unknown>, storage, metadata: extracted, aiEvaluation };
+  return {
+    ok: true,
+    track: track as Record<string, unknown>,
+    storage,
+    metadata: extracted,
+    extraction: {
+      missing: extraction.missing,
+      nextFixes: extraction.nextFixes,
+      completeness: extraction.completeness,
+      parser: extraction.parser,
+      warnings: extraction.warnings,
+      analysis: extraction.analysis,
+    },
+    aiEvaluation,
+  };
 }
