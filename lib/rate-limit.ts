@@ -145,6 +145,8 @@ const ENDPOINT_LIMITS: Record<string, { minute: number; hour: number }> = {
   // burst with 200/hour sustained keeps real artists comfortable while a
   // scripted re-send loop gets throttled fast.
   chat: { minute: 20, hour: 200 },
+  // Chat attachments: each sign + complete pair is one upload.
+  "chat-upload": { minute: 20, hour: 200 },
   // Service runs are single heavier executions.
   "services-run": { minute: 30, hour: 300 },
   // Integration status checks and connect/disconnect actions.

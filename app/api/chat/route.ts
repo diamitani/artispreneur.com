@@ -96,6 +96,16 @@ import {
   type RoadmapWriteCtx,
 } from "./roadmap-tools";
 import { retrieve, formatRagContext, ragCitationSummary } from "@/lib/rag";
+import { cleanAttachmentIds, visionModelId } from "@/lib/chat/attachments";
+import { downloadAttachment, loadReadyAttachments } from "@/lib/chat/attachments-server";
+import {
+  attachmentOnlyText,
+  currentTurnNeeds,
+  pickModelForAttachments,
+  requestAttachmentIds,
+  toModelMessages,
+  type ChatTurn,
+} from "@/lib/chat/model-messages";
 
 /**
  * Tools a BYOK run may use: they only read/write the artist's own records or
@@ -138,6 +148,8 @@ function costFreeTools(ctx: {
 interface IncomingMessage {
   role: "user" | "assistant" | "system";
   content: string;
+  /** Ids from POST /api/chat/attachments (user turns only). Never URLs. */
+  attachments?: unknown;
 }
 
 /**
@@ -192,9 +204,15 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 });
   }
-  const cleanMessages = (body.messages ?? [])
+  // Text plus, on user turns, attachment ids. Non-string content is still
+  // dropped: files travel as ids, and the server loads them for this user only.
+  const cleanMessages: ChatTurn[] = (body.messages ?? [])
     .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-    .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
+    .map((m) => {
+      const attachmentIds = m.role === "user" ? cleanAttachmentIds(m.attachments) : [];
+      return { role: m.role as "user" | "assistant", content: m.content, ...(attachmentIds.length ? { attachmentIds } : {}) };
+    })
+    .filter((m) => m.content.trim().length > 0 || (m.attachmentIds?.length ?? 0) > 0);
 
   // --- Phase 0 hardening: auth + rate limits + per-user budget ---
   const user = await getRequestUser();
@@ -212,7 +230,11 @@ export async function POST(req: NextRequest) {
     if (!bucket.allowed) {
       return NextResponse.json({ error: "Trial rate limit. Try again in a little while." }, { status: 429, headers: { "Retry-After": String(bucket.retryAfterSeconds) } });
     }
-    if (cleanMessages.length === 0) {
+    // The no-signup trial is text only: attachments need an account.
+    const trialMessages = cleanMessages
+      .filter((m) => m.content.trim())
+      .map((m) => ({ role: m.role, content: m.content }));
+    if (trialMessages.length === 0) {
       return NextResponse.json({ error: "At least one message is required." }, { status: 400 });
     }
     const anonId = anonIdFor(ip, req.headers.get("user-agent") ?? "");
@@ -242,8 +264,8 @@ export async function POST(req: NextRequest) {
       );
     }
     const trialScore = scoreRequest({
-      lastUserText: [...cleanMessages].reverse().find((m) => m.role === "user")?.content ?? "",
-      messageCount: cleanMessages.length,
+      lastUserText: [...trialMessages].reverse().find((m) => m.role === "user")?.content ?? "",
+      messageCount: trialMessages.length,
     });
     const trialRoute = await resolveFreePoolRoute(trialScore.complexity);
     if (!trialRoute) {
@@ -262,7 +284,7 @@ export async function POST(req: NextRequest) {
       const trialResult = streamText({
         model: trialRoute.model,
         system: TRIAL_SYSTEM,
-        messages: cleanMessages.slice(-6),
+        messages: trialMessages.slice(-6),
         maxOutputTokens: 800,
         onEnd: async ({ usage }) => {
           await logRun({
@@ -375,7 +397,16 @@ export async function POST(req: NextRequest) {
     await refundMessage();
     return NextResponse.json({ error: "At least one message is required." }, { status: 400 });
   }
-  const lastUserText = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  // Attachments: only ready rows this user owns; unknown ids are ignored.
+  const attachmentIds = requestAttachmentIds(messages);
+  const attachmentRows: Awaited<ReturnType<typeof loadReadyAttachments>> =
+    attachmentIds.length && isSupabaseConfigured()
+      ? await loadReadyAttachments(createServiceClient(), user.id, attachmentIds).catch(() => new Map())
+      : new Map();
+  const lastUserTurn = [...messages].reverse().find((m) => m.role === "user");
+  const lastUserText = lastUserTurn?.content.trim()
+    ? lastUserTurn.content
+    : attachmentOnlyText((lastUserTurn?.attachmentIds ?? []).map((id) => attachmentRows.get(id)?.name ?? "").filter(Boolean));
   // One id per request: a write proposed in this turn can only be confirmed in a later one.
   const turn = { turnId: randomUUID(), latestUserText: lastUserText };
 
@@ -511,10 +542,29 @@ export async function POST(req: NextRequest) {
     modelId = agentModelId();
     routedModel = paidModel(modelId);
   }
+  // Vision routing (paid gateway only): an image or scanned PDF on this turn
+  // switches to a model that can read it. BYOK / free-pool models stay put and
+  // the attachment becomes an honest note (see lib/chat/attachments.ts).
+  const attachmentNeeds = currentTurnNeeds(messages, attachmentRows);
+  if ((attachmentNeeds.image || attachmentNeeds.pdf) && !credential && !byokSecret && !isFreeTier) {
+    const picked = pickModelForAttachments(modelId, attachmentNeeds, visionModelId());
+    if (picked !== modelId) {
+      modelId = picked;
+      routedModel = paidModel(picked);
+    }
+  }
   const onOwnKey = Boolean(credential || byokSecret);
   modelIdForBilling = modelId;
   try {
     const model = routedModel;
+    const attachmentStore = attachmentRows.size ? createServiceClient() : null;
+    const modelTurns = await toModelMessages(messages, attachmentRows, {
+      modelId,
+      download: async (a) => {
+        if (!attachmentStore || !a.storagePath) throw new Error("attachment store unavailable");
+        return downloadAttachment(attachmentStore, a.storagePath);
+      },
+    });
     // Directory search is tier-enforced server-side; without Supabase the
     // agent still chats, just without live directory data.
     const toolCtx = await getChatToolContext();
@@ -602,7 +652,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     const streamOnce = () => streamText({
       model,
       system: onOwnKey ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : isFreeTier ? `${system}\nFree plan: you are running on a free model. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
-      messages,
+      messages: modelTurns.messages,
       tools: onOwnKey || isFreeTier ? byokTools : tools,
       stopWhen: stepCountIs(10),
       onLanguageModelCallEnd: ({ providerMetadata }) => {
@@ -633,6 +683,9 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
             messageCount: messages.length,
             stepCount: Array.isArray(steps) ? steps.length : 0,
             ragCitations,
+            ...(modelTurns.attachmentIds.length
+              ? { attachments: modelTurns.attachmentIds.length, attachmentsSentAsFiles: modelTurns.sentBinaryIds.length }
+              : {}),
             route: byokSecret ? "byok-multi" : credential ? "byok-legacy" : freeRoute ? freeRoute.provider : "paid-gateway",
             provider: modelId.split("/")[0],
             costUsd: onOwnKey || freeRoute ? 0 : undefined,
