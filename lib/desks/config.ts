@@ -1,9 +1,10 @@
 /**
  * Desk definitions — client-safe (no server imports).
  *
- * A desk = one side of the artist's business. Each has an agent brief
- * (appended to the core system prompt), starter actions, and the output
- * types its Library holds. Custom desks borrow a built-in desk's brief.
+ * A desk = one side of the artist's business. Each has a soul
+ * (agents/desks/<kind>/soul.md, appended to the core system prompt by
+ * lib/desks/soul.ts), starter actions, and the output types its Library
+ * holds. Custom desks borrow a built-in desk's soul.
  */
 
 export const DESK_KINDS = ["main", "business", "press", "release", "booking", "content", "outreach"] as const;
@@ -54,7 +55,10 @@ export interface DeskDefinition {
   /** Library collections, most important first. */
   itemTypes: ItemType[];
   starters: DeskStarter[];
-  /** Appended to the core agent system prompt when chatting in this desk. */
+  /**
+   * One-paragraph summary of the desk (RAG corpus, docs). The chat system
+   * prompt uses the full desk soul (agents/desks/<kind>/soul.md) instead.
+   */
   brief: string;
 }
 
@@ -378,19 +382,8 @@ export function isItemStatus(v: unknown): v is ItemStatus {
   return typeof v === "string" && (ITEM_STATUSES as readonly string[]).includes(v);
 }
 
-/** System-prompt addendum for a desk chat. */
-export function buildDeskBrief(deskName: string, baseKind: string): string {
-  const def = deskDefinition(baseKind);
-  const types = def.itemTypes.map((t) => `${t} (${ITEM_TYPES[t]})`).join(", ");
-  return (
-    `\n\nTeam context:\n- ${def.brief}\n- Team name: "${deskName}".\n` +
-    `- If the user is acting for a label or roster, use the supplied artist/release context, not the account owner's personal artist profile. Keep projects and rights separate. Do not imply shared seats or integrations exist.\n` +
-    `- Draft-first: use available facts to produce a useful draft or checklist. Mark unknowns explicitly; ask at most one blocking question before drafting. Never invent credits, identifiers, dates, money, rights or contacts. Require review before any sending, publishing, submission or spend.\n` +
-    `- Save substantive drafts with create_document, but report a save or export only after the tool confirms it. Never invent sandbox links or download URLs.\n` +
-    `- Everything you create with create_document is saved to this team's Library and Canvas automatically. ` +
-    `Pass the best-fitting \`type\` from: ${types}, or another valid type if clearly better.`
-  );
-}
+/* buildDeskBrief (the desk system prompt) lives in lib/desks/soul.ts: it
+ * embeds the compiled souls, which client bundles must not carry. */
 
 /* ------------------------------------------------------------------ */
 /* Shared API shapes (client + server)                                  */
