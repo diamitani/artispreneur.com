@@ -293,7 +293,14 @@ test("ChatGPT plugin review cases reference real tools and match live tool outpu
   const manifest = JSON.parse(readFileSync(new URL("../chatgpt-plugin/plugin.json", import.meta.url), "utf8"));
   const cases = manifest.extensions["com.openai"].review.test_cases;
   assert.equal(cases.positive.length, 5); assert.equal(cases.negative.length, 3);
-  const names = new Set(PUBLIC_TOOLS.map((t) => t.name));
+  // D8 (WS4 v2 manifest): positive review cases may now trigger account and
+  // render tools, so the allowed surface is the full 17-tool v2 surface (9
+  // public + 6 account + 2 render), not just the 9 public tools. The
+  // account/render names are literals here because this suite runs under
+  // plain tsx and cannot import the server-only account module;
+  // tests/mcp-unified.test.ts pins the same 17 names against the live
+  // tools/list response.
+  const names = new Set([...PUBLIC_TOOLS.map((t) => t.name), "whoami", "search_directory", "list_contacts", "add_contact", "list_catalog", "list_deliverables", "render_release_checklist", "render_epk_outline"]);
   for (const c of cases.positive) for (const t of c.tools_triggered.split(",").map((x: string) => x.trim())) assert.ok(names.has(t), t);
   const royalties = sc(callPublicTool("find_skills", { need: "How do I register my songs so I can collect royalties?" }));
   assert.equal(royalties.results[0].slug, "register-tracks-with-pro");
@@ -311,8 +318,11 @@ test("unexpected fields are rejected without echoing their names or values", () 
 });
 test("developers page tells Claude to use the public MCP URL without sign-in, and keeps account MCP as a separate OAuth option", () => {
   const src = readFileSync(new URL("../app/(marketing)/developers/page.tsx", import.meta.url), "utf8");
-  assert.match(src, /name: "Public MCP \(no sign-in\)", url: `\$\{SITE\}\/mcp`/);
-  assert.match(src, /name: "Account MCP \(sign in\)", url: `\$\{SITE\}\/mcp\/account`/);
+  // D1 (WS4 unified-endpoint copy): the ENDPOINTS names and SectionHeading
+  // sub now describe one unified endpoint. Only these 3 pins changed; every
+  // other pin in this test (Claude/Cursor steps) is byte-identical.
+  assert.match(src, /name: "Unified MCP \(no sign-in for public tools\)", url: `\$\{SITE\}\/mcp`/);
+  assert.match(src, /name: "Account MCP \(separate OAuth endpoint\)", url: `\$\{SITE\}\/mcp\/account`/);
   const claude = src.match(/name: "Claude, Claude Cowork and Claude Code", steps: `([^`]+)`/)?.[1] ?? "";
   assert.ok(claude, "Claude client steps missing");
   assert.match(claude, /paste \$\{SITE\}\/mcp → Connect/);
@@ -320,7 +330,7 @@ test("developers page tells Claude to use the public MCP URL without sign-in, an
   assert.match(claude, /No Artispreneur account or sign-in is required/);
   assert.match(claude, /claude mcp add --transport http artispreneur \$\{SITE\}\/mcp/);
   assert.match(claude, /add \$\{SITE\}\/mcp\/account instead and sign in with OAuth/);
-  assert.match(src, /Start with the public MCP server at \$\{SITE\}\/mcp/);
+  assert.match(src, /Start with the one MCP endpoint at \$\{SITE\}\/mcp/);
   const cursor = src.match(/name: "Cursor, Windsurf, Codex", steps: `([^`]+)`/)?.[1] ?? "";
   assert.match(cursor, /\$\{SITE\}\/mcp\/account/);
   assert.doesNotMatch(src, /name: "Claude and Claude Cowork", steps: `[^`]*paste \$\{SITE\}\/mcp\/account/);

@@ -10,6 +10,32 @@ export function rpcError(id: unknown, code: number, message: string, status = 20
   return json({ jsonrpc: "2.0", id: id ?? null, error: { code, message } }, status);
 }
 
+/**
+ * Origin allowlist for Streamable HTTP (DNS-rebinding guard, MCP spec).
+ * Non-browser remote clients send no Origin and are admitted. This mirrors
+ * the private guard in lib/mcp/public.ts; keep the two lists in agreement.
+ */
+export function isAllowedOrigin(req: Request): boolean {
+  const origin = req.headers.get("origin");
+  if (!origin) return true;
+  const own = new URL(req.url).origin;
+  return [own, "https://www.artispreneur.com", "https://artispreneur.com", "https://chatgpt.com", "https://claude.ai", "https://claude.com"].includes(origin);
+}
+
+// Per-instance abuse guard, not a substitute for Vercel Firewall rate rules.
+// Mirrors the private guard in lib/mcp/public.ts (60 requests/minute per IP).
+const ipBuckets = new Map<string, { count: number; expires: number }>();
+export function checkIpRateLimit(req: Request): boolean {
+  const now = Date.now();
+  ipBuckets.forEach((value, key) => { if (value.expires <= now) ipBuckets.delete(key); });
+  const key = (req.headers.get("x-vercel-forwarded-for") ?? req.headers.get("x-forwarded-for") ?? "unknown").split(",")[0].trim().slice(0, 100);
+  const bucket = ipBuckets.get(key);
+  if (bucket) { bucket.count++; return bucket.count <= 60; }
+  if (ipBuckets.size >= 1000) return false;
+  ipBuckets.set(key, { count: 1, expires: now + 60_000 });
+  return true;
+}
+
 export interface JsonRpcMessage {
   jsonrpc: "2.0";
   id?: string | number;

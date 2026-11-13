@@ -15,8 +15,8 @@ import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { CONTACT_ROLES, ContactCreateSchema, MAX_CONTACTS_PER_USER, contactFromRow, rowFromInput } from "@/lib/contacts";
 import { tierDisplayName } from "@/lib/tiers";
-import { PROTOCOL_VERSIONS, PUBLIC_TOOLS, callPublicTool } from "./public";
-import { readJsonRpc, rpcError, json, MCP_HEADERS } from "./transport";
+import { callPublicTool } from "./public";
+import { readJsonRpc, MCP_HEADERS } from "./transport";
 
 import { ACCOUNT_MCP_PATH } from "./account-path";
 export { ACCOUNT_MCP_PATH };
@@ -27,23 +27,51 @@ export function resourceMetadataUrl(origin = SITE): string {
   return `${origin}/.well-known/oauth-protected-resource${ACCOUNT_MCP_PATH}`;
 }
 
-const INSTRUCTIONS = "You are connected to the user's own Artispreneur account. Use these tools for their directory searches, CRM contacts, catalog and saved deliverables. Never invent contacts, tracks or stats. Ask before adding contacts. Public catalog tools return instructions only. For full agent runs (EPKs, release plans) send the user to https://www.artispreneur.com/app.";
-
 const read = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const oauth = [{ type: "oauth2", scopes: ["openid", "email", "profile"] }];
 
+/** Output shape of contactFromRow (lib/contacts.ts); shared by list_contacts / add_contact. */
+const contactSchema = {
+  type: "object", additionalProperties: false,
+  required: ["id", "name", "role", "email", "url", "stage", "notes", "nextFollowUp", "lastContactedAt", "updatedAt"],
+  properties: {
+    id: { type: "string" }, name: { type: "string" }, role: { type: "string", enum: [...CONTACT_ROLES] },
+    email: { type: ["string", "null"] }, url: { type: ["string", "null"] },
+    stage: { type: "string", enum: ["to_contact", "pitched", "replied", "won", "dead"] },
+    notes: { type: ["string", "null"] }, nextFollowUp: { type: ["string", "null"] },
+    lastContactedAt: { type: ["string", "null"] }, updatedAt: { type: "string" },
+  },
+};
+
 export const ACCOUNT_TOOLS = [
-  { name: "whoami", title: "My Artispreneur account", description: "The signed-in artist's email, plan and AI credit balance.", inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: read },
+  { name: "whoami", title: "My Artispreneur account", description: "The signed-in artist's profile: stable account id and email, plus plan and AI credit balance in the result text. Sign-in is required.", inputSchema: { type: "object", properties: {}, additionalProperties: false }, outputSchema: { type: "object", additionalProperties: false, required: ["id"], properties: { id: { type: "string" }, name: { type: "string" }, email: { type: "string" }, nickname: { type: "string" } } }, annotations: read },
   { name: "search_directory", title: "Search the music industry directory", description: "Search verified venues, press, radio, playlist curators and labels. Returns names, cities and contact fields the account can see.", inputSchema: { type: "object", additionalProperties: false, properties: {
     query: { type: "string", maxLength: 120 }, category: { type: "string", maxLength: 40, description: "e.g. venues, press, radio, playlists, blogs, podcasts" }, state: { type: "string", maxLength: 40 }, limit: { type: "integer", minimum: 1, maximum: 25 },
+  } }, outputSchema: { type: "object", additionalProperties: false, required: ["total", "results"], properties: {
+    total: { type: "integer", minimum: 0 },
+    results: { type: "array", items: { type: "object", additionalProperties: true, required: ["id", "name", "category"], properties: {
+      id: { type: "string" }, name: { type: "string" }, category: { type: "string" },
+      city: { type: ["string", "null"] }, state: { type: ["string", "null"] },
+      genre: { type: "array", items: { type: "string" } },
+      url: { type: ["string", "null"] }, contact_email: { type: ["string", "null"] }, contact_phone: { type: ["string", "null"] },
+      description: { type: ["string", "null"] }, verified: { type: "boolean" }, source: { type: ["string", "null"] },
+      verification_status: { type: "string", enum: ["valid", "invalid", "unchecked", "bounced"] },
+      last_verified_at: { type: ["string", "null"] }, bounce_count: { type: "integer" }, created_at: { type: "string" },
+    } } },
   } }, annotations: read },
-  { name: "list_contacts", title: "List my CRM contacts", description: "The artist's saved contacts with role, stage and next follow-up.", inputSchema: { type: "object", additionalProperties: false, properties: { stage: { type: "string", enum: ["to_contact", "pitched", "replied", "won", "dead"] } } }, annotations: read },
+  { name: "list_contacts", title: "List my CRM contacts", description: "The artist's saved contacts with role, stage and next follow-up.", inputSchema: { type: "object", additionalProperties: false, properties: { stage: { type: "string", enum: ["to_contact", "pitched", "replied", "won", "dead"] } } }, outputSchema: { type: "object", additionalProperties: false, required: ["contacts"], properties: { contacts: { type: "array", items: contactSchema } } }, annotations: read },
   { name: "add_contact", title: "Add a CRM contact", description: "Save a contact to the artist's CRM. Ask the user before calling. Does not email anyone.", inputSchema: { type: "object", additionalProperties: false, required: ["name"], properties: {
     name: { type: "string", minLength: 1, maxLength: 120 }, role: { type: "string", enum: [...CONTACT_ROLES] }, email: { type: "string", maxLength: 200 }, url: { type: "string", maxLength: 500, description: "Website or profile link" }, notes: { type: "string", maxLength: 2000 },
-  } }, annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } },
-  { name: "list_catalog", title: "List my catalog", description: "The artist's tracks with ISRC, status, genre, key and BPM.", inputSchema: { type: "object", additionalProperties: false, properties: { title: { type: "string", maxLength: 120 } } }, annotations: read },
-  { name: "list_deliverables", title: "List my saved deliverables", description: "EPKs, bios, plans and other work saved in the artist's Vault, newest first.", inputSchema: { type: "object", additionalProperties: false, properties: { limit: { type: "integer", minimum: 1, maximum: 50 } } }, annotations: read },
-].map((t) => ({ ...t, annotations: { title: t.title, ...t.annotations }, securitySchemes: oauth, _meta: { securitySchemes: oauth } }));
+  } }, outputSchema: { type: "object", additionalProperties: false, required: ["saved", "contact"], properties: { saved: { type: "boolean" }, contact: contactSchema } }, annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } },
+  { name: "list_catalog", title: "List my catalog", description: "The artist's tracks with ISRC, status, genre, key and BPM.", inputSchema: { type: "object", additionalProperties: false, properties: { title: { type: "string", maxLength: 120 } } }, outputSchema: { type: "object", additionalProperties: false, required: ["tracks"], properties: { tracks: { type: "array", items: { type: "object", additionalProperties: false, required: ["id", "title", "isrc", "status", "primary_genre", "musical_key", "bpm", "duration_seconds"], properties: {
+    id: { type: "string" }, title: { type: "string" }, isrc: { type: ["string", "null"] }, status: { type: "string" },
+    primary_genre: { type: ["string", "null"] }, musical_key: { type: ["string", "null"] },
+    bpm: { type: ["number", "null"] }, duration_seconds: { type: ["number", "null"] },
+  } } } } }, annotations: read },
+  { name: "list_deliverables", title: "List my saved deliverables", description: "EPKs, bios, plans and other work saved in the artist's Vault, newest first.", inputSchema: { type: "object", additionalProperties: false, properties: { limit: { type: "integer", minimum: 1, maximum: 50 } } }, outputSchema: { type: "object", additionalProperties: false, required: ["deliverables"], properties: { deliverables: { type: "array", items: { type: "object", additionalProperties: false, required: ["id", "type", "title", "updated_at", "readiness"], properties: {
+    id: { type: "string" }, type: { type: "string" }, title: { type: "string" }, updated_at: { type: "string" }, readiness: { type: ["number", "null"] },
+  } } } } }, annotations: read },
+].map((t) => ({ ...t, annotations: { title: t.title, ...t.annotations }, securitySchemes: oauth, _meta: t.name === "whoami" ? { securitySchemes: oauth, "openai/profile": true } : { securitySchemes: oauth } }));
 
 export const ACCOUNT_TOOL_NAMES = ACCOUNT_TOOLS.map((t) => t.name);
 
@@ -83,11 +111,18 @@ export async function callAccountTool(userId: string, email: string | undefined,
   const sb = createServiceClient();
 
   if (name === "whoami") {
+    // OpenAI profile contract (sprint D4): structuredContent carries exactly
+    // one profile — opaque stable id, plus email when known. The profile
+    // outputSchema forbids extra fields there, so plan/credit/workspace
+    // details (which Claude/Grok/Cursor clients read from the text channel)
+    // go in the content text only, from the same existing queries.
     const { getTier } = await import("@/lib/entitlements");
     const { creditsEnabled, getWallet } = await import("@/lib/credits/server");
     const tier = await getTier(sb, userId);
     const wallet = creditsEnabled() ? await getWallet(userId).catch(() => null) : null;
-    return result({ email: email ?? null, plan: tierDisplayName(tier), ai_credits: wallet?.total ?? null, workspace: `${SITE}/app/home` });
+    const profile = email ? { id: userId, email } : { id: userId };
+    const detail = { email: email ?? null, plan: tierDisplayName(tier), ai_credits: wallet?.total ?? null, workspace: `${SITE}/app/home` };
+    return { content: [{ type: "text", text: JSON.stringify({ ...profile, ...detail }) }], structuredContent: profile, isError: false };
   }
   if (name === "search_directory") {
     const a = parsed.data as z.infer<typeof argSchemas.search_directory>;
@@ -126,7 +161,7 @@ export async function callAccountTool(userId: string, email: string | undefined,
   return result({ deliverables: items.map((i) => ({ id: i.id, type: i.typeLabel, title: i.title, updated_at: i.updatedAt, readiness: i.readiness ?? null })) });
 }
 
-/** Stateless JSON-only Streamable HTTP, Bearer-authenticated. */
+/** Stateless JSON-only Streamable HTTP, Bearer-authenticated. The 401 gate stays: this route serves Claude/Grok/Cursor connectors. Tool dispatch is shared with the unified /mcp endpoint (lib/mcp/unified). */
 export async function handleAccountMcp(req: Request): Promise<Response> {
   const origin = new URL(req.url).origin;
   const user = await userFromBearer(req.headers.get("authorization"));
@@ -145,26 +180,8 @@ export async function handleAccountMcp(req: Request): Promise<Response> {
 
   const parsed = await readJsonRpc(req);
   if (parsed instanceof Response) return parsed;
-  const m = parsed;
-  if (m.id === undefined) {
-    if (["notifications/initialized", "notifications/cancelled"].includes(m.method)) return new Response(null, { status: 202, headers: MCP_HEADERS });
-    return rpcError(null, -32600, "Unsupported notification", 400);
-  }
-  if (m.method === "initialize") {
-    const requested = typeof m.params?.protocolVersion === "string" ? m.params.protocolVersion : "";
-    const protocolVersion = PROTOCOL_VERSIONS.find((v) => v === requested) ?? "2025-11-25";
-    return json({ jsonrpc: "2.0", id: m.id, result: { protocolVersion, capabilities: { tools: { listChanged: false } }, serverInfo: { name: "artispreneur", version: "1.0.0" }, instructions: INSTRUCTIONS } });
-  }
-  if (m.method === "ping") return json({ jsonrpc: "2.0", id: m.id, result: {} });
-  if (m.method === "tools/list") return json({ jsonrpc: "2.0", id: m.id, result: { tools: [...ACCOUNT_TOOLS, ...PUBLIC_TOOLS] } });
-  if (m.method === "tools/call") {
-    const p = z.object({ name: z.string(), arguments: z.unknown().optional(), _meta: z.record(z.string(), z.unknown()).optional() }).strict().safeParse(m.params);
-    if (!p.success) return rpcError(m.id, -32602, "Invalid tool call");
-    try {
-      return json({ jsonrpc: "2.0", id: m.id, result: await callAccountTool(user.id, user.email, p.data.name, p.data.arguments) });
-    } catch {
-      return rpcError(m.id, -32602, "Unknown tool or invalid arguments");
-    }
-  }
-  return rpcError(m.id, -32601, "Method not found");
+  // Dynamic import: lib/mcp/unified statically imports this module for the
+  // account tools and dispatch, so a static import back would be circular.
+  const { dispatchUnifiedMessage } = await import("./unified");
+  return dispatchUnifiedMessage(parsed, { user, origin });
 }
