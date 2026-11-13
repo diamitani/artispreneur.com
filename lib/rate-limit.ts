@@ -161,6 +161,11 @@ const ENDPOINT_LIMITS: Record<string, { minute: number; hour: number }> = {
   // Catalogue: uploads and imports trigger storage writes, AI evaluation and
   // outbound fetches, so they get tighter limits than plain reads.
   "catalog-upload": { minute: 20, hour: 200 },
+  // Secure forms (SSN/TIN, card setup) and royalty portal runs: tight on purpose.
+  "secure-tax-id": { minute: 3, hour: 10 },
+  "secure-card": { minute: 5, hour: 20 },
+  "royalty-runs": { minute: 10, hour: 60 },
+  "royalty-execute": { minute: 2, hour: 10 },
   "catalog-import": { minute: 10, hour: 100 },
   "catalog-ingest": { minute: 10, hour: 100 },
   "catalog-webhook": { minute: 5, hour: 30 },
