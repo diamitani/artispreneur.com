@@ -55,6 +55,7 @@ import { logRun, safeTokens } from "@/lib/cost";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { CHAT_RESERVE_TOKENS } from "@/lib/budgets";
+import { chatRunLimits } from "@/lib/agent/limits";
 import { reservePaidAi, settlePaidAi } from "@/lib/ai/paid-budget";
 import { gatewayCostUsd, settleRunCredits } from "@/lib/credits/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -199,6 +200,10 @@ function freePoolUnavailableResponse() {
 }
 
 const TRIAL_SYSTEM = `You are Artie, the Artispreneur assistant for independent music artists. This is a short no-signup trial, so you have no tools and no access to the artist's account. Be specific and useful: real steps, real numbers, platform-aware advice. Never invent facts about this artist; ask for anything material you do not know. Keep it tight. At the end, add one short line noting that a free Artispreneur account saves this work and includes 20 free messages a day.`;
+
+// Fluid compute: up to 300 s on Hobby and Pro (Pro allows up to 800). Must be a
+// literal; vercel.json and CHAT_MAX_DURATION_SECONDS (lib/agent/limits.ts) match it.
+export const maxDuration = 300;
 
 export async function POST(req: NextRequest) {
   // Body first: the anonymous trial branch needs the messages before auth.
@@ -661,17 +666,19 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // Tools that spend our money (sandbox, computer use, video render, paid
     // quality checks, AI audio analysis) stay on the credits path only.
     const byokTools = onOwnKey || isFreeTier ? costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn, files: fileCtx }) : {};
+    // Step / token caps per route (env-configurable, see lib/agent/limits.ts).
+    const runLimits = chatRunLimits(onOwnKey ? "byok" : isFreeTier ? "free" : "paid");
     const streamOnce = () => streamText({
       model,
       system: onOwnKey ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : isFreeTier ? `${system}\nFree plan: you are running on a free model. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
       messages: modelTurns.messages,
       tools: onOwnKey || isFreeTier ? byokTools : tools,
-      stopWhen: stepCountIs(10),
+      stopWhen: stepCountIs(runLimits.maxSteps),
       onLanguageModelCallEnd: ({ providerMetadata }) => {
         const id = (providerMetadata?.gateway as { generationId?: unknown } | undefined)?.generationId;
         if (typeof id === "string") generationIds.push(id);
       },
-      maxOutputTokens: 1800,
+      maxOutputTokens: runLimits.maxOutputTokens,
       // Do not export BYOK prompts, headers or credentials via telemetry.
       telemetry: { functionId: deskKind, isEnabled: !onOwnKey && !isFreeTier },
       onError: async () => {

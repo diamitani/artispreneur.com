@@ -141,7 +141,7 @@ export async function takeToken(spec: RateLimitSpec): Promise<RateLimitResult> {
  * longer sustained window (per-hour) — both must pass.
  */
 const ENDPOINT_LIMITS: Record<string, { minute: number; hour: number }> = {
-  // Chat streams multi-step agentic loops (up to 10 tool steps); 20/min
+  // Chat streams multi-step agentic loops (up to AGENT_MAX_STEPS tool steps, default 25); 20/min
   // burst with 200/hour sustained keeps real artists comfortable while a
   // scripted re-send loop gets throttled fast.
   chat: { minute: 20, hour: 200 },
