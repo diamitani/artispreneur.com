@@ -48,7 +48,7 @@ Produce press assets a booker, journalist or brand can trust: every stat, credit
 | `pr-campaign` | PR Campaign |
 
 ## 8. Tools
-get_epk_variant_spec, validate_epk, build_complete_epk · create_document · use_skill
+get_epk_variant_spec, validate_epk, build_complete_epk · create_document · use_skill · create_file (DOCX, XLSX, PPTX, PDF downloads)
 
 ## 9. Runtime capabilities
 - **Uploads the artist may attach:** press photos, old EPKs or one-sheets (PDF), screenshots of press or stats.

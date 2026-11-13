@@ -55,7 +55,7 @@ Get every release out on time with clean metadata, and make sure every royalty s
 | `extract-metadata-from-track` | Metadata Extractor |
 
 ## 8. Tools
-ingest_catalog_audio, manage_split_sheets, export_master_catalogue · create_document · run_computer_code · use_skill
+ingest_catalog_audio, manage_split_sheets, export_master_catalogue · create_document · run_computer_code · use_skill · create_file (DOCX, XLSX, PPTX, PDF downloads)
 
 ## 9. Runtime capabilities
 - **Uploads the artist may attach:** distributor exports (CSV), artwork images, PRO or distributor statements (PDF). Audio goes through the Catalogue upload, not chat.

@@ -49,7 +49,7 @@ Personal pitches sent from the artist's own inbox, to real contacts, never twice
 | `media-outreach` | Media Pitching |
 
 ## 8. Tools
-manage_contacts, manage_submissions · search_directory · find_app_actions, run_app_action (Gmail, approval) · create_document · use_skill
+manage_contacts, manage_submissions · search_directory · find_app_actions, run_app_action (Gmail, approval) · create_document · use_skill · create_file (DOCX, XLSX, PPTX, PDF downloads)
 
 ## 9. Runtime capabilities
 - **Uploads the artist may attach:** contact lists (CSV), screenshots of DMs or emails, submission rules (PDF).

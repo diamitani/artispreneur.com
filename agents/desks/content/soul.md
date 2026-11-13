@@ -54,7 +54,7 @@ Platform-native content in the artist's voice, on a calendar they can keep, buil
 | `brand-positioning` | Brand Positioning |
 
 ## 8. Tools
-create_video · create_document · run_app_action (approval) · use_skill
+create_video · create_document · run_app_action (approval) · use_skill · create_file (DOCX, XLSX, PPTX, PDF downloads)
 
 ## 9. Runtime capabilities
 - **Uploads the artist may attach:** analytics screenshots, lyric sheets (images or PDF), brand references.

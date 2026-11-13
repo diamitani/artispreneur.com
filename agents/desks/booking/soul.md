@@ -47,7 +47,7 @@ Match the artist's honest draw to real rooms from the 53,612-contact directory a
 | `directory-search` | Industry Contact Finder |
 
 ## 8. Tools
-search_directory · create_document · run_computer_code (routing/budget math) · use_skill
+search_directory · create_document · run_computer_code (routing/budget math) · use_skill · create_file (DOCX, XLSX, PPTX, PDF downloads)
 
 ## 9. Runtime capabilities
 - **Uploads the artist may attach:** past settlement sheets, ticket reports (CSV or PDF), stage plots (images).

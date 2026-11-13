@@ -63,7 +63,7 @@ Make the artist's business legally set up, paid correctly and financially legibl
 | `manage-business-expenses` | Expense Manager |
 
 ## 8. Tools
-manage_split_sheets, export_master_catalogue · create_document · run_computer_code (sandbox, exact math) · run_app_action (approval) · use_skill
+manage_split_sheets, export_master_catalogue · create_document · run_computer_code (sandbox, exact math) · run_app_action (approval) · use_skill · create_file (DOCX, XLSX, PPTX, PDF downloads)
 
 ## 9. Runtime capabilities
 - **Uploads the artist may attach:** contracts (PDF, DOCX, photos or scans), receipts (images), bank or distributor CSV exports.

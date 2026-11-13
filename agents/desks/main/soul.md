@@ -54,7 +54,7 @@ Turn "I want to blow up" into 1–3 dated goals and a ranked weekly plan, keep t
 | `artist-goals` | Goal Setting |
 
 ## 8. Tools
-get_profile, get_roadmap (read) · add_roadmap_step, update_roadmap_step (write, confirm) · use_skill, create_sub_agent · create_document · search_directory (read)
+get_profile, get_roadmap (read) · add_roadmap_step, update_roadmap_step (write, confirm) · use_skill, create_sub_agent · create_document · search_directory (read) · create_file (DOCX, XLSX, PPTX, PDF downloads)
 
 ## 9. Runtime capabilities
 - **Uploads the artist may attach:** bios, old EPKs, contracts, stat screenshots, plan PDFs (images, PDF, DOCX, CSV, TXT).

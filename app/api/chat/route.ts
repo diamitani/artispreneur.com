@@ -46,6 +46,7 @@ import {
   createFindAppActionsTool,
   createRunAppActionTool,
 } from "./app-tools";
+import { CREATE_FILE_TOOL_NAME, createFileTool, type FileToolContext } from "./file-tools";
 import { isConfigured as appsConfigured } from "@/lib/composio";
 import { evaluateArtistIntent, evaluateSkillIntent } from "@/lib/agent/jev";
 import { getTier } from "@/lib/entitlements";
@@ -119,6 +120,7 @@ function costFreeTools(ctx: {
   toolCtx: Awaited<ReturnType<typeof getChatToolContext>>;
   userId: string;
   turn: Pick<RoadmapWriteCtx, "turnId" | "latestUserText">;
+  files: FileToolContext;
 }) {
   const desk = ctx.desk ?? undefined;
   const gate = ctx.skillGate ?? undefined;
@@ -130,6 +132,8 @@ function costFreeTools(ctx: {
     [EPK_BUILD_TOOL_NAME]: createEpkBuildTool(desk, gate, { costFree: true }),
     [CATALOGUE_SPLITS_TOOL_NAME]: createSplitSheetTool(desk, gate),
     [CATALOGUE_EXPORT_TOOL_NAME]: createCatalogueExportTool(gate),
+    // Real DOCX/XLSX/PPTX/PDF: rendered in-process, so it costs no model or sandbox spend.
+    [CREATE_FILE_TOOL_NAME]: createFileTool(ctx.files),
     ...(ctx.skillGate
       ? {
           [USE_SKILL_TOOL_NAME]: createUseSkillTool(ctx.skillGate),
@@ -596,6 +600,12 @@ export async function POST(req: NextRequest) {
 INSTRUCTION: Based on the System One Assessment above, you MUST adopt the persona of the 'Assigned Team Routing' and immediately execute the 'High-Confidence Skill Match' using your tools if 'Execution Readiness' is 'READY TO EXECUTE'. Reading, drafting and planning steps need no permission; any change to the artist's account (roadmap, contacts, submissions) still needs their "Go ahead?" first.`
       : system;
 
+    const fileCtx: FileToolContext = {
+      sb: desk?.sb ?? skillGate?.sb ?? toolCtx?.sb ?? null,
+      userId: user.id,
+      tier: userTier,
+      deskId: desk?.deskId ?? null,
+    };
     const appCtx = {
       userId: user.id,
       sb: desk?.sb ?? skillGate?.sb ?? toolCtx?.sb ?? null,
@@ -606,8 +616,10 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       // Document creation always available: this is how services deliver.
       // In a desk, the document is also saved to the desk Library + Canvas.
       [DOCUMENT_TOOL_NAME]: createDocumentTool(desk ?? undefined, skillGate ?? undefined),
-      // Vercel Sandbox compiler for high-fidelity deliverables
-      [SANDBOX_COMPILER_TOOL_NAME]: createSandboxCompilerTool(),
+      // Print-ready PDF deliverables (real PDF files, rendered in-process).
+      [SANDBOX_COMPILER_TOOL_NAME]: createSandboxCompilerTool(fileCtx),
+      // Real DOCX / XLSX / PPTX / PDF files with an owner-checked download link.
+      [CREATE_FILE_TOOL_NAME]: createFileTool(fileCtx),
       // Computer use / isolated microVM for exact calculations and data processing
       [COMPUTER_USE_TOOL_NAME]: createComputerUseTool(),
       // EPK structure + validation: audience-specific section order and the
@@ -648,7 +660,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // Artispreneur nothing (database reads/writes, deterministic engines).
     // Tools that spend our money (sandbox, computer use, video render, paid
     // quality checks, AI audio analysis) stay on the credits path only.
-    const byokTools = onOwnKey || isFreeTier ? costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn }) : {};
+    const byokTools = onOwnKey || isFreeTier ? costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn, files: fileCtx }) : {};
     const streamOnce = () => streamText({
       model,
       system: onOwnKey ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : isFreeTier ? `${system}\nFree plan: you are running on a free model. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
