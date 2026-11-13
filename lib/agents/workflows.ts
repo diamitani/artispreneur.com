@@ -85,16 +85,16 @@ export const AGENT_WORKFLOWS: AgentWorkflow[] = [
   },
   {
     id: "pro-artist-registration",
-    agent: "business",
-    agentName: "Business Manager",
+    agent: "release",
+    agentName: "Release Manager",
     title: "P.R.O. Agent — artist / company registration",
     source: "Artispreneur Agents doc (P.R.O. Agent) + Publishing Manager soul",
     skills: ["register-with-pro"],
     steps: [
       { id: "choose", title: "Choose the PRO and role", inputs: ["Country, writer/publisher, existing affiliations"], outputs: ["Recommended PRO (BMI, ASCAP; SESAC/GMR are invite-only)"], accept: "One writer PRO only; publisher entity name checked for availability" },
       { id: "collect", title: "Collect the applicant profile", inputs: ["Legal name, address, DOB, email, publisher name"], outputs: ["Profile (non-sensitive)"], accept: "All non-sensitive fields present" },
-      { id: "tax-id", title: "Collect SSN/TIN securely", inputs: ["Secure form (never chat)"], outputs: ["Token + last 4"], accept: "Token stored; the agent never sees the number", tool: "/api/secure/tax-id" },
-      { id: "plan", title: "Build the portal fill plan", inputs: ["Profile, token, destination"], outputs: ["FormFillPlan + hash"], accept: "Plan lists every field; secrets referenced by token only", tool: "royalties_plan_registration" },
+      { id: "tax-id", title: "Collect SSN/TIN securely", inputs: ["Secure form on the review page (never chat)"], outputs: ["Token + last 4"], accept: "Token stored; the agent never sees the number", tool: "/app/royalties secure form → /api/secure/tax-id" },
+      { id: "plan", title: "Build the portal fill plan", inputs: ["Profile, token, destination"], outputs: ["FormFillPlan + hash"], accept: "Plan lists every field; secrets referenced by token only", tool: "plan_royalty_registration" },
       { id: "confirm", title: "Artist confirms", inputs: ["Plan summary"], outputs: ["Confirmation bound to plan hash"], accept: "No submit without a confirmation matching the plan", tool: "/api/royalties/runs/[id]/confirm" },
       { id: "run", title: "Fill the portal (computer use)", inputs: ["Confirmed plan"], outputs: ["Masked screenshots, audit log, confirmation number"], accept: "Secrets injected server-side at fill time; payments handed to the artist", tool: "lib/royalties/runner" },
       { id: "key-sheet", title: "Update the key sheet", inputs: ["Member/IPI numbers"], outputs: ["Account record"], accept: "Passwords never stored in the key sheet" },
@@ -103,15 +103,15 @@ export const AGENT_WORKFLOWS: AgentWorkflow[] = [
   },
   {
     id: "pro-track-registration",
-    agent: "business",
-    agentName: "Business Manager",
+    agent: "release",
+    agentName: "Release Manager",
     title: "P.R.O. Agent — track (work) registration",
     source: "Artispreneur Agents doc (Track Registration) + Publishing Manager soul",
     skills: ["register-tracks-with-pro", "create-split-sheet-agreement"],
     steps: [
       { id: "metadata", title: "Verify metadata completeness", inputs: ["Catalog track"], outputs: ["Checklist: title, writers, IPI, splits = 100%, ISRC, performers"], accept: "Missing data returned as a task before any registration", tool: "metadata-pipeline / catalog" },
       { id: "splits", title: "Confirm splits", inputs: ["Co-writers, shares"], outputs: ["Split sheet"], accept: "Writer shares total 100%; splits never changed without direction" },
-      { id: "plan", title: "Plan registration per PRO + The MLC", inputs: ["Work, writers, destinations"], outputs: ["Fill plans"], accept: "Each destination's API status shown (most have none)", tool: "royalties_plan_registration" },
+      { id: "plan", title: "Plan registration per PRO + The MLC", inputs: ["Work, writers, destinations"], outputs: ["Fill plans"], accept: "Each destination's API status shown (most have none)", tool: "plan_royalty_registration" },
       { id: "confirm", title: "Artist confirms", inputs: ["Plans"], outputs: ["Confirmations"], accept: "Hash-bound confirmation" },
       { id: "run", title: "Submit via portal runner or CWR (publishers)", inputs: ["Confirmed plans"], outputs: ["Work IDs, audit log"], accept: "Results saved to the catalogue row" },
     ],
@@ -119,8 +119,8 @@ export const AGENT_WORKFLOWS: AgentWorkflow[] = [
   },
   {
     id: "royalty-claiming",
-    agent: "business",
-    agentName: "Business Manager",
+    agent: "release",
+    agentName: "Release Manager",
     title: "P.R.O. Agent — claim royalties",
     source: "Artispreneur Agents doc (Track Claiming, Account Management)",
     skills: ["claim-tracks-with-pro", "royalty-readiness", "track-royalties-on-dsps"],
@@ -221,7 +221,7 @@ export function workflowForSkill(slug: string): AgentWorkflow | undefined {
 }
 
 /** Compact prompt block: the agent's workflows as numbered step titles + acceptance checks. */
-export function workflowBrief(kind: string, maxChars = 2500): string {
+export function workflowBrief(kind: string, maxChars = 3500): string {
   const flows = workflowsFor(kind);
   if (!flows.length) return "";
   let out = "\nWORKFLOWS (follow these steps in order; check each acceptance line before moving on):\n";

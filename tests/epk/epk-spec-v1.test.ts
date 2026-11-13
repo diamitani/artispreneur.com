@@ -145,8 +145,10 @@ test("workflows: every agent has Patrick's steps and skills resolve to a workflo
     for (const s of w.steps) assert.ok(s.accept.length > 0 && s.outputs.length > 0, `${w.id}.${s.id}`);
     assert.ok(!/\bdesk/i.test(w.agentName + w.title), "never call agents desks");
   }
-  assert.equal(workflowForSkill("register-with-pro")?.agent, "business");
+  assert.equal(workflowForSkill("register-with-pro")?.agent, "release");
+  assert.equal(workflowForSkill("get-ein")?.agent, "business");
   assert.equal(workflowForSkill("create-an-epk")?.agent, "press");
   assert.match(workflowBrief("press"), /Engagement Score/);
-  assert.ok(workflowBrief("business").length <= 2500);
+  assert.ok(workflowBrief("release").length <= 3500);
+  assert.match(workflowBrief("release"), /Artist confirms/);
 });
