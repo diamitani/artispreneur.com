@@ -82,7 +82,7 @@ export const IA_SECTIONS: IaSection[] = [
       { href: "/app/library", label: "Outputs", description: "Docs, bios, pitches, plans and more" },
       { href: "/app/epk", label: "EPKs", description: "Press kits with readiness scores" },
       { href: "/app/projects", label: "Projects", description: "Plans, tasks and roadmaps" },
-      { href: "/app/connections", label: "Connections", description: "Linked accounts and integrations" },
+      { href: "/app/connections", label: "Add your tools", description: "Apps and MCP servers your team can use" },
     ],
   },
   {

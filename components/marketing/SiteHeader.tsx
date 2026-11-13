@@ -29,8 +29,9 @@ const GROUPS: NavGroup[] = [
     ],
   },
   {
-    label: "Marketplace",
+    label: "Artist Shop",
     links: [
+      { label: "The Artist Shop", href: "/artist-shop", note: "Free PRO setup, EIN and catalog agents, plus your full team" },
       { label: "Hire music pros", href: "/marketplace", note: "Features, beats, mixing, studio time" },
       { label: "Agents & tools to download", href: "/marketplace?tab=downloads", note: "Use our agents in Claude, ChatGPT, Cursor or Grok" },
       { label: "Sell your services", href: "/marketplace?tab=sell", note: "List your rates and get paid through Stripe" },
