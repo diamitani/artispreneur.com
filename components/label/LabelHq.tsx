@@ -33,14 +33,14 @@ export function LabelHq({ view }: { view: HqView }) {
         <p className="mt-1 max-w-2xl text-sm text-ink-soft">
           Every venue, journalist, curator and brand you reach out to gets tracked here: who you pitched, who replied and
           who needs a follow-up, plus the festivals, contests and grants you&apos;re applying for and their deadlines. Your
-          Outreach Team can find the right people and write the emails for you to approve.
+          Outreach Manager can find the right people and write the emails for you to approve.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link
             href="/app/desks/go?kind=outreach"
             className="inline-flex items-center gap-2 rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-deep"
           >
-            <PaperPlaneTilt className="h-4 w-4" /> Open your Outreach Team
+            <PaperPlaneTilt className="h-4 w-4" /> Open your Outreach Manager
           </Link>
           <Link href="/label" className="inline-flex items-center gap-1 rounded-ap px-2 py-2 text-sm font-semibold text-brand hover:underline">
             Set up your label business <ArrowRight className="h-4 w-4" />
@@ -62,7 +62,7 @@ export function LabelHq({ view }: { view: HqView }) {
             All contacts
           </Link>
           <Link href="/app/desks/go?kind=outreach" className="font-semibold text-brand hover:underline">
-            Outreach Team
+            Outreach Manager
           </Link>
         </div>
       </div>
@@ -123,7 +123,7 @@ export function LabelHq({ view }: { view: HqView }) {
               ))}
               <li>
                 <Link href="/app/desks/go?kind=outreach" className="text-sm font-semibold text-brand hover:underline">
-                  Have the Outreach Team draft them
+                  Have the Outreach Manager draft them
                 </Link>
               </li>
             </ul>

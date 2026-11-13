@@ -63,6 +63,7 @@ import { noAiResponse } from "@/lib/credits/no-ai";
 import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
 import { agentModelId } from "@/lib/agent/model";
 import { buildDeskBrief } from "@/lib/desks/soul";
+import { agentDisplayName } from "@/lib/desks/config";
 import { getSkillAccessMap } from "@/lib/skills/access";
 import { buildActiveSkillFocus, buildDeskSkillFocus, buildSkillIndex } from "@/lib/skills/prompt";
 import { formatArtistContextForSystem, getArtistContext } from "@/lib/artist-context";
@@ -435,7 +436,7 @@ export async function POST(req: NextRequest) {
           isUuid(body.conversationId) ? body.conversationId : null,
           lastUserText,
         );
-        system += buildDeskBrief(row.name, row.base_kind) +
+        system += buildDeskBrief(agentDisplayName(row.name, row.kind), row.base_kind) +
           buildDeskSkillFocus(row.base_kind, row.kind === "custom" ? row.tagline : null);
         desk = { sb, userId: user.id, deskId: row.id, deskName: row.name, conversationId };
         deskKind = `desk:${row.base_kind}`;

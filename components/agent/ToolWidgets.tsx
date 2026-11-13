@@ -398,7 +398,7 @@ export const SubAgentToolUI = makeAssistantToolUI<{ name?: string; mission?: str
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-sm font-bold text-ink">{result?.name ?? args?.name ?? "New sub-agent"}</p>
             <p className="truncate text-xs text-ink-faint">
-              {running ? "Creating your sub-agent…" : result?.error ?? `Sub-agent team · based on ${result?.based_on ?? "Home Base"}`}
+              {running ? "Creating your sub-agent…" : result?.error ?? `Sub-agent team · based on ${result?.based_on ?? "Manager"}`}
             </p>
           </div>
           {result?.url && (

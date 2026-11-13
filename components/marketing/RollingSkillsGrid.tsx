@@ -19,6 +19,15 @@ import { SkillIconTile, categoryAccent } from "@/components/skills/SkillIcon";
 import { SKILL_AGENT_MAP } from "@/components/marketing/FlagshipSkillsShowcase";
 import { cn } from "@/lib/utils";
 
+/** Agent role → the skill category word it covers (categories still use area names). */
+const AGENT_AREAS: Record<string, string> = {
+  Publicist: "press",
+  "Release Manager": "release",
+  "Business Manager": "business",
+  "Content Director": "content",
+  Manager: "main",
+};
+
 interface RollingSkillsGridProps {
   skills: Skill[];
 }
@@ -29,7 +38,7 @@ export function RollingSkillsGrid({ skills }: RollingSkillsGridProps) {
   const [activeModalSkill, setActiveModalSkill] = useState<Skill | null>(null);
 
   const desks = useMemo(() => {
-    return ["All", "Press Team", "Release Team", "Business Team", "Content Team", "Home Base"];
+    return ["All", "Publicist", "Release Manager", "Business Manager", "Content Director", "Manager"];
   }, []);
 
   // Split skills into two curated rolling tracks
@@ -38,7 +47,8 @@ export function RollingSkillsGrid({ skills }: RollingSkillsGridProps) {
     if (selectedDesk !== "All") {
       filtered = skills.filter((s) => {
         const meta = SKILL_AGENT_MAP[s.slug];
-        return meta?.deskName === selectedDesk || s.category.toLowerCase().includes(selectedDesk.toLowerCase().replace(" team", ""));
+        const area = AGENT_AREAS[selectedDesk] ?? selectedDesk.toLowerCase();
+        return meta?.deskName === selectedDesk || s.category.toLowerCase().includes(area);
       });
     }
 
@@ -86,7 +96,7 @@ export function RollingSkillsGrid({ skills }: RollingSkillsGridProps) {
               Every job your music career needs. Done with an agent.
             </h2>
             <p className="mt-2 max-w-2xl text-base text-ink-soft">
-              Explore 33 production-ready skills operating across 6 autonomous desks. Hover over any card to inspect deliverables, pricing, and agent playbooks.
+              Explore 33 production-ready skills run by the specialist agents on your AI team. Hover over any card to inspect deliverables, pricing, and agent playbooks.
             </p>
           </div>
 

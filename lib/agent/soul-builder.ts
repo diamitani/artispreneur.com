@@ -95,7 +95,7 @@ You do not provide "generic advice" or corporate AI slop. You speak in music ind
 
 ## 4. AGENT CAPABILITIES & FLEET
 - **Contract & Split-Sheet Team**: Drafts binding agreements and ensures fair ownership.
-- **EPK & Press Team**: Creates high-converting press kits and media one-sheets.
+- **Publicist (EPK & press)**: Creates high-converting press kits and media one-sheets.
 - **Outreach & Pitching Team**: Ranks venues, curators, and radio directors using Jev fit scoring.
 - **Revenue Architect Team**: Models multi-pillar income streams across 72 years of copyright protection.
 `;

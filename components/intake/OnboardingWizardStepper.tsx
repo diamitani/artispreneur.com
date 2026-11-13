@@ -319,10 +319,10 @@ export default function OnboardingWizardStepper() {
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               {[
-                { title: "Release single with full rollout", desk: "Release Team" },
-                { title: "Register LLC, EIN, & PRO", desk: "Business Team" },
-                { title: "Build verified EPK & press kit", desk: "Press Team" },
-                { title: "Pitch 20 playlist curators & blogs", desk: "Booking Team" },
+                { title: "Release single with full rollout", desk: "Release Manager" },
+                { title: "Register LLC, EIN, & PRO", desk: "Business Manager" },
+                { title: "Build verified EPK & press kit", desk: "Publicist" },
+                { title: "Pitch 20 playlist curators & blogs", desk: "Outreach Manager" },
               ].map((item) => (
                 <div
                   key={item.title}
@@ -343,7 +343,7 @@ export default function OnboardingWizardStepper() {
           <div className="space-y-6">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-amber-500">
-                Step 4 of 5: Your AI Team
+                Step 4 of 5: Your AI Agent Team
               </p>
               <h2 className="mt-1 font-display text-2xl font-bold text-ink sm:text-3xl">
                 Meet your dedicated specialists
@@ -351,12 +351,12 @@ export default function OnboardingWizardStepper() {
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               {[
-                { name: "PR Agent", desk: "Press Team", focus: "Bios, EPKs, Press Releases" },
-                { name: "Release Agent", desk: "Release Team", focus: "Drop checklists & DSPs" },
-                { name: "Legal Assistant", desk: "Business Team", focus: "Split sheets & contracts" },
-                { name: "Booking Agent", desk: "Booking Team", focus: "Venues & curators" },
-                { name: "Brand Agent", desk: "Content Team", focus: "Guidelines & merch" },
-                { name: "Main HQ", desk: "Home Base", focus: "Priorities & 90-day plan" },
+                { name: "Manager", desk: "Home base", focus: "Priorities & 90-day plan" },
+                { name: "Business Manager", desk: "Business", focus: "Split sheets, contracts & money" },
+                { name: "Publicist", desk: "Press", focus: "Bios, EPKs, Press Releases" },
+                { name: "Release Manager", desk: "Release", focus: "Drop checklists & DSPs" },
+                { name: "Booking Agent", desk: "Booking", focus: "Venues & tours" },
+                { name: "Content Director", desk: "Content", focus: "Guidelines, captions & merch" },
               ].map((a) => (
                 <div key={a.name} className="rounded-ap border border-line bg-card p-4">
                   <Sparkle className="h-4 w-4 text-amber-500 mb-2" />

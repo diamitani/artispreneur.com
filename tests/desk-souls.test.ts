@@ -1,13 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { DESK_KINDS, DESKS } from "../lib/desks/config";
+import { existsSync } from "node:fs";
+import { AGENT_SOUL_SLUGS, DESK_KINDS, DESKS, agentDisplayName } from "../lib/desks/config";
 import { DESK_SOULS } from "../lib/desks/souls.generated";
 import { buildDeskBrief, deskSoul, MAX_SOUL_CHARS } from "../lib/desks/soul";
 
-// Agent Standard v1: every desk runs on its own soul.md, layered on the shared prompt.
+// Agent Standard v1: every agent on the artist's AI team runs on its own soul, layered on the shared prompt.
 
-test("every built-in desk has a compiled soul with the standard sections", () => {
+test("every built-in agent has a compiled soul with the standard sections", () => {
   assert.deepEqual(Object.keys(DESK_SOULS).sort(), [...DESK_KINDS].sort());
   for (const kind of DESK_KINDS) {
     const soul = DESK_SOULS[kind];
@@ -20,16 +21,17 @@ test("every built-in desk has a compiled soul with the standard sections", () =>
   }
 });
 
-test("unknown or custom kinds fall back to the Home Base soul", () => {
+test("unknown or custom kinds fall back to the Manager soul", () => {
   assert.equal(deskSoul("custom"), DESK_SOULS.main);
   assert.equal(deskSoul(undefined), DESK_SOULS.main);
   assert.equal(deskSoul("press"), DESK_SOULS.press);
 });
 
 test("the desk prompt carries the soul plus the shared team rules, not the old one-line brief", () => {
-  const prompt = buildDeskBrief("My Press Desk", "press");
+  const prompt = buildDeskBrief("Glass Hours PR", "press");
   assert.ok(prompt.includes(DESK_SOULS.press));
-  assert.ok(prompt.includes('Team name: "My Press Desk"'));
+  assert.ok(prompt.includes('You are "Glass Hours PR" on the artist\'s AI agent team (role: Publicist)'));
+  assert.match(buildDeskBrief("Publicist", "press"), /You are "Publicist" on the artist's AI agent team\./);
   assert.match(prompt, /Draft-first/);
   assert.match(prompt, /core rules above still win/);
   assert.ok(!prompt.includes(DESKS.press.brief), "the one-paragraph brief is no longer the prompt");
@@ -54,4 +56,20 @@ test("every tool a soul lists in its Tools section is registered in /api/chat", 
       assert.ok(route.includes(`[${constName}]`), `${kind} soul lists ${tool}, which /api/chat never registers`);
     }
   }
+});
+
+test("agents carry role names, soul files are named per agent, ids are unchanged", () => {
+  assert.deepEqual([...DESK_KINDS], ["main", "business", "press", "release", "booking", "content", "outreach"]);
+  assert.deepEqual(DESK_KINDS.map((k) => DESKS[k].name), [
+    "Manager", "Business Manager", "Publicist", "Release Manager", "Booking Agent", "Content Director", "Outreach Manager",
+  ]);
+  for (const k of DESK_KINDS) {
+    assert.ok(existsSync(`agents/team/${AGENT_SOUL_SLUGS[k]}.soul.md`), `${k} soul file`);
+    assert.doesNotMatch(DESK_SOULS[k], /\bdesks?\b/i, `${k} soul never says desk`);
+  }
+  // Saved accounts keep working: legacy default names display as the new role name; custom names are untouched.
+  assert.equal(agentDisplayName("Press Team", "press"), "Publicist");
+  assert.equal(agentDisplayName("Main Desk", "main"), "Manager");
+  assert.equal(agentDisplayName("Glass Hours PR", "press"), "Glass Hours PR");
+  assert.equal(agentDisplayName("Press Team", "custom"), "Press Team");
 });

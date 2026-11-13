@@ -102,7 +102,7 @@ export function QuizFunnel({ directoryLabel, courseCount }: QuizFunnelProps) {
         <div className="mx-auto mt-12 flex max-w-xl flex-wrap items-center justify-center gap-2">
           {[
             `${directoryLabel}-contact industry directory`,
-            "7 agent teams",
+            "7-agent AI team",
             `${courseCount} Academy courses`,
             `${price}/mo · cancel anytime`,
           ].map((chip) => (
@@ -388,7 +388,7 @@ export function QuizFunnel({ directoryLabel, courseCount }: QuizFunnelProps) {
         </p>
         <ul className="mt-6 space-y-3 text-sm text-ink-soft">
           {[
-            "All 7 agent teams: Home Base, Business, Press, Release, Booking, Outreach and Content",
+            "Your full 7-agent AI team: Manager, Business Manager, Publicist, Release Manager, Booking Agent, Content Director and Outreach Manager",
             `${directoryLabel}-contact industry directory with CSV export`,
             `The full Academy (${courseCount} courses) + unlimited contracts + PRO/royalty setup + EPK builder`,
             "Every new service we ship, included automatically",

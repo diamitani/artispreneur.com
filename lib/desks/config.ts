@@ -48,6 +48,7 @@ export interface DeskStarter {
 
 export interface DeskDefinition {
   kind: DeskKind;
+  /** The agent's role on the artist's AI team, e.g. "Publicist" (shown in the UI). */
   name: string;
   tagline: string;
   /** Accent hex used for the desk's icon tile, canvas cards, and chips. */
@@ -65,8 +66,8 @@ export interface DeskDefinition {
 export const DESKS: Record<DeskKind, DeskDefinition> = {
   main: {
     kind: "main",
-    name: "Home Base",
-    tagline: "Your HQ: priorities, planning, and anything cross-team.",
+    name: "Manager",
+    tagline: "Your HQ: priorities, planning, and anything across the team.",
     accent: "#0d0d12",
     itemTypes: ["plan", "note", "doc", "checklist"],
     starters: [
@@ -91,7 +92,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
   },
   business: {
     kind: "business",
-    name: "Business Team",
+    name: "Business Manager",
     tagline: "Business plan, contracts, split sheets, budgets, registration.",
     accent: "#0f766e",
     itemTypes: ["plan", "contract", "budget", "checklist", "doc"],
@@ -117,7 +118,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
   },
   press: {
     kind: "press",
-    name: "Press Team",
+    name: "Publicist",
     tagline: "Bios, EPKs, press releases, and media pitches.",
     accent: "#c0272d",
     itemTypes: ["bio", "epk", "press_release", "pitch", "doc"],
@@ -143,7 +144,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
   },
   release: {
     kind: "release",
-    name: "Release Team",
+    name: "Release Manager",
     tagline: "Rollouts, distribution, and royalty registration.",
     accent: "#6d28d9",
     itemTypes: ["rollout", "checklist", "budget", "plan", "doc"],
@@ -169,7 +170,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
   },
   booking: {
     kind: "booking",
-    name: "Booking Team",
+    name: "Booking Agent",
     tagline: "Venues, tours, and booking pitches from the live directory.",
     accent: "#d97706",
     itemTypes: ["target_list", "pitch", "tour_plan", "doc"],
@@ -195,7 +196,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
   },
   content: {
     kind: "content",
-    name: "Content Team",
+    name: "Content Director",
     tagline: "Captions, threads, video concepts, and newsletters.",
     accent: "#2563eb",
     itemTypes: ["video", "captions", "video_concept", "newsletter", "plan", "doc"],
@@ -221,7 +222,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
   },
   outreach: {
     kind: "outreach",
-    name: "Outreach Team",
+    name: "Outreach Manager",
     tagline: "Pitch emails for bookings, press and partnerships, sent from your own inbox, plus submissions and follow-ups.",
     accent: "#0f766e",
     itemTypes: ["target_list", "pitch", "checklist", "doc"],
@@ -262,6 +263,37 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       "Submissions (festivals, contests, playlist and grant forms) are filled in on websites: keep them in the submissions tracker (manage_submissions) with real deadlines and fees, prepare a submission kit (standard answers, links, files), and mark each one submitted when the artist confirms. The artist submits each form. Never pay a fee on their behalf.",
   },
 };
+
+/**
+ * File slug of each agent's soul (agents/team/<slug>.soul.md). Internal ids
+ * (main, business, press, …) stay the same for the API, database and MCP.
+ */
+export const AGENT_SOUL_SLUGS: Record<DeskKind, string> = {
+  main: "manager",
+  business: "business-manager",
+  press: "publicist",
+  release: "release-manager",
+  booking: "booking-agent",
+  content: "content-director",
+  outreach: "outreach-manager",
+};
+
+/** Built-in names artists may still have saved from earlier releases (migrations 022 / 045). */
+export const LEGACY_AGENT_NAMES: Record<DeskKind, readonly string[]> = {
+  main: ["Home Base", "Main Desk"],
+  business: ["Business Team", "Business Desk"],
+  press: ["Press Team", "Press Desk"],
+  release: ["Release Team", "Release Desk"],
+  booking: ["Booking Team", "Booking Desk"],
+  content: ["Content Team", "Content Desk"],
+  outreach: ["Outreach Team", "Outreach Desk"],
+};
+
+/** What to show for a saved agent: the current role name while it still holds a legacy default. */
+export function agentDisplayName(name: string, kind: string): string {
+  const k = kind as DeskKind;
+  return k in LEGACY_AGENT_NAMES && LEGACY_AGENT_NAMES[k].includes(name) ? DESKS[k].name : name;
+}
 
 export function deskDefinition(baseKind: string | null | undefined): DeskDefinition {
   return DESKS[(baseKind as DeskKind) in DESKS ? (baseKind as DeskKind) : "main"];
