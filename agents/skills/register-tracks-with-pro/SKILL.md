@@ -1,132 +1,78 @@
 ---
 name: register-tracks-with-pro
-display_name: Register Tracks With Pro
-version: 0.1.0
-category: music-industry/skills
-requires_approval: false
+display_name: Track Registration
+desk: release
+agent: Release Manager
+version: 2.0.0
+category: Publishing & PRO
+tier: free
+requires_approval: true
+capabilities: [computer-use]
+tools: [create_document, plan_royalty_registration, export_master_catalogue]
+outputs: [doc, xlsx]
+typical_minutes: 15
+source: Artispreneur Agents doc (Track Registration) + Publishing Manager soul
 ---
-# Track Registration — Artispreneur Skill Package
+# Track Registration
 
-> **Tagline:** Register every song so royalties can actually find you.  
-> **Desk:** `legal` · **Specialist Agent:** `legal-business-setup-agent` · **Estimated Time:** 15 min · **Pricing:** $19
+Register every song so royalties can actually find you.
 
----
+## When to use
+- Triggers: "Help me register my songs with my PRO"
+- Runs on: Release Manager (your AI agent team), workflow `pro-track-registration`
 
-## 1. Executive Summary & Purpose
+## Inputs
+| Input | Required | Source | Notes |
+|---|---|---|---|
+| Song titles, writers, and splits | yes | artist | never guessed |
+| Each writer's PRO and IPI (if known) | yes | artist | never guessed |
+| Release info (ISRC, release date) from your catalog | if available | artist | never guessed |
 
-Register your works so royalties find you.
+Ask for every missing required input in ONE message. Unknown stays unknown.
 
-As an independent artist, executing business workflows properly is what transforms creative talent into sustainable, equity-building enterprise value. The **Track Registration** skill gives you step-by-step specialist execution without expensive retainer lawyers, agency middlemen, or hours lost to administrative confusion.
+## Steps
+1. Check catalog metadata completeness
+2. Verify splits total 100%
+3. Plan the registration per destination
+4. You confirm; the runner fills the form
+5. Track confirmations
 
----
-
-## 2. When to Use & Intent Triggers
-
-Use this skill when:
-- An artist asks: *"Help me register my songs with my PRO. Ask me for each song's title, writers, and splits first."*
-- An artist needs to complete or update their **track registration** deliverables.
-- The master orchestrator or desk agent identifies a missing prerequisite in the artist's library or roadmap.
-
-**Key Intent Keywords:** `register tracks with pro`, `track registration`, `publishing & pro`.
-
----
-
-## 3. TypeSafe AI (Jev System One) & Vercel AI Gateway Execution Blueprint
-
-This skill is powered by Artispreneur's dual-engine AI architecture:
-
-### A. Sub-50ms TypeSafe AI (Jev System One) Evaluation
-Before generating heavy content or calling tools, TypeSafe's Jev model evaluates artist readiness and regulatory risk:
-- **Department Routing:** Classified as `business_legal`.
-- **Claim Verification:** `Bypassed` — detects numeric streaming statistics, chart awards, or press quotes requiring factual sourcing.
-- **Compute Sandbox:** `Not required`.
-- **Pro Entitlement:** `Standard one-time or subscription access`.
-
-### B. Vercel AI Gateway Streaming Model Execution
-Once validated, execution routes through the Vercel AI Gateway (`AI_GATEWAY_API_KEY`):
-- **Model:** `openai/gpt-4o-mini` (or configured `AI_MODEL`).
-- **Streaming & Tools:** Dispatches tool calls (`create_document`) to generate structured deliverables directly into the artist's Library.
-- **Fail-Safe Contract:** If the AI Gateway is temporarily unreachable, execution degrades gracefully to deterministic heuristic playbooks.
-
----
-
-## 4. Required Artist Inputs
-
-Before drafting or finalizing, interview the artist for the following details:
-- **Song titles, writers, and splits**
-- **Each writer's PRO and IPI (if known)**
-- **Release info (ISRC, release date)**
-
----
-
-## 5. Step-by-Step Playbook
-
-Follow these chronological steps with the artist:
-1. **Collect song data**
-2. **Verify splits total 100%**
-3. **Walk the registration**
-4. **Track confirmations**
-
-### Agent Internal Execution Instructions
-```text
-Goal: every song registered correctly.
-1. Ask for each work: title, alternate titles, writers + roles + splits, each writer's PRO/IPI, publisher, ISRC/release date.
-2. Verify writer splits total 100% per song; resolve before continuing (point to create-split-sheet-agreement if undocumented).
-3. Walk the PRO's work registration form step by step; they submit.
-4. Build a registration tracker (song, date submitted, work ID, status).
-5. Call create_document (type "checklist").
-```
-
----
-
-## 6. Deliverables & Output Artifacts
-
-Upon completion, this skill compiles and saves the following items into the user's Library:
-- Work registration sheet per song
-- Split and IPI verification
-- Registration walkthrough for your PRO
-
-Deliverables are persisted via `create_document` or corresponding tool APIs, and can be exported as PDF, Markdown, or pushed to external partners.
-
----
-
-## 7. Guardrails & Compliance Guidelines
-
-- Won't register splits that don't total 100%
-- **Anti-Hallucination:** Never fabricate metrics, streams, placements, awards, or collaborators. If the artist has not provided an answer, ask directly or mark as pending.
-- **Data Privacy & Security:** Never solicit, repeat, or store Social Security Numbers (SSNs), bank login credentials, or secret API keys.
-- **Legal/Tax Boundary:** Educational and preparation walkthrough only. All formal binding agreements or tax filings should be reviewed with certified legal or accounting counsel.
-
----
-
-## 8. Example End-to-End Walkthrough
-
-### Initial Artist Prompt
-> "Help me register my songs with my PRO. Ask me for each song's title, writers, and splits first."
-
-### Step 1: Jev System One Evaluation (<50ms)
-```json
-{
-  "department": "business_legal",
-  "departmentConfidence": 0.96,
-  "hasUnverifiedClaims": false,
-  "needsSandbox": false,
-  "requiresPro": false
-}
-```
-
-### Step 2: Agent Response (via Vercel AI Gateway)
-The agent opens with an encouraging, professional tone, asks the necessary clarifying questions from **Section 4**, verifies prerequisites, and guides the artist through the structured steps.
-
-### Step 3: Tool Invocation & Delivery
-The agent executes the required tool call (e.g. `create_document`), linking the finished deliverable to the artist's workspace Library.
-
----
-*Artispreneur Skill Specification · Version 1.0.0 · Art Means Business.*
-
+### Workflow acceptance checks (P.R.O. Agent — track (work) registration)
+1. **Verify metadata completeness** — in: Catalog track → out: Checklist: title, writers, IPI, splits = 100%, ISRC, performers. Accept: Missing data returned as a task before any registration (`metadata-pipeline / catalog`)
+2. **Confirm splits** — in: Co-writers, shares → out: Split sheet. Accept: Writer shares total 100%; splits never changed without direction
+3. **Plan registration per PRO + The MLC** — in: Work, writers, destinations → out: Fill plans. Accept: Each destination's API status shown (most have none) (`plan_royalty_registration`)
+4. **Artist confirms** — in: Plans → out: Confirmations. Accept: Hash-bound confirmation
+5. **Submit via portal runner or CWR (publishers)** — in: Confirmed plans → out: Work IDs, audit log. Accept: Results saved to the catalogue row
 
 ## Guardrails
-- Strictly adhere to verified artist data.
-- Never perform irreversible side effects without user confirmation.
-- Always include relevant professional disclaimers where applicable.
+- Won't register splits that don't total 100%
+- Never changes splits without your direction
+- Nothing is submitted without your confirmation
+- SSNs/TINs and card numbers are never stored in plaintext, put in prompts, logged, or seen by the model. Tax IDs go through the secure form (encrypted, Supabase Vault, token only); cards through Stripe.
+- Nothing external is submitted without the artist's explicit, hash-bound confirmation; every run is audit-logged.
+- Nothing external happens without the artist's explicit approval.
 
+## Self-check (must pass before "done")
+- [ ] Every number/name/link came from the artist, the file, or a cited source
+- [ ] The artist reviewed and confirmed the plan; no secret appears in chat
+- [ ] Output saved and the tool returned success
+
+## Deliverables
+- Work registration sheet per song
+- Split and IPI verification
+- Assisted registration plan per PRO and The MLC (you confirm each)
+- Registration tracker (song, date, work ID, status)
+
+## Agent playbook
+```text
+Goal: every song registered correctly at the PRO and The MLC.
+1. Pull what the catalog already knows (title, ISRC, writers) and ask for the rest: alternate titles, writers + roles + splits, each writer's PRO/IPI, publisher, release date.
+2. Verify writer splits total 100% per song; resolve before continuing (point to create-split-sheet-agreement if undocumented).
+3. For each destination call plan_royalty_registration (purpose "work_registration", work: title, ISRC, writers with shares). Publishers with volume: mention CWR delivery (MusicMark for ASCAP/BMI, FTP for The MLC) as the bulk route.
+4. The artist reviews and confirms each plan; they sign in during the Live View pause.
+5. Build a registration tracker (song, date submitted, work ID, status). Call create_document (type "checklist").
+```
+
+## Outside the app (MCP / instructions-only)
+Return a draft in the conversation from supplied facts only; mark missing facts [CONFIRM];
+do not call app-only tools, save, send, publish, file, sign or pay. Royalties MCP (/mcp/royalties) can plan a run but never confirm or submit it.

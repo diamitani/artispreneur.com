@@ -6,14 +6,18 @@ import { PRESS_ARTICLES, getPressArticle, pressArticlesByDate } from "../lib/pre
 import { pressSitemapEntries } from "../lib/seo/sitemaps";
 import { RESERVED_SLUGS } from "../lib/vanity";
 
-// Press + integrations honesty (2026-11-10): Claude is the only live directory
-// listing. ChatGPT and the Grok Bot/Cursor marketplace are in review and must
-// read "Coming soon" everywhere until the platforms approve them.
+// Press + integrations honesty: Claude (2026-11-10) and ChatGPT (2026-11-12)
+// are the live directory listings. The Grok Bot/Cursor marketplace is in
+// review and must read "Coming soon" everywhere until the platform approves it.
 
-test("only Claude is marked live; in-review platforms say coming soon", () => {
+test("Claude and ChatGPT are marked live; in-review platforms say coming soon", () => {
   const live = INTEGRATIONS.filter((i) => i.status === "live").map((i) => i.id);
-  assert.deepEqual(live, ["claude"]);
-  for (const id of ["chatgpt", "grok-bot-cursor"]) {
+  assert.deepEqual(live, ["claude", "chatgpt"]);
+  for (const id of ["claude", "chatgpt"]) {
+    const i = INTEGRATIONS.find((x) => x.id === id);
+    assert.ok(i?.href, `${id} links to its live listing`);
+  }
+  for (const id of ["grok-bot-cursor"]) {
     const i = INTEGRATIONS.find((x) => x.id === id);
     assert.ok(i, `${id} listed`);
     assert.equal(i.status, "in-review");
@@ -51,7 +55,7 @@ test("articles never call in-review platforms available", () => {
   for (const a of PRESS_ARTICLES) {
     const text = [a.title, a.description, a.summary, ...a.blocks.flatMap((b) => ("items" in b ? b.items : [b.text]))].join("\n");
     for (const sentence of text.split(/(?<=[.!?])\s+/)) {
-      if (/ChatGPT|Grok Bot/.test(sentence) && /\b(available|now live|is live|listed)\b/i.test(sentence)) {
+      if (/Grok Bot/.test(sentence) && /\b(available|now live|is live|listed)\b/i.test(sentence)) {
         assert.fail(`${a.slug}: overstated status: ${sentence}`);
       }
     }

@@ -86,10 +86,10 @@ function bandForFreeModel(id: string): string {
 /** Names must match lib/mcp/public.ts PUBLIC_TOOLS (asserted in tests). */
 export const ROUTER_PUBLIC_MCP_TOOLS: RouterToolEntry[] = [
   { name: "check_release_readiness", surface: "public MCP", access: "free", note: "Score six self reported release checkpoints and get the next action for each." },
-  { name: "list_desks", surface: "public MCP", access: "free", note: "List the public artist desks and their starter prompts." },
+  { name: "list_desks", surface: "public MCP", access: "free", note: "List the seven agents on the artist's AI team (internal ids main…outreach) and their starter prompts." },
   { name: "list_skills", surface: "public MCP", access: "free", note: "List the allowlisted public artist skills, optionally by desk." },
   { name: "get_skill", surface: "public MCP", access: "free", note: "Read one public skill guide. Instructions only, nothing executes." },
-  { name: "get_desk_prompt", surface: "public MCP", access: "free", note: "Read one desk starter prompt by index." },
+  { name: "get_desk_prompt", surface: "public MCP", access: "free", note: "Read one agent's starter prompt by index." },
 ];
 
 /** Names must match lib/mcp/registry.ts ARTISPRENEUR_MCP_TOOLS (asserted in tests). */

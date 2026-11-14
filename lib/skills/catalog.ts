@@ -23,7 +23,10 @@ export type SkillTool =
   | "manage_contacts"
   | "find_app_actions"
   | "run_app_action"
-  | "manage_submissions";
+  | "manage_submissions"
+  | "plan_royalty_registration"
+  | "ingest_catalog_audio"
+  | "export_master_catalogue";
 
 export type SkillIcon =
   | "id" | "building" | "bank" | "vault" | "receipt" | "calculator" | "chart" | "presentation"
@@ -62,20 +65,48 @@ const PACKAGES: SkillPackage[] = [
     desk: "press",
     tagline: "A press kit built for the person reading it — booker, press, brand, or festival.",
     minutes: 25,
-    deliverables: ["Designed EPK web page + print-ready HTML (use Save as PDF), saved to My EPKs", "Audience-specific layout (booking, press, brand, general or one-sheet)", "Claim check: every stat sourced or removed"],
-    inputs: ["Who the EPK is for (press, booking, brands, festivals, release campaign)", "Artist name, genre, city, and links", "Credits, shows, press, and numbers you can back up"],
-    steps: ["Pick the audience variant and its section order", "Collect facts, links, photos and sources", "Run the claim validator; fix or drop unsourced claims", "Build the designed EPK (web page + print-ready HTML, use Save as PDF)", "Review readiness and fix what's missing in My EPKs"],
-    guardrails: ["Never fabricates press, stats, awards, or placements", "Unverified claims are dropped, not estimated"],
+    deliverables: [
+      "Designed EPK web page + print-ready HTML (use Save as PDF), saved to My EPKs",
+      "Audience views (general, booking, media, brand) or a one-sheet",
+      "Engagement Score (engagement_v1) and Sound Summary computed by code, never estimated",
+      "Gate report G1–G7 (intake, facts, bio, catalog & sound, score, add-ons, render)",
+      "master.md, enhanced.md, discography.csv, design-system.md and data.json",
+    ],
+    inputs: [
+      "Who the EPK is for (press, booking, brands, festivals, release campaign)",
+      "Artist name, booking email, genre, artist type, city, and a Spotify or Apple Music link",
+      "Per-platform social numbers (audience, likes, comments, shares, views, posts in 30/90 days)",
+      "Releases, credits, shows, press quotes with links, riders, press photo",
+    ],
+    steps: [
+      "Intake: format the answers into master.md (Gate G1)",
+      "Extract music metadata and the discography",
+      "Analyze the sound from 4+ catalog tracks (Sound Summary, Gate G4)",
+      "Extract social data and compute the Engagement Score (Gate G5)",
+      "Analyze press links (Gate G2) and compile enhanced.md",
+      "Generate bios with the storyline angle (Gate G3, up to 3 rewrites)",
+      "Apply the design system and render HTML/PDF (Gate G7)",
+      "Report the gates and the next fixes",
+    ],
+    guardrails: [
+      "Never fabricates press, stats, awards, or placements",
+      "Unverified claims are dropped, not estimated",
+      "Code decides every number and band word; the model only writes words in fixed slots",
+      "Emerging engagement is not printed in booking or brand views",
+    ],
     tools: ["get_epk_variant_spec", "validate_epk", "build_complete_epk"],
     starter: "Build my EPK. Ask me which audience it's for first, then gather my facts — only use numbers and credits I give you.",
-    playbook: `Goal: a finished, audience-specific EPK.
+    playbook: `Goal: a finished, audience-specific EPK that passes Patrick's EPK build spec v1.0 gates.
+Workflow (EPK Agent): format inputs → extract music metadata → analyze the music theme → extract social data → engagement score → analyze link contents → discography → enhanced .md → bios → design system → generate EPK.
 1. Ask which audience (general press, booking, partnerships, festival, release campaign). Call get_epk_variant_spec for it.
-2. Collect: artist name, genre, location, links, focus track, credits, shows, press, stats — with a source for every material claim.
-   Ask in ONE message for anything that makes the design premium and is missing: a press photo link (https), streaming/social links, releases (title, type, year, link, cover art link), real press quotes with outlet, past shows, rider notes. Never invent any of it.
-3. Write the bio and highlights in the variant's order. Keep voice professional, active, no hype adjectives.
-4. Call validate_epk with the draft. Resolve every missing item; source or remove every flagged claim.
-5. Call build_complete_epk with every confirmed fact (and only those). Template: booking → "booking", press/release campaign → "media", partnerships → "brand", quick send → "one_sheeter", anything else → "general". This produces the designed web page + print-ready HTML (use Save as PDF) in My EPKs. Do NOT deliver the EPK with create_document; only use create_document if the artist explicitly asks for plain text.
-6. Tell the artist the readiness stage and the top 3 things to add (from qa warnings / readiness.nextActions) so the next version looks even stronger, and point them to /app/epk.`,
+2. Intake (G1): artist name, booking email, genre, artist type, city, and a Spotify or Apple Music link are required. Ask in ONE message for everything else that makes the EPK premium: press photo (https), streaming/social links, releases (title, type, year, link, cover), real press quotes with outlet and link, shows, riders. Never invent any of it.
+3. Social data: per platform, ask for audience, average likes/comments/shares, average views (YouTube/TikTok) or plays (SoundCloud), posts in the last 30 and 90 days, and 30-day growth only if they have two real snapshots. Pass them as socialStats. Spotify/Apple are reach only.
+4. Sound: if the artist has 4+ tracks in the catalog with analysis, pass them as soundPreviews (mode, keyConfidence, tempoBpm, brightnessHz, durationSec). With fewer, the Sound Summary is hidden; never describe the sound with made-up numbers.
+5. Artist type decides the add-ons: performers (solo, band, DJ) get riders and fees; producers, songwriters and session players get credits and rates.
+6. Write the bio and highlights in the variant's order: professional, active voice, no hype adjectives. Storyline angle: under 1,000 audience → story and sound; 1,000–49,999 → momentum; 50,000+ → scale; a verified highlight in the last 12 months → lead with it.
+7. Call validate_epk with the draft. Resolve every missing item; source or remove every flagged claim.
+8. Call build_complete_epk with every confirmed fact (and only those). Template: booking → "booking", press/release campaign → "media", partnerships → "brand", quick send → "one_sheeter", default "kit". Do NOT deliver the EPK with create_document; only use create_document if the artist explicitly asks for plain text.
+9. Report run_status, failed gates (G1–G7) and the workflow steps that still need input, then the top 3 fixes, and point them to /app/epk. The Engagement Score and Sound Summary come from the tool output; never restate them with other numbers.`,
   },
   {
     slug: "create-an-artist-bio",
@@ -180,19 +211,19 @@ const PACKAGES: SkillPackage[] = [
     desk: "business",
     tagline: "Your federal tax ID — free from the IRS, done step by step.",
     minutes: 15,
-    deliverables: ["Readiness checklist", "Question-by-question walkthrough of the IRS online application", "Where to store your EIN confirmation letter"],
-    inputs: ["Business structure (sole proprietor, LLC, corporation)", "Legal name and address", "Responsible party details — entered by you on IRS.gov only"],
-    steps: ["Confirm your structure", "Prep every answer", "Walk the IRS form one question at a time", "You review and submit on IRS.gov"],
-    guardrails: ["Never collects or stores your SSN", "You submit on IRS.gov yourself — the IRS charges nothing"],
-    tools: ["create_document"],
+    deliverables: ["Readiness checklist", "Answer sheet for every IRS question (no SSN on it)", "Optional assisted filing: the runner fills the IRS form after you confirm", "Where to store your EIN confirmation letter (CP 575)"],
+    inputs: ["Business structure (sole proprietor, LLC, corporation)", "Legal name, trade name and address", "Responsible party SSN/ITIN — entered only in the secure form or on IRS.gov, never in chat"],
+    steps: ["Confirm your structure", "Prep every answer", "File on IRS.gov yourself, or confirm an assisted run", "Save the EIN letter to your Vault"],
+    guardrails: ["Never asks for, repeats or stores an SSN in chat", "The IRS charges nothing — warns about paid look-alike sites", "Nothing is submitted without your confirmation"],
+    tools: ["create_document", "plan_royalty_registration"],
     starter: "Walk me through getting an EIN for my music business, one question at a time. Ask me about my business structure first.",
-    playbook: `Goal: the artist gets an EIN on IRS.gov themselves.
-1. Confirm structure (sole prop, single-member LLC, multi-member LLC, corporation). If no entity yet, mention LLC/C-corp skills first.
+    playbook: `Goal: the artist has an EIN, free from the IRS.
+1. Confirm structure (sole prop, single-member LLC, multi-member LLC, corporation). If no entity yet, mention the LLC/C-corp skills first.
 2. Prep answers: legal name, trade name (DBA), address, reason for applying, start date, employees expected.
-3. Walk the IRS online EIN application one question at a time; confirm each answer before moving on.
-4. Final review gate: list every answer for the artist to check. They submit on IRS.gov. The IRS charges no fee — warn about paid look-alike sites.
-5. Never ask for, repeat, or store an SSN/ITIN; the artist types it directly into IRS.gov.
-6. Call create_document with the checklist + their answers (no SSN) (type "checklist").`,
+3. Two ways to file: (a) the artist files on IRS.gov with the answer sheet; (b) assisted: call plan_royalty_registration with destination "irs-ein", purpose "ein" and the non-sensitive profile. The artist adds the SSN/ITIN in the secure form at the review link and confirms; the IRS session has time limits, so they stay on hand for the Live View steps.
+4. Never ask for, repeat or store an SSN/ITIN in chat. If they paste one, tell them to delete it and use the secure form.
+5. The IRS charges no fee; warn about paid look-alike sites.
+6. Call create_document with the checklist + their answers (no SSN) (type "checklist"). Remind them to save the CP 575 letter in the Vault.`,
   },
   {
     slug: "create-llc",
@@ -335,19 +366,20 @@ const PACKAGES: SkillPackage[] = [
     desk: "release",
     tagline: "Join ASCAP, BMI, or SESAC the right way — writer and publisher.",
     minutes: 20,
-    deliverables: ["Which PRO fits you (and why)", "Writer registration walkthrough", "Self-publishing entity decision", "Checklist of what to have ready"],
-    inputs: ["Country and whether you write/co-write your songs", "Any existing PRO, publisher, or admin deal", "Your legal name and any pen names"],
-    steps: ["Choose a PRO", "Register as a writer", "Decide on a publisher entity", "Plan work registrations next"],
-    guardrails: ["One PRO per writer per territory — checks for conflicts first", "You submit on the PRO's site"],
-    tools: ["create_document"],
+    deliverables: ["Which PRO fits you (and why)", "Writer (and publisher) application plan you review and confirm", "Assisted portal run: fields filled, your tax ID injected securely, you confirm the submit", "Key sheet: member and IPI numbers (no passwords)"],
+    inputs: ["Country and whether you write/co-write your songs", "Any existing PRO, publisher, or admin deal", "Legal name, pen names, address, date of birth", "SSN/ITIN (or EIN for a publisher) — only in the secure form"],
+    steps: ["Choose a PRO and role", "Collect your details", "Add your tax ID in the secure form", "Review and confirm the plan", "Runner fills the portal; you handle login, ID check and fees", "Save member/IPI numbers"],
+    guardrails: ["One PRO per writer per territory — checks for conflicts first", "Your SSN/TIN never appears in chat, prompts or logs", "Nothing is submitted without your explicit confirmation", "No PRO has a public registration API; portals are filled with your confirmation"],
+    tools: ["create_document", "plan_royalty_registration"],
     starter: "Help me register with a PRO (ASCAP, BMI, or SESAC). Ask me where I'm based and whether I already have any deals first.",
     playbook: `Goal: the artist registered as a writer (and publisher if chosen).
 1. Ask country, whether they write, existing PRO/publisher/admin deals, legal and pen names.
-2. Compare ASCAP and BMI on what matters to them (both open to writers; SESAC is invitation-based). Tell them to confirm current fees/terms on each site.
-3. Walk writer registration step by step; they submit on the PRO site.
-4. Explain publisher shares and when a self-publishing entity or admin deal makes sense.
-5. Next: register works (register-tracks-with-pro) and check The MLC/SoundExchange.
-6. Call create_document (type "checklist").`,
+2. Compare ASCAP and BMI on what matters to them (both open to writers; SESAC and GMR are invitation-only). Tell them to confirm current fees/terms on each site. Be plain: neither has a public registration API.
+3. Explain publisher shares and when a self-publishing entity or admin deal makes sense.
+4. When they're ready: call plan_royalty_registration (destination "bmi" or "ascap", purpose "writer_registration" or "publisher_registration") with only non-sensitive profile fields. NEVER ask for or accept an SSN/TIN in chat; the artist adds it in the secure form on the review page.
+5. Give them the review link: they check every field, confirm, and start the run. Login, ID checks and fees are theirs to do in Live View; the runner never types card numbers.
+6. If the runner isn't switched on, walk the application step by step and they submit on the PRO site.
+7. Next: register works (register-tracks-with-pro) and check The MLC/SoundExchange. Call create_document (type "checklist").`,
   },
   {
     slug: "register-tracks-with-pro",
@@ -355,18 +387,18 @@ const PACKAGES: SkillPackage[] = [
     desk: "release",
     tagline: "Register every song so royalties can actually find you.",
     minutes: 15,
-    deliverables: ["Work registration sheet per song", "Split and IPI verification", "Registration walkthrough for your PRO"],
-    inputs: ["Song titles, writers, and splits", "Each writer's PRO and IPI (if known)", "Release info (ISRC, release date)"],
-    steps: ["Collect song data", "Verify splits total 100%", "Walk the registration", "Track confirmations"],
-    guardrails: ["Won't register splits that don't total 100%"],
-    tools: ["create_document"],
+    deliverables: ["Work registration sheet per song", "Split and IPI verification", "Assisted registration plan per PRO and The MLC (you confirm each)", "Registration tracker (song, date, work ID, status)"],
+    inputs: ["Song titles, writers, and splits", "Each writer's PRO and IPI (if known)", "Release info (ISRC, release date) from your catalog"],
+    steps: ["Check catalog metadata completeness", "Verify splits total 100%", "Plan the registration per destination", "You confirm; the runner fills the form", "Track confirmations"],
+    guardrails: ["Won't register splits that don't total 100%", "Never changes splits without your direction", "Nothing is submitted without your confirmation"],
+    tools: ["create_document", "plan_royalty_registration", "export_master_catalogue"],
     starter: "Help me register my songs with my PRO. Ask me for each song's title, writers, and splits first.",
-    playbook: `Goal: every song registered correctly.
-1. Ask for each work: title, alternate titles, writers + roles + splits, each writer's PRO/IPI, publisher, ISRC/release date.
+    playbook: `Goal: every song registered correctly at the PRO and The MLC.
+1. Pull what the catalog already knows (title, ISRC, writers) and ask for the rest: alternate titles, writers + roles + splits, each writer's PRO/IPI, publisher, release date.
 2. Verify writer splits total 100% per song; resolve before continuing (point to create-split-sheet-agreement if undocumented).
-3. Walk the PRO's work registration form step by step; they submit.
-4. Build a registration tracker (song, date submitted, work ID, status).
-5. Call create_document (type "checklist").`,
+3. For each destination call plan_royalty_registration (purpose "work_registration", work: title, ISRC, writers with shares). Publishers with volume: mention CWR delivery (MusicMark for ASCAP/BMI, FTP for The MLC) as the bulk route.
+4. The artist reviews and confirms each plan; they sign in during the Live View pause.
+5. Build a registration tracker (song, date submitted, work ID, status). Call create_document (type "checklist").`,
   },
   {
     slug: "claim-tracks-with-pro",
@@ -374,18 +406,18 @@ const PACKAGES: SkillPackage[] = [
     desk: "release",
     tagline: "Find and claim royalties already owed to you.",
     minutes: 20,
-    deliverables: ["Search plan across PRO, The MLC, and SoundExchange", "Claim checklist per missing work", "Dispute/correction message templates"],
+    deliverables: ["Search plan across your PRO, The MLC, and SoundExchange", "Claim plan per missing work, filed with your confirmation", "Dispute/correction message templates", "Claim tracker with follow-up dates"],
     inputs: ["Your catalog (titles, writers, ISRCs)", "Your PRO and registrations", "Any statements showing gaps"],
-    steps: ["Search each database", "Match missing or wrong entries", "File claims and corrections", "Track outcomes"],
-    guardrails: ["Only claims what you actually own or co-own"],
-    tools: ["create_document"],
+    steps: ["Royalty readiness check per stream", "Search each database", "Match missing or wrong entries (you pick the match)", "File claims with your confirmation", "Track outcomes"],
+    guardrails: ["Only claims what you actually own or co-own", "Never guesses a match or promises an amount", "Nothing is filed without your confirmation"],
+    tools: ["create_document", "plan_royalty_registration", "export_master_catalogue"],
     starter: "Help me find and claim royalties I'm owed. Ask me for my catalog and which organizations I'm registered with first.",
     playbook: `Goal: unclaimed money found and claimed.
-1. Ask for catalog details and current registrations (PRO, The MLC, SoundExchange, publisher/admin).
-2. Search plan: PRO repertoire search, The MLC portal (US mechanicals), SoundExchange (digital performance of recordings), YouTube Content ID.
+1. Ask for catalog details and current registrations (PRO, The MLC, SoundExchange, publisher/admin). Check each stream: performance (PRO), mechanical (The MLC), digital performance of recordings (SoundExchange), publishing admin abroad.
+2. Search plan: PRO repertoire search, The MLC portal (its Public Search API needs approved access), SoundExchange ISRC Search (isrc.soundexchange.com), YouTube Content ID.
 3. For each gap: what's missing, where to claim, what documentation to have (split sheets, ISRCs).
-4. Correction/dispute email templates. Tracker for claim status.
-5. Only claim works they own or co-own. Call create_document (type "checklist").`,
+4. To file: call plan_royalty_registration with purpose "claim" and the work (title, ISRC). The artist picks the matching result during the review pause and confirms.
+5. Correction/dispute email templates. Tracker for claim status. Only claim works they own or co-own. Call create_document (type "checklist").`,
   },
   /* ----------------------------- Release & DSP ------------------------ */
   {
@@ -433,17 +465,18 @@ const PACKAGES: SkillPackage[] = [
     desk: "release",
     tagline: "Clean, complete metadata for every track in your catalog.",
     minutes: 10,
-    deliverables: ["Normalized metadata sheet (title, artists, credits, ISRC, UPC, genre, explicit)", "Missing-field report", "Distributor-ready formatting"],
-    inputs: ["Track tags or a distributor export (paste them)", "Credits and splits", "Release details"],
-    steps: ["Collect raw metadata", "Normalize and dedupe", "Flag gaps", "Deliver a clean sheet"],
-    guardrails: ["Reads the tags and text you provide — audio analysis (BPM, key) is coming soon"],
-    tools: ["create_document"],
-    starter: "Clean up my track metadata. I'll paste the tags or my distributor export — ask me what you need first.",
-    playbook: `Goal: complete, consistent metadata.
-1. Ask the artist to paste file tags, a distributor export, or type the details. Be clear audio isn't analyzed in this version.
-2. Normalize: title casing, featured artist format, credits (writers, producers, performers), ISRC, UPC, genre, explicit flag, release date, language.
-3. Flag missing/conflicting fields and how to fix each.
-4. Call create_document with a metadata table (type "doc").`,
+    deliverables: ["Metadata read from the file (tags, format, duration, sample rate) with the source of every field", "Tempo and key from audio analysis (WAV) with confidence", "Completeness score and missing-field report", "Distributor-ready metadata sheet"],
+    inputs: ["The audio file (MP3, WAV, FLAC, AAC/M4A, OGG) or a link", "Credits and splits", "Release details (ISRC, UPC, date) if not in the tags"],
+    steps: ["Upload or ingest the track", "Read embedded tags and the container", "Analyse tempo and key (WAV)", "Look up the ISRC on MusicBrainz", "Score completeness and list fixes", "Deliver the sheet"],
+    guardrails: ["Every value carries its source (tag, file, analysis, MusicBrainz); nothing is defaulted or guessed", "Keys under 60% confidence are left blank", "Compressed formats use tags for BPM/key until the analysis service is set up"],
+    tools: ["ingest_catalog_audio", "export_master_catalogue", "create_document"],
+    starter: "Extract the metadata from my track. I'll upload it or send a link — tell me what's missing after.",
+    playbook: `Goal: complete, sourced metadata for each track.
+1. Get the audio: the artist uploads it in the Catalogue (or gives a link for ingest_catalog_audio).
+2. The catalog pipeline reads tags and the container (music-metadata), analyses WAV audio for tempo (felt tempo halves above 130 BPM) and key with confidence, and looks the ISRC up on MusicBrainz. Report each value with its source.
+3. Normalize: title casing, featured artist format, credits (writers, producers, performers), ISRC, UPC, genre, explicit flag, release date, language.
+4. Show the completeness score and the missing fields, registration blockers first (ISRC, writers, splits, PRO).
+5. Never fill a gap with a guess; ask. Deliver the metadata table (export_master_catalogue or create_document, type "doc").`,
   },
   {
     slug: "transcribe-lyrics",
@@ -470,17 +503,19 @@ const PACKAGES: SkillPackage[] = [
     desk: "release",
     tagline: "Every track logged once, reused by every other tool.",
     minutes: 10,
-    deliverables: ["Catalog entry per track (metadata, credits, splits, status)", "Rights and registration status", "Next actions per track"],
-    inputs: ["Track details and credits", "Release status", "Registration status (PRO, MLC, SoundExchange)"],
-    steps: ["Collect track details", "Record rights and splits", "Log registration status", "List next actions"],
-    guardrails: ["Your catalog is private to your account"],
-    tools: ["create_document"],
-    starter: "Add a track to my catalog: metadata, credits, splits, and registration status. Ask me about the track first.",
-    playbook: `Goal: a complete catalog record other skills can reuse.
-1. Ask title, artists, credits, splits, ISRC/UPC, release status/date, and registrations.
-2. Build the entry: metadata, rights (master owner, publishing), splits, registration status checklist.
-3. List next actions (e.g., register with PRO, claim at The MLC).
-4. Call create_document (type "doc").`,
+    deliverables: ["Catalog entry per track (metadata with sources, credits, splits, status)", "Audio analysis (tempo, key, loudness, brightness) for WAV files", "Rights and registration status", "Next actions per track"],
+    inputs: ["The audio file (MP3, WAV, FLAC, AAC/M4A, OGG)", "Credits and splits", "Registration status (PRO, MLC, SoundExchange)"],
+    steps: ["Upload the audio", "Extract metadata and analyse", "Record rights and splits", "Log registration status", "List next actions"],
+    guardrails: ["Your catalog is private to your account", "Duplicates are caught by file hash", "No invented genre, artist or year"],
+    tools: ["ingest_catalog_audio", "export_master_catalogue", "create_document"],
+    starter: "Add a track to my catalog: metadata, credits, splits, and registration status. I'll upload the file.",
+    playbook: `Goal: a complete catalog record other agents reuse (EPK Sound Summary, PRO registration, distribution).
+Catalog agent workflow (Catana): upload → extract → analyse → enrich → completeness → organize.
+1. The artist uploads in the Catalogue (or gives a link for ingest_catalog_audio).
+2. Report what the file told us (with sources) and the analysis; ask only for what's missing: credits, splits, ISRC/UPC, release status/date, registrations.
+3. Build the entry: metadata, rights (master owner, publishing), splits, registration status checklist.
+4. List next actions (register with PRO, register the work, claim at The MLC, add to the EPK).
+5. Call create_document (type "doc") or export_master_catalogue.`,
   },
   /* ------------------------- Content & marketing ---------------------- */
   {

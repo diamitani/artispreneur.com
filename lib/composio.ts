@@ -31,6 +31,18 @@ function apiKey(): string | null {
   return process.env.COMPOSIO_API_KEY || null;
 }
 
+/**
+ * End-user isolation. COMPOSIO_API_KEY must be the key of the dedicated
+ * end-user project (scripts/composio/create-project.ts), and every call is
+ * keyed by the artist's Supabase auth user id. Anything that is not a UUID
+ * (an email, "default", an admin id) is refused so a connection can never
+ * land on a shared or guessable identity.
+ */
+const USER_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function isComposioUserId(userId: unknown): userId is string {
+  return typeof userId === "string" && USER_ID_RE.test(userId);
+}
+
 /** True when the server can talk to Composio. */
 export function isConfigured(): boolean {
   return Boolean(apiKey());
@@ -303,6 +315,8 @@ export async function initiateConnection(
   toolkitSlug: string,
   callbackUrl?: string,
 ): Promise<InitiateResult> {
+  if (!isConfigured()) return { configured: false };
+  if (!isComposioUserId(userId)) return { configured: true, error: "Sign in again to connect apps." };
   const resolved = await ensureAuthConfigId(toolkitSlug);
   if (!resolved.configured) return { configured: false };
   if (!resolved.authConfigId) {
@@ -346,12 +360,17 @@ export type ListAccountsResult =
 export async function listConnectedAccounts(
   userId: string,
 ): Promise<ListAccountsResult> {
+  if (!isConfigured()) return { configured: false };
+  if (!isComposioUserId(userId)) return { configured: true, accounts: [] };
   const res = await composioFetch(
     `/connected_accounts?user_ids=${encodeURIComponent(userId)}&limit=100`,
   );
   if (!res.configured) return { configured: false };
   if (!res.ok) return { configured: true, accounts: [] };
-  const items = (res.data?.items ?? []) as any[];
+  // Defense in depth: keep only accounts that are explicitly this user's.
+  const items = ((res.data?.items ?? []) as any[]).filter(
+    (a) => a?.user_id === undefined || a.user_id === userId,
+  );
   return {
     configured: true,
     accounts: items.map((a) => ({
@@ -394,6 +413,16 @@ export async function executeTool(
   toolSlug: string,
   input: { args: Record<string, unknown>; connectedAccountId?: string } | { text: string; connectedAccountId?: string },
 ): Promise<ExecuteResult> {
+  if (!isConfigured()) return { configured: false };
+  if (!isComposioUserId(userId)) return { configured: true, ok: false, error: "Sign in again to use your apps." };
+  if (input.connectedAccountId) {
+    // A connected account id is only usable by the user it belongs to.
+    const listed = await listConnectedAccounts(userId);
+    if (!listed.configured) return { configured: false };
+    if (!listed.accounts.some((a) => a.id === input.connectedAccountId)) {
+      return { configured: true, ok: false, error: "That app connection isn't yours." };
+    }
+  }
   const body: Record<string, unknown> = { user_id: userId };
   if (input.connectedAccountId) body.connected_account_id = input.connectedAccountId;
   if ("args" in input) body.arguments = input.args;

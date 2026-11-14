@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * GET — the artist's saved Ask Artie chats, newest first. They live in the
- * artist's Home Base desk; the response carries its id so the chat can save
+ * artist's Manager (main desk row); the response carries its id so the chat can save
  * into it (and so open/rename/delete use the desk conversation routes).
  */
 export async function GET() {

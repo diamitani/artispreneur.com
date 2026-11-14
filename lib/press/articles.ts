@@ -6,6 +6,7 @@
  * Integration statuses come from lib/integrations.ts; do not restate them loosely.
  */
 import {
+  CHATGPT_PLUGIN_URL,
   CLAUDE_CODE_COMMAND,
   CLAUDE_DIRECTORY_URL,
   MCP_DEMO_VIDEO_URL,
@@ -40,6 +41,69 @@ export const PRESS_BOILERPLATE =
   "Artispreneur is the business workspace for independent artists, producers and songwriters: contracts, press kits, industry contacts, short business lessons, and AI assistants that write first drafts the artist reviews and approves. Artispreneur, Inc. is an Iowa corporation founded by Patrick Diamitani.";
 
 export const PRESS_ARTICLES: PressArticle[] = [
+  {
+    slug: "artispreneur-now-in-chatgpt-plugin-directory",
+    title: "Artispreneur is now in ChatGPT",
+    description:
+      "Independent artists can now add Artispreneur in ChatGPT and get release plans, playbooks and EPK outlines right in the chat. Free, no sign-in.",
+    kind: "Announcement",
+    date: "2026-11-12",
+    summary:
+      "As of November 12, 2026, Artispreneur is published in ChatGPT’s plugin directory. Artists using ChatGPT can add it and ask for release plans, business playbooks, press kit outlines and pricing. The plugin is free, needs no Artispreneur account, and is read-only: it never saves, posts, sends or charges anything.",
+    blocks: [
+      {
+        type: "p",
+        text: "A lot of independent artists already talk through their business with an AI assistant. The problem is that a general assistant does not know the music business the way a manager does: when to pitch editorial, how far ahead your distributor needs the files, what a booking EPK has to include. Starting today, ChatGPT can ask Artispreneur.",
+      },
+      {
+        type: "p",
+        text: "Artispreneur went live in ChatGPT’s plugin directory on November 12, 2026. Artists can add it from the listing and start asking in plain language, with no Artispreneur account needed for the public tools.",
+      },
+      { type: "h2", text: "What you can ask for" },
+      {
+        type: "ul",
+        items: [
+          "“My single comes out on March 20. What do I need to do and by when?” Artispreneur returns a dated release checklist counted back from your date and flags anything that is already tight.",
+          "“Is my release ready?” A quick check of what is missing or unconfirmed, with the next step for each.",
+          "“I need to set up an LLC.” Artispreneur finds the right playbook and shows its steps, inputs and guardrails.",
+          "“Help me build a press kit for booking.” You get the EPK structure built for venues and promoters: the sections, what each needs, and the call to action, ready to fill in with your own facts.",
+          "“What does Artispreneur cost?” Current plans and prices, straight from the source.",
+        ],
+      },
+      { type: "h2", text: "Free, no sign-in, and read-only" },
+      {
+        type: "p",
+        text: "The plugin uses Artispreneur’s public MCP server. It has nine tools and 23 starter prompts, and every tool is read-only. It returns plans, checklists, playbooks, EPK outlines and pricing. It never saves, posts, sends, charges or touches anyone’s account, and it does not ask for your name, audio or contracts.",
+      },
+      {
+        type: "p",
+        text: "Your drafts stay drafts. Everything Artispreneur hands ChatGPT is a structure to fill in with facts you supply. Nothing is sent anywhere until you decide.",
+      },
+      { type: "h2", text: "How to add it" },
+      {
+        type: "ul",
+        items: [
+          "Add Artispreneur from its ChatGPT plugin listing (link below), then ask in plain language.",
+          "Or connect it manually: in ChatGPT, go to Settings, Apps, Developer mode, Create app, and add the MCP server URL from our developers page.",
+          "The same public server also works in Claude, Cursor, Codex, and any app that supports remote MCP servers.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Artists who want their own catalog, contacts and saved work in the chat can connect the separate sign-in server at /mcp/account instead; setup for both is on our developers page.",
+      },
+      { type: "h2", text: "What’s next" },
+      {
+        type: "p",
+        text: "Artispreneur is already listed in Claude’s connector directory. The Grok Bot and Cursor marketplace listing is still in review. We will post here when it is approved.",
+      },
+    ],
+    links: [
+      { label: "Add Artispreneur in ChatGPT", href: CHATGPT_PLUGIN_URL },
+      { label: "Setup steps for ChatGPT, Claude and other MCP apps", href: "/developers" },
+      { label: "Read: Artispreneur is now in Claude’s connector directory", href: "/press/artispreneur-now-in-claude-connector-directory" },
+    ],
+  },
   {
     slug: "artispreneur-now-in-claude-connector-directory",
     title: "Artispreneur is now in Claude’s connector directory",
@@ -95,7 +159,7 @@ export const PRESS_ARTICLES: PressArticle[] = [
       { type: "h2", text: "What’s next" },
       {
         type: "p",
-        text: "We have also submitted Artispreneur to the ChatGPT app directory and to the Grok Bot and Cursor marketplace. Both are in review, so they are coming soon, not live yet. We will post here when each one is approved.",
+        text: "Artispreneur also went live in the ChatGPT plugin directory on November 12, 2026. The Grok Bot and Cursor marketplace listing is still in review. We will post here when it is approved.",
       },
     ],
     links: [

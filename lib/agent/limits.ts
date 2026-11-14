@@ -1,0 +1,47 @@
+/**
+ * Per-turn run limits for /api/chat (Agent Standard §5 cost controls).
+ *
+ * The chat function may run for up to 300 s (vercel.json; Fluid compute on
+ * Hobby and Pro). Step and output-token caps are configurable with env vars
+ * so long skills can take more tool steps without a redeploy:
+ *   AGENT_MAX_STEPS            paid gateway turns (default 25, 1–50)
+ *   AGENT_MAX_STEPS_FREE       free pool / BYOK turns (default 10, 1–25)
+ *   AGENT_MAX_OUTPUT_TOKENS    per model step, paid (default 4096, 256–16000)
+ * Free and BYOK turns keep 1800 output tokens per step.
+ */
+export interface RunLimits {
+  maxSteps: number;
+  maxOutputTokens: number;
+}
+
+/** Keep in step with vercel.json → functions["app/api/chat/route.ts"].maxDuration. */
+export const CHAT_MAX_DURATION_SECONDS = 300;
+
+function intEnv(name: string, fallback: number, min: number, max: number): number {
+  const raw = process.env[name]?.trim();
+  const n = raw ? Number.parseInt(raw, 10) : NaN;
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+}
+
+export function chatRunLimits(route: "paid" | "free" | "byok"): RunLimits {
+  if (route === "paid") {
+    return {
+      maxSteps: intEnv("AGENT_MAX_STEPS", 25, 1, 50),
+      maxOutputTokens: intEnv("AGENT_MAX_OUTPUT_TOKENS", 4096, 256, 16000),
+    };
+  }
+  return { maxSteps: intEnv("AGENT_MAX_STEPS_FREE", 10, 1, 25), maxOutputTokens: 1800 };
+}
+
+/**
+ * Background jobs (LONG_RUN_BACKEND=cloudflare) have no request timeout, so
+ * they may take more steps than a live turn:
+ *   AGENT_JOB_MAX_STEPS        default 40, 1–50 (the runtime clamps to 50 too)
+ *   AGENT_MAX_OUTPUT_TOKENS    shared with paid chat turns
+ */
+export function jobRunLimits(): RunLimits {
+  return {
+    maxSteps: intEnv("AGENT_JOB_MAX_STEPS", 40, 1, 50),
+    maxOutputTokens: intEnv("AGENT_MAX_OUTPUT_TOKENS", 4096, 256, 16000),
+  };
+}

@@ -2,9 +2,11 @@
 
 import {
   ActionBarPrimitive,
+  AttachmentPrimitive,
   ComposerPrimitive,
   MessagePrimitive,
   ThreadPrimitive,
+  useAuiState,
 } from "@assistant-ui/react";
 import Image from "next/image";
 import type { FC, ReactNode } from "react";
@@ -13,7 +15,11 @@ import {
   ArrowUp,
   ArrowsClockwise,
   Copy,
+  FileText,
+  ImageSquare,
+  Paperclip,
   Square,
+  X,
   ThumbsDown,
   ThumbsUp,
 } from "@phosphor-icons/react";
@@ -110,20 +116,65 @@ const STARTERS: ThreadStarter[] = [
 ];
 
 /* ------------------------------------------------------------------ */
+/*  Attachments — chips in the composer and on sent messages           */
+/* ------------------------------------------------------------------ */
+
+const AttachmentChip: FC<{ removable?: boolean }> = ({ removable }) => {
+  const kind = useAuiState((s) => s.attachment.type);
+  const status = useAuiState((s) => s.attachment.status);
+  const error = status.type === "incomplete" ? status.message ?? "Upload failed" : null;
+  const uploading = status.type === "running";
+  return (
+    <AttachmentPrimitive.Root
+      className={cn(
+        "flex max-w-[240px] items-center gap-1.5 rounded-xl border bg-muted px-2.5 py-1.5 text-xs text-ink",
+        error ? "border-red-400/70" : "border-line",
+      )}
+      title={error ?? undefined}
+    >
+      {kind === "image" ? <ImageSquare className="h-4 w-4 shrink-0" aria-hidden /> : <FileText className="h-4 w-4 shrink-0" aria-hidden />}
+      <span className="truncate"><AttachmentPrimitive.Name /></span>
+      {uploading ? <span className="shrink-0 text-ink-faint">uploading…</span> : null}
+      {error ? <span className="shrink-0 text-red-500">failed</span> : null}
+      {removable ? (
+        <AttachmentPrimitive.Remove aria-label="Remove attachment" className="ml-0.5 shrink-0 rounded p-0.5 text-ink-faint hover:text-ink">
+          <X className="h-3.5 w-3.5" aria-hidden />
+        </AttachmentPrimitive.Remove>
+      ) : null}
+    </AttachmentPrimitive.Root>
+  );
+};
+
+const ComposerAttachmentChip: FC = () => <AttachmentChip removable />;
+const MessageAttachmentChip: FC = () => <AttachmentChip />;
+
+/* ------------------------------------------------------------------ */
 /*  Composer — the hero input, Perplexity-style                        */
 /* ------------------------------------------------------------------ */
 
 const Composer: FC<{ hero?: boolean; placeholder?: string }> = ({ hero, placeholder }) => (
+  <ComposerPrimitive.AttachmentDropzone className="rounded-[28px] data-[dragging=true]:ring-2 data-[dragging=true]:ring-brand/50">
   <ComposerPrimitive.Root
     className={cn(
-      "flex items-end gap-2 bg-elevated transition",
+      "flex flex-wrap items-end gap-2 bg-elevated transition",
       hero
         ? "rounded-[28px] border border-line p-3 pl-5 shadow-ap"
         : "rounded-3xl border border-line p-2 pl-4 shadow-ap",
       "focus-within:border-brand/60 focus-within:shadow-ap",
     )}
   >
+    <div className="flex w-full flex-wrap gap-1.5 empty:hidden">
+      <ComposerPrimitive.Attachments components={{ Attachment: ComposerAttachmentChip }} />
+    </div>
+    <ComposerPrimitive.AddAttachment
+      aria-label="Attach a file (image, PDF, Word, CSV or text)"
+      title="Attach a file (image, PDF, Word, CSV or text)"
+      className="flex h-10 w-8 shrink-0 items-center justify-center rounded-full text-ink-faint transition hover:text-brand"
+    >
+      <Paperclip className="h-5 w-5" aria-hidden />
+    </ComposerPrimitive.AddAttachment>
     <ComposerPrimitive.Input
+      addAttachmentOnPaste
       autoFocus
       placeholder={placeholder ?? "Ask anything…"}
       rows={1}
@@ -151,6 +202,7 @@ const Composer: FC<{ hero?: boolean; placeholder?: string }> = ({ hero, placehol
       </ComposerPrimitive.Cancel>
     </ThreadPrimitive.If>
   </ComposerPrimitive.Root>
+  </ComposerPrimitive.AttachmentDropzone>
 );
 
 /* ------------------------------------------------------------------ */
@@ -220,6 +272,9 @@ const ThreadEmpty: FC<{ opts: ThreadOptions }> = ({ opts }) => (
 const UserMessage: FC = () => (
   <MessagePrimitive.Root className="animate-message-in flex w-full justify-end py-2">
     <div className="max-w-[85%] rounded-3xl rounded-br-lg bg-muted px-4 py-2.5 text-[15px] leading-relaxed text-ink sm:max-w-[75%]">
+      <div className="mb-1 flex flex-wrap justify-end gap-1.5 empty:hidden">
+        <MessagePrimitive.Attachments components={{ Attachment: MessageAttachmentChip }} />
+      </div>
       <MessagePrimitive.Content
         components={{
           Text: ({ text }) => <span className="whitespace-pre-wrap">{text}</span>,
