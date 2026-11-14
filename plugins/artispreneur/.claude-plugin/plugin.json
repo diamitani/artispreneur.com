@@ -1,0 +1,22 @@
+{
+  "name": "artispreneur",
+  "version": "2.0.0",
+  "description": "Artispreneur's complete music-business toolkit: 48 artist skills (royalties, releases, EPKs, bookings, contracts, content) plus a 42-role record-label team, with optional live tools.",
+  "author": {
+    "name": "Artispreneur",
+    "email": "pat@artispreneur.com",
+    "url": "https://www.artispreneur.com"
+  },
+  "homepage": "https://www.artispreneur.com",
+  "privacyPolicyUrl": "https://www.artispreneur.com/legal/privacy",
+  "repository": "https://github.com/diamitani/artispreneur.com",
+  "keywords": [
+    "music business",
+    "independent artists",
+    "royalties",
+    "EPK",
+    "release plan",
+    "booking",
+    "skills"
+  ]
+}
