@@ -22,6 +22,7 @@ import {
   UseSkillToolUI,
 } from "./ToolWidgets";
 import { ContactsToolUI, FindAppActionsToolUI, RunAppActionToolUI, SubmissionsToolUI } from "./AppActionWidgets";
+import { BackgroundJobToolUI } from "./BackgroundJobWidget";
 
 interface AgentChatProps {
   initialMessages?: StoredMessage[];
@@ -122,6 +123,7 @@ export default function AgentChat({
         <RunAppActionToolUI />
         <ContactsToolUI />
         <SubmissionsToolUI />
+        <BackgroundJobToolUI />
         {onMessagesChange ? <PersistenceBridge onMessagesChange={onMessagesChange} /> : null}
         {seed ? <SeedBridge seed={seed} /> : null}
         <ArtispreneurThread
