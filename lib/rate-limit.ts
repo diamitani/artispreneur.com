@@ -141,10 +141,12 @@ export async function takeToken(spec: RateLimitSpec): Promise<RateLimitResult> {
  * longer sustained window (per-hour) — both must pass.
  */
 const ENDPOINT_LIMITS: Record<string, { minute: number; hour: number }> = {
-  // Chat streams multi-step agentic loops (up to 10 tool steps); 20/min
+  // Chat streams multi-step agentic loops (up to AGENT_MAX_STEPS tool steps, default 25); 20/min
   // burst with 200/hour sustained keeps real artists comfortable while a
   // scripted re-send loop gets throttled fast.
   chat: { minute: 20, hour: 200 },
+  // Chat attachments: each sign + complete pair is one upload.
+  "chat-upload": { minute: 20, hour: 200 },
   // Service runs are single heavier executions.
   "services-run": { minute: 30, hour: 300 },
   // Integration status checks and connect/disconnect actions.
@@ -159,6 +161,11 @@ const ENDPOINT_LIMITS: Record<string, { minute: number; hour: number }> = {
   // Catalogue: uploads and imports trigger storage writes, AI evaluation and
   // outbound fetches, so they get tighter limits than plain reads.
   "catalog-upload": { minute: 20, hour: 200 },
+  // Secure forms (SSN/TIN, card setup) and royalty portal runs: tight on purpose.
+  "secure-tax-id": { minute: 3, hour: 10 },
+  "secure-card": { minute: 5, hour: 20 },
+  "royalty-runs": { minute: 10, hour: 60 },
+  "royalty-execute": { minute: 2, hour: 10 },
   "catalog-import": { minute: 10, hour: 100 },
   "catalog-ingest": { minute: 10, hour: 100 },
   "catalog-webhook": { minute: 5, hour: 30 },

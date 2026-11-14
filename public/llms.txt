@@ -27,13 +27,14 @@
 - Academy (free courses): https://www.artispreneur.com/academy
 - Artist Daily News: https://www.artispreneur.com/daily
 - Blog (guides and research): https://www.artispreneur.com/blog
+- Press (announcements, product updates, press kit): https://www.artispreneur.com/press
 - Resources (connect your own agent, free AI key, royalties): https://www.artispreneur.com/resources
 - Free royalty check: https://www.artispreneur.com/royalty-check
 - Free artist audit: https://www.artispreneur.com/audit
 
 ## Machine access
 
-- MCP endpoint: https://www.artispreneur.com/mcp (connect Artispreneur skills and pricing to ChatGPT, Claude, Grok, Cursor, or your own agent)
+- MCP endpoint: https://www.artispreneur.com/mcp (connect Artispreneur skills and pricing to ChatGPT, Claude, Grok, Cursor, or your own agent). Free, no sign-in, read-only. Listed in Claude's connector directory: https://claude.ai/directory/connectors/artispreneur
 - llms.txt: https://www.artispreneur.com/llms.txt
 
 ## Definitions Artispreneur owns

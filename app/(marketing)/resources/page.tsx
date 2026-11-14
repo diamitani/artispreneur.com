@@ -103,7 +103,7 @@ export default function ResourcesPage() {
           <h2 className="font-display text-2xl">2. Connect Artispreneur to your agent</h2>
           <p className={body}>
             One core, every surface. The public Artispreneur MCP server is read only and needs no account: it
-            serves skill guides, desk prompts, and a release readiness check. Your agent calls the same tools no
+            serves skill guides, agent starter prompts, and a release readiness check. Your agent calls the same tools no
             matter which app it runs in, and nothing executes or spends on your behalf from that server.
           </p>
           <h3 className="mt-5 font-semibold text-ink">ChatGPT (MCP)</h3>

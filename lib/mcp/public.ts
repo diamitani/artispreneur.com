@@ -82,7 +82,7 @@ export const PUBLIC_TOOLS = [
   },
   {
     name: "list_desks", title: "List artist desks",
-    description: "List the seven public Artispreneur artist desks (home base, business, press, release, booking, content, outreach) with taglines and numbered starter prompts. No account data.",
+    description: "List the seven agents on an artist's Artispreneur AI team (Manager, Business Manager, Publicist, Release Manager, Booking Agent, Content Director, Outreach Manager; ids main, business, press, release, booking, content, outreach) with taglines and numbered starter prompts. No account data.",
     inputSchema: obj({}),
     outputSchema: obj({ desks: { type: "array", items: obj({ kind: str, name: str, tagline: str, starters: { type: "array", items: obj({ index: int, title: str }) } }) } }),
   },
@@ -268,7 +268,7 @@ export function callPublicTool(name: string, args: unknown) {
   }
   const a = parsed.data as { desk: DeskKind; starter_index: number };
   const starter = DESKS[a.desk].starters[a.starter_index];
-  if (!starter) return toolError(`Starter not found. The ${a.desk} desk has starters 0-${DESKS[a.desk].starters.length - 1}; use list_desks.`);
+  if (!starter) return toolError(`Starter not found. The ${DESKS[a.desk].name} agent has starters 0-${DESKS[a.desk].starters.length - 1}; use list_desks.`);
   return toolResult({ desk: a.desk, title: starter.title, prompt: starter.prompt, execution: "instructions_only", outside_app: DRAFT_NOTE });
 }
 /** MCP prompts: the public desk starters, usable as slash commands in clients that support prompts. */

@@ -10,6 +10,7 @@ import {
 } from "@assistant-ui/react";
 import { useEffect, useMemo, useRef } from "react";
 import { artispreneurAdapter } from "@/lib/agent/adapter";
+import { createAttachmentAdapter } from "@/lib/agent/attachment-adapter";
 import type { StoredMessage } from "@/lib/agent/projects";
 import ArtispreneurThread, { type ThreadOptions } from "./ArtispreneurThread";
 import {
@@ -21,6 +22,7 @@ import {
   UseSkillToolUI,
 } from "./ToolWidgets";
 import { ContactsToolUI, FindAppActionsToolUI, RunAppActionToolUI, SubmissionsToolUI } from "./AppActionWidgets";
+import { BackgroundJobToolUI } from "./BackgroundJobWidget";
 
 interface AgentChatProps {
   initialMessages?: StoredMessage[];
@@ -101,9 +103,11 @@ export default function AgentChat({
   onItemSaved,
   onOpenItem,
 }: AgentChatProps) {
+  // One attachment adapter per mounted chat: images, PDFs, DOCX, CSV, TXT.
+  const attachments = useMemo(() => createAttachmentAdapter(), []);
   const runtime = useLocalRuntime(adapter ?? artispreneurAdapter, {
     initialMessages: (initialMessages ?? []) as { role: "user" | "assistant" | "system"; content: string }[],
-    adapters: feedback ? { feedback } : undefined,
+    adapters: feedback ? { feedback, attachments } : { attachments },
   });
   const deskCtx = useMemo(() => ({ onItemSaved, onOpenItem }), [onItemSaved, onOpenItem]);
 
@@ -119,6 +123,7 @@ export default function AgentChat({
         <RunAppActionToolUI />
         <ContactsToolUI />
         <SubmissionsToolUI />
+        <BackgroundJobToolUI />
         {onMessagesChange ? <PersistenceBridge onMessagesChange={onMessagesChange} /> : null}
         {seed ? <SeedBridge seed={seed} /> : null}
         <ArtispreneurThread

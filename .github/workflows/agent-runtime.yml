@@ -1,0 +1,43 @@
+name: Agent runtime (Cloudflare Worker)
+# Checks apps/agent-runtime: typecheck, unit tests, a Workers bundle, and an
+# end-to-end smoke on the real Workers runtime (workerd via `wrangler dev`)
+# with a fake model and a fake app. No Cloudflare credentials; nothing is
+# deployed from CI (deploy steps: apps/agent-runtime/README.md).
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - "apps/agent-runtime/**"
+      - "lib/agent/job-*.ts"
+      - "lib/agent/long-run.ts"
+      - "lib/desks/souls.generated.ts"
+      - "lib/epk/variants.ts"
+      - ".github/workflows/agent-runtime.yml"
+jobs:
+  agent-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/agent-runtime/package-lock.json
+      # The Worker reuses lib/ (job contract, signing, team agent souls).
+      - run: npm ci
+      - run: npm ci
+        working-directory: apps/agent-runtime
+      - run: npm run typecheck
+        working-directory: apps/agent-runtime
+      - run: npm test
+        working-directory: apps/agent-runtime
+      - name: Bundle like Cloudflare would (dry run, no deploy)
+        run: npm run build:check
+        working-directory: apps/agent-runtime
+      - name: End-to-end smoke on workerd
+        run: npm run smoke
+        working-directory: apps/agent-runtime

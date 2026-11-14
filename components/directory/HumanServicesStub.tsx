@@ -75,7 +75,7 @@ export default function HumanServicesStub() {
                 aria-pressed={serviceId === s.id}
               >
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-faint">
-                  {s.desk} desk
+                  {s.desk} agent
                 </span>
                 <span className="mt-1 block font-display text-base font-bold text-ink">{s.name}</span>
                 <span className="mt-1 block text-sm leading-relaxed text-ink-soft">{s.blurb}</span>

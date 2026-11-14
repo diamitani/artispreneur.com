@@ -39,7 +39,7 @@ const COMPARISON_ROWS: ComparisonRow[] = [
     },
     artispreneur: {
       status: true,
-      text: "Permanent Artist Vault. Save your business identity once; all 7 agent desks and 30 contracts read it automatically.",
+      text: "Permanent Artist Vault. Save your business identity once; all 7 agents on your AI team and 30 contracts read it automatically.",
       highlight: true,
     },
   },
@@ -89,7 +89,7 @@ const COMPARISON_ROWS: ComparisonRow[] = [
     },
     artispreneur: {
       status: true,
-      text: "7 dedicated desks (Business, Press, Release, Booking, Outreach, Content, Home Base) with Jev System-One intent routing.",
+      text: "A 7-agent AI team (Manager, Business Manager, Publicist, Release Manager, Booking Agent, Content Director, Outreach Manager) with Jev System-One intent routing.",
     },
   },
 ];

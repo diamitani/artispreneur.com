@@ -30,7 +30,7 @@ export function AgentPortabilityModal({
   isOpen,
   onClose,
   currentDeskId,
-  currentDeskName = "Home Base Agent",
+  currentDeskName = "Manager",
   currentDeskKind = "main",
 }: AgentPortabilityModalProps) {
   const router = useRouter();

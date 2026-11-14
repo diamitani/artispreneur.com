@@ -1,131 +1,78 @@
 ---
 name: extract-metadata-from-track
-display_name: Extract Metadata From Track
-version: 0.1.0
-category: music-industry/skills
+display_name: Metadata Extractor
+desk: release
+agent: Release Manager
+version: 2.0.0
+category: Catalogue
+tier: free
 requires_approval: false
+capabilities: [upload, audio-analysis]
+tools: [ingest_catalog_audio, export_master_catalogue, create_document]
+outputs: [doc, xlsx]
+typical_minutes: 10
+source: Catana Project Overview + Master Catalogue Template + Publishing Manager soul
 ---
-# Metadata Extractor — Artispreneur Skill Package
+# Metadata Extractor
 
-> **Tagline:** Clean, complete metadata for every track in your catalog.  
-> **Desk:** `distribution` · **Specialist Agent:** `distribution-manager` · **Estimated Time:** 10 min · **Pricing:** $9
+Clean, complete metadata for every track in your catalog.
 
----
+## When to use
+- Triggers: "Extract the metadata from my track"
+- Runs on: Release Manager (your AI agent team), workflow `catalog-ingest`
 
-## 1. Executive Summary & Purpose
+## Inputs
+| Input | Required | Source | Notes |
+|---|---|---|---|
+| The audio file (MP3, WAV, FLAC, AAC/M4A, OGG) or a link | yes | upload | never guessed |
+| Credits and splits | yes | artist | never guessed |
+| Release details (ISRC, UPC, date) if not in the tags | if available | artist | never guessed |
 
-Pull clean metadata from any track.
+Ask for every missing required input in ONE message. Unknown stays unknown.
 
-As an independent artist, executing business workflows properly is what transforms creative talent into sustainable, equity-building enterprise value. The **Metadata Extractor** skill gives you step-by-step specialist execution without expensive retainer lawyers, agency middlemen, or hours lost to administrative confusion.
+## Steps
+1. Upload or ingest the track
+2. Read embedded tags and the container
+3. Analyse tempo and key (WAV)
+4. Look up the ISRC on MusicBrainz
+5. Score completeness and list fixes
+6. Deliver the sheet
 
----
-
-## 2. When to Use & Intent Triggers
-
-Use this skill when:
-- An artist asks: *"Clean up my track metadata. I'll paste the tags or my distributor export — ask me what you need first."*
-- An artist needs to complete or update their **metadata extractor** deliverables.
-- The master orchestrator or desk agent identifies a missing prerequisite in the artist's library or roadmap.
-
-**Key Intent Keywords:** `extract metadata from track`, `metadata extractor`, `catalogue`.
-
----
-
-## 3. TypeSafe AI (Jev System One) & Vercel AI Gateway Execution Blueprint
-
-This skill is powered by Artispreneur's dual-engine AI architecture:
-
-### A. Sub-50ms TypeSafe AI (Jev System One) Evaluation
-Before generating heavy content or calling tools, TypeSafe's Jev model evaluates artist readiness and regulatory risk:
-- **Department Routing:** Classified as `release_distribution`.
-- **Claim Verification:** `Bypassed` — detects numeric streaming statistics, chart awards, or press quotes requiring factual sourcing.
-- **Compute Sandbox:** `Not required`.
-- **Pro Entitlement:** `Standard one-time or subscription access`.
-
-### B. Vercel AI Gateway Streaming Model Execution
-Once validated, execution routes through the Vercel AI Gateway (`AI_GATEWAY_API_KEY`):
-- **Model:** `openai/gpt-4o-mini` (or configured `AI_MODEL`).
-- **Streaming & Tools:** Dispatches tool calls (`create_document`) to generate structured deliverables directly into the artist's Library.
-- **Fail-Safe Contract:** If the AI Gateway is temporarily unreachable, execution degrades gracefully to deterministic heuristic playbooks.
-
----
-
-## 4. Required Artist Inputs
-
-Before drafting or finalizing, interview the artist for the following details:
-- **Track tags or a distributor export (paste them)**
-- **Credits and splits**
-- **Release details**
-
----
-
-## 5. Step-by-Step Playbook
-
-Follow these chronological steps with the artist:
-1. **Collect raw metadata**
-2. **Normalize and dedupe**
-3. **Flag gaps**
-4. **Deliver a clean sheet**
-
-### Agent Internal Execution Instructions
-```text
-Goal: complete, consistent metadata.
-1. Ask the artist to paste file tags, a distributor export, or type the details. Be clear audio isn't analyzed in this version.
-2. Normalize: title casing, featured artist format, credits (writers, producers, performers), ISRC, UPC, genre, explicit flag, release date, language.
-3. Flag missing/conflicting fields and how to fix each.
-4. Call create_document with a metadata table (type "doc").
-```
-
----
-
-## 6. Deliverables & Output Artifacts
-
-Upon completion, this skill compiles and saves the following items into the user's Library:
-- Normalized metadata sheet (title, artists, credits, ISRC, UPC, genre, explicit)
-- Missing-field report
-- Distributor-ready formatting
-
-Deliverables are persisted via `create_document` or corresponding tool APIs, and can be exported as PDF, Markdown, or pushed to external partners.
-
----
-
-## 7. Guardrails & Compliance Guidelines
-
-- Reads the tags and text you provide — audio analysis (BPM, key) is coming soon
-- **Anti-Hallucination:** Never fabricate metrics, streams, placements, awards, or collaborators. If the artist has not provided an answer, ask directly or mark as pending.
-- **Data Privacy & Security:** Never solicit, repeat, or store Social Security Numbers (SSNs), bank login credentials, or secret API keys.
-- **Legal/Tax Boundary:** Educational and preparation walkthrough only. All formal binding agreements or tax filings should be reviewed with certified legal or accounting counsel.
-
----
-
-## 8. Example End-to-End Walkthrough
-
-### Initial Artist Prompt
-> "Clean up my track metadata. I'll paste the tags or my distributor export — ask me what you need first."
-
-### Step 1: Jev System One Evaluation (<50ms)
-```json
-{
-  "department": "release_distribution",
-  "departmentConfidence": 0.96,
-  "hasUnverifiedClaims": false,
-  "needsSandbox": false,
-  "requiresPro": false
-}
-```
-
-### Step 2: Agent Response (via Vercel AI Gateway)
-The agent opens with an encouraging, professional tone, asks the necessary clarifying questions from **Section 4**, verifies prerequisites, and guides the artist through the structured steps.
-
-### Step 3: Tool Invocation & Delivery
-The agent executes the required tool call (e.g. `create_document`), linking the finished deliverable to the artist's workspace Library.
-
----
-*Artispreneur Skill Specification · Version 1.0.0 · Art Means Business.*
-
+### Workflow acceptance checks (Catalog agent (Catana) — upload, extract, organize)
+1. **Upload the audio** — in: MP3, WAV, FLAC, AAC/M4A, OGG → out: Stored file + SHA-256. Accept: Size and format checked; duplicates found by hash (`/api/catalog/upload → finalizeCatalogUpload`)
+2. **Extract embedded metadata** — in: Audio buffer → out: Title, artist, album, genre, year, ISRC, BPM, key, duration, sample rate, bitrate. Accept: Every field carries its source (tag, container, filename, analysis); nothing is defaulted or guessed (`lib/catana/metadata-pipeline extractCatalogMetadata (music-metadata)`)
+3. **Analyse the audio** — in: PCM (WAV) → out: Tempo, key + confidence, loudness, brightness. Accept: Key only kept at ≥ 0.60 confidence; compressed formats rely on tags until the analysis service is configured (`lib/catana/pcm-analysis analyseWav`)
+4. **Enrich from public databases** — in: ISRC or title + artist → out: MusicBrainz recording, release, year. Accept: Only exact ISRC matches or ≥ 95 score; source recorded (`enrichFromMusicBrainz`)
+5. **Score completeness and list next fixes** — in: Sourced fields → out: Completeness %, missing fields, next fixes. Accept: Weights follow the Master Catalogue Template; registration blockers (ISRC, writers, splits, PRO) listed first (`metadata-pipeline completeness`)
+6. **Organize the catalogue** — in: Track rows → out: Catalogue row, folders, sheet export. Accept: Artist reviews before anything is registered or distributed (`catalog_tracks + export`)
 
 ## Guardrails
-- Strictly adhere to verified artist data.
-- Never perform irreversible side effects without user confirmation.
-- Always include relevant professional disclaimers where applicable.
+- Every value carries its source (tag, file, analysis, MusicBrainz); nothing is defaulted or guessed
+- Keys under 60% confidence are left blank
+- Compressed formats use tags for BPM/key until the analysis service is set up
+- Nothing external happens without the artist's explicit approval.
 
+## Self-check (must pass before "done")
+- [ ] Every number/name/link came from the artist, the file, or a cited source
+- [ ] Every metadata field shows its source; gaps are listed, not filled
+- [ ] Output saved and the tool returned success
+
+## Deliverables
+- Metadata read from the file (tags, format, duration, sample rate) with the source of every field
+- Tempo and key from audio analysis (WAV) with confidence
+- Completeness score and missing-field report
+- Distributor-ready metadata sheet
+
+## Agent playbook
+```text
+Goal: complete, sourced metadata for each track.
+1. Get the audio: the artist uploads it in the Catalogue (or gives a link for ingest_catalog_audio).
+2. The catalog pipeline reads tags and the container (music-metadata), analyses WAV audio for tempo (felt tempo halves above 130 BPM) and key with confidence, and looks the ISRC up on MusicBrainz. Report each value with its source.
+3. Normalize: title casing, featured artist format, credits (writers, producers, performers), ISRC, UPC, genre, explicit flag, release date, language.
+4. Show the completeness score and the missing fields, registration blockers first (ISRC, writers, splits, PRO).
+5. Never fill a gap with a guess; ask. Deliver the metadata table (export_master_catalogue or create_document, type "doc").
+```
+
+## Outside the app (MCP / instructions-only)
+Return a draft in the conversation from supplied facts only; mark missing facts [CONFIRM];
+do not call app-only tools, save, send, publish, file, sign or pay.
