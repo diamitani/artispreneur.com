@@ -1,0 +1,30 @@
+{
+  "name": "artispreneur-create-an-epk",
+  "displayName": "Artispreneur EPK Builder",
+  "version": "1.2.0",
+  "description": "EPK Builder: A press kit built for the person reading it — booker, press, brand, or festival. Use when an artist, manager or label asks for this (Studio). One Artispreneur skill; drafts only, nothing is sent, filed or paid.",
+  "author": {
+    "name": "Artispreneur Inc.",
+    "url": "https://www.artispreneur.com"
+  },
+  "homepage": "https://www.artispreneur.com/developers",
+  "repository": "https://github.com/diamitani/artispreneur.com",
+  "license": "UNLICENSED",
+  "keywords": [
+    "epk",
+    "electronic-press-kit",
+    "press-kit",
+    "one-sheet",
+    "epk-builder",
+    "studio",
+    "music",
+    "music-business",
+    "independent-artists",
+    "artispreneur"
+  ],
+  "icon": "./assets/icon.svg",
+  "documentationUrl": "https://www.artispreneur.com/developers",
+  "supportUrl": "https://www.artispreneur.com/support",
+  "privacyPolicyUrl": "https://www.artispreneur.com/legal/privacy",
+  "termsOfServiceUrl": "https://www.artispreneur.com/legal/terms"
+}

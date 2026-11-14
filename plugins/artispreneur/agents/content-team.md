@@ -29,7 +29,7 @@ Load the matching skill before you draft:
 - `artispreneur:transcribe-lyrics`: Lyric Transcriber. Clean, formatted lyrics ready for DSPs, videos, and liner notes.
 - `artispreneur:create-content-calendar`: Content Calendar. A posting plan you can actually keep up with.
 - `artispreneur:generate-social-media-content`: Social Content Pack. Platform-native posts in your voice, ready to publish.
-- `artispreneur:create-lyric-video`: Lyric Video. A kinetic lyric video, rendered to MP4 — no editor needed.
+- `artispreneur:create-lyric-video`: Lyric Video. Plan a kinetic lyric video: timed lyric lines, format, style and a scene list ready for an editor to render.
 - `artispreneur:write-music-video-treatment`: Video Treatment. A shoot-ready treatment a director or friend-with-a-camera can run with.
 - `artispreneur:upload-music-video-to-youtube`: YouTube Upload. Everything ready to upload your video to YouTube.
 - `artispreneur:analyze-social-media-engagement`: Engagement Audit. See what's working, what's not, and what to post next.

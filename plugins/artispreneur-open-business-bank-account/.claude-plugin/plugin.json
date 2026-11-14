@@ -1,0 +1,27 @@
+{
+  "name": "artispreneur-open-business-bank-account",
+  "displayName": "Artispreneur Business Bank Account",
+  "version": "1.2.0",
+  "description": "Business Bank Account: Walk into the bank (or app) with everything they'll ask for. Use when an artist, manager or label asks for this (Finance). One Artispreneur skill; drafts only, nothing is sent, filed or paid.",
+  "author": {
+    "name": "Artispreneur Inc.",
+    "url": "https://www.artispreneur.com"
+  },
+  "homepage": "https://www.artispreneur.com/developers",
+  "repository": "https://github.com/diamitani/artispreneur.com",
+  "license": "UNLICENSED",
+  "keywords": [
+    "business-bank-account",
+    "banking",
+    "finance",
+    "music",
+    "music-business",
+    "independent-artists",
+    "artispreneur"
+  ],
+  "icon": "./assets/icon.svg",
+  "documentationUrl": "https://www.artispreneur.com/developers",
+  "supportUrl": "https://www.artispreneur.com/support",
+  "privacyPolicyUrl": "https://www.artispreneur.com/legal/privacy",
+  "termsOfServiceUrl": "https://www.artispreneur.com/legal/terms"
+}

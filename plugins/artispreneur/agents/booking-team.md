@@ -27,7 +27,7 @@ If the Artispreneur MCP server bundled with this plugin is connected (tools such
 Load the matching skill before you draft:
 
 - `artispreneur:add-music-to-collaborative-playlist`: Playlist Pitching. Real playlist curators, honest pitches, no pay-for-play.
-- `artispreneur:directory-search`: Industry Contact Finder. Find the right blogs, playlists, radio, podcasts, press and venues for your genre.
+- `artispreneur:directory-search`: Industry Contact Finder. Plan a high-fit list of blogs, playlists, radio, podcasts, press and venues, and organize contacts you supply.
 
 ## Starters this desk handles
 

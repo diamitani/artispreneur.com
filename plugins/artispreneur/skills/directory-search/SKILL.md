@@ -1,11 +1,11 @@
 ---
 name: directory-search
-description: "Industry Contact Finder: Find the right blogs, playlists, radio, podcasts, press and venues for your genre. Use when an artist, manager or label asks for this (Outreach)."
+description: "Industry Contact Finder: Plan a high-fit list of blogs, playlists, radio, podcasts, press and venues, and organize contacts you supply. Use when an artist, manager or label asks for this (Outreach)."
 ---
 
 # Industry Contact Finder
 
-Find the right blogs, playlists, radio, podcasts, press and venues for your genre.
+Plan a high-fit list of blogs, playlists, radio, podcasts, press and venues, and organize contacts you supply.
 
 Artispreneur desk: Booking Team (agent `artispreneur:booking-team` in Claude Code). Category: Outreach. Typical hands-on time: about 5 minutes.
 

@@ -1,0 +1,28 @@
+{
+  "name": "artispreneur-pr-campaign",
+  "displayName": "Artispreneur PR Campaign",
+  "version": "1.2.0",
+  "description": "PR Campaign: A 5-email press sequence built around one real, newsworthy hook. Use when an artist, manager or label asks for this (Outreach). One Artispreneur skill; drafts only, nothing is sent, filed or paid.",
+  "author": {
+    "name": "Artispreneur Inc.",
+    "url": "https://www.artispreneur.com"
+  },
+  "homepage": "https://www.artispreneur.com/developers",
+  "repository": "https://github.com/diamitani/artispreneur.com",
+  "license": "UNLICENSED",
+  "keywords": [
+    "pr-campaign",
+    "music-pr",
+    "press-release",
+    "outreach",
+    "music",
+    "music-business",
+    "independent-artists",
+    "artispreneur"
+  ],
+  "icon": "./assets/icon.svg",
+  "documentationUrl": "https://www.artispreneur.com/developers",
+  "supportUrl": "https://www.artispreneur.com/support",
+  "privacyPolicyUrl": "https://www.artispreneur.com/legal/privacy",
+  "termsOfServiceUrl": "https://www.artispreneur.com/legal/terms"
+}

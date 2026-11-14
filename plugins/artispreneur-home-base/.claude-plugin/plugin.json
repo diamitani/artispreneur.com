@@ -1,0 +1,33 @@
+{
+  "name": "artispreneur-home-base",
+  "displayName": "Artispreneur Home Base",
+  "version": "1.2.0",
+  "description": "Artispreneur Home Base desk agent for independent musicians: Your HQ: priorities, planning, and anything cross-team. Includes the desk as a Claude subagent and as a skill for claude.ai chat. Drafts only; nothing is sent, filed or paid.",
+  "author": {
+    "name": "Artispreneur Inc.",
+    "url": "https://www.artispreneur.com"
+  },
+  "homepage": "https://www.artispreneur.com/developers",
+  "repository": "https://github.com/diamitani/artispreneur.com",
+  "license": "UNLICENSED",
+  "keywords": [
+    "home-base",
+    "music-agent",
+    "business-plan",
+    "artist-profile",
+    "goal-setting",
+    "weekly-win-plan",
+    "teach-your-agent",
+    "build-an-agent",
+    "build-a-skill",
+    "music",
+    "music-business",
+    "independent-artists",
+    "artispreneur"
+  ],
+  "icon": "./assets/icon.svg",
+  "documentationUrl": "https://www.artispreneur.com/developers",
+  "supportUrl": "https://www.artispreneur.com/support",
+  "privacyPolicyUrl": "https://www.artispreneur.com/legal/privacy",
+  "termsOfServiceUrl": "https://www.artispreneur.com/legal/terms"
+}
