@@ -51,7 +51,7 @@ import { settleTokenUsage, CHAT_RESERVE_TOKENS } from "@/lib/budgets";
 import { reservePaidAi } from "@/lib/ai/paid-budget";
 import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
 import { agentModelId } from "@/lib/agent/model";
-import { buildDeskBrief } from "@/lib/desks/config";
+import { buildDeskBrief } from "@/lib/desks/soul";
 import { getSkillAccessMap } from "@/lib/skills/access";
 import { buildActiveSkillFocus, buildDeskSkillFocus, buildSkillIndex } from "@/lib/skills/prompt";
 import { formatArtistContextForSystem, getArtistContext } from "@/lib/artist-context";

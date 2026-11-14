@@ -46,6 +46,7 @@ import {
   createFindAppActionsTool,
   createRunAppActionTool,
 } from "./app-tools";
+import { CREATE_FILE_TOOL_NAME, createFileTool, type FileToolContext } from "./file-tools";
 import { isConfigured as appsConfigured } from "@/lib/composio";
 import { evaluateArtistIntent, evaluateSkillIntent } from "@/lib/agent/jev";
 import { getTier } from "@/lib/entitlements";
@@ -54,13 +55,15 @@ import { logRun, safeTokens } from "@/lib/cost";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { CHAT_RESERVE_TOKENS } from "@/lib/budgets";
+import { chatRunLimits } from "@/lib/agent/limits";
 import { reservePaidAi, settlePaidAi } from "@/lib/ai/paid-budget";
 import { gatewayCostUsd, settleRunCredits } from "@/lib/credits/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { noAiResponse } from "@/lib/credits/no-ai";
 import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
 import { agentModelId } from "@/lib/agent/model";
-import { buildDeskBrief } from "@/lib/desks/config";
+import { buildDeskBrief } from "@/lib/desks/soul";
+import { agentDisplayName } from "@/lib/desks/config";
 import { getSkillAccessMap } from "@/lib/skills/access";
 import { buildActiveSkillFocus, buildDeskSkillFocus, buildSkillIndex } from "@/lib/skills/prompt";
 import { formatArtistContextForSystem, getArtistContext } from "@/lib/artist-context";
@@ -96,6 +99,16 @@ import {
   type RoadmapWriteCtx,
 } from "./roadmap-tools";
 import { retrieve, formatRagContext, ragCitationSummary } from "@/lib/rag";
+import { cleanAttachmentIds, visionModelId } from "@/lib/chat/attachments";
+import { downloadAttachment, loadReadyAttachments } from "@/lib/chat/attachments-server";
+import {
+  attachmentOnlyText,
+  currentTurnNeeds,
+  pickModelForAttachments,
+  requestAttachmentIds,
+  toModelMessages,
+  type ChatTurn,
+} from "@/lib/chat/model-messages";
 
 /**
  * Tools a BYOK run may use: they only read/write the artist's own records or
@@ -109,6 +122,7 @@ function costFreeTools(ctx: {
   toolCtx: Awaited<ReturnType<typeof getChatToolContext>>;
   userId: string;
   turn: Pick<RoadmapWriteCtx, "turnId" | "latestUserText">;
+  files: FileToolContext;
 }) {
   const desk = ctx.desk ?? undefined;
   const gate = ctx.skillGate ?? undefined;
@@ -120,6 +134,8 @@ function costFreeTools(ctx: {
     [EPK_BUILD_TOOL_NAME]: createEpkBuildTool(desk, gate, { costFree: true }),
     [CATALOGUE_SPLITS_TOOL_NAME]: createSplitSheetTool(desk, gate),
     [CATALOGUE_EXPORT_TOOL_NAME]: createCatalogueExportTool(gate),
+    // Real DOCX/XLSX/PPTX/PDF: rendered in-process, so it costs no model or sandbox spend.
+    [CREATE_FILE_TOOL_NAME]: createFileTool(ctx.files),
     ...(ctx.skillGate
       ? {
           [USE_SKILL_TOOL_NAME]: createUseSkillTool(ctx.skillGate),
@@ -138,6 +154,8 @@ function costFreeTools(ctx: {
 interface IncomingMessage {
   role: "user" | "assistant" | "system";
   content: string;
+  /** Ids from POST /api/chat/attachments (user turns only). Never URLs. */
+  attachments?: unknown;
 }
 
 /**
@@ -184,6 +202,10 @@ function freePoolUnavailableResponse() {
 
 const TRIAL_SYSTEM = `You are Artie, the Artispreneur assistant for independent music artists. This is a short no-signup trial, so you have no tools and no access to the artist's account. Be specific and useful: real steps, real numbers, platform-aware advice. Never invent facts about this artist; ask for anything material you do not know. Keep it tight. At the end, add one short line noting that a free Artispreneur account saves this work and includes 20 free messages a day.`;
 
+// Fluid compute: up to 300 s on Hobby and Pro (Pro allows up to 800). Must be a
+// literal; vercel.json and CHAT_MAX_DURATION_SECONDS (lib/agent/limits.ts) match it.
+export const maxDuration = 300;
+
 export async function POST(req: NextRequest) {
   // Body first: the anonymous trial branch needs the messages before auth.
   let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; anonTrial?: unknown };
@@ -192,9 +214,15 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Request body must be JSON." }, { status: 400 });
   }
-  const cleanMessages = (body.messages ?? [])
+  // Text plus, on user turns, attachment ids. Non-string content is still
+  // dropped: files travel as ids, and the server loads them for this user only.
+  const cleanMessages: ChatTurn[] = (body.messages ?? [])
     .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-    .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
+    .map((m) => {
+      const attachmentIds = m.role === "user" ? cleanAttachmentIds(m.attachments) : [];
+      return { role: m.role as "user" | "assistant", content: m.content, ...(attachmentIds.length ? { attachmentIds } : {}) };
+    })
+    .filter((m) => m.content.trim().length > 0 || (m.attachmentIds?.length ?? 0) > 0);
 
   // --- Phase 0 hardening: auth + rate limits + per-user budget ---
   const user = await getRequestUser();
@@ -212,7 +240,11 @@ export async function POST(req: NextRequest) {
     if (!bucket.allowed) {
       return NextResponse.json({ error: "Trial rate limit. Try again in a little while." }, { status: 429, headers: { "Retry-After": String(bucket.retryAfterSeconds) } });
     }
-    if (cleanMessages.length === 0) {
+    // The no-signup trial is text only: attachments need an account.
+    const trialMessages = cleanMessages
+      .filter((m) => m.content.trim())
+      .map((m) => ({ role: m.role, content: m.content }));
+    if (trialMessages.length === 0) {
       return NextResponse.json({ error: "At least one message is required." }, { status: 400 });
     }
     const anonId = anonIdFor(ip, req.headers.get("user-agent") ?? "");
@@ -242,8 +274,8 @@ export async function POST(req: NextRequest) {
       );
     }
     const trialScore = scoreRequest({
-      lastUserText: [...cleanMessages].reverse().find((m) => m.role === "user")?.content ?? "",
-      messageCount: cleanMessages.length,
+      lastUserText: [...trialMessages].reverse().find((m) => m.role === "user")?.content ?? "",
+      messageCount: trialMessages.length,
     });
     const trialRoute = await resolveFreePoolRoute(trialScore.complexity);
     if (!trialRoute) {
@@ -262,7 +294,7 @@ export async function POST(req: NextRequest) {
       const trialResult = streamText({
         model: trialRoute.model,
         system: TRIAL_SYSTEM,
-        messages: cleanMessages.slice(-6),
+        messages: trialMessages.slice(-6),
         maxOutputTokens: 800,
         onEnd: async ({ usage }) => {
           await logRun({
@@ -375,7 +407,16 @@ export async function POST(req: NextRequest) {
     await refundMessage();
     return NextResponse.json({ error: "At least one message is required." }, { status: 400 });
   }
-  const lastUserText = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  // Attachments: only ready rows this user owns; unknown ids are ignored.
+  const attachmentIds = requestAttachmentIds(messages);
+  const attachmentRows: Awaited<ReturnType<typeof loadReadyAttachments>> =
+    attachmentIds.length && isSupabaseConfigured()
+      ? await loadReadyAttachments(createServiceClient(), user.id, attachmentIds).catch(() => new Map())
+      : new Map();
+  const lastUserTurn = [...messages].reverse().find((m) => m.role === "user");
+  const lastUserText = lastUserTurn?.content.trim()
+    ? lastUserTurn.content
+    : attachmentOnlyText((lastUserTurn?.attachmentIds ?? []).map((id) => attachmentRows.get(id)?.name ?? "").filter(Boolean));
   // One id per request: a write proposed in this turn can only be confirmed in a later one.
   const turn = { turnId: randomUUID(), latestUserText: lastUserText };
 
@@ -395,7 +436,7 @@ export async function POST(req: NextRequest) {
           isUuid(body.conversationId) ? body.conversationId : null,
           lastUserText,
         );
-        system += buildDeskBrief(row.name, row.base_kind) +
+        system += buildDeskBrief(agentDisplayName(row.name, row.kind), row.base_kind) +
           buildDeskSkillFocus(row.base_kind, row.kind === "custom" ? row.tagline : null);
         desk = { sb, userId: user.id, deskId: row.id, deskName: row.name, conversationId };
         deskKind = `desk:${row.base_kind}`;
@@ -511,10 +552,29 @@ export async function POST(req: NextRequest) {
     modelId = agentModelId();
     routedModel = paidModel(modelId);
   }
+  // Vision routing (paid gateway only): an image or scanned PDF on this turn
+  // switches to a model that can read it. BYOK / free-pool models stay put and
+  // the attachment becomes an honest note (see lib/chat/attachments.ts).
+  const attachmentNeeds = currentTurnNeeds(messages, attachmentRows);
+  if ((attachmentNeeds.image || attachmentNeeds.pdf) && !credential && !byokSecret && !isFreeTier) {
+    const picked = pickModelForAttachments(modelId, attachmentNeeds, visionModelId());
+    if (picked !== modelId) {
+      modelId = picked;
+      routedModel = paidModel(picked);
+    }
+  }
   const onOwnKey = Boolean(credential || byokSecret);
   modelIdForBilling = modelId;
   try {
     const model = routedModel;
+    const attachmentStore = attachmentRows.size ? createServiceClient() : null;
+    const modelTurns = await toModelMessages(messages, attachmentRows, {
+      modelId,
+      download: async (a) => {
+        if (!attachmentStore || !a.storagePath) throw new Error("attachment store unavailable");
+        return downloadAttachment(attachmentStore, a.storagePath);
+      },
+    });
     // Directory search is tier-enforced server-side; without Supabase the
     // agent still chats, just without live directory data.
     const toolCtx = await getChatToolContext();
@@ -546,6 +606,12 @@ export async function POST(req: NextRequest) {
 INSTRUCTION: Based on the System One Assessment above, you MUST adopt the persona of the 'Assigned Team Routing' and immediately execute the 'High-Confidence Skill Match' using your tools if 'Execution Readiness' is 'READY TO EXECUTE'. Reading, drafting and planning steps need no permission; any change to the artist's account (roadmap, contacts, submissions) still needs their "Go ahead?" first.`
       : system;
 
+    const fileCtx: FileToolContext = {
+      sb: desk?.sb ?? skillGate?.sb ?? toolCtx?.sb ?? null,
+      userId: user.id,
+      tier: userTier,
+      deskId: desk?.deskId ?? null,
+    };
     const appCtx = {
       userId: user.id,
       sb: desk?.sb ?? skillGate?.sb ?? toolCtx?.sb ?? null,
@@ -556,8 +622,10 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       // Document creation always available: this is how services deliver.
       // In a desk, the document is also saved to the desk Library + Canvas.
       [DOCUMENT_TOOL_NAME]: createDocumentTool(desk ?? undefined, skillGate ?? undefined),
-      // Vercel Sandbox compiler for high-fidelity deliverables
-      [SANDBOX_COMPILER_TOOL_NAME]: createSandboxCompilerTool(),
+      // Print-ready PDF deliverables (real PDF files, rendered in-process).
+      [SANDBOX_COMPILER_TOOL_NAME]: createSandboxCompilerTool(fileCtx),
+      // Real DOCX / XLSX / PPTX / PDF files with an owner-checked download link.
+      [CREATE_FILE_TOOL_NAME]: createFileTool(fileCtx),
       // Computer use / isolated microVM for exact calculations and data processing
       [COMPUTER_USE_TOOL_NAME]: createComputerUseTool(),
       // EPK structure + validation: audience-specific section order and the
@@ -598,18 +666,20 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // Artispreneur nothing (database reads/writes, deterministic engines).
     // Tools that spend our money (sandbox, computer use, video render, paid
     // quality checks, AI audio analysis) stay on the credits path only.
-    const byokTools = onOwnKey || isFreeTier ? costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn }) : {};
+    const byokTools = onOwnKey || isFreeTier ? costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn, files: fileCtx }) : {};
+    // Step / token caps per route (env-configurable, see lib/agent/limits.ts).
+    const runLimits = chatRunLimits(onOwnKey ? "byok" : isFreeTier ? "free" : "paid");
     const streamOnce = () => streamText({
       model,
       system: onOwnKey ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : isFreeTier ? `${system}\nFree plan: you are running on a free model. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
-      messages,
+      messages: modelTurns.messages,
       tools: onOwnKey || isFreeTier ? byokTools : tools,
-      stopWhen: stepCountIs(10),
+      stopWhen: stepCountIs(runLimits.maxSteps),
       onLanguageModelCallEnd: ({ providerMetadata }) => {
         const id = (providerMetadata?.gateway as { generationId?: unknown } | undefined)?.generationId;
         if (typeof id === "string") generationIds.push(id);
       },
-      maxOutputTokens: 1800,
+      maxOutputTokens: runLimits.maxOutputTokens,
       // Do not export BYOK prompts, headers or credentials via telemetry.
       telemetry: { functionId: deskKind, isEnabled: !onOwnKey && !isFreeTier },
       onError: async () => {
@@ -633,6 +703,9 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
             messageCount: messages.length,
             stepCount: Array.isArray(steps) ? steps.length : 0,
             ragCitations,
+            ...(modelTurns.attachmentIds.length
+              ? { attachments: modelTurns.attachmentIds.length, attachmentsSentAsFiles: modelTurns.sentBinaryIds.length }
+              : {}),
             route: byokSecret ? "byok-multi" : credential ? "byok-legacy" : freeRoute ? freeRoute.provider : "paid-gateway",
             provider: modelId.split("/")[0],
             costUsd: onOwnKey || freeRoute ? 0 : undefined,

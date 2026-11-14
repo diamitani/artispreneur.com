@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import DeskWorkspace from "@/components/desks/DeskWorkspace";
 
 export const metadata: Metadata = {
-  title: "Team",
+  title: "Agent",
   description: "A team workspace: agent chat, library, and canvas.",
 };
 

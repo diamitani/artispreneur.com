@@ -72,9 +72,9 @@ export const PUBLIC_MCP_TOOLS: { name: string; plain: string }[] = [
   { name: "check_release_readiness", plain: "A quick check of what’s missing before you release" },
   { name: "find_skills", plain: "Finds the right Artispreneur playbook for what you need" },
   { name: "get_skill", plain: "The steps, inputs and guardrails for one playbook" },
-  { name: "list_skills", plain: "Every public playbook, by desk" },
+  { name: "list_skills", plain: "Every public playbook, by agent" },
   { name: "get_epk_outline", plain: "The press kit structure for a specific audience" },
-  { name: "list_desks", plain: "The seven artist desks and their starter prompts" },
+  { name: "list_desks", plain: "Your seven-agent AI team and their starter prompts" },
   { name: "get_desk_prompt", plain: "One starter prompt to draft with in your chat" },
   { name: "get_pricing", plain: "Current Artispreneur plans and prices" },
 ];

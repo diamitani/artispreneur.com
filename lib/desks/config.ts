@@ -1,9 +1,10 @@
 /**
  * Desk definitions — client-safe (no server imports).
  *
- * A desk = one side of the artist's business. Each has an agent brief
- * (appended to the core system prompt), starter actions, and the output
- * types its Library holds. Custom desks borrow a built-in desk's brief.
+ * A desk = one side of the artist's business. Each has a soul
+ * (agents/desks/<kind>/soul.md, appended to the core system prompt by
+ * lib/desks/soul.ts), starter actions, and the output types its Library
+ * holds. Custom desks borrow a built-in desk's soul.
  */
 
 export const DESK_KINDS = ["main", "business", "press", "release", "booking", "content", "outreach"] as const;
@@ -47,6 +48,7 @@ export interface DeskStarter {
 
 export interface DeskDefinition {
   kind: DeskKind;
+  /** The agent's role on the artist's AI team, e.g. "Publicist" (shown in the UI). */
   name: string;
   tagline: string;
   /** Accent hex used for the desk's icon tile, canvas cards, and chips. */
@@ -54,15 +56,18 @@ export interface DeskDefinition {
   /** Library collections, most important first. */
   itemTypes: ItemType[];
   starters: DeskStarter[];
-  /** Appended to the core agent system prompt when chatting in this desk. */
+  /**
+   * One-paragraph summary of the desk (RAG corpus, docs). The chat system
+   * prompt uses the full desk soul (agents/desks/<kind>/soul.md) instead.
+   */
   brief: string;
 }
 
 export const DESKS: Record<DeskKind, DeskDefinition> = {
   main: {
     kind: "main",
-    name: "Home Base",
-    tagline: "Your HQ: priorities, planning, and anything cross-team.",
+    name: "Manager",
+    tagline: "Your HQ: priorities, planning, and anything across the team.",
     accent: "#0d0d12",
     itemTypes: ["plan", "note", "doc", "checklist"],
     starters: [
@@ -87,7 +92,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
   },
   business: {
     kind: "business",
-    name: "Business Team",
+    name: "Business Manager",
     tagline: "Business plan, contracts, split sheets, budgets, registration.",
     accent: "#0f766e",
     itemTypes: ["plan", "contract", "budget", "checklist", "doc"],
@@ -113,7 +118,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
   },
   press: {
     kind: "press",
-    name: "Press Team",
+    name: "Publicist",
     tagline: "Bios, EPKs, press releases, and media pitches.",
     accent: "#c0272d",
     itemTypes: ["bio", "epk", "press_release", "pitch", "doc"],
@@ -139,7 +144,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
   },
   release: {
     kind: "release",
-    name: "Release Team",
+    name: "Release Manager",
     tagline: "Rollouts, distribution, and royalty registration.",
     accent: "#6d28d9",
     itemTypes: ["rollout", "checklist", "budget", "plan", "doc"],
@@ -165,7 +170,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
   },
   booking: {
     kind: "booking",
-    name: "Booking Team",
+    name: "Booking Agent",
     tagline: "Venues, tours, and booking pitches from the live directory.",
     accent: "#d97706",
     itemTypes: ["target_list", "pitch", "tour_plan", "doc"],
@@ -191,7 +196,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
   },
   content: {
     kind: "content",
-    name: "Content Team",
+    name: "Content Director",
     tagline: "Captions, threads, video concepts, and newsletters.",
     accent: "#2563eb",
     itemTypes: ["video", "captions", "video_concept", "newsletter", "plan", "doc"],
@@ -217,7 +222,7 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
   },
   outreach: {
     kind: "outreach",
-    name: "Outreach Team",
+    name: "Outreach Manager",
     tagline: "Pitch emails for bookings, press and partnerships, sent from your own inbox, plus submissions and follow-ups.",
     accent: "#0f766e",
     itemTypes: ["target_list", "pitch", "checklist", "doc"],
@@ -258,6 +263,37 @@ export const DESKS: Record<DeskKind, DeskDefinition> = {
       "Submissions (festivals, contests, playlist and grant forms) are filled in on websites: keep them in the submissions tracker (manage_submissions) with real deadlines and fees, prepare a submission kit (standard answers, links, files), and mark each one submitted when the artist confirms. The artist submits each form. Never pay a fee on their behalf.",
   },
 };
+
+/**
+ * File slug of each agent's soul (agents/team/<slug>.soul.md). Internal ids
+ * (main, business, press, …) stay the same for the API, database and MCP.
+ */
+export const AGENT_SOUL_SLUGS: Record<DeskKind, string> = {
+  main: "manager",
+  business: "business-manager",
+  press: "publicist",
+  release: "release-manager",
+  booking: "booking-agent",
+  content: "content-director",
+  outreach: "outreach-manager",
+};
+
+/** Built-in names artists may still have saved from earlier releases (migrations 022 / 045). */
+export const LEGACY_AGENT_NAMES: Record<DeskKind, readonly string[]> = {
+  main: ["Home Base", "Main Desk"],
+  business: ["Business Team", "Business Desk"],
+  press: ["Press Team", "Press Desk"],
+  release: ["Release Team", "Release Desk"],
+  booking: ["Booking Team", "Booking Desk"],
+  content: ["Content Team", "Content Desk"],
+  outreach: ["Outreach Team", "Outreach Desk"],
+};
+
+/** What to show for a saved agent: the current role name while it still holds a legacy default. */
+export function agentDisplayName(name: string, kind: string): string {
+  const k = kind as DeskKind;
+  return k in LEGACY_AGENT_NAMES && LEGACY_AGENT_NAMES[k].includes(name) ? DESKS[k].name : name;
+}
 
 export function deskDefinition(baseKind: string | null | undefined): DeskDefinition {
   return DESKS[(baseKind as DeskKind) in DESKS ? (baseKind as DeskKind) : "main"];
@@ -378,19 +414,8 @@ export function isItemStatus(v: unknown): v is ItemStatus {
   return typeof v === "string" && (ITEM_STATUSES as readonly string[]).includes(v);
 }
 
-/** System-prompt addendum for a desk chat. */
-export function buildDeskBrief(deskName: string, baseKind: string): string {
-  const def = deskDefinition(baseKind);
-  const types = def.itemTypes.map((t) => `${t} (${ITEM_TYPES[t]})`).join(", ");
-  return (
-    `\n\nTeam context:\n- ${def.brief}\n- Team name: "${deskName}".\n` +
-    `- If the user is acting for a label or roster, use the supplied artist/release context, not the account owner's personal artist profile. Keep projects and rights separate. Do not imply shared seats or integrations exist.\n` +
-    `- Draft-first: use available facts to produce a useful draft or checklist. Mark unknowns explicitly; ask at most one blocking question before drafting. Never invent credits, identifiers, dates, money, rights or contacts. Require review before any sending, publishing, submission or spend.\n` +
-    `- Save substantive drafts with create_document, but report a save or export only after the tool confirms it. Never invent sandbox links or download URLs.\n` +
-    `- Everything you create with create_document is saved to this team's Library and Canvas automatically. ` +
-    `Pass the best-fitting \`type\` from: ${types}, or another valid type if clearly better.`
-  );
-}
+/* buildDeskBrief (the desk system prompt) lives in lib/desks/soul.ts: it
+ * embeds the compiled souls, which client bundles must not carry. */
 
 /* ------------------------------------------------------------------ */
 /* Shared API shapes (client + server)                                  */

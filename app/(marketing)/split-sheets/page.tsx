@@ -59,7 +59,7 @@ const COVERS = [
   },
   {
     title: "All-Access for the full platform",
-    body: "Sending a split sheet is free. All-Access is $20 per month, billed monthly, for the full platform around it: catalog, registrations, EPK, directory and the agent teams.",
+    body: "Sending a split sheet is free. All-Access is $20 per month, billed monthly, for the full platform around it: catalog, registrations, EPK, directory and your AI agent team.",
   },
 ];
 
