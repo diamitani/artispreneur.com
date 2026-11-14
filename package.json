@@ -19,6 +19,7 @@
     "test:oma": "tsx --test tests/one-must-act.test.ts",
     "prompts:build": "tsx scripts/build-prompt-library.ts",
     "export:build": "tsx scripts/build-portable-skills.ts",
+    "claude-plugins:build": "tsx scripts/build-claude-plugins.ts",
     "test:e2e": "playwright test",
     "agents:build": "tsx scripts/build-agents.ts",
     "epk:preview": "tsx scripts/build-epk-preview.ts",

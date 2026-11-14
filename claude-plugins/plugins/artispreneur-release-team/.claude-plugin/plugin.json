@@ -1,0 +1,37 @@
+{
+  "name": "artispreneur-release-team",
+  "displayName": "Artispreneur Release Team",
+  "version": "1.0.0",
+  "description": "Artispreneur Release Team for independent musicians: Rollouts, distribution, and royalty registration. Use when an artist wants the release team to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.",
+  "author": {
+    "name": "Artispreneur Inc.",
+    "email": "pat@artispreneur.com",
+    "url": "https://www.artispreneur.com"
+  },
+  "homepage": "https://www.artispreneur.com",
+  "repository": "https://github.com/diamitani/artispreneur.com",
+  "license": "UNLICENSED",
+  "keywords": [
+    "release team",
+    "music agent",
+    "royalty tracker",
+    "pro registration",
+    "track registration",
+    "unclaimed royalties",
+    "dsp setup",
+    "release engine",
+    "metadata extractor",
+    "catalog upload",
+    "distribution readiness",
+    "music business",
+    "independent artists",
+    "musicians",
+    "artist manager",
+    "artispreneur"
+  ],
+  "icon": "./assets/icon.svg",
+  "documentationUrl": "https://www.artispreneur.com/developers",
+  "supportUrl": "https://www.artispreneur.com/support",
+  "privacyPolicyUrl": "https://www.artispreneur.com/legal/privacy",
+  "termsOfServiceUrl": "https://www.artispreneur.com/legal/terms"
+}

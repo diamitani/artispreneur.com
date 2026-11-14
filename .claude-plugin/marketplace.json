@@ -1,19 +1,30 @@
 {
-  "name": "artispreneur",
-  "owner": { "name": "Artispreneur", "email": "pat@artispreneur.com", "url": "https://www.artispreneur.com" },
+  "name": "artispreneur-plugin-bundle",
+  "version": "2.0.0",
+  "description": "Complete music-business toolkit featuring 48 artist skills and modular agent plugins for independent creators.",
+  "owner": {
+    "name": "Patrick Diamitani",
+    "email": "support@artispreneur.com",
+    "url": "https://artispreneur.com"
+  },
   "metadata": {
-    "description": "Artispreneur's music-business toolkit for AI assistants: 48 artist skills and a 42-role record-label team.",
-    "version": "2.0.0"
+    "version": "2.0.0",
+    "category": "music-business",
+    "tags": [
+      "music-business",
+      "independent-artist",
+      "agents",
+      "outbound",
+      "sales",
+      "automation",
+      "toolkit"
+    ]
   },
   "plugins": [
     {
-      "name": "artispreneur",
-      "source": "./plugins/artispreneur",
-      "description": "Complete music-business toolkit: 48 artist skills (royalties, releases, EPKs, bookings, contracts, content) plus a 42-role record-label team, with optional live tools.",
-      "version": "2.0.0",
-      "homepage": "https://www.artispreneur.com",
-      "category": "business",
-      "keywords": ["music business", "independent artists", "record label", "royalties", "EPK", "release plan"]
+      "name": "artispreneur-bundle",
+      "path": "./plugins/bundle",
+      "description": "Complete bundle containing all 48 artist skills and plugin integrations."
     }
   ]
 }
