@@ -55,7 +55,21 @@ import { logRun, safeTokens } from "@/lib/cost";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { CHAT_RESERVE_TOKENS } from "@/lib/budgets";
-import { chatRunLimits } from "@/lib/agent/limits";
+import { chatRunLimits, jobRunLimits } from "@/lib/agent/limits";
+import { selectLongRunBackend } from "@/lib/agent/long-run";
+import {
+  BACKGROUND_SYSTEM_NOTE,
+  appBaseUrl,
+  backgroundEligible,
+  backgroundJobStream,
+  backgroundReason,
+  flattenForJob,
+  jobTitle,
+  parseTriggers,
+  queuedReplyText,
+  toolSpecsFrom,
+} from "@/lib/agent/background";
+import { backgroundToolSet } from "./background-tools";
 import { reservePaidAi, settlePaidAi } from "@/lib/ai/paid-budget";
 import { gatewayCostUsd, settleRunCredits } from "@/lib/credits/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -669,6 +683,66 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     const byokTools = onOwnKey || isFreeTier ? costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn, files: fileCtx }) : {};
     // Step / token caps per route (env-configurable, see lib/agent/limits.ts).
     const runLimits = chatRunLimits(onOwnKey ? "byok" : isFreeTier ? "free" : "paid");
+
+    // --- Background job (LONG_RUN_BACKEND=cloudflare): long work leaves the request ---
+    // EPK builds, file generation, multi-step runs and explicit "background job"
+    // asks run on the durable agent runtime (apps/agent-runtime). Paid gateway
+    // turns only; BYOK keys and the free pool never leave the app. Without the
+    // env (or if the runtime is down) the turn runs inline, as before.
+    const longRun = selectLongRunBackend();
+    const bgReason = longRun.durable
+      ? backgroundReason(lastUserText, { isEpkRequest, triggers: parseTriggers(process.env.LONG_RUN_TRIGGERS) })
+      : null;
+    if (bgReason && backgroundEligible({
+      durableBackend: longRun.durable,
+      paidGateway: !onOwnKey && !isFreeTier && !freeRoute,
+      needsVision: attachmentNeeds.image || attachmentNeeds.pdf,
+      signedIn: true,
+    })) {
+      const agentKind = deskKind.startsWith("desk:") ? deskKind.slice(5) : "main";
+      const agentName = desk?.deskName ?? "Manager";
+      const title = jobTitle(bgReason, agentName);
+      try {
+        const jobLimits = jobRunLimits();
+        const bgTools = backgroundToolSet({ userId: user.id, toolCtx, desk, skillGate, files: fileCtx });
+        const { jobId } = await longRun.start({
+          userId: user.id,
+          agentKind,
+          ...(skillSlug ? { skillSlug } : {}),
+          input: { prompt: lastUserText, ...(attachmentIds.length ? { attachmentIds } : {}) },
+          idempotencyKey: turn.turnId,
+          run: {
+            system: `${dynamicSystemPrompt}${BACKGROUND_SYSTEM_NOTE}`,
+            messages: flattenForJob(modelTurns.messages),
+            model: modelId,
+            maxSteps: jobLimits.maxSteps,
+            maxOutputTokens: jobLimits.maxOutputTokens,
+            tools: await toolSpecsFrom(bgTools),
+            appBaseUrl: appBaseUrl(process.env, req.url),
+          },
+          meta: {
+            title,
+            deskId: desk?.deskId ?? null,
+            conversationId: desk?.conversationId ?? null,
+            skillSlug: skillSlug || null,
+            // The turn's reservation stays open; the completion callback settles it at the real cost.
+            billing: budget.credits && budget.reservationId
+              ? { mode: "credits", reservationId: budget.reservationId, reserved: budget.credits.reserved }
+              : { mode: "tokens", reservedTokens: CHAT_RESERVE_TOKENS, ...(budget.reservationId ? { reservationId: budget.reservationId } : {}) },
+          },
+        });
+        const text = queuedReplyText(title);
+        if (desk?.conversationId) {
+          await recordAssistantTurn(desk.sb, user.id, desk.conversationId, `${text}\n\n(Job ${jobId})`).catch((e) =>
+            console.error("[api/chat] save job reply:", e instanceof Error ? e.message : e),
+          );
+        }
+        console.log(JSON.stringify({ event: "agent_job_queued", jobId, reason: bgReason, agentKind, tools: Object.keys(bgTools).length }));
+        return backgroundJobStream({ jobId, title, agentName, text }, convHeaders);
+      } catch (err) {
+        console.error("[api/chat] background job not started; running inline:", err instanceof Error ? err.message : err);
+      }
+    }
     const streamOnce = () => streamText({
       model,
       system: onOwnKey ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : isFreeTier ? `${system}\nFree plan: you are running on a free model. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
