@@ -416,7 +416,7 @@ export function ConsoleTopBar({
     if (pathname.startsWith("/app/agent-services")) return "Marketplace";
     if (pathname.startsWith("/app/catalog")) return "Master Catalog";
     if (pathname.startsWith("/app/epk")) return "Electronic Press Kits";
-    if (pathname.startsWith("/app/connections")) return "Connections";
+    if (pathname.startsWith("/app/connections")) return "Add your tools";
     if (pathname.startsWith("/app/settings")) return "Settings";
     if (pathname.startsWith("/academy/dashboard") || pathname.startsWith("/learn"))
       return "My Learning";

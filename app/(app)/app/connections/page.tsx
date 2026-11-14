@@ -9,11 +9,27 @@ import {
 } from "@/lib/composio";
 import { listRecentActions } from "@/lib/integrations/server";
 import { ConnectionsClient, type ActivityView } from "@/components/integrations/ConnectionsClient";
+import { McpServersPanel, type HostedMcpServer } from "@/components/integrations/McpServersPanel";
+import { listServers, type McpServerView } from "@/lib/mcp-client/servers";
+import { userMcpToolsEnabled } from "@/lib/mcp-client/tools";
 
 export const metadata: Metadata = {
-  title: "Connections",
-  description: "Connect the apps your artist business runs on.",
+  title: "Add your tools",
+  description: "Connect the apps and MCP servers your artist business runs on.",
 };
+
+const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.artispreneur.com";
+const HOSTED_MCP: HostedMcpServer[] = [
+  { name: "Artispreneur account", url: `${SITE}/mcp/account`, description: "Your profile, catalog, roadmap and Vault outputs." },
+  { name: "Royalties", url: `${SITE}/mcp/royalties`, description: "PRO, MLC and SoundExchange destinations and run plans. Never sees your tax ID." },
+];
+
+async function mcpPanel(userId: string | null) {
+  const available = isSupabaseConfigured() && Boolean(userId);
+  let servers: McpServerView[] = [];
+  if (available && userId) servers = await listServers(createServiceClient(), userId).catch(() => []);
+  return <McpServersPanel initial={servers} hosted={HOSTED_MCP} available={available} toolsLive={userMcpToolsEnabled()} />;
+}
 
 /**
  * /app/connections — the integrations hub.
@@ -28,15 +44,18 @@ export default async function ConnectionsPage({
   searchParams: { connected?: string };
 }) {
   const configured = isConfigured();
+  const {
+    data: { user },
+  } = isSupabaseConfigured() ? await createServerAuthClient().auth.getUser() : { data: { user: null } };
 
   if (!configured) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <header className="mb-10">
-          <h1 className="font-display text-3xl sm:text-4xl">Connections</h1>
+          <h1 className="font-display text-3xl sm:text-4xl">Add your tools</h1>
           <p className="mt-2 text-ink-soft">
-            Plug in the apps your artist business runs on — Gmail, Drive,
-            Spotify, and more — so your agents can work through them.
+            Plug in the apps and MCP servers your artist business runs on, like Gmail,
+            Drive and Spotify, so your AI agent team can work through them.
           </p>
         </header>
         <section className="rounded-ap border border-line bg-elevated p-8 text-center shadow-ap">
@@ -53,14 +72,10 @@ export default async function ConnectionsPage({
             Back to home
           </Link>
         </section>
+        {await mcpPanel(user?.id ?? null)}
       </div>
     );
   }
-
-  const supabase = createServerAuthClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
 
   let accounts: { id: string; toolkit_slug: string; status: string; alias: string | null }[] =
     [];
@@ -106,6 +121,8 @@ export default async function ConnectionsPage({
       justConnected={
         typeof searchParams.connected === "string" ? searchParams.connected : null
       }
-    />
+    >
+      {await mcpPanel(user?.id ?? null)}
+    </ConnectionsClient>
   );
 }

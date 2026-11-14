@@ -77,11 +77,14 @@ export function ConnectionsClient({
   otherApps: initialOther = [],
   activity: initialActivity = [],
   justConnected,
+  children,
 }: {
   toolkits: ToolkitView[];
   otherApps?: OtherAppView[];
   activity?: ActivityView[];
   justConnected: string | null;
+  /** Extra sections (the MCP servers panel) rendered under the apps. */
+  children?: React.ReactNode;
 }) {
   const router = useRouter();
   const [toolkits, setToolkits] = useState<ToolkitView[]>(initialToolkits);
@@ -177,7 +180,7 @@ export function ConnectionsClient({
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <header className="mb-8">
-        <h1 className="font-display text-3xl sm:text-4xl">Connections</h1>
+        <h1 className="font-display text-3xl sm:text-4xl">Add your tools</h1>
         <p className="mt-2 max-w-2xl text-ink-soft">
           Connect the apps you already use so your team can work in them: check your inbox for replies, put shows on
           your calendar, file your contracts. You sign in with the app itself, we never see your password, and nothing
@@ -339,6 +342,8 @@ export function ConnectionsClient({
           </ul>
         </section>
       )}
+
+      {children}
 
       <p className="mt-8 text-xs text-ink-soft">
         Connections are stored and refreshed by our integration provider. Removing a connection revokes your team&apos;s

@@ -1,3 +1,5 @@
+import { buildUserMcpTools, userMcpToolsEnabled } from "@/lib/mcp-client/tools";
+import { createRoyaltiesPlanTool, ROYALTIES_PLAN_TOOL_NAME } from "./royalties-tool";
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { propagateAttributes } from "@langfuse/tracing";
@@ -160,6 +162,8 @@ function costFreeTools(ctx: {
           [UPDATE_ROADMAP_STEP_TOOL_NAME]: createUpdateRoadmapStepTool({ sb: ctx.skillGate.sb, userId: ctx.userId, ...ctx.turn }),
           [CONTACTS_TOOL_NAME]: createContactsTool({ sb: ctx.skillGate.sb, userId: ctx.userId, ...ctx.turn }),
           [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: ctx.skillGate.sb, userId: ctx.userId, ...ctx.turn }),
+          // PRO setup is a free agent: planning a portal run is a pure database write.
+          [ROYALTIES_PLAN_TOOL_NAME]: createRoyaltiesPlanTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
         }
       : {}),
   };
@@ -631,7 +635,12 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       sb: desk?.sb ?? skillGate?.sb ?? toolCtx?.sb ?? null,
       deskId: desk?.deskId ?? null,
     };
+    // The artist's own MCP servers ("Add your tools"), read-only tools only.
+    const userMcpTools = userMcpToolsEnabled() && isSupabaseConfigured()
+      ? await buildUserMcpTools(createServiceClient(), user.id).catch(() => ({}))
+      : {};
     const tools = {
+      ...userMcpTools,
       ...(toolCtx ? { [DIRECTORY_TOOL_NAME]: createDirectorySearchTool(toolCtx) } : {}),
       // Document creation always available: this is how services deliver.
       // In a desk, the document is also saved to the desk Library + Canvas.
@@ -665,6 +674,8 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
             // The contacts CRM: the system of record for outreach.
             [CONTACTS_TOOL_NAME]: createContactsTool({ sb: skillGate.sb, userId: user.id, ...turn }),
             [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: skillGate.sb, userId: user.id, ...turn }),
+            // PRO / MLC / SoundExchange portal plans: no secrets, artist confirms in the app.
+            [ROYALTIES_PLAN_TOOL_NAME]: createRoyaltiesPlanTool({ sb: skillGate.sb, userId: user.id }),
           }
         : {}),
       // Connected apps (Gmail, Drive, Calendar, socials...). Reads run now;
@@ -680,7 +691,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // Artispreneur nothing (database reads/writes, deterministic engines).
     // Tools that spend our money (sandbox, computer use, video render, paid
     // quality checks, AI audio analysis) stay on the credits path only.
-    const byokTools = onOwnKey || isFreeTier ? costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn, files: fileCtx }) : {};
+    const byokTools = onOwnKey || isFreeTier ? { ...userMcpTools, ...costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn, files: fileCtx }) } : {};
     // Step / token caps per route (env-configurable, see lib/agent/limits.ts).
     const runLimits = chatRunLimits(onOwnKey ? "byok" : isFreeTier ? "free" : "paid");
 

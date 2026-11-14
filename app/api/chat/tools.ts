@@ -229,7 +229,8 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
     description:
       "Build and save the artist's full Electronic Press Kit (EPK Design System v2: hero, stats, bio, release cards, discography, press, shows, rider, listen links, booking CTA; standalone HTML + print-ready 3-page layout (use Save as PDF) + master/enhanced markdown + discography CSV). " +
       "Use when the artist asks to build, compile, or generate their EPK. Pass ONLY facts the artist gave or that are in their profile — never invent releases, numbers, quotes or shows. " +
-      "After it runs, give the readiness stage/score, then the top readiness.nextActions and qa.warnings in plain language (what to add or confirm), and point them to /app/epk.",
+      "After it runs, give the readiness stage/score, then the top readiness.nextActions and qa.warnings in plain language (what to add or confirm), and point them to /app/epk. " +
+      "Follow Patrick's EPK workflow: report run_status and any failed gates (G1 intake … G7 render) and the workflow steps still needing input. The Engagement Score and Sound Summary are computed by code; never restate them with different numbers.",
     inputSchema: z.object({
       artistName: z.string().describe("The artist or stage name"),
       legalName: z.string().optional().describe("Legal name if different from stage name"),
@@ -285,6 +286,25 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       performanceRider: z.string().optional(),
       hospitalityRider: z.string().optional(),
       accentColor: z.string().optional().describe("Brand accent hex, e.g. #FFC61A"),
+      socialStats: z.array(z.object({
+        platform: z.string(),
+        followers: z.number().optional(),
+        avgLikes: z.number().optional(),
+        avgComments: z.number().optional(),
+        avgShares: z.number().optional(),
+        avgViews: z.number().optional().describe("Views per video (YouTube/TikTok) or plays per track (SoundCloud)"),
+        postsLast30Days: z.number().optional(),
+        postsLast90Days: z.number().optional(),
+        growth30dPct: z.number().optional().describe("30-day audience growth in percent, only if two real snapshots exist"),
+      })).optional().describe("Per-platform numbers the artist gave or a connected account returned (Engagement Score engagement_v1). Never estimate."),
+      soundPreviews: z.array(z.object({
+        title: z.string().optional(),
+        mode: z.enum(["major", "minor"]).nullable().optional(),
+        keyConfidence: z.number().nullable().optional(),
+        tempoBpm: z.number().nullable().optional(),
+        brightnessHz: z.number().nullable().optional(),
+        durationSec: z.number().nullable().optional(),
+      })).max(12).optional().describe("Analysis rows from catalog tracks (catalog agent). 4+ rows unlock the Sound Summary."),
     }),
     execute: async (inputs) => {
       if (!gate) return { saved: false, error: "Account storage is unavailable. No EPK was saved; try again later." };
@@ -369,7 +389,13 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         short_bio: epkPackage.bios.shortBio,
         releases_included: epkPackage.discography.length,
         social_engagement_score: epkPackage.engagement?.status === "scored"
-          ? `${epkPackage.overallEngagementScore}/100` : "insufficient data (not shown in EPK)",
+          ? `${epkPackage.engagement.score}/100 — ${epkPackage.engagement.tier} (${epkPackage.engagement.version ?? "engagement_v1"})` : "insufficient data (not shown in EPK)",
+        sound_summary: epkPackage.soundSummary?.oneLiner
+          ? { line: epkPackage.soundSummary.oneLiner, note: epkPackage.soundSummary.methodNote }
+          : { hidden: true, reason: "Needs 4+ analysed tracks; upload tracks to the catalog first" },
+        gates: epkPackage.specGates?.map((g) => ({ gate: `${g.id} ${g.name}`, ok: g.ok, detail: g.detail })),
+        run_status: epkPackage.runStatus,
+        workflow: epkPackage.workflow,
         qa: epkPackage.qa,
         readiness: epkPackage.qa?.readiness,
         jev_quality: jevQuality,

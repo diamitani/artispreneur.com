@@ -10,6 +10,7 @@
  */
 import { DESK_SOULS } from "./souls.generated";
 import { ITEM_TYPES, deskDefinition } from "./config";
+import { workflowBrief } from "../agents/workflows";
 
 /** Hard ceiling so one soul can't crowd the artist's own context out of the prompt. */
 export const MAX_SOUL_CHARS = 8000;
@@ -32,7 +33,7 @@ export function buildDeskBrief(deskName: string, baseKind: string): string {
   const def = deskDefinition(baseKind);
   const types = def.itemTypes.map((t) => `${t} (${ITEM_TYPES[t]})`).join(", ");
   return (
-    `\n\nAGENT SOUL (your role on the artist's AI agent team; the core rules above still win on any conflict):\n${deskSoul(def.kind)}\n` +
+    `\n\nAGENT SOUL (your role on the artist's AI agent team; the core rules above still win on any conflict):\n${deskSoul(def.kind)}\n${workflowBrief(def.kind)}` +
     `\nAgent context:\n- You are "${deskName}" on the artist's AI agent team${deskName === def.name ? "" : ` (role: ${def.name})`}.\n` +
     `- If the user is acting for a label or roster, use the supplied artist/release context, not the account owner's personal artist profile. Keep projects and rights separate. Do not imply shared seats or integrations exist.\n` +
     `- Draft-first: use available facts to produce a useful draft or checklist. Mark unknowns explicitly; ask at most one blocking question before drafting. Never invent credits, identifiers, dates, money, rights or contacts. Require review before any sending, publishing, submission or spend.\n` +
