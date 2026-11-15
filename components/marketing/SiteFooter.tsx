@@ -9,7 +9,8 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
   {
     heading: "Platform",
     links: [
-      { label: "How it works", href: "/#how" },
+      { label: "Your AI artist manager", href: "/agents" },
+      { label: "Music catalog", href: "/catalog" },
       { label: "Tools", href: "/services" },
       { label: "Contract templates", href: "/contracts" },
       { label: "Pricing", href: "/pricing" },
@@ -59,8 +60,7 @@ export function SiteFooter() {
           <BrandLockup tone="dark" size={40} />
           <p className="mt-4 font-display text-2xl italic text-gold">{TAGLINE}</p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#b9b3a6]">
-            Your music career, organized in one place. Contracts, press kits, lessons and contacts for independent
-            artists.
+            Your music business operating system. Your AI artist manager, team, tools and knowledge, connected.
           </p>
           <div className="mt-6">
             <NewsletterSignup />
