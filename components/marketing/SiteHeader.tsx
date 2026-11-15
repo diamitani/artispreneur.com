@@ -41,6 +41,7 @@ const GROUPS: NavGroup[] = [
     label: "Resources",
     links: [
       { label: "Industry directory", href: "/directory", note: "Venues, press, radio and playlist curators" },
+      { label: "Playbuild", href: "/playbuild", note: "Verified Spotify playlists that take independent artists" },
       { label: "Academy", href: "/academy", note: "Short courses on the music business" },
       { label: "Articles", href: "/academy/articles", note: "Academy articles, tutorials and music business news" },
       { label: "Prompt library", href: "/prompts", note: "Copy-ready prompts for any AI tool" },
