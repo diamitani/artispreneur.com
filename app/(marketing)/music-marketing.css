@@ -8,7 +8,7 @@
 }
 .marketing-presentation[data-music-theme="true"] .font-display{font-family:var(--font-sans),Arial,sans-serif;letter-spacing:-.04em;font-weight:800}
 .marketing-presentation[data-music-theme="true"] header a[aria-label="Artispreneur home"] span,.marketing-presentation[data-music-theme="true"] footer a[aria-label="Artispreneur home"] span{font-family:var(--font-display),Georgia,serif}
-.marketing-presentation[data-music-theme="true"] header{background:#080808;color:#fff}
+.marketing-presentation[data-music-theme="true"]>div>header{background:#080808;color:#fff}
 .marketing-presentation[data-music-theme="true"] .bg-white{background-color:#1b1b1b}
 .marketing-presentation[data-music-theme="true"] .bg-ink{background-color:#080808}
 .marketing-presentation[data-music-theme="true"] .bg-gold.text-ink{color:#18120a}

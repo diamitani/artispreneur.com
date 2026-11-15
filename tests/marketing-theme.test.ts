@@ -5,7 +5,7 @@ import { LEARNING_PATHS } from "../lib/learning-paths";
 import { getCourse } from "../lib/content";
 import { getSkill } from "../lib/skills/catalog";
 test("theme applies only to public product pages",()=>{
- for(const p of ['/','/agents','/catalog','/contracts','/services/get-ein','/academy/how-to-register-an-e-i-n','/directory','/playbuild','/pricing'])assert.ok(hasMusicMarketingTheme(p),p);
+ for(const p of ['/','/agents','/catalog','/contracts','/split-sheets','/services/get-ein','/academy/how-to-register-an-e-i-n','/directory','/playbuild','/pricing'])assert.ok(hasMusicMarketingTheme(p),p);
  for(const p of ['/app/home','/app/agents','/app/catalog','/login','/signup','/auth/callback','/artists/pat-dia','/epk/pat-dia'])assert.ok(!hasMusicMarketingTheme(p),p);
 });
 test("learning links resolve both directions",()=>{
