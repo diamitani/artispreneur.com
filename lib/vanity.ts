@@ -32,7 +32,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "daily", "developers", "directory", "first-session", "for-managers",
   "free", "free-ai-key", "intake", "label", "label-os", "legal", "login",
   "marketplace", "mission", "oauth", "official", "points-and-referrals",
-  "press", "pricing", "privacy", "prompts", "quiz", "recover", "resources", "royalty-check",
+  "playbuild", "press", "pricing", "privacy", "prompts", "quiz", "recover", "resources", "royalty-check",
   "services", "signup", "split-sheets", "start", "support", "terms", "tools",
   "worth",
 ]);
