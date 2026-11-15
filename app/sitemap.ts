@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/academy",
     "/directory",
     "/directory/resources",
+    "/playbuild",
     "/services",
     "/contracts",
     "/prompts",
