@@ -1,3 +1,4 @@
+import { LearningBridge } from "@/components/marketing/LearningBridge";
 import Link from "next/link";
 import { getCourses, getCourseCategories } from "@/lib/content";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
@@ -21,6 +22,7 @@ export default function AcademyIndex() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <EntitySchema />
+      <LearningBridge />
       <JsonLd
         data={{
           "@context": "https://schema.org",

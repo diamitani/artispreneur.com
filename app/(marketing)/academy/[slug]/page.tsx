@@ -1,3 +1,4 @@
+import { LearningBridge } from "@/components/marketing/LearningBridge";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -288,6 +289,8 @@ export default function AcademyCoursePage({
           </div>
         </section>
       )}
+
+      <LearningBridge courseSlug={course.slug} />
 
       {/* Up next */}
       <section className="mt-16">
