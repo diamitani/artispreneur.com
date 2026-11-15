@@ -16,7 +16,6 @@ import {
 } from "@/lib/downloads/catalog";
 import {
   ALL_ACCESS_PRICE_CENTS,
-  DIRECTORY_DOWNLOAD_PRICE_CENTS,
   LABEL_PRICE_CENTS,
   PRO_PRICE_CENTS,
   formatPriceCents,
@@ -30,7 +29,7 @@ import { TryArtie } from "@/components/marketing/TryArtie";
 import { EntitySchema } from "@/components/content/blocks";
 
 /**
- * Marketing homepage — the Agents & Skills Guide as the landing page.
+ * Marketing homepage - the Agents & Skills Guide as the landing page.
  * Design System v2 ("Laurel"). Every number on this page is verified
  * against the product's own files:
  *   12 Artist Team agents  -> agents/agents/
@@ -158,9 +157,9 @@ const EPK_STEPS = [
   ["Bios", "Writes short and long bios using only supported facts."],
   ["Discography", "Builds a clean, de-duplicated release list."],
   ["Design", "Sets fonts, colors and layout from the chosen template."],
-  ["Build", "Produces the finished web page and print-ready PDF."],
+  ["Build", "Prepares your press kit web page and print-ready HTML for Save as PDF."],
   ["Quality check", "Checks every fact, link, image and layout before sign-off."],
-  ["Publish", "Publishes the EPK online, only after you approve."],
+  ["Review", "Hands the finished kit to you to review before sharing."],
 ] as const;
 
 /* Department names, agent counts and example roles verified against
@@ -205,7 +204,6 @@ export default function MarketingHome() {
   const agentDl = formatPriceCents(AGENT_DOWNLOAD_CENTS);
   const flagshipDl = formatPriceCents(FLAGSHIP_AGENT_CENTS);
   const libraryDl = formatPriceCents(LIBRARY_CENTS);
-  const directoryDl = formatPriceCents(DIRECTORY_DOWNLOAD_PRICE_CENTS);
 
   return (
     <>
@@ -227,7 +225,7 @@ export default function MarketingHome() {
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <ButtonLink href="/intake" size="lg">
-                Start free — meet your agent <ArrowRight className="h-4 w-4" />
+                Start free - meet your agent <ArrowRight className="h-4 w-4" />
               </ButtonLink>
               <Link href="#team" className="text-sm font-semibold text-brand hover:underline">
                 Meet the team
@@ -287,7 +285,7 @@ export default function MarketingHome() {
             </h2>
             <p className="mt-4 text-lg text-ink-soft">
               Form a business, register songs so royalties arrive, plan releases, write bios, build a press kit, pitch
-              venues and playlists, post every day and keep the money straight. Most artists don’t have a team, and most
+              venues and playlists, post every day and keep the money straight. Most artists don&apos;t have a team, and most
               of that work never gets done.
             </p>
             <p className="mt-4 text-lg text-ink-soft">
@@ -299,7 +297,7 @@ export default function MarketingHome() {
             <blockquote className="font-display text-2xl italic leading-snug text-ink">
               “A business that works as hard as you do.”
             </blockquote>
-            <figcaption className="mt-2 text-sm font-semibold text-ink-faint">Artispreneur’s promise to artists</figcaption>
+            <figcaption className="mt-2 text-sm font-semibold text-ink-faint">Artispreneur&apos;s promise to artists</figcaption>
           </figure>
           <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {VALUES.map((v) => (
@@ -323,8 +321,8 @@ export default function MarketingHome() {
             </h2>
             <p className="mt-4 text-lg text-ink-soft">
               Artists talk to one agent. That agent brings in the right specialist, runs the right skill, and saves the
-              finished work where you can find it. It already knows your profile, so you’re never asked the same thing
-              twice — and nothing is posted or sent without your OK.
+              finished work where you can find it. It uses your artist profile to keep the work connected.
+              You review the result before sharing it.
             </p>
           </div>
           <div className="mt-12 grid gap-4 md:grid-cols-3">
@@ -386,10 +384,10 @@ export default function MarketingHome() {
                 booking-ready electronic press kit, using {EPK_SUBAGENT_COUNT} sub-agents that each do one step.
               </p>
               <p className="mt-4 text-[#e9e4da]">
-                Every claim is checked against a source. Anything that can’t be backed up is left out, not guessed.
+                Every claim is checked against a source. Anything that can&apos;t be backed up is left out, not guessed.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-4">
-                <ButtonLink href="/services" variant="gold">
+                <ButtonLink href="/services/create-an-epk" variant="gold">
                   Build your EPK <ArrowRight className="h-4 w-4" />
                 </ButtonLink>
                 <p className="text-sm text-[#cfc8b8]">
@@ -440,7 +438,7 @@ export default function MarketingHome() {
                       key={s.slug}
                       className="rounded-full border border-line bg-muted px-2.5 py-1 text-xs font-semibold text-ink"
                     >
-                      {s.name} · {s.minutes}min
+                      <Link href={`/services/${s.slug}`} className="hover:text-brand hover:underline">{s.name} · {s.minutes}min</Link>
                     </li>
                   ))}
                 </ul>
@@ -448,7 +446,7 @@ export default function MarketingHome() {
             ))}
           </div>
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            <ButtonLink href="/artist-shop" variant="secondary">
+            <ButtonLink href="/services" variant="secondary">
               Open the Artist Shop <ArrowRight className="h-4 w-4" />
             </ButtonLink>
             <p className="text-sm text-ink-faint">
@@ -467,14 +465,14 @@ export default function MarketingHome() {
               Run your own record label.
             </h2>
             <p className="mt-4 text-lg text-ink-soft">
-              A full label staff as AI agents, from the Label Manager down to the Street Team Rep. Switch on the agents
-              for the jobs you can’t staff yet. The team was built from {LABEL_SOURCE_POSTINGS} real job postings at
-              labels and music companies such as Warner, Universal, Sony, The Orchard and AWAL — each posting’s
-              responsibilities became that agent’s skills.
+              Explore role-specific AI playbooks, from Label Manager to Street Team Rep,
+              for the jobs you need help with. The team was built from {LABEL_SOURCE_POSTINGS} real job postings at
+              labels and music companies such as Warner, Universal, Sony, The Orchard and AWAL - each posting&apos;s
+              responsibilities became that agent&apos;s skills.
             </p>
           </div>
           <div className="mt-10 rounded-ap border border-line bg-card p-6 sm:p-7">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Starting solo? Turn these seven on first</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">Starting solo? Start with these seven roles</p>
             <ul className="mt-3 flex flex-wrap gap-1.5">
               {LABEL_TURN_ON_FIRST.map((r) => (
                 <li key={r} className="rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-gold">
@@ -495,7 +493,7 @@ export default function MarketingHome() {
             ))}
           </ul>
           <div className="mt-8">
-            <ButtonLink href="/label" variant="secondary">
+            <ButtonLink href="/label-os" variant="secondary">
               Explore the Label Team <ArrowRight className="h-4 w-4" />
             </ButtonLink>
           </div>
@@ -521,7 +519,7 @@ export default function MarketingHome() {
                 name: "Free",
                 price: "$0",
                 per: "forever",
-                body: "Artist profile, business registration wizard, the industry directory and Academy previews. 20 assistant messages a day on free models — unlimited with your own free AI key.",
+                body: "Artist profile, business registration wizard, the industry directory and Academy previews. 20 assistant messages a day on free models - unlimited with your own free AI key.",
                 cta: "Start free",
                 href: "/intake",
                 featured: false,
@@ -547,10 +545,10 @@ export default function MarketingHome() {
               {
                 name: "Label",
                 price: `${label}/seat`,
-                per: "per month — planned, waitlist only",
-                body: "For labels, managers and producers: roster dashboard, team seats and combined royalty reports.",
-                cta: "Join the waitlist",
-                href: "/for-managers",
+                per: "per month - planned, waitlist only",
+                body: "For labels, managers and producers: planned roster dashboard, team seats and combined royalty reports.",
+                cta: "Explore Label",
+                href: "/pricing",
                 featured: false,
               },
             ].map((p) => (
@@ -579,11 +577,11 @@ export default function MarketingHome() {
             </div>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               {[
-                { name: "Complete library", what: `Every agent, including EPK Agent Pro, and all ${skillCount} skills`, price: libraryDl },
+                { name: "Complete library", what: `The Artist Team, EPK Agent Pro, and all ${skillCount} skills`, price: libraryDl },
                 { name: "EPK Agent Pro", what: `The flagship press kit agent with ${EPK_SUBAGENT_COUNT} sub-agents`, price: flagshipDl },
                 { name: "Any Artist Team agent", what: `One of the ${ARTIST_TEAM_COUNT} agents above`, price: agentDl },
                 { name: "Any single skill", what: "One Artist Shop skill as a plug-in", price: skillDl },
-                { name: "Directory download", what: "Full CSV of verified industry contacts", price: directoryDl },
+                { name: "Directory CSV", what: "Industry contacts and CSV for signed-in artists", price: "Free" },
               ].map((d) => (
                 <li key={d.name} className="rounded-xl border border-line bg-muted p-4">
                   <p className="font-semibold text-ink">{d.name}</p>
@@ -593,7 +591,7 @@ export default function MarketingHome() {
               ))}
             </ul>
             <div className="mt-6">
-              <Link href="/services" className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
+              <Link href="/marketplace?tab=downloads" className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
                 Browse downloads <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -609,11 +607,11 @@ export default function MarketingHome() {
             Your music deserves a full staff behind it.
           </h2>
           <p className="mt-4 max-w-xl text-lg text-[#e9e4da]">
-            Log in, meet your agent, and finish your first job today — free.
+            Log in, meet your agent, and finish your first job today - free.
           </p>
           <div className="mt-8 flex flex-col items-center gap-4">
             <ButtonLink href="/intake" size="lg" variant="gold">
-              Start free — meet your agent
+              Start free - meet your agent
             </ButtonLink>
             <Link href="/login" className="text-sm font-semibold text-[#e9e4da] underline underline-offset-4 hover:text-white">
               Already have an account? Log in
