@@ -287,7 +287,7 @@ export default function MarketingHome() {
             </h2>
             <p className="mt-4 text-lg text-ink-soft">
               Form a business, register songs so royalties arrive, plan releases, write bios, build a press kit, pitch
-              venues and playlists, post every day and keep the money straight. Most artists don't have a team, and most
+              venues and playlists, post every day and keep the money straight. Most artists don’t have a team, and most
               of that work never gets done.
             </p>
             <p className="mt-4 text-lg text-ink-soft">
@@ -299,7 +299,7 @@ export default function MarketingHome() {
             <blockquote className="font-display text-2xl italic leading-snug text-ink">
               “A business that works as hard as you do.”
             </blockquote>
-            <figcaption className="mt-2 text-sm font-semibold text-ink-faint">Artispreneur's promise to artists</figcaption>
+            <figcaption className="mt-2 text-sm font-semibold text-ink-faint">Artispreneur’s promise to artists</figcaption>
           </figure>
           <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {VALUES.map((v) => (
@@ -323,7 +323,7 @@ export default function MarketingHome() {
             </h2>
             <p className="mt-4 text-lg text-ink-soft">
               Artists talk to one agent. That agent brings in the right specialist, runs the right skill, and saves the
-              finished work where you can find it. It already knows your profile, so you're never asked the same thing
+              finished work where you can find it. It already knows your profile, so you’re never asked the same thing
               twice — and nothing is posted or sent without your OK.
             </p>
           </div>
@@ -386,7 +386,7 @@ export default function MarketingHome() {
                 booking-ready electronic press kit, using {EPK_SUBAGENT_COUNT} sub-agents that each do one step.
               </p>
               <p className="mt-4 text-[#e9e4da]">
-                Every claim is checked against a source. Anything that can't be backed up is left out, not guessed.
+                Every claim is checked against a source. Anything that can’t be backed up is left out, not guessed.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-4">
                 <ButtonLink href="/services" variant="gold">
@@ -468,9 +468,9 @@ export default function MarketingHome() {
             </h2>
             <p className="mt-4 text-lg text-ink-soft">
               A full label staff as AI agents, from the Label Manager down to the Street Team Rep. Switch on the agents
-              for the jobs you can't staff yet. The team was built from {LABEL_SOURCE_POSTINGS} real job postings at
-              labels and music companies such as Warner, Universal, Sony, The Orchard and AWAL — each posting's
-              responsibilities became that agent's skills.
+              for the jobs you can’t staff yet. The team was built from {LABEL_SOURCE_POSTINGS} real job postings at
+              labels and music companies such as Warner, Universal, Sony, The Orchard and AWAL — each posting’s
+              responsibilities became that agent’s skills.
             </p>
           </div>
           <div className="mt-10 rounded-ap border border-line bg-card p-6 sm:p-7">
