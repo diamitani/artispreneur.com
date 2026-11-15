@@ -31,7 +31,7 @@ export default function PlaybuildPage() {
         <DirectoryHero
           eyebrow="Playbuild · playlists & submissions"
           title="Spotify playlists for your next release."
-          sub={`${PLAYBUILD_PLAYLISTS.length} playlists for independent artists. Pick your genre, open the playlist on Spotify, and follow the curator's own submission rules. Every link is free — no account needed.`}
+          sub={`${PLAYBUILD_PLAYLISTS.length} collaborative Spotify playlists for independent artists. No pitch, no gatekeeper: open a playlist on Spotify and add your track. Every link is free — no account needed.`}
           stats={[
             { label: "Playlists", value: String(PLAYBUILD_PLAYLISTS.length) },
             { label: "Genres", value: String(PLAYBUILD_GENRES.length) },
@@ -48,9 +48,8 @@ export default function PlaybuildPage() {
           }
         />
         <p className="max-w-3xl text-sm leading-relaxed text-ink-soft">
-          Pitch smart: read a playlist&apos;s recent adds before you submit so
-          your track fits the mood, and never pay a curator who guarantees
-          placement.
+          Play it smart: add the track that fits each playlist&apos;s mood, not
+          your whole catalog, and never pay anyone who guarantees placement.
         </p>
         <PlaybuildClient playlists={PLAYBUILD_PLAYLISTS} genres={PLAYBUILD_GENRES} />
       </div>
