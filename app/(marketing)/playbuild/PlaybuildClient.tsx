@@ -1,19 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import type { PlaybuildPlaylist } from "@/data/playbuild-playlists";
-
-const FREE_PREVIEW_COUNT = 5;
 
 export function PlaybuildClient({
   playlists,
   genres,
-  signedIn,
 }: {
   playlists: PlaybuildPlaylist[];
   genres: string[];
-  signedIn: boolean;
 }) {
   const [genre, setGenre] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -27,8 +22,7 @@ export function PlaybuildClient({
     });
   }, [playlists, genre, query]);
 
-  const visible = signedIn ? filtered : filtered.slice(0, FREE_PREVIEW_COUNT);
-  const lockedCount = signedIn ? 0 : Math.max(0, filtered.length - FREE_PREVIEW_COUNT);
+  const visible = filtered;
 
   return (
     <section className="space-y-4">
@@ -85,32 +79,31 @@ export function PlaybuildClient({
               <span className="mt-1 block text-sm font-normal text-ink-soft">
                 {p.genres.join(" · ") || "Untagged"}
               </span>
-              <span className="mt-2 inline-block text-xs font-semibold text-brand">
-                Open on Spotify ↗
+              {p.description && (
+                <span className="mt-1 block text-sm font-normal text-ink-faint">
+                  {p.description}
+                </span>
+              )}
+              <span className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span className="text-xs font-semibold text-brand">
+                  Open on Spotify ↗
+                </span>
+                {p.collaborative === true && (
+                  <span className="text-xs font-semibold text-ink">
+                    Collaborative — add your track on Spotify
+                  </span>
+                )}
+                {typeof p.followers === "number" && (
+                  <span className="text-xs text-ink-faint">
+                    {p.followers.toLocaleString("en-US")} followers
+                  </span>
+                )}
               </span>
             </a>
           </li>
         ))}
-        {lockedCount > 0 && (
-          <li>
-            <Link
-              href="/signup?next=/playbuild"
-              className="flex h-full min-h-[7rem] flex-col items-center justify-center rounded-ap border border-dashed border-line bg-elevated/60 p-4 text-center transition hover:border-brand"
-            >
-              <span className="font-medium text-ink">
-                {lockedCount} more playlist{lockedCount === 1 ? "" : "s"} locked
-              </span>
-              <span className="mt-1 text-sm text-ink-soft">
-                Free account unlocks the full list
-              </span>
-              <span className="mt-2 inline-block rounded-lg bg-gold px-3 py-1.5 text-xs font-bold text-ink">
-                Sign up free →
-              </span>
-            </Link>
-          </li>
-        )}
       </ul>
-      {visible.length === 0 && lockedCount === 0 && (
+      {visible.length === 0 && (
         <p className="rounded-ap border border-line bg-elevated p-6 text-center text-sm text-ink-soft">
           No playlists match that filter. Clear the search or pick another genre.
         </p>

@@ -19,6 +19,10 @@ export interface PlaybuildPlaylist {
   name: string;
   url: string;
   genres: string[];
+  /** From the Spotify Web API when enrichment has run; absent otherwise. Never invented. */
+  description?: string;
+  followers?: number;
+  collaborative?: boolean;
 }
 
 export const PLAYBUILD_PLAYLISTS: PlaybuildPlaylist[] = [

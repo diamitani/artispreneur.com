@@ -2,10 +2,6 @@ import Link from "next/link";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { DirectoryHero } from "@/components/directory/DirectoryHero";
 import {
-  createServerAuthClient,
-  isSupabaseConfigured,
-} from "@/lib/supabase/server";
-import {
   PLAYBUILD_PLAYLISTS,
   PLAYBUILD_GENRES,
 } from "@/data/playbuild-playlists";
@@ -14,25 +10,12 @@ import { PlaybuildClient } from "./PlaybuildClient";
 
 export const metadata = {
   title: "Playbuild: Spotify playlists for independent artists",
-  description: `${PLAYBUILD_PLAYLISTS.length} Spotify playlists for independent artists, filterable by genre. Browse 5 free; sign up to unlock the full list.`,
+  description: `${PLAYBUILD_PLAYLISTS.length} Spotify playlists for independent artists, filterable by genre. Free — no account needed.`,
   alternates: { canonical: absoluteUrl("/playbuild") },
 };
 
-/** Playbuild — playlists & submissions section. Public preview of 5; full list for signed-in artists. */
-export default async function PlaybuildPage() {
-  let signedIn = false;
-  if (isSupabaseConfigured()) {
-    try {
-      const auth = createServerAuthClient();
-      const {
-        data: { user },
-      } = await auth.auth.getUser();
-      signedIn = Boolean(user);
-    } catch {
-      signedIn = false;
-    }
-  }
-
+/** Playbuild — playlists & submissions section. Free for everyone, no account. */
+export default function PlaybuildPage() {
   return (
     <>
       <JsonLd
@@ -41,44 +24,27 @@ export default async function PlaybuildPage() {
           "@type": "CollectionPage",
           name: "Playbuild — Spotify playlists for independent artists",
           url: absoluteUrl("/playbuild"),
-          description: `${PLAYBUILD_PLAYLISTS.length} Spotify playlists for independent artists. Filter by genre; a free account unlocks the full list.`,
+          description: `${PLAYBUILD_PLAYLISTS.length} Spotify playlists for independent artists. Filter by genre; free, no account needed.`,
         }}
       />
       <div className="mx-auto max-w-7xl space-y-5 px-4 py-10 sm:px-6 sm:py-14">
         <DirectoryHero
           eyebrow="Playbuild · playlists & submissions"
           title="Spotify playlists for your next release."
-          sub={`${PLAYBUILD_PLAYLISTS.length} playlists for independent artists. Pick your genre, open the playlist on Spotify, and follow the curator's own submission rules. ${
-            signedIn
-              ? "Your account unlocks the full list."
-              : "Browse 5 free — sign up to unlock the full list."
-          }`}
+          sub={`${PLAYBUILD_PLAYLISTS.length} playlists for independent artists. Pick your genre, open the playlist on Spotify, and follow the curator's own submission rules. Every link is free — no account needed.`}
           stats={[
             { label: "Playlists", value: String(PLAYBUILD_PLAYLISTS.length) },
             { label: "Genres", value: String(PLAYBUILD_GENRES.length) },
-            { label: "Cost", value: "Free", hint: "Full list with a free account" },
-            {
-              label: "Your access",
-              value: signedIn ? "Full" : "Preview",
-              hint: signedIn ? "All playlists unlocked" : "First 5 playlists",
-            },
+            { label: "Cost", value: "Free", hint: "Every playlist, no account" },
+            { label: "Sign-up", value: "None", hint: "Just links" },
           ]}
           action={
-            signedIn ? (
-              <Link
-                href="/directory"
-                className="inline-flex items-center rounded-lg bg-gold px-4 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-white"
-              >
-                Find curators in the Directory →
-              </Link>
-            ) : (
-              <Link
-                href="/signup?next=/playbuild"
-                className="inline-flex items-center rounded-lg bg-gold px-4 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-white"
-              >
-                Sign up free for the full list →
-              </Link>
-            )
+            <Link
+              href="/directory"
+              className="inline-flex items-center rounded-lg bg-gold px-4 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-white"
+            >
+              Find curators in the Directory →
+            </Link>
           }
         />
         <p className="max-w-3xl text-sm leading-relaxed text-ink-soft">
@@ -86,7 +52,7 @@ export default async function PlaybuildPage() {
           your track fits the mood, and never pay a curator who guarantees
           placement.
         </p>
-        <PlaybuildClient playlists={PLAYBUILD_PLAYLISTS} genres={PLAYBUILD_GENRES} signedIn={signedIn} />
+        <PlaybuildClient playlists={PLAYBUILD_PLAYLISTS} genres={PLAYBUILD_GENRES} />
       </div>
     </>
   );
