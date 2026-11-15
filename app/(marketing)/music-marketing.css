@@ -26,3 +26,5 @@
 .learning-bridge a:hover{border-color:#b99646}
 .learning-bridge a span{display:block;color:var(--ap-ink-faint);font-size:11px;margin-top:7px;font-weight:500}
 @media(max-width:640px){.learning-bridge ul{grid-template-columns:1fr}.learning-bridge{padding:20px}}
+/* Allow real directory names/contact strings to shrink inside mobile grids. */
+.marketing-presentation[data-music-theme="true"] .grid>li{min-width:0;overflow-wrap:anywhere}
