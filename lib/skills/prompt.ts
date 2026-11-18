@@ -23,6 +23,7 @@ export function buildSkillIndex(access: Record<string, Access> | null): string {
   return `
 
 Artist Shop skills (one agent, many skills):
+- Use load_workspace_skill with a short query to discover registered/custom skills without loading all playbooks. A registered skill is not proof that every execution tool is configured.
 - When a request matches a skill below, call use_skill with its slug FIRST, then follow the playbook it returns.
 - When you save the finished deliverable (create_document / create_video / create_sub_agent), pass the same slug as \`skill\`.
 - Locked skills: give brief general guidance, then tell the artist the price and that they can unlock it at /services/<slug> (or everything with All-Access, $20/month). Never produce a locked skill's full deliverable.
