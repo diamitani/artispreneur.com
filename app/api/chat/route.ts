@@ -1,3 +1,4 @@
+import { finalAnswerStep } from "@/lib/agent/final-step";
 import { buildUserMcpTools, userMcpToolsEnabled } from "@/lib/mcp-client/tools";
 import { createRoyaltiesPlanTool, ROYALTIES_PLAN_TOOL_NAME } from "./royalties-tool";
 import { randomUUID } from "node:crypto";
@@ -760,6 +761,12 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       messages: modelTurns.messages,
       tools: onOwnKey || isFreeTier ? byokTools : tools,
       stopWhen: stepCountIs(runLimits.maxSteps),
+      // Keep completed tools intact when a free provider drops its stream.
+      ...(isFreeTier ? { streamRetries: 2 } : {}),
+      // A tool loop must leave one step for a user-visible conclusion.
+      prepareStep: ({ stepNumber }) => finalAnswerStep(stepNumber, runLimits.maxSteps)
+        ? { toolChoice: "none" as const, system: `${system}\nThis is the final step. Answer the artist using the tool results already available. State any missing results honestly. Do not claim an action succeeded without a successful tool result.` }
+        : {},
       onLanguageModelCallEnd: ({ providerMetadata }) => {
         const id = (providerMetadata?.gateway as { generationId?: unknown } | undefined)?.generationId;
         if (typeof id === "string") generationIds.push(id);

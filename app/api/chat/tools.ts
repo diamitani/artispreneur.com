@@ -85,7 +85,7 @@ export function createDirectorySearchTool(ctx: ChatToolContext) {
         .min(1)
         .max(120)
         .describe(
-          "Free-text search across names, cities, descriptions, and URLs. E.g. 'Chicago venues', 'hip-hop playlist curators', 'recording studios'.",
+          "Search one location or distinctive name at a time, e.g. 'Chicago'. Put 'Venues' in category, not in query. Start with location and category; genre may not be recorded. If zero results, loosen once, then explain what is missing instead of repeating searches.",
         ),
       category: z
         .string()

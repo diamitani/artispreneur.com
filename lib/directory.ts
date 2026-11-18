@@ -139,16 +139,23 @@ function applyDirectoryFilters(qb: any, query: DirectoryQuery): any {
   if (query.verification_status)
     qb = qb.eq("verification_status", query.verification_status);
 
-  const q = query.q ? sanitizeSearch(query.q) : "";
-  if (q) {
-    // PostgREST or=: match across the human-readable fields. The `*` wildcards
-    // make it a contains search; metacharacters were stripped above.
-    const pattern = `*${q}*`;
+  // Match each word across fields, rather than requiring a whole phrase in
+  // one field ("Chicago venues" has city and category in separate columns).
+  for (const term of directorySearchTerms(query.q ?? "")) {
+    const pattern = `*${term}*`;
     qb = qb.or(
-      `name.ilike.${pattern},city.ilike.${pattern},description.ilike.${pattern},url.ilike.${pattern}`,
+      `name.ilike.${pattern},city.ilike.${pattern},category.ilike.${pattern},description.ilike.${pattern},url.ilike.${pattern}`,
     );
   }
   return qb;
+}
+
+/** Bounded AND-of-words search, safe for PostgREST filter syntax. */
+export function directorySearchTerms(input: string): string[] {
+  return Array.from(new Set(sanitizeSearch(input).replace(/[^a-zA-Z0-9\s'\u0080-\uffff-]/g, " ").split(/\s+/)
+    .map((word) => word.toLowerCase())
+    .filter((word) => word && !["in", "near", "the", "for", "and"].includes(word))))
+    .slice(0, 10);
 }
 
 /** Strip PostgREST `or=` metacharacters so user search text can't break the query. */

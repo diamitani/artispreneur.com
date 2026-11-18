@@ -299,7 +299,7 @@ export function HeroCommandConsole({
           <div className="hidden items-center gap-2 sm:flex">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#bfe3cb] bg-[#effaf2] px-2.5 py-1 text-[11px] font-semibold text-success">
               <ShieldCheck className="h-3.5 w-3.5" weight="fill" />
-              W = 1.00 Verified
+              Plan, create, and review
             </span>
           </div>
         </div>
@@ -361,7 +361,7 @@ export function HeroCommandConsole({
                     {[
                       { label: "Complete artist record & brand story", status: "Saved to Vault", done: true },
                       { label: "Register works with ASCAP / BMI & claim royalties", status: "ROSTR Skill Ready", done: true },
-                      { label: "Generate 3-page booking EPK PDF & share link", status: "One click", done: false },
+                      { label: "Build a booking EPK for review", status: "One click", done: false },
                     ].map((row) => (
                       <div
                         key={row.label}
@@ -429,7 +429,7 @@ export function HeroCommandConsole({
 
                 <div className="mt-5 flex items-center justify-between rounded-xl border border-line bg-white px-4 py-3">
                   <span className="text-xs font-medium text-ink-soft">
-                    Connected via Composio + Cloudflare
+                    Connect your apps. Approve before sending.
                   </span>
                   <Link href="/app/rostr" className="text-xs font-bold text-brand hover:underline">
                     Open Console
