@@ -78,6 +78,9 @@ export default async function AgentsPage() {
               <ButtonLink href="/app" variant="gold">
                 <ChatCircleDots className="h-4 w-4" weight="fill" /> Ask Artie
               </ButtonLink>
+              <ButtonLink href="/app/rostr" variant="secondary" className="border-gold/40 text-gold hover:border-gold">
+                <Lightning className="h-4 w-4" weight="fill" /> Master ROSTR Console
+              </ButtonLink>
               <ButtonLink href="/app/shop" variant="secondary" className="border-transparent">
                 Browse skills
               </ButtonLink>

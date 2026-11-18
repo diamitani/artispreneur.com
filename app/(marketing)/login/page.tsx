@@ -3,40 +3,47 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthSwitchLink } from "@/components/auth/AuthSwitchLink";
 import { LoginForm } from "./LoginForm";
-import { SectionHeading } from "@/components/marketing/SectionHeading";
 
 export const metadata: Metadata = {
   title: "Sign in",
   description:
-    "Sign in to your Artispreneur Workspace — teams, agents, Intake, and the industry directory.",
+    "Sign in to your Artispreneur Workspace: teams, ROSTR skills, Artist Vault, and the industry directory.",
 };
 
 export default function LoginPage() {
   return (
-    <div className="mx-auto max-w-xl px-4 py-16 sm:px-6">
-      <SectionHeading
-        eyebrow="Workspace"
-        title="Sign in to your Workspace."
-        sub="Pick up your saved roadmap, work from your next priority, and keep your deliverables in one place. Directory contacts and CSV are free with a signed-in account."
-        className="mb-8"
-      />
-      <Suspense fallback={<p className="text-ink-soft">Loading…</p>}>
-        <LoginForm defaultMode="signin" />
-      </Suspense>
-      <p className="mt-6 text-center text-sm text-ink-soft">
-        New here?{" "}
-        <Suspense
-          fallback={
-            <Link href="/signup" className="font-semibold text-brand hover:underline">
-              Create an account
-            </Link>
-          }
-        >
-          <AuthSwitchLink to="/signup" className="font-semibold text-brand hover:underline">
-            Create an account
-          </AuthSwitchLink>
-        </Suspense>
-      </p>
+    <div className="bg-white py-14 sm:py-20">
+      <div className="mx-auto max-w-lg px-4 sm:px-6">
+        <div className="text-center">
+          <p className="ap-eyebrow">Workspace</p>
+          <h1 className="mt-2 font-display text-3xl font-bold text-ink sm:text-4xl">
+            Sign in to your Workspace.
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+            Pick up your saved roadmap, open your Artist Vault, and run your activated ROSTR skills.
+          </p>
+        </div>
+
+        <div className="mt-8 rounded-[24px] border border-line bg-white p-6 shadow-ap-xl sm:p-8">
+          <Suspense fallback={<p className="text-ink-soft">Loading...</p>}>
+            <LoginForm defaultMode="signin" />
+          </Suspense>
+          <p className="mt-6 text-center text-sm text-ink-soft">
+            New here?{" "}
+            <Suspense
+              fallback={
+                <Link href="/signup" className="font-semibold text-brand hover:underline">
+                  Create a free account
+                </Link>
+              }
+            >
+              <AuthSwitchLink to="/signup" className="font-semibold text-brand hover:underline">
+                Create a free account
+              </AuthSwitchLink>
+            </Suspense>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

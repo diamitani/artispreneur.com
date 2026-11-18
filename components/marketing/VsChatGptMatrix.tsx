@@ -218,10 +218,10 @@ export function VsChatGptMatrix({ className = "" }: { className?: string }) {
             </p>
           </div>
           <Link
-            href="/signup?next=/free"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-ap bg-brand hover:bg-brand-deep text-white font-semibold text-sm transition shadow-ap"
+            href="/signup?next=/intake"
+            className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white shadow-ap transition hover:bg-brand-deep"
           >
-            Start Your Free Workspace <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Start Free Workspace <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </div>

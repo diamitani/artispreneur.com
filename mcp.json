@@ -1,0 +1,47 @@
+{
+  "mcpServers": {
+    "gmail": {
+      "type": "composio",
+      "toolkit": "gmail",
+      "note": "Managed via Composio OAuth integration link"
+    },
+    "google-drive": {
+      "type": "composio",
+      "toolkit": "google-drive",
+      "note": "Managed via Composio OAuth integration link"
+    },
+    "google-calendar": {
+      "type": "composio",
+      "toolkit": "google-calendar",
+      "note": "Managed via Composio OAuth integration link"
+    },
+    "github": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
+      }
+    },
+    "postgres": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres",
+        "${DATABASE_URL}"
+      ],
+      "env": {}
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "./projects"
+      ],
+      "env": {}
+    }
+  }
+}

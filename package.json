@@ -4,6 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:ollama": "AI_PROVIDER=ollama next dev",
+    "use:local": "claude-mode local",
+    "use:cloud": "claude-mode cloud",
     "prebuild": "tsx scripts/build-agents.ts",
     "build": "next build",
     "start": "next start",
@@ -28,7 +31,15 @@
     "test:ledger-sql": "bash tests/harness/ledger-sql.test.sh",
     "test:credits-sql": "bash tests/harness/credits-sql.test.sh",
     "stripe:sync": "tsx scripts/stripe/sync-products.ts",
-    "test:free-pool": "node --experimental-test-module-mocks --conditions=react-server --import tsx --test tests/free-pool/runtime.test.mts && tsx --test tests/free-pool/routing.test.ts"
+    "test:free-pool": "node --experimental-test-module-mocks --conditions=react-server --import tsx --test tests/free-pool/runtime.test.mts && tsx --test tests/free-pool/routing.test.ts",
+    "rostr:agent": "tsx scripts/master-rostr.ts",
+    "rostr:plan": "tsx scripts/master-rostr.ts plan",
+    "rostr:pop": "tsx scripts/master-rostr.ts pop",
+    "rostr:mcp": "tsx scripts/master-rostr.ts mcp",
+    "rostr:ui": "tsx scripts/master-rostr.ts ui",
+    "test:rostr": "tsx --test tests/rostr-testing-agent.test.ts",
+    "test:paid-byok": "tsx --test tests/paid-project-and-byok.test.ts",
+    "qa:backend": "tsx scripts/run-backend-qa-agent.ts"
   },
   "dependencies": {
     "@ai-sdk/gateway": "4.0.108",
