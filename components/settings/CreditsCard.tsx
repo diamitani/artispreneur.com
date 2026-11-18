@@ -62,7 +62,12 @@ export function CreditsCard({ justPurchased = false }: { justPurchased?: boolean
     }
   }
 
-  if (!data?.enabled) return null;
+  if (!data?.enabled) return (
+    <section id="credits" className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
+      <h2 className="font-display text-lg">AI credits</h2>
+      <p role="status" className="mt-2 text-sm text-ink-soft">{message || (data ? "Credit purchases are not enabled yet. No credit balance is available. You can use the free assistant or add your own AI key." : "Loading credit balance...")}</p>
+    </section>
+  );
   const w = data.wallet;
 
   return (
@@ -95,7 +100,7 @@ export function CreditsCard({ justPurchased = false }: { justPurchased?: boolean
       <details className="mt-4 text-sm">
         <summary className="cursor-pointer font-semibold">How credits work</summary>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-soft">
-          <li>1 credit = $0.01. Each agent turn is charged the real AI cost at {data.margin}x, usually 1–5 credits on the default model. Every charge is listed below.</li>
+          <li>1 credit = $0.01. Each agent turn is charged the real AI cost at {data.margin}x, rounded up to a whole credit. Cost depends on the model, context and tool calls. Every charge is listed below.</li>
           <li>New accounts get {data.starterCredits} free credits. All-Access includes 1,000 credits a month.</li>
           <li>Free tools (directory, EPK readiness, split sheets, business setup) never use credits.</li>
           {data.byokEnabled && <li>Add your own AI key below and agent chat costs you $0 in credits. Your provider bills you directly.</li>}

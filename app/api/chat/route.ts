@@ -83,6 +83,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { noAiResponse } from "@/lib/credits/no-ai";
 import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
 import { agentModelId } from "@/lib/agent/model";
+import { configuredChatModels, selectedChatModel } from "@/lib/agent/model-selection";
 import { buildDeskBrief } from "@/lib/desks/soul";
 import { agentDisplayName } from "@/lib/desks/config";
 import { getSkillAccessMap } from "@/lib/skills/access";
@@ -237,7 +238,7 @@ export async function POST(req: NextRequest) {
   let streamStarted = requestStarted;
   let modelCalls = 0;
   // Body first: the anonymous trial branch needs the messages before auth.
-  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; anonTrial?: unknown };
+  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; anonTrial?: unknown; modelId?: unknown };
   try {
     body = (await req.json()) as typeof body;
   } catch {
@@ -369,6 +370,13 @@ export async function POST(req: NextRequest) {
   try { byokSecret = await getPreferredByokKey(user.id); } catch { return NextResponse.json({ error: "Your key settings are unavailable. No fallback model was called. Try again later." }, { status: 503 }); }
   const restrictedByok = restrictedGemini(byokSecret ?? credential);
   const hasOwnKey = Boolean(credential || byokSecret);
+  let selectedModel: string | null;
+  try { selectedModel = selectedChatModel(body.modelId); }
+  catch { return NextResponse.json({ error: "Unknown model. Choose a model from the picker." }, { status: 400 }); }
+  if (selectedModel && (hasOwnKey || !creditsEnabled() || !process.env.AI_GATEWAY_API_KEY || !configuredChatModels().some((model) => model.id === selectedModel))) {
+    return NextResponse.json({ error: hasOwnKey ? "Your own AI key is active. Use Auto to keep using it; no credit model was called." : "This model is not enabled for credit chat yet. Use Auto; no paid model was called.", code: "MODEL_UNAVAILABLE" }, { status: 409 });
+  }
+
   let settled = false;
   let streamFailed = false;
   // Gateway generation ids for this turn; their real cost settles the credit reservation.
@@ -590,14 +598,14 @@ export async function POST(req: NextRequest) {
     routedModel = freeRoute.model;
     modelId = freeRoute.modelId;
   } else {
-    modelId = agentModelId();
+    modelId = selectedModel ?? agentModelId();
     routedModel = paidModel(modelId);
   }
   // Vision routing (paid gateway only): an image or scanned PDF on this turn
   // switches to a model that can read it. BYOK / free-pool models stay put and
   // the attachment becomes an honest note (see lib/chat/attachments.ts).
   const attachmentNeeds = currentTurnNeeds(messages, attachmentRows);
-  if ((attachmentNeeds.image || attachmentNeeds.pdf) && !credential && !byokSecret && !isFreeTier) {
+  if ((attachmentNeeds.image || attachmentNeeds.pdf) && !credential && !byokSecret && !isFreeTier && !selectedModel) {
     const picked = pickModelForAttachments(modelId, attachmentNeeds, visionModelId());
     if (picked !== modelId) {
       modelId = picked;

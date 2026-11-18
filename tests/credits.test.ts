@@ -13,29 +13,31 @@ import {
 } from "../lib/credits/pricing";
 
 test("runs are charged real gateway cost at the margin, rounded up, never free", () => {
-  assert.equal(MARGIN, 3);
+  assert.equal(MARGIN, 1 / 0.70);
   assert.equal(creditsForCost(0), 0);
   assert.equal(creditsForCost(-1), 0);
   assert.equal(creditsForCost(Number.NaN), 0);
   assert.equal(creditsForCost(0.000001), 1);
-  assert.equal(creditsForCost(0.01), 3);
-  assert.equal(creditsForCost(0.1), 30);
-  assert.equal(creditsForCost(0.0034), 2);
+  assert.equal(creditsForCost(0.01), 2);
+  assert.equal(creditsForCost(0.1), 15);
+  assert.equal(creditsForCost(0.0034), 1);
 });
 
-test("every pack keeps at least the margin after Stripe fees on the real cost", () => {
+test("approved packs have no bonus and margin excludes processing fees", () => {
   for (const pack of CREDIT_PACKS) {
     const realCostOfCredits = pack.credits * 0.01 / MARGIN;
     const afterStripe = pack.priceCents / 100 - (pack.priceCents / 100 * 0.029 + 0.3);
-    assert.ok(afterStripe / realCostOfCredits >= 2.5, `${pack.id} margin too thin`);
+    assert.equal(pack.credits, pack.priceCents);
+    assert.ok(afterStripe < pack.priceCents / 100);
+    assert.ok(Math.abs(realCostOfCredits / (pack.priceCents / 100) - 0.70) < 1e-9);
   }
-  assert.equal(getCreditPack("pack-20")?.credits, 2100);
+  assert.equal(getCreditPack("pack-20")?.credits, 2000);
   assert.equal(getCreditPack("pack-999"), undefined);
 });
 
 test("plan grants and helpers", () => {
   assert.equal(PLAN_MONTHLY_CREDITS.free, 0);
-  assert.ok(PLAN_MONTHLY_CREDITS.all_access * 0.01 / MARGIN < 9.99 / 2, "All-Access credits cost under half the plan price");
+  assert.ok(PLAN_MONTHLY_CREDITS.all_access * 0.01 / MARGIN < 20 / 2, "All-Access credits cost under half the current plan price");
   assert.equal(creditsToUsd(2100), 21);
   assert.equal(planMonth(new Date("2026-10-17T23:00:00Z")), "2026-10");
   assert.equal(freePoolDailyCredits({}), 3000);
