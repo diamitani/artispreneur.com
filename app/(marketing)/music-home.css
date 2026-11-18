@@ -31,7 +31,7 @@ body:has(.music-home) [data-agent-nudge],body:has(.music-home) .artie-nudge{bott
 .mh-rail-bottom{margin-top:auto;color:#505050;padding:15px 12px 0;font-size:9px;letter-spacing:.15em}
 .mh-chips{display:flex;gap:8px;margin-bottom:22px;overflow:auto;white-space:nowrap;scrollbar-width:none}
 .mh-chips a{background:#252525;color:#d5d5d5;border-radius:30px;padding:9px 16px;font-size:12px;font-weight:650}
-.mh-chips a:first-child{background:#fff;color:#111}
+.mh-chips:not([aria-label="Platform pages"]) a:first-child{background:#fff;color:#111}
 .mh-hero{min-height:432px;border-radius:14px;background:radial-gradient(ellipse at 95% 110%,#6d1821 0,transparent 55%),linear-gradient(115deg,#69232c 0%,#2c151b 48%,#201315 100%);padding:44px 46px;display:grid;grid-template-columns:1.1fr .9fr;gap:16px;overflow:hidden;align-items:center;position:relative}
 .mh-hero-copy{position:relative;z-index:2}
 .mh-hero h1{font-size:clamp(42px,4.1vw,74px);font-weight:900;line-height:1.01;letter-spacing:-.065em;margin-top:18px}
