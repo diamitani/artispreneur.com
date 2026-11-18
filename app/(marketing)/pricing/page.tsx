@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SectionHeading } from "@/components/marketing/SectionHeading";
+import { CheckCircle, Minus } from "@phosphor-icons/react/dist/ssr";
 import { CheckoutButton } from "@/components/billing/CheckoutButton";
 import { formatPrice } from "@/components/billing/format";
 import {
@@ -9,67 +9,77 @@ import {
   LABEL_PRICE_CENTS,
   DIRECTORY_DOWNLOAD_SLUG,
   DIRECTORY_DOWNLOAD_PRICE_CENTS,
+  MARKETPLACE_SKILL_COUNT,
   getMarketplaceSkillProducts,
 } from "@/lib/products";
 import { getCourses } from "@/lib/content";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
-import { MARKETPLACE_SKILL_COUNT } from "@/lib/products";
 import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
 
 export const metadata = {
-  title: "Pricing — Free, All-Access & Label",
+  title: "Pricing · Free, All-Access & Enterprise Label",
   description:
-    "Simple pricing: start free, go All-Access at $9.99/month (cancel anytime) for unlimited everything, or run your roster on Label at $99/mo per artist. Token usage billed separately on top. No hidden fees.",
+    "Simple pricing: start free, go All-Access at $9.99/month (cancel anytime), or run your roster on Label & Enterprise at $99/mo per artist seat.",
 };
 
 function allAccessIncludes(courseCount: number) {
   return [
     "All 7 team agents: Home Base, Business, Press, Release, Booking, Outreach and Content",
-    "Every Artist Shop skill free for members — plus 5× token capacity",
+    "Every Artist Shop skill free for members, plus 5x token capacity",
     `${DIRECTORY_TOTAL_LABEL}-contact industry directory with CSV export`,
-    `The full Academy (${courseCount} courses) + unlimited contracts + PRO/royalty setup + EPK builder`,
-    "Every new service we ship, included automatically",
-    "Cancel anytime — keep access until the end of your billing period",
+    `Full Academy (${courseCount} courses), 30 contracts, PRO setup, and EPK builder`,
+    "Composio app integrations with human approval gates",
+    "Cancel anytime, keep access until the end of your billing period",
   ];
 }
 
 const LABEL_INCLUDES = [
-  "Everything in All-Access, for every artist on your roster",
-  "Multi-artist roster dashboard — see every artist's business at a glance",
-  "Team seats with roles for managers and staff",
-  "Consolidated royalty analytics across the whole roster",
-  "$99/mo per artist seat — add or remove artists anytime, billing adjusts automatically",
+  "Everything in All-Access for every artist on your roster",
+  "Isolated per-artist backend workspaces with Postgres RLS",
+  "Custom ROSTR skill registration across your roster",
+  "Team seats, manager roles, and consolidated royalty governance",
+  "$99/mo per artist seat, add or remove artists anytime",
+];
+
+const COMPARE_ROWS: Array<{
+  feature: string;
+  free: string | boolean;
+  pro: string | boolean;
+  enterprise: string | boolean;
+}> = [
+  { feature: "Artist record & private workspace", free: true, pro: true, enterprise: "Multi-artist" },
+  { feature: "Business registration wizard (EIN, LLC, PRO)", free: true, pro: true, enterprise: true },
+  { feature: "ROSTR skills & activation", free: "1 preview / skill", pro: "Unlimited", enterprise: "Unlimited + Custom" },
+  { feature: "7 Specialist AI Teams & Artie", free: "Limited", pro: "Full 5x budget", enterprise: "Full + Edge DO" },
+  { feature: "Industry directory CSV export", free: false, pro: true, enterprise: true },
+  { feature: "Composio OAuth app actions", free: "Read only", pro: "Read + Approvals", enterprise: "Team Approvals" },
+  { feature: "Multi-artist roster seats & RBAC", free: false, pro: false, enterprise: true },
 ];
 
 const FAQS = [
   {
     q: "What happens after I pay?",
-    a: "Checkout is handled by Stripe. The moment payment succeeds you're sent back to your workspace with everything unlocked — one-time purchases unlock that service immediately, subscriptions activate on your account. You'll get an email receipt either way.",
+    a: "Checkout is handled by Stripe. The moment payment succeeds you are sent back to your workspace with everything unlocked. Subscriptions activate immediately and you receive an email receipt.",
   },
   {
     q: "What are token costs?",
-    a: "Running AI costs tokens, and that usage is billed on top of your subscription — itemized on your invoice. Your subscription covers the platform; the tokens your runs actually burn are billed separately. Typical artist usage runs a few dollars a month.",
+    a: "Running AI costs tokens, and usage is tracked transparently or billed via your own BYOK provider key (AES-256-GCM encrypted). Typical artist usage runs a few dollars a month.",
   },
   {
     q: "Can I get a refund?",
-    a: "Artist Shop skills are free, so there's nothing to refund there. The one-time directory download is refundable within 7 days of purchase as long as you haven't exported yet. Subscriptions can be canceled anytime — you keep full access until the end of your billing period, but we don't issue prorated refunds for partial periods. See the full refund policy for details.",
+    a: "Artist Shop skills are free for members. The one-time directory download is refundable within 7 days of purchase before export. Subscriptions can be canceled anytime.",
   },
   {
-    q: "How does Label per-artist billing work?",
-    a: "Label is $99/month per artist seat. Invite artists to your roster from the dashboard — each seat added raises your Stripe subscription quantity, each seat removed lowers it, prorated automatically. No contracts, no seat minimums.",
+    q: "How does Label & Enterprise per-artist billing work?",
+    a: "Label is $99/month per artist seat. Invite or provision workspaces from your dashboard. Adding or removing seats updates your Stripe subscription automatically.",
   },
   {
     q: "Can I cancel All-Access anytime?",
-    a: "Yes. All-Access is $9.99 a month with no contract. Cancel from your settings and you keep full access until the end of the month you've paid for. Your saved work stays in your workspace either way.",
+    a: "Yes. All-Access is $9.99 a month with no contract. Cancel from settings and your saved Vault work stays safe in your workspace.",
   },
-  {
-    q: "Do I need an account for the free stuff?",
-    a: "Artist profiles, the business-registration wizard, directory browsing, and Academy previews are free. Free previews (one per service) need a free account so we can count them — sign up takes a minute and costs nothing.",
-  },
-
   {
     q: "Can I buy just the directory export?",
-    a: "Yes. Directory download is a one-time purchase for full verified contact CSV export. All-Access also includes contacts and CSV; see the current plan card for its billing terms.",
+    a: "Yes. Directory download is a one-time purchase for full verified contact CSV export without a subscription.",
   },
 ];
 
@@ -82,251 +92,287 @@ export default function PricingPage() {
   const directoryPrice = formatPrice(DIRECTORY_DOWNLOAD_PRICE_CENTS);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-      <SectionHeading
-        eyebrow="Pricing"
-        title="Pay for outcomes, not hours."
-        sub="Start free. Choose All-Access for the included workspace features, or Label for a multi-artist roster. Token usage is billed separately."
-        align="center"
-        className="mb-6"
-      />
-      <p className="mx-auto mb-12 max-w-2xl text-center text-sm leading-relaxed text-ink-soft">
-        Guided Business Registration Setup on{" "}
-        <Link href="/free" className="font-semibold text-brand hover:underline">
-          /free
-        </Link>{" "}
-        is free. Paid agent runs (EIN filing assist, LLC filing assist, PRO setup as a billed service) are labeled on each service card — or included with All-Access. Music business ≤$100 checklist:{" "}
-        <Link href="/start" className="font-semibold text-brand hover:underline">
-          /start
-        </Link>
-        .
-      </p>
+    <div className="bg-white text-ink">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="ap-eyebrow">Pricing</p>
+          <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-ink sm:text-6xl">
+            Simple pricing for music entrepreneurs.
+          </h1>
+          <p className="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
+            Start free. Upgrade to All-Access when you are ready to move faster, or run your roster on Label &amp; Enterprise.
+          </p>
+          <p className="mt-3 text-xs text-ink-faint">
+            Guided Business Registration on{" "}
+            <Link href="/free" className="font-semibold text-brand hover:underline">
+              /free
+            </Link>{" "}
+            is free. Full under-$100 startup checklist at{" "}
+            <Link href="/start" className="font-semibold text-brand hover:underline">
+              /start
+            </Link>
+            .
+          </p>
+        </div>
 
-      {/* Tiers */}
-      <section className="grid gap-6 lg:grid-cols-3">
-        {/* Free */}
-        <article className="flex h-full flex-col rounded-ap border border-line bg-card p-8 shadow-ap">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
-            Free · your artist ID
-          </p>
-          <p className="mt-4 font-display text-5xl font-bold text-ink">
-            $0
-            <span className="text-xl font-semibold text-ink-soft"> forever</span>
-          </p>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            Everything you need to legally register your business and get your
-            artist profile live.
-          </p>
-          <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
-            {[
-              "Public artist profile & handle",
-              "Business-registration wizard (EIN, LLC, bank checklist)",
-              "Directory browsing + Academy previews",
-              "One free preview of every service",
-            ].map((item) => (
-              <li key={item} className="flex gap-3">
-                <span className="font-bold text-brand">✓</span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-          <Link
-            href="/signup?next=/free"
-            className="mt-8 rounded-ap border border-brand px-6 py-3 text-center font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
+        {/* Tier Cards */}
+        <section className="mt-12 grid gap-6 lg:grid-cols-3">
+          {/* Free */}
+          <article className="flex h-full flex-col rounded-[24px] border border-line bg-white p-8 shadow-ap">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-faint">
+              Starter · Artist ID
+            </p>
+            <h2 className="mt-3 font-display text-2xl font-bold text-ink">Free</h2>
+            <p className="mt-3 font-display text-5xl font-bold text-ink">
+              $0
+              <span className="text-lg font-medium text-ink-soft"> / month</span>
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+              Everything you need to set up your artist profile and start official registration.
+            </p>
+            <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
+              {[
+                "Public artist profile & handle",
+                "Business registration wizard (EIN, LLC, bank checklist)",
+                "Directory browsing & Academy previews",
+                "One free preview of every service",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-success" weight="fill" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <Link
+              href="/signup?next=/free"
+              className="mt-8 rounded-full border border-line bg-white px-6 py-3 text-center text-sm font-semibold text-ink transition-colors hover:border-ink"
+            >
+              Start free
+            </Link>
+          </article>
+
+          {/* All-Access */}
+          <article
+            id="pricing-all-access"
+            className="relative flex h-full flex-col rounded-[24px] border-2 border-brand bg-white p-8 shadow-ap-xl"
           >
-            Create free profile
-          </Link>
-        </article>
-
-        {/* All-Access — featured */}
-        {/* id for directory-download cross-link */}
-        <article
-          id="pricing-all-access"
-          className="relative flex h-full flex-col overflow-hidden rounded-ap border-2 border-brand bg-card p-8 shadow-ap"
-        >
-          <p className="inline-block self-start rounded-full bg-brand px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-white">
-            Most popular
-          </p>
-          <h2 className="mt-4 font-display text-2xl font-bold text-ink">
-            All-Access Agent
-          </h2>
-          <p className="mt-4 font-display text-5xl font-bold text-ink">
-            {allAccessPrice}
-            <span className="text-xl font-semibold text-ink-soft">/month</span>
-          </p>
-          <span className="inline-block mt-2 self-start rounded-full bg-brand/10 text-brand px-3 py-1 text-xs font-semibold">
-            Monthly · Cancel anytime
-          </span>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            The full music business operating system: all 7 teams, every skill, and directory access. Billed monthly, with no contract.
-          </p>
-          <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
-            {allAccessIncludesList.map((item) => (
-              <li key={item} className="flex gap-3">
-                <span className="font-bold text-brand">✓</span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-          <CheckoutButton
-            slug={ALL_ACCESS_SLUG}
-            label="Go All-Access"
-            className="mt-8 w-full rounded-ap bg-brand px-6 py-3.5 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-          />
-          <p className="mt-4 text-xs text-ink-faint">
-            Secure checkout via Stripe · cancel from your settings anytime
-          </p>
-        </article>
-
-        {/* Label */}
-        <article className="flex h-full flex-col rounded-ap border border-line bg-card p-8 shadow-ap">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
-            Label · build your own label
-          </p>
-          <h2 className="mt-4 font-display text-2xl font-bold text-ink">
-            Label
-          </h2>
-          <p className="mt-4 font-display text-5xl font-bold text-ink">
-            {labelPrice}
-            <span className="text-xl font-semibold text-ink-soft">
-              /mo per artist
-            </span>
-          </p>
-          <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            For indie labels, management companies, and producers running
-            multiple artists.
-          </p>
-          <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
-            {LABEL_INCLUDES.map((item) => (
-              <li key={item} className="flex gap-3">
-                <span className="font-bold text-brand">✓</span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-          <CheckoutButton
-            slug={LABEL_SLUG}
-            label="Start your label"
-            className="mt-8 w-full rounded-ap bg-ink px-6 py-3.5 font-semibold text-bg transition-colors hover:bg-brand"
-          />
-          <p className="mt-4 text-xs text-ink-faint">
-            First seat included · add artists from your roster dashboard
-          </p>
-        </article>
-      </section>
-
-      {/* Directory one-time download — alongside subscriptions */}
-      <section className="mt-10">
-        <article className="flex flex-col gap-6 rounded-ap border border-line bg-card p-8 shadow-ap sm:flex-row sm:items-center sm:justify-between">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
-              One-time · no subscription
-            </p>
-            <h2 className="mt-2 font-display text-2xl font-bold text-ink">
-              Directory download — {directoryPrice} once
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-              Full verified contact export of the industry directory (CSV).
-              Unlock contacts and bulk export without All-Access — or get the
-              same access included with All-Access.
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
-            <CheckoutButton
-              slug={DIRECTORY_DOWNLOAD_SLUG}
-              label={`Buy directory download · ${directoryPrice}`}
-              className="rounded-ap bg-ink px-6 py-3.5 font-semibold text-bg transition-colors hover:bg-brand"
-            />
-            <p className="text-xs text-ink-faint sm:text-right">
-              Or unlock with{" "}
-              <Link href="#pricing-all-access" className="font-semibold text-brand hover:underline">
-                All-Access
-              </Link>{" "}
-              on the All-Access plan
-            </p>
-          </div>
-        </article>
-      </section>
-
-      {/* (b) Artist Shop skills — free for members */}
-      <section className="mt-16">
-        <SectionHeading
-          eyebrow="Artist Shop skills"
-          title="Every skill free for members."
-          sub={`All ${MARKETPLACE_SKILL_COUNT} Artist Shop skills are free for signed-in members — no per-skill purchase, no preview limits. Sign in and run them from your workspace.`}
-          align="center"
-          className="mb-10"
-        />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {oneTimeProducts.map((p) => (
-            <article
-              key={p.slug}
-              className="flex h-full flex-col rounded-ap border border-line bg-card p-6 shadow-ap"
-            >
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
-                {p.group}
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">
+                Pro Indie
               </p>
-              <h3 className="mt-2 font-display text-xl font-bold text-ink">
-                {p.name}
-              </h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">
-                {p.blurb}
-              </p>
-              <div className="mt-5 flex items-center justify-between border-t border-line pt-4">
-                <span className="font-display text-2xl font-bold text-ink">
-                  Free
-                </span>
-                <Link
-                  href={`/services/${p.slug}`}
-                  className="rounded-ap bg-ink px-4 py-2 text-sm font-semibold text-bg transition-colors hover:bg-brand"
-                >
-                  Run it free
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* Artispreneur vs Generic ChatGPT Matrix */}
-      <div className="mt-16">
-        <VsChatGptMatrix />
-      </div>
-
-      {/* FAQ strip */}
-      <section className="mt-16">
-        <SectionHeading
-          eyebrow="Questions"
-          title="The fine print, in plain English."
-          align="center"
-          className="mb-10"
-        />
-        <div className="grid gap-5 md:grid-cols-2">
-          {FAQS.map((f) => (
-            <div
-              key={f.q}
-              className="rounded-ap border border-line bg-card p-6 shadow-ap"
-            >
-              <h3 className="font-display text-lg font-bold text-ink">{f.q}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{f.a}</p>
+              <span className="rounded-full bg-brand px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+                Most popular
+              </span>
             </div>
-          ))}
+            <h2 className="mt-3 font-display text-2xl font-bold text-ink">
+              All-Access Agent
+            </h2>
+            <p className="mt-3 font-display text-5xl font-bold text-ink">
+              {allAccessPrice}
+              <span className="text-lg font-medium text-ink-soft"> / month</span>
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+              The full AI music business operating system: all 7 teams, every skill, and directory CSV access.
+            </p>
+            <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
+              {allAccessIncludesList.map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-brand" weight="fill" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <CheckoutButton
+              slug={ALL_ACCESS_SLUG}
+              label="Go All-Access"
+              className="mt-8 w-full rounded-full bg-brand px-6 py-3.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+            />
+            <p className="mt-3 text-center text-xs text-ink-faint">
+              Cancel anytime via Stripe Customer Portal
+            </p>
+          </article>
+
+          {/* Label / Enterprise */}
+          <article className="flex h-full flex-col rounded-[24px] border border-line bg-parchment p-8 shadow-ap">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-gold-ink">
+              Enterprise &amp; Agency
+            </p>
+            <h2 className="mt-3 font-display text-2xl font-bold text-ink">
+              Label Roster
+            </h2>
+            <p className="mt-3 font-display text-5xl font-bold text-ink">
+              {labelPrice}
+              <span className="text-lg font-medium text-ink-soft"> / mo / artist</span>
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+              For independent labels, management companies, and agencies running multiple artists.
+            </p>
+            <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
+              {LABEL_INCLUDES.map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-ink" weight="fill" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <CheckoutButton
+              slug={LABEL_SLUG}
+              label="Start your label"
+              className="mt-8 w-full rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-black"
+            />
+            <p className="mt-3 text-center text-xs text-ink-faint">
+              First seat included, scale seats anytime
+            </p>
+          </article>
+        </section>
+
+        {/* Directory one-time download */}
+        <section className="mt-10">
+          <article className="flex flex-col gap-6 rounded-[22px] border border-line bg-muted/35 p-7 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">
+                One-time · No subscription
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-bold text-ink">
+                Directory download ({directoryPrice} once)
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                Full verified contact export of the industry directory (CSV). Unlock contacts and bulk export without a monthly subscription.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
+              <CheckoutButton
+                slug={DIRECTORY_DOWNLOAD_SLUG}
+                label={`Buy directory download · ${directoryPrice}`}
+                className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand"
+              />
+              <p className="text-xs text-ink-faint sm:text-right">
+                Or included with{" "}
+                <Link href="#pricing-all-access" className="font-semibold text-brand hover:underline">
+                  All-Access
+                </Link>
+              </p>
+            </div>
+          </article>
+        </section>
+
+        {/* Plan Comparison Table */}
+        <section className="mt-20">
+          <div className="mx-auto max-w-2xl text-center">
+            <h2 className="font-display text-3xl font-bold text-ink sm:text-4xl">
+              Find the plan that fits.
+            </h2>
+          </div>
+
+          <div className="mt-8 overflow-x-auto rounded-2xl border border-line bg-white">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-line bg-muted/40 text-xs font-bold uppercase tracking-[0.1em] text-ink-faint">
+                  <th className="px-5 py-4">Capability</th>
+                  <th className="px-5 py-4">Starter ($0)</th>
+                  <th className="px-5 py-4 text-brand">All-Access ({allAccessPrice})</th>
+                  <th className="px-5 py-4">Label ({labelPrice}/seat)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line">
+                {COMPARE_ROWS.map((row) => (
+                  <tr key={row.feature} className="hover:bg-muted/20">
+                    <td className="px-5 py-3.5 font-medium text-ink">{row.feature}</td>
+                    {[row.free, row.pro, row.enterprise].map((val, idx) => (
+                      <td key={idx} className="px-5 py-3.5 text-ink-soft">
+                        {val === true ? (
+                          <CheckCircle className="h-4 w-4 text-success" weight="fill" />
+                        ) : val === false ? (
+                          <Minus className="h-4 w-4 text-ink-faint" />
+                        ) : (
+                          <span className="text-xs font-semibold text-ink">{val}</span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* Artist Shop Skills */}
+        <section className="mt-20">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <h2 className="font-display text-3xl font-bold text-ink sm:text-4xl">
+              {MARKETPLACE_SKILL_COUNT} Artist Shop skills, free for members.
+            </h2>
+            <p className="mt-3 text-base text-ink-soft">
+              Sign in and run any skill directly in your workspace or Master ROSTR Console.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {oneTimeProducts.slice(0, 9).map((p) => (
+              <article
+                key={p.slug}
+                className="flex h-full flex-col justify-between rounded-2xl border border-line bg-white p-6 shadow-ap"
+              >
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">
+                    {p.group}
+                  </p>
+                  <h3 className="mt-2 font-display text-xl font-bold text-ink">{p.name}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-soft">{p.blurb}</p>
+                </div>
+                <div className="mt-5 flex items-center justify-between border-t border-line pt-4">
+                  <span className="font-display text-xl font-bold text-ink">Free</span>
+                  <Link
+                    href={`/services/${p.slug}`}
+                    className="rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand"
+                  >
+                    Run skill
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+          <div className="mt-6 text-center">
+            <Link href="/services" className="text-sm font-bold text-brand hover:underline">
+              View all {MARKETPLACE_SKILL_COUNT} skills
+            </Link>
+          </div>
+        </section>
+
+        <div className="mt-20">
+          <VsChatGptMatrix />
         </div>
-        <p className="mt-8 text-center text-sm text-ink-soft">
-          The full legal versions:{" "}
-          <Link href="/legal/terms" className="font-semibold text-brand hover:underline">
-            Terms of Sale
-          </Link>
-          {" · "}
-          <Link href="/legal/refunds" className="font-semibold text-brand hover:underline">
-            Refund Policy
-          </Link>
-          {" · "}
-          <Link href="/legal/privacy" className="font-semibold text-brand hover:underline">
-            Privacy Policy
-          </Link>
-        </p>
-      </section>
+
+        {/* FAQ */}
+        <section className="mt-20">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <h2 className="font-display text-3xl font-bold text-ink sm:text-4xl">
+              Questions, answered.
+            </h2>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            {FAQS.map((f) => (
+              <div key={f.q} className="rounded-2xl border border-line bg-muted/30 p-6">
+                <h3 className="font-display text-lg font-bold text-ink">{f.q}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{f.a}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-8 text-center text-xs text-ink-soft">
+            Legal policies:{" "}
+            <Link href="/legal/terms" className="font-semibold text-brand hover:underline">
+              Terms of Sale
+            </Link>
+            {" · "}
+            <Link href="/legal/refunds" className="font-semibold text-brand hover:underline">
+              Refund Policy
+            </Link>
+            {" · "}
+            <Link href="/legal/privacy" className="font-semibold text-brand hover:underline">
+              Privacy Policy
+            </Link>
+          </p>
+        </section>
+      </div>
     </div>
   );
 }

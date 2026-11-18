@@ -4,6 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:ollama": "AI_PROVIDER=ollama next dev",
+    "use:local": "claude-mode local",
+    "use:cloud": "claude-mode cloud",
     "prebuild": "tsx scripts/build-agents.ts",
     "build": "next build",
     "start": "next start",
@@ -24,7 +27,15 @@
     "epk:preview": "tsx scripts/build-epk-preview.ts",
     "epk:build": "tsx scripts/build-epk-kit.ts",
     "epk:pat-dia": "tsx scripts/build-epk-kit.ts content/epk/pat-dia/intake.json content/epk/pat-dia/build --web-assets=/epk-showcase/pat-dia && mkdir -p public/epk-showcase/pat-dia public/epk-showcase/pdf && cp content/epk/pat-dia/*.jpg public/epk-showcase/pat-dia/ && cp content/epk/pat-dia/build/pat-dia_epk.web.html public/epk-showcase/pat-dia.html && cp content/epk/pat-dia/build/*.pdf public/epk-showcase/pdf/",
-    "test:ledger-sql": "bash tests/harness/ledger-sql.test.sh"
+    "test:ledger-sql": "bash tests/harness/ledger-sql.test.sh",
+    "rostr:agent": "tsx scripts/master-rostr.ts",
+    "rostr:plan": "tsx scripts/master-rostr.ts plan",
+    "rostr:pop": "tsx scripts/master-rostr.ts pop",
+    "rostr:mcp": "tsx scripts/master-rostr.ts mcp",
+    "rostr:ui": "tsx scripts/master-rostr.ts ui",
+    "test:rostr": "tsx --test tests/rostr-testing-agent.test.ts",
+    "test:paid-byok": "tsx --test tests/paid-project-and-byok.test.ts",
+    "qa:backend": "tsx scripts/run-backend-qa-agent.ts"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.81",

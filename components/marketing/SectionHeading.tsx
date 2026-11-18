@@ -20,18 +20,18 @@ export function SectionHeading({
       className={cn(
         "max-w-2xl",
         align === "center" && "mx-auto text-center",
-        className
+        className,
       )}
     >
       {eyebrow && (
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">
           {eyebrow}
         </p>
       )}
-      <h2 className="mt-2 font-display text-3xl font-bold leading-tight text-ink sm:text-4xl">
+      <h2 className="mt-2 font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">
         {title}
       </h2>
-      {sub && <p className="mt-3 text-lg text-ink-soft">{sub}</p>}
+      {sub && <p className="mt-3 text-base leading-relaxed text-ink-soft sm:text-lg">{sub}</p>}
     </div>
   );
 }

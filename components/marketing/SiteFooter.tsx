@@ -8,34 +8,38 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
   {
     heading: "Platform",
     links: [
-      { label: "How it works", href: "/#how" },
-      { label: "Tools", href: "/services" },
+      { label: "Product overview", href: "/product" },
+      { label: "Skills & services", href: "/services" },
       { label: "Contract templates", href: "/contracts" },
+      { label: "Get Official setup", href: "/official" },
       { label: "Pricing", href: "/pricing" },
-      { label: "For managers & labels", href: "/for-managers" },
     ],
   },
   {
-    heading: "Learn",
+    heading: "Solutions",
+    links: [
+      { label: "Independent artists", href: "/solutions" },
+      { label: "Enterprise & labels", href: "/solutions#enterprise" },
+      { label: "Managers & rosters", href: "/for-managers" },
+      { label: "Start your label", href: "/label" },
+      { label: "Start under $100", href: "/start" },
+    ],
+  },
+  {
+    heading: "Resources",
     links: [
       { label: "Academy", href: "/academy" },
-      { label: "Free business package", href: "/free" },
-      { label: "Start your label", href: "/label" },
-      { label: "Business audit", href: "/audit" },
-      { label: "Start for under $100", href: "/start" },
-    ],
-  },
-  {
-    heading: "Connect",
-    links: [
       { label: "Industry directory", href: "/directory" },
+      { label: "Prompt library", href: "/prompts" },
+      { label: "Free business package", href: "/free" },
       ...(ARTIST_DIRECTORY_LISTED ? [{ label: "Artists", href: "/artists" }] : []),
-      { label: "Contact", href: `mailto:${CONTACT_EMAIL}` },
     ],
   },
   {
-    heading: "Legal",
+    heading: "Company & Legal",
     links: [
+      { label: "About Artispreneur", href: "/about" },
+      { label: "Security & trust", href: "/about#security" },
       { label: "Terms", href: "/legal/terms" },
       { label: "Privacy", href: "/legal/privacy" },
       { label: "Refunds", href: "/legal/refunds" },
@@ -45,23 +49,30 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
 
 export function SiteFooter() {
   return (
-    <footer className="bg-[#141414] text-[#d9d4c9]">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.5fr_repeat(4,1fr)]">
+    <footer className="border-t border-line bg-white text-ink">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.5fr_repeat(4,1fr)] lg:px-8">
         <div>
-          <BrandLockup tone="dark" size={40} />
-          <p className="mt-4 font-display text-2xl italic text-gold">{TAGLINE}</p>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#b9b3a6]">
-            Your music career, organized in one place. Contracts, press kits, lessons and contacts for independent
-            artists.
+          <BrandLockup tone="light" size={38} />
+          <p className="mt-4 font-display text-xl italic font-semibold leading-[1.1] pb-1 text-brand">
+            {TAGLINE}
+          </p>
+          <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-soft">
+            The AI operating system for independent artists, producers, managers, and modern music labels.
           </p>
         </div>
+
         {COLUMNS.map((col) => (
           <div key={col.heading}>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#8f897c]">{col.heading}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-faint">
+              {col.heading}
+            </p>
             <ul className="mt-4 space-y-2.5">
               {col.links.map((l) => (
                 <li key={l.label}>
-                  <Link href={l.href} className="text-sm text-[#d9d4c9] transition-colors hover:text-gold">
+                  <Link
+                    href={l.href}
+                    className="text-sm text-ink-soft transition-colors hover:text-brand"
+                  >
                     {l.label}
                   </Link>
                 </li>
@@ -70,10 +81,13 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="border-t border-[rgba(255,255,255,0.08)]">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs text-[#8f897c] sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© {new Date().getFullYear()} Artispreneur, Inc. {TAGLINE}</p>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-gold">
+
+      <div className="border-t border-line bg-muted/40">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs text-ink-faint sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <p>
+            © {new Date().getFullYear()} Artispreneur, Inc. {TAGLINE}
+          </p>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-ink-soft hover:text-brand">
             {CONTACT_EMAIL}
           </a>
         </div>

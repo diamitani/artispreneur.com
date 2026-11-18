@@ -17,11 +17,15 @@ export function auditReadiness(state: {
   hasApiKeys: boolean;
   hasCoreJob: boolean;
   placeholdersPresent: boolean;
+  isLocalOllama?: boolean;
 }): ReadinessAudit {
   const missing: string[] = [];
   const blockers: string[] = [];
 
-  if (!state.hasApiKeys) blockers.push("Missing AI Gateway or Provider API Keys");
+  const localOllama = state.isLocalOllama || process.env.AI_PROVIDER === "ollama";
+  if (!state.hasApiKeys && !localOllama) {
+    blockers.push("Missing AI Gateway or Provider API Keys (Set AI_PROVIDER=ollama for local offline mode)");
+  }
   if (!state.hasAuth) missing.push("Auth / Session identity not configured");
   if (!state.hasDb) missing.push("Persistent state storage not configured");
   if (!state.hasCoreJob) blockers.push("Core job / foundational loop not implemented");
@@ -40,14 +44,26 @@ export function auditReadiness(state: {
 }
 
 /**
- * Route user goal using Jev Typed Evaluator
+ * Route user goal using Jev Typed Evaluator (Cloud Gateway or Local Heuristic Engine)
  */
 export async function routeWithJev(
   goal: string,
   availableSkills: Array<{ id: string; name: string; description: string }>
 ) {
+  // If Gateway key is missing, execute high-speed local intent matching
   if (!process.env.AI_GATEWAY_API_KEY) {
-    return { status: "fallback", selectedSkill: availableSkills[0]?.id ?? "default" };
+    const lower = goal.toLowerCase();
+    const matched = availableSkills.find(
+      (s) =>
+        lower.includes(s.id.toLowerCase()) ||
+        lower.includes(s.name.toLowerCase()) ||
+        s.description.toLowerCase().split(" ").some((w) => w.length > 4 && lower.includes(w))
+    );
+    return {
+      status: "selected",
+      selectedSkill: matched ? matched.id : availableSkills[0]?.id ?? "default",
+      needsClarification: goal.trim().length < 5,
+    };
   }
 
   const gateway = createGateway({ apiKey: process.env.AI_GATEWAY_API_KEY });

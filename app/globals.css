@@ -69,7 +69,7 @@
   --ap-transition-base: 200ms ease;
   --ap-transition-slow: 350ms ease;
   --ap-font-display: var(--font-display), "Playfair Display", Georgia, serif;
-  --ap-font-sans: var(--font-sans), "Inter", Arial, ui-sans-serif, system-ui, sans-serif;
+  --ap-font-sans: var(--font-sans), "Plus Jakarta Sans", "Inter", Arial, ui-sans-serif, system-ui, sans-serif;
 }
 
 @tailwind base;
@@ -180,67 +180,6 @@ html { scroll-behavior: smooth; }
   outline: 2px solid var(--ap-brand);
   outline-offset: 2px;
   border-radius: 4px;
-}
-
-/* Homepage console demo (components/marketing/ConsoleDemo.tsx). */
-@keyframes ap-step-progress {
-  from { width: 0%; }
-  to { width: 100%; }
-}
-.ap-kinetic > span { display: block; }
-.ap-kinetic > span + span { display: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .ap-kinetic > span { position: absolute; inset: 0; opacity: 0; animation: ap-kinetic-word 3.2s ease-in-out infinite; }
-  .ap-kinetic > span + span { display: block; animation-delay: 1.6s; }
-  .ap-kinetic { height: 1.4em; }
-  .ap-kinetic-bar { animation: ap-kinetic-bar 3.2s linear infinite; }
-}
-@keyframes ap-kinetic-word {
-  0% { opacity: 0; transform: translateY(40%); }
-  10%, 42% { opacity: 1; transform: none; }
-  50%, 100% { opacity: 0; transform: translateY(-20%); }
-}
-@keyframes ap-kinetic-bar {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-/* Rolling Skills Grid infinite marquee */
-@keyframes ap-marquee-left {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-@keyframes ap-marquee-right {
-  0% { transform: translateX(-50%); }
-  100% { transform: translateX(0); }
-}
-
-.animate-marquee-left {
-  display: flex;
-  width: max-content;
-  animation: ap-marquee-left 50s linear infinite;
-}
-
-.animate-marquee-right {
-  display: flex;
-  width: max-content;
-  animation: ap-marquee-right 55s linear infinite;
-}
-
-.animate-marquee-left:hover,
-.animate-marquee-right:hover {
-  animation-play-state: paused;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee-left,
-  .animate-marquee-right {
-    animation: none !important;
-    transform: none !important;
-    width: 100% !important;
-    overflow-x: auto !important;
-  }
 }
 
 

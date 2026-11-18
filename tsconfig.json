@@ -31,6 +31,8 @@
     "artispreneur-music-contract-skill",
     "agents/agents",
     "artispreneur-epk-agent",
-    "paperclip-master"
+    "paperclip-master",
+    "OpenMontage",
+    "template-rostr-agent-harness"
   ]
 }

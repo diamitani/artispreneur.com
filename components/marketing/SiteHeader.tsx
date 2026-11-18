@@ -6,22 +6,18 @@ import { List, X } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { BrandLockup } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
-import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 
-/** Public navigation (IA v2). Mirrors the app's sections in public terms. */
-const ALL_NAV = [
-  { label: "How it works", href: "/#how" },
-  { label: "Get Official", href: "/official" },
-  { label: "Tools", href: "/services" },
-  { label: "Contracts", href: "/contracts" },
-  { label: "Prompts", href: "/prompts" },
-  { label: "Artists", href: "/artists" },
-  { label: "Directory", href: "/directory" },
+/**
+ * Avvyren-aligned Artispreneur navigation: single-line, <= 72px height,
+ * connecting Product, Solutions (Indie + Enterprise), Academy, Pricing, and About.
+ */
+const PRIMARY_NAV = [
+  { label: "Product", href: "/product" },
+  { label: "Solutions", href: "/solutions" },
   { label: "Academy", href: "/academy" },
   { label: "Pricing", href: "/pricing" },
+  { label: "About", href: "/about" },
 ];
-
-const NAV = ALL_NAV.filter((item) => ARTIST_DIRECTORY_LISTED || item.href !== "/artists");
 
 export function SiteHeader() {
   const pathname = usePathname() ?? "/";
@@ -31,8 +27,14 @@ export function SiteHeader() {
 
   useEffect(() => {
     let active = true;
-    void fetch("/api/intake", { cache: "no-store" }).then(r => { if (active) setSignedIn(r.ok); }).catch(() => {});
-    return () => { active = false; };
+    void fetch("/api/intake", { cache: "no-store" })
+      .then((r) => {
+        if (active) setSignedIn(r.ok);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -53,22 +55,25 @@ export function SiteHeader() {
     <header
       className={cn(
         "sticky top-0 z-50 border-b transition-colors duration-200",
-        scrolled || menuOpen ? "border-line bg-[rgba(255,255,255,0.94)] backdrop-blur" : "border-transparent bg-bg",
+        scrolled || menuOpen
+          ? "border-line bg-white/95 backdrop-blur-md"
+          : "border-transparent bg-white/85 backdrop-blur-sm",
       )}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <BrandLockup size={34} />
+
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
-          {NAV.map((item) => {
-            const on = item.href !== "/#how" && pathname.startsWith(item.href);
+          {PRIMARY_NAV.map((item) => {
+            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                aria-current={on ? "page" : undefined}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-full px-3 py-2 text-sm font-medium transition-colors",
-                  on ? "text-brand" : "text-ink-soft hover:text-ink",
+                  "whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
+                  active ? "bg-muted text-brand font-semibold" : "text-ink-soft hover:bg-muted/70 hover:text-ink",
                 )}
               >
                 {item.label}
@@ -76,15 +81,25 @@ export function SiteHeader() {
             );
           })}
         </nav>
-        <div className="flex items-center gap-2">
-          <Link href={signedIn ? "/app/home" : "/login"} className="hidden rounded-full px-3 py-2 text-sm font-semibold text-ink-soft transition-colors hover:text-ink md:inline">
-            {signedIn ? "My workspace" : "Log in"}
+
+        <div className="flex items-center gap-2.5">
+          <Link
+            href={signedIn ? "/app/home" : "/login"}
+            className="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-ink md:inline-flex"
+          >
+            {signedIn ? "Workspace" : "Log in"}
           </Link>
           <Link
-            href={signedIn ? "/app/home" : "/intake"}
-            className="inline-flex h-10 items-center rounded-[10px] bg-brand px-4 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+            href="/solutions#enterprise"
+            className="hidden whitespace-nowrap rounded-full border border-line bg-muted/60 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink/30 hover:bg-muted sm:inline-flex"
           >
-            {signedIn ? "Open workspace" : "Start free"}
+            Enterprise
+          </Link>
+          <Link
+            href={signedIn ? "/app/rostr" : "/intake"}
+            className="inline-flex h-10 items-center whitespace-nowrap rounded-full bg-brand px-5 text-sm font-semibold text-white shadow-ap transition-all hover:bg-brand-deep active:scale-[0.98]"
+          >
+            {signedIn ? "Open ROSTR" : "Get started"}
           </Link>
           <button
             type="button"
@@ -98,19 +113,38 @@ export function SiteHeader() {
           </button>
         </div>
       </div>
+
       {menuOpen && (
-        <nav id="mobile-primary-navigation" className="border-t border-line bg-card px-4 pb-5 pt-2 lg:hidden" aria-label="Mobile primary">
-          <ul className="mx-auto grid max-w-6xl">
-            {NAV.map((item) => (
+        <nav
+          id="mobile-primary-navigation"
+          className="border-t border-line bg-white px-4 pb-6 pt-3 lg:hidden"
+          aria-label="Mobile primary"
+        >
+          <ul className="mx-auto grid max-w-7xl divide-y divide-line">
+            {PRIMARY_NAV.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="block border-b border-line py-3.5 font-display text-lg font-semibold text-ink">
+                <Link
+                  href={item.href}
+                  className="block py-3.5 text-base font-semibold text-ink transition-colors hover:text-brand"
+                >
                   {item.label}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href={signedIn ? "/app/home" : "/login"} className="block py-3.5 text-sm font-semibold text-ink-soft">
-                {signedIn ? "My workspace" : "Log in"}
+              <Link
+                href="/solutions#enterprise"
+                className="block py-3.5 text-base font-semibold text-ink transition-colors hover:text-brand"
+              >
+                Enterprise & Labels
+              </Link>
+            </li>
+            <li>
+              <Link
+                href={signedIn ? "/app/home" : "/login"}
+                className="block py-3.5 text-sm font-semibold text-ink-soft"
+              >
+                {signedIn ? "Open Workspace" : "Log in"}
               </Link>
             </li>
           </ul>
