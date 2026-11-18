@@ -63,6 +63,8 @@ function compactRow(
     url: r.url,
     description: desc,
     verified: r.verified,
+    verification_status: r.verification_status ?? "unchecked",
+    verification_note: r.verified ? "Verify current identity and details on the source website before outreach." : "Unverified imported lead. Name, location and URL may not match. Verify identity on the website before recommending or contacting.",
   };
   if (contacts) {
     row.contact_email = r.contact_email ?? null;
@@ -113,6 +115,7 @@ export function createDirectorySearchTool(ctx: ChatToolContext) {
       );
       return {
         total_matches: page.total,
+        data_quality_notice: "Imported directory leads are not independently verified unless explicitly marked. Unchecked rows can have mismatched names, locations or URLs. Use fetch_web_page to verify identity before recommending outreach. Never call a directory URL a verified source simply because it is listed.",
         tier: ctx.contacts ? "paid" : "public",
         note: ctx.contacts
           ? "Contact details included — All-Access unlock."

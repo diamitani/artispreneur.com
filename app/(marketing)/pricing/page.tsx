@@ -19,7 +19,7 @@ import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
 export const metadata = {
   title: "Pricing · Free, All-Access & Enterprise Label",
   description:
-    "Simple pricing: start free, go All-Access at $9.99/month (cancel anytime), or run your roster on Label & Enterprise at $99/mo per artist seat.",
+    "Simple pricing: start free, go All-Access at $20/month (cancel anytime), or run your roster on Label & Enterprise at $25/mo per artist seat (planned).",
 };
 
 function allAccessIncludes(courseCount: number) {
@@ -38,7 +38,7 @@ const LABEL_INCLUDES = [
   "Isolated per-artist backend workspaces with Postgres RLS",
   "Custom ROSTR skill registration across your roster",
   "Team seats, manager roles, and consolidated royalty governance",
-  "$99/mo per artist seat, add or remove artists anytime",
+  "$25/mo per artist seat (planned), add or remove artists anytime",
 ];
 
 const COMPARE_ROWS: Array<{
@@ -52,7 +52,7 @@ const COMPARE_ROWS: Array<{
   { feature: "ROSTR skills & activation", free: "1 preview / skill", pro: "Unlimited", enterprise: "Unlimited + Custom" },
   { feature: "7 Specialist AI Teams & Artie", free: "Limited", pro: "Full 5x budget", enterprise: "Full + Edge DO" },
   { feature: "Industry directory CSV export", free: false, pro: true, enterprise: true },
-  { feature: "Composio OAuth app actions", free: "Read only", pro: "Read + Approvals", enterprise: "Team Approvals" },
+  { feature: "Composio OAuth app actions", free: "Connect apps", pro: "Read + Approvals", enterprise: "Planned" },
   { feature: "Multi-artist roster seats & RBAC", free: false, pro: false, enterprise: true },
 ];
 
@@ -71,15 +71,15 @@ const FAQS = [
   },
   {
     q: "How does Label & Enterprise per-artist billing work?",
-    a: "Label is $99/month per artist seat. Invite or provision workspaces from your dashboard. Adding or removing seats updates your Stripe subscription automatically.",
+    a: "Label is planned at $25/month per artist seat and is waitlist-only. Seat billing is not active yet.",
   },
   {
     q: "Can I cancel All-Access anytime?",
-    a: "Yes. All-Access is $9.99 a month with no contract. Cancel from settings and your saved Vault work stays safe in your workspace.",
+    a: "Yes. All-Access is $20 a month with no contract. Cancel from settings and your saved Vault work stays safe in your workspace.",
   },
   {
     q: "Can I buy just the directory export?",
-    a: "Yes. Directory download is a one-time purchase for full verified contact CSV export without a subscription.",
+    a: "Yes. Directory download is a one-time purchase for full contact CSV export without a subscription.",
   },
 ];
 
@@ -100,7 +100,7 @@ export default function PricingPage() {
             Simple pricing for music entrepreneurs.
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
-            Start free. Upgrade to All-Access when you are ready to move faster, or run your roster on Label &amp; Enterprise.
+            Start free. Upgrade to All-Access when you are ready to move faster, or join the waitlist for Label &amp; Enterprise.
           </p>
           <p className="mt-3 text-xs text-ink-faint">
             Guided Business Registration on{" "}
@@ -217,11 +217,11 @@ export default function PricingPage() {
             </ul>
             <CheckoutButton
               slug={LABEL_SLUG}
-              label="Start your label"
+              label="Join the Label waitlist"
               className="mt-8 w-full rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-black"
             />
             <p className="mt-3 text-center text-xs text-ink-faint">
-              First seat included, scale seats anytime
+              Planned pricing. Label billing is not active.
             </p>
           </article>
         </section>
@@ -237,7 +237,7 @@ export default function PricingPage() {
                 Directory download ({directoryPrice} once)
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                Full verified contact export of the industry directory (CSV). Unlock contacts and bulk export without a monthly subscription.
+                Full contact export of the industry directory (CSV). Unlock contacts and bulk export without a monthly subscription.
               </p>
             </div>
             <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">

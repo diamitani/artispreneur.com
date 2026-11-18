@@ -329,10 +329,10 @@ export function HeroCommandConsole({
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div className="rounded-xl border border-line bg-muted/40 p-4">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-faint">
-                      Activated skills
+                      Available skills
                     </p>
                     <p className="mt-1.5 font-display text-3xl font-bold text-ink">{skillCount}</p>
-                    <p className="mt-1 text-xs text-success font-medium">ROSTR Runtime live</p>
+                    <p className="mt-1 text-xs text-success font-medium">Tools for your workspace</p>
                   </div>
                   <div className="rounded-xl border border-line bg-muted/40 p-4">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-faint">
@@ -343,10 +343,10 @@ export function HeroCommandConsole({
                   </div>
                   <div className="rounded-xl border border-line bg-muted/40 p-4">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-faint">
-                      Split integrity
+                      Split tracking
                     </p>
-                    <p className="mt-1.5 font-display text-3xl font-bold text-brand">100.0%</p>
-                    <p className="mt-1 text-xs text-ink-soft">Dual-pool rights check</p>
+                    <p className="mt-1.5 font-display text-3xl font-bold text-brand">2 pools</p>
+                    <p className="mt-1 text-xs text-ink-soft">Master and composition</p>
                   </div>
                 </div>
 
@@ -359,9 +359,9 @@ export function HeroCommandConsole({
                   </div>
                   <div className="mt-3 space-y-2.5">
                     {[
-                      { label: "Complete artist record & brand story", status: "Saved to Vault", done: true },
-                      { label: "Register works with ASCAP / BMI & claim royalties", status: "ROSTR Skill Ready", done: true },
-                      { label: "Build a booking EPK for review", status: "One click", done: false },
+                      { label: "Complete artist record & brand story", status: "Build your profile", done: false },
+                      { label: "Register works with ASCAP / BMI & claim royalties", status: "Guided checklist", done: false },
+                      { label: "Build a booking EPK for review", status: "Create a draft", done: false },
                     ].map((row) => (
                       <div
                         key={row.label}

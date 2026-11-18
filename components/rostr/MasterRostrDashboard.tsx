@@ -354,7 +354,11 @@ export function MasterRostrDashboard({
         }),
       });
 
-      const responseText = await res.text();
+      let responseText = await res.text();
+      if (!res.ok) {
+        try { responseText = JSON.parse(responseText).error || "The request failed. Nothing was completed."; }
+        catch { responseText = "The request failed. Nothing was completed."; }
+      }
       const truthNotice =
         res.headers.get("x-rostr-truth-severity") === "operational_requires_verification"
           ? "Calibrated Truth Guard: Operational email or venue data detected. Grounded via verification."
@@ -364,7 +368,7 @@ export function MasterRostrDashboard({
         ...prev,
         {
           role: "assistant",
-          content: responseText || "Workflow executed cleanly.",
+          content: responseText || "No answer was returned. The workflow is not confirmed complete.",
           notice: truthNotice,
         },
       ]);

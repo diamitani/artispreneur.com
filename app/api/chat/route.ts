@@ -1,3 +1,4 @@
+import { createResearchTools } from "./research-tools";
 import { finalAnswerStep } from "@/lib/agent/final-step";
 import { buildUserMcpTools, userMcpToolsEnabled } from "@/lib/mcp-client/tools";
 import { createRoyaltiesPlanTool, ROYALTIES_PLAN_TOOL_NAME } from "./royalties-tool";
@@ -144,6 +145,7 @@ function costFreeTools(ctx: {
   const desk = ctx.desk ?? undefined;
   const gate = ctx.skillGate ?? undefined;
   return {
+    ...createResearchTools({ desk: ctx.desk, userId: ctx.userId, sb: ctx.files.sb }),
     ...(ctx.toolCtx ? { [DIRECTORY_TOOL_NAME]: createDirectorySearchTool(ctx.toolCtx) } : {}),
     [DOCUMENT_TOOL_NAME]: createDocumentTool(desk, gate, { costFree: true }),
     [EPK_VARIANT_TOOL_NAME]: createEpkVariantTool(),
@@ -641,6 +643,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       ? await buildUserMcpTools(createServiceClient(), user.id).catch(() => ({}))
       : {};
     const tools = {
+      ...createResearchTools({ desk, userId: user.id, sb: fileCtx.sb }),
       ...userMcpTools,
       ...(toolCtx ? { [DIRECTORY_TOOL_NAME]: createDirectorySearchTool(toolCtx) } : {}),
       // Document creation always available: this is how services deliver.
@@ -776,8 +779,9 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       telemetry: { functionId: deskKind, isEnabled: !onOwnKey && !isFreeTier },
       onError: async ({ error }) => {
         console.error("[api/chat] stream error:", JSON.stringify({ route: freeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: modelId, message: (error instanceof Error ? error.message : String(error)).slice(0, 400), cause: String((error as { cause?: unknown } | null)?.cause ?? "").slice(0, 200) }));
-        streamFailed = true; /* Keep the token reservation when usage is unknown. */
-        await refundMessage();
+        // A free-provider retry can still recover. Only the terminal UI
+        // stream error marks this run failed and refunds the message.
+        if (!isFreeTier) { streamFailed = true; await refundMessage(); }
       },
       // Fired when the stream finishes; the AI SDK awaits this before closing
       // the response, so the rows land reliably.
