@@ -1,4 +1,5 @@
 "use client";
+import { FREE_PROVIDER_GUIDES } from "@/lib/ai/free-provider-guides";
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -14,7 +15,7 @@ type SavedKey = { provider: string; last4: string; model: string | null; updated
 const PROVIDERS: { id: string; label: string; blurb: string; keysUrl?: string }[] = [
   { id: "gemini", label: "Google Gemini (free)", blurb: "Free tier from Google AI Studio, no card required.", keysUrl: "https://aistudio.google.com/apikey" },
   { id: "openrouter", label: "OpenRouter (free models)", blurb: "One key, many free models marked :free.", keysUrl: "https://openrouter.ai/keys" },
-  { id: "groq", label: "Groq (free tier)", blurb: "Very fast free-tier inference.", keysUrl: "https://console.groq.com/keys" },
+  { id: "groq", label: "Groq (free tier)", blurb: "Free plan for testing; model and organization quotas apply.", keysUrl: "https://console.groq.com/keys" },
   { id: "together", label: "Together AI", blurb: "Open models, some free credits at signup.", keysUrl: "https://api.together.xyz/settings/api-keys" },
   { id: "mistral", label: "Mistral AI", blurb: "Free experiment tier available.", keysUrl: "https://console.mistral.ai/api-keys" },
   { id: "openai", label: "OpenAI", blurb: "Your own OpenAI API balance.", keysUrl: "https://platform.openai.com/api-keys" },
@@ -68,7 +69,7 @@ export function ByokKeysManager() {
         return;
       }
       setApiKey("");
-      setMessage(`Saved. Ask Artie now runs on your ${data.provider} key (…${data.last4}), subject to provider quota and charges. Gemini defaults to restricted non-sensitive mode.`);
+      setMessage(`Saved. Ask Artie now runs on your ${data.provider} key (…${data.last4}), subject to provider quota and charges. Free-provider keys use restricted non-sensitive mode.`);
       await load();
     } catch {
       setMessage("Could not save the key. Try again.");
@@ -131,6 +132,7 @@ export function ByokKeysManager() {
         </section>
       )}
 
+      <section className="grid gap-4 sm:grid-cols-2">{FREE_PROVIDER_GUIDES.map(guide => <article key={guide.id} className="rounded-ap border border-line bg-elevated p-5 shadow-ap"><h2 className="font-display text-lg">{guide.name}</h2><p className="mt-2 text-sm">{guide.summary}</p><p className="mt-2 text-xs text-ink-soft">Restricted non-sensitive mode. Provider quotas and privacy terms apply; no generation guarantee.</p><Link className="mt-3 inline-block text-sm underline" href={`/free-ai-key#${guide.id}`}>Setup, limits and privacy</Link><button className="ml-3 text-sm underline" onClick={() => { setProvider(guide.id); setConsent(false); setPaidPrivate(false); }}>Choose {guide.id}</button></article>)}</section>
       <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
         <h2 className="font-display text-lg">Saved keys</h2>
         {saved.length === 0 ? (
@@ -221,6 +223,7 @@ export function ByokKeysManager() {
         )}
         <div className="mt-4 space-y-3 rounded-ap border border-line p-4 text-sm">
           <p>Provider quotas and charges apply. Saving a key does not guarantee inference access. A models-list test does not generate an answer.</p>
+          {["groq", "openrouter", "mistral", "together"].includes(provider) && <p><strong>Restricted non-sensitive mode.</strong> Only your current message and public web tools are sent. No automatic history, profile, roadmap, saved memory, uploads or connected apps. Do not enter personal, sensitive or confidential content. Provider logging/training rules vary; review the guide and provider terms.</p>}
           {provider === "gemini" && <><p><strong>Restricted Gemini mode is the default.</strong> Only your current message and public web tools are sent. No previous chats, profile, roadmap, saved memory, uploads or connected apps. Do not type personal, sensitive or confidential information. Google unpaid inputs and outputs may be used for product improvement and human review. <a className="underline" href="https://aistudio.google.com/docs/terms">Google terms</a>.</p><label className="flex gap-2"><input type="checkbox" checked={eligible} onChange={e => setEligible(e.target.checked)} />I am 18+, in a supported region, and meet Google eligibility requirements. If serving users in the EEA, Switzerland or UK, I use paid services.</label><label className="flex gap-2"><input type="checkbox" checked={paidPrivate} onChange={e => setPaidPrivate(e.target.checked)} />Enable full artist context. I confirm this key uses a Google Cloud project with active billing and paid-service data terms, and authorize sending my chat history, profile, roadmap, saved memory and requested uploads to Google. Provider charges apply.</label></>}
           <label className="flex gap-2"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />I authorize sending request content to this provider and accept its data-use, quota and billing terms.</label>
         </div>

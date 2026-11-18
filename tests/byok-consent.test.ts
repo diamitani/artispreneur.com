@@ -22,3 +22,12 @@ test('restricted chat excludes history/uploads/account tools and fails closed on
  assert.match(api,/body.consent !== true/); assert.match(api,/body.googleEligible !== true/);
  assert.match(api,/body.paidPrivate === true \? "paid-private" : "restricted"/);
 });
+
+test('free-provider privacy defaults remain restricted even with generic paid consent', () => {
+ for (const provider of ['groq','openrouter','mistral','together']) {
+  assert.equal(restrictedGemini({ provider }),true);
+  assert.equal(restrictedGemini({ provider, contextMode:'paid-private' }),true);
+ }
+ const page=readFileSync('lib/ai/free-provider-guides.ts','utf8');
+ assert.match(page,/Organization-level/); assert.match(page,/50\/day/); assert.match(page,/downstream providers/);
+});

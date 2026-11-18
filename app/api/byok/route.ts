@@ -76,7 +76,7 @@ export async function PUT(req: NextRequest) {
       }
       baseUrl = validation.url;
     }
-    await saveByokKey(user.id, provider.id as ByokProviderId, key, { model, baseUrl, contextMode: body.paidPrivate === true ? "paid-private" : "restricted" });
+    await saveByokKey(user.id, provider.id as ByokProviderId, key, { model, baseUrl, contextMode: provider.id === "gemini" && body.paidPrivate === true ? "paid-private" : "restricted" });
     return NextResponse.json({ saved: true, provider: provider.id, last4: key.slice(-4) }, { headers });
   } catch {
     return NextResponse.json({ error: "Could not save the key. Check the input or try later." }, { status: 503, headers });

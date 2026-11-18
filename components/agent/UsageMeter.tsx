@@ -25,7 +25,7 @@ export default function UsageMeter({ usage }: { usage: ChatUsage | null }) {
   useEffect(() => {
     setReset(usage?.limited ? formatReset(usage.resetsAt) : null);
   }, [usage]);
-  if (usage?.restrictedGemini) return <p role="status" className="mt-2 text-center text-xs text-amber-800">Restricted Gemini mode: current message and public web only. No private records, saved memory, history or uploads. Do not enter personal, sensitive or confidential information. <Link href="/app/settings/keys" className="underline">Privacy settings</Link></p>;
+  if (usage?.restrictedGemini) return <p role="status" className="mt-2 text-center text-xs text-amber-800">Restricted own-key mode: current message and public web only. No private records, saved memory, history or uploads. Do not enter personal, sensitive or confidential information. <Link href="/app/settings/keys" className="underline">Privacy settings</Link></p>;
   if (!usage?.limited) return null;
 
   if (usage.remaining <= 0) {

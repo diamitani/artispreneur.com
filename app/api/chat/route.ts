@@ -430,7 +430,7 @@ export async function POST(req: NextRequest) {
 
   // Restored chats can be long: the model sees the most recent messages only.
   const messages = recentHistory(restrictedByok ? cleanMessages.filter(m => m.role === "user").slice(-1) : cleanMessages);
-  if (restrictedByok && messages.some(m => m.attachmentIds?.length)) return NextResponse.json({ error: "Restricted Gemini mode does not send uploads. Start a new non-sensitive message without attachments, or confirm a paid/private project in Settings." }, { status: 422 });
+  if (restrictedByok && messages.some(m => m.attachmentIds?.length)) return NextResponse.json({ error: "Restricted own-key mode does not send uploads. Start a new non-sensitive message without attachments, or use a provider/context setting whose terms allow private information." }, { status: 422 });
 
   if (messages.length === 0) {
     await settle(0);
@@ -721,7 +721,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // quality checks, AI audio analysis) stay on the credits path only.
     const publicTools = createResearchTools({ desk: null, userId: user.id, sb: null });
     const byokTools: import("ai").ToolSet = restrictedByok ? { web_search: publicTools.web_search, fetch_web_page: publicTools.fetch_web_page } : onOwnKey || isFreeTier ? { ...userMcpTools, ...costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn, files: fileCtx }) } : {};
-    if (restrictedByok) convHeaders["X-Artispreneur-Context"] = "restricted-gemini";
+    if (restrictedByok) convHeaders["X-Artispreneur-Context"] = "restricted-byok";
     // Step / token caps per route (env-configurable, see lib/agent/limits.ts).
     const runLimits = chatRunLimits(onOwnKey ? "byok" : isFreeTier ? "free" : "paid");
 
