@@ -3,6 +3,8 @@ import { getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { CREDIT_PACKS, MARGIN, STARTER_CREDITS, creditsToUsd } from "@/lib/credits/pricing";
 import { creditsEnabled, ensureGrants, getWallet, recentLedger } from "@/lib/credits/server";
 
+import { COMPUTER_RATE, quoteComputerTask } from "@/lib/computer-use/pricing";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -17,6 +19,7 @@ export async function GET() {
     margin: MARGIN,
     starterCredits: STARTER_CREDITS,
     packs: CREDIT_PACKS,
+    computerUse: { available: false, status: "proposed", paidCreditsOnly: true, rate: COMPUTER_RATE, examples: [60,600,1800].map(seconds => quoteComputerTask(seconds)) },
   };
   if (!creditsEnabled() || !isSupabaseConfigured()) return NextResponse.json({ ...base, wallet: null, ledger: [] });
   try {
