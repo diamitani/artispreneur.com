@@ -312,7 +312,7 @@ export function HeroCommandConsole({
                 <div className="flex flex-wrap items-end justify-between gap-4">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-faint">
-                      Sample workspace snapshot
+                      Explore your workspace tools
                     </p>
                     <h3 className="mt-1 font-display text-2xl font-bold text-ink">
                       Your career operating system
@@ -388,7 +388,7 @@ export function HeroCommandConsole({
                 <div>
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-bold uppercase tracking-[0.1em] text-ink-faint">
-                      Artie activity & approvals
+                      What you can create
                     </p>
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand">
                       <Lightning className="h-3.5 w-3.5" weight="fill" />
@@ -399,18 +399,18 @@ export function HeroCommandConsole({
                   <div className="mt-4 space-y-3">
                     {[
                       {
-                        title: "EPK Builder compiled web + PDF",
-                        detail: "Saved to Artist Vault · 0 unverified claims",
-                        badge: "Done",
+                        title: "Create an EPK draft",
+                        detail: "Build from your own facts and review before sharing",
+                        badge: "Draft",
                       },
                       {
-                        title: "Split Sheet pre-filled (50% / 50%)",
-                        detail: "Composition & Sound Recording pools verified",
-                        badge: "Ready",
+                        title: "Prepare a split sheet",
+                        detail: "Enter shares for both rights pools; contributors review",
+                        badge: "Review",
                       },
                       {
-                        title: "Gmail venue pitch draft queued",
-                        detail: "Waiting for your Approve click before sending",
+                        title: "Draft a venue pitch",
+                        detail: "Connect Gmail and approve the draft before sending",
                         badge: "Approval",
                       },
                     ].map((act) => (
@@ -453,8 +453,8 @@ export function HeroCommandConsole({
                 </p>
                 <div className="mt-4 space-y-2">
                   {[
-                    { pool: "Composition (Publishing) Pool", pct: "100.00%", note: "Writer & publisher shares verified" },
-                    { pool: "Sound Recording (Master) Pool", pct: "100.00%", note: "Artist & producer shares verified" },
+                    { pool: "Composition (Publishing) Pool", pct: "Your shares", note: "Enter writer and publisher shares for review" },
+                    { pool: "Sound Recording (Master) Pool", pct: "Your shares", note: "Enter artist and producer shares for review" },
                   ].map((p) => (
                     <div key={p.pool} className="flex items-center justify-between rounded-lg border border-line bg-white px-4 py-3">
                       <div>
@@ -468,10 +468,10 @@ export function HeroCommandConsole({
               </div>
               <div className="rounded-xl border border-line bg-white p-5">
                 <p className="text-xs font-bold uppercase tracking-[0.1em] text-ink-faint">
-                  30 Music Contracts Pre-Filled
+                  30 Music Contract Templates
                 </p>
                 <p className="mt-2 text-sm text-ink-soft">
-                  Every split sheet, producer agreement, beat lease, and sync license pulls directly from your catalogue so names and percentages match.
+                  Start from split sheet, producer agreement, beat lease, and sync license templates. Review the names, shares and terms before anyone signs.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {["Split Sheet", "Producer Agreement", "Sync License", "Management Deal", "Feature Clearance"].map((doc) => (
@@ -497,7 +497,7 @@ export function HeroCommandConsole({
                   </h3>
                 </div>
                 <p className="mt-2 text-sm text-ink-soft">
-                  Generate a shareable web EPK and a 3-page print PDF tailored for venues, press, festivals, or brand partnerships. Zero fabricated stats.
+                  Build a private web EPK draft for venues, press, festivals, or brand partnerships. Download HTML or use your browser to Save as PDF. Review facts and missing information before sharing.
                 </p>
                 <div className="mt-4 grid grid-cols-3 gap-2">
                   {["Booking Variant", "Press Variant", "Brand Variant"].map((v) => (
@@ -511,7 +511,7 @@ export function HeroCommandConsole({
                 <div className="flex items-center gap-2 text-brand">
                   <PaperPlaneTilt className="h-5 w-5" weight="duotone" />
                   <h3 className="font-display text-xl font-bold text-ink">
-                    Composio Outreach Queue
+                    Outreach drafts and approvals
                   </h3>
                 </div>
                 <p className="mt-2 text-sm text-ink-soft">
@@ -530,16 +530,16 @@ export function HeroCommandConsole({
                 <div className="flex items-center gap-2 text-brand">
                   <UsersThree className="h-5 w-5" weight="duotone" />
                   <h3 className="font-display text-xl font-bold text-ink">
-                    Enterprise & Label Roster Layer
+                    Label roster tools (planned)
                   </h3>
                 </div>
                 <p className="mt-2 text-sm text-ink-soft">
-                  Operate multiple artists under one management or label umbrella. Every artist keeps an isolated, RLS-protected Vault and workspace.
+                  Label subscriptions and team billing are planned. Join the waitlist to hear when multi-artist team access is ready.
                 </p>
                 <div className="mt-4 space-y-2">
                   {[
-                    { seat: "Roster Artist Workspace 01", detail: "EPK Ready · PRO Registered · Splits 100%" },
-                    { seat: "Roster Artist Workspace 02", detail: "Release Rollout Active · 4 Contracts Signed" },
+                    { seat: "Artist workspace", detail: "Profile, catalogue and EPK drafts" },
+                    { seat: "Manager workspace (planned)", detail: "Roster coordination and review" },
                   ].map((r) => (
                     <div key={r.seat} className="flex items-center justify-between rounded-lg border border-line bg-white px-4 py-2.5 text-xs">
                       <span className="font-bold text-ink">{r.seat}</span>
@@ -553,7 +553,7 @@ export function HeroCommandConsole({
                   Agency & Label Governance
                 </p>
                 <p className="mt-2 text-sm text-ink-soft">
-                  Deploy custom ROSTR skills across your roster, monitor seat billing in Stripe, and offload heavy catalog audits to Cloudflare Durable Agents.
+                  Artist workspaces are available now. Shared team access, per-seat billing and background label automation are planned, not active subscription features.
                 </p>
                 <Link href="/solutions#enterprise" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
                   View Enterprise & Label solutions <ArrowRight className="h-4 w-4" />

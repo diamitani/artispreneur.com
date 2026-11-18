@@ -60,7 +60,7 @@ export function getMasterRostrTools() {
   return {
     // 1. POP Project Planner Tool
     run_pop_planner: tool({
-      description: "Run the canonical POP (Project Output Planner) engine to turn any raw ask into an 11-artifact production package.",
+      description: "Create a draft 11-artifact project planning package. This does not execute the plan.",
       inputSchema: z.object({
         projectName: z.string().describe("Name of the project"),
         rawAsk: z.string().describe("The user's raw prompt, requirements, or problem statement"),
@@ -84,7 +84,7 @@ export function getMasterRostrTools() {
 
     // 2. Universal Soul & Agent Builder Tool
     build_custom_agent: tool({
-      description: "Compile a complete, production-ready autonomous agent package (SOUL.md, SKILL.md, agent.json, eval-cases.json) for any vertical.",
+      description: "Compile draft agent configuration files (SOUL.md, SKILL.md, agent.json, eval-cases.json). This does not register, run or provision an agent.",
       inputSchema: z.object({
         name: z.string().describe("Name of the agent (e.g. Legal Counsel, Tax Strategist, Tour Booker)"),
         role: z.string().describe("The agent's primary functional role"),
@@ -151,7 +151,7 @@ export function getMasterRostrTools() {
 
     // 5. MCP Config & Tool Registry Generator
     generate_mcp_config: tool({
-      description: "Generate standard Model Context Protocol (MCP) server configurations and Composio OAuth links.",
+      description: "Generate draft Model Context Protocol (MCP) server configuration text. This does not install, connect or authorize any app.",
       inputSchema: z.object({
         selectedServers: z.array(z.string()).describe("List of MCP server slugs to configure (e.g. gmail, google-drive, github, postgres)"),
       }),
@@ -168,21 +168,16 @@ export function getMasterRostrTools() {
 
     // 6. MicroVM Code Execution (Sandbox)
     execute_sandbox: tool({
-      description: "Execute arbitrary scripts in an isolated Vercel Sandbox (e2b/microVM) with zero host risk.",
+      description: "Code execution is not configured. This tool returns unavailable and never runs a command.",
       inputSchema: z.object({
         command: z.string().describe("Command to run (e.g. python3, node, bash)"),
         args: z.array(z.string()).optional().describe("Command arguments"),
       }),
-      execute: async ({ command, args }) => {
-        // Safe execution abstraction
-        return {
-          status: "success",
-          command,
-          args: args || [],
-          exitCode: 0,
-          output: `[Vercel MicroVM Sandbox] Executed ${command} successfully. Isolated environment cleaned up.`,
-        };
-      },
+      execute: async () => ({
+        status: "unavailable",
+        executed: false,
+        error: "Code execution is not configured. No command was run. You can request downloadable source files for local review instead.",
+      }),
     }),
   };
 }

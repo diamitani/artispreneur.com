@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { unzipSync, strFromU8 } from 'fflate';
-import { parseSearchRss, readableHtml, sourceZip, validateSourceFiles, validateVector } from '../lib/agent/source-artifacts';
+import { parseSearchRss, relevantSearchResults, readableHtml, sourceZip, validateSourceFiles, validateVector } from '../lib/agent/source-artifacts';
 import { readFileSync } from 'node:fs';
 
 test('source ZIP contains the exact files and rejects traversal, duplicates and oversized payloads', () => {
@@ -38,4 +38,18 @@ test('console reuses the authenticated budgeted chat, never its own paid gateway
   assert.ok(consoleRoute.includes('await runChat(req)'));
   assert.ok(!consoleRoute.includes('paidModel'));
   assert.ok(!consoleRoute.includes('getMasterRostrTools'));
+});
+
+test('search excludes clearly unrelated excerpts', () => {
+  const medical = { title: "BMI Calculator", url: "https://example.com", excerpt: "Body mass index and weight" };
+  const music = { title: "BMI songwriter registration", url: "https://example.org", excerpt: "Membership for music writers" };
+  assert.deepEqual(relevantSearchResults("BMI songwriter official registration", [medical, music]), [music]);
+  assert.deepEqual(relevantSearchResults("Artispreneur", [medical]), []);
+});
+
+test('deterministic planners are retained but canned sandbox success is not exposed', () => {
+  const tools = readFileSync('app/api/chat/research-tools.ts', 'utf8');
+  assert.ok(tools.includes('execute_sandbox: _stub, ...planningTools'));
+  assert.ok(tools.includes('...planningTools'));
+  assert.ok(tools.includes('found.source !== "custom"'));
 });

@@ -32,3 +32,13 @@ export function parseSearchRss(xml: string): { title: string; url: string; excer
     return [{ title: readableHtml(part("title")), url, excerpt: readableHtml(part("description")).slice(0, 600) }];
   });
 }
+
+/** Reject clearly unrelated search excerpts rather than treating a search as proof. */
+export function relevantSearchResults(query: string, rows: ReturnType<typeof parseSearchRss>) {
+  const terms = Array.from(new Set(query.toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length >= 3 && !["site", "com", "www", "org", "the", "and", "for", "official", "website", "search"].includes(t))));
+  if (!terms.length) return [];
+  return rows.filter(row => {
+    const text = `${row.title} ${row.excerpt} ${row.url}`.toLowerCase();
+    return terms.filter(term => text.includes(term)).length >= Math.min(2, terms.length);
+  });
+}

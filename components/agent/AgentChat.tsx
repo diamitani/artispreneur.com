@@ -14,6 +14,7 @@ import { createAttachmentAdapter } from "@/lib/agent/attachment-adapter";
 import type { StoredMessage } from "@/lib/agent/projects";
 import ArtispreneurThread, { type ThreadOptions } from "./ArtispreneurThread";
 import {
+  ArtworkToolUI, WebSearchToolUI, WebReadToolUI, DocumentReadToolUI, SourceBuildToolUI,
   CreateDocumentToolUI,
   CreateVideoToolUI,
   DeskChatContext,
@@ -115,6 +116,7 @@ export default function AgentChat({
     <AssistantRuntimeProvider runtime={runtime}>
       <DeskChatContext.Provider value={deskCtx}>
         <SearchDirectoryToolUI />
+        <ArtworkToolUI /><WebSearchToolUI /><WebReadToolUI /><DocumentReadToolUI /><SourceBuildToolUI />
         <CreateDocumentToolUI />
         <CreateVideoToolUI />
         <UseSkillToolUI />

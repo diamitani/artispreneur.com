@@ -7,6 +7,7 @@ import {
   MessagePrimitive,
   ThreadPrimitive,
   useAuiState,
+  useAui,
 } from "@assistant-ui/react";
 import Image from "next/image";
 import type { FC, ReactNode } from "react";
@@ -152,6 +153,24 @@ const MessageAttachmentChip: FC = () => <AttachmentChip />;
 /*  Composer — the hero input, Perplexity-style                        */
 /* ------------------------------------------------------------------ */
 
+/** Keep the native file input mounted for keyboard and assistive tooling. */
+const PersistentAttachmentInput: FC = () => {
+  const aui = useAui();
+  const disabled = useAuiState(s => !s.composer.isEditing);
+  const accept = useAuiState(s => s.composer.attachmentAccept);
+  return <label className="relative flex h-10 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-faint transition hover:text-brand focus-within:ring-2 focus-within:ring-brand">
+    <Paperclip className="h-5 w-5" aria-hidden />
+    <input type="file" multiple accept={accept === "*" ? undefined : accept} disabled={disabled}
+      aria-label="Attach a file (image, PDF, Word, CSV or text)"
+      className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+      onChange={async e => {
+        const files = Array.from(e.currentTarget.files ?? []);
+        e.currentTarget.value = "";
+        await Promise.all(files.map(file => aui.composer.addAttachment(file).catch(() => {})));
+      }} />
+  </label>;
+};
+
 const Composer: FC<{ hero?: boolean; placeholder?: string }> = ({ hero, placeholder }) => (
   <ComposerPrimitive.AttachmentDropzone className="rounded-[28px] data-[dragging=true]:ring-2 data-[dragging=true]:ring-brand/50">
   <ComposerPrimitive.Root
@@ -166,13 +185,7 @@ const Composer: FC<{ hero?: boolean; placeholder?: string }> = ({ hero, placehol
     <div className="flex w-full flex-wrap gap-1.5 empty:hidden">
       <ComposerPrimitive.Attachments components={{ Attachment: ComposerAttachmentChip }} />
     </div>
-    <ComposerPrimitive.AddAttachment
-      aria-label="Attach a file (image, PDF, Word, CSV or text)"
-      title="Attach a file (image, PDF, Word, CSV or text)"
-      className="flex h-10 w-8 shrink-0 items-center justify-center rounded-full text-ink-faint transition hover:text-brand"
-    >
-      <Paperclip className="h-5 w-5" aria-hidden />
-    </ComposerPrimitive.AddAttachment>
+    <PersistentAttachmentInput />
     <ComposerPrimitive.Input
       addAttachmentOnPaste
       autoFocus

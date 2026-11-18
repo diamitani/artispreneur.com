@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL } from "@/lib/contact";
 import Link from "next/link";
 import { CheckCircle, Minus } from "@phosphor-icons/react/dist/ssr";
 import { CheckoutButton } from "@/components/billing/CheckoutButton";
@@ -5,7 +6,6 @@ import { formatPrice } from "@/components/billing/format";
 import {
   ALL_ACCESS_SLUG,
   ALL_ACCESS_PRICE_CENTS,
-  LABEL_SLUG,
   LABEL_PRICE_CENTS,
   DIRECTORY_DOWNLOAD_SLUG,
   DIRECTORY_DOWNLOAD_PRICE_CENTS,
@@ -100,7 +100,7 @@ export default function PricingPage() {
             Simple pricing for music entrepreneurs.
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
-            Start free. Upgrade to All-Access when you are ready to move faster, or join the waitlist for Label &amp; Enterprise.
+            Start free. Upgrade to All-Access when you are ready to move faster, or ask about the upcoming Label &amp; Enterprise plan.
           </p>
           <p className="mt-3 text-xs text-ink-faint">
             Guided Business Registration on{" "}
@@ -198,7 +198,7 @@ export default function PricingPage() {
               Enterprise &amp; Agency
             </p>
             <h2 className="mt-3 font-display text-2xl font-bold text-ink">
-              Label Roster
+              Label Roster (planned)
             </h2>
             <p className="mt-3 font-display text-5xl font-bold text-ink">
               {labelPrice}
@@ -215,11 +215,12 @@ export default function PricingPage() {
                 </li>
               ))}
             </ul>
-            <CheckoutButton
-              slug={LABEL_SLUG}
-              label="Join the Label waitlist"
-              className="mt-8 w-full rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-black"
-            />
+            <a
+              href={`mailto:${CONTACT_EMAIL}?subject=Label%20plan%20interest`}
+              className="mt-8 block w-full rounded-full bg-ink px-6 py-3.5 text-center text-sm font-semibold text-white transition-colors hover:bg-black"
+            >
+              Ask about the Label launch
+            </a>
             <p className="mt-3 text-center text-xs text-ink-faint">
               Planned pricing. Label billing is not active.
             </p>
