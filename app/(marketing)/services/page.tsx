@@ -22,7 +22,7 @@ const WAYS = [
   {
     icon: Robot,
     title: "Add it to your agent",
-    body: "All-Access adds your full 7-agent AI team, 5× token capacity, directory CSV export, and the full Academy — one agent that knows your whole career and grows with it.",
+    body: "All-Access adds your full 7-agent AI team, 5× token capacity and the full Academy — one agent that knows your whole career and grows with it.",
     foot: "$20/month · billed monthly",
   },
   {
@@ -172,7 +172,7 @@ export default function ArtistShop() {
             {
               name: "All-Access",
               price: "$20/month",
-              note: `Your full 7-agent AI team, 5× token capacity, directory CSV export, and the full Academy, plus every tool free for members. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.`,
+              note: `Your full 7-agent AI team, 5× token capacity and the full Academy, plus every tool free for members. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.`,
               cta: "Go All-Access",
               href: "/pricing",
               featured: true,

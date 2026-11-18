@@ -1,3 +1,4 @@
+import { LearningBridge } from "@/components/marketing/LearningBridge";
 import Link from "next/link";
 import { getCourses, getCourseCategories } from "@/lib/content";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
@@ -60,6 +61,8 @@ export default function AcademyIndex() {
           </ButtonLink>
         </div>
       </section>
+
+      <LearningBridge />
 
       {/* Academy content lanes: Courses, Articles, eBooks. */}
       <section className="mb-12">

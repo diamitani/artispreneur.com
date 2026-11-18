@@ -28,7 +28,7 @@ export function RosterReviewForm() {
         `Company: ${company}`,
         `Roster size: ${rosterSize}`,
         "",
-        "We would like to book a roster review and start with the free roster health check on 3 artists.",
+        "Please send information about the planned Label OS workspace, waitlist and roster review options.",
       ].join("\n"),
     );
     window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
@@ -44,10 +44,10 @@ export function RosterReviewForm() {
       className="rounded-ap border border-line bg-card p-6 shadow-ap"
     >
       <h2 className="font-display text-xl font-bold text-ink">
-        Book a roster review
+        Ask about Label OS
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-        Start with a free roster health check on 3 artists. The form opens
+        Ask about the planned workspace and roster review options. The form opens
         your mail app with the request addressed to our team; nothing sends
         until you press send there.
       </p>
@@ -110,7 +110,7 @@ export function RosterReviewForm() {
         type="submit"
         className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-xl bg-brand px-6 text-base font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
       >
-        Book a roster review
+        Ask about Label OS
       </button>
       <p className="mt-3 text-xs leading-relaxed text-ink-faint">
         $25 per artist seat per month, billed monthly. Label is on waitlist. Built for rosters of 5 to 50 artists.
