@@ -7,6 +7,7 @@ import { SignOutButton } from "@/components/auth/SignOutButton";
 import { AiPlansCard } from "@/components/settings/AiPlansCard";
 import { AgentPilot } from "@/components/AgentPilot";
 import { ByokCard } from "@/components/settings/ByokCard";
+import { ArtieAccessChoices } from "@/components/settings/ArtieAccessChoices";
 import { CreditsCard } from "@/components/settings/CreditsCard";
 import { ConnectedAppsCard } from "@/components/settings/ConnectedAppsCard";
 import { GptConnectionCard } from "@/components/settings/GptConnectionCard";
@@ -34,6 +35,7 @@ export default async function SettingsPage({ searchParams }: { searchParams?: { 
       </header>
 
       <div className="space-y-4">
+        <ArtieAccessChoices />
         <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
           <h2 className="font-display text-lg">Account</h2>
           <dl className="mt-3 space-y-2 text-sm">
