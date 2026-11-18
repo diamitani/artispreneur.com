@@ -25,6 +25,9 @@ export function ByokKeysManager() {
   const [saved, setSaved] = useState<SavedKey[]>([]);
   const [provider, setProvider] = useState("gemini");
   const [apiKey, setApiKey] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [eligible, setEligible] = useState(false);
+  const [paidPrivate, setPaidPrivate] = useState(false);
   const [model, setModel] = useState("");
   const [baseUrl, setBaseUrl] = useState("");
   const [busy, setBusy] = useState(false);
@@ -57,7 +60,7 @@ export function ByokKeysManager() {
       const r = await fetch("/api/byok", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider, key: apiKey, model: model || undefined, baseUrl: baseUrl || undefined }),
+        body: JSON.stringify({ provider, key: apiKey, model: model || undefined, baseUrl: baseUrl || undefined, consent, googleEligible: eligible, paidPrivate }),
       });
       const data = await r.json();
       if (!r.ok) {
@@ -65,7 +68,7 @@ export function ByokKeysManager() {
         return;
       }
       setApiKey("");
-      setMessage(`Saved. Ask Artie now runs on your ${data.provider} key (…${data.last4}), with no daily message cap.`);
+      setMessage(`Saved. Ask Artie now runs on your ${data.provider} key (…${data.last4}), subject to provider quota and charges. Gemini defaults to restricted non-sensitive mode.`);
       await load();
     } catch {
       setMessage("Could not save the key. Try again.");
@@ -84,7 +87,7 @@ export function ByokKeysManager() {
         body: JSON.stringify({ provider, key: apiKey || undefined, baseUrl: baseUrl || undefined }),
       });
       const data = await r.json();
-      setMessage(r.ok ? `Key works. ${typeof data.modelsSeen === "number" ? `${data.modelsSeen} models visible on this key.` : ""}` : data.error ?? "Test failed.");
+      setMessage(r.ok && data.ok ? `Provider accepted the models-list request. This does not prove generation eligibility or available quota.` : data.error ?? "Test failed.");
     } catch {
       setMessage("Test failed. Check the key and try again.");
     } finally {
@@ -122,8 +125,8 @@ export function ByokKeysManager() {
           <h2 className="font-display text-lg">Your free assistant messages</h2>
           <p className="mt-2 text-sm text-ink-soft">
             {typeof usage.used === "number" && typeof usage.limit === "number"
-              ? `You have used ${usage.used} of ${usage.limit} free messages today. Add your own free key below and the cap goes away.`
-              : "Add your own free key below and the daily cap goes away."}
+              ? `You have used ${usage.used} of ${usage.limit} free messages today. Add your own key below and the cap goes away.`
+              : "Add your own key below and the daily cap goes away."}
           </p>
         </section>
       )}
@@ -131,7 +134,7 @@ export function ByokKeysManager() {
       <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
         <h2 className="font-display text-lg">Saved keys</h2>
         {saved.length === 0 ? (
-          <p className="mt-2 text-sm text-ink-soft">No keys saved yet. The free plan gives you 20 assistant messages a day; your own key makes it unlimited.</p>
+          <p className="mt-2 text-sm text-ink-soft">No keys saved yet. The free plan gives you 20 assistant messages a day; your own key uses your provider quota, which is not unlimited.</p>
         ) : (
           <ul className="mt-3 space-y-2 text-sm">
             {saved.map((k) => (
@@ -154,12 +157,12 @@ export function ByokKeysManager() {
         <h2 className="font-display text-lg">Add a key</h2>
         <p className="mt-2 text-sm text-ink-soft">
           New to this? Follow the step-by-step guide:{" "}
-          <Link href="/free-ai-key" className="underline">how to get a free AI key</Link>. Keys are encrypted before
+          <Link href="/free-ai-key" className="underline">Gemini setup and quota guide</Link>. Keys are encrypted before
           storage, are never shown again, and are only used for your own chats.
         </p>
         <label className="mt-4 block text-sm">
           Provider
-          <select className="mt-1 block w-full rounded border border-line bg-white p-2" value={provider} onChange={(e) => setProvider(e.target.value)} disabled={busy}>
+          <select className="mt-1 block w-full rounded border border-line bg-white p-2" value={provider} onChange={(e) => { setProvider(e.target.value); setConsent(false); setEligible(false); setPaidPrivate(false); }} disabled={busy}>
             {PROVIDERS.map((p) => (
               <option key={p.id} value={p.id}>{p.label}</option>
             ))}
@@ -216,8 +219,13 @@ export function ByokKeysManager() {
             />
           </label>
         )}
+        <div className="mt-4 space-y-3 rounded-ap border border-line p-4 text-sm">
+          <p>Provider quotas and charges apply. Saving a key does not guarantee inference access. A models-list test does not generate an answer.</p>
+          {provider === "gemini" && <><p><strong>Restricted Gemini mode is the default.</strong> Only your current message and public web tools are sent. No previous chats, profile, roadmap, saved memory, uploads or connected apps. Do not type personal, sensitive or confidential information. Google unpaid inputs and outputs may be used for product improvement and human review. <a className="underline" href="https://aistudio.google.com/docs/terms">Google terms</a>.</p><label className="flex gap-2"><input type="checkbox" checked={eligible} onChange={e => setEligible(e.target.checked)} />I am 18+, in a supported region, and meet Google eligibility requirements. If serving users in the EEA, Switzerland or UK, I use paid services.</label><label className="flex gap-2"><input type="checkbox" checked={paidPrivate} onChange={e => setPaidPrivate(e.target.checked)} />Enable full artist context. I confirm this key uses a Google Cloud project with active billing and paid-service data terms, and authorize sending my chat history, profile, roadmap, saved memory and requested uploads to Google. Provider charges apply.</label></>}
+          <label className="flex gap-2"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />I authorize sending request content to this provider and accept its data-use, quota and billing terms.</label>
+        </div>
         <div className="mt-4 flex flex-wrap gap-3">
-          <button type="button" disabled={busy || !apiKey} onClick={() => void save()} className="rounded border border-brand px-4 py-2 text-sm font-semibold disabled:opacity-50">
+          <button type="button" disabled={busy || !apiKey || !consent || (provider === "gemini" && !eligible)} onClick={() => void save()} className="rounded border border-brand px-4 py-2 text-sm font-semibold disabled:opacity-50">
             {busy ? "Working..." : "Save key"}
           </button>
           <button type="button" disabled={busy} onClick={() => void test()} className="rounded border border-line px-4 py-2 text-sm">

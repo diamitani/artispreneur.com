@@ -1,3 +1,4 @@
+import { restrictedGemini, RESTRICTED_GEMINI_SYSTEM } from "@/lib/ai/byok-consent";
 import { createArtistMemoryTools } from "./memory-tools";
 import { loadArtistMemory, formatArtistMemory } from "@/lib/agent/artist-memory";
 import { createResearchTools } from "./research-tools";
@@ -363,10 +364,10 @@ export async function POST(req: NextRequest) {
   let credential;
   try { credential = await getUserKey(user.id); }
   catch { return NextResponse.json({ error: "Your key settings are unavailable. No AI credits were used." }, { status: 503 }); }
-  // Multi-provider BYOK (migration 032 store). A store error here must not
-  // block the artist: fall back to the legacy key, the free pool, or paid.
+  // Key-store read failures are not permission to switch providers or billing.
   let byokSecret: Awaited<ReturnType<typeof getPreferredByokKey>> = null;
-  try { byokSecret = await getPreferredByokKey(user.id); } catch { byokSecret = null; }
+  try { byokSecret = await getPreferredByokKey(user.id); } catch { return NextResponse.json({ error: "Your key settings are unavailable. No fallback model was called. Try again later." }, { status: 503 }); }
+  const restrictedByok = restrictedGemini(byokSecret ?? credential);
   const hasOwnKey = Boolean(credential || byokSecret);
   let settled = false;
   let streamFailed = false;
@@ -428,7 +429,8 @@ export async function POST(req: NextRequest) {
   }
 
   // Restored chats can be long: the model sees the most recent messages only.
-  const messages = recentHistory(cleanMessages);
+  const messages = recentHistory(restrictedByok ? cleanMessages.filter(m => m.role === "user").slice(-1) : cleanMessages);
+  if (restrictedByok && messages.some(m => m.attachmentIds?.length)) return NextResponse.json({ error: "Restricted Gemini mode does not send uploads. Start a new non-sensitive message without attachments, or confirm a paid/private project in Settings." }, { status: 422 });
 
   if (messages.length === 0) {
     await settle(0);
@@ -602,6 +604,7 @@ export async function POST(req: NextRequest) {
       routedModel = paidModel(picked);
     }
   }
+  if (restrictedByok) system = RESTRICTED_GEMINI_SYSTEM;
   const onOwnKey = Boolean(credential || byokSecret);
   convHeaders["Server-Timing"] = `context;dur=${routeStarted - requestStarted}, routing;dur=${Date.now() - routeStarted}`;
   console.log(JSON.stringify({ event: "chat_setup_timing", contextMs: routeStarted - requestStarted, routingMs: Date.now() - routeStarted, route: freeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: modelId }));
@@ -659,7 +662,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       deskId: desk?.deskId ?? null,
     };
     // The artist's own MCP servers ("Add your tools"), read-only tools only.
-    const userMcpTools = userMcpToolsEnabled() && isSupabaseConfigured()
+    const userMcpTools = !restrictedByok && userMcpToolsEnabled() && isSupabaseConfigured()
       ? await buildUserMcpTools(createServiceClient(), user.id).catch(() => ({}))
       : {};
     const tools = {
@@ -716,7 +719,9 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // Artispreneur nothing (database reads/writes, deterministic engines).
     // Tools that spend our money (sandbox, computer use, video render, paid
     // quality checks, AI audio analysis) stay on the credits path only.
-    const byokTools = onOwnKey || isFreeTier ? { ...userMcpTools, ...costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn, files: fileCtx }) } : {};
+    const publicTools = createResearchTools({ desk: null, userId: user.id, sb: null });
+    const byokTools: import("ai").ToolSet = restrictedByok ? { web_search: publicTools.web_search, fetch_web_page: publicTools.fetch_web_page } : onOwnKey || isFreeTier ? { ...userMcpTools, ...costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn, files: fileCtx }) } : {};
+    if (restrictedByok) convHeaders["X-Artispreneur-Context"] = "restricted-gemini";
     // Step / token caps per route (env-configurable, see lib/agent/limits.ts).
     const runLimits = chatRunLimits(onOwnKey ? "byok" : isFreeTier ? "free" : "paid");
 

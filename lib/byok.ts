@@ -1,3 +1,4 @@
+import { encodeByokConsent, decodeByokConsent, type ByokContextMode } from "./ai/byok-consent";
 /**
  * Multi-provider BYOK (migration 032, public.user_api_keys).
  *
@@ -100,6 +101,7 @@ export interface ByokKeyMeta {
 
 export interface ByokKeySecret extends ByokKeyMeta {
   key: string;
+  contextMode?: ByokContextMode;
 }
 
 const TABLE = "user_api_keys";
@@ -126,10 +128,10 @@ export async function saveByokKey(
   userId: string,
   provider: ByokProviderId,
   key: string,
-  opts: { model?: string | null; baseUrl?: string | null } = {},
+  opts: { model?: string | null; baseUrl?: string | null; contextMode?: ByokContextMode } = {},
 ): Promise<void> {
   if (!byokEncryptionConfigured()) throw new Error("byok_encryption_not_configured");
-  const ciphertext = encryptKey(key, userId, provider);
+  const ciphertext = encryptKey(encodeByokConsent(key, opts.contextMode ?? "restricted"), userId, provider);
   const { error } = await createServiceClient()
     .from(TABLE)
     .upsert(
@@ -167,7 +169,7 @@ async function getByokKey(userId: string, provider: ByokProviderId): Promise<Byo
   if (!data) return null;
   return {
     provider,
-    key: decryptKey(String(data.encrypted_key), userId, provider),
+    ...decodeByokConsent(decryptKey(String(data.encrypted_key), userId, provider)),
     last4: String(data.key_last4 ?? ""),
     model: (data.model as string | null) ?? null,
     baseUrl: (data.base_url as string | null) ?? null,
@@ -267,7 +269,7 @@ export async function testByokKey(
     return { ok: false, message: "That provider address is not allowed. Use the provider's public https address." };
   }
   try {
-    const res = await fetch(`${base}/models`, {
+    const res = await fetch(`${base.replace(/\/$/, "")}/models`, {
       headers: key ? { Authorization: `Bearer ${key}` } : {},
       signal: AbortSignal.timeout(8000),
       redirect: "manual",

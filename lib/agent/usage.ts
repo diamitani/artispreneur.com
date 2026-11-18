@@ -27,6 +27,7 @@ export function nextUtcMidnight(now = new Date()): Date {
 }
 
 export interface ChatUsage {
+  restrictedGemini?: boolean;
   /** False when this plan has no message count (paid, BYOK, credits). */
   limited: boolean;
   limit: number;

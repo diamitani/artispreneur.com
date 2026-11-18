@@ -4,7 +4,7 @@ import { ByokKeysManager } from "@/components/settings/ByokKeysManager";
 
 export const metadata: Metadata = {
   title: "Your AI keys",
-  description: "Bring your own AI key: Gemini, OpenRouter, Groq, Together, Mistral, OpenAI or Ollama. Encrypted at rest, unlimited chats.",
+  description: "Bring your own AI key: Gemini, OpenRouter, Groq, Together, Mistral, OpenAI or Ollama. Encrypted storage; provider quota and data terms apply.",
 };
 
 export default function AiKeysPage() {
@@ -14,10 +14,7 @@ export default function AiKeysPage() {
         <p className="text-xs font-semibold uppercase tracking-widest text-brand">Settings</p>
         <h1 className="mt-2 font-display text-3xl sm:text-4xl">Your AI keys</h1>
         <p className="mt-3 text-sm text-ink-soft">
-          The free plan includes 20 assistant messages a day on free models. Add your own free key and Ask Artie
-          runs on it instead, with no daily cap and no cost to you beyond your provider&apos;s free tier. The guide at{" "}
-          <Link href="/free-ai-key" className="underline">/free-ai-key</Link> walks through getting a key in about
-          two minutes.
+          The free plan includes 20 messages a day on available free models. Your own key uses your provider quota instead of Artispreneur credits. Quotas, eligibility, data-use terms and charges apply. Gemini defaults to restricted non-sensitive mode. Read the <Link href="/free-ai-key" className="underline">Gemini setup guide</Link> before adding a key.
         </p>
       </header>
       <ByokKeysManager />

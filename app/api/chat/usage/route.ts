@@ -1,9 +1,10 @@
+import { restrictedGemini } from "@/lib/ai/byok-consent";
 import { NextResponse } from "next/server";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { getUserKey } from "@/lib/ai/user-key";
 import { creditsEnabled } from "@/lib/credits/server";
 import { getChatUsage } from "@/lib/agent/usage-server";
-import { listByokKeys } from "@/lib/byok";
+import { getPreferredByokKey } from "@/lib/byok";
 import { freePoolConfigured } from "@/lib/ai/free-pool";
 
 export const dynamic = "force-dynamic";
@@ -17,11 +18,12 @@ export async function GET() {
   const user = await getRequestUser();
   if (!user) return NextResponse.json({ error: "Sign in to see your allowance." }, { status: 401 });
   const unlimited = { limited: false, byokUrl: "/app/settings/keys", guideUrl: "/free-ai-key" };
-  if (!isSupabaseConfigured() || creditsEnabled()) return NextResponse.json(unlimited);
-  const key = await getUserKey(user.id).catch(() => null);
-  if (key) return NextResponse.json(unlimited);
-  const multi = await listByokKeys(user.id).catch(() => []);
-  if (multi.length > 0) return NextResponse.json({ ...unlimited, byok: true });
+  if (!isSupabaseConfigured()) return NextResponse.json(unlimited);
+  try {
+    const [key, multi] = await Promise.all([getUserKey(user.id), getPreferredByokKey(user.id)]);
+    if (multi || key) return NextResponse.json({ ...unlimited, byok: true, restrictedGemini: restrictedGemini(multi ?? key) });
+  } catch { return NextResponse.json({ error: "Key settings unavailable. Chat is paused rather than switching providers." }, { status: 503 }); }
+  if (creditsEnabled()) return NextResponse.json(unlimited);
   const usage = await getChatUsage(createServiceClient(), user.id).catch(() => null);
   if (!usage) return NextResponse.json({ error: "Your allowance couldn't be loaded." }, { status: 503 });
   return NextResponse.json(
