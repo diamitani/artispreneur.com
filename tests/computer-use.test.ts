@@ -33,3 +33,12 @@ test('settlement refunds unused hold, retains unknown costs and rejects uncovere
   await settleComputerTask(store, task, computerCostUsd(60));
   assert.deepEqual(charges, [1]);
 });
+test('paid computer SQL is restricted and never reuses grant-funded model reservations', async () => {
+  const { readFileSync } = await import('node:fs');
+  const sql = readFileSync('supabase/migrations/044_computer_paid_meter.sql','utf8');
+  assert.match(sql, /paid_credits < p_credits/);
+  assert.match(sql, /duplicate_task/);
+  assert.match(sql, /enable row level security/);
+  assert.match(sql, /from public,anon,authenticated/);
+  assert.doesNotMatch(sql, /public\.credits_reserve\(/);
+});
