@@ -92,6 +92,7 @@ export function ConnectionsClient({
   const [activity, setActivity] = useState<ActivityView[]>(initialActivity);
   const [busySlug, setBusySlug] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pendingDisconnect, setPendingDisconnect] = useState<{ slug: string; accountId: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -127,9 +128,10 @@ export function ConnectionsClient({
     // On success the browser is leaving for the provider's sign-in page.
   }
 
-  async function handleDisconnect(slug: string, accountId: string | null) {
+  async function handleDisconnect(slug: string, accountId: string | null, confirmed = false) {
     if (!accountId) return;
-    if (!window.confirm("Remove this connection? Your team will lose access to it.")) return;
+    if (!confirmed) { setPendingDisconnect({ slug, accountId }); return; }
+    setPendingDisconnect(null);
     setBusySlug(slug);
     setError(null);
     try {
@@ -189,6 +191,10 @@ export function ConnectionsClient({
         </p>
       </header>
 
+      {pendingDisconnect && <section role="alertdialog" aria-label="Confirm disconnect" className="rounded-ap border border-amber-300 bg-amber-50 p-4 text-sm text-ink">
+        <p>Remove the {prettySlug(pendingDisconnect.slug)} connection? Your team will lose access to it.</p>
+        <div className="mt-3 flex gap-3"><button className="rounded-ap bg-ink px-4 py-2 text-white" onClick={() => void handleDisconnect(pendingDisconnect.slug, pendingDisconnect.accountId, true)}>Confirm disconnect</button><button className="rounded-ap border border-line px-4 py-2" onClick={() => setPendingDisconnect(null)}>Keep connected</button></div>
+      </section>}
       {notice && (
         <div role="status" className="mb-6 flex items-start gap-3 rounded-ap border border-line bg-elevated p-4 text-sm shadow-ap">
           <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand" weight="fill" />

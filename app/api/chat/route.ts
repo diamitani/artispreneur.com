@@ -101,7 +101,7 @@ import { recentHistory } from "@/lib/agent/history";
 import { messageLimitFor, nextUtcMidnight } from "@/lib/agent/usage";
 import { refundChatMessage, reserveChatMessage } from "@/lib/agent/usage-server";
 import { scoreRequest } from "@/lib/model-router";
-import { getFreePoolRoute, resolveFreePoolRoute } from "@/lib/ai/free-pool";
+import { getFreePoolRoute, resolveFreePoolRoute, invalidateFreePoolRoute } from "@/lib/ai/free-pool";
 import { buildByokModel, getPreferredByokKey } from "@/lib/byok";
 import { anonIdFor, refundAnonTrial, reserveAnonTrial } from "@/lib/chat-quota";
 import { takeToken } from "@/lib/rate-limit";
@@ -231,6 +231,10 @@ const TRIAL_SYSTEM = `You are Artie, the Artispreneur assistant for independent 
 export const maxDuration = 300;
 
 export async function POST(req: NextRequest) {
+  const requestStarted = Date.now();
+  let routeStarted = requestStarted;
+  let streamStarted = requestStarted;
+  let modelCalls = 0;
   // Body first: the anonymous trial branch needs the messages before auth.
   let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; anonTrial?: unknown };
   try {
@@ -557,6 +561,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "AI unavailable. Add your own key in Settings or explicitly select the configured Groq starter pilot." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 
+  routeStarted = Date.now();
   // --- Routing: BYOK first, then the free pool for the free plan, and the
   // paid gateway ONLY for paid tiers / credit runs. ---
   const routeScore = scoreRequest({
@@ -598,6 +603,8 @@ export async function POST(req: NextRequest) {
     }
   }
   const onOwnKey = Boolean(credential || byokSecret);
+  convHeaders["Server-Timing"] = `context;dur=${routeStarted - requestStarted}, routing;dur=${Date.now() - routeStarted}`;
+  console.log(JSON.stringify({ event: "chat_setup_timing", contextMs: routeStarted - requestStarted, routingMs: Date.now() - routeStarted, route: freeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: modelId }));
   modelIdForBilling = modelId;
   try {
     const model = routedModel;
@@ -772,6 +779,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         console.error("[api/chat] background job not started; running inline:", err instanceof Error ? err.message : err);
       }
     }
+    streamStarted = Date.now();
     const streamOnce = () => streamText({
       model,
       system: onOwnKey ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : isFreeTier ? `${system}\nFree plan: you are running on a free model. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
@@ -785,6 +793,8 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         ? { toolChoice: "none" as const, system: `${system}\nThis is the final step. Answer the artist using the tool results already available. State any missing results honestly. Do not claim an action succeeded without a successful tool result.` }
         : {},
       onLanguageModelCallEnd: ({ providerMetadata }) => {
+        modelCalls++;
+        console.log(JSON.stringify({ event: "chat_model_timing", call: modelCalls, elapsedMs: Date.now() - streamStarted, route: freeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: modelId }));
         const id = (providerMetadata?.gateway as { generationId?: unknown } | undefined)?.generationId;
         if (typeof id === "string") generationIds.push(id);
       },
@@ -792,6 +802,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       // Do not export BYOK prompts, headers or credentials via telemetry.
       telemetry: { functionId: deskKind, isEnabled: !onOwnKey && !isFreeTier },
       onError: async ({ error }) => {
+        if (freeRoute) invalidateFreePoolRoute(freeRoute.modelId);
         console.error("[api/chat] stream error:", JSON.stringify({ route: freeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: modelId, message: (error instanceof Error ? error.message : String(error)).slice(0, 400), cause: String((error as { cause?: unknown } | null)?.cause ?? "").slice(0, 200) }));
         // A free-provider retry can still recover. Only the terminal UI
         // stream error marks this run failed and refunds the message.
@@ -800,6 +811,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       // Fired when the stream finishes; the AI SDK awaits this before closing
       // the response, so the rows land reliably.
       onEnd: async ({ usage, steps }) => {
+        console.log(JSON.stringify({ event: "chat_finish_timing", totalMs: Date.now() - requestStarted, streamMs: Date.now() - streamStarted, calls: modelCalls, steps: steps.length }));
         const tokensIn = safeTokens(usage?.inputTokens);
         const tokensOut = safeTokens(usage?.outputTokens);
         await logRun({
