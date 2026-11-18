@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, House, VinylRecord, UsersThree, SquaresFour, BookOpen, AddressBook, Sparkle } from "@phosphor-icons/react/dist/ssr";
+import { PLATFORM_DOORS } from "@/lib/marketing-navigation";
 import { getSkills } from "@/lib/skills/catalog";
 import { ALL_ACCESS_PRICE_CENTS, PRO_PRICE_CENTS, LABEL_PRICE_CENTS, formatPriceCents } from "@/lib/products";
 import { AGENT_DOWNLOAD_CENTS, FLAGSHIP_AGENT_CENTS, LIBRARY_CENTS, SKILL_DOWNLOAD_CENTS } from "@/lib/downloads/catalog";
@@ -131,7 +132,7 @@ export default function MarketingHome() {
     .map(slug => skills.find(s => s.slug === slug)).filter((s): s is typeof skills[number] => Boolean(s));
   const shortcuts = [
     { name: "Home", href: "/", Icon: House },
-    { name: "Your team", href: "#team", Icon: UsersThree },
+    { name: "Your team", href: "/agents", Icon: UsersThree },
     { name: "Tools", href: "#shop", Icon: SquaresFour },
     { name: "Playbuild", href: "/playbuild", Icon: VinylRecord },
     { name: "Directory", href: "/directory", Icon: AddressBook },
@@ -151,10 +152,12 @@ export default function MarketingHome() {
       <div className="mh-content">
         <nav className="mh-chips" aria-label="Jump to a section"><a href="#team">Meet your team</a><a href="#shop">Find a tool</a><a href="#label">For labels</a><a href="#pricing">Plans</a></nav>
         <section className="mh-hero" aria-labelledby="home-heading">
-          <div className="mh-hero-copy"><p className="mh-kicker">BUILT FOR INDEPENDENT ARTISTS</p><h1 id="home-heading">A full label staff.<br/><span>All yours.</span></h1><p>Make the music. Meet the team that helps with everything around it. Press kits, releases, royalties and the next big move, in one workspace.</p><div className="mh-actions"><Link className="mh-button" href="/intake">Start free <ArrowRight size={20} weight="bold"/></Link><a href="#try" className="mh-text-link">Meet Artie first</a></div><span className="mh-hero-foot">Your music. Your business. Your call.</span></div>
+          <div className="mh-hero-copy"><p className="mh-kicker">BUILT FOR INDEPENDENT ARTISTS</p><h1 id="home-heading">Your music business<br/><span>operating system.</span></h1><p>Your AI artist manager. Your AI label team. Contracts, catalog, contacts, courses and the tools to move your music business forward, in one workspace.</p><div className="mh-actions"><Link className="mh-button" href="/intake">Start free <ArrowRight size={20} weight="bold"/></Link><a href="#try" className="mh-text-link">Meet Artie first</a></div><span className="mh-hero-foot">Your music. Your business. Your call.</span></div>
           <div className="mh-record-art" aria-hidden="true"><div className="mh-vinyl"/><div className="mh-sleeve"><span>ARTISPRENEUR / VOL. 01</span><Image src="/artispreneur-logo-knockout.png" alt="" width={160} height={160} priority/><strong>ART MEANS<br/>BUSINESS.</strong><div>THE INDEPENDENT ERA <span>↗</span></div></div></div>
         </section>
         <dl className="mh-stats">{[[String(AGENT_TOTAL), "AI agents in the library"],[String(skills.length), "music-business tools"],[DIRECTORY_TOTAL_LABEL, "industry contacts"]].map(([n,t]) => <div key={t}><dt>{t}</dt><dd>{n}</dd></div>)}</dl>
+
+        <section className="mh-section"><div className="mh-section-head"><div><p className="mh-kicker">ONE PLATFORM. YOUR WHOLE BUSINESS.</p><h2>Find your next move.</h2><p>The team, tools and knowledge around your music, with a clear place for each.</p></div></div><div className="mh-platform-grid">{PLATFORM_DOORS.map((d,i)=><Link key={d.href} href={d.href} className="mh-platform-door"><span>{String(i+1).padStart(2,"0")}</span><h3>{d.title}</h3><p>{d.body}</p><strong>{d.label} <ArrowRight size={15}/></strong></Link>)}</div></section>
 
         <section className="mh-section" aria-labelledby="start-heading"><div className="mh-section-head"><div><p className="mh-kicker">LESS ADMIN. MORE ART.</p><h2 id="start-heading">What are we making today?</h2></div><Link href="/services">All tools <ArrowRight size={18}/></Link></div><div className="mh-start-grid">{quickStarts.map((s,i) => <Link href={`/services/${s.slug}`} key={s.slug} className={`mh-start-card mh-tone-${i}`}><div className="mh-start-icon">{["EPK", "OUT NOW", "50 / 50", "OFFICIAL"][i]}</div><div><h3>{s.name}</h3><p>{s.deliverables[0]}</p></div><span className="mh-circle" aria-hidden="true">↗</span></Link>)}</div></section>
 
