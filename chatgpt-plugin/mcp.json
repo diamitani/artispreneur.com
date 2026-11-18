@@ -3,7 +3,15 @@
   "mcpServers": {
     "artispreneur": {
       "type": "streamable-http",
-      "url": "https://www.artispreneur.com/mcp"
+      "url": "https://www.artispreneur.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "mixed",
+            "clientMode": "cimd"
+          }
+        }
+      }
     }
   }
 }

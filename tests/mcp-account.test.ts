@@ -28,9 +28,15 @@ test("protected resource metadata names the resource and Supabase as the auth se
   assert.equal(resourceMetadataUrl(), "https://www.artispreneur.com/.well-known/oauth-protected-resource/mcp/account");
 });
 
-test("protected resource metadata exists only for /mcp/account, never for the public /mcp server", () => {
+// D1 (unified endpoint, coordinator-approved): protected-resource metadata
+// now covers /mcp as well as /mcp/account. Auth is per-tool on the unified
+// endpoint, so anonymous public calls still work; the /mcp metadata document
+// is what lets ChatGPT discover OAuth for the account tools on the same
+// endpoint. Root and bogus paths still serve nothing.
+test("protected resource metadata exists for /mcp and /mcp/account, never for root or bogus paths", () => {
+  assert.equal(servesProtectedResourceMetadata(["mcp"]), true);
   assert.equal(servesProtectedResourceMetadata(["mcp", "account"]), true);
-  for (const p of [undefined, [], ["mcp"], ["mcp", "account", "x"], ["account"]]) {
+  for (const p of [undefined, [], ["mcp", "account", "x"], ["account"]]) {
     assert.equal(servesProtectedResourceMetadata(p), false, JSON.stringify(p));
   }
 });
@@ -57,4 +63,27 @@ test("consent and decision routes are same-site and require a session", () => {
   assert.match(decision, /auth\.getUser\(\)/);
   const consent = readFileSync("app/(marketing)/oauth/consent/page.tsx", "utf8");
   assert.match(consent, /redirect\(`\/login\?next=/);
+});
+
+// D4/D13: whoami structuredContent is exactly the strict profile {id, email?}
+// per its outputSchema; plan/credit/workspace details from the same existing
+// queries appear ONLY in the content text channel, so Claude/Grok/Cursor
+// clients keep the visibility they had. Live execution needs a real Supabase
+// token and is untested here (pre-submission tap); this pins both channels at
+// the definition + source level. No existing assertion broke on the D4/D13
+// shape change, so nothing above was weakened for it.
+test("whoami returns the strict profile in structuredContent and plan/credits in the text channel only", () => {
+  const whoami = ACCOUNT_TOOLS.find((t) => t.name === "whoami");
+  assert.ok(whoami);
+  const schema = whoami.outputSchema as { additionalProperties: boolean; required: string[]; properties: Record<string, unknown> };
+  assert.equal(schema.additionalProperties, false);
+  assert.deepEqual(schema.required, ["id"]);
+  assert.deepEqual(Object.keys(schema.properties).sort(), ["email", "id", "name", "nickname"]);
+  assert.match(whoami.description, /result text/);
+  const src = readFileSync("lib/mcp/account.ts", "utf8");
+  assert.ok(src.includes("const profile = email ? { id: userId, email } : { id: userId };"));
+  assert.ok(src.includes("plan: tierDisplayName(tier), ai_credits: wallet?.total ?? null"));
+  assert.ok(src.includes("text: JSON.stringify({ ...profile, ...detail })"));
+  assert.ok(src.includes("structuredContent: profile, isError: false"));
+  assert.equal((src.match(/structuredContent: profile/g) ?? []).length, 1);
 });
