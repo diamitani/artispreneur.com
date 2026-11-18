@@ -767,7 +767,8 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       maxOutputTokens: runLimits.maxOutputTokens,
       // Do not export BYOK prompts, headers or credentials via telemetry.
       telemetry: { functionId: deskKind, isEnabled: !onOwnKey && !isFreeTier },
-      onError: async () => {
+      onError: async ({ error }) => {
+        console.error("[api/chat] stream error:", JSON.stringify({ route: freeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: modelId, message: (error instanceof Error ? error.message : String(error)).slice(0, 400), cause: String((error as { cause?: unknown } | null)?.cause ?? "").slice(0, 200) }));
         streamFailed = true; /* Keep the token reservation when usage is unknown. */
         await refundMessage();
       },
