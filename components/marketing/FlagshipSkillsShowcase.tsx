@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import React, { useMemo, useState, useEffect } from "react";
 import {
   ArrowRight,
@@ -102,7 +103,7 @@ export const SKILL_AGENT_MAP: Record<
     agentId: "booking-manager",
     agentName: "Booking & Outreach Manager",
     deskName: "Booking Agent",
-    roleHeadline: "Targeted curator matching from 41,810+ directory listings",
+    roleHeadline: `Targeted curator matching from ${DIRECTORY_TOTAL_LABEL}+ directory listings`,
   },
 };
 
