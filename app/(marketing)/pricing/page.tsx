@@ -28,7 +28,7 @@ export const metadata = {
 
 function allAccessIncludes(courseCount: number) {
   return [
-    "All 7 team agents: Home Base, Business, Press, Release, Booking, Outreach and Content",
+    "Your full 7-agent AI team: Manager, Business Manager, Publicist, Release Manager, Booking Agent, Content Director and Outreach Manager",
     "Every Artist Shop skill free for members, plus 5x token capacity",
     `${DIRECTORY_TOTAL_LABEL}-contact industry directory with CSV export`,
     `The full Academy (${courseCount} courses) + unlimited contracts + PRO/royalty setup + EPK builder`,
@@ -217,7 +217,7 @@ export default async function PricingPage() {
             Monthly, billed monthly · Cancel anytime
           </span>
           <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            The full music business operating system: all 7 teams, every skill, and directory access. Billed monthly, so you pay as you go and cancel anytime.
+            The full music business operating system: your full 7-agent AI team, every skill, and directory access. Billed monthly, so you pay as you go and cancel anytime.
           </p>
           {pointsNote ? (
             <p className="mt-3 rounded-ap border border-brand/30 bg-brand/5 px-4 py-3 text-sm text-ink">

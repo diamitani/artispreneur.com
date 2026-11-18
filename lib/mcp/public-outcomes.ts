@@ -196,7 +196,7 @@ export const DESK_PROMPTS = DESK_KINDS.flatMap((kind) =>
   DESKS[kind].starters.map((starter, index) => ({
     name: `${kind}-${slug(starter.title)}`,
     title: `${DESKS[kind].name}: ${starter.title}`,
-    description: `${DESKS[kind].tagline} Starter ${index} from the ${DESKS[kind].name} desk.`,
+    description: `${DESKS[kind].tagline} Starter ${index} for the ${DESKS[kind].name} agent.`,
     desk: kind,
     index,
     text: starter.prompt,

@@ -229,7 +229,8 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
     description:
       "Build and save the artist's full Electronic Press Kit (EPK Design System v2: hero, stats, bio, release cards, discography, press, shows, rider, listen links, booking CTA; standalone HTML + print-ready 3-page layout (use Save as PDF) + master/enhanced markdown + discography CSV). " +
       "Use when the artist asks to build, compile, or generate their EPK. Pass ONLY facts the artist gave or that are in their profile — never invent releases, numbers, quotes or shows. " +
-      "After it runs, give the readiness stage/score, then the top readiness.nextActions and qa.warnings in plain language (what to add or confirm), and point them to /app/epk.",
+      "After it runs, give the readiness stage/score, then the top readiness.nextActions and qa.warnings in plain language (what to add or confirm), and point them to /app/epk. " +
+      "Follow Patrick's EPK workflow: report run_status and any failed gates (G1 intake … G7 render) and the workflow steps still needing input. The Engagement Score and Sound Summary are computed by code; never restate them with different numbers.",
     inputSchema: z.object({
       artistName: z.string().describe("The artist or stage name"),
       legalName: z.string().optional().describe("Legal name if different from stage name"),
@@ -285,6 +286,25 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       performanceRider: z.string().optional(),
       hospitalityRider: z.string().optional(),
       accentColor: z.string().optional().describe("Brand accent hex, e.g. #FFC61A"),
+      socialStats: z.array(z.object({
+        platform: z.string(),
+        followers: z.number().optional(),
+        avgLikes: z.number().optional(),
+        avgComments: z.number().optional(),
+        avgShares: z.number().optional(),
+        avgViews: z.number().optional().describe("Views per video (YouTube/TikTok) or plays per track (SoundCloud)"),
+        postsLast30Days: z.number().optional(),
+        postsLast90Days: z.number().optional(),
+        growth30dPct: z.number().optional().describe("30-day audience growth in percent, only if two real snapshots exist"),
+      })).optional().describe("Per-platform numbers the artist gave or a connected account returned (Engagement Score engagement_v1). Never estimate."),
+      soundPreviews: z.array(z.object({
+        title: z.string().optional(),
+        mode: z.enum(["major", "minor"]).nullable().optional(),
+        keyConfidence: z.number().nullable().optional(),
+        tempoBpm: z.number().nullable().optional(),
+        brightnessHz: z.number().nullable().optional(),
+        durationSec: z.number().nullable().optional(),
+      })).max(12).optional().describe("Analysis rows from catalog tracks (catalog agent). 4+ rows unlock the Sound Summary."),
     }),
     execute: async (inputs) => {
       if (!gate) return { saved: false, error: "Account storage is unavailable. No EPK was saved; try again later." };
@@ -349,9 +369,19 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         } catch { /* The private kit was already saved successfully. */ }
       }
 
+      // The downloadable press PDF (real PDF, not Save-as-PDF HTML). Failure
+      // never undoes the saved kit; the result just says no PDF was made.
+      const pressPdf = await renderAndStore(
+        { sb: gate.sb, userId: gate.userId, tier: "pro", deskId: desk?.deskId ?? null },
+        { format: "pdf", title: `${inputs.artistName} — Press Kit`, markdown: epkPackage.enhancedMarkdown, source: "epk_pdf" },
+      ).catch(() => ({ created: false as const, error: "The press PDF couldn't be made." }));
+
       return {
         saved: true,
         epk_id: epkPackage.id,
+        ...(pressPdf.created
+          ? { press_pdf: { file_name: pressPdf.file_name, download_url: pressPdf.download_url } }
+          : { press_pdf: null, press_pdf_error: pressPdf.error }),
         template: inputs.template,
         artist: inputs.artistName,
         live_preview_url: "/app/epk",
@@ -359,13 +389,20 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         short_bio: epkPackage.bios.shortBio,
         releases_included: epkPackage.discography.length,
         social_engagement_score: epkPackage.engagement?.status === "scored"
-          ? `${epkPackage.overallEngagementScore}/100` : "insufficient data (not shown in EPK)",
+          ? `${epkPackage.engagement.score}/100 — ${epkPackage.engagement.tier} (${epkPackage.engagement.version ?? "engagement_v1"})` : "insufficient data (not shown in EPK)",
+        sound_summary: epkPackage.soundSummary?.oneLiner
+          ? { line: epkPackage.soundSummary.oneLiner, note: epkPackage.soundSummary.methodNote }
+          : { hidden: true, reason: "Needs 4+ analysed tracks; upload tracks to the catalog first" },
+        gates: epkPackage.specGates?.map((g) => ({ gate: `${g.id} ${g.name}`, ok: g.ok, detail: g.detail })),
+        run_status: epkPackage.runStatus,
+        workflow: epkPackage.workflow,
         qa: epkPackage.qa,
         readiness: epkPackage.qa?.readiness,
         jev_quality: jevQuality,
         claims_audit: epkPackage.audit?.verdict,
         summary: `Built the ${inputs.template === "kit" ? "complete" : inputs.template.replace("_", " ")} EPK for ${inputs.artistName}: ${inputs.template === "kit" ? "one HTML file with General, Booking, Media and Brand views, print-ready HTML per view (use Save as PDF), " : "standalone print-ready HTML (use Save as PDF), "}a generated brief, master/enhanced markdown and discography CSV. Claims audit: ${epkPackage.audit?.verdict ?? "not run"}.`,
         next_actions: [
+          ...(pressPdf.created ? [`Download the press PDF: [${pressPdf.file_name}](${pressPdf.download_url})`] : []),
           "Open 'My EPKs' (/app/epk) in your dashboard to preview and download",
           "Pitch booking venues in your territory using the directory",
           "Send the one-sheeter directly to talent buyers and curators",
@@ -375,9 +412,12 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
   });
 }
 
-import { compileDocumentInSandbox, executeComputerTask, escapeDocumentText } from "@/lib/agent/sandbox";
+import { executeComputerTask, escapeDocumentText } from "@/lib/agent/sandbox";
+import { renderAndStore } from "./file-tools";
+// compile_sandbox_deliverable now lives with the other file tools.
+export { createSandboxCompilerTool } from "./file-tools";
 
-export const SANDBOX_COMPILER_TOOL_NAME = "compile_sandbox_deliverable";
+export { SANDBOX_COMPILER_TOOL_NAME } from "./file-tools";
 export const COMPUTER_USE_TOOL_NAME = "run_computer_code";
 
 /**
@@ -452,7 +492,7 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       format: z
         .enum(["markdown", "html", "pdf", "word"])
         .default("markdown")
-        .describe("Output format: 'markdown' (default) or 'html' (styled, ready to open in browser). Legacy 'pdf' requests return printable HTML for the browser's Save as PDF, never a PDF file. Legacy 'word' requests return HTML, never a DOCX file."),
+        .describe("Output format: 'markdown' (default) or 'html' (styled, ready to open in browser). Legacy 'pdf' and 'word' requests return HTML, never a file: for a real .pdf/.docx/.xlsx/.pptx, call create_file."),
     }),
     execute: async ({ title, content, type, skill, format }) => {
       const blocked = await gateDeliverable(gate, skill);
@@ -489,28 +529,10 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       if (outputFormat === "html") {
         // Convert markdown to clean, styled HTML
         outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
-      } else if (outputFormat === "pdf" && opts.costFree) {
+      } else if (outputFormat === "pdf") {
+        // Printable HTML for the Library card; real PDF files come from create_file.
         outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
         outputFormat = "html";
-      } else if (outputFormat === "pdf") {
-        // PDF compilation via sandbox (falls back to HTML)
-        try {
-          const { compileDocumentInSandbox } = await import("@/lib/agent/sandbox");
-          const pdfResult = await compileDocumentInSandbox(cleanContent, {
-            title: cleanTitle,
-            docType: type || "deliverable",
-          });
-          if (pdfResult.success) {
-            outputContent = pdfResult.pdfHtml;
-            outputFormat = "pdf_html"; // Styled HTML ready for print
-          } else {
-            outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
-            outputFormat = "html";
-          }
-        } catch {
-          outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
-          outputFormat = "html";
-        }
       } else if (outputFormat === "word") {
         // The current renderer produces HTML, not a DOCX archive. Never
         // label base64-encoded HTML as a Word file.
@@ -533,8 +555,8 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         document_id: `doc-${Date.now().toString(36)}`,
         title: cleanTitle,
         format: outputFormat,
-        ...(format === "word" ? { conversion_note: "Word export is unavailable. This is an HTML draft, not a DOCX file." } : {}),
-        ...(format === "pdf" ? { conversion_note: "This is printable HTML, not a compiled PDF file." } : {}),
+        ...(format === "word" ? { conversion_note: "Word export is unavailable in create_document. This is an HTML draft, not a DOCX file; call create_file with format 'docx' for a real Word file." } : {}),
+        ...(format === "pdf" ? { conversion_note: "This is printable HTML, not a PDF file; call create_file with format 'pdf' for a real PDF." } : {}),
         char_count: cleanContent.length,
         content: outputContent,
         ...(qualityResult ? {
@@ -674,48 +696,6 @@ export function createVideoTool(desk?: DeskSaveContext, gate?: SkillGate) {
         spec,
         seconds: totalSeconds(spec),
         note: "The video preview is shown in chat. Summarize it in one sentence and mention they can render the MP4 from the Library.",
-      };
-    },
-  });
-}
-
-/**
- * Compiles a deliverable inside an isolated Vercel Sandbox microVM into a
- * print-ready, broadcast-grade formatted document.
- */
-export function createSandboxCompilerTool() {
-  return tool({
-    description:
-      "Generate a print-ready HTML deliverable (EPK, split sheet, tour rider, pitch kit, press release) with Artispreneur editorial formatting. When Vercel Sandbox is available the file is round-tripped through an isolated microVM; otherwise it is rendered in-process. It does not run code or produce a real PDF. Call this when the artist asks for a downloadable, printable, or official-looking deliverable.",
-    inputSchema: z.object({
-      title: z.string().describe("Document title, e.g. 'Luna Ray — Official Tour Rider'."),
-      docType: z
-        .enum(["epk", "splitsheet", "tour_rider", "pitch_kit", "press_release"])
-        .describe("Type of deliverable to compile."),
-      markdownContent: z
-        .string()
-        .min(30)
-        .describe("The finalized markdown content to compile."),
-      artistName: z.string().optional().describe("Artist name for branding."),
-    }),
-    execute: async ({ title, docType, markdownContent, artistName }) => {
-      const result = await compileDocumentInSandbox(markdownContent, {
-        title,
-        docType,
-        artistName,
-      });
-
-      return {
-        success: result.success,
-        title,
-        docType,
-        sourceType: result.sourceType,
-        status: "rendered",
-        downloadableHtml: result.pdfHtml,
-        message:
-          result.sourceType === "sandbox"
-            ? "Rendered and round-tripped through a Vercel Sandbox microVM."
-            : "Rendered with the Artispreneur document renderer.",
       };
     },
   });

@@ -136,7 +136,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }
   return NextResponse.json(
-    { success: true, track: result.track, storage: result.storage, metadata: result.metadata, aiEvaluation: result.aiEvaluation },
+    { success: true, track: result.track, storage: result.storage, metadata: result.metadata, extraction: result.extraction, aiEvaluation: result.aiEvaluation },
     { status: 201 }
   );
 }

@@ -22,7 +22,7 @@ const WAYS = [
   {
     icon: Robot,
     title: "Add it to your agent",
-    body: "All-Access adds all 7 team agents, 5× token capacity, directory CSV export, and the full Academy — one agent that knows your whole career and grows with it.",
+    body: "All-Access adds your full 7-agent AI team, 5× token capacity and the full Academy — one agent that knows your whole career and grows with it.",
     foot: "$20/month · billed monthly",
   },
   {
@@ -123,8 +123,9 @@ export default function ArtistShop() {
               One agent. Every tool. The right team every time.
             </h2>
             <p className="mt-4 max-w-lg leading-relaxed text-white/70">
-              Your agent routes each tool to the team that owns it — Press, Release, Booking, Outreach, Content,
-              Business, or Home Base. Workspace is teams plus Library: where the business actually runs.
+              Your Manager routes each tool to the agent on your team that owns it: Publicist, Release Manager,
+              Booking Agent, Outreach Manager, Content Director or Business Manager. Workspace is your AI agent team
+              plus Library: where the business actually runs.
             </p>
             <Link
               href="/app/desks"
@@ -139,7 +140,7 @@ export default function ArtistShop() {
             <div className="grid grid-cols-3 gap-2">
               {DESK_KINDS.map((k) => (
                 <div key={k} className="rounded-lg border border-white/10 bg-white/[0.06] px-2 py-2 text-center text-xs font-semibold">
-                  {DESKS[k].name.replace(" Team", "")}
+                  {DESKS[k].name}
                   <span className="mt-0.5 block text-[10px] font-normal text-white/50">
                     {all.filter((s) => s.desk === k).length} tools
                   </span>
@@ -171,7 +172,7 @@ export default function ArtistShop() {
             {
               name: "All-Access",
               price: "$20/month",
-              note: `All 7 team agents, 5× token capacity, directory CSV export, and the full Academy, plus every tool free for members. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.`,
+              note: `Your full 7-agent AI team, 5× token capacity and the full Academy, plus every tool free for members. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.`,
               cta: "Go All-Access",
               href: "/pricing",
               featured: true,

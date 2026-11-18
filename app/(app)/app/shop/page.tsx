@@ -3,6 +3,11 @@ import Link from "next/link";
 import { BookOpen, ChatText, Handshake, Lightning, Signature, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import type { Icon } from "@phosphor-icons/react";
 import AgentSkillsMarketplace from "@/components/marketplace/AgentSkillsMarketplace";
+import ArtistShopGrid from "@/components/shop/ArtistShopGrid";
+import { loadRecordForPage } from "@/lib/record-page";
+import { getProfile } from "@/lib/entitlements";
+import { asTier, type Tier } from "@/lib/tiers";
+import { createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { PROMPT_COUNT } from "@/lib/prompts";
 import { MARKETPLACE_SKILL_COUNT } from "@/lib/products";
 import { CONTRACT_COUNT } from "@/lib/contracts/library";
@@ -25,8 +30,22 @@ const SHELVES: { icon: Icon; name: string; body: string; href: string; cta: stri
   { icon: BookOpen, name: "Academy", body: "Courses and lessons that explain how the industry actually works.", href: "/academy", cta: "Open Academy" },
 ];
 
-export default function ShopPage() {
-  const section = getSection("agents");
+async function currentTier(): Promise<Tier | null> {
+  try {
+    const { userId } = await loadRecordForPage();
+    if (!userId || !isSupabaseConfigured()) return null;
+    const profile = await getProfile(createServiceClient(), userId);
+    return asTier(profile?.tier);
+  } catch {
+    return null;
+  }
+}
+
+export const dynamic = "force-dynamic";
+
+export default async function ShopPage() {
+  const section = getSection("shop");
+  const tier = await currentTier();
   return (
     <div className="space-y-8">
       <div className="mx-auto max-w-7xl space-y-6 px-4 pt-8 sm:px-6 sm:pt-10">
@@ -40,7 +59,9 @@ export default function ShopPage() {
             </ButtonLink>
           }
         />
-        <SubNav label="Agents & MCP pages" active="/app/shop" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
+        <SubNav label="Shop pages" active="/app/shop" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
+        <ArtistShopGrid userTier={tier} />
+        <h2 className="pt-4 font-display text-2xl font-bold text-ink">More in the shop</h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {SHELVES.map((s) => (
             <li key={s.name}>
@@ -67,7 +88,7 @@ export default function ShopPage() {
           <div>
             <p className="font-display text-lg font-bold text-ink">Take it with you</p>
             <p className="text-sm text-ink-soft">
-              Every skill and prompt, with ready-made setups for ChatGPT, Claude, Cursor and more. Included with All-Access; single agents and skills are on the marketplace.
+              Every skill and prompt, with ready-made setups for ChatGPT, Claude, Cursor and more. Included with All-Access; single agents and skills are in the Artist Shop downloads.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">

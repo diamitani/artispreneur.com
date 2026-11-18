@@ -1,0 +1,33 @@
+{
+  "name": "artispreneur-distribution-readiness",
+  "displayName": "Artispreneur Distribution Readiness",
+  "version": "1.0.0",
+  "description": "Distribution Readiness for independent musicians: Everything checked before you upload — and the right distributor for you. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
+  "author": {
+    "name": "Artispreneur Inc.",
+    "email": "pat@artispreneur.com",
+    "url": "https://www.artispreneur.com"
+  },
+  "homepage": "https://www.artispreneur.com",
+  "repository": "https://github.com/diamitani/artispreneur.com",
+  "license": "UNLICENSED",
+  "keywords": [
+    "distribution",
+    "DistroKid",
+    "TuneCore",
+    "release checklist",
+    "distribution readiness",
+    "release & dsp",
+    "release team",
+    "music business",
+    "independent artists",
+    "musicians",
+    "artist manager",
+    "artispreneur"
+  ],
+  "icon": "./assets/icon.svg",
+  "documentationUrl": "https://www.artispreneur.com/developers",
+  "supportUrl": "https://www.artispreneur.com/support",
+  "privacyPolicyUrl": "https://www.artispreneur.com/legal/privacy",
+  "termsOfServiceUrl": "https://www.artispreneur.com/legal/terms"
+}

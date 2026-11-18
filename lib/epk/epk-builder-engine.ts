@@ -23,6 +23,20 @@
  * renders what it can verify, and reports everything else in `qa`.
  */
 
+import {
+  computeEngagementV1,
+  computeSoundSummary,
+  gate,
+  questionSetsFor,
+  runStatusFromGates,
+  specArtistTypes,
+  type EngagementTier,
+  type GateResult,
+  type SoundPreview,
+  type SoundSummary,
+} from "./spec-v1";
+import { epkWorkflowStatus, type WorkflowRunStep } from "../agents/workflows";
+
 export type EpkTemplateType =
   | "kit"
   | "one_sheeter"
@@ -74,6 +88,10 @@ export interface EpkSocialStat {
   avgComments?: number;
   avgShares?: number;
   postsLast30Days?: number;
+  /** Spec v1 extras: views per video / plays per track, 90-day post count, 30-day growth %. */
+  avgViews?: number;
+  postsLast90Days?: number;
+  growth30dPct?: number;
 }
 
 export interface EpkHighlight {
@@ -157,6 +175,10 @@ export interface EpkSubmissionInputs {
 
   // Design
   accentColor?: string;
+
+  // Sound Summary™ inputs (EPK spec v1.0 Stage 3C): per-preview analysis from
+  // the catalog agent (lib/catana/pcm-analysis) or a librosa service.
+  soundPreviews?: SoundPreview[];
 }
 
 export interface DiscographyTrack {
@@ -188,6 +210,10 @@ export interface EpkEngagement {
   score: number | null;
   inputs: { platform: string; followers: number; engagementRate: number; postsLast30Days: number | null; score: number }[];
   method: string;
+  /** Spec v1 tier (Table 9), strongest platform and config version. */
+  tier?: EngagementTier;
+  strongest?: string | null;
+  version?: string;
 }
 
 /**
@@ -280,6 +306,11 @@ export interface EpkCompiledPackage {
   fileNames?: Record<string, string>;
   createdAt: string;
   deployedSlug?: string;
+  /** EPK spec v1.0: Sound Summary™ (Stage 3), gates G1–G7, and Patrick's EPK Agent workflow status. */
+  soundSummary?: SoundSummary;
+  specGates?: GateResult[];
+  runStatus?: "ready" | "needs_input" | "needs_review" | "failed";
+  workflow?: WorkflowRunStep[];
 }
 
 /* ------------------------------------------------------------------ */
@@ -300,6 +331,11 @@ function str(value: unknown, max = MAX_TEXT): string | undefined {
 function num(value: unknown): number | undefined {
   const n = typeof value === "string" ? Number(value.replace(/[, ]/g, "")) : value;
   return typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : undefined;
+}
+
+function signedNum(value: unknown): number | undefined {
+  const n = typeof value === "string" ? Number(value.replace(/[,% ]/g, "")) : value;
+  return typeof n === "number" && Number.isFinite(n) ? Math.max(-100, Math.min(1000, n)) : undefined;
 }
 
 function list<T>(value: unknown, map: (item: unknown) => T | undefined): T[] {
@@ -561,8 +597,24 @@ export function normalizeEpkInputs(raw: unknown): EpkSubmissionInputs {
         avgComments: num(st.avgComments),
         avgShares: num(st.avgShares),
         postsLast30Days: num(st.postsLast30Days),
+        avgViews: num(st.avgViews),
+        postsLast90Days: num(st.postsLast90Days),
+        growth30dPct: signedNum(st.growth30dPct),
       };
     }),
+    soundPreviews: list<SoundPreview>(b.soundPreviews, (v) => {
+      const p = obj(v);
+      if (!p) return undefined;
+      const mode = p.mode === "major" || p.mode === "minor" ? p.mode : null;
+      return {
+        title: str(p.title, 200),
+        mode,
+        keyConfidence: num(p.keyConfidence) ?? null,
+        tempoBpm: num(p.tempoBpm) ?? null,
+        brightnessHz: num(p.brightnessHz) ?? null,
+        durationSec: num(p.durationSec) ?? null,
+      };
+    }).slice(0, 12),
     draftBio: s("draftBio", 4000) || s("artistBio", 4000),
     managerName: s("managerName", 120),
     managerContact: s("managerContact", 200),
@@ -694,8 +746,12 @@ export function analyzeMusicTheme(inputs: EpkSubmissionInputs): {
   sonicComparison: string;
 } {
   const genres = genreList(inputs);
+  const sound = computeSoundSummary(inputs.soundPreviews || [], genres);
   return {
-    styleSummary: inputs.musicTheme?.trim() || (genres.length ? `${joinWords(genres.map(genreProse))} music.` : "Not provided"),
+    styleSummary:
+      inputs.musicTheme?.trim() ||
+      (sound.oneLiner ? `${sound.oneLiner} (${sound.methodNote.toLowerCase()})` : "") ||
+      (genres.length ? `${joinWords(genres.map(genreProse))} music.` : "Not provided"),
     moodKeywords: genres,
     sonicComparison: inputs.influences?.trim() || "Not provided",
   };
@@ -706,26 +762,39 @@ export function analyzeMusicTheme(inputs: EpkSubmissionInputs): {
 /* ------------------------------------------------------------------ */
 
 export function calculateEngagement(inputs: EpkSubmissionInputs): EpkEngagement {
+  // EPK spec v1.0 Stage 4 (engagement_v1): S_p = 0.5E + 0.2C + 0.2K + 0.1G,
+  // audience-weighted, half-up rounded; missing parts drop out and the weights
+  // renormalise; fewer than 2 platforms with data = insufficient data.
   const method =
-    "Per platform: engagement rate = (avg likes + comments + shares per recent post) ÷ followers. " +
-    "Platform score = 80% engagement (6% rate = 100) + 20% cadence (12 posts / 30 days = 100). " +
-    "Overall = mean of platform scores. Fewer than 2 platforms with data = insufficient data.";
-  const rows = (inputs.socialStats || []).flatMap((s) => {
-    if (!s.followers || s.followers <= 0) return [];
-    const interactions = (s.avgLikes || 0) + (s.avgComments || 0) + (s.avgShares || 0);
-    if (interactions <= 0) return [];
-    const engagementRate = interactions / s.followers;
-    const er = Math.min(100, (engagementRate / 0.06) * 100);
-    const cadence = s.postsLast30Days != null ? Math.min(100, (s.postsLast30Days / 12) * 100) : null;
-    const score = Math.round(cadence == null ? er : er * 0.8 + cadence * 0.2);
-    return [{ platform: s.platform, followers: s.followers, engagementRate: Number(engagementRate.toFixed(4)), postsLast30Days: s.postsLast30Days ?? null, score }];
+    "engagement_v1 — per platform: E = interactions per post ÷ (views per video on YouTube/TikTok/SoundCloud, else followers), 6% = 100; " +
+    "C = comments ÷ audience, 0.5% = 100; K = posts in the last 30 days, 12 = 100; G = 50 + 10 × 30-day growth %. " +
+    "S = 0.5E + 0.2C + 0.2K + 0.1G (missing parts drop out, weights renormalised). Overall = audience-weighted mean, rounded half up. " +
+    "Spotify/Apple are reach only. Fewer than 2 platforms with data = insufficient data.";
+  const result = computeEngagementV1(
+    (inputs.socialStats || []).map((s) => ({
+      platform: s.platform,
+      audience: s.followers,
+      avgLikes: s.avgLikes,
+      avgComments: s.avgComments,
+      avgShares: s.avgShares,
+      avgViews: s.avgViews,
+      postsLast30Days: s.postsLast30Days,
+      postsLast90Days: s.postsLast90Days,
+      growth30dPct: s.growth30dPct,
+    })),
+  );
+  const rows = result.platforms.map((p) => {
+    const stat = inputs.socialStats?.find((s) => s.platform === p.platform);
+    return { platform: p.platform, followers: p.audience, engagementRate: p.engagementRate, postsLast30Days: stat?.postsLast30Days ?? null, score: p.score };
   });
-  if (rows.length < 2) return { status: "insufficient_data", score: null, inputs: rows, method };
   return {
-    status: "scored",
-    score: Math.round(rows.reduce((sum, r) => sum + r.score, 0) / rows.length),
+    status: result.status,
+    score: result.score,
     inputs: rows,
     method,
+    tier: result.tier,
+    strongest: result.strongest,
+    version: result.version,
   };
 }
 
@@ -1747,6 +1816,10 @@ export async function executeEpkBuilderPipeline(
 
   const qa = runQualityGates(inputs, html, { bios, engagement, ds: designSystem, template, usedFallbackRender }); // 12
 
+  const soundSummary = computeSoundSummary(inputs.soundPreviews || [], genreList(inputs));
+  const specGates = evaluateSpecGates(inputs, { qa, bios, engagement, discography, soundSummary, usedFallbackRender });
+  const runStatus = runStatusFromGates(specGates);
+
   const id8 = randomId8();
   const slug = slugify(inputs.artistName);
   const base = `${slug}_${id8}`;
@@ -1782,5 +1855,64 @@ export async function executeEpkBuilderPipeline(
     },
     createdAt: new Date().toISOString(),
     deployedSlug: slug,
+    soundSummary,
+    specGates,
+    runStatus,
+    workflow: epkWorkflowStatus({
+      inputs,
+      hasDiscography: discography.length > 0,
+      soundSummarized: soundSummary.status === "summarized",
+      engagementScored: engagement.status === "scored",
+      hasPress: press.length > 0,
+      biosOk: !qa.errors.some((e) => /bio/i.test(e)),
+      rendered: !usedFallbackRender,
+      qaPassed: qa.passed,
+    }),
   };
     }
+
+/* ------------------------------------------------------------------ */
+/* EPK spec v1.0 gates G1–G7                                           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Evaluate the spec's seven gates from what this build knows. Platform reads
+ * (G2) are artist-stated in this pipeline, so G2 checks that every release and
+ * quote carries a source link; G7 reuses the render checks from runQualityGates.
+ */
+export function evaluateSpecGates(
+  inputs: EpkSubmissionInputs,
+  ctx: {
+    qa: EpkQaReport;
+    bios: EpkCompiledPackage["bios"];
+    engagement: EpkEngagement;
+    discography: DiscographyTrack[];
+    soundSummary: SoundSummary;
+    usedFallbackRender: boolean;
+  },
+): GateResult[] {
+  const missing = missingRequiredFields(inputs);
+  const streaming = [inputs.spotifyLink, inputs.appleMusicLink].some((u) => safeHttpsHref(u));
+  const g1 = gate("G1", missing.length === 0 && streaming, missing.length ? `Missing: ${missing.join(", ")}` : streaming ? undefined : "Add a Spotify or Apple Music link");
+  const unsourcedQuotes = (inputs.pressQuotes || []).filter((q) => !safeHttpsHref(q.url)).length;
+  const g2 = gate("G2", unsourcedQuotes === 0, unsourcedQuotes ? `${unsourcedQuotes} press quote(s) without a source link` : undefined);
+  const bioErrors = ctx.qa.errors.filter((e) => /bio|filler|placeholder/i.test(e));
+  const g3 = gate("G3", bioErrors.length === 0 && Boolean(ctx.bios.shortBio), bioErrors.join("; ") || undefined);
+  const g4 = gate(
+    "G4",
+    ctx.discography.length >= 1,
+    ctx.discography.length === 0
+      ? "No releases yet"
+      : ctx.soundSummary.status === "hidden"
+        ? `Sound block hidden: ${ctx.soundSummary.previewsAnalysed} of 4 previews analysed`
+        : undefined,
+  );
+  const g5 = gate("G5", true, ctx.engagement.status === "scored" ? `${ctx.engagement.score} (${ctx.engagement.version ?? "engagement_v1"})` : "Insufficient data printed");
+  const types = specArtistTypes((inputs.artistType || []).join(", "));
+  const sets = questionSetsFor(types);
+  const needsRider = sets.includes("Q-PERF");
+  const g6 = gate("G6", !needsRider || Boolean(inputs.technicalRider || inputs.performanceRider || inputs.shows?.length), needsRider && !(inputs.technicalRider || inputs.performanceRider || inputs.shows?.length) ? "Performer modules: add a rider or shows, or skip them" : undefined);
+  const renderErrors = ctx.qa.errors.filter((e) => !/bio|filler|placeholder|email|missing/i.test(e));
+  const g7 = gate("G7", !ctx.usedFallbackRender && renderErrors.length === 0, ctx.usedFallbackRender ? "Template render failed" : renderErrors.join("; ") || undefined);
+  return [g1, g2, g3, g4, g5, g6, g7];
+}

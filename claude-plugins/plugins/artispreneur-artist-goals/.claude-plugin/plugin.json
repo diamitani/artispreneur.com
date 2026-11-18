@@ -1,0 +1,30 @@
+{
+  "name": "artispreneur-artist-goals",
+  "displayName": "Artispreneur Goal Setting",
+  "version": "1.0.0",
+  "description": "Goal Setting for independent musicians: Turn \"I want to blow up\" into 1–3 dated goals you can actually hit. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
+  "author": {
+    "name": "Artispreneur Inc.",
+    "email": "pat@artispreneur.com",
+    "url": "https://www.artispreneur.com"
+  },
+  "homepage": "https://www.artispreneur.com",
+  "repository": "https://github.com/diamitani/artispreneur.com",
+  "license": "UNLICENSED",
+  "keywords": [
+    "goal setting",
+    "music career goals",
+    "career",
+    "home base",
+    "music business",
+    "independent artists",
+    "musicians",
+    "artist manager",
+    "artispreneur"
+  ],
+  "icon": "./assets/icon.svg",
+  "documentationUrl": "https://www.artispreneur.com/developers",
+  "supportUrl": "https://www.artispreneur.com/support",
+  "privacyPolicyUrl": "https://www.artispreneur.com/legal/privacy",
+  "termsOfServiceUrl": "https://www.artispreneur.com/legal/terms"
+}

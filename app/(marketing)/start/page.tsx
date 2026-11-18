@@ -115,7 +115,7 @@ export default function StartHundredPathPage() {
         </h2>
         <ul className="mt-4 space-y-3 text-sm text-ink-soft">
           {[
-            "7 teams with agents: Home Base, Business, Press, Release, Booking, Outreach, Content",
+            "A 7-agent AI team: Manager, Business Manager, Publicist, Release Manager, Booking Agent, Content Director and Outreach Manager",
             "Free Package guided setup — EIN, LLC, bank checklist, PRO, track claiming",
             `${DIRECTORY_TOTAL_LABEL}-contact industry directory (browse free; contacts/CSV with All-Access)`,
             "Flagship team skills on All-Access — paid agent runs labeled; guided setup stays free",

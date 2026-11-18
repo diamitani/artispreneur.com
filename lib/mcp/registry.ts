@@ -5,6 +5,8 @@
  * for Anthropic, OpenAI, Cursor, Claude Code, and LangChain environments.
  */
 
+import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
+
 export interface McpToolDefinition {
   name: string;
   description: string;
@@ -25,7 +27,7 @@ export interface McpServerManifest {
 export const ARTISPRENEUR_MCP_TOOLS: McpToolDefinition[] = [
   {
     name: "search_directory",
-    description: "Search 41,810 verified music industry venues, press contacts, playlist curators, and record labels.",
+    description: `Search ${DIRECTORY_TOTAL_LABEL} verified music industry venues, press contacts, playlist curators, and record labels.`,
     inputSchema: {
       type: "object",
       properties: {

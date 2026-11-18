@@ -4,23 +4,36 @@ import type {
   ThreadAssistantMessagePart,
 } from "@assistant-ui/react";
 import { formatReset } from "./usage";
+import { attachmentIdsOf } from "./attachment-adapter";
 
 interface ApiMessage {
   role: "user" | "assistant" | "system";
   content: string;
+  /** Server attachment ids (user turns). The file itself never goes in the request. */
+  attachments?: string[];
 }
 
-function threadMessagesToApi(messages: readonly { role: string; content: readonly { type: string; text?: string }[] }[]): ApiMessage[] {
+type ThreadMessageLite = {
+  role: string;
+  content: readonly { type: string; text?: string; data?: unknown }[];
+  attachments?: readonly { content?: readonly { type: string; data?: unknown }[] }[];
+};
+
+export function threadMessagesToApi(messages: readonly ThreadMessageLite[]): ApiMessage[] {
   return messages
     .filter((m) => m.role === "user" || m.role === "assistant")
-    .map((m) => ({
-      role: m.role as "user" | "assistant",
-      content: m.content
-        .filter((p) => p.type === "text" && typeof p.text === "string")
-        .map((p) => p.text as string)
-        .join(""),
-    }))
-    .filter((m) => m.content.trim().length > 0);
+    .map((m) => {
+      const attachments = m.role === "user" ? attachmentIdsOf(m) : [];
+      return {
+        role: m.role as "user" | "assistant",
+        content: m.content
+          .filter((p) => p.type === "text" && typeof p.text === "string")
+          .map((p) => p.text as string)
+          .join(""),
+        ...(attachments.length ? { attachments } : {}),
+      };
+    })
+    .filter((m) => m.content.trim().length > 0 || (m.attachments?.length ?? 0) > 0);
 }
 
 type ToolBlock = {
@@ -84,9 +97,7 @@ async function* runChat(
   { messages, abortSignal }: Parameters<ChatModelAdapter["run"]>[0],
   opts: AdapterOptions,
 ) {
-  const payload = threadMessagesToApi(
-    messages as readonly { role: string; content: readonly { type: string; text?: string }[] }[],
-  );
+  const payload = threadMessagesToApi(messages as unknown as readonly ThreadMessageLite[]);
 
   let res: Response;
   try {

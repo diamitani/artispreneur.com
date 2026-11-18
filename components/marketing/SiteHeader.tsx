@@ -6,48 +6,10 @@ import { CaretDown, List, X } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { BrandLockup } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
-import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 
-interface NavLink { label: string; href: string; note: string }
-interface NavGroup { label: string; links: NavLink[] }
+import { MARKETING_GROUPS } from "@/lib/marketing-navigation";
 
-/**
- * Public navigation (IA v4, 2026-10-17): three menus of sub-pages plus
- * Pricing, instead of nine flat links. Each panel says what a page is for.
- */
-const GROUPS: NavGroup[] = [
-  {
-    label: "Platform",
-    links: [
-      { label: "How it works", href: "/#how", note: "Your AI manager and team, step by step" },
-      { label: "Agents & tools", href: "/services", note: "Run a tool, get a finished deliverable" },
-      { label: "Get Official", href: "/official", note: "EIN, LLC, PRO and bank setup, guided" },
-      { label: "Royalty Health Check", href: "/royalty-check", note: "Free: find songs that aren't collecting" },
-      { label: "Contracts", href: "/contracts", note: "Split sheets and agreements, pre-filled" },
-      { label: "For labels & managers", href: "/for-managers", note: "One workspace for your whole roster" },
-      { label: "For developers", href: "/developers", note: "MCP server, API and plugins" },
-    ],
-  },
-  {
-    label: "Marketplace",
-    links: [
-      { label: "Hire music pros", href: "/marketplace", note: "Features, beats, mixing, studio time" },
-      { label: "Agents & tools to download", href: "/marketplace?tab=downloads", note: "Use our agents in Claude, ChatGPT, Cursor or Grok" },
-      { label: "Sell your services", href: "/marketplace?tab=sell", note: "List your rates and get paid through Stripe" },
-    ],
-  },
-  {
-    label: "Resources",
-    links: [
-      { label: "Industry directory", href: "/directory", note: "Venues, press, radio and playlist curators" },
-      { label: "Academy", href: "/academy", note: "Short courses on the music business" },
-      { label: "Articles", href: "/academy/articles", note: "Academy articles, tutorials and music business news" },
-      { label: "Prompt library", href: "/prompts", note: "Copy-ready prompts for any AI tool" },
-      ...(ARTIST_DIRECTORY_LISTED ? [{ label: "Artists", href: "/artists", note: "Public artist pages and EPKs" }] : []),
-      { label: "Free tools", href: "/free", note: "Business setup checklists, no account needed" },
-    ],
-  },
-];
+const GROUPS = MARKETING_GROUPS;
 
 function isOn(pathname: string, href: string): boolean {
   const path = href.split(/[?#]/)[0];

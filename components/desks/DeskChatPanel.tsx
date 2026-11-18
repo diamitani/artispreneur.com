@@ -197,7 +197,7 @@ export default function DeskChatPanel({
             <div className="animate-fade-in absolute inset-x-3 top-full z-30 mt-1 max-h-80 overflow-y-auto rounded-xl border border-line bg-card p-1 shadow-ap">
               {conversations.length === 0 ? (
                 <p className="px-3 py-4 text-center text-xs text-ink-faint">
-                  No saved chats yet. Every chat in this desk saves automatically.
+                  No saved chats yet. Every chat with this agent saves automatically.
                 </p>
               ) : (
                 conversations.map((c) => (
@@ -259,7 +259,7 @@ export default function DeskChatPanel({
               emptyTitle: `${deskName} agent`,
               emptySubtitle: "Ask for anything this team handles. Finished work saves to your Library and Canvas.",
               starters,
-              placeholder: `Ask the ${deskName.replace(/ Desk$/, "")} agent…`,
+              placeholder: `Ask your ${deskName}…`,
             }}
           />
         )}

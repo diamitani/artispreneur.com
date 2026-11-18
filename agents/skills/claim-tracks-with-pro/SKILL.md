@@ -1,132 +1,77 @@
 ---
 name: claim-tracks-with-pro
-display_name: Claim Tracks With Pro
-version: 0.1.0
-category: music-industry/skills
-requires_approval: false
+display_name: Unclaimed Royalties
+desk: release
+agent: Release Manager
+version: 2.0.0
+category: Publishing & PRO
+tier: all_access
+requires_approval: true
+capabilities: [computer-use]
+tools: [create_document, plan_royalty_registration, export_master_catalogue]
+outputs: [doc, xlsx]
+typical_minutes: 20
+source: Artispreneur Agents doc (Track Claiming, Account Management)
 ---
-# Unclaimed Royalties — Artispreneur Skill Package
+# Unclaimed Royalties
 
-> **Tagline:** Find and claim royalties already owed to you.  
-> **Desk:** `legal` · **Specialist Agent:** `legal-business-setup-agent` · **Estimated Time:** 20 min · **Pricing:** $15
+Find and claim royalties already owed to you.
 
----
+## When to use
+- Triggers: "Help me find and claim royalties I'm owed"
+- Runs on: Release Manager (your AI agent team), workflow `royalty-claiming`
 
-## 1. Executive Summary & Purpose
+## Inputs
+| Input | Required | Source | Notes |
+|---|---|---|---|
+| Your catalog (titles, writers, ISRCs) | yes | artist | never guessed |
+| Your PRO and registrations | yes | artist | never guessed |
+| Any statements showing gaps | if available | artist | never guessed |
 
-Claim the royalties already owed to you.
+Ask for every missing required input in ONE message. Unknown stays unknown.
 
-As an independent artist, executing business workflows properly is what transforms creative talent into sustainable, equity-building enterprise value. The **Unclaimed Royalties** skill gives you step-by-step specialist execution without expensive retainer lawyers, agency middlemen, or hours lost to administrative confusion.
+## Steps
+1. Royalty readiness check per stream
+2. Search each database
+3. Match missing or wrong entries (you pick the match)
+4. File claims with your confirmation
+5. Track outcomes
 
----
-
-## 2. When to Use & Intent Triggers
-
-Use this skill when:
-- An artist asks: *"Help me find and claim royalties I'm owed. Ask me for my catalog and which organizations I'm registered with first."*
-- An artist needs to complete or update their **unclaimed royalties** deliverables.
-- The master orchestrator or desk agent identifies a missing prerequisite in the artist's library or roadmap.
-
-**Key Intent Keywords:** `claim tracks with pro`, `unclaimed royalties`, `publishing & pro`.
-
----
-
-## 3. TypeSafe AI (Jev System One) & Vercel AI Gateway Execution Blueprint
-
-This skill is powered by Artispreneur's dual-engine AI architecture:
-
-### A. Sub-50ms TypeSafe AI (Jev System One) Evaluation
-Before generating heavy content or calling tools, TypeSafe's Jev model evaluates artist readiness and regulatory risk:
-- **Department Routing:** Classified as `business_legal`.
-- **Claim Verification:** `Bypassed` — detects numeric streaming statistics, chart awards, or press quotes requiring factual sourcing.
-- **Compute Sandbox:** `Not required`.
-- **Pro Entitlement:** `Standard one-time or subscription access`.
-
-### B. Vercel AI Gateway Streaming Model Execution
-Once validated, execution routes through the Vercel AI Gateway (`AI_GATEWAY_API_KEY`):
-- **Model:** `openai/gpt-4o-mini` (or configured `AI_MODEL`).
-- **Streaming & Tools:** Dispatches tool calls (`create_document`) to generate structured deliverables directly into the artist's Library.
-- **Fail-Safe Contract:** If the AI Gateway is temporarily unreachable, execution degrades gracefully to deterministic heuristic playbooks.
-
----
-
-## 4. Required Artist Inputs
-
-Before drafting or finalizing, interview the artist for the following details:
-- **Your catalog (titles, writers, ISRCs)**
-- **Your PRO and registrations**
-- **Any statements showing gaps**
-
----
-
-## 5. Step-by-Step Playbook
-
-Follow these chronological steps with the artist:
-1. **Search each database**
-2. **Match missing or wrong entries**
-3. **File claims and corrections**
-4. **Track outcomes**
-
-### Agent Internal Execution Instructions
-```text
-Goal: unclaimed money found and claimed.
-1. Ask for catalog details and current registrations (PRO, The MLC, SoundExchange, publisher/admin).
-2. Search plan: PRO repertoire search, The MLC portal (US mechanicals), SoundExchange (digital performance of recordings), YouTube Content ID.
-3. For each gap: what's missing, where to claim, what documentation to have (split sheets, ISRCs).
-4. Correction/dispute email templates. Tracker for claim status.
-5. Only claim works they own or co-own. Call create_document (type "checklist").
-```
-
----
-
-## 6. Deliverables & Output Artifacts
-
-Upon completion, this skill compiles and saves the following items into the user's Library:
-- Search plan across PRO, The MLC, and SoundExchange
-- Claim checklist per missing work
-- Dispute/correction message templates
-
-Deliverables are persisted via `create_document` or corresponding tool APIs, and can be exported as PDF, Markdown, or pushed to external partners.
-
----
-
-## 7. Guardrails & Compliance Guidelines
-
-- Only claims what you actually own or co-own
-- **Anti-Hallucination:** Never fabricate metrics, streams, placements, awards, or collaborators. If the artist has not provided an answer, ask directly or mark as pending.
-- **Data Privacy & Security:** Never solicit, repeat, or store Social Security Numbers (SSNs), bank login credentials, or secret API keys.
-- **Legal/Tax Boundary:** Educational and preparation walkthrough only. All formal binding agreements or tax filings should be reviewed with certified legal or accounting counsel.
-
----
-
-## 8. Example End-to-End Walkthrough
-
-### Initial Artist Prompt
-> "Help me find and claim royalties I'm owed. Ask me for my catalog and which organizations I'm registered with first."
-
-### Step 1: Jev System One Evaluation (<50ms)
-```json
-{
-  "department": "business_legal",
-  "departmentConfidence": 0.96,
-  "hasUnverifiedClaims": false,
-  "needsSandbox": false,
-  "requiresPro": false
-}
-```
-
-### Step 2: Agent Response (via Vercel AI Gateway)
-The agent opens with an encouraging, professional tone, asks the necessary clarifying questions from **Section 4**, verifies prerequisites, and guides the artist through the structured steps.
-
-### Step 3: Tool Invocation & Delivery
-The agent executes the required tool call (e.g. `create_document`), linking the finished deliverable to the artist's workspace Library.
-
----
-*Artispreneur Skill Specification · Version 1.0.0 · Art Means Business.*
-
+### Workflow acceptance checks (P.R.O. Agent — claim royalties)
+1. **Royalty readiness audit** — in: Catalogue, affiliations → out: Gaps per stream: performance, mechanical (MLC), neighbouring (SoundExchange), publishing admin. Accept: Every gap names its destination and blocker (`royalty-readiness`)
+2. **Search unclaimed/unmatched uses** — in: ISRCs, ISWCs, titles → out: Candidate matches. Accept: Matches show their source (MLC search, SoundExchange ISRC search, PRO portal)
+3. **Plan claims** — in: Matches → out: Claim plans. Accept: Artist sees each claim before it is filed
+4. **File claims and track status** — in: Confirmed plans → out: Claim IDs, follow-up dates. Accept: Audit log entry per claim
 
 ## Guardrails
-- Strictly adhere to verified artist data.
-- Never perform irreversible side effects without user confirmation.
-- Always include relevant professional disclaimers where applicable.
+- Only claims what you actually own or co-own
+- Never guesses a match or promises an amount
+- Nothing is filed without your confirmation
+- SSNs/TINs and card numbers are never stored in plaintext, put in prompts, logged, or seen by the model. Tax IDs go through the secure form (encrypted, Supabase Vault, token only); cards through Stripe.
+- Nothing external is submitted without the artist's explicit, hash-bound confirmation; every run is audit-logged.
+- Nothing external happens without the artist's explicit approval.
 
+## Self-check (must pass before "done")
+- [ ] Every number/name/link came from the artist, the file, or a cited source
+- [ ] The artist reviewed and confirmed the plan; no secret appears in chat
+- [ ] Output saved and the tool returned success
+
+## Deliverables
+- Search plan across your PRO, The MLC, and SoundExchange
+- Claim plan per missing work, filed with your confirmation
+- Dispute/correction message templates
+- Claim tracker with follow-up dates
+
+## Agent playbook
+```text
+Goal: unclaimed money found and claimed.
+1. Ask for catalog details and current registrations (PRO, The MLC, SoundExchange, publisher/admin). Check each stream: performance (PRO), mechanical (The MLC), digital performance of recordings (SoundExchange), publishing admin abroad.
+2. Search plan: PRO repertoire search, The MLC portal (its Public Search API needs approved access), SoundExchange ISRC Search (isrc.soundexchange.com), YouTube Content ID.
+3. For each gap: what's missing, where to claim, what documentation to have (split sheets, ISRCs).
+4. To file: call plan_royalty_registration with purpose "claim" and the work (title, ISRC). The artist picks the matching result during the review pause and confirms.
+5. Correction/dispute email templates. Tracker for claim status. Only claim works they own or co-own. Call create_document (type "checklist").
+```
+
+## Outside the app (MCP / instructions-only)
+Return a draft in the conversation from supplied facts only; mark missing facts [CONFIRM];
+do not call app-only tools, save, send, publish, file, sign or pay. Royalties MCP (/mcp/royalties) can plan a run but never confirm or submit it.

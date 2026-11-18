@@ -1,0 +1,33 @@
+{
+  "name": "artispreneur-file-business-taxes",
+  "displayName": "Artispreneur Business Tax Filing",
+  "version": "1.0.0",
+  "description": "Business Tax Filing for independent musicians: Get organized for tax season instead of panicking through it. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
+  "author": {
+    "name": "Artispreneur Inc.",
+    "email": "pat@artispreneur.com",
+    "url": "https://www.artispreneur.com"
+  },
+  "homepage": "https://www.artispreneur.com",
+  "repository": "https://github.com/diamitani/artispreneur.com",
+  "license": "UNLICENSED",
+  "keywords": [
+    "taxes",
+    "tax filing",
+    "Schedule C",
+    "1099",
+    "business tax filing",
+    "finance",
+    "business team",
+    "music business",
+    "independent artists",
+    "musicians",
+    "artist manager",
+    "artispreneur"
+  ],
+  "icon": "./assets/icon.svg",
+  "documentationUrl": "https://www.artispreneur.com/developers",
+  "supportUrl": "https://www.artispreneur.com/support",
+  "privacyPolicyUrl": "https://www.artispreneur.com/legal/privacy",
+  "termsOfServiceUrl": "https://www.artispreneur.com/legal/terms"
+}

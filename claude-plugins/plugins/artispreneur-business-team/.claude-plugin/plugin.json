@@ -1,0 +1,43 @@
+{
+  "name": "artispreneur-business-team",
+  "displayName": "Artispreneur Business Team",
+  "version": "1.0.0",
+  "description": "Artispreneur Business Team for independent musicians: Business plan, contracts, split sheets, budgets, registration. Use when an artist wants the business team to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.",
+  "author": {
+    "name": "Artispreneur Inc.",
+    "email": "pat@artispreneur.com",
+    "url": "https://www.artispreneur.com"
+  },
+  "homepage": "https://www.artispreneur.com",
+  "repository": "https://github.com/diamitani/artispreneur.com",
+  "license": "UNLICENSED",
+  "keywords": [
+    "business team",
+    "music agent",
+    "brand logo",
+    "brand guidelines",
+    "split sheet agreement",
+    "music licensing brief",
+    "ein registration",
+    "llc formation",
+    "c-corp formation",
+    "business bank account",
+    "expense manager",
+    "business tax filing",
+    "merch fulfillment",
+    "royalty readiness",
+    "budget & runway",
+    "contract explainer",
+    "business setup checklist",
+    "music business",
+    "independent artists",
+    "musicians",
+    "artist manager",
+    "artispreneur"
+  ],
+  "icon": "./assets/icon.svg",
+  "documentationUrl": "https://www.artispreneur.com/developers",
+  "supportUrl": "https://www.artispreneur.com/support",
+  "privacyPolicyUrl": "https://www.artispreneur.com/legal/privacy",
+  "termsOfServiceUrl": "https://www.artispreneur.com/legal/terms"
+}

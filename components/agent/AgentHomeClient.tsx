@@ -44,7 +44,7 @@ function setUrlChat(id: string | null) {
 
 /**
  * Ask Artie: the chat plus its saved history. Chats save to the artist's
- * Home Base desk (desk_conversations), titled from the first message.
+ * Manager desk (desk_conversations), titled from the first message.
  */
 export default function AgentHomeClient({ seed, conversationId, syncUrl = true }: Props) {
   const [history, setHistory] = useState<HistoryState>({ status: "loading" });
@@ -149,7 +149,7 @@ export default function AgentHomeClient({ seed, conversationId, syncUrl = true }
     }
   };
 
-  // One adapter per chat: saves into Home Base and learns the new chat's id.
+  // One adapter per chat: saves into Manager and learns the new chat's id.
   const adapter = useMemo(
     () =>
       createArtispreneurAdapter({

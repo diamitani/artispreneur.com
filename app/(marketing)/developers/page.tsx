@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const SITE = "https://www.artispreneur.com";
 
 const ENDPOINTS = [
-  { name: "Public MCP (no sign-in)", url: `${SITE}/mcp`, body: "Read-only: release readiness check, skill catalog and starter prompts. No account data, no AI spend." },
+  { name: "Public MCP (no sign-in)", url: `${SITE}/mcp`, body: "Read-only: release planning, release readiness check, skill finder and catalog, EPK outlines, pricing and starter prompts. No account data, no AI spend. Also listed in Claude's connector directory." },
   { name: "Account MCP (sign in)", url: `${SITE}/mcp/account`, body: "The artist's own directory searches, CRM contacts, catalog and saved deliverables, plus the public tools. OAuth 2.1 sign-in with an Artispreneur account; new users sign up on the consent screen." },
   { name: "OpenAPI for GPT Actions", url: `${SITE}/api/gpt/openapi`, body: "For Custom GPTs and other action-based tools. Uses a personal connection key from Settings." },
 ];

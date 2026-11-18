@@ -9,6 +9,7 @@ import {
   coursesSitemapEntries,
   directorySitemapEntries,
   newsSitemapEntries,
+  pressSitemapEntries,
 } from "@/lib/seo/sitemaps";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -18,14 +19,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     "",
     "/academy",
+    "/agents",
+    "/catalog",
+    "/label-os",
+    "/marketplace",
     "/directory",
     "/directory/resources",
+    "/playbuild",
     "/services",
     "/contracts",
     "/prompts",
     "/free",
     "/start",
     "/pricing",
+    "/artist-shop",
     "/signup",
     "/login",
     "/intake",
@@ -101,6 +108,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...coursesSitemapEntries(),
     ...blogSitemapEntries(),
     ...newsSitemapEntries(),
+    ...pressSitemapEntries(),
   ]
     .filter((e) => !staticRoutes.some((r) => r.url === e.url))
     .filter((e) => !courses.some((r) => r.url === e.url))

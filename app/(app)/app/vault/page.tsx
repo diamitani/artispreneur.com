@@ -97,8 +97,8 @@ export default async function VaultPage() {
     {
       href: "/app/connections",
       icon: PlugsConnected,
-      title: "Connections",
-      body: "Linked accounts that keep your Vault current without retyping.",
+      title: "Add your tools",
+      body: "Apps and MCP servers that keep your Vault current without retyping.",
       stat: "Manage",
     },
   ];
