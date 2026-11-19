@@ -15,7 +15,6 @@ import {
   Disc,
   Scales,
   FileText,
-  PaperPlaneTilt,
   Plus,
   FloppyDisk,
   ShieldCheck,
@@ -81,9 +80,6 @@ export default function TrackPageViewModal({
   const [agreements, setAgreements] = useState<any[]>(metadata.agreements || []);
 
   // Send Split Sheet Approval Modal State
-  const [isSendModalOpen, setIsSendModalOpen] = useState(false);
-  const [isSending, setIsSending] = useState(false);
-  const [sendSuccessMsg, setSendSuccessMsg] = useState<string | null>(null);
 
   // Hydrate each newly opened record. Mount-time null must not overwrite facts.
   useEffect(() => {
@@ -237,56 +233,6 @@ export default function TrackPageViewModal({
         notes: "Fully executed written agreement",
       },
     ]);
-  };
-
-  // Send Split Sheet with approval
-  const handleSendSplitSheet = async () => {
-    setIsSending(true);
-    setSendSuccessMsg(null);
-
-    const recipients = [
-      ...pubSplits
-        .filter((p) => p.email && p.email.includes("@"))
-        .map((p) => ({ name: p.legal_name || p.contributor_name, email: p.email, role: p.role })),
-      ...masterSplits
-        .filter((m) => m.email && m.email.includes("@") && !pubSplits.some((p) => p.email === m.email))
-        .map((m) => ({ name: m.legal_name || m.contributor_name, email: m.email, role: m.role })),
-    ];
-
-    if (recipients.length === 0) {
-      alert("Please add at least one collaborator with a valid email address to send the split sheet.");
-      setIsSending(false);
-      return;
-    }
-
-    try {
-      const res = await fetch("/api/catalog/splits/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          track_id: track.id,
-          approval_confirmed: true,
-          recipients,
-          signature_provider: "in_app",
-        }),
-      });
-
-      if (res.ok) {
-        setSendSuccessMsg(`Split sheet sent to ${recipients.length} collaborator(s)!`);
-        setTimeout(() => {
-          setIsSendModalOpen(false);
-          setSendSuccessMsg(null);
-        }, 2000);
-      } else {
-        const err = await res.json();
-        alert(err.error || "Failed to send split sheet");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Error sending split sheet");
-    } finally {
-      setIsSending(false);
-    }
   };
 
   return (
@@ -925,7 +871,7 @@ export default function TrackPageViewModal({
                     className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3 py-2 text-xs font-semibold text-ink transition hover:border-brand"
                   >
                     <FileText className="h-4 w-4" />
-                    <span>View Official Split Sheet</span>
+                    <span>View Unsigned Split Sheet</span>
                   </a>
 
                   <a
@@ -937,13 +883,9 @@ export default function TrackPageViewModal({
                   </a>
                 </div>
 
-                <button
-                  onClick={() => setIsSendModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-ap bg-brand px-4 py-2 text-xs font-semibold text-white shadow-ap transition hover:bg-brand-deep"
-                >
-                  <PaperPlaneTilt className="h-4 w-4" />
-                  <span>Send Split Sheet for Signature</span>
-                </button>
+                <p className="max-w-sm text-xs leading-relaxed text-ink-soft">
+                  Unsigned review draft. Signature sending is not available here. Download the draft, review it with every party, and arrange signatures separately.
+                </p>
               </div>
             </div>
           )}
@@ -1107,60 +1049,6 @@ export default function TrackPageViewModal({
         </div>
       </div>
 
-      {/* SEND SPLIT SHEET CONFIRMATION MODAL */}
-      {isSendModalOpen && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-md rounded-ap border border-line bg-elevated p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-base font-bold text-ink">Send Split Sheet for Signature</h3>
-              <button onClick={() => setIsSendModalOpen(false)} className="text-ink-soft hover:text-ink">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <p className="text-xs text-ink-soft">
-              This will dispatch official split-sheet review notices to your collaborators. Per Artispreneur operating principles, this requires your explicit approval.
-            </p>
-
-            <div className="rounded border border-line bg-card p-3 text-xs space-y-2">
-              <span className="font-semibold text-ink">Recipients with Email:</span>
-              <ul className="space-y-1 text-ink-soft">
-                {[...pubSplits, ...masterSplits]
-                  .filter((p) => p.email && p.email.includes("@"))
-                  .map((p, i) => (
-                    <li key={i} className="flex justify-between">
-                      <span>{p.legal_name || p.contributor_name}</span>
-                      <span className="font-mono text-ink-faint">{p.email}</span>
-                    </li>
-                  ))}
-              </ul>
-            </div>
-
-            {sendSuccessMsg ? (
-              <div className="rounded bg-green-500/10 p-3 text-center text-xs font-semibold text-green-700 dark:text-green-400">
-                {sendSuccessMsg}
-              </div>
-            ) : (
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  onClick={() => setIsSendModalOpen(false)}
-                  className="rounded px-3 py-1.5 text-xs text-ink-soft hover:text-ink"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleSendSplitSheet}
-                  disabled={isSending}
-                  className="inline-flex items-center gap-1.5 rounded-ap bg-brand px-4 py-2 text-xs font-semibold text-white shadow-ap hover:bg-brand-deep disabled:opacity-50"
-                >
-                  <PaperPlaneTilt className="h-4 w-4" />
-                  <span>{isSending ? "Dispatching..." : "Approve & Send"}</span>
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
