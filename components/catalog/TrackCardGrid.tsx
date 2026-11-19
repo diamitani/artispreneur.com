@@ -82,10 +82,11 @@ export default function TrackCardGrid({
                 {/* Floating Play Button */}
                 <button
                   onClick={() => onPlayTrack(t)}
+                    disabled={!t.audio_file_url}
                   className={`absolute inset-0 flex items-center justify-center bg-black/20 backdrop-blur-[2px] transition ${
                     isThisTrackPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                   }`}
-                  title={isThisTrackPlaying ? "Pause" : "Play Track"}
+                  title={!t.audio_file_url ? "No audio uploaded" : isThisTrackPlaying ? "Pause" : "Play Track"}
                 >
                   <div className="flex h-11 w-11 items-center justify-center rounded-full bg-brand text-white shadow-lg transition hover:scale-105 hover:bg-brand-deep">
                     {isThisTrackPlaying ? (
@@ -120,7 +121,7 @@ export default function TrackCardGrid({
                     {t.title}
                   </h3>
                   <p className="truncate text-xs text-ink-soft">
-                    {t.metadata?.artist || "Independent Artist"}
+                    {t.metadata?.artist || "Unknown artist"}
                   </p>
                 </div>
 
@@ -144,7 +145,7 @@ export default function TrackCardGrid({
                   </span>
                 )}
                 <span className="rounded bg-muted px-2 py-0.5 text-[11px] font-medium text-ink">
-                  {t.primary_genre || "Hip-Hop"}
+                  {t.primary_genre || "Unknown"}
                 </span>
               </div>
 
@@ -181,14 +182,14 @@ export default function TrackCardGrid({
               </button>
 
               <div className="flex items-center gap-1.5">
-                <a
+                {t.audio_file_url && (<a
                   href={`/api/catalog/audio/${t.id}?stream=1`}
                   download
                   className="rounded p-1 text-ink-soft hover:bg-muted hover:text-ink transition"
                   title="Download Master"
                 >
                   <DownloadSimple className="h-4 w-4" />
-                </a>
+                </a>)}
 
                 {onDeleteTrack && (
                   <button

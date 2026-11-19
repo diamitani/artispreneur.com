@@ -180,7 +180,7 @@ export default function CatalogClient({
         </div>
         <div className="rounded-ap border border-line bg-card p-3.5 shadow-sm">
           <span className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
-            Sync-Ready (100% Cleared)
+            Marked sync-ready
           </span>
           <p className="mt-1 font-display text-2xl font-bold text-green-600 dark:text-green-400">
             {syncReadyCount}
@@ -188,7 +188,7 @@ export default function CatalogClient({
         </div>
         <div className="rounded-ap border border-line bg-card p-3.5 shadow-sm">
           <span className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
-            Live on DSPs
+            Marked released
           </span>
           <p className="mt-1 font-display text-2xl font-bold text-brand">{releasedCount}</p>
         </div>

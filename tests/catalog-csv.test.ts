@@ -22,3 +22,9 @@ test('canonical import ids are stable and owner/workspace isolated; stale catalo
  assert.equal(csvCanonicalId('a','w','key'),csvCanonicalId('a','w','key'));assert.notEqual(csvCanonicalId('a','w','key'),csvCanonicalId('b','w','key'));assert.notEqual(csvCanonicalId('a','w','key'),csvCanonicalId('a','w2','key'));
  const text='title,isrc\nReal,USAAA2600001';assert.notEqual(planCsvImport(text,[]).digest,planCsvImport(text,[{id:'a',title:'Real',isrc:'USAAA2600001',duration_seconds:null}]).digest);
 });
+
+import {readFileSync} from 'node:fs';
+test('catalog views do not invent genre/style, clearance or nonexistent master audio',()=>{
+ for(const f of ['TrackSpreadsheetTable','TrackCardGrid']){const s=readFileSync(`components/catalog/${f}.tsx`,'utf8');assert.doesNotMatch(s,/primary_genre \|\| "Hip-Hop"|meta.style \|\| "Modern"/);assert.match(s,/t.audio_file_url &&/);assert.match(s,/disabled=\{!t.audio_file_url\}/);}
+ const client=readFileSync('components/catalog/CatalogClient.tsx','utf8');assert.doesNotMatch(client,/100% Cleared/);
+});

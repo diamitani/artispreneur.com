@@ -327,7 +327,7 @@ export default function TrackPageViewModal({
               <span>{isSaving ? "Saving..." : saveSuccess ? "Saved!" : "Save Changes"}</span>
             </button>
 
-            <a
+            {track.audio_file_url && (<a
               href={`/api/catalog/audio/${track.id}?stream=1`}
               download={`${track.title}.${track.audio_format || "mp3"}`}
               className="inline-flex items-center gap-1 rounded-ap border border-line bg-card px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-brand/40"
@@ -335,7 +335,7 @@ export default function TrackPageViewModal({
             >
               <DownloadSimple className="h-4 w-4" />
               <span className="hidden sm:inline">Download</span>
-            </a>
+            </a>)}
 
             <button aria-label="Close track editor" onClick={onClose} className="rounded p-1.5 text-ink-soft hover:bg-muted hover:text-ink transition">
               <X className="h-5 w-5" />
@@ -1069,20 +1069,20 @@ export default function TrackPageViewModal({
                   <div className="flex justify-between border-b border-line/60 pb-2">
                     <span className="text-ink-soft">Storage Path:</span>
                     <span className="font-mono text-ink-soft truncate max-w-[280px]">
-                      {track.audio_file_url || "vault/master"}
+                      {track.audio_file_url || "No audio uploaded"}
                     </span>
                   </div>
                 </div>
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-line">
-                  <a
+                  {track.audio_file_url && (<a
                     href={`/api/catalog/audio/${track.id}?stream=1`}
                     download
                     className="inline-flex items-center gap-1.5 rounded-ap bg-brand px-4 py-2 text-xs font-semibold text-white shadow-ap transition hover:bg-brand-deep"
                   >
                     <DownloadSimple className="h-4 w-4" />
                     <span>Download Master Audio</span>
-                  </a>
+                  </a>)}
 
                   {onDeleteTrack && (
                     <button
