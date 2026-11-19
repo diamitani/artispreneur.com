@@ -22,6 +22,7 @@ import {
   MagnifyingGlass,
 } from "@phosphor-icons/react";
 import {
+  directoryMemberships,
   fetchCrmContacts,
   fetchCrmFacets,
   type CrmContact,
@@ -71,8 +72,16 @@ function locationOf(c: CrmContact): string {
 
 export default function CrmListClient({
   initialQuery = "",
+  initialCategory = "All",
+  initialGenre = "All",
+  initialState = "All",
 }: {
   initialQuery?: string;
+  /** Deep-link a directory: ?category= / ?genre= / ?state= (see the
+   * membership chips on list rows and the record page). */
+  initialCategory?: string;
+  initialGenre?: string;
+  initialState?: string;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const debouncedQuery = useDebounced(query, 300);
@@ -87,9 +96,24 @@ export default function CrmListClient({
     setQuery(initialQuery);
     setPage(1);
   }, [initialQuery]);
-  const [category, setCategory] = useState("All");
-  const [stateFilter, setStateFilter] = useState("All");
-  const [genre, setGenre] = useState("All");
+  // Same guard for directory deep-links (?category= / ?genre= /
+  // ?state= from a membership chip): a new link re-filters the list
+  // without clobbering filter changes the user just made by hand.
+  const appliedDirectoryRef = useRef(
+    `${initialCategory}|${initialGenre}|${initialState}`,
+  );
+  useEffect(() => {
+    const key = `${initialCategory}|${initialGenre}|${initialState}`;
+    if (appliedDirectoryRef.current === key) return;
+    appliedDirectoryRef.current = key;
+    setCategory(initialCategory || "All");
+    setGenre(initialGenre || "All");
+    setStateFilter(initialState || "All");
+    setPage(1);
+  }, [initialCategory, initialGenre, initialState]);
+  const [category, setCategory] = useState(initialCategory || "All");
+  const [stateFilter, setStateFilter] = useState(initialState || "All");
+  const [genre, setGenre] = useState(initialGenre || "All");
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [vStatus, setVStatus] = useState("All");
   const [sortKey, setSortKey] = useState<SortKey>("name");
@@ -161,7 +185,7 @@ export default function CrmListClient({
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const exportVisible = () => {
-    const header = "Name,Role,City,State,Sounds,Website,Verified\n";
+    const header = "Name,Role,City,State,Sounds,Directories,Website,Verified\n";
     const rows = results
       .map((r) =>
         [
@@ -170,6 +194,7 @@ export default function CrmListClient({
           csvCell(r.city ?? ""),
           csvCell(r.state ?? ""),
           csvCell((r.genre ?? []).join("; ")),
+          csvCell(directoryMemberships(r).map((m) => m.label).join("; ")),
           csvCell(r.url ?? ""),
           r.verified ? "yes" : "no",
         ].join(","),
@@ -200,10 +225,40 @@ export default function CrmListClient({
     setPage(1);
   };
 
+  // Multi-filter, stated plainly: search + role + sound + region +
+  // verification all narrow the SAME list (AND across dimensions).
+  // The Directory picker below is one control over the three
+  // directory dimensions (role / sound / region): picking a directory
+  // sets that dimension and clears the other two, so the list always
+  // shows one directory at a time while search, verification, and
+  // sort keep applying on top.
+  const directoryValue =
+    category !== "All"
+      ? `role:${category}`
+      : genre !== "All"
+        ? `sound:${genre}`
+        : stateFilter !== "All"
+          ? `region:${stateFilter}`
+          : "all";
+  const applyDirectory = (value: string) => {
+    if (value === "all") {
+      setCategory("All");
+      setGenre("All");
+      setStateFilter("All");
+    } else {
+      const [kind, ...rest] = value.split(":");
+      const picked = rest.join(":");
+      setCategory(kind === "role" ? picked : "All");
+      setGenre(kind === "sound" ? picked : "All");
+      setStateFilter(kind === "region" ? picked : "All");
+    }
+    resetPage();
+  };
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <DashboardPageHeader
-        title="CRM"
+        title="Contacts"
         description="Booking contacts, venues, labels, managers, press, and sync buyers — the people who can move a release. Pick one to see what you know and what to do next."
         actions={
           <button
@@ -227,9 +282,10 @@ export default function CrmListClient({
           tier === "authed"
             ? "Signed-in tier: contact details are visible on the record page."
             : "Public tier: contact details stay hidden until you sign in.",
-          "Filters below map directly to the API query — nothing is filtered by guesswork.",
+          "Filters combine — search, role, sound, region, and verification all narrow the same list.",
+          "Directories: every contact belongs to a role directory, one sound directory per sound it lists, and a region directory — shown in the Directories column, each one a link to that directory.",
         ]}
-        todo="Pipeline stage, owner, last follow-up, and notes need a CRM backend — no table exists yet, so they are not shown."
+        todo="Pipeline stage, owner, last follow-up, and notes need a CRM backend — no table exists yet, so they are not shown. Saved directories (your own lists) also need that backend — memberships here are only the ones the listing itself proves."
       />
 
       {/* Filter bar */}
@@ -252,6 +308,35 @@ export default function CrmListClient({
         </label>
         {facets && (
           <>
+            <select
+              aria-label="Directory"
+              value={directoryValue}
+              onChange={(e) => applyDirectory(e.target.value)}
+              className={dashboardInputClass}
+            >
+              <option value="all">All directories</option>
+              <optgroup label="Role directories">
+                {facets.categories.map((f) => (
+                  <option key={`role:${f.value}`} value={`role:${f.value}`}>
+                    {f.value} ({f.count.toLocaleString()})
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Sound directories">
+                {facets.genres.map((f) => (
+                  <option key={`sound:${f.value}`} value={`sound:${f.value}`}>
+                    {f.value} ({f.count.toLocaleString()})
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Region directories">
+                {facets.states.map((f) => (
+                  <option key={`region:${f.value}`} value={`region:${f.value}`}>
+                    {f.value} ({f.count.toLocaleString()})
+                  </option>
+                ))}
+              </optgroup>
+            </select>
             <select
               aria-label="Role"
               value={category}
@@ -419,13 +504,14 @@ export default function CrmListClient({
         </div>
       ) : (
         <div className="mt-3 overflow-x-auto rounded-ap border border-line bg-elevated">
-          <table className="w-full min-w-[720px] text-left text-sm">
+          <table className="w-full min-w-[880px] text-left text-sm">
             <thead>
               <tr className="border-b border-line bg-muted text-xs uppercase tracking-wider text-ink-faint">
                 <th className="px-5 py-3 font-semibold">Name</th>
                 <th className="px-5 py-3 font-semibold">Role</th>
                 <th className="px-5 py-3 font-semibold">Location</th>
                 <th className="px-5 py-3 font-semibold">Sounds</th>
+                <th className="px-5 py-3 font-semibold">Directories</th>
                 <th className="px-5 py-3 font-semibold">Verified</th>
               </tr>
             </thead>
@@ -456,6 +542,31 @@ export default function CrmListClient({
                   </td>
                   <td className="px-5 py-3.5 text-ink-soft">
                     {(r.genre ?? []).slice(0, 3).join(", ") || "—"}
+                  </td>
+                  <td className="px-5 py-3.5">
+                    {/* Multi-directory membership, derived from the
+                        listing itself (see lib/dashboard/crm-adapter):
+                        role + each sound + region. Each chip filters
+                        the list to that directory. */}
+                    <span className="flex flex-wrap gap-1">
+                      {directoryMemberships(r)
+                        .slice(0, 3)
+                        .map((m) => (
+                          <Link
+                            key={`${m.kind}:${m.label}`}
+                            href={m.href}
+                            title={`${m.kind === "role" ? "Role" : m.kind === "sound" ? "Sound" : "Region"} directory: ${m.label}`}
+                            className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-ink-soft transition hover:bg-brand/10 hover:text-brand"
+                          >
+                            {m.label}
+                          </Link>
+                        ))}
+                      {directoryMemberships(r).length > 3 && (
+                        <span className="px-1 py-0.5 text-xs text-ink-faint">
+                          +{directoryMemberships(r).length - 3} more
+                        </span>
+                      )}
+                    </span>
                   </td>
                   <td className="px-5 py-3.5">
                     {r.verified ? (

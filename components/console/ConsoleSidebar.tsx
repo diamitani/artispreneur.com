@@ -7,21 +7,32 @@ import { useEffect, useState } from "react";
 import {
   AddressBook,
   Bell,
+  BookOpen,
   CaretDown,
   Chats,
+  ChatsCircle,
   FileText,
   Files,
   Fire,
   FolderOpen,
+  FolderSimple,
+  Globe,
   House,
+  IdentificationCard,
+  MagnifyingGlass,
+  PencilSimple,
+  PlugsConnected,
+  Robot,
+  Sidebar as SidebarIcon,
+  Sparkle,
   Storefront,
   GearSix,
   GraduationCap,
   List,
-  MagnifyingGlass,
-  PencilSimple,
-  Robot,
-  Sidebar as SidebarIcon,
+  UploadSimple,
+  User,
+  Users,
+  VinylRecord,
   X,
   type Icon,
 } from "@phosphor-icons/react";
@@ -39,87 +50,245 @@ interface NavItem {
 }
 
 /**
- * Primary navigation — five doors (HubSpot-for-artists model):
- * Home · Workspace · Marketplace · Agents, with Settings in the secondary group.
- * Old routes still work; `match` keeps the right door lit on them.
+ * Sidebar sections — Phase 2 restructure (2026-11-18).
+ *
+ * Top-level sections, in working-day order: Home · Agent Workspace ·
+ * Profile · Contracts · Directory · Catalogue · Academy · Files ·
+ * Marketplace · Connections · Settings. Every destination that was in
+ * the old sidebar is still here under its new section; 0 URLs changed,
+ * 0 routes deleted. `match` functions are mutually exclusive by
+ * construction, so exactly one item lights for any console route.
+ *
+ * WORKSPACE-COLLISION RESOLUTION (merge-log §3b.3 flag): the old
+ * sidebar carried TWO items with the identical label "Workspace" — the
+ * PRIMARY door to /app/workspace, and the redesign's WORKSPACE group
+ * heading (Threads, CRM, Files, Contracts). That group heading is
+ * DELETED. Its four items are redistributed: Threads → Agent Workspace,
+ * CRM → Directory, Files → Files, Contracts → Contracts. Exactly one
+ * nav entry now bears the exact label "Workspace" (the /app/workspace
+ * door, kept in the Home section), and the new "Agent Workspace"
+ * section is a different, qualified label whose items are Chat /
+ * Projects / Threads / Agents — none of them is /app/workspace. The
+ * old PRIMARY Workspace `match` also swallowed /app/projects,
+ * /app/profile, and /app/catalog; those routes now light their own
+ * sections, and the Workspace door matches /app/workspace only.
  */
-const PRIMARY: NavItem[] = [
+interface NavSection {
+  label: string;
+  items: NavItem[];
+}
+
+const SECTIONS: NavSection[] = [
   {
-    href: "/app/home",
     label: "Home",
-    icon: House,
-    match: (p) => p.startsWith("/app/home") || p.startsWith("/app/overview"),
+    items: [
+      {
+        href: "/app/home",
+        label: "Today",
+        icon: House,
+        match: (p) => p.startsWith("/app/home") || p.startsWith("/app/overview"),
+      },
+      {
+        href: "/app/workspace",
+        label: "Workspace",
+        icon: FolderOpen,
+        match: (p) => p === "/app/workspace",
+      },
+    ],
   },
   {
-    href: "/app/workspace",
-    label: "Workspace",
-    icon: FolderOpen,
-    match: (p) =>
-      p.startsWith("/app/workspace") || p.startsWith("/app/projects") || p.startsWith("/app/profile") ||
-      p.startsWith("/app/epk") || p.startsWith("/app/catalog"),
+    label: "Agent Workspace",
+    items: [
+      {
+        href: "/app",
+        label: "Chat",
+        icon: ChatsCircle,
+        match: (p) => p === "/app",
+      },
+      {
+        href: "/app/projects",
+        label: "Projects",
+        icon: FolderSimple,
+        match: (p) => p.startsWith("/app/projects"),
+      },
+      {
+        href: "/app/threads",
+        label: "Threads",
+        icon: Chats,
+        match: (p) => p.startsWith("/app/threads"),
+      },
+      {
+        href: "/app/agents",
+        label: "Agents",
+        icon: Robot,
+        match: (p) => p.startsWith("/app/agents") || p.startsWith("/app/desks"),
+      },
+    ],
   },
   {
-    href: "/app/shop",
-    label: "Marketplace",
-    icon: Storefront,
-    match: (p) =>
-      p.startsWith("/app/shop") || p.startsWith("/app/agent-services") ||
-      p === "/academy" || (p.startsWith("/academy/") && !p.startsWith("/academy/dashboard") && !p.startsWith("/academy/certificate")),
+    label: "Profile",
+    items: [
+      {
+        href: "/app/profile",
+        label: "Artist profile",
+        icon: User,
+        match: (p) => p.startsWith("/app/profile") || p.startsWith("/app/vault/identity"),
+      },
+      {
+        href: "/app/epk",
+        label: "EPKs",
+        icon: IdentificationCard,
+        match: (p) => p.startsWith("/app/epk"),
+      },
+      {
+        // Cross-link, not a second owner: the Settings section below
+        // owns the active state for /app/settings. This item exists so
+        // the account-and-tier view (getTier / profiles.tier, billing
+        // portal) is one tap from Profile; no new billing logic.
+        href: "/app/settings",
+        label: "Account & tier",
+        icon: GearSix,
+        match: () => false,
+      },
+    ],
   },
   {
-    href: "/app",
-    label: "Agents",
-    icon: Robot,
-    match: (p) => p === "/app" || p.startsWith("/app/desks"),
-  },
-];
-
-const SECONDARY: NavItem[] = [
-  {
-    href: "/academy/dashboard",
-    label: "My learning",
-    icon: GraduationCap,
-    match: (p) => p.startsWith("/academy/dashboard") || p.startsWith("/learn"),
-  },
-  {
-    href: "/app/settings",
-    label: "Settings",
-    icon: GearSix,
-    match: (p) => p.startsWith("/app/settings") || p.startsWith("/app/connections"),
-  },
-];
-
-/**
- * Workspace (2026-11-18 redesign, merged into main's five-door IA): agent
- * thread history + CRM / Files / Contracts. Rendered as its own labeled
- * group after PRIMARY because main's PRIMARY is a fixed five-door set.
- * FLAG: the group label duplicates main's "Workspace" door (/app/workspace);
- * kept verbatim per J-AR1 BOTH — rename is a product call for the next stage.
- */
-const WORKSPACE: NavItem[] = [
-  {
-    href: "/app/threads",
-    label: "Threads",
-    icon: Chats,
-    match: (p) => p.startsWith("/app/threads"),
-  },
-  {
-    href: "/app/crm",
-    label: "CRM",
-    icon: AddressBook,
-    match: (p) => p.startsWith("/app/crm"),
-  },
-  {
-    href: "/app/files",
-    label: "Files",
-    icon: Files,
-    match: (p) => p.startsWith("/app/files"),
-  },
-  {
-    href: "/app/contracts",
     label: "Contracts",
-    icon: FileText,
-    match: (p) => p.startsWith("/app/contracts"),
+    items: [
+      {
+        href: "/app/contracts",
+        label: "Contracts",
+        icon: FileText,
+        match: (p) => p.startsWith("/app/contracts"),
+      },
+      {
+        href: "/app/vault/contracts",
+        label: "Vault contracts",
+        icon: Files,
+        match: (p) => p.startsWith("/app/vault/contracts"),
+      },
+    ],
+  },
+  {
+    label: "Directory",
+    items: [
+      {
+        href: "/app/shop/directory",
+        label: "Directory",
+        icon: Users,
+        match: (p) => p.startsWith("/app/shop/directory"),
+      },
+      {
+        href: "/app/crm",
+        label: "Contacts",
+        icon: AddressBook,
+        match: (p) => p.startsWith("/app/crm"),
+      },
+      {
+        href: "/directory",
+        label: "Public directory",
+        icon: Globe,
+        match: (p) => p.startsWith("/directory"),
+      },
+    ],
+  },
+  {
+    label: "Catalogue",
+    items: [
+      {
+        href: "/app/catalog",
+        label: "Catalogue",
+        icon: VinylRecord,
+        match: (p) =>
+          p.startsWith("/app/catalog") && !p.startsWith("/app/catalog/upload"),
+      },
+      {
+        href: "/app/catalog/upload",
+        label: "Add a song",
+        icon: UploadSimple,
+        match: (p) => p.startsWith("/app/catalog/upload"),
+      },
+      {
+        href: "/app/library",
+        label: "Library",
+        icon: Files,
+        match: (p) => p === "/app/library",
+      },
+    ],
+  },
+  {
+    label: "Academy",
+    items: [
+      {
+        href: "/academy/dashboard",
+        label: "My learning",
+        icon: GraduationCap,
+        match: (p) => p.startsWith("/academy/dashboard") || p.startsWith("/learn"),
+      },
+      {
+        href: "/academy",
+        label: "Courses",
+        icon: BookOpen,
+        match: (p) =>
+          p.startsWith("/academy") && !p.startsWith("/academy/dashboard"),
+      },
+    ],
+  },
+  {
+    label: "Files",
+    items: [
+      {
+        href: "/app/files",
+        label: "Files",
+        icon: Files,
+        match: (p) => p.startsWith("/app/files"),
+      },
+      {
+        href: "/app/vault",
+        label: "Vault",
+        icon: FolderOpen,
+        match: (p) => p === "/app/vault",
+      },
+    ],
+  },
+  {
+    label: "Marketplace",
+    items: [
+      {
+        href: "/app/shop",
+        label: "Marketplace",
+        icon: Storefront,
+        match: (p) => p.startsWith("/app/shop") && !p.startsWith("/app/shop/directory"),
+      },
+      {
+        href: "/app/agent-services",
+        label: "Services",
+        icon: Sparkle,
+        match: (p) => p.startsWith("/app/agent-services"),
+      },
+    ],
+  },
+  {
+    label: "Connections",
+    items: [
+      {
+        href: "/app/connections",
+        label: "Connections",
+        icon: PlugsConnected,
+        match: (p) => p.startsWith("/app/connections"),
+      },
+    ],
+  },
+  {
+    label: "Settings",
+    items: [
+      {
+        href: "/app/settings",
+        label: "Settings",
+        icon: GearSix,
+        match: (p) => p.startsWith("/app/settings"),
+      },
+    ],
   },
 ];
 
@@ -341,34 +510,26 @@ function SidebarBody({
 
       <div className="mt-4 flex-1 overflow-y-auto">
         <nav aria-label="Primary" className={cn("space-y-6", collapsed ? "px-2" : "px-4")}>
-          <ul className="space-y-0.5">
-            {PRIMARY.map((item) => (
-              <NavItemRow key={item.href} item={item} collapsed={collapsed} onNavigate={onNavigate} />
-            ))}
-          </ul>
-          <div>
-            {!collapsed && (
-              <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-faint">
-                Workspace
-              </p>
-            )}
-            <ul className={cn("space-y-0.5", !collapsed && "mt-2")}>
-              {WORKSPACE.map((item) => (
-                <NavItemRow key={item.href} item={item} collapsed={collapsed} onNavigate={onNavigate} />
-              ))}
-            </ul>
-          </div>
+          {SECTIONS.map((section) => (
+            <div key={section.label}>
+              {!collapsed && (
+                <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-faint">
+                  {section.label}
+                </p>
+              )}
+              <ul className={cn("space-y-0.5", !collapsed && "mt-2")}>
+                {section.items.map((item) => (
+                  <NavItemRow key={item.href + item.label} item={item} collapsed={collapsed} onNavigate={onNavigate} />
+                ))}
+              </ul>
+            </div>
+          ))}
           {!collapsed && <RecentOutputs onNavigate={onNavigate} />}
         </nav>
       </div>
 
       <div className={cn("mt-4 space-y-3 border-t border-line pt-4", collapsed ? "px-2" : "px-4")}>
         <XpCard collapsed={collapsed} />
-        <ul className="space-y-0.5" aria-label="Secondary">
-          {SECONDARY.map((item) => (
-            <NavItemRow key={item.href} item={item} collapsed={collapsed} onNavigate={onNavigate} />
-          ))}
-        </ul>
         <div className={cn(!collapsed && "px-1")}>
           {collapsed ? (
             <span title={email ? `Sign out (${email})` : "Sign out"}>
@@ -473,19 +634,28 @@ export function ConsoleTopBar({
   }, []);
 
   const title = (() => {
-    if (pathname === "/app") return "Home";
-    if (pathname.startsWith("/app/threads")) return "Threads";
-    if (pathname.startsWith("/app/crm")) return "CRM";
+    if (pathname === "/app") return "Chat";
+    if (pathname.startsWith("/app/threads")) return "Agent Workspace";
+    if (pathname.startsWith("/app/crm")) return "Contacts";
     if (pathname.startsWith("/app/files")) return "Files";
     if (pathname.startsWith("/app/contracts")) return "Contracts";
-    if (pathname.startsWith("/app/desks")) return "Agents";
-    if (pathname.startsWith("/app/projects")) return "Living Projects";
-    if (pathname.startsWith("/app/overview")) return "Workspace";
+    if (pathname.startsWith("/app/vault/contracts")) return "Vault contracts";
+    if (pathname.startsWith("/app/vault")) return "Vault";
+    if (pathname.startsWith("/app/desks") || pathname.startsWith("/app/agents"))
+      return "Agents";
+    if (pathname.startsWith("/app/projects")) return "Projects";
+    if (pathname.startsWith("/app/overview") || pathname.startsWith("/app/home"))
+      return "Today";
+    if (pathname.startsWith("/app/workspace")) return "Workspace";
     if (pathname.startsWith("/app/profile")) return "Artist Profile";
-    if (pathname.startsWith("/app/agent-services")) return "Marketplace";
-    if (pathname.startsWith("/app/catalog")) return "Master Catalog";
+    if (pathname.startsWith("/app/agent-services")) return "Services";
+    if (pathname.startsWith("/app/shop/directory")) return "Directory";
+    if (pathname.startsWith("/app/shop")) return "Marketplace";
+    if (pathname.startsWith("/app/catalog/upload")) return "Add a song";
+    if (pathname.startsWith("/app/catalog")) return "Catalogue";
+    if (pathname.startsWith("/app/library")) return "Library";
     if (pathname.startsWith("/app/epk")) return "Electronic Press Kits";
-    if (pathname.startsWith("/app/connections")) return "Add your tools";
+    if (pathname.startsWith("/app/connections")) return "Connections";
     if (pathname.startsWith("/app/settings")) return "Settings";
     if (pathname.startsWith("/academy/dashboard") || pathname.startsWith("/learn"))
       return "My Learning";

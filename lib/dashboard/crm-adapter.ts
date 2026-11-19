@@ -24,7 +24,11 @@
  *     not need structural changes.
  */
 
-import type { DirectoryFacets, DirectoryListing } from "@/lib/directory";
+import {
+  canonicalCategory,
+  type DirectoryFacets,
+  type DirectoryListing,
+} from "@/lib/directory";
 
 /** A CRM contact IS a directory listing. Same shape, CRM naming. */
 export type CrmContact = DirectoryListing;
@@ -121,4 +125,68 @@ export async function fetchCrmFacets(): Promise<DirectoryFacets> {
   const res = await fetch("/api/directory/facets");
   if (!res.ok) throw new Error(await readError(res, "Couldn't load filters."));
   return (await res.json()) as DirectoryFacets;
+}
+
+/**
+ * Multi-directory membership — Phase 2.
+ *
+ * A contact sits in several directories at once, and every membership
+ * below is derived from fields the directory API already returns — no
+ * membership is invented, and no membership table exists yet:
+ *   - Role directory: the listing's single category (canonical label;
+ *     the href carries the RAW db value because /api/directory expands
+ *     canonical labels to every raw spelling — see categoryDbValues).
+ *   - Sound directories: one per genre in the listing's genre array
+ *     (a listing can carry several sounds, so it belongs to several
+ *     sound directories).
+ *   - Region directory: the listing's state, when it has one.
+ * Each membership links to the CRM list filtered to that directory, so
+ * membership is filterable, not just displayed.
+ *
+ * TODO (CRM backend — not built): user-created directories / saved
+ * lists (e.g. a personal "Pitch list" or "Booking pipeline") need a
+ * contacts + list-membership table and /api/crm routes. Until then,
+ * memberships are exactly the derived ones above; do not present any
+ * other list as if the contact belonged to it.
+ */
+export type DirectoryKind = "role" | "sound" | "region";
+
+export interface DirectoryMembership {
+  kind: DirectoryKind;
+  label: string;
+  href: string;
+}
+
+export const DIRECTORY_KIND_LABELS: Record<DirectoryKind, string> = {
+  role: "Role",
+  sound: "Sound",
+  region: "Region",
+};
+
+export function directoryMemberships(contact: CrmContact): DirectoryMembership[] {
+  const out: DirectoryMembership[] = [];
+  const role = canonicalCategory(contact.category);
+  if (role) {
+    out.push({
+      kind: "role",
+      label: role,
+      href: `/app/crm?category=${encodeURIComponent(contact.category ?? "")}`,
+    });
+  }
+  for (const sound of contact.genre ?? []) {
+    if (!sound) continue;
+    out.push({
+      kind: "sound",
+      label: sound,
+      href: `/app/crm?genre=${encodeURIComponent(sound)}`,
+    });
+  }
+  if (contact.state) {
+    out.push({
+      kind: "region",
+      label: contact.state,
+      href: `/app/crm?state=${encodeURIComponent(contact.state)}`,
+    });
+  }
+  return out;
 }
