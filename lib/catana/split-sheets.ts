@@ -97,8 +97,13 @@ export function validateSplits(
     master.reduce((acc, m) => acc + (m.ownership_percent || 0), 0) * 100
   ) / 100;
 
-  const isPublishingValid = Math.abs(pubTotal - 100.0) < 0.01;
-  const isMasterValid = Math.abs(masterTotal - 100.0) < 0.01;
+  const validPercent = (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100;
+  const publishingSharesValid = publishing.every(p => validPercent(p.total_composition_share_percent));
+  const masterSharesValid = master.every(m => validPercent(m.ownership_percent));
+  const isPublishingValid = publishingSharesValid && Math.round(pubTotal * 100) === 10000;
+  const isMasterValid = masterSharesValid && Math.round(masterTotal * 100) === 10000;
+  if (!publishingSharesValid) errors.push("Every composition share must be a finite percentage between 0 and 100.");
+  if (!masterSharesValid) errors.push("Every master share must be a finite percentage between 0 and 100.");
 
   if (publishing.length === 0) errors.push("Publishing ownership has not been supplied.");
   if (master.length === 0) errors.push("Master ownership has not been supplied.");

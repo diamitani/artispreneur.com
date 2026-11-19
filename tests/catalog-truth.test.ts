@@ -106,3 +106,15 @@ test('admin metrics do not fabricate revenue, mock receipts or nonexistent budge
  assert.doesNotMatch(source,/revenue\.mrr.*toFixed|users\.total \?\? 0/);
  assert.match(source,/Requires reconciled payment records/);
 });
+
+
+test("split totals cannot hide negative, excessive or non-finite individual shares",()=>{
+ const publishing=(shares:number[])=>shares.map((share,i)=>({contributor_name:`Writer ${i}`,role:"Writer",writer_share_percent:share,publisher_share_percent:0,total_composition_share_percent:share}));
+ const masters=(shares:number[])=>shares.map((share,i)=>({contributor_name:`Owner ${i}`,role:"Artist",ownership_percent:share,revenue_share_percent:share}));
+ for(const invalid of [[-10,110],[NaN,100],[Infinity,-Infinity],[101,-1]]){
+  const p=validateSplits(publishing(invalid),masters([100]));assert.equal(p.is_publishing_valid,false);assert.equal(p.is_complete,false);
+  const m=validateSplits(publishing([100]),masters(invalid));assert.equal(m.is_master_valid,false);assert.equal(m.is_complete,false);
+ }
+ assert.equal(validateSplits(publishing([33.33,33.33,33.34]),masters([50,50])).is_complete,true);
+ assert.equal(validateSplits(publishing([99.99]),masters([100])).is_complete,false);
+});
