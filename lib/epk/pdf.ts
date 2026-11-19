@@ -1,4 +1,5 @@
 import { fitEpkLayout } from "./creative/layout-qa";
+import { PDF_SERIF_CSS } from "./fonts/pdf-serif";
 import chromium from "@sparticuz/chromium";
 import { chromium as playwright } from "playwright-core";
 import { safeRemoteFetch } from "@/lib/catana/safe-remote-fetch";
@@ -31,6 +32,10 @@ export async function renderEpkPdf(html: string, view: EpkPdfView = "general"): 
       await route.abort();
     });
     await page.setContent(html.replace("</head>", "<style>.bio__img{background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important}</style></head>"), { waitUntil: "load", timeout: 30_000 });
+    if (html.includes("gallery-intro")) {
+      await page.addStyleTag({ content: PDF_SERIF_CSS });
+      await page.evaluate(() => document.fonts.ready);
+    }
     await page.evaluate((selected) => {
       document.querySelectorAll<HTMLElement>(".view").forEach((el) => { el.hidden = el.id !== selected; });
       document.body.setAttribute("data-view", selected);
