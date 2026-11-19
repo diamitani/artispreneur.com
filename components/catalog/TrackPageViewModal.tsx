@@ -198,10 +198,10 @@ export default function TrackPageViewModal({
         legal_name: "",
         email: "",
         role: "Songwriter",
-        writer_share_percent: 50.0,
-        publisher_share_percent: 50.0,
+        writer_share_percent: 0.0,
+        publisher_share_percent: 0.0,
         total_composition_share_percent: 0.0,
-        pro_affiliation: "None",
+        pro_affiliation: "",
         pro_cae_ipi: "",
         publisher_name: "",
         status: "draft",
@@ -247,7 +247,7 @@ export default function TrackPageViewModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in">
       <div className="relative flex max-h-[92vh] w-full max-w-4xl flex-col rounded-ap border border-line bg-elevated shadow-2xl overflow-hidden">
         {/* Header Bar */}
-        <div className="flex items-center justify-between border-b border-line bg-card/60 px-6 py-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-line bg-card/60 px-6 py-4">
           <div className="flex items-center gap-3">
             <button
               onClick={() => onPlayTrack && onPlayTrack(track)}
@@ -297,9 +297,9 @@ export default function TrackPageViewModal({
           </div>
         </div>
 
-        {saveError && <p role="alert" className="border-b border-red-200 bg-red-50 px-6 py-3 text-sm text-red-900">{saveError}</p>}
+        {saveError && <p role="alert" className="shrink-0 border-b border-red-200 bg-red-50 px-6 py-3 text-sm text-red-900">{saveError}</p>}
         {/* Tab Navigation */}
-        <div className="flex border-b border-line bg-card px-6 text-xs text-ink-soft overflow-x-auto">
+        <div className="flex shrink-0 border-b border-line bg-card px-6 text-xs text-ink-soft overflow-x-auto">
           <button
             onClick={() => setActiveTab("metadata")}
             className={`flex items-center gap-1.5 border-b-2 py-3 px-3 transition shrink-0 ${

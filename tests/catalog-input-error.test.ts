@@ -15,3 +15,9 @@ test("track refreshes do not reset unsaved fields, the chosen tab or save confir
  assert.ok(guard>0);assert.ok(guard<source.indexOf("setEditTitle(track.title"));assert.ok(guard<source.indexOf('setActiveTab("metadata")'));
  assert.match(source,/if \(!isOpen \|\| !track\) \{ hydratedTrackId.current = null; return; \}/);
 });
+
+test("mobile catalog navigation does not shrink below its controls and new splits do not invent allocations",async()=>{
+ const {readFileSync}=await import("node:fs");const source=readFileSync("components/catalog/TrackPageViewModal.tsx","utf8");
+ assert.match(source,/flex shrink-0 border-b border-line bg-card px-6/);
+ assert.match(source,/writer_share_percent: 0.0/);assert.match(source,/publisher_share_percent: 0.0/);assert.match(source,/pro_affiliation: ""/);
+});
