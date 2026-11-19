@@ -22,6 +22,7 @@ import {
   TrendUp,
 } from "@phosphor-icons/react";
 import { CatalogTrack } from "./types";
+import CatalogChecklist from "./CatalogChecklist";
 import { estimateTrackValuation } from "@/lib/catana/export-spreadsheet";
 
 interface TrackPageViewModalProps {
@@ -355,6 +356,7 @@ export default function TrackPageViewModal({
           {/* TAB 1: SONG DETAILS & METADATA */}
           {activeTab === "metadata" && (
             <div className="space-y-6">
+              <CatalogChecklist value={metadata.metadata_checklist} score={track.completeness_score} />
               <div className="rounded-ap border border-line bg-card p-5 space-y-4">
                 <h4 className="font-display text-xs font-bold uppercase tracking-wider text-ink">
                   Song details
