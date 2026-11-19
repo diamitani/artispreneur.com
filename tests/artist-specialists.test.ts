@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { projectRoyalties, royaltyProjectionCsv, ROYALTY_STREAMS, type ProjectionInput } from "../lib/royalty-check/projection";
@@ -30,4 +31,11 @@ test("seven named roles resolve real skills without duplicating the48-product ca
 });
 test("specialist role guidance never claims list length means execution or overrides approval", () => {
  const brief=specialistBrief('release');assert.match(brief,/step count is never evidence/);assert.match(brief,/signed split evidence/);assert.match(brief,/fully AI-generated/);assert.match(brief,/tool confirms/);
+});
+
+
+test("calculator result amounts wrap instead of overlapping adjacent totals", () => {
+  const ui = readFileSync("components/tools/RoyaltyProjectionCalculator.tsx", "utf8");
+  assert.match(ui, /key=\{String\(label\)\} className="min-w-0"/);
+  assert.match(ui, /\[overflow-wrap:anywhere\]/);
 });
