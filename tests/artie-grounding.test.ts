@@ -84,3 +84,12 @@ test("catalog exact count is surfaced from live state, never from roadmap comple
 test("exact document body policy forbids embellishment in file content",()=>{assert.match(SYSTEM_PROMPT,/pass that body unchanged/);assert.match(readFileSync("app/api/chat/tools.ts","utf8"),/preserve that document body byte-for-byte/);});
 
 test("master audio roadmap step excludes metadata-only catalog records and missing audio evidence",()=>{for(const audioTrackCount of [undefined,0]){const r=buildRoadmap({...facts,trackCount:3,audioTrackCount});assert.equal(r.steps[1].done,false);assert.equal(r.steps[1].ctaText,"Upload Audio");}assert.equal(buildRoadmap({...facts,trackCount:3,audioTrackCount:1}).steps[1].done,true);const source=readFileSync("lib/roadmap-server.ts","utf8");assert.ok(source.includes('.gt("audio_file_url", "").gt("audio_file_size", 0)'));});
+
+test("catalog guidance separates observed tags, analysis and executed signatures", () => {
+  assert.match(SYSTEM_PROMPT, /not a Spotify\/Apple Music page or metadata link/);
+  assert.match(SYSTEM_PROMPT, /never from the sound itself/);
+  assert.match(SYSTEM_PROMPT, /PCM WAV analysis can estimate BPM and key with uncertainty/);
+  assert.match(SYSTEM_PROMPT, /Correct totals, typed names or a generated PDF do not prove ownership, consent or signatures/);
+  assert.match(SYSTEM_PROMPT, /signed status requires retrievable executed evidence/);
+  assert.doesNotMatch(SYSTEM_PROMPT, /extracts BPM, frequency, key, ISRC/);
+});

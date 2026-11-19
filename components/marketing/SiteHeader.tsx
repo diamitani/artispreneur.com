@@ -66,7 +66,7 @@ export function SiteHeader() {
             : "border-line shadow-ap",
         )}
       >
-        <BrandLockup size={30} className="[&>span]:text-[1.15rem] min-[400px]:[&>span]:text-[1.35rem]" />
+        <BrandLockup size={30} className="min-w-0 shrink-0 [&>span]:text-base min-[360px]:[&>span]:text-[1.15rem] min-[400px]:[&>span]:text-[1.35rem]" />
 
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
           {PRIMARY_NAV.map((item) => {
@@ -87,7 +87,7 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <Link
             href={signedIn ? "/app/home" : "/login"}
             className="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-ink md:inline-flex"
@@ -102,13 +102,13 @@ export function SiteHeader() {
           </Link>
           <Link
             href={signedIn ? "/app/rostr" : "/intake"}
-            className="inline-flex h-10 items-center whitespace-nowrap rounded-full bg-brand px-4 text-sm sm:h-11 sm:px-5 font-semibold text-white shadow-ap transition-all hover:bg-brand-deep active:scale-[0.98]"
+            className="inline-flex h-10 items-center whitespace-nowrap rounded-full bg-brand px-3 text-sm sm:h-11 sm:px-5 font-semibold text-white shadow-ap transition-all hover:bg-brand-deep active:scale-[0.98]"
           >
-            {signedIn ? "Open your workspace" : "Get started"}
+            {signedIn ? <><span className="sm:hidden">Workspace</span><span className="hidden sm:inline">Open your workspace</span></> : "Get started"}
           </Link>
           <button
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-full text-ink transition hover:bg-muted lg:hidden"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink transition hover:bg-muted lg:hidden"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-primary-navigation"
