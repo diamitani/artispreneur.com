@@ -23,6 +23,7 @@ import {
 } from "@phosphor-icons/react";
 import { CatalogTrack } from "./types";
 import CatalogChecklist from "./CatalogChecklist";
+import {catalogEditorSplits} from "@/lib/catana/editor-splits";
 import { estimateTrackValuation } from "@/lib/catana/export-spreadsheet";
 
 interface TrackPageViewModalProps {
@@ -77,11 +78,12 @@ export default function TrackPageViewModal({
   const [editGenre, setEditGenre] = useState(track?.primary_genre || "");
   const [editStatus, setEditStatus] = useState(track?.status || "draft");
 
-  const [pubSplits, setPubSplits] = useState<any[]>(Array.isArray(metadata.publishing_splits) ? metadata.publishing_splits : []);
-  const [masterSplits, setMasterSplits] = useState<any[]>(Array.isArray(metadata.master_splits) ? metadata.master_splits : []);
+  const savedSplits = catalogEditorSplits(metadata);
+  const [pubSplits, setPubSplits] = useState<any[]>(savedSplits.publishing);
+  const [masterSplits, setMasterSplits] = useState<any[]>(savedSplits.masters);
 
   // Agreements state
-  const [agreements, setAgreements] = useState<any[]>(Array.isArray(metadata.agreements) ? metadata.agreements : []);
+  const [agreements, setAgreements] = useState<any[]>(savedSplits.agreements);
 
   // Hydrate newly opened records, not every parent refresh while editing.
   const hydratedTrackId = useRef<string | null>(null);
@@ -98,8 +100,9 @@ export default function TrackPageViewModal({
     setEditUpc(text(m.upc)); setEditBpm(track.bpm ?? ""); setEditKey(track.musical_key ?? "");
     setEditFrequency(m.frequency ?? m.sample_rate ?? ""); setEditStyle(text(m.style));
     setEditGenre(track.primary_genre ?? ""); setEditStatus(track.status ?? "draft");
-    setPubSplits(Array.isArray(m.publishing_splits) ? m.publishing_splits : []); setMasterSplits(Array.isArray(m.master_splits) ? m.master_splits : []);
-    setAgreements(Array.isArray(m.agreements) ? m.agreements : []); setHasUnsavedChanges(false); setConfirmClose(false); setSaveSuccess(false); setSaveError(null); setActiveTab("metadata");
+    const safe = catalogEditorSplits(m);
+    setPubSplits(safe.publishing); setMasterSplits(safe.masters);
+    setAgreements(safe.agreements); setHasUnsavedChanges(false); setConfirmClose(false); setSaveSuccess(false); setSaveError(null); setActiveTab("metadata");
   }, [track, isOpen]);
 
   if (!isOpen || !track) return null;
@@ -140,6 +143,7 @@ export default function TrackPageViewModal({
 
   // Save changes
   const handleSaveChanges = async () => {
+    if (savedSplits.needsReview) { setSaveError("Saved split details need review before this track can be changed. Your original data has been kept."); return; }
     setIsSaving(true);
     setSaveSuccess(false);
     setSaveError(null);
@@ -282,7 +286,7 @@ export default function TrackPageViewModal({
           <div className="flex items-center gap-2">
             <button
               onClick={handleSaveChanges}
-              disabled={isSaving}
+              disabled={isSaving || savedSplits.needsReview}
               className="inline-flex items-center gap-1.5 rounded-ap bg-brand px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-deep disabled:opacity-50"
             >
               <FloppyDisk className="h-4 w-4" />
@@ -313,6 +317,7 @@ export default function TrackPageViewModal({
           </div>
         </div>}
         {saveError && <p role="alert" className="shrink-0 border-b border-red-200 bg-red-50 px-6 py-3 text-sm text-red-900">{saveError}</p>}
+        {savedSplits.needsReview && <p role="alert" className="shrink-0 border-b border-amber-200 bg-amber-50 px-6 py-3 text-sm text-amber-950">Some saved splits or agreements could not be read. Saving is paused to protect your original data. Download your catalog export and contact support for help reviewing this track.</p>}
         {/* Tab Navigation */}
         <div className="flex shrink-0 border-b border-line bg-card px-6 text-xs text-ink-soft overflow-x-auto">
           <button

@@ -25,7 +25,7 @@ test("mobile catalog navigation does not shrink below its controls and new split
 test("a mistaken first split row can be removed and legacy pools are guarded",async()=>{
  const {readFileSync}=await import("node:fs");const source=readFileSync("components/catalog/TrackPageViewModal.tsx","utf8");
  assert.match(source,/Remove writer row/);assert.match(source,/Remove owner row/);assert.doesNotMatch(source,/Splits.length > 1/);
- assert.match(source,/setPubSplits\(Array.isArray/);assert.match(source,/setMasterSplits\(Array.isArray/);assert.match(source,/setAgreements\(Array.isArray/);
+ assert.match(source,/setPubSplits\(safe.publishing/);assert.match(source,/setMasterSplits\(safe.masters/);assert.match(source,/setAgreements\(safe.agreements/);
 });
 
 test("closing a dirty catalog editor requires an explicit discard decision",async()=>{
@@ -50,4 +50,11 @@ test("switching catalog tracks stops and clears the previous recording before fe
 test("metadata-only catalog tracks cannot start a nonexistent audio player",async()=>{
  const {readFileSync}=await import("node:fs");const modal=readFileSync("components/catalog/TrackPageViewModal.tsx","utf8"),client=readFileSync("components/catalog/CatalogClient.tsx","utf8");
  assert.match(modal,/disabled=\{!track.audio_file_url\}/);assert.match(modal,/No audio uploaded/);assert.match(client,/if \(!track.audio_file_url\) return/);
+});
+
+test("malformed saved split rows cannot crash the editor or be silently overwritten",async()=>{
+ const {catalogEditorSplits}=await import("../lib/catana/editor-splits");
+ for(const value of [{publishing_splits:[null]},{master_splits:{}},{agreements:["bad"]}]){const safe=catalogEditorSplits(value);assert.equal(safe.needsReview,true);assert.ok(Array.isArray(safe.publishing));assert.ok(Array.isArray(safe.masters));assert.ok(Array.isArray(safe.agreements));}
+ assert.equal(catalogEditorSplits({}).needsReview,false);
+ const {readFileSync}=await import("node:fs");const source=readFileSync("components/catalog/TrackPageViewModal.tsx","utf8");assert.match(source,/if \(savedSplits.needsReview\)/);assert.match(source,/disabled=\{isSaving \|\| savedSplits.needsReview\}/);
 });
