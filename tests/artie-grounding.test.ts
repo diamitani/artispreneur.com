@@ -80,3 +80,5 @@ test("Home and Artie share one roadmap source", () => {
 });
 
 test("catalog exact count is surfaced from live state, never from roadmap completion",()=>{const base={today:new Date("2026-11-19T00:00:00Z"),planName:"Free",profile,roadmap:buildRoadmap(facts),catalogTrackCount:1};assert.match(buildAccountContext(base),/Catalog: 1 saved track record/);assert.doesNotMatch(buildAccountContext({...base,unavailable:["catalog"]}),/Catalog: 1/);});
+
+test("exact document body policy forbids embellishment in file content",()=>{assert.match(SYSTEM_PROMPT,/pass that body unchanged/);assert.match(readFileSync("app/api/chat/tools.ts","utf8"),/preserve that document body byte-for-byte/);});

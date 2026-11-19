@@ -473,7 +473,7 @@ async function gateDeliverable(gate: SkillGate | undefined, slug: string | undef
 export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opts: { costFree?: boolean } = {}) {
   return tool({
     description:
-      "Create the finished deliverable document for the service you're running — the EPK, bio, rollout plan, pitch list, budget, checklist, or whatever the artist asked you to produce. Call this ONCE the work is complete and you have everything you need (ask the artist for missing facts first — never invent their name, credits, links, or numbers). The document appears in chat as a download card. Write it in clean Markdown with headings. Every document passes through a quality gate before delivery.",
+      "Create the finished deliverable document for the service you're running — the EPK, bio, rollout plan, pitch list, budget, checklist, or whatever the artist asked you to produce. Call this ONCE the work is complete and you have everything you need (ask the artist for missing facts first — never invent their name, credits, links, or numbers). The document appears in chat as a download card. Write it in clean Markdown with headings unless the artist supplies exact text. If they say exactly, verbatim, only, or containing only, preserve that document body byte-for-byte, with no heading, date, account context, commentary or extra sentence. Put explanations outside the document. Every document passes through a quality gate before delivery.",
     inputSchema: z.object({
       type: z
         .enum(ITEM_TYPE_IDS as [string, ...string[]])
