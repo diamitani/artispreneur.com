@@ -22,3 +22,5 @@ test('review signature binds exact source packet to owner/workspace with expiry'
 });
 
 test('social mode accepts only public supported account URLs, never account roots or private API guesses',()=>{assert.equal(publicSocialUrl('https://instagram.com/qaartist'),'https://instagram.com/qaartist');for(const u of ['https://instagram.com/','https://instagram.com.evil.test/user','http://instagram.com/user','https://other.test/user'])assert.equal(publicSocialUrl(u),null);});
+
+test('social account candidates exclude login, compose, roots and follower subpages',()=>{const p=extractWebsite('<a href="https://x.com/">Root</a><a href="https://x.com/i/jf/onboarding/web?mode=login">Login</a><a href="https://x.com/user/following">185 Following</a><a href="https://x.com/compose/post?text=hello">Compose</a><a href="https://x.com/user">Artist</a>','https://x.com/user');assert.deepEqual(p.socialLinks.map(r=>r.value),['https://x.com/user']);});

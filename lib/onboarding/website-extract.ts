@@ -9,7 +9,13 @@ function all(n:Node,filter:(n:Node)=>boolean):Node[]{return [...(filter(n)?[n]:[
 export function publicUrl(raw:string,base?:string):string|null {try{const u=new URL(raw,base);if(u.protocol!=="https:"||u.username||u.password||u.port&&u.port!=="443")return null;u.hash="";if(u.href.length>2000)return null;return u.href;}catch{return null;}}
 const socialHost=(host:string)=>["instagram.com","tiktok.com","youtube.com","youtu.be","x.com","twitter.com","facebook.com","soundcloud.com","open.spotify.com","bandcamp.com"].some(h=>host===h||host.endsWith(`.${h}`));
 const dedupe=(rows:Candidate[],max=12)=>rows.filter((r,i,a)=>a.findIndex(x=>x.value===r.value&&x.sourceUrl===r.sourceUrl)===i).slice(0,max);
-export function publicSocialUrl(raw:string):string|null {const url=publicUrl(raw);if(!url)return null;const u=new URL(url);if(!socialHost(u.hostname)||u.pathname==="/")return null;return url;}
+export function publicSocialUrl(raw:string):string|null {
+ const url=publicUrl(raw);if(!url)return null;const u=new URL(url);if(!socialHost(u.hostname)||u.pathname==="/"||u.search)return null;
+ const host=u.hostname.replace(/^www\./,""),parts=u.pathname.split("/").filter(Boolean);
+ if(["x.com","twitter.com","instagram.com"].includes(host)&&(parts.length!==1||["i","compose","explore","home","login","signup","accounts","p","reel","reels","stories","direct","search","intent","settings"].includes(parts[0].toLowerCase())))return null;
+ if(/(?:^|\/)(?:login|signup|accounts|intent|share|search|settings|oauth|authorize)(?:\/|$)/i.test(u.pathname))return null;
+ return url;
+}
 export function extractWebsite(html:string,url:string):WebsiteExtraction {
  const root=parse(html) as unknown as Node;const nodes=all(root,()=>true);const anchors=nodes.filter(n=>n.tagName==="a");
  const out:WebsiteExtraction={url,title:text(nodes.find(n=>n.tagName==="title")??root).slice(0,200),bio:[],pressQuotes:[],bookingEmails:[],tourDates:[],merchLinks:[],colors:[],images:[],socialLinks:[],followLinks:[]};
@@ -32,7 +38,7 @@ export function extractWebsite(html:string,url:string):WebsiteExtraction {
  for(const a of anchors){const href=attr(a,"href"),label=text(a),context=text(a.parentNode??a).slice(0,500);
  if(href.toLowerCase().startsWith("mailto:")){const email=href.slice(7).split("?")[0];if(/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)&&/book(?:ing|ings)?|agent|management/i.test(`${email} ${context}`))add("bookingEmails",email,context,"booking/management email candidate, not verified ownership");continue;}
  const target=publicUrl(href,url);if(!target)continue;const u=new URL(target);
- if(socialHost(u.hostname))add("socialLinks",target,label||"Linked from selected website","linked account; ownership and verification badge unverified");
+ if(publicSocialUrl(target))add("socialLinks",target,label||"Linked from selected website","linked account; ownership and verification badge unverified");
  if(/\bmerch(?:andise)?\b|\bshop\b|\bstore\b/i.test(`${label} ${u.pathname}`))add("merchLinks",target,label||u.pathname,"merch/store link candidate; no purchase or endorsement");
  if(u.origin===new URL(url).origin&&!u.search&&/\babout\b|\bbio\b|\bcontact\b|\bpress\b|\btour\b|\bshows\b/i.test(`${label} ${u.pathname}`)&&target!==url)out.followLinks.push(target);
  }
