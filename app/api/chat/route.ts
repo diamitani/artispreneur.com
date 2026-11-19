@@ -1,3 +1,4 @@
+import {qaSessionMessageLimit} from "@/lib/agent/qa-allowance";
 import {isBioCompletionRequest} from "@/lib/agent/bio-completion";
 import { loadReviewedWebsiteContext } from "@/lib/onboarding/website-context";
 import { restrictedGemini, RESTRICTED_GEMINI_SYSTEM } from "@/lib/ai/byok-consent";
@@ -389,7 +390,7 @@ export async function POST(req: NextRequest) {
   let messageLimit: number | null = null;
   if (!hasOwnKey && !creditsEnabled() && isSupabaseConfigured()) {
     const sb = createServiceClient();
-    messageLimit = messageLimitFor(await getTier(sb, user.id).catch(() => "free" as const));
+    messageLimit = qaSessionMessageLimit(user.id, messageLimitFor(await getTier(sb, user.id).catch(() => "free" as const)));
     if (messageLimit) {
       const held = await reserveChatMessage(sb, user.id, messageLimit);
       if (held.ok) heldMessage = { sb, day: held.day };

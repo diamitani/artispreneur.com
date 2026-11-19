@@ -24,3 +24,12 @@ test('bio route uses compact tool and forces a visible conclusion',()=>{
  assert.match(route,/stepNumber === 0/);
  assert.match(route,/actual save result/);
 });
+
+import {qaSessionMessageLimit} from '../lib/agent/qa-allowance';
+test('QA allowance affects one exact identity only until fixed expiry, never paid routing',()=>{
+ const during=new Date('2026-11-20T02:00:00Z');
+ assert.equal(qaSessionMessageLimit('ebe93d9c-1215-4cfb-b094-72c54cefc57c',20,during),200);
+ assert.equal(qaSessionMessageLimit('other-user',20,during),20);
+ assert.equal(qaSessionMessageLimit('ebe93d9c-1215-4cfb-b094-72c54cefc57c',null,during),null);
+ assert.equal(qaSessionMessageLimit('ebe93d9c-1215-4cfb-b094-72c54cefc57c',20,new Date('2026-11-20T12:00:00Z')),20);
+});
