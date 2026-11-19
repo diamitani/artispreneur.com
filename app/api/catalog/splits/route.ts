@@ -8,13 +8,11 @@ import {
 } from "@/lib/supabase/server";
 import {
   validateSplits,
-  generateSplitSheetHtml,
   PublishingSplitEntry,
   MasterSplitEntry,
   TrackAgreementEntry,
   SplitSheetDraft,
 } from "@/lib/catana/split-sheets";
-import { dispatchCatalogueWebhook } from "@/lib/catana/webhook";
 
 export const runtime = "nodejs";
 
@@ -46,6 +44,7 @@ export async function GET(req: NextRequest) {
     .from("catalog_tracks")
     .select("id, title, isrc, user_id, metadata, created_at")
     .eq("id", trackId)
+    .eq("user_id", user.id)
     .single();
 
   if (error || !track || track.user_id !== user.id) {
@@ -110,6 +109,7 @@ export async function POST(req: NextRequest) {
     .from("catalog_tracks")
     .select("*")
     .eq("id", parsed.data.track_id)
+    .eq("user_id", user.id)
     .single();
 
   if (fetchErr || !track || track.user_id !== user.id) {
@@ -147,16 +147,19 @@ export async function POST(req: NextRequest) {
       // Numerical split totals do not establish clearance or a copyright finding.
     })
     .eq("id", track.id)
+    .eq("user_id", user.id)
     .select()
     .single();
 
-  if (updateErr) {
-    return NextResponse.json({ error: updateErr.message }, { status: 502 });
+  if (updateErr || !updatedTrack) {
+    return NextResponse.json({ error: updateErr?.message || "The catalog did not confirm the split update." }, { status: 502 });
   }
 
-  // Sync to catalog_splits table for relational queries
+  // Metadata is saved above. Report a separate failure if the secondary index fails.
+  let relationalSync = false;
   try {
-    await sb.from("catalog_splits").delete().eq("track_id", track.id);
+    const removed = await sb.from("catalog_splits").delete().eq("track_id", track.id).eq("user_id", user.id);
+    if (removed.error) throw removed.error;
 
     const rowsToInsert = [
       ...pubSplits.map((p) => ({
@@ -189,8 +192,10 @@ export async function POST(req: NextRequest) {
     ];
 
     if (rowsToInsert.length > 0) {
-      await sb.from("catalog_splits").insert(rowsToInsert);
+      const inserted = await sb.from("catalog_splits").insert(rowsToInsert);
+      if (inserted.error) throw inserted.error;
     }
+    relationalSync = true;
   } catch (syncErr) {
     console.warn("[catana/splits] Relational split sync warning:", syncErr);
   }
@@ -214,6 +219,8 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({
     success: true,
+    relationalSync,
+    warnings: relationalSync ? [] : ["The split draft was saved to your track, but the contributor index did not finish updating. Registration readiness is not confirmed."],
     draft,
     track: updatedTrack,
     validation,

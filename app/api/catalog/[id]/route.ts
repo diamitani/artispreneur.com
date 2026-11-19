@@ -82,6 +82,7 @@ export async function PATCH(
     .from("catalog_tracks")
     .select("*")
     .eq("id", params.id)
+    .eq("user_id", user.id)
     .single();
 
   if (fetchErr || !existing || existing.user_id !== user.id) {
@@ -151,6 +152,7 @@ export async function PATCH(
     .from("catalog_tracks")
     .update(updates)
     .eq("id", params.id)
+    .eq("user_id", user.id)
     .select()
     .single();
 
@@ -179,6 +181,7 @@ export async function DELETE(
     .from("catalog_tracks")
     .select("id, user_id, audio_file_url, audio_file_size, metadata")
     .eq("id", params.id)
+    .eq("user_id", user.id)
     .single();
 
   if (fetchErr || !track || track.user_id !== user.id) {
