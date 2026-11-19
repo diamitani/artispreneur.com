@@ -145,3 +145,15 @@ test("split HTML escapes the title and reference and never invents missing affil
  assert.doesNotMatch(html,/<script>|On file|Self-Published|>Independent<|>Standard</);
  assert.match(html,/&lt;script&gt;bad/);assert.match(html,/Content-Security-Policy/);assert.match(html,/default-src 'none'/);
 });
+
+test("catalog CSV preserves zero shares and survives legacy object or malformed split data",()=>{
+ const valid={...track,metadata:{publishing_splits:[{contributor_name:"Zero Writer",total_composition_share_percent:0}],master_splits:[{contributor_name:"Zero Owner",ownership_percent:0}]}};
+ assert.match(generateCatalogueCsv([valid as CatalogTrack]),/Zero Writer \(0%\)/);assert.match(generateCatalogueCsv([valid as CatalogTrack]),/Zero Owner \(0%\)/);
+ const legacy={...track,metadata:{splits:{artist:100},agreements:"invalid",publishing_splits:[null],master_splits:[]}};
+ assert.doesNotThrow(()=>generateCatalogueCsv([legacy as any]));
+});
+test("catalog CSV prevents user text from executing as spreadsheet formulas",()=>{
+ const csv=generateCatalogueCsv([{...track,title:"=1+1",metadata:{artist:" @SUM(A1)",credits:"+123"}}]);
+ assert.match(csv,/'=1\+1/);assert.match(csv,/' @SUM\(A1\)/);assert.match(csv,/'\+123/);
+ assert.match(csv,/not verified clearance/);
+});

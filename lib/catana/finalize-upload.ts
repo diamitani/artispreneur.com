@@ -52,7 +52,7 @@ export async function finalizeCatalogUpload(input: FinalizeUploadInput): Promise
   const extracted = toParsedAudioMetadata(extraction, fileName, sizeBytes);
 
   const title = input.title || extracted.title || fileName.replace(/\.[^/.]+$/, "");
-  const artist = input.artist || extracted.artist || "Independent Artist";
+  const artist = input.artist || extracted.artist || "Unknown";
   const isrc = input.isrc || extracted.isrc || null;
 
   const aiEvaluation = await evaluateCatanaTrack({
@@ -79,7 +79,7 @@ export async function finalizeCatalogUpload(input: FinalizeUploadInput): Promise
       bpm: extracted.bpm || null,
       musical_key: extracted.musicalKey || null,
       primary_genre: extracted.genre || null,
-      sub_genres: extracted.album ? [extracted.album] : [],
+      sub_genres: [],
       audio_file_url: storagePath,
       audio_file_size: sizeBytes,
       audio_format: extracted.audioFormat,

@@ -191,7 +191,7 @@ export async function ingestCatalogueFileByUrl(
 
   const extracted = toParsedAudioMetadata(extraction, rawFileName, buffer.length);
   const title = input.song_context?.recording_title || extracted.title || rawFileName.replace(/\.[^/.]+$/, "");
-  const artist = input.song_context?.primary_artist || extracted.artist || "Independent Artist";
+  const artist = input.song_context?.primary_artist || extracted.artist || "Unknown";
   const isrc = input.song_context?.isrc || extracted.isrc || null;
   const upc = input.song_context?.upc || extracted.upc || null;
 
@@ -271,7 +271,7 @@ export async function ingestCatalogueFileByUrl(
         bpm: extracted.bpm || null,
         musical_key: extracted.musicalKey || null,
         primary_genre: input.song_context?.genre || extracted.genre || null,
-        sub_genres: extracted.album ? [extracted.album] : [],
+        sub_genres: [],
         audio_file_url: storagePath,
         audio_file_size: buffer.length,
         audio_format: extracted.audioFormat,
