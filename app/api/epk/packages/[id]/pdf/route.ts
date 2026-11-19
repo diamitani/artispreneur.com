@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { EPK_PDF_VIEWS, renderEpkPdf, type EpkPdfView } from "@/lib/epk/pdf";
+import { takeToken } from "@/lib/rate-limit";
 import { slugify } from "@/lib/epk/epk-builder-engine";
 
 export const runtime = "nodejs";
@@ -18,6 +19,8 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
   if (!data?.package) return NextResponse.json({ error: "EPK not found" }, { status: 404 });
   const pkg = data.package;
   if (!pkg.pdfPrintableHtml) return NextResponse.json({ error: "Rebuild this older EPK to export its design" }, { status: 422 });
+  const rate = await takeToken({ key: `epk-pdf:${user.id}`, capacity: 8, refillPerSecond: 1 / 30 });
+  if (!rate.allowed) return NextResponse.json({ error: "Please wait before exporting another PDF." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } });
   try {
     const pdf = await renderEpkPdf(pkg.pdfPrintableHtml, view as EpkPdfView);
     const filename = `${slugify(pkg.inputs?.artistName || "artist")}_epk_${view}.pdf`;
