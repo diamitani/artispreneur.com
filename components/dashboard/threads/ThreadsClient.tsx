@@ -428,6 +428,72 @@ export default function ThreadsClient({
           )}
         </div>
 
+        {/* Agent Workspace strip — Phase 2. This route IS the Agent
+            Workspace: projects group threads, threads hold the history,
+            and the chat pane below is the existing AgentChat over
+            POST /api/chat (same runtime as /app). No parallel chat was
+            built. Counts come from the existing browser-local store. */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line/60 bg-muted px-4 py-2 text-sm sm:px-8">
+          <span className="font-display font-bold text-ink">Agent Workspace</span>
+          <span className="text-ink-soft">
+            {projects.length} {projects.length === 1 ? "project" : "projects"} ·{" "}
+            {rows.length} {rows.length === 1 ? "thread" : "threads"}
+          </span>
+          <span className="text-ink-faint">Saved in this browser</span>
+          <Link
+            href="/app/projects"
+            className="font-medium text-brand hover:underline"
+          >
+            All projects
+          </Link>
+          <Link href="/app/rostr" className="font-medium text-brand hover:underline">
+            Rostr runs
+          </Link>
+        </div>
+
+        {/* How this workspace works — plain-language rules, not hype.
+            The PAL covenant (pal-agent.zip) sets the discipline this
+            workspace is held to: never present an unverified name,
+            venue, date, or term as fact; nothing sends, publishes, or
+            spends without approval; every research claim needs a
+            source or is marked unverified; a run that hits its step
+            limit stops and says so. Those are rules for the workspace,
+            not claims about what the chat runtime enforces today — the
+            runtime is the existing /api/chat path, and the approval
+            gate for anything external is still a TODO (see below). */}
+        <details className="border-b border-line/60 px-4 py-2 text-sm sm:px-8">
+          <summary className="cursor-pointer font-medium text-ink-soft hover:text-ink">
+            How this workspace works
+          </summary>
+          <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-ink-soft">
+            <li>
+              Projects group your chats around one release, tour, or
+              campaign. Threads inside a project are that work&apos;s
+              history — pin the ones you return to, export any thread
+              as a document.
+            </li>
+            <li>
+              The chat below is the same agent chat as the home page:
+              same runtime, same limits, same &ldquo;Saved in this
+              browser&rdquo; storage. Nothing here is a second agent.
+            </li>
+            <li>
+              Workspace rules: drafts stay drafts until you approve
+              them; nothing is sent, published, or filed from here;
+              anything the agent cannot verify is marked as unverified,
+              not stated as fact.
+            </li>
+          </ul>
+          <p className="mt-1.5 text-ink-soft">
+            TODO: live multi-agent runs live in Rostr (/app/rostr) — this
+            workspace does not show run status yet, because no run-status
+            feed exists for it to read. Per-agent threads (one agent per
+            team, created by job description — the 6th-agent scaffold
+            pattern) also need an agent registry backend; they are not
+            claimed here.
+          </p>
+        </details>
+
         {/* Show-your-work disclosure: what the agent can see. Every
             bullet names a real tool (app/api/chat/tools.ts): directory
             search, document drafting, EPK spec lookup + validation.

@@ -18,6 +18,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, CheckCircle } from "@phosphor-icons/react";
 import {
   CrmContactNotFoundError,
+  directoryMemberships,
   fetchCrmContact,
   type CrmContact,
 } from "@/lib/dashboard/crm-adapter";
@@ -93,7 +94,7 @@ export default function CrmRecordClient({ id }: { id: string }) {
       className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft transition hover:text-brand"
     >
       <ArrowLeft className="h-4 w-4" aria-hidden />
-      Back to CRM
+      Back to Contacts
     </Link>
   );
 
@@ -123,7 +124,7 @@ export default function CrmRecordClient({ id }: { id: string }) {
                 href="/app/crm"
                 className="rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-deep"
               >
-                Back to CRM
+                Back to Contacts
               </Link>
             }
           />
@@ -236,6 +237,39 @@ export default function CrmRecordClient({ id }: { id: string }) {
                 Open website
               </a>
             ) : null}
+          </section>
+
+          {/* Directories — multi-directory membership, Phase 2.
+              Derived from this listing's own fields (role + each sound
+              + region); each chip opens the CRM list filtered to that
+              directory. TODO: saved directories (your own lists) need
+              the CRM backend — no such membership is shown here. */}
+          <section className="rounded-ap border border-line bg-elevated p-5">
+            <DashboardSectionLabel>Directories</DashboardSectionLabel>
+            <p className="mt-3 text-sm text-ink-soft">
+              This contact sits in {directoryMemberships(listing).length}{" "}
+              {directoryMemberships(listing).length === 1 ? "directory" : "directories"}:
+              one role directory, one sound directory per sound listed,
+              and a region directory.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {directoryMemberships(listing).map((m) => (
+                <Link
+                  key={`${m.kind}:${m.label}`}
+                  href={m.href}
+                  title={`${m.kind === "role" ? "Role" : m.kind === "sound" ? "Sound" : "Region"} directory: ${m.label}`}
+                  className="rounded-full bg-muted px-3 py-1.5 text-sm font-medium text-ink transition hover:bg-brand/10 hover:text-brand"
+                >
+                  {m.label}
+                </Link>
+              ))}
+            </div>
+            <p className="mt-3 text-sm text-ink-soft">
+              TODO: saved directories (your own lists, e.g. a pitch list)
+              need the CRM backend — no table exists yet, so only the
+              directories above, which the listing itself proves, are
+              shown.
+            </p>
           </section>
 
           {/* Contact details (tier-aware) */}

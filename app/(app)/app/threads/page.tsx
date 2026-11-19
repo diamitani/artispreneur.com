@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import ThreadsClient from "@/components/dashboard/threads/ThreadsClient";
 
 export const metadata: Metadata = {
-  title: "Threads",
+  title: "Agent Workspace",
   description:
-    "Every agent chat across every project — pinned, grouped by day, ready to pick up.",
+    "The Agent Workspace: projects, chat threads, and thread history — every agent chat across every project, ready to pick up.",
 };
 
 interface PageProps {
@@ -12,7 +12,7 @@ interface PageProps {
 }
 
 /**
- * Threads shell. `?thread=` deep-links one chat (from the command
+ * Agent Workspace. `?thread=` deep-links one chat (from the command
  * palette and the Overview continue card). Additive route: /app and
  * /app/projects/[id] keep their existing behavior.
  */
