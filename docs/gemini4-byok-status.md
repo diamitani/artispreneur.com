@@ -1,6 +1,6 @@
 # Model and connection status, 2026-11-18
 
-User-authorized policy: built-in Gemini4+, no older Gemini. Owner's Gemini key is PERSONAL TESTING ONLY, never a shared user key. Shared free pool uses explicit OpenRouter :free allowlist; no paid fallback. Missing/limited free capacity fails closed.
+User-authorized policy: built-in Gemini4+ plus later explicitly approved Gemini3.8 Flash cost-saving exception. Gateway chat code default is3.8 Flash; an existing AI_MODEL override takes precedence and is not changed.3.8 list price is $0.75/M input and $3.75/M output, verified at https://vercel.com/ai-gateway/models/google/gemini-3.8-flash . It is paid, never a free-pool fallback. Owner's Gemini key is PERSONAL TESTING ONLY, never a shared user key. Shared free pool uses explicit OpenRouter :free allowlist; no paid fallback. Missing/limited free capacity fails closed.
 
 Vercel catalog lists Gemini4 Hydrogen, Argon, Carbon and Neon. No Gemini8 listed. Sources: https://ai-gateway.vercel.sh/v1/models and https://vercel.com/ai-gateway/models/labs/google . Direct Google docs show Gemini4 model IDs and OpenAI-compatible endpoint: https://ai.google.dev/gemini-api/docs/models and https://ai.google.dev/gemini-api/docs/openai . Catalog availability does not prove account entitlement. No paid generation test was run.
 

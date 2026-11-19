@@ -3,7 +3,7 @@ import { assertBuiltinModel } from "../ai/gemini-policy";
  * Which AI Gateway model the agent uses. Set AI_MODEL in Vercel to switch
  * every desk at once, e.g. "anthropic/claude-sonnet-4.5" or "openai/gpt-4.1".
  */
-export const DEFAULT_AGENT_MODEL = "openai/gpt-4o-mini";
+export const DEFAULT_AGENT_MODEL = "google/gemini-3.8-flash";
 export const DEFAULT_LOCAL_MODEL = "claude-coder";
 
 export function isLocalOllamaActive(): boolean {

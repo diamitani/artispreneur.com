@@ -2,6 +2,7 @@
 // Listing is not proof of account access. Manual paid selection stays disabled
 // until a separate, operator-reviewed allowlist and credits flag are configured.
 export const CHAT_MODELS = [
+  { id: "google/gemini-3.8-flash", label: "Gemini 3.8 Flash · lower cost", inputUsdPerMillion: 0.75, outputUsdPerMillion: 3.75 },
   { id: "openai/gpt-6.2-sol", label: "GPT-6.2 Sol" },
   { id: "anthropic/claude-sonnet-5.5", label: "Claude Sonnet 5.5" },
   { id: "google/gemini-4-hydrogen", label: "Gemini 4 Hydrogen" },

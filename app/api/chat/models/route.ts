@@ -16,7 +16,7 @@ export async function GET() {
     const allowed = new Set(enabled ? configuredChatModels().map((m) => m.id) : []);
     return NextResponse.json({
       ownKey,
-      note: ownKey ? "Auto uses your own AI key. Your provider's model settings apply." : "Auto keeps your current free or plan route. Credit models require an enabled credit wallet and sufficient balance. No automatic paid fallback.",
+      note: ownKey ? "Auto uses your own AI key. Your provider's model settings apply." : "Auto keeps your current free or plan route. Paid gateway default: Gemini 3.8 Flash (unless the operator set a model override). Credit models require an enabled credit wallet and sufficient balance. Charges use actual model cost / 0.70, rounded up to credits. No automatic paid fallback.",
       models: [{ id: "auto", label: "Auto (current route)", available: true }, ...CHAT_MODELS.map((model) => ({ ...model, available: allowed.has(model.id), reason: allowed.has(model.id) ? null : "Not enabled yet" }))],
     });
   } catch {
