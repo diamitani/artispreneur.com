@@ -767,6 +767,10 @@ export default function IntakeWizard() {
 
           {saveState === "saved" && (
             <div className="mt-8">
+              <a href="/app/onboarding" className="mb-6 block rounded-ap border border-brand bg-brand/5 p-5">
+                <strong>Build your catalog &amp; workspace →</strong>
+                <span className="mt-1 block text-sm text-ink-soft">Review five starter drafts from your saved facts: artist summary, catalog snapshot, Rights self-check, EPK one-sheeter and Co-Sign preparation pack.</span>
+              </a>
               <QuickConnect
                 returnTo="/app/home"
                 title="Connect your apps (optional, 1 minute)"
