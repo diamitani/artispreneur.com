@@ -850,7 +850,7 @@ export function createCatalogueIngestTool(desk?: DeskSaveContext, gate?: SkillGa
     description:
       "Ingest an audio master or song file from a secure URL into the Catana Master Catalogue. " +
       "Extracts audio headers and ID3 tags (BPM, frequency/sample rate, key, duration, ISRC, UPC, format, channels, bit depth), " +
-      "calculates SHA-256 hash, runs rights audit, uploads to the private audio vault, creates the catalog track record, " +
+      "calculates a file hash, checks data completeness (not verified ownership), uploads to the private audio vault, creates the catalog track record, " +
       "and returns completeness score and next actions according to the Master Catalogue standard.",
     inputSchema: z.object({
       fileUrl: z.string().url().describe("Secure HTTPS URL of the audio file to ingest (WAV, MP3, AIFF, FLAC, M4A, OGG)."),
@@ -900,7 +900,7 @@ export function createCatalogueIngestTool(desk?: DeskSaveContext, gate?: SkillGa
 
         const savedTrack = result.track as Record<string, any> | undefined;
         const trackId = savedTrack?.id || result.catalogue_match?.track_id;
-        const completenessScore = savedTrack?.completeness_score ?? 60;
+        const completenessScore = typeof savedTrack?.completeness_score === "number" ? savedTrack.completeness_score : null;
 
         if (desk && trackId) {
           try {
@@ -910,16 +910,16 @@ export function createCatalogueIngestTool(desk?: DeskSaveContext, gate?: SkillGa
               conversationId: desk.conversationId,
               type: "doc",
               title: `${title || savedTrack?.title || "Audio Track"} — Catalogue Entry`,
-              body: `Catalogue Track ID: ${trackId}\nSHA-256: ${result.asset.sha256}\nCompleteness: ${completenessScore}%\n\nView track in catalogue: /app/catalog`,
+              body: `Catalogue Track ID: ${trackId}\nSHA-256: ${result.asset.sha256}\nCompleteness: ${completenessScore === null ? "unknown" : `${completenessScore}%`}\n\nView track in catalogue: /app/catalog`,
             });
           } catch { /* desk item save is non-blocking */ }
         }
 
         return {
-          status: "completed",
+          status: result.status,
           track_id: trackId,
           title: savedTrack?.title || title,
-          completeness_score: `${completenessScore}%`,
+          completeness_score: completenessScore === null ? null : `${completenessScore}%`,
           asset_info: {
             mime_type: result.asset.mime_type,
             file_size_bytes: result.asset.file_size_bytes,
@@ -934,6 +934,7 @@ export function createCatalogueIngestTool(desk?: DeskSaveContext, gate?: SkillGa
             isrc: result.extracted_metadata.isrc?.value ?? null,
             genre: result.extracted_metadata.genre?.value ?? null,
           },
+          metadata_sources: result.extracted_metadata,
           data_quality_issues: result.data_quality_issues,
           ai_evaluation: result.ai_evaluation,
           next_action: "Review extracted metadata and add publishing & master split schedules.",
@@ -959,8 +960,8 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
     description:
       "Manage music split sheets for the Catana Master Catalogue. " +
       "Enforces strict separation of Composition/Publishing (100.00%) from Sound Recording/Master (100.00%). " +
-      "Validates contributor shares, checks legal names and PRO/IPI affiliations, generates printable HTML/PDF legal split sheets, " +
-      "and prepares approval-gated e-sign envelopes.",
+      "Checks supplied contributor shares and missing fields, and generates unsigned printable HTML review drafts. " +
+      "Does not verify identity, PRO membership, ownership or signatures, and does not send e-sign envelopes.",
     inputSchema: z.object({
       trackId: z.string().optional().describe("Existing catalogue track ID to attach split sheet to."),
       workTitle: z.string().describe("Song or composition title."),
@@ -1036,7 +1037,7 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
           errors: validation.errors,
           missing_signers: missingSigners,
           recommendation: isBothValid
-            ? "Splits are valid (both schedules equal 100.00%). Ready to generate split sheet document."
+            ? "Both numerical schedules equal 100.00%. This does not verify ownership, consent, legal names, PRO membership or signatures. Review any missing fields before using a draft."
             : "Resolve split discrepancies before finalizing.",
         };
       }
@@ -1047,9 +1048,9 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
         track_id: trackId || "unattached",
         composition_title: workTitle,
         recording_title: workTitle,
-        artist_name: artistName || "Independent Artist",
+        artist_name: artistName || "Not supplied",
         created_at: new Date().toISOString(),
-        governing_jurisdiction: "United States",
+        governing_jurisdiction: "Not supplied",
         publishing_splits: pubEntries,
         master_splits: masterEntries,
         agreements: [],
@@ -1058,39 +1059,24 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
 
       const htmlDoc = generateSplitSheetHtml(draftPayload);
 
-      // Save if trackId is provided and client is authed
-      if (action === "save_draft" && trackId && gate?.sb && gate?.userId) {
-        try {
-          const { data: currentTrack } = await gate.sb
-            .from("catalog_tracks")
-            .select("metadata")
-            .eq("id", trackId)
-            .eq("user_id", gate.userId)
-            .single();
-
-          if (currentTrack) {
-            const updatedMeta = {
-              ...(currentTrack.metadata as Record<string, unknown>),
-              publishing_splits: pubEntries,
-              master_splits: masterEntries,
-            };
-            await gate.sb
-              .from("catalog_tracks")
-              .update({ metadata: updatedMeta })
-              .eq("id", trackId)
-              .eq("user_id", gate.userId);
-          }
-        } catch { /* update failure is non-blocking */ }
+      let catalogSaved = false;
+      if (action === "save_draft") {
+        if (!trackId || !gate?.sb || !gate?.userId) return { status: "failed", action_completed: null, error: "Sign in and choose a catalog track before saving a split draft." };
+        const { saveCatalogSplitDraft } = await import("@/lib/catana/chat-split-draft");
+        const saved = await saveCatalogSplitDraft(gate.sb, gate.userId, trackId, pubEntries, masterEntries);
+        if (!saved.saved) return { status: "failed", action_completed: null, error: saved.error };
+        catalogSaved = true;
       }
 
+      let libraryItemId: string | null = null;
       if (desk) {
         try {
-          await saveAgentItem(desk.sb, {
+          libraryItemId = await saveAgentItem(desk.sb, {
             userId: desk.userId,
             deskId: desk.deskId,
             conversationId: desk.conversationId,
             type: "doc",
-            title: `${workTitle} — Official Split Sheet`,
+            title: `${workTitle} - Unsigned Split Sheet Draft`,
             body: htmlDoc,
           });
         } catch { /* desk save non-blocking */ }
@@ -1099,6 +1085,11 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
       return {
         valid: true,
         action_completed: action,
+        signed: false,
+        catalog_saved: catalogSaved,
+        library_saved: Boolean(libraryItemId),
+        library_item_id: libraryItemId,
+        document_html: htmlDoc,
         work_title: workTitle,
         publishing_total: "100.00%",
         master_total: "100.00%",
@@ -1106,10 +1097,10 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
         master_contributors: masterEntries.length,
         missing_legal_names_or_pro: missingSigners,
         document_preview_ready: true,
-        view_url: trackId ? `/api/catalog/splits/${trackId}/document` : undefined,
+        view_url: catalogSaved ? `/api/catalog/splits/${trackId}/document` : undefined,
         next_steps: [
           "Confirm legal names and PRO IPI numbers for all contributors",
-          "Download official split sheet or send via e-signature approval gate",
+          "Review the unsigned draft with every party. Arrange signatures through an available signing process; no envelope has been sent.",
         ],
       };
     },

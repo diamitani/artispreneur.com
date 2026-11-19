@@ -171,6 +171,16 @@ export async function ingestCatalogueFileByUrl(
     throw new Error("Downloaded file buffer is empty (0 bytes).");
   }
 
+  // 2. Hash & MIME detection
+  const sha256 = crypto.createHash("sha256").update(buffer).digest("hex");
+  const urlParts = input.file_url.split("/");
+  const rawFileName = decodeURIComponent(urlParts[urlParts.length - 1].split("?")[0] || "track.mp3");
+
+  // 3. Extract Audio Metadata
+  const extraction = await extractCatalogMetadata(buffer, { fileName: rawFileName, mimeType, sizeBytes: buffer.length });
+  if (!extraction.container) {
+    throw new IngestInputError("This URL did not return supported audio. Use the master audio file, not a streaming-service page or metadata link.");
+  }
   // Check user storage quota
   const quota = await getUserStorageQuota(sb, userId);
   if (quota.usedBytes + buffer.length > quota.limitBytes) {
@@ -179,13 +189,6 @@ export async function ingestCatalogueFileByUrl(
     );
   }
 
-  // 2. Hash & MIME detection
-  const sha256 = crypto.createHash("sha256").update(buffer).digest("hex");
-  const urlParts = input.file_url.split("/");
-  const rawFileName = decodeURIComponent(urlParts[urlParts.length - 1].split("?")[0] || "track.mp3");
-
-  // 3. Extract Audio Metadata
-  const extraction = await extractCatalogMetadata(buffer, { fileName: rawFileName, mimeType, sizeBytes: buffer.length });
   const extracted = toParsedAudioMetadata(extraction, rawFileName, buffer.length);
   const title = input.song_context?.recording_title || extracted.title || rawFileName.replace(/\.[^/.]+$/, "");
   const artist = input.song_context?.primary_artist || extracted.artist || "Independent Artist";
