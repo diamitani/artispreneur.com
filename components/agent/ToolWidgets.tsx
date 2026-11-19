@@ -442,3 +442,24 @@ export const WebReadToolUI = researchReceipt("fetch_web_page", "Read public sour
 export const DocumentReadToolUI = researchReceipt("read_uploaded_document", "Read your document");
 export const ArtworkToolUI = researchReceipt("create_visual_artwork", "Vector artwork");
 export const SourceBuildToolUI = researchReceipt("build_website_or_code", "Website / code source");
+
+
+/** The EPK build is a designed deliverable, not an invisible tool result. */
+export const BuildEpkToolUI = makeAssistantToolUI<
+  { artistName?: string },
+  { saved?: boolean; locked?: boolean; artist?: string; live_preview_url?: string; press_pdf?: { download_url?: string }; epk_id?: string }
+>({
+  toolName: "build_complete_epk",
+  render: ({ args, result, status }) => {
+    const running = status?.type === "running" || !result;
+    const previewUrl = result?.epk_id ? `/app/epk?epk=${encodeURIComponent(result.epk_id)}` : result?.live_preview_url;
+    const pdfUrl = result?.epk_id ? `/api/epk/packages/${encodeURIComponent(result.epk_id)}/pdf?view=general` : result?.press_pdf?.download_url;
+    return <section className="my-3 rounded-xl border border-line bg-white p-4 text-sm" aria-label="EPK build result">
+      <p className="font-semibold">{running ? `Building ${args?.artistName || "your"} EPK...` : result.saved ? `${result.artist || "Your"} EPK saved` : result.locked ? "EPK access required" : "EPK was not saved"}</p>
+      {result?.saved && <><p className="mt-1 text-ink-soft">Designed press kit. Review the draft before sharing.</p><div className="mt-3 flex flex-wrap gap-3">
+        {previewUrl?.startsWith("/app/epk") && <a className="font-semibold underline" href={previewUrl}>Open designed EPK</a>}
+        {pdfUrl?.startsWith("/api/epk/packages/") && <a className="font-semibold underline" href={pdfUrl}>Download PDF</a>}
+      </div></>}
+    </section>;
+  },
+});

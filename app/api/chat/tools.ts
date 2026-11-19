@@ -1,3 +1,4 @@
+import { slugify } from "@/lib/epk/epk-builder-engine";
 /**
  * Chat tools for the Artispreneur workspace agent (Vercel AI SDK v7).
  *
@@ -373,22 +374,20 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         } catch { /* The private kit was already saved successfully. */ }
       }
 
-      // The downloadable press PDF (real PDF, not Save-as-PDF HTML). Failure
-      // never undoes the saved kit; the result just says no PDF was made.
-      const pressPdf = await renderAndStore(
-        { sb: gate.sb, userId: gate.userId, tier: "pro", deskId: desk?.deskId ?? null },
-        { format: "pdf", title: `${inputs.artistName} — Press Kit`, markdown: epkPackage.enhancedMarkdown, source: "epk_pdf" },
-      ).catch(() => ({ created: false as const, error: "The press PDF couldn't be made." }));
+      // Export the saved design on demand. The generic file store may not be
+      // provisioned, and markdown rendering loses the kit's visual layout.
+      const previewUrl = `/app/epk?epk=${encodeURIComponent(epkPackage.id)}`;
+      const pressPdf = {
+        file_name: `${slugify(inputs.artistName)}_epk_general.pdf`,
+        download_url: `/api/epk/packages/${encodeURIComponent(epkPackage.id)}/pdf?view=general` };
 
       return {
         saved: true,
         epk_id: epkPackage.id,
-        ...(pressPdf.created
-          ? { press_pdf: { file_name: pressPdf.file_name, download_url: pressPdf.download_url } }
-          : { press_pdf: null, press_pdf_error: pressPdf.error }),
+        press_pdf: { ...pressPdf, export_mode: "on_demand" },
         template: inputs.template,
         artist: inputs.artistName,
-        live_preview_url: "/app/epk",
+        live_preview_url: previewUrl,
         tagline: epkPackage.bios.tagline,
         short_bio: epkPackage.bios.shortBio,
         releases_included: epkPackage.discography.length,
@@ -404,10 +403,10 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         readiness: epkPackage.qa?.readiness,
         jev_quality: jevQuality,
         claims_audit: epkPackage.audit?.verdict,
-        summary: `Built the ${inputs.template === "kit" ? "complete" : inputs.template.replace("_", " ")} EPK for ${inputs.artistName}: ${inputs.template === "kit" ? "one HTML file with General, Booking, Media and Brand views, print-ready HTML per view (use Save as PDF), " : "standalone print-ready HTML (use Save as PDF), "}a generated brief, master/enhanced markdown and discography CSV. Claims audit: ${epkPackage.audit?.verdict ?? "not run"}.`,
+        summary: `Built the ${inputs.template === "kit" ? "complete" : inputs.template.replace("_", " ")} EPK for ${inputs.artistName}: ${inputs.template === "kit" ? "one HTML file with General, Booking, Media and Brand views, designed PDF downloads per view, " : "designed HTML and PDF download, "}a generated brief, master/enhanced markdown and discography CSV. Claims audit: ${epkPackage.audit?.verdict ?? "not run"}.`,
         next_actions: [
-          ...(pressPdf.created ? [`Download the press PDF: [${pressPdf.file_name}](${pressPdf.download_url})`] : []),
-          "Open 'My EPKs' (/app/epk) in your dashboard to preview and download",
+          `Download the designed press PDF: [${pressPdf.file_name}](${pressPdf.download_url})`,
+          `Open the saved designed EPK: ${previewUrl}`,
           "Pitch booking venues in your territory using the directory",
           "Send the one-sheeter directly to talent buyers and curators",
         ],
@@ -417,7 +416,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
 }
 
 import { executeComputerTask, escapeDocumentText } from "@/lib/agent/sandbox";
-import { renderAndStore } from "./file-tools";
+
 // compile_sandbox_deliverable now lives with the other file tools.
 export { createSandboxCompilerTool } from "./file-tools";
 
