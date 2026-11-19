@@ -465,7 +465,7 @@ export interface CatalogApp {
 
 export type CatalogResult =
   | { configured: false }
-  | { configured: true; apps: CatalogApp[]; nextCursor: string | null; total: number };
+  | { configured: true; apps: CatalogApp[]; nextCursor: string | null; total: number; error?: string };
 
 /**
  * Search every app Composio supports (hundreds), most-used first. The
@@ -483,7 +483,7 @@ export async function listCatalog(opts: {
   if (opts.cursor) params.set("cursor", opts.cursor.slice(0, 200));
   const res = await composioFetch(`/toolkits?${params.toString()}`);
   if (!res.configured) return { configured: false };
-  if (!res.ok) return { configured: true, apps: [], nextCursor: null, total: 0 };
+  if (!res.ok) return { configured: true, apps: [], nextCursor: null, total: 0, error: "Apps could not be loaded. Please try again." };
   const items = (res.data?.items ?? []) as any[];
   return {
     configured: true,
