@@ -23,3 +23,10 @@ test('bio instructions agree on all four lengths and factuality takes priority',
  assert.match(bio.playbook,/fictional QA identity does not authorize invented biography/);
  assert.match(bio.playbook,/Never invent track titles, gear/);
 });
+
+test('budget skill separates a ceiling from cash and actual payments',()=>{
+ const budget=getSkill('budget-planning')!;
+ assert.match(budget.playbook,/budget ceiling is not proof of available cash/);
+ assert.match(budget.playbook,/Do not assume zero spent/);
+ assert.match(budget.playbook,/zero-income scenario must be explicitly labeled/);
+});
