@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     template: "%s | Artispreneur",
   },
   description:
-    "Run your independent music career or label roster from one AI operating system. Contracts, EPKs, catalog splits, PRO registration, and 48+ ROSTR skills. Free to start.",
+    "Run your independent music career or label roster from one AI operating system. Contracts, EPKs, catalog splits, PRO registration, and 48+ music business skills. Free to start.",
 };
 
 export default function RootLayout({

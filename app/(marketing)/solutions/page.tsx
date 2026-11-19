@@ -25,8 +25,8 @@ const INDIE_SOLUTIONS = [
     role: "Recording Artists",
     headline: "From demo to tour-ready business.",
     points: [
-      "Generate audience-tuned EPKs and 3-page print PDFs",
-      "Pitch verified venues, press, and playlist curators",
+      "Build audience-tuned EPK drafts with HTML and browser PDF export",
+      "Research venues, press and curators, then review your pitch",
       "Launch an EIN ($0 federal) and LLC with guided checklists",
     ],
     href: "/intake",
@@ -47,7 +47,7 @@ const INDIE_SOLUTIONS = [
   {
     icon: Guitar,
     role: "Songwriters",
-    headline: "Register works and collect every royalty.",
+    headline: "Understand your registrations and next steps.",
     points: [
       "Walk through ASCAP, BMI, or SESAC writer/publisher setup",
       "Track missing CAE/IPI numbers and unclaimed royalties",
@@ -60,20 +60,20 @@ const INDIE_SOLUTIONS = [
 
 const ENTERPRISE_CAPABILITIES = [
   {
-    title: "Isolated per-artist workspaces",
-    body: "Every roster artist receives a dedicated Supabase workspace with RLS boundaries so splits, contracts, and inbox actions never cross-contaminate.",
+    title: "Artist accounts and planned team access",
+    body: "Multi-artist team access is still developing. Each artist should keep private records in their own account; do not combine private records in a shared artist account.",
   },
   {
-    title: "Custom ROSTR skill registration",
-    body: "Encode your label or agency standard operating procedures as live ROSTR skills that activate across selected artist seats.",
+    title: "Custom music business skill registration",
+    body: "Use structured planning and review steps to make your artist-development work repeatable. Team-wide custom workflows are planned.",
   },
   {
-    title: "Composio + Cloudflare durable dispatch",
-    body: "Connect team Gmail, Drive, and Calendar accounts with human approval gates and offload bulk catalog audits to Cloudflare Durable Agents.",
+    title: "Connected apps and reviewed actions",
+    body: "Explore app connections and review each proposed action. Availability depends on supported connections and account permissions.",
   },
   {
-    title: "Predictable per-seat Stripe billing",
-    body: `Scale up or down cleanly at ${formatPrice(LABEL_PRICE_CENTS)}/mo per artist seat with consolidated roster oversight.`,
+    title: "Planned per-artist pricing",
+    body: `Label is planned at ${formatPrice(LABEL_PRICE_CENTS)}/mo per artist seat. Shared roster access and seat purchases are not available yet.`,
   },
 ];
 
@@ -199,7 +199,7 @@ export default function SolutionsPage() {
                   Label &amp; Agency Plan · {labelPrice}/month per artist seat
                 </p>
                 <p className="text-sm text-ink-soft">
-                  Includes isolated artist workspaces, custom ROSTR skills, and consolidated royalty governance.
+                  Team access is planned. Keep artist records separate in individual accounts until supported multi-artist access is available.
                 </p>
               </div>
             </div>

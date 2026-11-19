@@ -31,15 +31,15 @@ function allAccessIncludes(courseCount: number) {
     "Every Artist Shop skill free for members, plus 5x token capacity",
     `${DIRECTORY_TOTAL_LABEL}-contact industry directory with CSV export`,
     `Full Academy (${courseCount} courses), 30 contracts, PRO setup, and EPK builder`,
-    "Composio app integrations with human approval gates",
+    "Connected apps with approval before sharing",
     "Cancel anytime, keep access until the end of your billing period",
   ];
 }
 
 const LABEL_INCLUDES = [
   "Everything in All-Access for every artist on your roster",
-  "Isolated per-artist backend workspaces with Postgres RLS",
-  "Custom ROSTR skill registration across your roster",
+  "Planned separate artist access for teams",
+  "Custom music business skill registration across your roster",
   "Team seats, manager roles, and consolidated royalty governance",
   "$25/mo per artist seat (planned), add or remove artists anytime",
 ];
@@ -56,11 +56,11 @@ const COMPARE_ROWS: Array<{
 }> = [
   { feature: "Artist record & private workspace", free: true, pro: true, proTier: true, enterprise: "Multi-artist" },
   { feature: "Business registration wizard (EIN, LLC, PRO)", free: true, pro: true, proTier: true, enterprise: true },
-  { feature: "ROSTR skills & activation", free: "1 preview / skill", pro: "Unlimited", proTier: "Unlimited", enterprise: "Unlimited + Custom" },
-  { feature: "7 Specialist AI Teams & Artie", free: "Limited", pro: "Full 5x budget", proTier: "Full 20x budget", enterprise: "Full + Edge DO" },
+  { feature: "Music business skills & activation", free: "1 preview / skill", pro: "Unlimited", proTier: "Unlimited", enterprise: "Unlimited + Custom" },
+  { feature: "7 Specialist AI Teams & Artie", free: "Limited", pro: "Full 5x budget", proTier: "Full 20x budget", enterprise: "Planned team access" },
   { feature: "Daily token budget", free: "100,000", pro: "500,000 (5x)", proTier: "2,000,000 (20x)", enterprise: "1,000,000 (10x)" },
   { feature: "Industry directory CSV export", free: false, pro: true, proTier: true, enterprise: true },
-  { feature: "Composio OAuth app actions", free: "Connect apps", pro: "Read + Approvals", proTier: "Read + Approvals", enterprise: "Planned" },
+  { feature: "Connected-app actions", free: "Connect apps", pro: "Read + Approvals", proTier: "Read + Approvals", enterprise: "Planned" },
   { feature: "Multi-artist roster seats & RBAC", free: false, pro: false, proTier: false, enterprise: true },
 ];
 
@@ -71,7 +71,7 @@ const FAQS = [
   },
   {
     q: "What are token costs?",
-    a: "Running AI costs tokens, and usage is tracked transparently or billed via your own BYOK provider key (AES-256-GCM encrypted). Typical artist usage runs a few dollars a month.",
+    a: "AI usage is tracked against your plan or a provider account you choose to connect. Costs depend on the provider, model and usage. Review the displayed limits before running a task.",
   },
   {
     q: "Can I get a refund?",
@@ -352,7 +352,7 @@ export default function PricingPage() {
               {MARKETPLACE_SKILL_COUNT} Artist Shop skills, free for members.
             </h2>
             <p className="mt-3 text-base text-ink-soft">
-              Sign in and run any skill directly in your workspace or Master ROSTR Console.
+              Sign in and run any skill directly in your workspace or Artist tools.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

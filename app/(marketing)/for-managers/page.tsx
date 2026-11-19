@@ -8,21 +8,21 @@ import { formatPrice } from "@/components/billing/format";
 export const metadata: Metadata = {
   title: "For managers & labels",
   description:
-    "Run the business side for every artist you manage. Isolated workspaces per artist seat on the Artispreneur Label & Enterprise plan.",
+    "Run the business side for every artist you manage. Explore artist-development tools and planned team features. Keep private artist records in separate accounts.",
 };
 
 const POINTS = [
   {
-    title: "Isolated Workspace per artist",
-    body: "Every artist you manage gets their own profile, saved files, press kit, contracts, and to-do list with Postgres RLS boundaries.",
+    title: "Artist records stay separate",
+    body: "Each artist account holds its own profile and saved work. Multi-artist manager access is still developing; do not combine private artist records in one account.",
   },
   {
-    title: "48+ ROSTR skills & custom playbooks",
-    body: "Press kits, split sheets, outreach pitches, registration steps, Academy lessons, and the industry contact directory are ready across your roster.",
+    title: "48+ music business skills & custom playbooks",
+    body: "Prepare press kits, split sheets, outreach pitches, registration checklists and budgets for an artist using their own account and facts.",
   },
   {
     title: "Transparent per-seat billing",
-    body: `The Label plan is ${formatPrice(LABEL_PRICE_CENTS)} per month per artist seat. Add or remove seats cleanly as your roster evolves.`,
+    body: `The Label plan is ${formatPrice(LABEL_PRICE_CENTS)} per month per artist seat. This is planned pricing; seats are not available to buy yet.`,
   },
 ];
 
@@ -39,7 +39,7 @@ export default function ForManagersPage() {
             Handle the business side for every artist you manage.
           </h1>
           <p className="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
-            Artispreneur gives each roster artist a dedicated Workspace that keeps their songs, contracts, press kit, and contacts organized.
+            Artists can organize their own songs, contracts, press kit and contacts. Full shared-roster features are planned, not a promise of current team access.
           </p>
         </div>
 
@@ -58,14 +58,14 @@ export default function ForManagersPage() {
             Managing multiple artists on a roster?
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink-soft sm:text-base">
-            Launch your Enterprise workspace today or contact our team to configure custom ROSTR playbooks for your roster.
+            Launch your Enterprise workspace today or contact our team to configure custom Artispreneur playbooks for your roster.
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/signup?next=/app/rostr"
               className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-6 text-sm font-semibold text-white shadow-ap hover:bg-brand-deep"
             >
-              Launch Label Workspace <ArrowRight className="h-4 w-4" />
+              Explore artist tools <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/pricing"
