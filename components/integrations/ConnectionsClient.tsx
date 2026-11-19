@@ -27,6 +27,7 @@ interface IntegrationsApiResponse {
   configured: boolean;
   toolkits: ToolkitView[];
   error?: string;
+  connected_accounts?: {id: string; toolkit_slug: string; status: string}[];
 }
 
 interface CatalogApp {
@@ -77,12 +78,14 @@ export function ConnectionsClient({
   otherApps: initialOther = [],
   activity: initialActivity = [],
   justConnected,
+  initialStatusError = null,
   children,
 }: {
   toolkits: ToolkitView[];
   otherApps?: OtherAppView[];
   activity?: ActivityView[];
   justConnected: string | null;
+  initialStatusError?: string | null;
   /** Extra sections (the MCP servers panel) rendered under the apps. */
   children?: React.ReactNode;
 }) {
@@ -91,7 +94,7 @@ export function ConnectionsClient({
   const [otherApps, setOtherApps] = useState<OtherAppView[]>(initialOther);
   const [activity, setActivity] = useState<ActivityView[]>(initialActivity);
   const [busySlug, setBusySlug] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialStatusError);
   const [pendingDisconnect, setPendingDisconnect] = useState<{ slug: string; accountId: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -99,18 +102,26 @@ export function ConnectionsClient({
     try {
       const res = await fetch("/api/integrations", { cache: "no-store" });
       const data = (await res.json()) as IntegrationsApiResponse;
-      if (res.ok && data.configured) setToolkits(data.toolkits);
+      if (!res.ok || !data.configured) {
+        setError("App connection status could not be checked. Your last shown connections have been kept.");
+        return null;
+      }
+      setToolkits(data.toolkits);
+      return data;
     } catch {
-      // Refresh is best-effort; the page already rendered server state.
+      setError("App connection status could not be checked. Check your connection and try again.");
+      return null;
     }
   }, []);
 
   // After returning from the provider's sign-in, refresh status and confirm.
   useEffect(() => {
     if (!justConnected) return;
-    refresh().then(() => {
+    refresh().then((data) => {
+      const active = data?.connected_accounts?.some(account => account.toolkit_slug === justConnected && account.status.toUpperCase() === "ACTIVE");
       const match = initialToolkits.find((t) => t.slug === justConnected);
-      setNotice(`Connected to ${match ? match.name : prettySlug(justConnected)}. Your team can now work through it.`);
+      if (active) setNotice(`Connected to ${match ? match.name : prettySlug(justConnected)}. Review the available actions before using it.`);
+      else if (data) setError("Sign-in returned, but an active connection has not been confirmed. Check the app status before trying again.");
       router.replace("/app/connections");
       router.refresh();
     });
@@ -187,7 +198,7 @@ export function ConnectionsClient({
           Connect the apps you already use so your team can work in them: check your inbox for replies, put shows on
           your calendar, file your contracts. You sign in with the app itself, we never see your password, and nothing
           gets sent or posted without your OK.{" "}
-          <span className="font-medium text-ink">{connectedCount} connected.</span>
+          <span className="font-medium text-ink">{initialStatusError ? "Connection status unavailable." : `${connectedCount} connected.`}</span>
         </p>
       </header>
 

@@ -132,3 +132,10 @@ test("Composio: user ids must be Supabase UUIDs; execute refuses someone else's 
     delete process.env.COMPOSIO_API_KEY;
   }
 });
+
+test("a failed connection lookup is not reported as a verified empty account list",async()=>{
+ process.env.COMPOSIO_API_KEY="test-key";const previous=globalThis.fetch;
+ globalThis.fetch=(async()=>new Response("unavailable",{status:503})) as typeof fetch;
+ try{const result=await listConnectedAccounts(UID);assert.ok(result.configured);if(result.configured)assert.ok(result.error);}finally{globalThis.fetch=previous;delete process.env.COMPOSIO_API_KEY;}
+ const {readFileSync}=await import("node:fs");const ui=readFileSync("components/integrations/ConnectionsClient.tsx","utf8");assert.match(ui,/if \(active\) setNotice/);assert.match(ui,/status.toUpperCase\(\) === "ACTIVE"/);
+});

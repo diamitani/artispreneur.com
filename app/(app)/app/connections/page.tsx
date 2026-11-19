@@ -79,9 +79,11 @@ export default async function ConnectionsPage({
 
   let accounts: { id: string; toolkit_slug: string; status: string; alias: string | null }[] =
     [];
+  let statusError: string | null = null;
   if (user) {
     const result = await listConnectedAccounts(user.id);
-    if (result.configured) accounts = result.accounts;
+    if (result.configured) { accounts = result.accounts; statusError = result.error ?? null; }
+    else statusError = "App connection status could not be checked. Please try again.";
   }
   // What the team did through these apps, and anything waiting for an OK.
   let activity: ActivityView[] = [];
@@ -115,6 +117,7 @@ export default async function ConnectionsPage({
 
   return (
     <ConnectionsClient
+      initialStatusError={statusError}
       toolkits={toolkits}
       otherApps={otherApps}
       activity={activity}
