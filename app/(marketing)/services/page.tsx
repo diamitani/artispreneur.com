@@ -23,7 +23,7 @@ const WAYS = [
     icon: Robot,
     title: "Add it to your agent",
     body: "All-Access unlocks all 7 team agents, 5x token capacity, directory CSV export, and the full Academy.",
-    foot: "$9.99/month · cancel anytime",
+    foot: "$20/month · cancel anytime",
   },
   {
     icon: DownloadSimple,

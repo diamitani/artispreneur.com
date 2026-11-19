@@ -7,6 +7,8 @@ import { formatPrice } from "@/components/billing/format";
 import {
   ALL_ACCESS_SLUG,
   ALL_ACCESS_PRICE_CENTS,
+  PRO_SLUG,
+  PRO_PRICE_CENTS,
   LABEL_PRICE_CENTS,
   DIRECTORY_DOWNLOAD_SLUG,
   DIRECTORY_DOWNLOAD_PRICE_CENTS,
@@ -20,7 +22,7 @@ import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
 export const metadata = {
   title: "Pricing · Free, All-Access & Enterprise Label",
   description:
-    "Simple pricing: start free, go All-Access at $20/month (cancel anytime), or run your roster on Label & Enterprise at $25/mo per artist seat (planned).",
+    "Simple pricing: start free, go All-Access at $20/month or Pro at $200/month (cancel anytime), or run your roster on Label & Enterprise at $25/mo per artist seat (planned).",
 };
 
 function allAccessIncludes(courseCount: number) {
@@ -45,16 +47,21 @@ const LABEL_INCLUDES = [
 const COMPARE_ROWS: Array<{
   feature: string;
   free: string | boolean;
+  // NOTE: the "pro" field is the All-Access ($20) column — a legacy name.
+  // "proTier" is the real Pro ($200) column. Do not rename "pro" without
+  // updating the header + render below in the same edit.
   pro: string | boolean;
+  proTier: string | boolean;
   enterprise: string | boolean;
 }> = [
-  { feature: "Artist record & private workspace", free: true, pro: true, enterprise: "Multi-artist" },
-  { feature: "Business registration wizard (EIN, LLC, PRO)", free: true, pro: true, enterprise: true },
-  { feature: "ROSTR skills & activation", free: "1 preview / skill", pro: "Unlimited", enterprise: "Unlimited + Custom" },
-  { feature: "7 Specialist AI Teams & Artie", free: "Limited", pro: "Full 5x budget", enterprise: "Full + Edge DO" },
-  { feature: "Industry directory CSV export", free: false, pro: true, enterprise: true },
-  { feature: "Composio OAuth app actions", free: "Connect apps", pro: "Read + Approvals", enterprise: "Planned" },
-  { feature: "Multi-artist roster seats & RBAC", free: false, pro: false, enterprise: true },
+  { feature: "Artist record & private workspace", free: true, pro: true, proTier: true, enterprise: "Multi-artist" },
+  { feature: "Business registration wizard (EIN, LLC, PRO)", free: true, pro: true, proTier: true, enterprise: true },
+  { feature: "ROSTR skills & activation", free: "1 preview / skill", pro: "Unlimited", proTier: "Unlimited", enterprise: "Unlimited + Custom" },
+  { feature: "7 Specialist AI Teams & Artie", free: "Limited", pro: "Full 5x budget", proTier: "Full 20x budget", enterprise: "Full + Edge DO" },
+  { feature: "Daily token budget", free: "100,000", pro: "500,000 (5x)", proTier: "2,000,000 (20x)", enterprise: "1,000,000 (10x)" },
+  { feature: "Industry directory CSV export", free: false, pro: true, proTier: true, enterprise: true },
+  { feature: "Composio OAuth app actions", free: "Connect apps", pro: "Read + Approvals", proTier: "Read + Approvals", enterprise: "Planned" },
+  { feature: "Multi-artist roster seats & RBAC", free: false, pro: false, proTier: false, enterprise: true },
 ];
 
 const FAQS = [
@@ -89,6 +96,7 @@ export default function PricingPage() {
   const oneTimeProducts = getMarketplaceSkillProducts();
   const allAccessIncludesList = allAccessIncludes(courseCount);
   const allAccessPrice = formatPrice(ALL_ACCESS_PRICE_CENTS);
+  const proPrice = formatPrice(PRO_PRICE_CENTS);
   const labelPrice = formatPrice(LABEL_PRICE_CENTS);
   const directoryPrice = formatPrice(DIRECTORY_DOWNLOAD_PRICE_CENTS);
 
@@ -118,7 +126,7 @@ export default function PricingPage() {
         </div>
 
         {/* Tier Cards */}
-        <section className="mt-12 grid gap-6 lg:grid-cols-3">
+        <section className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {/* Free */}
           <article className="flex h-full flex-col rounded-[24px] border border-line bg-white p-8 shadow-ap">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-faint">
@@ -188,6 +196,43 @@ export default function PricingPage() {
               slug={ALL_ACCESS_SLUG}
               label="Go All-Access"
               className="mt-8 w-full rounded-full bg-brand px-6 py-3.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+            />
+            <p className="mt-3 text-center text-xs text-ink-faint">
+              Cancel anytime via Stripe Customer Portal
+            </p>
+          </article>
+
+          {/* Pro */}
+          <article className="flex h-full flex-col rounded-[24px] border border-line bg-white p-8 shadow-ap">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-faint">
+              Advanced · Single artist
+            </p>
+            <h2 className="mt-3 font-display text-2xl font-bold text-ink">Pro</h2>
+            <p className="mt-3 font-display text-5xl font-bold text-ink">
+              {proPrice}
+              <span className="text-lg font-medium text-ink-soft"> / month</span>
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+              Everything in All-Access, with higher limits for heavy AI use: 20x token capacity, priority processing, and expanded allowances.
+            </p>
+            <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
+              {[
+                "Everything in All-Access",
+                "2,000,000 daily tokens — 20x capacity (up from 5x)",
+                "Priority processing",
+                "Expanded allowances",
+                "Cancel anytime, keep access until the end of your billing period",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-success" weight="fill" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <CheckoutButton
+              slug={PRO_SLUG}
+              label="Go Pro"
+              className="mt-8 w-full rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-brand"
             />
             <p className="mt-3 text-center text-xs text-ink-faint">
               Cancel anytime via Stripe Customer Portal
@@ -274,6 +319,7 @@ export default function PricingPage() {
                   <th className="px-5 py-4">Capability</th>
                   <th className="px-5 py-4">Starter ($0)</th>
                   <th className="px-5 py-4 text-brand">All-Access ({allAccessPrice})</th>
+                  <th className="px-5 py-4">Pro ({proPrice})</th>
                   <th className="px-5 py-4">Label ({labelPrice}/seat)</th>
                 </tr>
               </thead>
@@ -281,7 +327,7 @@ export default function PricingPage() {
                 {COMPARE_ROWS.map((row) => (
                   <tr key={row.feature} className="hover:bg-muted/20">
                     <td className="px-5 py-3.5 font-medium text-ink">{row.feature}</td>
-                    {[row.free, row.pro, row.enterprise].map((val, idx) => (
+                    {[row.free, row.pro, row.proTier, row.enterprise].map((val, idx) => (
                       <td key={idx} className="px-5 py-3.5 text-ink-soft">
                         {val === true ? (
                           <CheckCircle className="h-4 w-4 text-success" weight="fill" />

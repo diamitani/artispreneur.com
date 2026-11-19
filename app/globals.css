@@ -70,6 +70,16 @@
   --ap-transition-slow: 350ms ease;
   --ap-font-display: var(--font-display), "Playfair Display", Georgia, serif;
   --ap-font-sans: var(--font-sans), "Plus Jakarta Sans", "Inter", Arial, ui-sans-serif, system-ui, sans-serif;
+  /* Dashboard shell tokens (2026-11-18 redesign; additive only, same naming
+     scheme — no rebrand, no value changes above this line). */
+  --ap-sidebar-w: 288px;
+  --ap-rail-w: 76px;
+  --ap-topbar-h: 56px;
+  --ap-thread-rail-w: 288px;
+  --ap-thread-rail-collapsed-w: 64px;
+  --ap-success-soft: #f0fdf4;
+  --ap-danger-soft: #fef2f2;
+  --ap-overlay: rgb(13 13 18 / 0.6);
 }
 
 @tailwind base;
