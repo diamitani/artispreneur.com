@@ -11,6 +11,7 @@ export interface AccountContextInput {
   planName: string;
   profile: IntakeProfile | null;
   roadmap: Roadmap | null;
+  catalogTrackCount?: number;
   unavailable?: string[];
   /** Writes Artie proposed that are waiting for the artist's yes (agent_proposals). */
   pending?: { action: string; payload: unknown; summary: string }[];
@@ -32,6 +33,7 @@ export function buildAccountContext(i: AccountContextInput): string {
     `- Today: ${weekday}, ${isoDay(i.today)} (UTC). Give dates relative to this.`,
     `- Plan: ${i.planName}.`,
   ];
+  if (Number.isSafeInteger(i.catalogTrackCount) && i.catalogTrackCount! >= 0 && !i.unavailable?.includes("catalog")) parts.push(`- Catalog: ${i.catalogTrackCount} saved track record(s), account-wide. This is a record count, not proof of audio, rights, release or workspace isolation. Use /app/catalog for details.`);
   if (!i.profile) {
     parts.push("- Profile: NOT COMPLETE. The intake questionnaire hasn't been finished, so you don't know their name, genre, city or goals. Say so and link /intake; don't guess.");
   }

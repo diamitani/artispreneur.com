@@ -498,7 +498,7 @@ export async function POST(req: NextRequest) {
       ]);
       system += buildAccountContext({
         today: new Date(), planName: tierDisplayName(tier),
-        profile: state.profile, roadmap: state.roadmap, unavailable: state.unavailable, pending,
+        profile: state.profile, roadmap: state.roadmap, catalogTrackCount: state.facts.trackCount, unavailable: state.unavailable, pending,
       });
     } catch (err) {
       console.error("[api/chat] account context:", err instanceof Error ? err.message : err);

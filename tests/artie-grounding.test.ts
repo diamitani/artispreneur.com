@@ -78,3 +78,5 @@ test("Home and Artie share one roadmap source", () => {
   const loader = readFileSync("lib/roadmap-server.ts", "utf8");
   assert.match(loader, /from\("connect_accounts"\)/);
 });
+
+test("catalog exact count is surfaced from live state, never from roadmap completion",()=>{const base={today:new Date("2026-11-19T00:00:00Z"),planName:"Free",profile,roadmap:buildRoadmap(facts),catalogTrackCount:1};assert.match(buildAccountContext(base),/Catalog: 1 saved track record/);assert.doesNotMatch(buildAccountContext({...base,unavailable:["catalog"]}),/Catalog: 1/);});
