@@ -121,6 +121,16 @@ export function ByokKeysManager() {
 
   return (
     <div className="space-y-4">
+      <section aria-label="Google key quick setup" className="rounded-ap border border-brand/30 bg-elevated p-5 shadow-ap">
+        <h2 className="font-display text-xl">Use Artie now, or add your own key</h2>
+        <p className="mt-2 text-sm text-ink-soft">No key is required for the daily free allowance. Your own key uses your provider quota instead, with its own limits and charges.</p>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">
+          <li><a className="underline" target="_blank" rel="noreferrer" href="https://aistudio.google.com/apikey">Open Google AI Studio</a>, sign in, and create an API key in a project you own. Do not enable billing unless you accept Google charges.</li>
+          <li><a className="underline" href="#add-key">Paste it in Add a key below</a>. Choose Google Gemini, review eligibility and consent, then Save key. Never paste a key in chat.</li>
+          <li><Link className="underline" href="/app">Return to Ask Artie</Link> and start a new chat. Google quota and model access still apply.</li>
+        </ol>
+        <div className="mt-3 flex flex-wrap gap-4 text-sm font-semibold"><Link href="/app" className="text-brand underline">Chat now without a key</Link><Link href="/free-ai-key#gemini-steps" className="text-brand underline">Full Google instructions and privacy</Link></div>
+      </section>
       {usage?.limited && (
         <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
           <h2 className="font-display text-lg">Your free assistant messages</h2>
@@ -156,7 +166,7 @@ export function ByokKeysManager() {
         )}
       </section>
 
-      <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
+      <section id="add-key" className="scroll-mt-24 rounded-ap border border-line bg-elevated p-5 shadow-ap">
         <h2 className="font-display text-lg">Add a key</h2>
         <p className="mt-2 text-sm text-ink-soft">
           New to this? Follow the step-by-step guide:{" "}
@@ -237,6 +247,7 @@ export function ByokKeysManager() {
           </button>
         </div>
         <p role="status" className="mt-3 text-sm">{message}</p>
+        {message.startsWith("Saved.") && <Link href="/app" className="mt-3 inline-block rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white">Start a new chat with Artie</Link>}
       </section>
     </div>
   );

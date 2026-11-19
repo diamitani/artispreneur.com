@@ -19,3 +19,19 @@ test('expired account remains manageable but is not counted or described as conn
   assert.match(html,/Disconnect/);
   assert.doesNotMatch(html,/Connected · expired/);
 });
+
+
+const {ArtieQuickStart} = await import('../components/agent/ArtieQuickStart.tsx');
+test('first chat offers immediate usage, BYOK and instructions without a profile gate', () => {
+  const html = renderToStaticMarkup(React.createElement(ArtieQuickStart,{usage:null}));
+  assert.match(html,/No AI key or card needed/);
+  assert.match(html,/Your artist profile can wait/);
+  assert.match(html,/href="\/app\/settings\/keys#add-key"/);
+  assert.match(html,/href="\/free-ai-key#gemini-steps"/);
+});
+test('exhausted users see a real limit rather than an unlimited-free promise', () => {
+  const html = renderToStaticMarkup(React.createElement(ArtieQuickStart,{usage:{limited:true,remaining:0,used:20,limit:20,resetsAt:'2026-11-20T00:00:00Z'}}));
+  assert.match(html,/free messages are used/);
+  assert.match(html,/provider quota/);
+  assert.doesNotMatch(html,/No AI key or card needed/);
+});

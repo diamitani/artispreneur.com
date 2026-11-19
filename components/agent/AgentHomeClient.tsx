@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CaretDown, Check, ClockCounterClockwise, PencilSimple, Plus, Trash, X } from "@phosphor-icons/react";
 import AgentChat from "./AgentChat";
 import UsageMeter from "./UsageMeter";
+import { ArtieQuickStart } from "./ArtieQuickStart";
 import { createArtispreneurAdapter } from "@/lib/agent/adapter";
 import type { ChatSummary } from "@/lib/agent/history";
 import type { ChatUsage } from "@/lib/agent/usage";
@@ -204,7 +205,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   }), []);
 
   const active = chats.find((c) => c.id === session.conversationId);
-  const waiting = history.status === "loading" || opening;
+  const waiting = opening || (Boolean(conversationId) && history.status === "loading");
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -315,6 +316,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
         </div>
         <p className="mt-1 text-xs text-ink-soft">{modelNote}</p>
       </div>
+      <ArtieQuickStart usage={usage} />
       <div className="relative min-h-0 flex-1">
         {waiting ? (
           <div className="flex h-full items-center justify-center">
@@ -328,7 +330,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
             initialMessages={session.initialMessages}
             seed={session.seed}
             className="h-full"
-            threadOptions={{ composerNote: <UsageMeter usage={usage} /> }}
+            threadOptions={{ emptySubtitle: "Ask about your next release, booking, EPK or artist business. Start with what you know. No profile setup is required to ask a question.", composerNote: <UsageMeter usage={usage} /> }}
           />
         )}
       </div>

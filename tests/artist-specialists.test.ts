@@ -39,3 +39,19 @@ test("calculator result amounts wrap instead of overlapping adjacent totals", ()
   assert.match(ui, /key=\{String\(label\)\} className="min-w-0"/);
   assert.match(ui, /\[overflow-wrap:anywhere\]/);
 });
+
+
+test("immediate trial and key setup are reachable from the first-use screens", () => {
+  const home=readFileSync("app/(marketing)/page.tsx","utf8");
+  const chat=readFileSync("components/agent/AgentHomeClient.tsx","utf8");
+  const keys=readFileSync("components/settings/ByokKeysManager.tsx","utf8");
+  const guide=readFileSync("app/(marketing)/free-ai-key/page.tsx","utf8");
+  assert.match(home, /<TryArtie \/>/);
+  assert.match(home, /id="try-artie"/);
+  assert.match(chat, /<ArtieQuickStart usage=\{usage\}/);
+  assert.match(chat, /Boolean\(conversationId\) && history.status === "loading"/);
+  assert.match(keys, /id="add-key"/);
+  assert.match(keys, /Google key quick setup/);
+  assert.match(guide, /id="gemini-steps"/);
+  assert.match(guide, /API key field/);
+});
