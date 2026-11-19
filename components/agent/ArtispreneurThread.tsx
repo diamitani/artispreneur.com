@@ -225,7 +225,7 @@ const Composer: FC<{ hero?: boolean; placeholder?: string }> = ({ hero, placehol
 const ThreadEmpty: FC<{ opts: ThreadOptions }> = ({ opts }) => (
   <div
     className={cn(
-      "mx-auto flex h-full w-full flex-col items-center justify-center",
+      "mx-auto flex min-h-full w-full flex-col items-center justify-start sm:justify-center",
       opts.compact ? "max-w-md px-5 py-8" : "max-w-3xl px-4 py-12 sm:px-8",
     )}
   >
@@ -351,7 +351,7 @@ const ArtispreneurThread: FC<{ className?: string; options?: ThreadOptions }> = 
   className,
   options = {},
 }) => (
-  <ThreadPrimitive.Root className={cn("flex h-full flex-col", className)}>
+  <ThreadPrimitive.Root className={cn("flex h-full min-h-0 flex-col overflow-y-auto", className)}>
     <ThreadPrimitive.Empty>
       <ThreadEmpty opts={options} />
     </ThreadPrimitive.Empty>

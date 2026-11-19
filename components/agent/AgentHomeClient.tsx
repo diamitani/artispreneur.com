@@ -208,7 +208,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="relative flex items-center gap-2 border-b border-line px-3 py-2">
+      <div className="relative flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
         <button
           type="button"
           onClick={() => setMenuOpen((o) => !o)}
@@ -304,7 +304,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
       ) : null}
 
 
-      <div className="border-b border-line bg-muted px-4 py-2">
+      <div className="shrink-0 border-b border-line bg-muted px-4 py-2">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <label className="flex items-center gap-2">Model
             <select aria-label="Chat model" value={modelId} onChange={(event) => setModelId(event.target.value)} className="max-w-[220px] rounded border border-line bg-elevated px-2 py-1 text-ink">

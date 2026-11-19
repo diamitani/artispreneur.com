@@ -59,7 +59,7 @@ export default async function ShopPage() {
             </ButtonLink>
           }
         />
-        <SubNav label="Shop pages" active="/app/shop" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
+
         <ArtistShopGrid userTier={tier} />
         <h2 className="pt-4 font-display text-2xl font-bold text-ink">More in the shop</h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

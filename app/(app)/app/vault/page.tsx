@@ -115,7 +115,7 @@ export default async function VaultPage() {
           </ButtonLink>
         }
       />
-      <SubNav label="Vault pages" active="/app/vault" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
+
 
       {!record && <Notice tone="warn">Your Vault couldn’t be loaded right now. Refresh in a minute.</Notice>}
 
