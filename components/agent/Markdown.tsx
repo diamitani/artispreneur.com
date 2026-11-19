@@ -1,6 +1,7 @@
 "use client";
 
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 /**
  * Markdown renderer for agent messages, styled for the Signal dashboard theme.
@@ -9,6 +10,7 @@ export default function Markdown({ text }: { text: string }) {
   return (
     <div className="ap-markdown">
       <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
         components={{
           a: ({ href, children }) => (
             <a
@@ -37,6 +39,14 @@ export default function Markdown({ text }: { text: string }) {
           pre: ({ children }) => (
             <pre className="my-2 overflow-x-auto rounded-ap border border-line bg-muted p-3 text-sm">{children}</pre>
           ),
+          table: ({ children }) => (
+            <div className="my-3 max-w-full overflow-x-auto rounded-ap border border-line" role="region" aria-label="Scrollable document table" tabIndex={0}>
+              <table className="w-full border-collapse text-left text-sm">{children}</table>
+            </div>
+          ),
+          thead: ({ children }) => <thead className="bg-muted">{children}</thead>,
+          th: ({ children }) => <th className="border-b border-line px-3 py-2 font-semibold align-top whitespace-nowrap">{children}</th>,
+          td: ({ children }) => <td className="border-b border-line px-3 py-2 align-top min-w-[100px]">{children}</td>,
           hr: () => <hr className="my-4 border-line" />,
         }}
       >
