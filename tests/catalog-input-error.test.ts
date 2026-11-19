@@ -40,3 +40,9 @@ test("audio objects require the correct owner folder and supported bucket",async
  for(const path of ["other/song.wav","qa/../other.wav","qa/%2e%2e/other.wav","https://example.com/a.wav","qa/","qa//song.wav"]){assert.equal(valid("qa","catalog-audio",path),false);}
  assert.equal(valid("qa","private-documents","qa/song.wav"),false);
 });
+
+test("switching catalog tracks stops and clears the previous recording before fetching",async()=>{
+ const {readFileSync}=await import("node:fs");const source=readFileSync("components/catalog/AudioPlayerBar.tsx","utf8");
+ assert.ok(source.indexOf('previousAudio?.pause()')<source.indexOf('async function loadAudio'));
+ assert.match(source,/previousAudio\?\.removeAttribute\("src"\)/);assert.match(source,/setAudioSrc\(null\)/);assert.match(source,/setDuration\(0\)/);assert.match(source,/onError=/);
+});
