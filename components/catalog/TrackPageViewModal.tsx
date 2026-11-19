@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   X,
   Play,
@@ -80,9 +80,12 @@ export default function TrackPageViewModal({
   // Agreements state
   const [agreements, setAgreements] = useState<any[]>(metadata.agreements || []);
 
-  // Hydrate each newly opened record. Mount-time null must not overwrite facts.
+  // Hydrate newly opened records, not every parent refresh while editing.
+  const hydratedTrackId = useRef<string | null>(null);
   useEffect(() => {
-    if (!isOpen || !track) return;
+    if (!isOpen || !track) { hydratedTrackId.current = null; return; }
+    if (hydratedTrackId.current === track.id) return;
+    hydratedTrackId.current = track.id;
     const m = (track.metadata as Record<string, any>) || {};
     const text = (v: unknown) => Array.isArray(v) ? v.join(", ") : typeof v === "string" ? v : "";
     setEditTitle(track.title ?? ""); setEditArtist(text(m.artist));
@@ -354,7 +357,7 @@ export default function TrackPageViewModal({
             <div className="space-y-6">
               <div className="rounded-ap border border-line bg-card p-5 space-y-4">
                 <h4 className="font-display text-xs font-bold uppercase tracking-wider text-ink">
-                  Song Details (Master Catalogue Tab 3 & 4)
+                  Song details
                 </h4>
 
                 <div className="grid gap-4 sm:grid-cols-2">
