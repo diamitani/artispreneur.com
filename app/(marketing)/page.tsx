@@ -1,9 +1,10 @@
+import type { CSSProperties } from "react";
+import { DM_Sans } from "next/font/google";
 import Link from "next/link";
 import {
   ArrowRight,
   Buildings,
   CheckCircle,
-  Clock,
   Compass,
   Disc,
   Lightning,
@@ -21,7 +22,7 @@ import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS, PRO_PRICE_CENTS } from "@/li
 import { INTEGRATIONS } from "@/lib/integrations";
 import { formatPrice } from "@/components/billing/format";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
-import { getSkills } from "@/lib/skills/catalog";
+import { getSkill, getSkills } from "@/lib/skills/catalog";
 import { HeroCommandConsole } from "@/components/marketing/HeroCommandConsole";
 import {
   InteractiveDeliverableLab,
@@ -35,6 +36,26 @@ import {
   ProductTabsShowcase,
 } from "@/components/marketing/ProductTabsShowcase";
 import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
+import {
+  AcademyStrip,
+  CapabilityBand,
+  HeroSeal,
+  ProductShowcase,
+  ToolsTodayStrip,
+  type AcademyCourseItem,
+  type CoreProduct,
+} from "@/components/marketing/HomepageCentred";
+
+/**
+ * Centred homepage port (2026-11-18): white, red/gold, DM Sans body copy,
+ * centred 1120px column, real logo artwork. Live hero copy and every
+ * working homepage tool are kept; only the layout is new.
+ */
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  variable: "--font-dm-sans",
+  display: "swap",
+});
 
 const ECOSYSTEM_MARKS = [
   { name: "Spotify", icon: MusicNotes },
@@ -70,7 +91,7 @@ const PIPELINE_STEPS = [
   {
     n: "01",
     title: "Artist Intake",
-    body: "Capture your sound, catalog, and goals once in your private record.",
+    body: "Capture your sound, catalog, and collaborators once in your private record.",
     status: "Saved to Vault",
   },
   {
@@ -99,26 +120,77 @@ const PIPELINE_STEPS = [
   },
 ];
 
+/** The eight core products, sourced live from the skill catalog. */
+const CORE_PRODUCT_SLUGS = [
+  "create-an-epk",
+  "create-split-sheet-agreement",
+  "upload-track-to-catalogue",
+  "register-with-pro",
+  "get-ein",
+  "create-llc",
+  "track-royalties-on-dsps",
+  "release-music-with-dsp",
+] as const;
+
 export default function MarketingHome() {
   const skills = getSkills();
   const skillCount = skills.length;
-  const courseCount = getCourses().length;
+  const courses = getCourses();
+  const courseCount = courses.length;
   const allAccess = formatPrice(ALL_ACCESS_PRICE_CENTS);
   const pro = formatPrice(PRO_PRICE_CENTS);
   const label = formatPrice(LABEL_PRICE_CENTS);
 
-  const previewSkills = skills.map((s) => ({
-    slug: s.slug,
-    name: s.name,
-    desk: s.desk,
-    category: s.category,
-    tagline: s.tagline,
+  // Homepage rule (Patrick, 2026-11-18): no "goal" mentions on the
+  // user-facing homepage — the Goal Setting skill stays live at
+  // /services/artist-goals, but it is not previewed here, so the word
+  // never reaches the served homepage HTML (incl. the RSC payload).
+  const previewSkills = skills
+    .filter((s) => s.slug !== "artist-goals")
+    .map((s) => ({
+      slug: s.slug,
+      name: s.name,
+      desk: s.desk,
+      category: s.category,
+      tagline: s.tagline,
+    }));
+
+  const coreProducts: CoreProduct[] = CORE_PRODUCT_SLUGS.map((slug) => {
+    const skill = getSkill(slug);
+    if (!skill) throw new Error(`Homepage core product missing from skill catalog: ${slug}`);
+    return {
+      slug: skill.slug,
+      name: skill.name,
+      tagline: skill.tagline,
+      category: skill.category,
+    };
+  });
+
+  const academyCourses: AcademyCourseItem[] = courses.slice(0, 6).map((c) => ({
+    slug: c.slug,
+    title: c.title,
+    category: c.category,
+    excerpt: c.excerpt,
+    module_count: c.module_count,
   }));
 
+  /** ChatGPT plugin + Claude connector as small link cards to /developers. */
+  const aiAppIntegrations = INTEGRATIONS.filter(
+    (integration) => integration.id === "chatgpt" || integration.id === "claude",
+  );
+
   return (
-    <div className="bg-white text-ink">
-      {/* 1. Conversion Hero + Dual CTAs + Interactive AI Command Bar + Workspace Preview */}
-      <section className="relative overflow-hidden bg-white pb-16 pt-8 md:pt-12 lg:pb-24">
+    <div
+      className={`bg-white text-ink ${dmSans.variable}`}
+      style={
+        {
+          "--font-sans":
+            "var(--font-dm-sans), 'Plus Jakarta Sans', Inter, Arial, sans-serif",
+        } as CSSProperties
+      }
+    >
+      {/* 1. Centred hero: laurel seal + black pill + live hero copy */}
+      <section className="relative overflow-hidden bg-white pb-16 pt-10 md:pt-14 lg:pb-24">
         <div
           className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px]"
           style={{
@@ -128,18 +200,13 @@ export default function MarketingHome() {
           aria-hidden="true"
         />
 
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <Link
-              href="/product"
-              className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-ink-soft shadow-sm transition-colors hover:border-brand/40 hover:text-ink"
-            >
-              <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                NEW
-              </span>
-              <span>ROSTR Agent OS &amp; {skillCount} music business skills</span>
-              <ArrowRight className="h-3.5 w-3.5 text-brand" />
-            </Link>
+            <HeroSeal />
+
+            <p className="mt-6 inline-flex items-center rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-white">
+              Your label workspace &amp; your agent
+            </p>
 
             <h1 className="mt-5 font-display text-4xl font-bold leading-[1.08] tracking-tight text-ink sm:text-6xl lg:text-[4.25rem]">
               Your music business,{" "}
@@ -166,6 +233,17 @@ export default function MarketingHome() {
                 See plans ({allAccess}/mo)
               </Link>
             </div>
+
+            <Link
+              href="/product"
+              className="mt-6 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-ink-soft shadow-sm transition-colors hover:border-brand/40 hover:text-ink"
+            >
+              <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                NEW
+              </span>
+              <span>ROSTR Agent OS &amp; {skillCount} music business skills</span>
+              <ArrowRight className="h-3.5 w-3.5 text-brand" />
+            </Link>
           </div>
 
           <HeroCommandConsole
@@ -177,7 +255,7 @@ export default function MarketingHome() {
 
       {/* 2. Ecosystem Strip */}
       <section className="border-y border-line bg-muted/30 py-10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <p className="text-center text-sm font-medium text-ink-soft">
             Built for independent artists, producers, managers, and modern music teams.
           </p>
@@ -198,9 +276,15 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 3. Problem Agitation (01 / 02 / 03) */}
+      {/* 3. Tools you can use today */}
+      <ToolsTodayStrip />
+
+      {/* 4. Workflows | Skills | Agents | OS */}
+      <CapabilityBand skillCount={skillCount} />
+
+      {/* 5. Problem Agitation (01 / 02 / 03) */}
       <section className="py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <p className="ap-eyebrow">The problem</p>
             <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">
@@ -242,15 +326,96 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 4. Interactive Royalty & Readiness Audit (Lengthy Page Stay + Conversion Hook) */}
+      {/* 6. Interactive Royalty & Readiness Audit (Lengthy Page Stay + Conversion Hook) */}
       <RoyaltyAndReadinessAudit />
 
-      {/* 5. Interactive Deliverable Sandbox (Split Sheets, EPK Variants, 48+ Skills) */}
+      {/* 7. Workspace & Agent — label workspace + Artie, human approval on sends */}
+      <section id="workspace" className="scroll-mt-20 border-y border-line bg-white py-20 lg:py-24">
+        <div className="mx-auto grid max-w-[1120px] gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:px-8">
+          <div>
+            <p className="ap-eyebrow">Your label workspace &amp; your agent</p>
+            <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">
+              Let your AI team handle the busywork.
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
+              Powered by the Vercel AI SDK, Composio OAuth integrations, and Cloudflare Durable Agents for reliable, grounded execution.
+            </p>
+
+            <ul className="mt-8 space-y-4">
+              {[
+                {
+                  icon: Sparkle,
+                  title: "Sees your record and acts immediately",
+                  body: "Never start from a blank chat box. Artie reads your artist record, catalog splits, and active skills automatically.",
+                },
+                {
+                  icon: LockKey,
+                  title: "Calibrated Truth Guard",
+                  body: "Creative freedom for lyrics and bios, strict zero-hallucination verification on emails, venues, dates, and splits.",
+                },
+                {
+                  icon: PaperPlaneTilt,
+                  title: "Composio connected apps with approval gates",
+                  body: "Connect Gmail, Google Drive, Calendar, and Spotify. Reads run immediately; every send waits for your Approve click.",
+                },
+              ].map((item) => (
+                <li key={item.title} className="flex items-start gap-3.5">
+                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-line bg-muted/40 text-brand shadow-sm">
+                    <item.icon className="h-4 w-4" weight="fill" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-ink">{item.title}</p>
+                    <p className="mt-1 text-sm text-ink-soft">{item.body}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href="/intake"
+                className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white shadow-ap hover:bg-brand-deep"
+              >
+                Start free roadmap <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/signup?next=/app/rostr"
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-6 py-3 text-sm font-semibold text-ink hover:border-ink/40"
+              >
+                Open ROSTR Console
+              </Link>
+            </div>
+          </div>
+
+          <LiveArtieAssistantPanel />
+        </div>
+      </section>
+
+      {/* 8. Core products — slideshow + grid + detail sections */}
+      <ProductShowcase products={coreProducts} />
+
+      {/* 9. Tabbed Product Walkthrough */}
+      <section className="border-t border-line bg-muted/20 py-20 lg:py-24">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <h2 className="font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">
+              See your music business clearly.
+            </h2>
+            <p className="mt-4 text-base text-ink-soft sm:text-lg">
+              Switch between independent artist workflows and enterprise label governance in one unified platform.
+            </p>
+          </div>
+
+          <ProductTabsShowcase />
+        </div>
+      </section>
+
+      {/* 10. Interactive Deliverable Sandbox (Split Sheets, EPK Variants, Skills) */}
       <InteractiveDeliverableLab skills={previewSkills} />
 
-      {/* 6. The Platform Bento (4-Cell Diverse Grid) */}
+      {/* 11. The Platform Bento (4-Cell Diverse Grid) */}
       <section className="py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">
               One operating system. Every music workflow.
@@ -390,92 +555,14 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 7. Tabbed Product Walkthrough */}
-      <section className="border-t border-line bg-muted/20 py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto mb-10 max-w-2xl text-center">
-            <h2 className="font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">
-              See your music business clearly.
-            </h2>
-            <p className="mt-4 text-base text-ink-soft sm:text-lg">
-              Switch between independent artist workflows and enterprise label governance in one unified platform.
-            </p>
-          </div>
-
-          <ProductTabsShowcase />
-        </div>
-      </section>
-
-      {/* 8. Artie AI, Composio & Cloudflare Split Feature */}
-      <section className="border-y border-line bg-white py-20 lg:py-24">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:px-8">
-          <div>
-            <p className="ap-eyebrow">Artie AI &amp; ROSTR Runtime</p>
-            <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">
-              Let your AI team handle the busywork.
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
-              Powered by the Vercel AI SDK, Composio OAuth integrations, and Cloudflare Durable Agents for reliable, grounded execution.
-            </p>
-
-            <ul className="mt-8 space-y-4">
-              {[
-                {
-                  icon: Sparkle,
-                  title: "Sees your record and acts immediately",
-                  body: "Never start from a blank chat box. Artie reads your artist record, catalog splits, and active skills automatically.",
-                },
-                {
-                  icon: LockKey,
-                  title: "Calibrated Truth Guard",
-                  body: "Creative freedom for lyrics and bios, strict zero-hallucination verification on emails, venues, dates, and splits.",
-                },
-                {
-                  icon: PaperPlaneTilt,
-                  title: "Composio connected apps with approval gates",
-                  body: "Connect Gmail, Google Drive, Calendar, and Spotify. Reads run immediately; every send waits for your Approve click.",
-                },
-              ].map((item) => (
-                <li key={item.title} className="flex items-start gap-3.5">
-                  <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-line bg-muted/40 text-brand shadow-sm">
-                    <item.icon className="h-4 w-4" weight="fill" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-ink">{item.title}</p>
-                    <p className="mt-1 text-sm text-ink-soft">{item.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                href="/intake"
-                className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white shadow-ap hover:bg-brand-deep"
-              >
-                Start free roadmap <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/signup?next=/app/rostr"
-                className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-6 py-3 text-sm font-semibold text-ink hover:border-ink/40"
-              >
-                Open ROSTR Console
-              </Link>
-            </div>
-          </div>
-
-          <LiveArtieAssistantPanel />
-        </div>
-      </section>
-
-      {/* 9. Artispreneur vs Generic ChatGPT Comparison Matrix */}
+      {/* 12. Artispreneur vs Generic ChatGPT Comparison Matrix */}
       <section className="bg-muted/20 py-20 lg:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <VsChatGptMatrix />
         </div>
       </section>
 
-      {/* 10. On-Page Pricing & Direct Stripe Checkout Conversion Section */}
+      {/* 13. On-Page Pricing & Direct Stripe Checkout Conversion Section */}
       <InlinePricingSection
         allAccessPrice={allAccess}
         labelPrice={label}
@@ -484,9 +571,9 @@ export default function MarketingHome() {
         directoryLabel={DIRECTORY_TOTAL_LABEL}
       />
 
-      {/* 11. 5-Step Automation Pipeline */}
+      {/* 14. 5-Step Automation Pipeline */}
       <section className="border-t border-line bg-muted/25 py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">
               From idea to verified asset, automatically.
@@ -523,9 +610,9 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 12. Where Artispreneur lives — integrations & launch */}
+      {/* 15. Where Artispreneur lives — ChatGPT plugin + Claude connector */}
       <section className="border-t border-line bg-white py-20 lg:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <p className="ap-eyebrow">Use it where you already work</p>
             <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">
@@ -537,37 +624,27 @@ export default function MarketingHome() {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {INTEGRATIONS.map((integration) => (
-              <article
+          <div className="mx-auto mt-12 grid max-w-2xl gap-6 sm:grid-cols-2">
+            {aiAppIntegrations.map((integration) => (
+              <Link
                 key={integration.id}
-                className="flex flex-col justify-between rounded-[20px] border border-line bg-muted/35 p-7"
+                href="/developers"
+                className="group flex items-start justify-between gap-4 rounded-[20px] border border-line bg-muted/35 p-6 transition-colors hover:border-brand/50 hover:bg-white"
               >
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-ink">
-                    {integration.status === "live" ? (
-                      <CheckCircle className="h-3.5 w-3.5 text-success" weight="fill" />
-                    ) : (
-                      <Clock className="h-3.5 w-3.5 text-gold-ink" weight="fill" />
-                    )}
+                    <CheckCircle className="h-3.5 w-3.5 text-success" weight="fill" />
                     {integration.statusLabel}
                   </span>
-                  <h3 className="mt-4 font-display text-2xl font-bold text-ink">
+                  <h3 className="mt-3 font-display text-2xl font-bold text-ink group-hover:text-brand">
                     {integration.name}
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-ink-soft">
                     {integration.body}
                   </p>
                 </div>
-                {integration.href ? (
-                  <Link
-                    href={integration.href}
-                    className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline"
-                  >
-                    {integration.hrefLabel} <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                ) : null}
-              </article>
+                <ArrowRight className="mt-1 h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+              </Link>
             ))}
           </div>
 
@@ -581,10 +658,13 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 13. Objection-Crushing FAQ Accordion */}
+      {/* 16. Academy */}
+      <AcademyStrip courses={academyCourses} courseCount={courseCount} />
+
+      {/* 17. Objection-Crushing FAQ Accordion */}
       <LandingFaqAccordion />
 
-      {/* 14. Closing Conversion Block */}
+      {/* 18. Closing Conversion Block */}
       <section className="border-t border-line bg-parchment py-20 lg:py-24">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
           <p className="ap-eyebrow">{TAGLINE}</p>
@@ -611,7 +691,7 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 15. Sticky Scroll Conversion Bar */}
+      {/* 19. Sticky Scroll Conversion Bar */}
       <StickyConversionBar />
     </div>
   );

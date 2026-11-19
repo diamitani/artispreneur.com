@@ -101,7 +101,7 @@ const TABS: Array<{
     metrics: [
       { label: "Workspace isolation", value: "Postgres RLS" },
       { label: "Edge execution", value: "Cloudflare DO" },
-      { label: "Roster pricing", value: "$99/mo/seat" },
+      { label: "Roster pricing", value: "$25/mo/seat" },
     ],
   },
 ];

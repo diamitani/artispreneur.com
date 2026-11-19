@@ -2,21 +2,107 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { List, X } from "@phosphor-icons/react";
-import { useEffect, useState } from "react";
+import { CaretDown, List, X } from "@phosphor-icons/react";
+import { useEffect, useRef, useState } from "react";
 import { BrandLockup } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 
 /**
- * Avvyren-aligned Artispreneur navigation: single-line, <= 72px height,
- * connecting Product, Solutions (Indie + Enterprise), Academy, Pricing, and About.
+ * Slim 58px centred homepage nav (2026-11-18 port): logo left, links
+ * centre, Start free right, plus an Explore mega menu grouping the 12
+ * core sections. Every link points at a real route — no dead links.
  */
 const PRIMARY_NAV = [
   { label: "Product", href: "/product" },
   { label: "Solutions", href: "/solutions" },
   { label: "Academy", href: "/academy" },
   { label: "Pricing", href: "/pricing" },
-  { label: "About", href: "/about" },
+];
+
+const MEGA_MENU: Array<{
+  group: string;
+  links: Array<{ label: string; href: string; blurb: string }>;
+}> = [
+  {
+    group: "Start here",
+    links: [
+      {
+        label: "Start free",
+        href: "/intake",
+        blurb: "Create your artist record and workspace.",
+      },
+      {
+        label: "First setup",
+        href: "/start",
+        blurb: "The guided path: record, EIN, PRO, catalogue.",
+      },
+      {
+        label: "See the product",
+        href: "/product",
+        blurb: "What the workspace and agent do, end to end.",
+      },
+    ],
+  },
+  {
+    group: "Your music",
+    links: [
+      {
+        label: "Catalogue",
+        href: "/catalog",
+        blurb: "Masters, metadata, and rights in one ledger.",
+      },
+      {
+        label: "Contracts",
+        href: "/contracts",
+        blurb: "Split sheets and agreements from 30 templates.",
+      },
+      {
+        label: "Split sheets",
+        href: "/split-sheets",
+        blurb: "Dual-pool split math, locked at 100.00%.",
+      },
+    ],
+  },
+  {
+    group: "Your business",
+    links: [
+      {
+        label: "Get official",
+        href: "/official",
+        blurb: "EIN, LLC, bank, and PRO setup, step by step.",
+      },
+      {
+        label: "Labels & rosters",
+        href: "/label",
+        blurb: "Multi-artist workspaces and seats.",
+      },
+      {
+        label: "Pricing",
+        href: "/pricing",
+        blurb: "Free, All-Access, Pro, and Label seats.",
+      },
+    ],
+  },
+  {
+    group: "Learn & scale",
+    links: [
+      {
+        label: "Academy",
+        href: "/academy",
+        blurb: "Courses on the business side of music.",
+      },
+      {
+        label: "Developers",
+        href: "/developers",
+        blurb: "ChatGPT plugin, Claude connector, and MCP.",
+      },
+      {
+        label: "Royalty check",
+        href: "/royalty-check",
+        blurb: "See what royalties may be waiting for you.",
+      },
+    ],
+  },
 ];
 
 const SECONDARY_MOBILE_NAV = [
@@ -28,7 +114,9 @@ export function SiteHeader() {
   const pathname = usePathname() ?? "/";
   const [signedIn, setSignedIn] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [megaOpen, setMegaOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -43,32 +131,70 @@ export function SiteHeader() {
   }, [pathname]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setMegaOpen(false);
+      }
+    };
     const onScroll = () => setScrolled(window.scrollY > 8);
+    const onPointerDown = (e: MouseEvent) => {
+      if (
+        megaOpen &&
+        headerRef.current &&
+        !headerRef.current.contains(e.target as Node)
+      ) {
+        setMegaOpen(false);
+      }
+    };
     onScroll();
     window.addEventListener("keydown", onKey);
     window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("mousedown", onPointerDown);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("mousedown", onPointerDown);
     };
-  }, []);
+  }, [megaOpen]);
 
-  useEffect(() => setMenuOpen(false), [pathname]);
+  useEffect(() => {
+    setMenuOpen(false);
+    setMegaOpen(false);
+  }, [pathname]);
 
   return (
     <header
+      ref={headerRef}
       className={cn(
         "sticky top-0 z-50 border-b transition-colors duration-200",
-        scrolled || menuOpen
+        scrolled || menuOpen || megaOpen
           ? "border-line bg-white/95 backdrop-blur-md"
           : "border-transparent bg-white/85 backdrop-blur-sm",
       )}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <BrandLockup size={34} />
+      <div className="mx-auto flex h-[58px] max-w-[1120px] items-center justify-between gap-4 px-4 sm:px-6">
+        <BrandLockup size={32} />
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          <button
+            type="button"
+            aria-expanded={megaOpen}
+            aria-controls="explore-mega-menu"
+            onClick={() => setMegaOpen((o) => !o)}
+            className={cn(
+              "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
+              megaOpen
+                ? "bg-muted font-semibold text-brand"
+                : "text-ink-soft hover:bg-muted/70 hover:text-ink",
+            )}
+          >
+            Explore
+            <CaretDown
+              className={cn("h-3.5 w-3.5 transition-transform", megaOpen && "rotate-180")}
+              aria-hidden="true"
+            />
+          </button>
           {PRIMARY_NAV.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
@@ -78,7 +204,7 @@ export function SiteHeader() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
-                  active ? "bg-muted text-brand font-semibold" : "text-ink-soft hover:bg-muted/70 hover:text-ink",
+                  active ? "bg-muted font-semibold text-brand" : "text-ink-soft hover:bg-muted/70 hover:text-ink",
                 )}
               >
                 {item.label}
@@ -95,16 +221,10 @@ export function SiteHeader() {
             {signedIn ? "Workspace" : "Log in"}
           </Link>
           <Link
-            href="/solutions#enterprise"
-            className="hidden whitespace-nowrap rounded-full border border-line bg-muted/60 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink/30 hover:bg-muted sm:inline-flex"
-          >
-            Enterprise
-          </Link>
-          <Link
             href={signedIn ? "/app/rostr" : "/intake"}
             className="inline-flex h-10 items-center whitespace-nowrap rounded-full bg-brand px-5 text-sm font-semibold text-white shadow-ap transition-all hover:bg-brand-deep active:scale-[0.98]"
           >
-            {signedIn ? "Open ROSTR" : "Get started"}
+            {signedIn ? "Open ROSTR" : "Start free"}
           </Link>
           <button
             type="button"
@@ -119,14 +239,61 @@ export function SiteHeader() {
         </div>
       </div>
 
+      {megaOpen && (
+        <div
+          id="explore-mega-menu"
+          className="hidden border-t border-line bg-white shadow-ap-lg lg:block"
+        >
+          <div className="mx-auto grid max-w-[1120px] grid-cols-4 gap-8 px-6 py-8">
+            {MEGA_MENU.map((group) => (
+              <div key={group.group}>
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">
+                  {group.group}
+                </p>
+                <ul className="mt-4 space-y-4">
+                  {group.links.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className="group block"
+                        onClick={() => setMegaOpen(false)}
+                      >
+                        <span className="text-sm font-bold text-ink transition-colors group-hover:text-brand">
+                          {link.label}
+                        </span>
+                        <span className="mt-0.5 block text-xs leading-relaxed text-ink-soft">
+                          {link.blurb}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {menuOpen && (
         <nav
           id="mobile-primary-navigation"
           className="border-t border-line bg-white px-4 pb-6 pt-3 lg:hidden"
           aria-label="Mobile primary"
         >
-          <ul className="mx-auto grid max-w-7xl divide-y divide-line">
-            {PRIMARY_NAV.map((item) => (
+          <ul className="mx-auto grid max-w-[1120px] divide-y divide-line">
+            {MEGA_MENU.flatMap((group) => group.links).map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="block py-3.5 text-base font-semibold text-ink transition-colors hover:text-brand"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+            {PRIMARY_NAV.filter(
+              (item) => !MEGA_MENU.flatMap((g) => g.links).some((l) => l.href === item.href),
+            ).map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}

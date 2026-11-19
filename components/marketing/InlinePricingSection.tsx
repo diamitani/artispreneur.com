@@ -24,7 +24,7 @@ export function InlinePricingSection({
 
   return (
     <section id="pricing" className="scroll-mt-20 border-t border-line bg-white py-20 lg:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">
             Start free. Scale when your catalog grows.
