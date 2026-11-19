@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Buildings, CheckCircle, MusicNotes, ShieldCheck } from "@phosphor-icons/react";
 import { CheckoutButton } from "@/components/billing/CheckoutButton";
-import { ALL_ACCESS_SLUG, LABEL_SLUG } from "@/lib/products";
+import { ALL_ACCESS_SLUG, LABEL_SLUG, PRO_SLUG } from "@/lib/products";
 import { cn } from "@/lib/utils";
 
 export function InlinePricingSection({
@@ -59,7 +59,7 @@ export function InlinePricingSection({
           </div>
         </div>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-3">
+        <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {/* Free Tier */}
           <article className="flex h-full flex-col rounded-[24px] border border-line bg-white p-8 shadow-ap">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-faint">
@@ -134,6 +134,44 @@ export function InlinePricingSection({
               <CheckoutButton
                 slug={ALL_ACCESS_SLUG}
                 label={`Go All-Access (${allAccessPrice}/mo)`}
+                className="flex h-12 w-full items-center justify-center rounded-full bg-brand px-6 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+              />
+            </div>
+            <p className="mt-3 text-center text-xs text-ink-faint">
+              Cancel anytime · Token usage metered transparently
+            </p>
+          </article>
+
+          {/* Pro Tier */}
+          <article className="flex h-full flex-col rounded-[24px] border border-line bg-white p-8 shadow-ap">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-faint">
+              Pro · High-volume
+            </p>
+            <h3 className="mt-3 font-display text-2xl font-bold text-ink">Pro</h3>
+            <p className="mt-3 font-display text-5xl font-bold text-ink">
+              $200
+              <span className="text-lg font-medium text-ink-soft"> / month</span>
+            </p>
+            <p className="mt-3 text-sm text-ink-soft">
+              Everything in All-Access, with 20x the daily token budget and priority processing for high-volume catalogs.
+            </p>
+            <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
+              {[
+                "Everything in All-Access",
+                "2,000,000 daily tokens (20x All-Access capacity)",
+                "Priority processing",
+                "Expanded allowances across all 7 specialist teams",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-brand" weight="fill" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-8">
+              <CheckoutButton
+                slug={PRO_SLUG}
+                label="Go Pro ($200/mo)"
                 className="flex h-12 w-full items-center justify-center rounded-full bg-brand px-6 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
               />
             </div>
