@@ -1,3 +1,4 @@
+import {isBioCompletionRequest} from "@/lib/agent/bio-completion";
 import { loadReviewedWebsiteContext } from "@/lib/onboarding/website-context";
 import { restrictedGemini, RESTRICTED_GEMINI_SYSTEM } from "@/lib/ai/byok-consent";
 import { createArtistMemoryTools } from "./memory-tools";
@@ -29,6 +30,7 @@ import {
   createSubAgentTool,
   type SkillGate,
   createDocumentTool,
+  createBioDocumentTool,
   createEpkVariantTool,
   createEpkValidateTool,
   createEpkBuildTool,
@@ -794,17 +796,26 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         console.error("[api/chat] background job not started; running inline:", err instanceof Error ? err.message : err);
       }
     }
+    // A short source-bound bio tool replaces multi-step long JSON drafting.
+    // Use only authenticated user turns as its copy-source, never model history.
+    const bioSource = messages.filter(m => m.role === "user").map(m => m.content).join("\n");
+    const bioCompletion = !restrictedByok && (isBioCompletionRequest(lastUserText) || (/\b(same bio|finish.*bio|bio request)\b/i.test(lastUserText) && isBioCompletionRequest(bioSource)));
+    const bioTools = {[DOCUMENT_TOOL_NAME]: createBioDocumentTool(bioSource, desk ?? undefined, skillGate ?? undefined)};
     streamStarted = Date.now();
     const streamOnce = () => streamText({
       model,
       system: onOwnKey ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : isFreeTier ? `${system}\nFree plan: you are running on a free model. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
       messages: modelTurns.messages,
-      tools: onOwnKey || isFreeTier ? byokTools : tools,
+      tools: bioCompletion ? bioTools : onOwnKey || isFreeTier ? byokTools : tools,
       stopWhen: stepCountIs(runLimits.maxSteps),
       // Keep completed tools intact when a free provider drops its stream.
       ...(isFreeTier ? { streamRetries: 2 } : {}),
       // A tool loop must leave one step for a user-visible conclusion.
-      prepareStep: ({ stepNumber }) => finalAnswerStep(stepNumber, runLimits.maxSteps)
+      prepareStep: ({ stepNumber }) => bioCompletion
+        ? stepNumber === 0
+          ? {toolChoice: {type:"tool" as const,toolName:DOCUMENT_TOOL_NAME}, system:"Extract only literal artist facts from the user messages into create_document now. Omit missing fields. The server builds and saves all four honest factual drafts. Do not generate prose or fill missing details."}
+          : {toolChoice:"none" as const,system:"Reply in two sentences using the actual save result. State if a save failed. Explain that sparse facts produce shorter factual drafts, not padded biographies. Do not repeat the document."}
+        : finalAnswerStep(stepNumber, runLimits.maxSteps)
         ? { toolChoice: "none" as const, system: `${system}\nThis is the final step. Answer the artist using the tool results already available. State any missing results honestly. Do not claim an action succeeded without a successful tool result.` }
         : {},
       onLanguageModelCallEnd: ({ providerMetadata }) => {
@@ -813,6 +824,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         const id = (providerMetadata?.gateway as { generationId?: unknown } | undefined)?.generationId;
         if (typeof id === "string") generationIds.push(id);
       },
+      ...(bioCompletion ? {timeout:{totalMs:90_000,stepMs:45_000,chunkMs:20_000}} : {}),
       maxOutputTokens: runLimits.maxOutputTokens,
       // Do not export BYOK prompts, headers or credentials via telemetry.
       telemetry: { functionId: deskKind, isEnabled: !onOwnKey && !isFreeTier },

@@ -1,3 +1,4 @@
+import {bioFactsSchema,buildSourceBoundBio} from "@/lib/agent/bio-completion";
 import { slugify } from "@/lib/epk/epk-builder-engine";
 /**
  * Chat tools for the Artispreneur workspace agent (Vercel AI SDK v7).
@@ -477,6 +478,22 @@ async function gateDeliverable(gate: SkillGate | undefined, slug: string | undef
  * `costFree` (BYOK runs): skip the paid TypeSafe quality check and the Vercel
  * Sandbox round-trip; PDF requests get the same printable HTML in-process.
  */
+/** Compact bio arguments avoid streaming a long document as tool-call JSON.
+ * The server renders and saves the factual drafts in the same call. */
+export function createBioDocumentTool(userSource: string, desk?: DeskSaveContext, gate?: SkillGate) {
+  return tool({
+    description: "Complete and save the requested artist bios now. Copy compact fields literally from the artist's messages. Omit anything not supplied. The server writes four honestly labeled factual draft lengths and returns the save result. Do not write a long document, call use_skill, or invent fields.",
+    inputSchema: bioFactsSchema,
+    execute: async (facts) => {
+      const built = buildSourceBoundBio(facts, userSource);
+      if (!built.content) return {saved:false,error:built.error};
+      const doc = createDocumentTool(desk, gate, {costFree:true});
+      const result = await doc.execute!({title:built.title!,content:built.content,type:"bio",skill:"create-an-artist-bio",format:"markdown"}, {toolCallId:"bio-source-bound",messages:[],context:{}});
+      return result;
+    },
+  });
+}
+
 export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opts: { costFree?: boolean } = {}) {
   return tool({
     description:
