@@ -26,6 +26,7 @@ import {
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import Markdown from "./Markdown";
+import AssistantText from "./AssistantText";
 
 /* ------------------------------------------------------------------ */
 /*  Icons: one family (Phosphor) across the whole console               */
@@ -315,7 +316,7 @@ const AssistantMessageBase: FC<{ showFeedback?: boolean }> = ({ showFeedback }) 
   <MessagePrimitive.Root className="animate-message-in group w-full py-4">
     <MessagePrimitive.Content
       components={{
-        Text: ({ text }) => <Markdown text={text} />,
+        Text: AssistantText,
       }}
     />
     <ActionBarPrimitive.Root
