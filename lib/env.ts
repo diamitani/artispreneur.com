@@ -96,7 +96,7 @@ const FEATURE_MAP: Array<{ feature: string; vars: Array<keyof AppEnv> }> = [
   { feature: "supabase", vars: ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"] },
   { feature: "stripe", vars: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"] },
   { feature: "ai_gateway", vars: ["AI_GATEWAY_API_KEY"] },
-  { feature: "free_pool", vars: ["GOOGLE_GENERATIVE_AI_API_KEY"] },
+  { feature: "free_pool", vars: ["OPENROUTER_API_KEY"] },
   { feature: "byok", vars: ["BYOK_ENCRYPTION_KEY"] },
   { feature: "harness", vars: ["ARTISPRENEUR_HARNESS_ENABLED"] },
   { feature: "background_jobs", vars: ["LONG_RUN_BACKEND", "CF_AGENTS_URL", "CF_AGENTS_SECRET"] },

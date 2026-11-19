@@ -51,7 +51,7 @@ export const DiagridDurableConfigSchema = z.object({
 
 export const VercelAiBackendSchema = z.object({
   primaryModel: z.string().default("openai/gpt-4o-mini"),
-  fallbackModels: z.array(z.string()).default(["google/gemini-2.5-flash", "openai/gpt-4o"]),
+  fallbackModels: z.array(z.string()).default(["openai/gpt-4o"]),
   maxOutputTokens: z.number().default(3000),
   streamingEnabled: z.boolean().default(true),
   tools: z.array(z.string()),

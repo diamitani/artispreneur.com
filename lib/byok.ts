@@ -27,8 +27,8 @@ export const BYOK_PROVIDERS = [
     id: "gemini",
     label: "Google Gemini (AI Studio)",
     baseURL: "https://generativelanguage.googleapis.com/v1beta/openai/",
-    defaultModel: "gemini-2.5-flash",
-    free: true,
+    defaultModel: "gemini-4-hydrogen",
+    free: false,
     keyUrl: "https://aistudio.google.com/apikey",
   },
   {

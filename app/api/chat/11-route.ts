@@ -260,7 +260,7 @@ export async function POST(req: NextRequest) {
   }
 
   // --- Live mode: stream via AI Gateway ---
-  const modelId = credential ? (credential.provider === "google" ? "google/gemini-2.5-flash" : "openai/gpt-4o-mini") : agentModelId();
+  const modelId = credential ? (credential.provider === "google" ? "google/gemini-4-hydrogen" : "openai/gpt-4o-mini") : agentModelId();
   try {
     const model = credential ? userModel(credential) : paidModel(modelId);
     // Directory search is tier-enforced server-side; without Supabase the

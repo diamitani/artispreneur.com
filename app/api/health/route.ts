@@ -22,9 +22,9 @@ export async function GET() {
     checks: {
       aiGateway: Boolean(process.env.AI_GATEWAY_API_KEY),
       freePool: Boolean(
-        process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY || process.env.OPENROUTER_API_KEY,
+        process.env.OPENROUTER_API_KEY,
       ),
-      geminiFree: Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY),
+      geminiFree: false,
       openRouterFree: Boolean(process.env.OPENROUTER_API_KEY),
       byok: /^[a-f0-9]{64}$/i.test(process.env.BYOK_ENCRYPTION_KEY ?? ""),
       resend: Boolean(process.env.RESEND_API_KEY),

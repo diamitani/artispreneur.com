@@ -1,4 +1,5 @@
 import "server-only";
+import { assertBuiltinModel, DEFAULT_GEMINI_MODEL } from "./gemini-policy";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createXai } from "@ai-sdk/xai";
 import { createOpenAI } from "@ai-sdk/openai";
@@ -28,7 +29,7 @@ export function userModelId(credential: UserKey): string {
     case "xai":
       return process.env.ARTISPRENEUR_XAI_MODEL ?? "grok-4.7";
     case "google":
-      return process.env.ARTISPRENEUR_GOOGLE_MODEL ?? "gemini-2.5-flash";
+      return process.env.ARTISPRENEUR_GOOGLE_MODEL ?? DEFAULT_GEMINI_MODEL;
     case "openai":
       return process.env.ARTISPRENEUR_OPENAI_MODEL ?? "gpt-4o-mini";
     case "openrouter":
@@ -65,7 +66,7 @@ export function paidModel(model: string) {
     return createOllamaModel(localModelName);
   }
   if (!key) throw new Error("model_not_configured");
-  return createGateway({ apiKey: key })(model);
+  return createGateway({ apiKey: key })(assertBuiltinModel(model));
 }
 /** Never echo SDK error messages/response bodies: they can contain key-bearing URLs. */
 export function providerError(error: unknown): { status: number; message: string } {

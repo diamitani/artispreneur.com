@@ -4,7 +4,10 @@
 export const CHAT_MODELS = [
   { id: "openai/gpt-6.2-sol", label: "GPT-6.2 Sol" },
   { id: "anthropic/claude-sonnet-5.5", label: "Claude Sonnet 5.5" },
-  { id: "google/gemini-3.8-flash", label: "Gemini 3.8 Flash" },
+  { id: "google/gemini-4-hydrogen", label: "Gemini 4 Hydrogen" },
+  { id: "google/gemini-4-argon", label: "Gemini 4 Argon" },
+  { id: "google/gemini-4-carbon", label: "Gemini 4 Carbon" },
+  { id: "google/gemini-4-neon", label: "Gemini 4 Neon" },
   { id: "anthropic/claude-opus-5.5", label: "Claude Opus 5.5" },
 ] as const;
 

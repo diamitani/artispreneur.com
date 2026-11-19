@@ -4,7 +4,7 @@
  * Job: decide WHICH pool answers a turn, so free users never burn the paid
  * Vercel AI Gateway key:
  *   1. The artist's own key (BYOK) — unlimited, their quota, cost $0 to us.
- *   2. The free pool — Gemini free tier, then OpenRouter :free models only.
+ *   2. The free pool — OpenRouter :free models only. Personal Google keys are not shared.
  *   3. The paid gateway — ONLY for paid tiers / credit-wallet runs.
  *
  * The scorer is Jev-style: small deterministic signals (length, document /
@@ -102,8 +102,8 @@ export function openRouterFreeModelFor(complexity: Complexity): string {
   return openRouterFreeCandidatesFor(complexity)[0];
 }
 
-/** Gemini free-pool models, best first. */
-export const GEMINI_FREE_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"] as const;
+/** No shared Gemini pool: owner key is personal-testing-only. */
+export const GEMINI_FREE_MODELS: readonly string[] = [];
 
 /**
  * Optional Jev hint. Default OFF (JEV_ENABLED unset) so routing is free and

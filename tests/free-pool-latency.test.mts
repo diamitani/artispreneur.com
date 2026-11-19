@@ -17,3 +17,13 @@ test('key rotation forces a fresh probe; failures never lead to paid model', asy
   fail = true;
   const noRoute = await resolveFreePoolRoute('complex'); assert.equal(noRoute, null); assert.equal(probes, 7);
 });
+test('personal Google env key never makes a shared Gemini route', async () => {
+  const { geminiFreeKey, getFreePoolRoute, freePoolConfigured } = await import('../lib/ai/free-pool.ts');
+  process.env.GEMINI_API_KEY = 'personal-test-only';
+  process.env.GOOGLE_GENERATIVE_AI_API_KEY = 'personal-test-only';
+  delete process.env.OPENROUTER_API_KEY;
+  assert.equal(geminiFreeKey(), null);
+  assert.equal(freePoolConfigured(), false);
+  assert.equal(getFreePoolRoute('standard'), null);
+  assert.equal(await resolveFreePoolRoute('standard'), null);
+});
