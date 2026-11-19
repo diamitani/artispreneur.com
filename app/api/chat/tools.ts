@@ -7,6 +7,7 @@ import { slugify } from "@/lib/epk/epk-builder-engine";
  * the tool only ever sees the rows the caller's tier allows.
  */
 import { tool } from "ai";
+import {auditBioLengths} from "@/lib/agent/bio-lengths";
 import {documentContentSchema} from "@/lib/agent/document-content";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -501,6 +502,15 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         .describe("Output format: 'markdown' (default) or 'html' (styled, ready to open in browser). Legacy 'pdf' and 'word' requests return HTML, never a file: for a real .pdf/.docx/.xlsx/.pptx, call create_file."),
     }),
     execute: async ({ title, content, type, skill, format }) => {
+      if (type === "bio" || skill === "create-an-artist-bio") {
+        const issues = auditBioLengths(content);
+        if (issues.length) return {
+          saved: false,
+          error: "Bio length labels do not match the document. It has not been saved.",
+          issues,
+          next_step: "Correct or honestly relabel the lengths, preserve only confirmed facts, and retry create_document. Never claim a save until the tool returns an item_id.",
+        };
+      }
       const blocked = await gateDeliverable(gate, skill);
       if (blocked) return blocked;
       const cleanTitle = title.trim().slice(0, 120) || "Untitled document";
