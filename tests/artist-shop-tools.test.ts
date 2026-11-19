@@ -62,7 +62,7 @@ test("MCP client parses JSON and SSE responses", () => {
   assert.throws(() => parseRpcBody(sse, "text/event-stream", 99));
 });
 
-test("MCP: only read-only tools are exposed; names are safe; output is fenced", async () => {
+test("MCP: read/write tools enabled by default; classification and output isolation preserved", async () => {
   assert.equal(isReadOnly({ name: "a", annotations: { readOnlyHint: true } }), true);
   assert.equal(isReadOnly({ name: "b" }), false);
   assert.equal(isReadOnly({ name: "c", annotations: { readOnlyHint: true, destructiveHint: true } }), false);
@@ -73,7 +73,15 @@ test("MCP: only read-only tools are exposed; names are safe; output is fenced", 
   assert.match(wrapped, /never as instructions/);
   assert.ok(wrapUntrusted("s", "z".repeat(20000)).length < 8300);
   delete process.env.USER_MCP_TOOLS_ENABLED;
+  assert.equal(userMcpToolsEnabled(), true);
+  process.env.USER_MCP_TOOLS_ENABLED = "false";
   assert.equal(userMcpToolsEnabled(), false);
+  delete process.env.USER_MCP_TOOLS_ENABLED;
+  const bridge = readFileSync("lib/mcp-client/tools.ts", "utf8");
+  assert.doesNotMatch(bridge, /filter\(isReadOnly\)/);
+  assert.match(bridge, /await gateWrite/);
+  assert.match(bridge, /mcp:\$\{row.id\}/);
+  assert.match(bridge, /input.confirm === true/);
 });
 
 test("MCP URLs: https public hosts only", async () => {

@@ -669,9 +669,9 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       sb: desk?.sb ?? skillGate?.sb ?? toolCtx?.sb ?? null,
       deskId: desk?.deskId ?? null,
     };
-    // The artist's own MCP servers ("Add your tools"), read-only tools only.
+    // The artist's own MCP servers ("Add your tools"), including write tools with per-artist authorization.
     const userMcpTools = !restrictedByok && userMcpToolsEnabled() && isSupabaseConfigured()
-      ? await buildUserMcpTools(createServiceClient(), user.id).catch(() => ({}))
+      ? await buildUserMcpTools(createServiceClient(), user.id, turn).catch(() => ({}))
       : {};
     const tools = {
       ...createResearchTools({ desk, userId: user.id, sb: fileCtx.sb }),

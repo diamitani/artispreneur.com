@@ -67,7 +67,7 @@ export function McpServersPanel({
     <section aria-labelledby="mcp-servers" className="mt-12">
       <h2 id="mcp-servers" className="font-display text-2xl">MCP servers</h2>
       <p className="mt-1 max-w-2xl text-sm text-ink-soft">
-        Add any remote MCP server you use (https only). Your team can use its read-only tools; anything that writes stays off until it has an approval step.
+        Add any remote MCP server you use (https only). Your team can use its read and write tools. Changes show the exact action for your confirmation, then run through your own connection.
         {!toolsLive && " Tool use in chat switches on once the server setting is enabled for this deployment."}
       </p>
 
@@ -84,7 +84,7 @@ export function McpServersPanel({
                   </p>
                   <p className="truncate text-xs text-ink-soft">{s.url}{s.hasToken ? " · token saved (encrypted)" : ""}</p>
                   <p className="text-xs text-ink-soft">
-                    {s.status === "connected" ? `${s.toolCount} tools, ${s.readOnlyToolCount} read-only usable by your team` : s.lastError ?? ""}
+                    {s.status === "connected" ? `${s.toolCount} tools, ${s.readOnlyToolCount} marked read-only; writes supported with confirmation` : s.lastError ?? ""}
                   </p>
                 </div>
                 <div className="flex gap-2">
