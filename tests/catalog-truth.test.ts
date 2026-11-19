@@ -118,3 +118,9 @@ test("split totals cannot hide negative, excessive or non-finite individual shar
  assert.equal(validateSplits(publishing([33.33,33.33,33.34]),masters([50,50])).is_complete,true);
  assert.equal(validateSplits(publishing([99.99]),masters([100])).is_complete,false);
 });
+
+test("catalog split editor stacks its controls and scrolls readable tables on narrow screens",()=>{
+ const source=readFileSync('components/catalog/TrackPageViewModal.tsx','utf8');
+ assert.equal((source.match(/flex flex-col gap-3 border-b border-line pb-3 sm:flex-row/g)??[]).length,3);
+ assert.equal((source.match(/w-full min-w-\[760px\] text-left text-xs/g)??[]).length,2);
+});

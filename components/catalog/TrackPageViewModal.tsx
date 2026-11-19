@@ -79,8 +79,6 @@ export default function TrackPageViewModal({
   // Agreements state
   const [agreements, setAgreements] = useState<any[]>(metadata.agreements || []);
 
-  // Send Split Sheet Approval Modal State
-
   // Hydrate each newly opened record. Mount-time null must not overwrite facts.
   useEffect(() => {
     if (!isOpen || !track) return;
@@ -549,7 +547,7 @@ export default function TrackPageViewModal({
             <div className="space-y-6">
               {/* PUBLISHING SPLITS (COMPOSITION) */}
               <div className="rounded-ap border border-line bg-card p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-line pb-3">
+                <div className="flex flex-col gap-3 border-b border-line pb-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h4 className="font-display text-xs font-bold uppercase tracking-wider text-ink">
                       1. Underlying Composition / Publishing Splits
@@ -558,7 +556,7 @@ export default function TrackPageViewModal({
                       Covers lyrics, melody, and songwriting. Declared totals must equal 100.00%. This does not verify ownership or signatures.
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <span
                       className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-mono font-bold ${
                         isPub100
@@ -580,7 +578,7 @@ export default function TrackPageViewModal({
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full min-w-[760px] text-left text-xs">
                     <thead>
                       <tr className="border-b border-line/60 text-ink-faint text-[10px] uppercase">
                         <th className="py-2">Contributor</th>
@@ -712,7 +710,7 @@ export default function TrackPageViewModal({
 
               {/* MASTER SPLITS (SOUND RECORDING) */}
               <div className="rounded-ap border border-line bg-card p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-line pb-3">
+                <div className="flex flex-col gap-3 border-b border-line pb-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h4 className="font-display text-xs font-bold uppercase tracking-wider text-ink">
                       2. Sound Recording / Master Ownership Splits
@@ -721,7 +719,7 @@ export default function TrackPageViewModal({
                       Covers recorded master audio and streaming revenue. Declared totals must equal 100.00%. This does not verify ownership or signatures.
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <span
                       className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-mono font-bold ${
                         isMaster100
@@ -743,7 +741,7 @@ export default function TrackPageViewModal({
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full min-w-[760px] text-left text-xs">
                     <thead>
                       <tr className="border-b border-line/60 text-ink-faint text-[10px] uppercase">
                         <th className="py-2">Owner / Entity</th>
@@ -894,7 +892,7 @@ export default function TrackPageViewModal({
           {activeTab === "agreements" && (
             <div className="space-y-4">
               <div className="rounded-ap border border-line bg-card p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-line pb-3">
+                <div className="flex flex-col gap-3 border-b border-line pb-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h4 className="font-display text-xs font-bold uppercase tracking-wider text-ink">
                       Associated Music Industry Agreements
