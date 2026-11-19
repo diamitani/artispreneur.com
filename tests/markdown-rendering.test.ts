@@ -1,4 +1,5 @@
 import test from "node:test";
+import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import React from "react";
 import {renderToStaticMarkup} from "react-dom/server";
@@ -12,4 +13,10 @@ test("agent and Library previews render budget tables as accessible scrolling ta
 test("extended Markdown retains safety filtering for active HTML and links",()=>{
  const html=renderToStaticMarkup(React.createElement(Markdown,{text:"<script>alert(1)</script>\n\n[bad](javascript:alert(1))\n\n~~Removed~~"}));
  assert.doesNotMatch(html,/<script|href="javascript:/);assert.match(html,/<del>Removed<\/del>/);
+});
+
+test("scroll-to-latest footer does not intercept Library and document buttons across the chat",()=>{
+ const source=readFileSync("components/agent/ArtispreneurThread.tsx","utf8");
+ assert.match(source,/ViewportFooter className="pointer-events-none/);
+ assert.match(source,/ScrollToBottom\s+className="pointer-events-auto/);
 });

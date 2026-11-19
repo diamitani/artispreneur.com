@@ -368,9 +368,9 @@ const ArtispreneurThread: FC<{ className?: string; options?: ThreadOptions }> = 
             }}
           />
         </div>
-        <ThreadPrimitive.ViewportFooter className="sticky bottom-0 flex justify-center pb-2">
+        <ThreadPrimitive.ViewportFooter className="pointer-events-none sticky bottom-0 flex justify-center pb-2">
           <ThreadPrimitive.ScrollToBottom
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-elevated text-ink-soft shadow-ap transition hover:text-brand"
+            className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-line bg-elevated text-ink-soft shadow-ap transition hover:text-brand"
             title="Scroll to latest"
           >
             <ArrowDownIcon className="h-4 w-4" />
