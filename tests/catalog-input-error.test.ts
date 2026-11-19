@@ -27,3 +27,9 @@ test("a mistaken first split row can be removed and legacy pools are guarded",as
  assert.match(source,/Remove writer row/);assert.match(source,/Remove owner row/);assert.doesNotMatch(source,/Splits.length > 1/);
  assert.match(source,/setPubSplits\(Array.isArray/);assert.match(source,/setMasterSplits\(Array.isArray/);assert.match(source,/setAgreements\(Array.isArray/);
 });
+
+test("closing a dirty catalog editor requires an explicit discard decision",async()=>{
+ const {readFileSync}=await import("node:fs");const source=readFileSync("components/catalog/TrackPageViewModal.tsx","utf8");
+ assert.match(source,/hasUnsavedChanges \? setConfirmClose\(true\) : onClose\(\)/);assert.match(source,/Keep editing/);assert.match(source,/Discard changes/);assert.match(source,/onChangeCapture/);assert.match(source,/setHasUnsavedChanges\(false\)/);
+ assert.match(source,/Add agreement draft/);assert.doesNotMatch(source,/to pre-clear sync placement/);
+});

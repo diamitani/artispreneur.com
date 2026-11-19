@@ -50,6 +50,8 @@ export default function TrackPageViewModal({
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
 
   // Editable Song Details & Meta Data
   const metadata = (track?.metadata as Record<string, any>) || {};
@@ -97,7 +99,7 @@ export default function TrackPageViewModal({
     setEditFrequency(m.frequency ?? m.sample_rate ?? ""); setEditStyle(text(m.style));
     setEditGenre(track.primary_genre ?? ""); setEditStatus(track.status ?? "draft");
     setPubSplits(Array.isArray(m.publishing_splits) ? m.publishing_splits : []); setMasterSplits(Array.isArray(m.master_splits) ? m.master_splits : []);
-    setAgreements(Array.isArray(m.agreements) ? m.agreements : []); setSaveSuccess(false); setSaveError(null); setActiveTab("metadata");
+    setAgreements(Array.isArray(m.agreements) ? m.agreements : []); setHasUnsavedChanges(false); setConfirmClose(false); setSaveSuccess(false); setSaveError(null); setActiveTab("metadata");
   }, [track, isOpen]);
 
   if (!isOpen || !track) return null;
@@ -173,6 +175,8 @@ export default function TrackPageViewModal({
       if (res.ok) {
         const data = await res.json();
         setSaveSuccess(true);
+        setHasUnsavedChanges(false);
+        setConfirmClose(false);
         setTimeout(() => setSaveSuccess(false), 2500);
         if (onTrackUpdated && data.track) {
           onTrackUpdated(data.track);
@@ -191,6 +195,7 @@ export default function TrackPageViewModal({
 
   // Add new publishing split row
   const addPubSplit = () => {
+    setHasUnsavedChanges(true); setSaveSuccess(false);
     setPubSplits((prev) => [
       ...prev,
       {
@@ -211,6 +216,7 @@ export default function TrackPageViewModal({
 
   // Add new master split row
   const addMasterSplit = () => {
+    setHasUnsavedChanges(true); setSaveSuccess(false);
     setMasterSplits((prev) => [
       ...prev,
       {
@@ -229,6 +235,7 @@ export default function TrackPageViewModal({
 
   // Add new agreement
   const addAgreement = () => {
+    setHasUnsavedChanges(true); setSaveSuccess(false);
     setAgreements((prev) => [
       ...prev,
       {
@@ -245,7 +252,7 @@ export default function TrackPageViewModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in">
-      <div className="relative flex max-h-[92vh] w-full max-w-4xl flex-col rounded-ap border border-line bg-elevated shadow-2xl overflow-hidden">
+      <div role="dialog" aria-modal="true" aria-label="Edit catalog track" onChangeCapture={() => { setHasUnsavedChanges(true); setSaveSuccess(false); }} className="relative flex max-h-[92vh] w-full max-w-4xl flex-col rounded-ap border border-line bg-elevated shadow-2xl overflow-hidden">
         {/* Header Bar */}
         <div className="flex shrink-0 items-center justify-between border-b border-line bg-card/60 px-6 py-4">
           <div className="flex items-center gap-3">
@@ -291,12 +298,19 @@ export default function TrackPageViewModal({
               <span className="hidden sm:inline">Download</span>
             </a>)}
 
-            <button aria-label="Close track editor" onClick={onClose} className="rounded p-1.5 text-ink-soft hover:bg-muted hover:text-ink transition">
+            <button aria-label="Close track editor" disabled={isSaving} onClick={() => hasUnsavedChanges ? setConfirmClose(true) : onClose()} className="rounded p-1.5 text-ink-soft hover:bg-muted hover:text-ink transition">
               <X className="h-5 w-5" />
             </button>
           </div>
         </div>
 
+        {confirmClose && <div role="alert" className="shrink-0 border-b border-amber-200 bg-amber-50 px-6 py-3 text-sm text-amber-950">
+          <p>You have unsaved changes. Keep editing or discard them?</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button onClick={() => setConfirmClose(false)} className="rounded border border-amber-300 px-3 py-1 font-semibold">Keep editing</button>
+            <button onClick={onClose} className="rounded bg-amber-900 px-3 py-1 font-semibold text-white">Discard changes</button>
+          </div>
+        </div>}
         {saveError && <p role="alert" className="shrink-0 border-b border-red-200 bg-red-50 px-6 py-3 text-sm text-red-900">{saveError}</p>}
         {/* Tab Navigation */}
         <div className="flex shrink-0 border-b border-line bg-card px-6 text-xs text-ink-soft overflow-x-auto">
@@ -707,7 +721,7 @@ export default function TrackPageViewModal({
                             {pubSplits.length > 0 && (
                               <button
                                 aria-label={`Remove writer row ${idx + 1}`}
-                                onClick={() => setPubSplits((prev) => prev.filter((_, i) => i !== idx))}
+                                onClick={() => { setHasUnsavedChanges(true); setSaveSuccess(false); setPubSplits((prev) => prev.filter((_, i) => i !== idx)); }}
                                 className="text-ink-faint hover:text-red-600"
                               >
                                 <Trash className="h-3.5 w-3.5" />
@@ -859,7 +873,7 @@ export default function TrackPageViewModal({
                             {masterSplits.length > 0 && (
                               <button
                                 aria-label={`Remove owner row ${idx + 1}`}
-                                onClick={() => setMasterSplits((prev) => prev.filter((_, i) => i !== idx))}
+                                onClick={() => { setHasUnsavedChanges(true); setSaveSuccess(false); setMasterSplits((prev) => prev.filter((_, i) => i !== idx)); }}
                                 className="text-ink-faint hover:text-red-600"
                               >
                                 <Trash className="h-3.5 w-3.5" />
@@ -920,14 +934,14 @@ export default function TrackPageViewModal({
                     className="inline-flex items-center gap-1 rounded border border-line bg-elevated px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-brand"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    <span>Link Agreement</span>
+                    <span>Add agreement draft</span>
                   </button>
                 </div>
 
                 {agreements.length === 0 ? (
                   <div className="py-8 text-center text-xs text-ink-soft">
-                    <p className="font-medium text-ink">No written agreements linked yet.</p>
-                    <p className="mt-1">Link producer contracts or work-for-hire releases to pre-clear sync placement.</p>
+                    <p className="font-medium text-ink">No agreement drafts yet.</p>
+                    <p className="mt-1">Add a draft for review. This does not attach a contract, verify signatures, or clear sync rights.</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -945,7 +959,7 @@ export default function TrackPageViewModal({
                           </p>
                         </div>
                         <button
-                          onClick={() => setAgreements((prev) => prev.filter((_, i) => i !== idx))}
+                          onClick={() => { setHasUnsavedChanges(true); setSaveSuccess(false); setAgreements((prev) => prev.filter((_, i) => i !== idx)); }}
                           className="text-ink-faint hover:text-red-600"
                         >
                           <Trash className="h-3.5 w-3.5" />
