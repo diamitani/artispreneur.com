@@ -10,7 +10,7 @@ import {
   adjustUserStorageUsed,
   CATALOG_AUDIO_BUCKET,
 } from "@/lib/catana/storage";
-import { evaluateCatanaTrack } from "@/lib/catana/typesafe";
+import { catalogMetadataChecklist } from "@/lib/catana/metadata-checklist";
 
 export const runtime = "nodejs";
 
@@ -97,42 +97,33 @@ export async function PATCH(
   if (parsed.data.primary_genre !== undefined) updates.primary_genre = parsed.data.primary_genre;
   if (parsed.data.lyrics !== undefined) updates.lyrics = parsed.data.lyrics;
 
-  // Re-run TypeSafe AI evaluation if title, isrc, splits, or musical details change
-  const currentTitle = (updates.title as string) || existing.title;
-  const currentIsrc = updates.isrc !== undefined ? (updates.isrc as string | null) : existing.isrc;
-  const currentStatus = (updates.status as "draft" | "unreleased" | "released") || existing.status;
-  const splits = parsed.data.splits || (existing.metadata?.splits as any[]) || [];
-
-  const aiEval = await evaluateCatanaTrack({
-    title: currentTitle,
-    artist: existing.metadata?.artist || "Independent Artist",
-    isrc: currentIsrc,
-    hasAudioFile: Boolean(existing.audio_file_url),
-    audioFormat: existing.audio_format,
-    bpm: updates.bpm !== undefined ? (updates.bpm as number | null) : existing.bpm,
-    musicalKey: updates.musical_key !== undefined ? (updates.musical_key as string | null) : existing.musical_key,
-    splits,
-    genre: (updates.primary_genre as string) || existing.primary_genre || null,
-    status: currentStatus,
+  // Saving supplied metadata must not buy an AI call or infer legal clearance.
+  const currentMetadata = (existing.metadata as Record<string, any>) || {};
+  const publishing = parsed.data.publishing_splits ?? currentMetadata.publishing_splits ?? [];
+  const master = parsed.data.master_splits ?? currentMetadata.master_splits ?? [];
+  const checklist = catalogMetadataChecklist({
+    title: parsed.data.title ?? existing.title,
+    artist: parsed.data.artist ?? currentMetadata.artist,
+    isrc: parsed.data.isrc !== undefined ? parsed.data.isrc : existing.isrc,
+    hasAudio: Boolean(existing.audio_file_url),
+    lyrics: parsed.data.lyrics !== undefined ? parsed.data.lyrics : existing.lyrics,
+    bpm: parsed.data.bpm !== undefined ? parsed.data.bpm : existing.bpm,
+    musicalKey: parsed.data.musical_key !== undefined ? parsed.data.musical_key : existing.musical_key,
+    publishing, master,
   });
-
-  updates.completeness_score = aiEval.completenessScorePercent;
-  updates.sync_ready = aiEval.isSyncReady;
-  updates.copyright_alert = aiEval.hasCopyrightRisk;
-
-  const currentMetadata = (existing.metadata as Record<string, unknown>) || {};
+  updates.completeness_score = checklist.completeness;
+  // This endpoint receives declarations, not verified signature/clearance evidence.
+  updates.sync_ready = false;
+  updates.copyright_alert = null;
   const updatedMetadata: Record<string, unknown> = {
     ...currentMetadata,
-    splits,
-    ai_evaluation: {
-      completeness_tier: aiEval.completenessTier,
-      sync_suitability: aiEval.syncSuitability,
-      pro_opportunity_probability: aiEval.proClaimingOpportunityProbability,
-      has_pro_opportunity: aiEval.hasProOpportunity,
-      recommendations: aiEval.recommendations,
-      is_mock: aiEval.isMock,
-    },
+    ...(parsed.data.splits !== undefined ? {splits:parsed.data.splits} : {}),
+    split_validation: checklist.validation,
+    metadata_checklist: {method:checklist.method,recommendations:checklist.recommendations},
+    rights: {...currentMetadata.rights,status:"unverified"},
   };
+  // Old model judgments must not be presented as a result of this save.
+  delete updatedMetadata.ai_evaluation;
 
   if (parsed.data.artist !== undefined) updatedMetadata.artist = parsed.data.artist;
   if (parsed.data.features !== undefined) updatedMetadata.features = parsed.data.features;
@@ -163,11 +154,11 @@ export async function PATCH(
     .select()
     .single();
 
-  if (updateErr) {
-    return NextResponse.json({ error: updateErr.message }, { status: 502 });
+  if (updateErr || !updated) {
+    return NextResponse.json({ error: updateErr?.message || "Track save was not confirmed." }, { status: 502 });
   }
 
-  return NextResponse.json({ track: updated, aiEvaluation: aiEval });
+  return NextResponse.json({ track: updated, metadataChecklist: checklist });
 }
 
 export async function DELETE(
