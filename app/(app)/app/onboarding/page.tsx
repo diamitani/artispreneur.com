@@ -14,6 +14,7 @@ export default function OnboardingPage(){
  <div className="mt-6 grid gap-3 sm:grid-cols-3">
  {[{href:"/intake",title:"1. Artist intake",text:"Save your name, sound, goals and priorities."},{href:"/app/catalog/import",title:"2. Import your catalog",text:"Preview distributor CSV matches without OAuth, or upload audio in Catana."},{href:"/app/connections",title:"3. Connect your sources",text:"Link the apps you use. This preview does not crawl or sync them."}].map(x=><Link key={x.href} href={x.href} className="rounded-ap border border-line bg-elevated p-4 hover:border-brand"><strong>{x.title}</strong><p className="mt-1 text-sm text-ink-soft">{x.text}</p></Link>)}
  </div>
+ <Link href="/app/onboarding/website" className="mt-4 block rounded-ap border border-line p-4"><strong>Bring your artist website →</strong><p className="mt-1 text-sm text-ink-soft">Preview bio excerpts, press quotes, booking contacts, tour dates, merch links and colors. Review sources before saving.</p></Link>
  <section className="mt-8 rounded-ap border border-line p-5"><h2 className="font-display text-2xl">Review before saving</h2>
  <p className="mt-2 text-sm text-ink-soft">This first pass uses saved records only, not a live DSP or rights-registry lookup. Unknowns stay unknown. Drafts do not verify rights, grant an LOA, file claims, publish a page or send messages. Fully AI-generated works cannot be filed. Source imports and legal verification remain separate steps.</p>
  {error&&<p role="alert" className="mt-4 text-brand">{error}</p>}

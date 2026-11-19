@@ -1,3 +1,4 @@
+import { loadReviewedWebsiteContext } from "@/lib/onboarding/website-context";
 import { restrictedGemini, RESTRICTED_GEMINI_SYSTEM } from "@/lib/ai/byok-consent";
 import { createArtistMemoryTools } from "./memory-tools";
 import { loadArtistMemory, formatArtistMemory } from "@/lib/agent/artist-memory";
@@ -507,6 +508,7 @@ export async function POST(req: NextRequest) {
 
   // Reviewed notes persist across chats, isolated to the active artist workspace.
   if (isSupabaseConfigured()) {
+    try { system += await loadReviewedWebsiteContext(desk?.sb ?? createServiceClient(), user.id); } catch { /* sources are optional context, never a reason to stop chat */ }
     try { system += formatArtistMemory(await loadArtistMemory(desk?.sb ?? createServiceClient(), user.id)); }
     catch { system += "\nSaved artist memory is unavailable. Never pretend to recall notes."; }
   }
