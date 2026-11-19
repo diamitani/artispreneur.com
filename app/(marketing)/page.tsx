@@ -18,7 +18,7 @@ import {
   UsersThree,
   VinylRecord,
 } from "@phosphor-icons/react/dist/ssr";
-import { TAGLINE, getCourses } from "@/lib/content";
+import { getCourses } from "@/lib/content";
 import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS, PRO_PRICE_CENTS } from "@/lib/products";
 import { INTEGRATIONS } from "@/lib/integrations";
 import { formatPrice } from "@/components/billing/format";
@@ -77,7 +77,7 @@ export default function MarketingHome() {
     {
       n: "01",
       title: "Tell Artie who you are",
-      body: "Capture your sound, catalog, and goals once in your private artist record.",
+      body: "Start with your sound, songs, and goals. Your artist record gives each next step its context.",
       ui: (
         <div className="rounded-xl border border-[color:var(--hv-line)] bg-white px-3 py-2.5 text-xs text-[color:var(--hv-ink-soft)]">
           Artist name, genre, links, catalog…
@@ -86,7 +86,7 @@ export default function MarketingHome() {
     },
     {
       n: "02",
-      title: "Pick a skill and run it",
+      title: "Choose your next move",
       body: `Choose from ${skillCount} music business skills: EPKs, splits, release plans, pitches, and more.`,
       ui: (
         <div className="flex flex-wrap gap-1.5">
@@ -191,12 +191,12 @@ export default function MarketingHome() {
     },
     {
       title: "Labels & agencies",
-      body: "An isolated workspace and Vault for every artist on your roster.",
+      body: "Plan releases, prepare artist materials, and review what your team needs next.",
       href: "/solutions#enterprise",
       cta: "Explore Enterprise",
       stat: `${label}/mo`,
       statLabel: "per artist seat on the Label plan",
-      points: ["Isolated artist workspaces", "Custom agency skills", "Manager role governance", "Team seats"],
+      points: ["Artist development planning", "Release checklists", "Pitch and EPK drafts", "Team plan options"],
     },
   ];
 
@@ -272,7 +272,7 @@ export default function MarketingHome() {
     },
     {
       q: "Can labels, managers, and agencies keep artists separate?",
-      a: `Yes. On the Label plan (${label}/mo per artist seat), every artist gets an isolated workspace and Vault, so contracts, splits, and inbox actions never cross over.`,
+      a: `You can explore Label plan options (${label}/mo per artist seat). Full multi-artist separation is still in development. Do not use one artist account to store another artist's private records.`,
     },
     {
       q: "Can I start for free and cancel anytime?",
@@ -290,17 +290,17 @@ export default function MarketingHome() {
           <div className="mx-auto max-w-3xl text-center">
             <Link href="/product" className="hv-chip transition-colors hover:text-[color:var(--hv-ink)]">
               <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">New</span>
-              ROSTR Agent OS &amp; {skillCount} music business skills
+              Artist development &amp; {skillCount} music business skills
               <ArrowRight className="h-3.5 w-3.5 text-brand" />
             </Link>
 
             <h1 className="mt-6 font-display text-[2.75rem] font-medium leading-[1.04] tracking-[-0.02em] text-[color:var(--hv-ink)] sm:text-6xl lg:text-[5rem]">
-              Your music business,{" "}
-              <em className="font-display italic text-brand">finally under control.</em>
+              Art means business.{" "}
+              <em className="font-display italic text-brand">Build yours.</em>
             </h1>
 
             <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[color:var(--hv-ink-soft)] sm:text-lg">
-              Build your press kit, lock 100% splits, register royalties, and run label rosters from one AI workspace.
+              Your one-stop shop for artist development. Organize your music, prepare your splits, build your press kit, and plan your next release. Artie helps you turn creative work into a business, one reviewed step at a time.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -308,13 +308,13 @@ export default function MarketingHome() {
                 href="/intake"
                 className="inline-flex h-12 items-center gap-2 rounded-full bg-brand px-7 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
               >
-                Start free <ArrowRight className="h-4 w-4" />
+                Start your artist journey <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/#missing-royalties"
                 className="inline-flex h-12 items-center gap-2 rounded-full border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] px-7 text-sm font-semibold text-[color:var(--hv-ink)] transition-colors hover:border-[color:var(--hv-ink)]"
               >
-                Find missing royalties
+                Check your royalty readiness
               </Link>
             </div>
           </div>
@@ -348,6 +348,27 @@ export default function MarketingHome() {
                 </span>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="artist-journeys" className="scroll-mt-24 py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <SectionIntro chip="Your artist journey" title="Start where you are." accent="Build what comes next." body="You do not need to know every part of the business today. Pick the goal that matters now, then follow the next step." />
+          <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+            {[
+              { title: "Get your foundation right", steps: "Artist profile → business checklist → catalog", body: "Put your songs and business details in order before your next opportunity.", href: "/official", cta: "Start your business checklist" },
+              { title: "Prepare a song for release", steps: "Upload audio → review credits → prepare splits", body: "Keep your master and song details together. Contributors still review and sign their agreements.", href: "/app/catalog/upload", cta: "Add your first track" },
+              { title: "Be ready when opportunity calls", steps: "Artist facts → EPK draft → venue pitch", body: "Build a press kit for the person reading it, then review your pitch before you send it.", href: "/services/create-an-epk", cta: "Build your press kit" },
+              { title: "Understand your royalties", steps: "Registration checklist → gaps → next steps", body: "Review what you have registered and find the official places to act. No promise of unclaimed money.", href: "/royalty-check", cta: "Check your royalty readiness" },
+            ].map((journey) => (
+              <Link key={journey.title} href={journey.href} className="group flex flex-col rounded-[24px] border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] p-6 transition-transform hover:-translate-y-1">
+                <p className="text-xs font-semibold leading-relaxed text-brand">{journey.steps}</p>
+                <h3 className="mt-4 font-display text-2xl text-[color:var(--hv-ink)]">{journey.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-[color:var(--hv-ink-soft)]">{journey.body}</p>
+                <span className="mt-auto inline-flex items-center gap-2 pt-6 text-xs font-bold text-brand">{journey.cta}<ArrowRight className="h-4 w-4" /></span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -392,7 +413,7 @@ export default function MarketingHome() {
             chip="How it works"
             title="From idea to approved asset,"
             accent="in three steps."
-            body="Every action runs through fact checks and saves to your private workspace."
+            body="Start with your own facts, create a draft, then review it before sharing. You stay in control."
           />
           <ol className="mt-14 grid gap-5 md:grid-cols-3">
             {steps.map((s) => (
@@ -420,7 +441,7 @@ export default function MarketingHome() {
           <SectionIntro
             chip="The platform"
             title="One workspace."
-            accent="Every music workflow."
+            accent="Your next chapter."
             body="Built for solo independents on day one, ready to scale into label and agency operations."
           />
           <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
@@ -560,9 +581,9 @@ export default function MarketingHome() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionIntro
             chip="Use it where you already work"
-            title="Artispreneur lives inside"
-            accent="ChatGPT and Claude."
-            body="Add Artispreneur to the AI app you already use. Free, no Artispreneur account needed."
+            title="Use Artispreneur with"
+            accent="the apps you know."
+            body="Explore available connections and setup guides. Some connections require an account or manual setup; directory listing is not guaranteed."
           />
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {INTEGRATIONS.map((integration) => (
@@ -622,9 +643,9 @@ export default function MarketingHome() {
       {/* 16. Closing CTA */}
       <section className="px-2 sm:px-4">
         <div className="hv-glow relative mx-auto max-w-7xl overflow-hidden rounded-[32px] px-6 py-20 text-center sm:py-24">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[rgb(42_26_16/0.7)]">{TAGLINE}</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[rgb(42_26_16/0.7)]">We help artists become entrepreneurs</p>
           <h2 className="mx-auto mt-4 max-w-3xl font-display text-4xl leading-[1.08] text-[color:var(--hv-ink)] sm:text-6xl">
-            Build a music business that works as hard <em className="italic">as you do.</em>
+            Every artist is an entrepreneur. <em className="italic">Grow into yours.</em>
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[rgb(42_26_16/0.8)] sm:text-lg">
             Start free with your artist record and guided setup. Upgrade to All-Access ({allAccess}/mo), Pro ({pro}/mo), or Label ({label}/mo per artist) when you&apos;re ready.

@@ -104,7 +104,7 @@ export function SiteHeader() {
             href={signedIn ? "/app/rostr" : "/intake"}
             className="inline-flex h-10 items-center whitespace-nowrap rounded-full bg-brand px-4 text-sm sm:h-11 sm:px-5 font-semibold text-white shadow-ap transition-all hover:bg-brand-deep active:scale-[0.98]"
           >
-            {signedIn ? "Open ROSTR" : "Get started"}
+            {signedIn ? "Open your workspace" : "Get started"}
           </Link>
           <button
             type="button"

@@ -87,7 +87,7 @@ export function InlinePricingSection({
               {[
                 "Saved Artist Vault & career roadmap",
                 "Guided EIN ($0 federal) & LLC checklist",
-                "1 free preview run per ROSTR skill",
+                "1 free preview run per music business tool",
                 "Academy previews & directory browse",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
@@ -125,14 +125,14 @@ export function InlinePricingSection({
               <span className="text-lg font-medium text-ink-soft"> / month</span>
             </p>
             <p className="mt-3 text-sm text-ink-soft">
-              Unlock all {skillCount} ROSTR skills, 7 AI specialist teams, and full verified contact exports.
+              Unlock all {skillCount} music business skills, 7 AI specialist teams, and industry directory contact exports.
             </p>
             <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
               {[
-                `All ${skillCount} ROSTR skills + custom skill registration`,
+                `All ${skillCount} music business skills + personalized workflow guidance`,
                 `${directoryLabel} industry contacts + CSV export`,
                 `All ${courseCount} Academy courses + 30 pre-filled contracts`,
-                "Composio Gmail, Drive & Calendar approvals",
+                "Gmail, Drive & Calendar with your approval",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-brand" weight="fill" />
@@ -217,10 +217,10 @@ export function InlinePricingSection({
             </p>
             <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
               {[
-                "Isolated Supabase workspace per artist seat",
-                "Custom agency ROSTR skills across your roster",
+                "Artist profiles and team planning tools",
+                "Custom agency music business skills across your roster",
                 "Manager role governance & team seats",
-                "Cloudflare Durable Agent background execution",
+                "Background work with approval before sharing",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-ink" weight="fill" />

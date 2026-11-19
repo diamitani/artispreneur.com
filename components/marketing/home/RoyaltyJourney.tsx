@@ -41,8 +41,8 @@ const PHASES: Phase[] = [
     label: "Discover",
     bar: "bg-[#24140c] text-white",
     nodes: [
-      { title: "Click the ad", body: "A quick look at what your songs may be missing.", icon: CursorClick },
-      { title: "Land here", body: "Start on this page, no account needed to look around.", icon: MapPin, badge: "You are here" },
+      { title: "Know your rights", body: "A quick look at what your songs may be missing.", icon: CursorClick },
+      { title: "Explore your options", body: "Start on this page, no account needed to look around.", icon: MapPin, badge: "You are here" },
     ],
   },
   {
@@ -77,7 +77,7 @@ const PHASES: Phase[] = [
     nodes: [
       {
         title: "Find missing royalties",
-        body: "Check your PRO, The MLC and SoundExchange for gaps.",
+        body: "Review your registration checklist for your PRO, The MLC and SoundExchange.",
         icon: MagnifyingGlass,
         href: "/services/claim-tracks-with-pro",
       },
@@ -88,8 +88,8 @@ const PHASES: Phase[] = [
     bar: "bg-gold text-[#24140c]",
     nodes: [
       {
-        title: "PRO Claim Audit",
-        body: "A report of what's missing and a plan to claim it.",
+        title: "Royalty readiness checklist",
+        body: "A checklist based on your answers, with official links and suggested next steps.",
         icon: FileMagnifyingGlass,
         href: "/royalty-check",
       },
@@ -157,7 +157,7 @@ export function RoyaltyJourney() {
           chip="Find missing royalties"
           title="From first click to"
           accent="your claim plan."
-          body="Most songs earn from four places, and each one needs its own registration. Here's the path from today to knowing exactly what's missing."
+          body="Understand the main royalty streams, review what you have registered, and prepare your next steps. This checklist uses your answers; it does not scan registries or confirm money owed."
         />
 
         {/* Desktop: the journey as one timeline. */}
@@ -208,7 +208,7 @@ export function RoyaltyJourney() {
           <div className="hv-glow relative overflow-hidden rounded-[28px] p-5 sm:p-7">
             <div className="hv-glass rounded-2xl p-5 sm:p-6">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">What you get</p>
-              <h3 className="mt-2 font-display text-3xl leading-tight text-[color:var(--hv-ink)]">Your PRO Claim Audit</h3>
+              <h3 className="mt-2 font-display text-3xl leading-tight text-[color:var(--hv-ink)]">Your Royalty readiness checklist</h3>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-[color:var(--hv-ink-soft)] sm:text-base">
                 A song-by-song report on what&apos;s found, missing, wrong, or not yet checked, with a step-by-step action plan to claim what&apos;s yours.
               </p>
