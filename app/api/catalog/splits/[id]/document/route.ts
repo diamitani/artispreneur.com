@@ -67,6 +67,8 @@ export async function GET(
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; sandbox",
+      "X-Content-Type-Options": "nosniff",
       ...(isDownload
         ? { "Content-Disposition": `attachment; filename="${filename}"` }
         : {}),

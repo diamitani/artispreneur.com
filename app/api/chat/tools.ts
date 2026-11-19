@@ -1058,6 +1058,8 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
       };
 
       const htmlDoc = generateSplitSheetHtml(draftPayload);
+      const { splitSheetReviewMarkdown } = await import("@/lib/catana/split-review");
+      const reviewMarkdown = splitSheetReviewMarkdown(draftPayload);
 
       let catalogSaved = false;
       if (action === "save_draft") {
@@ -1077,7 +1079,7 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
             conversationId: desk.conversationId,
             type: "doc",
             title: `${workTitle} - Unsigned Split Sheet Draft`,
-            body: htmlDoc,
+            body: reviewMarkdown,
           });
         } catch { /* desk save non-blocking */ }
       }
@@ -1090,6 +1092,7 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
         library_saved: Boolean(libraryItemId),
         library_item_id: libraryItemId,
         document_html: htmlDoc,
+        document_markdown: reviewMarkdown,
         work_title: workTitle,
         publishing_total: "100.00%",
         master_total: "100.00%",

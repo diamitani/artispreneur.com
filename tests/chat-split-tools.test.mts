@@ -10,6 +10,7 @@ test("generate_document returns the actual unsigned HTML and no unpersisted cata
  const result=await run(createSplitSheetTool(),{...input,trackId:"not-saved",action:"generate_document"});
  assert.equal(result.action_completed,"generate_document");assert.equal(result.signed,false);
  assert.equal(result.catalog_saved,false);assert.equal(result.library_saved,false);assert.equal(result.view_url,undefined);
+ assert.match(result.document_markdown,/# QA unsigned review/);assert.doesNotMatch(result.document_markdown,/<!DOCTYPE/);
  assert.match(result.document_html,/QA unsigned review/);assert.match(result.document_html,/unsigned review draft/);assert.match(result.document_html,/Not supplied/);
  assert.match(result.next_steps.join(" "),/no envelope has been sent/);
 });

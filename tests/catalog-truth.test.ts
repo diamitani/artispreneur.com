@@ -138,3 +138,10 @@ test("editing split totals does not certify sync clearance or fabricate a jurisd
  assert.doesNotMatch(source,/sync_ready: validation|copyright_alert: !validation|State of California/);
  assert.match(source,/governing_jurisdiction: z.string\(\).default\("Not supplied"\)/);
 });
+
+
+test("split HTML escapes the title and reference and never invents missing affiliations or terms",()=>{
+ const html=generateSplitSheetHtml({id:'</div><script>bad()</script>',track_id:'qa',composition_title:'</title><script>bad()</script>',recording_title:'QA',artist_name:'QA',created_at:'2026-11-19T00:00:00Z',governing_jurisdiction:'Not supplied',publishing_splits:[{contributor_name:'QA',role:'Writer',writer_share_percent:100,publisher_share_percent:0,total_composition_share_percent:100}],master_splits:[{contributor_name:'QA',role:'Artist',ownership_percent:100,revenue_share_percent:100}],agreements:[],validation:validateSplits([],[])});
+ assert.doesNotMatch(html,/<script>|On file|Self-Published|>Independent<|>Standard</);
+ assert.match(html,/&lt;script&gt;bad/);assert.match(html,/Content-Security-Policy/);assert.match(html,/default-src 'none'/);
+});
