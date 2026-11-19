@@ -93,3 +93,11 @@ test("catalog guidance separates observed tags, analysis and executed signatures
   assert.match(SYSTEM_PROMPT, /signed status requires retrievable executed evidence/);
   assert.doesNotMatch(SYSTEM_PROMPT, /extracts BPM, frequency, key, ISRC/);
 });
+
+
+test("chat tips cannot cover catalog editors, team chats or an active text field",()=>{
+ const source=readFileSync("components/nudges/ArtieNudges.tsx","utf8");
+ assert.match(source,/t.id !== "chat-idle" \|\| pathname === "\/app"/);
+ assert.match(source,/document.querySelector\('\[role="dialog"\]'\)/);
+ assert.match(source,/document.activeElement\?\.matches/);
+});
