@@ -24,7 +24,7 @@ test("roadmap: 5 steps, step 1 done, next is the first master track", () => {
 });
 
 test("roadmap steps complete only from real records, including Stripe payouts", () => {
-  const r = buildRoadmap({ ...facts, trackCount: 1, contractCount: 2, epkCount: 1, hasReadyEpk: true, hasStripeConnect: true });
+  const r = buildRoadmap({ ...facts, trackCount: 1, audioTrackCount: 1, contractCount: 2, epkCount: 1, hasReadyEpk: true, hasStripeConnect: true });
   assert.equal(r.doneCount, 5);
   assert.equal(r.next, null);
   assert.equal(buildRoadmap({ ...facts, epkCount: 1, hasReadyEpk: false }).steps[3].done, false, "a draft EPK isn't done");
@@ -82,3 +82,5 @@ test("Home and Artie share one roadmap source", () => {
 test("catalog exact count is surfaced from live state, never from roadmap completion",()=>{const base={today:new Date("2026-11-19T00:00:00Z"),planName:"Free",profile,roadmap:buildRoadmap(facts),catalogTrackCount:1};assert.match(buildAccountContext(base),/Catalog: 1 saved track record/);assert.doesNotMatch(buildAccountContext({...base,unavailable:["catalog"]}),/Catalog: 1/);});
 
 test("exact document body policy forbids embellishment in file content",()=>{assert.match(SYSTEM_PROMPT,/pass that body unchanged/);assert.match(readFileSync("app/api/chat/tools.ts","utf8"),/preserve that document body byte-for-byte/);});
+
+test("master audio roadmap step excludes metadata-only catalog records and missing audio evidence",()=>{for(const audioTrackCount of [undefined,0]){const r=buildRoadmap({...facts,trackCount:3,audioTrackCount});assert.equal(r.steps[1].done,false);assert.equal(r.steps[1].ctaText,"Upload Audio");}assert.equal(buildRoadmap({...facts,trackCount:3,audioTrackCount:1}).steps[1].done,true);const source=readFileSync("lib/roadmap-server.ts","utf8");assert.ok(source.includes('.gt("audio_file_url", "").gt("audio_file_size", 0)'));});

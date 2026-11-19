@@ -21,16 +21,18 @@ export interface ArtistState {
 
 export async function loadArtistState(sb: SupabaseClient, userId: string): Promise<ArtistState> {
   const unavailable: string[] = [];
-  const [profileRow, library, tracks, contracts, connect, workspace] = await Promise.all([
+  const [profileRow, library, tracks, audioTracks, contracts, connect, workspace] = await Promise.all([
     sb.from("profiles").select("intake").eq("user_id", userId).maybeSingle(),
     listLibrary(sb, userId).catch(() => { unavailable.push("library"); return [] as LibraryItem[]; }),
     sb.from("catalog_tracks").select("id", { count: "exact", head: true }).eq("user_id", userId),
+    sb.from("catalog_tracks").select("id", { count: "exact", head: true }).eq("user_id", userId).gt("audio_file_url", "").gt("audio_file_size", 0),
     countArtistContracts(sb, userId),
     sb.from("connect_accounts").select("id", { count: "exact", head: true }).eq("user_id", userId),
     sb.from("project_workspaces").select("tasks").eq("user_id", userId).maybeSingle(),
   ]);
   if (profileRow.error) unavailable.push("profile");
   if (tracks.error) unavailable.push("catalog");
+  if (audioTracks.error) unavailable.push("catalog audio");
   if (contracts === null) unavailable.push("contracts");
   if (connect.error) unavailable.push("payouts");
   if (workspace.error) unavailable.push("added steps");
@@ -41,6 +43,7 @@ export async function loadArtistState(sb: SupabaseClient, userId: string): Promi
   const facts: RoadmapFacts = {
     hasProfile: profileComplete,
     trackCount: tracks.error ? 0 : tracks.count ?? 0,
+    audioTrackCount: audioTracks.error ? 0 : audioTracks.count ?? 0,
     contractCount: contracts ?? 0,
     epkCount: library.filter((i) => i.kind === "epk" || i.typeLabel === "EPK").length,
     hasReadyEpk: lib.hasEpk,
