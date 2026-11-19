@@ -29,7 +29,7 @@ export async function renderEpkPdf(html: string, view: EpkPdfView = "general"): 
       }
       await route.abort();
     });
-    await page.setContent(html, { waitUntil: "load", timeout: 30_000 });
+    await page.setContent(html.replace("</head>", "<style>.bio__img{background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important}</style></head>"), { waitUntil: "load", timeout: 30_000 });
     await page.evaluate((selected) => {
       document.querySelectorAll<HTMLElement>(".view").forEach((el) => { el.hidden = el.id !== selected; });
       document.body.setAttribute("data-view", selected);
