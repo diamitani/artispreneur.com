@@ -253,7 +253,7 @@ export function generateSplitSheetHtml(draft: SplitSheetDraft): string {
   <div class="header">
     <div>
       <div class="title">Musical Work & Master Split Sheet</div>
-      <div class="subtitle">Artispreneur Music Catalogue & Rights Register</div>
+      <div class="subtitle">Artispreneur | Unsigned ownership review draft</div>
     </div>
     <div class="doc-meta">
       <div>Ref ID: ${escapeHtml(draft.id)}</div>
@@ -271,9 +271,13 @@ export function generateSplitSheetHtml(draft: SplitSheetDraft): string {
     <div class="info-item"><strong>Governing Law:</strong> ${escapeHtml(draft.governing_jurisdiction)}</div>
   </div>
 
+  <div class="legal-notice"><strong>Unsigned review draft.</strong> These are declared details, not verified ownership, signatures, clearance or registration.
+    ${draft.validation.errors.length ? `<ul>${draft.validation.errors.map(error => `<li>${escapeHtml(error)}</li>`).join("")}</ul>` : "Both declared ownership totals equal 100%. Every party still needs to review and agree."}
+  </div>
+
   <h2>1. Underlying Composition / Publishing Ownership (Musical Work)</h2>
   <p style="font-size:11px; color:#4a5568; margin-bottom:8px;">
-    The writers, lyricists, and composers listed below agree that the ownership of the musical composition is partitioned as follows:
+    Proposed composition ownership for review by every listed writer, lyricist and composer:
   </p>
   <table>
     <thead>
@@ -308,7 +312,7 @@ export function generateSplitSheetHtml(draft: SplitSheetDraft): string {
         <td class="text-right">
           ${draft.validation.publishing_total.toFixed(2)}%
           <span class="badge ${draft.validation.is_publishing_valid ? "badge-valid" : "badge-warn"}">
-            ${draft.validation.is_publishing_valid ? "100.00% Valid" : "Incomplete"}
+            ${draft.validation.is_publishing_valid ? "Totals 100.00%" : "Incomplete"}
           </span>
         </td>
       </tr>
@@ -348,7 +352,7 @@ export function generateSplitSheetHtml(draft: SplitSheetDraft): string {
         <td class="text-right">
           ${draft.validation.master_total.toFixed(2)}%
           <span class="badge ${draft.validation.is_master_valid ? "badge-valid" : "badge-warn"}">
-            ${draft.validation.is_master_valid ? "100.00% Valid" : "Incomplete"}
+            ${draft.validation.is_master_valid ? "Totals 100.00%" : "Incomplete"}
           </span>
         </td>
         <td></td>
@@ -385,7 +389,7 @@ export function generateSplitSheetHtml(draft: SplitSheetDraft): string {
   }
 
   <div class="legal-notice">
-    <strong>Agreement & Warranty:</strong> Each party warrants that their contribution is original, contains no uncleared samples or infringements, and confirms the percentages declared herein accurately reflect their agreement. This is an unsigned review draft unless signatures have been recorded. Numerical totals do not verify ownership, sample clearance, authority or agreement.
+    <strong>Review required:</strong> Before signing, each party should confirm their contribution, sample clearances, authority and declared percentages. This unsigned review draft does not record signatures or prove agreement. Arrange signatures separately after review. Numerical totals do not verify ownership, clearance or registration.
   </div>
 
   <h2>Signatures & Execution</h2>
