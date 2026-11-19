@@ -126,14 +126,14 @@ export default function CatalogClient({
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              Artispreneur Music Catalogue
+              Your music catalog
             </h1>
             <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">
               {totalTracks} Tracks
             </span>
           </div>
           <p className="mt-1 text-sm text-ink-soft">
-            Secure master audio vault with AI metadata extraction, rights clearance, and dual view controls.
+            Your recordings, audio and metadata in one place. Review missing details before release or registration.
           </p>
         </div>
 

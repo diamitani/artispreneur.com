@@ -159,7 +159,7 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
   );
 
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] min-h-0 flex-col">
+    <div className="flex h-[calc(100dvh-7rem)] min-h-0 flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-line bg-bg px-4 py-2 text-xs sm:px-5">
         <span className="font-semibold text-ink">Starter prompts</span>
         <div className="flex rounded-ap border border-line p-0.5" role="group" aria-label="Prompt audience">
