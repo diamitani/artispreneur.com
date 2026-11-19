@@ -5,9 +5,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
+  AddressBook,
   Bell,
   CaretDown,
+  Chats,
   FileText,
+  Files,
   Fire,
   FolderOpen,
   House,
@@ -15,6 +18,7 @@ import {
   GearSix,
   GraduationCap,
   List,
+  MagnifyingGlass,
   PencilSimple,
   Robot,
   Sidebar as SidebarIcon,
@@ -23,6 +27,7 @@ import {
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { SignOutButton } from "@/components/auth/SignOutButton";
+import { CommandPalette } from "@/components/dashboard/CommandPalette";
 
 /* One icon family (Phosphor) across the whole console. */
 
@@ -81,6 +86,40 @@ const SECONDARY: NavItem[] = [
     label: "Settings",
     icon: GearSix,
     match: (p) => p.startsWith("/app/settings") || p.startsWith("/app/connections"),
+  },
+];
+
+/**
+ * Workspace (2026-11-18 redesign, merged into main's five-door IA): agent
+ * thread history + CRM / Files / Contracts. Rendered as its own labeled
+ * group after PRIMARY because main's PRIMARY is a fixed five-door set.
+ * FLAG: the group label duplicates main's "Workspace" door (/app/workspace);
+ * kept verbatim per J-AR1 BOTH — rename is a product call for the next stage.
+ */
+const WORKSPACE: NavItem[] = [
+  {
+    href: "/app/threads",
+    label: "Threads",
+    icon: Chats,
+    match: (p) => p.startsWith("/app/threads"),
+  },
+  {
+    href: "/app/crm",
+    label: "CRM",
+    icon: AddressBook,
+    match: (p) => p.startsWith("/app/crm"),
+  },
+  {
+    href: "/app/files",
+    label: "Files",
+    icon: Files,
+    match: (p) => p.startsWith("/app/files"),
+  },
+  {
+    href: "/app/contracts",
+    label: "Contracts",
+    icon: FileText,
+    match: (p) => p.startsWith("/app/contracts"),
   },
 ];
 
@@ -307,6 +346,18 @@ function SidebarBody({
               <NavItemRow key={item.href} item={item} collapsed={collapsed} onNavigate={onNavigate} />
             ))}
           </ul>
+          <div>
+            {!collapsed && (
+              <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-ink-faint">
+                Workspace
+              </p>
+            )}
+            <ul className={cn("space-y-0.5", !collapsed && "mt-2")}>
+              {WORKSPACE.map((item) => (
+                <NavItemRow key={item.href} item={item} collapsed={collapsed} onNavigate={onNavigate} />
+              ))}
+            </ul>
+          </div>
           {!collapsed && <RecentOutputs onNavigate={onNavigate} />}
         </nav>
       </div>
@@ -348,7 +399,7 @@ export function ConsoleSidebar({
     <aside
       className={cn(
         "fixed inset-y-0 left-0 z-40 hidden bg-muted transition-[width] duration-200 lg:block",
-        collapsed ? "w-[76px]" : "w-72",
+        collapsed ? "w-[var(--ap-rail-w)]" : "w-[var(--ap-sidebar-w)]",
       )}
     >
       <SidebarBody collapsed={collapsed} email={email} />
@@ -360,7 +411,7 @@ export function MobileConsoleNav({ email }: { email?: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-bg/95 px-4 backdrop-blur lg:hidden">
+      <div className="sticky top-0 z-30 flex h-[var(--ap-topbar-h)] items-center justify-between border-b border-line bg-bg/95 px-4 backdrop-blur lg:hidden">
         <BrandMark collapsed={false} />
         <button
           type="button"
@@ -378,7 +429,7 @@ export function MobileConsoleNav({ email }: { email?: string }) {
             onClick={() => setOpen(false)}
             aria-hidden
           />
-          <aside className="absolute left-0 top-0 h-full w-72 border-r border-line bg-elevated shadow-ap">
+          <aside className="absolute left-0 top-0 h-full w-[var(--ap-sidebar-w)] border-r border-line bg-elevated shadow-ap">
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -407,8 +458,26 @@ export function ConsoleTopBar({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  // Cmd-K / Ctrl-K opens the command palette from anywhere in the console.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const title = (() => {
     if (pathname === "/app") return "Home";
+    if (pathname.startsWith("/app/threads")) return "Threads";
+    if (pathname.startsWith("/app/crm")) return "CRM";
+    if (pathname.startsWith("/app/files")) return "Files";
+    if (pathname.startsWith("/app/contracts")) return "Contracts";
     if (pathname.startsWith("/app/desks")) return "Agents";
     if (pathname.startsWith("/app/projects")) return "Living Projects";
     if (pathname.startsWith("/app/overview")) return "Workspace";
@@ -426,7 +495,7 @@ export function ConsoleTopBar({
   })();
 
   return (
-    <div className="sticky top-0 z-30 hidden h-14 items-center gap-2 border-b border-line bg-bg/95 px-4 backdrop-blur lg:flex">
+    <div className="sticky top-0 z-30 hidden h-[var(--ap-topbar-h)] items-center gap-2 border-b border-line bg-bg/95 px-4 backdrop-blur lg:flex">
       <button
         type="button"
         onClick={onToggle}
@@ -474,6 +543,19 @@ export function ConsoleTopBar({
       <div className="ml-auto flex items-center gap-2">
         <button
           type="button"
+          onClick={() => setPaletteOpen(true)}
+          title="Search (Cmd-K)"
+          aria-label="Search and navigate"
+          className="hidden items-center gap-2 rounded-ap border border-line bg-elevated px-3 py-1.5 text-sm text-ink-soft transition hover:bg-muted hover:text-ink sm:flex"
+        >
+          <MagnifyingGlass className="h-4 w-4" aria-hidden />
+          Search
+          <kbd className="rounded border border-line bg-muted px-1.5 py-0.5 text-[11px] font-medium">
+            ⌘K
+          </kbd>
+        </button>
+        <button
+          type="button"
           title="Notifications"
           aria-label="Notifications"
           className="relative rounded-ap p-2 text-ink-soft transition hover:bg-muted hover:text-ink"
@@ -490,6 +572,7 @@ export function ConsoleTopBar({
           {(email?.[0] ?? "A").toUpperCase()}
         </Link>
       </div>
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 }

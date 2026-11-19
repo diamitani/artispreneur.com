@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Buildings,
   CheckCircle,
+  Clock,
   Compass,
   Disc,
   Lightning,
@@ -16,7 +17,8 @@ import {
   VinylRecord,
 } from "@phosphor-icons/react/dist/ssr";
 import { TAGLINE, getCourses } from "@/lib/content";
-import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS } from "@/lib/products";
+import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS, PRO_PRICE_CENTS } from "@/lib/products";
+import { INTEGRATIONS } from "@/lib/integrations";
 import { formatPrice } from "@/components/billing/format";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import { getSkills } from "@/lib/skills/catalog";
@@ -102,6 +104,7 @@ export default function MarketingHome() {
   const skillCount = skills.length;
   const courseCount = getCourses().length;
   const allAccess = formatPrice(ALL_ACCESS_PRICE_CENTS);
+  const pro = formatPrice(PRO_PRICE_CENTS);
   const label = formatPrice(LABEL_PRICE_CENTS);
 
   const previewSkills = skills.map((s) => ({
@@ -520,10 +523,68 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 12. Objection-Crushing FAQ Accordion */}
+      {/* 12. Where Artispreneur lives — integrations & launch */}
+      <section className="border-t border-line bg-white py-20 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="ap-eyebrow">Use it where you already work</p>
+            <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">
+              Artispreneur lives inside ChatGPT and Claude.
+            </h2>
+            <p className="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
+              Add Artispreneur to the AI app you already use. Free, no
+              Artispreneur account needed.
+            </p>
+          </div>
+
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {INTEGRATIONS.map((integration) => (
+              <article
+                key={integration.id}
+                className="flex flex-col justify-between rounded-[20px] border border-line bg-muted/35 p-7"
+              >
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-ink">
+                    {integration.status === "live" ? (
+                      <CheckCircle className="h-3.5 w-3.5 text-success" weight="fill" />
+                    ) : (
+                      <Clock className="h-3.5 w-3.5 text-gold-ink" weight="fill" />
+                    )}
+                    {integration.statusLabel}
+                  </span>
+                  <h3 className="mt-4 font-display text-2xl font-bold text-ink">
+                    {integration.name}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                    {integration.body}
+                  </p>
+                </div>
+                {integration.href ? (
+                  <Link
+                    href={integration.href}
+                    className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline"
+                  >
+                    {integration.hrefLabel} <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                ) : null}
+              </article>
+            ))}
+          </div>
+
+          <p className="mt-8 text-center text-sm text-ink-soft">
+            Setup steps for every app on the{" "}
+            <Link href="/developers" className="font-semibold text-brand hover:underline">
+              developers page
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
+
+      {/* 13. Objection-Crushing FAQ Accordion */}
       <LandingFaqAccordion />
 
-      {/* 13. Closing Conversion Block */}
+      {/* 14. Closing Conversion Block */}
       <section className="border-t border-line bg-parchment py-20 lg:py-24">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
           <p className="ap-eyebrow">{TAGLINE}</p>
@@ -531,7 +592,7 @@ export default function MarketingHome() {
             Build a music business that works as hard as you do.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg">
-            Start free with your artist record and guided setup. Upgrade to All-Access ({allAccess}/mo) or Label ({label}/mo per artist) whenever your roster grows.
+            Start free with your artist record and guided setup. Upgrade to All-Access ({allAccess}/mo), Pro ({pro}/mo), or Label ({label}/mo per artist) whenever your roster grows.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
@@ -550,7 +611,7 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 14. Sticky Scroll Conversion Bar */}
+      {/* 15. Sticky Scroll Conversion Bar */}
       <StickyConversionBar />
     </div>
   );

@@ -58,7 +58,7 @@ export function ConsoleShell({
       <div
         className={cn(
           ready && "transition-[padding] duration-200",
-          collapsed ? "lg:pl-[76px]" : "lg:pl-72",
+          collapsed ? "lg:pl-[var(--ap-rail-w)]" : "lg:pl-[var(--ap-sidebar-w)]",
         )}
       >
         <MobileConsoleNav email={email} />
@@ -66,7 +66,7 @@ export function ConsoleShell({
         <div className="lg:p-3 lg:pl-0">
           <div className="min-h-screen overflow-hidden bg-bg lg:min-h-[calc(100dvh-1.5rem)] lg:rounded-xl lg:border lg:border-line lg:shadow-ap">
             <ConsoleTopBar collapsed={collapsed} onToggle={toggle} email={email} />
-            <main id="main-content" className="min-h-[calc(100dvh-3.5rem)]">{children}</main>
+            <main id="main-content" className="min-h-[calc(100dvh-var(--ap-topbar-h))]">{children}</main>
           </div>
         </div>
       </div>
