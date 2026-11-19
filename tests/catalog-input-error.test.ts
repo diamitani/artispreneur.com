@@ -46,3 +46,8 @@ test("switching catalog tracks stops and clears the previous recording before fe
  assert.ok(source.indexOf('previousAudio?.pause()')<source.indexOf('async function loadAudio'));
  assert.match(source,/previousAudio\?\.removeAttribute\("src"\)/);assert.match(source,/setAudioSrc\(null\)/);assert.match(source,/setDuration\(0\)/);assert.match(source,/onError=/);
 });
+
+test("metadata-only catalog tracks cannot start a nonexistent audio player",async()=>{
+ const {readFileSync}=await import("node:fs");const modal=readFileSync("components/catalog/TrackPageViewModal.tsx","utf8"),client=readFileSync("components/catalog/CatalogClient.tsx","utf8");
+ assert.match(modal,/disabled=\{!track.audio_file_url\}/);assert.match(modal,/No audio uploaded/);assert.match(client,/if \(!track.audio_file_url\) return/);
+});

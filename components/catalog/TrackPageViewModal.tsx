@@ -257,9 +257,10 @@ export default function TrackPageViewModal({
         <div className="flex shrink-0 items-center justify-between border-b border-line bg-card/60 px-6 py-4">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => onPlayTrack && onPlayTrack(track)}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white shadow-md transition hover:bg-brand-deep"
-              title={isPlaying ? "Pause Track" : "Play Track"}
+              onClick={() => track.audio_file_url && onPlayTrack && onPlayTrack(track)}
+              disabled={!track.audio_file_url}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white shadow-md transition hover:bg-brand-deep disabled:opacity-40 disabled:cursor-not-allowed"
+              title={!track.audio_file_url ? "No audio uploaded" : isPlaying ? "Pause Track" : "Play Track"}
             >
               {isPlaying ? <Pause className="h-4 w-4" weight="fill" /> : <Play className="h-4 w-4 ml-0.5" weight="fill" />}
             </button>

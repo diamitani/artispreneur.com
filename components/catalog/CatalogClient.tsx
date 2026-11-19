@@ -48,6 +48,7 @@ export default function CatalogClient({
   const [pageViewTrack, setPageViewTrack] = useState<CatalogTrack | null>(null);
 
   const handlePlayTrack = (track: CatalogTrack) => {
+    if (!track.audio_file_url) return;
     if (playingTrack?.id === track.id) {
       setPlayingTrack(null);
     } else {
