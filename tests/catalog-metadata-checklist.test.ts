@@ -40,3 +40,10 @@ test("audio catalog writes do not save inferred genre or clearance as facts",()=
   assert.doesNotMatch(source,/primary_genre:.*aiEval/);assert.match(source,/rights: \{status: "unverified"\}/);
  }
 });
+
+test("legacy malformed ownership data does not crash a metadata save or earn completeness points",()=>{
+ for(const invalid of [{artist:100},[null],[{total_composition_share_percent:100}]]){
+  const result=catalogMetadataChecklist({title:"QA",artist:"QA Artist",hasAudio:false,publishing:invalid as any,master:[]});
+  assert.equal(result.validation.is_complete,false);assert.equal(result.completeness,15);assert.match(result.recommendations.join(" "),/Existing split details need review/);
+ }
+});
