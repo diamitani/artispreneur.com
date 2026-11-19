@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import {publishingSplitInput,masterSplitInput,trackAgreementInput} from "@/lib/catana/split-input";
 import {
   createServiceClient,
   getRequestUser,
@@ -31,9 +32,9 @@ const UpdateTrackSchema = z.object({
   frequency: z.number().nullable().optional(),
   style: z.string().max(100).nullable().optional(),
   release_platforms: z.record(z.string(), z.string()).optional(),
-  publishing_splits: z.array(z.any()).optional(),
-  master_splits: z.array(z.any()).optional(),
-  agreements: z.array(z.any()).optional(),
+  publishing_splits: z.array(publishingSplitInput).max(100).optional(),
+  master_splits: z.array(masterSplitInput).max(100).optional(),
+  agreements: z.array(trackAgreementInput).max(100).optional(),
   splits: z
     .array(
       z.object({

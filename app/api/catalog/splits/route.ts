@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import {publishingSplitInput,masterSplitInput,trackAgreementInput} from "@/lib/catana/split-input";
 import {
   createServiceClient,
   getRequestUser,
@@ -20,59 +21,9 @@ export const runtime = "nodejs";
 const SplitSchema = z.object({
   track_id: z.string().uuid("Valid track ID is required"),
   governing_jurisdiction: z.string().default("Not supplied"),
-  publishing_splits: z.array(
-    z.object({
-      id: z.string().optional(),
-      contributor_name: z.string().min(1, "Contributor name required"),
-      legal_name: z.string().optional(),
-      email: z.string().email().optional().or(z.literal("")),
-      role: z.string().default("Songwriter"),
-      writer_share_percent: z.number().min(0).max(100),
-      publisher_share_percent: z.number().min(0).max(100),
-      total_composition_share_percent: z.number().min(0).max(100),
-      pro_affiliation: z.string().optional(),
-      pro_cae_ipi: z.string().optional(),
-      publisher_name: z.string().optional(),
-      publisher_ipi: z.string().optional(),
-      status: z.enum(["draft", "pending_signature", "signed", "rejected"]).optional(),
-    })
-  ),
-  master_splits: z.array(
-    z.object({
-      id: z.string().optional(),
-      contributor_name: z.string().min(1, "Contributor name required"),
-      legal_name: z.string().optional(),
-      email: z.string().email().optional().or(z.literal("")),
-      role: z.string().default("Primary Artist"),
-      ownership_percent: z.number().min(0).max(100),
-      revenue_share_percent: z.number().min(0).max(100),
-      label_or_master_owner: z.string().optional(),
-      recoupment_terms: z.string().optional(),
-      status: z.enum(["draft", "pending_signature", "signed", "rejected"]).optional(),
-    })
-  ),
-  agreements: z
-    .array(
-      z.object({
-        id: z.string(),
-        agreement_type: z.enum([
-          "production",
-          "work_for_hire",
-          "songwriter",
-          "label",
-          "split_sheet",
-          "sample_clearance",
-          "featured_artist_release",
-        ]),
-        title: z.string(),
-        parties: z.array(z.string()),
-        effective_date: z.string().optional(),
-        status: z.enum(["draft", "pending_review", "signed", "active"]),
-        file_url: z.string().optional(),
-        notes: z.string().optional(),
-      })
-    )
-    .optional(),
+  publishing_splits: z.array(publishingSplitInput).max(100),
+  master_splits: z.array(masterSplitInput).max(100),
+  agreements: z.array(trackAgreementInput).max(100).optional(),
 });
 
 export async function GET(req: NextRequest) {
