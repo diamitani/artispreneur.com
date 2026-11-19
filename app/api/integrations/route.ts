@@ -1,3 +1,4 @@
+import { preferredAccountsByToolkit } from "@/lib/integrations/connection-status";
 import { NextResponse } from "next/server";
 import { getRequestUser } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
@@ -45,7 +46,7 @@ export async function GET() {
     return NextResponse.json({configured: result.configured, error: "App connection status could not be checked. Please try again."}, {status: 502});
   }
   const accounts = result.accounts;
-  const bySlug = new Map(accounts.map((a) => [a.toolkit_slug, a]));
+  const bySlug = preferredAccountsByToolkit(accounts);
 
   const toolkits = CURATED_TOOLKITS.map((t) => {
     const account = bySlug.get(t.slug) ?? null;

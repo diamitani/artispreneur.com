@@ -1,3 +1,4 @@
+import { preferredAccountsByToolkit } from "@/lib/integrations/connection-status";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createServerAuthClient, createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
@@ -104,7 +105,7 @@ export default async function ConnectionsPage({
     .filter((a) => a.toolkit_slug && !CURATED_SLUGS.has(a.toolkit_slug.toLowerCase()))
     .map((a) => ({ slug: a.toolkit_slug, accountId: a.id, status: a.status }));
 
-  const bySlug = new Map(accounts.map((a) => [a.toolkit_slug, a]));
+  const bySlug = preferredAccountsByToolkit(accounts);
   const toolkits = CURATED_TOOLKITS.map((t) => {
     const account = bySlug.get(t.slug) ?? null;
     return {

@@ -137,7 +137,7 @@ test("a failed connection lookup is not reported as a verified empty account lis
  process.env.COMPOSIO_API_KEY="test-key";const previous=globalThis.fetch;
  globalThis.fetch=(async()=>new Response("unavailable",{status:503})) as typeof fetch;
  try{const result=await listConnectedAccounts(UID);assert.ok(result.configured);if(result.configured)assert.ok(result.error);}finally{globalThis.fetch=previous;delete process.env.COMPOSIO_API_KEY;}
- const {readFileSync}=await import("node:fs");const ui=readFileSync("components/integrations/ConnectionsClient.tsx","utf8");assert.match(ui,/if \(active\) setNotice/);assert.match(ui,/status.toUpperCase\(\) === "ACTIVE"/);
+ const {readFileSync}=await import("node:fs");const ui=readFileSync("components/integrations/ConnectionsClient.tsx","utf8");assert.match(ui,/if \(active\) setNotice/);assert.match(ui,/isActiveConnection\(account.status\)/);
 });
 
 test("refreshed connection cards retain the account id and status needed to manage them",async()=>{

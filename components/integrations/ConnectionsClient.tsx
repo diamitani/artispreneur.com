@@ -1,5 +1,7 @@
 "use client";
 
+import { connectionStatusLabel, isActiveConnection } from "@/lib/integrations/connection-status";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -120,7 +122,7 @@ export function ConnectionsClient({
   useEffect(() => {
     if (!justConnected) return;
     refresh().then((data) => {
-      const active = data?.connected_accounts?.some(account => account.toolkit_slug === justConnected && account.status.toUpperCase() === "ACTIVE");
+      const active = data?.connected_accounts?.some(account => account.toolkit_slug.toLowerCase() === justConnected.toLowerCase() && isActiveConnection(account.status));
       const match = initialToolkits.find((t) => t.slug === justConnected);
       if (active) setNotice(`Connected to ${match ? match.name : prettySlug(justConnected)}. Review the available actions before using it.`);
       else if (data) setError("Sign-in returned, but an active connection has not been confirmed. Check the app status before trying again.");
@@ -188,7 +190,7 @@ export function ConnectionsClient({
     }
   }
 
-  const connectedCount = toolkits.filter((t) => t.connected).length + otherApps.length;
+  const connectedCount = toolkits.filter((t) => t.connected && isActiveConnection(t.status)).length + otherApps.filter((a) => isActiveConnection(a.status)).length;
   const pending = activity.filter((a) => a.status === "pending");
   const history = activity.filter((a) => a.status !== "pending");
 
@@ -273,7 +275,7 @@ export function ConnectionsClient({
                   <h3 className="font-display text-lg leading-tight">{t.name}</h3>
                   {t.connected && (
                     <p className="text-xs font-semibold uppercase tracking-wider text-brand">
-                      Connected{t.status ? ` · ${t.status.toLowerCase()}` : ""}
+                      {connectionStatusLabel(t.status)}
                     </p>
                   )}
                 </div>
@@ -282,7 +284,7 @@ export function ConnectionsClient({
               <div className="mt-4 border-t border-line pt-4">
                 {t.connected ? (
                   <div className="flex flex-wrap items-center gap-4">
-                    {t.status && t.status.toUpperCase() !== "ACTIVE" && (
+                    {!isActiveConnection(t.status) && (
                       <button
                         type="button"
                         disabled={busy}
@@ -328,7 +330,7 @@ export function ConnectionsClient({
             {otherApps.map((a) => (
               <li key={a.accountId} className="flex items-center gap-3 px-4 py-3 text-sm">
                 <span className="min-w-0 flex-1 font-semibold text-ink">{prettySlug(a.slug)}</span>
-                <span className="text-xs uppercase tracking-wider text-brand">{a.status.toLowerCase()}</span>
+                <span className="text-xs uppercase tracking-wider text-brand">{connectionStatusLabel(a.status)}</span>
                 <button
                   type="button"
                   disabled={busySlug === a.slug}
