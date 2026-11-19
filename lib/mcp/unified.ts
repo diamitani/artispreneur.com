@@ -112,7 +112,7 @@ export const RENDER_TOOLS = [
   ),
 ];
 
-/** All 17 tools, in group order: 9 public, 6 account, 2 render. */
+/** All 18 tools, in group order: 10 public, 6 account, 2 render. */
 export const UNIFIED_TOOLS = [...PUBLIC_TOOLS, ...ACCOUNT_TOOLS, ...RENDER_TOOLS];
 export const UNIFIED_TOOL_NAMES = UNIFIED_TOOLS.map((t) => t.name);
 

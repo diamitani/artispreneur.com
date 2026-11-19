@@ -39,10 +39,10 @@ type ToolDef = { name: string; title?: string; description: string; inputSchema:
 
 const ORIGIN = "https://www.artispreneur.com";
 const SANDBOX_DOMAIN = "https://web-sandbox.oaiusercontent.com";
-const PUBLIC_NAMES = ["get_pricing", "check_release_readiness", "list_desks", "list_skills", "get_skill", "get_desk_prompt", "plan_release", "find_skills", "get_epk_outline"];
+const PUBLIC_NAMES = ["get_pricing", "check_release_readiness", "list_desks", "list_skills", "get_skill", "get_desk_prompt", "plan_release", "find_skills", "get_epk_outline", "royalty_projection_calculator"];
 const ACCOUNT_NAMES = ["whoami", "search_directory", "list_contacts", "add_contact", "list_catalog", "list_deliverables"];
 const RENDER_NAMES = ["render_release_checklist", "render_epk_outline"];
-const ALL_17 = [...PUBLIC_NAMES, ...ACCOUNT_NAMES, ...RENDER_NAMES];
+const ALL_18 = [...PUBLIC_NAMES, ...ACCOUNT_NAMES, ...RENDER_NAMES];
 
 let nextId = 1;
 let callCount = 0;
@@ -58,12 +58,12 @@ async function call(method: string, params?: unknown, headers: Record<string, st
   return { status: res.status, headers: res.headers, body: (await res.json()) as any };
 }
 
-test("unified tools/list returns exactly 17 tools with per-tool auth, explicit annotations and output schemas", async () => {
+test("unified tools/list returns exactly 18 tools with per-tool auth, explicit annotations and output schemas", async () => {
   const { status, body } = await call("tools/list");
   assert.equal(status, 200);
   const listed = body.result.tools as ToolDef[];
-  assert.deepEqual(listed.map((t) => t.name), ALL_17);
-  assert.deepEqual((UNIFIED_TOOLS as unknown as ToolDef[]).map((t) => t.name), ALL_17);
+  assert.deepEqual(listed.map((t) => t.name), ALL_18);
+  assert.deepEqual((UNIFIED_TOOLS as unknown as ToolDef[]).map((t) => t.name), ALL_18);
   assert.deepEqual(listed, UNIFIED_TOOLS as unknown as ToolDef[]);
   const byName = new Map(listed.map((t) => [t.name, t]));
   for (const t of listed) {
