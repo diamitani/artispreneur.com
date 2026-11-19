@@ -199,7 +199,8 @@ async function runTests() {
 
   const fullResult = await evaluateCatanaTrack(fullTrackInput);
   assert(fullResult.completenessScorePercent >= 80, "Scores full track as high completeness (>=80%)", `Score: ${fullResult.completenessScorePercent}`);
-  assert(fullResult.isSyncReady === true, "Flags 100% pre-cleared track as Sync Ready");
+  assert(fullResult.isSyncReady === false, "Complete metadata and supplied signed flags do not prove clearance");
+  assert(fullResult.rightsStatus === "unverified", "Rights remain unverified without evidence");
   assert(fullResult.hasCopyrightRisk === false, "Recognizes clean 50/50 splits as low copyright risk");
 
   // Test 3.2: Deficient Track (Missing ISRC, splits sum != 100%, uncleared sample)

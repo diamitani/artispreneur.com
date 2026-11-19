@@ -980,7 +980,7 @@ export default function TrackPageViewModal({
 
                 <div className="rounded-ap border border-line bg-card p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">Sync Pre-Clearance</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">Licensing review</span>
                     {track.sync_ready ? (
                       <CheckCircle className="h-5 w-5 text-green-600" weight="fill" />
                     ) : (
@@ -991,7 +991,7 @@ export default function TrackPageViewModal({
                     {track.sync_ready ? "Marked sync-ready" : "Action Needed"}
                   </p>
                   <p className="mt-1 text-[11px] text-ink-soft">
-                    {track.sync_ready ? "Confirm rights and signed agreements before licensing" : "Publishing splits must equal 100%"}
+                    {track.sync_ready ? "Confirm rights and signed agreements before licensing" : "Confirm both rights pools, signed agreements and any sample clearances before licensing"}
                   </p>
                 </div>
               </div>
@@ -1003,7 +1003,7 @@ export default function TrackPageViewModal({
             <div className="space-y-4">
               <div className="rounded-ap border border-line bg-card p-5">
                 <h4 className="font-display text-xs font-bold uppercase tracking-wider text-ink">
-                  Supabase Vault Storage Footprint
+                  Audio vault storage
                 </h4>
                 <p className="mt-1 text-xs text-ink-soft">Stored securely in your private Artispreneur audio vault.</p>
 

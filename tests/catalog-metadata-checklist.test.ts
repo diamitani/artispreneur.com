@@ -20,3 +20,23 @@ test("routine catalog saving cannot invoke a model or manufacture a clearance fl
  assert.match(route,/updates.sync_ready = false/);assert.match(route,/updates.copyright_alert = null/);
  assert.match(route,/parsed.data.publishing_splits \?\?/);assert.match(route,/parsed.data.master_splits \?\?/);
 });
+
+test("catalog evaluation cannot promote model analysis or self-declared signatures into clearance",async()=>{
+ const priorTypeSafe=process.env.TYPESAFE_API_KEY,priorGateway=process.env.AI_GATEWAY_API_KEY;
+ delete process.env.TYPESAFE_API_KEY;delete process.env.AI_GATEWAY_API_KEY;
+ try {
+  const {evaluateCatanaTrack}=await import("../lib/catana/typesafe");
+  const result=await evaluateCatanaTrack({title:"QA",artist:"QA Artist",hasAudioFile:true,isrc:"USABC2600001",lyrics:"QA test lyrics supplied for the completeness checklist",bpm:120,musicalKey:"C",splits:[{name:"QA Artist",role:"Artist",publishing:100,master:100,signed:true}],status:"released"});
+  assert.equal(result.isSyncReady,false);assert.equal(result.rightsStatus,"unverified");assert.equal(result.primaryGenre,"");
+  assert.doesNotMatch(result.completenessTier,/Sync-Ready|Label-Grade/);assert.match(result.recommendations.join(" "),/not a registry search or rights clearance/);
+ } finally {
+  if(priorTypeSafe===undefined)delete process.env.TYPESAFE_API_KEY;else process.env.TYPESAFE_API_KEY=priorTypeSafe;
+  if(priorGateway===undefined)delete process.env.AI_GATEWAY_API_KEY;else process.env.AI_GATEWAY_API_KEY=priorGateway;
+ }
+});
+test("audio catalog writes do not save inferred genre or clearance as facts",()=>{
+ for(const path of ["lib/catana/finalize-upload.ts","lib/catana/ingest.ts"]){
+  const source=readFileSync(path,"utf8");assert.match(source,/sync_ready: false/);assert.match(source,/copyright_alert: null/);
+  assert.doesNotMatch(source,/primary_genre:.*aiEval/);assert.match(source,/rights: \{status: "unverified"\}/);
+ }
+});
