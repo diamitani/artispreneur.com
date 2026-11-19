@@ -121,7 +121,7 @@ export const IA_SECTIONS: IaSection[] = [
     owns: ["/app/agents", "/app/desks", "/app/rostr"],
     links: [
       { href: "/app/agents", label: "All agents", description: "Artie and your seven-agent team" },
-      { href: "/app/rostr", label: "Master ROSTR Console", description: "Autonomous Agent OS & POP 11-Artifact Engine" },
+      { href: "/app/rostr", label: "Artist tools", description: "Autonomous Agent OS & POP 11-Artifact Engine" },
       { href: "/app", label: "Ask Artie", description: "Chat with your main agent" },
       { href: "/app/desks", label: "Your AI team", description: "Manager, Publicist, Booking Agent and more" },
     ],
