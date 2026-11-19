@@ -13,23 +13,33 @@ export function InlinePricingSection({
   skillCount,
   courseCount,
   directoryLabel,
+  tone = "light",
 }: {
   allAccessPrice: string;
   labelPrice: string;
   skillCount: number;
   courseCount: number;
   directoryLabel: string;
+  /** "dark" renders the section as an espresso band (homepage). */
+  tone?: "light" | "dark";
 }) {
+  const dark = tone === "dark";
   const [focus, setFocus] = useState<"independent" | "enterprise">("independent");
 
   return (
-    <section id="pricing" className="scroll-mt-20 border-t border-line bg-white py-20 lg:py-24">
+    <section
+      id="pricing"
+      className={cn(
+        "scroll-mt-20 py-20 lg:py-24",
+        dark ? "hv-dark rounded-[32px] bg-[#24140c] mx-2 sm:mx-4" : "border-t border-line bg-white",
+      )}
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">
+          <h2 className={cn("font-display text-3xl font-bold leading-tight sm:text-5xl", dark ? "text-white" : "text-ink")}>
             Start free. Scale when your catalog grows.
           </h2>
-          <p className="mt-4 text-base text-ink-soft sm:text-lg">
+          <p className={cn("mt-4 text-base sm:text-lg", dark ? "text-white/70" : "text-ink-soft")}>
             Zero middleman fees on your royalties or bookings. Upgrade only when you want unlimited automation or multi-artist seats.
           </p>
 
@@ -231,7 +241,7 @@ export function InlinePricingSection({
           </article>
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-ink-soft">
+        <div className={cn("mt-8 flex flex-wrap items-center justify-center gap-6 text-xs font-medium", dark ? "text-white/75" : "text-ink-soft")}>
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck className="h-4 w-4 text-success" weight="fill" />
             100% master &amp; publishing ownership stays yours
@@ -240,7 +250,7 @@ export function InlinePricingSection({
             <ShieldCheck className="h-4 w-4 text-success" weight="fill" />
             Stripe PCI-compliant checkout
           </span>
-          <Link href="/pricing" className="font-bold text-brand hover:underline">
+          <Link href="/pricing" className={cn("font-bold hover:underline", dark ? "text-gold" : "text-brand")}>
             Full comparison &amp; Directory CSV export
           </Link>
         </div>
