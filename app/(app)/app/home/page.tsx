@@ -92,7 +92,7 @@ export default async function HomePage() {
 
   const view = buildHome(factsFromLibrary(library, hasRecord));
   const hq = buildHq({ contacts, actions, submissions });
-  const doneCount = view.foundation.filter((f) => f.done).length;
+  const doneCount = roadmap.doneCount;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
@@ -117,7 +117,7 @@ export default async function HomePage() {
       <ActivationPanel tier={tier} artistName={artistName} hasDeliverable={library.length > 0 || (songCount ?? 0) > 0} />
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <StatTile value={`${doneCount} of ${view.foundation.length}`} label="foundation steps done" />
+        <StatTile value={`${doneCount} of ${roadmap.total}`} label="roadmap milestones done" />
         <StatTile value={library.length} label="saved outputs" />
         <StatTile value={view.nextActions.length} label="next moves ready" />
       </div>
@@ -158,7 +158,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-ink-soft">
               <span className="font-display text-2xl font-bold text-ink">{songCount}</span>{" "}
-              {songCount === 1 ? "song" : "songs"} in your catalogue, with splits, files and an export ready when you need them.
+              {songCount === 1 ? "song" : "songs"} in your catalogue. Review each track for missing audio, splits and metadata, or export the details you have saved.
             </p>
             <Link
               href="/app/catalog/upload"
@@ -196,8 +196,9 @@ export default async function HomePage() {
           </ol>
         </Panel>
 
-        <Panel title="Your foundation" className="lg:col-span-2">
-          <ProgressBar value={view.wholeness * 100} label="Foundation complete" />
+        <Panel title="Your saved business materials" className="lg:col-span-2">
+          <p className="mb-3 text-sm text-ink-soft">Your profile and saved outputs, separate from the roadmap above. A saved document is not a completed registration or signed agreement.</p>
+          <ProgressBar value={view.wholeness * 100} label="Business materials saved" />
           <ul className="mt-4 space-y-2.5">
             {view.foundation.map((f) => (
               <li key={f.key} className="flex items-start gap-3 text-sm">

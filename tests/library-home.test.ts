@@ -68,3 +68,8 @@ test("source-backed readiness is shared by Home checklist", () => {
  const home=buildHome(factsFromLibrary(item ? [item] : [],true));
  assert.equal(home.foundation.find(f=>f.key==="epk")?.done,false);
 });
+
+test("dashboard milestone count matches its roadmap and labels saved materials separately",async()=>{
+ const {readFileSync}=await import("node:fs");const source=readFileSync("app/(app)/app/home/page.tsx","utf8");
+ assert.match(source,/const doneCount = roadmap.doneCount/);assert.match(source,/roadmap.total/);assert.match(source,/roadmap milestones done/);assert.match(source,/Your saved business materials/);assert.doesNotMatch(source,/with splits, files and an export ready/);
+});
