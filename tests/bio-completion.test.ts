@@ -17,6 +17,7 @@ test('copy-source boundary rejects invented values, accepts sparse input',()=>{
 });
 test('bio route uses compact tool and forces a visible conclusion',()=>{
  assert.equal(isBioCompletionRequest('Write my artist bio'),true);
+ assert.equal(isBioCompletionRequest('Write my bio'),true);
  assert.equal(isBioCompletionRequest('Create my EPK and artist bio'),false);
  const route=readFileSync('app/api/chat/route.ts','utf8');
  assert.match(route,/tools: bioCompletion \? bioTools/);

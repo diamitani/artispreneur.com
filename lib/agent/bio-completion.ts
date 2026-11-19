@@ -3,7 +3,7 @@ import {countBioWords} from './bio-lengths';
 
 export const bioFactsSchema=z.object({
  artistName:z.string().min(1).max(100),
- roles:z.string().max(120).optional(),
+ roles:z.string().max(120).describe("Artist roles copied literally, not inferred; e.g. songwriter and producer").optional(),
  city:z.string().max(100).optional(),
  genre:z.string().max(120).optional(),
  startedYear:z.string().regex(/^\d{4}$/).optional(),
@@ -37,4 +37,4 @@ export function buildSourceBoundBio(facts:BioFacts, userSource:string){
  return {error:null,content,title:`${name} | Artist bios`};
 }
 
-export function isBioCompletionRequest(text:string){return /\b(create-an-artist-bio|artist bio|artist bios|bio writer)\b/i.test(text)&&!(/\b(epk|press kit)\b/i.test(text));}
+export function isBioCompletionRequest(text:string){return (/\b(create-an-artist-bio|artist bio|artist bios|bio writer)\b/i.test(text)||/\b(write|create|draft|make|build)\b.{0,40}\bbios?\b/i.test(text))&&!(/\b(epk|press kit)\b/i.test(text));}

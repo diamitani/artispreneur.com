@@ -489,7 +489,8 @@ export function createBioDocumentTool(userSource: string, desk?: DeskSaveContext
       if (!built.content) return {saved:false,error:built.error};
       const doc = createDocumentTool(desk, gate, {costFree:true});
       const result = await doc.execute!({title:built.title!,content:built.content,type:"bio",skill:"create-an-artist-bio",format:"markdown"}, {toolCallId:"bio-source-bound",messages:[],context:{}});
-      return result;
+      if (result && typeof result === "object" && "item_id" in result && result.item_id) return {...result,saved:true};
+      return {...result,saved:false,error:"The bio draft was created, but no Library save was confirmed. Do not report it saved."};
     },
   });
 }
