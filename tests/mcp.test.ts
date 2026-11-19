@@ -36,8 +36,8 @@ function conforms(value: unknown, schema: any, path = "$"): string[] {
   if (t === "array" && schema.items) (value as unknown[]).forEach((v, i) => errs.push(...conforms(v, schema.items, `${path}[${i}]`)));
   return errs;
 }
-const ALL_TOOLS = ["get_pricing", "check_release_readiness", "list_desks", "list_skills", "get_skill", "get_desk_prompt", "plan_release", "find_skills", "get_epk_outline"];
-test("nine read-only tools, never account or execution tools", () => {
+const ALL_TOOLS = ["get_pricing", "check_release_readiness", "list_desks", "list_skills", "get_skill", "get_desk_prompt", "plan_release", "find_skills", "get_epk_outline", "royalty_projection_calculator"];
+test("ten read-only tools, never account or execution tools", () => {
   assert.deepEqual(PUBLIC_TOOLS.map((t) => t.name), ALL_TOOLS);
   for (const t of PUBLIC_TOOLS) assert.equal(t.annotations.readOnlyHint, true);
   for (const file of ["../lib/mcp/public.ts", "../lib/mcp/public-outcomes.ts", "../lib/epk/variants.ts"]) {
@@ -49,6 +49,7 @@ test("nine read-only tools, never account or execution tools", () => {
 test("every public tool keeps a descriptive title and full read-only annotations", async () => {
   const titles = Object.fromEntries(PUBLIC_TOOLS.map((t) => [t.name, (t as { title?: string }).title]));
   assert.deepEqual(titles, {
+    royalty_projection_calculator: "Model a royalty scenario",
     get_pricing: "Artispreneur pricing",
     check_release_readiness: "Check music release readiness",
     list_desks: "List artist desks",
@@ -67,7 +68,7 @@ test("every public tool keeps a descriptive title and full read-only annotations
   }
   const listed = (await (await handlePublicMcp(request(rpc("tools/list")))).json()).result.tools as { name: string; title?: string; annotations?: { title?: string } }[];
   const expected = new Map(PUBLIC_TOOLS.map((t) => [t.name, (t as { title?: string }).title]));
-  assert.equal(listed.length, 9);
+  assert.equal(listed.length, 10);
   for (const t of listed) {
     assert.equal(t.title, expected.get(t.name), t.name);
     assert.equal(t.annotations?.title, expected.get(t.name), t.name);
@@ -131,7 +132,7 @@ test("initialize, notification, ping, list and call are valid MCP JSON responses
   assert.equal(init.headers.get("mcp-session-id"), null);
   assert.equal((await handlePublicMcp(request({ jsonrpc: "2.0", method: "notifications/initialized" }))).status, 202);
   assert.deepEqual((await (await handlePublicMcp(request(rpc("ping")))).json()).result, {});
-  assert.equal((await (await handlePublicMcp(request(rpc("tools/list")))).json()).result.tools.length, 9);
+  assert.equal((await (await handlePublicMcp(request(rpc("tools/list")))).json()).result.tools.length, 10);
   const call = await (await handlePublicMcp(request(rpc("tools/call", { name: "get_skill", arguments: { slug: "create-an-epk" } })))).json();
   assert.equal(call.result.structuredContent.slug, "create-an-epk");
   assert.deepEqual(JSON.parse(call.result.content[0].text), call.result.structuredContent);
@@ -157,6 +158,7 @@ test("bounded rate guard returns 429 on a burst", async () => {
 });
 test("every successful tool result conforms to its declared outputSchema", () => {
   const samples: Record<string, unknown[]> = {
+    royalty_projection_calculator: [{ streams: ["master", "mechanical", "performance", "soundexchange"].map(id => ({id, monthlyUses: 1000, ratePerUse: 0.01, ownershipPercent: 50})), monthlyGrowthPercent: 10, months: 3 }],
     get_pricing: [{}],
     check_release_readiness: [{ master: "ready", artwork: "missing", metadata: "unknown", rights: "ready", distribution: "ready", promotion: "ready" }],
     list_desks: [{}],
@@ -334,4 +336,13 @@ test("developers page tells Claude to use the public MCP URL without sign-in, an
   const cursor = src.match(/name: "Cursor, Windsurf, Codex", steps: `([^`]+)`/)?.[1] ?? "";
   assert.match(cursor, /\$\{SITE\}\/mcp\/account/);
   assert.doesNotMatch(src, /name: "Claude and Claude Cowork", steps: `[^`]*paste \$\{SITE\}\/mcp\/account/);
+});
+
+test("canonical PRO skill aliases stay inside the public allowlist and remain instructions only", () => {
+ for (const [alias, slug] of Object.entries({ "pro-health-check": "royalty-readiness", "pro-membership-setup": "register-with-pro", "pro-track-registration": "register-tracks-with-pro", "unclaimed-royalty-recovery": "claim-tracks-with-pro" })) { const out=sc(callPublicTool("get_skill",{slug:alias})); assert.equal(out.slug,slug); assert.equal(out.execution,"instructions_only"); }
+});
+test("royalty calculator computes an actual scenario and rejects duplicate streams", () => {
+ const streams=["master","mechanical","performance","soundexchange"].map(id=>({id,monthlyUses:1000,ratePerUse:0.01,ownershipPercent:50}));
+ const a={streams,monthlyGrowthPercent:10,months:3};const p=sc(callPublicTool("royalty_projection_calculator",a));assert.ok(Math.abs(p.total-66.2)<1e-8);assert.equal(p.monthly[0].amount,20);assert.match(p.limitations,/not a royalty statement/);
+ streams[0].id="mechanical";assert.equal(callPublicTool("royalty_projection_calculator",a).isError,true);
 });
