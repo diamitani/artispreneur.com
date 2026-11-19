@@ -70,7 +70,9 @@ export async function GET(
       .createSignedUrl(storagePath, 3600);
 
     if (fallbackSigned?.signedUrl) {
-      return NextResponse.json({ signedUrl: fallbackSigned.signedUrl });
+      return req.nextUrl.searchParams.get("stream") === "1"
+        ? NextResponse.redirect(fallbackSigned.signedUrl)
+        : NextResponse.json({ signedUrl: fallbackSigned.signedUrl });
     }
 
     return NextResponse.json(
