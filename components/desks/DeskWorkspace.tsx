@@ -259,12 +259,17 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
           ) : null}
         </main>
 
-        {/* Chat stays mounted while hidden so a streaming reply isn't lost. */}
-        {wide ? (
-          <aside className={cn("w-[440px] shrink-0 border-l border-line", !chatOpen && "hidden")}>{chatPanel}</aside>
-        ) : (
-          <div className={cn("min-h-0 min-w-0 flex-1", effectiveView !== "chat" && "hidden")}>{chatPanel}</div>
-        )}
+        {/* One stable host across breakpoints preserves the live chat and unsent text. */}
+        <aside
+          aria-label="Agent chat"
+          className={cn(
+            "min-h-0 min-w-0",
+            wide ? "w-[440px] shrink-0 border-l border-line" : "flex-1",
+            (wide ? !chatOpen : effectiveView !== "chat") && "hidden",
+          )}
+        >
+          {chatPanel}
+        </aside>
       </div>
 
       {editing && (

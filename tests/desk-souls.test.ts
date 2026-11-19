@@ -73,3 +73,11 @@ test("agents carry role names, soul files are named per agent, ids are unchanged
   assert.equal(agentDisplayName("Glass Hours PR", "press"), "Glass Hours PR");
   assert.equal(agentDisplayName("Press Team", "custom"), "Press Team");
 });
+
+
+test("chat has one stable host across mobile and desktop instead of remounting its runtime",()=>{
+ const workspace=readFileSync("components/desks/DeskWorkspace.tsx","utf8");
+ assert.equal((workspace.match(/\{chatPanel\}/g)??[]).length,1);
+ assert.match(workspace,/aria-label="Agent chat"/);
+ assert.match(workspace,/wide \? "w-\[440px\] shrink-0 border-l border-line" : "flex-1"/);
+});
