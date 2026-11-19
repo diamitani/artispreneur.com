@@ -52,7 +52,7 @@ const SAMPLE_PROMPTS: Array<{ label: string; prompt: string; track: TrackMode }>
   },
   {
     label: "Set up label roster",
-    prompt: "Manage 6 roster artists with isolated workspaces and royalty checks",
+    prompt: "Manage 6 roster artists with artist records and royalty checklists",
     track: "enterprise",
   },
 ];
@@ -219,7 +219,7 @@ export function HeroCommandConsole({
                 </span>
               </div>
               <span className="rounded-full border border-line bg-white px-2.5 py-0.5 text-[11px] font-medium text-ink-faint">
-                ROSTR Runtime Ready
+                Your artist tools are ready
               </span>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-ink">{result.summary}</p>
@@ -237,7 +237,7 @@ export function HeroCommandConsole({
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-1">
               <p className="text-[11px] text-ink-faint">
-                Syncs with {result.recommendedApps.join(", ")} via Composio
+                Recommended apps: {result.recommendedApps.join(", ")}. Review the connection before use.
               </p>
               <div className="flex items-center gap-2">
                 <Link
@@ -392,7 +392,7 @@ export function HeroCommandConsole({
                     </p>
                     <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand">
                       <Lightning className="h-3.5 w-3.5" weight="fill" />
-                      Human-gated
+                      You approve
                     </span>
                   </div>
 
@@ -432,7 +432,7 @@ export function HeroCommandConsole({
                     Connect your apps. Approve before sending.
                   </span>
                   <Link href="/app/rostr" className="text-xs font-bold text-brand hover:underline">
-                    Open Console
+                    Open your workspace
                   </Link>
                 </div>
               </div>

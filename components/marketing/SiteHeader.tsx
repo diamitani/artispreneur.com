@@ -57,18 +57,18 @@ export function SiteHeader() {
   useEffect(() => setMenuOpen(false), [pathname]);
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-50 border-b transition-colors duration-200",
-        scrolled || menuOpen
-          ? "border-line bg-white/95 backdrop-blur-md"
-          : "border-transparent bg-white/85 backdrop-blur-sm",
-      )}
-    >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <BrandLockup size={34} />
+    <header className="sticky top-0 z-50 px-2 pt-3 sm:px-4">
+      <div
+        className={cn(
+          "mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 rounded-full border bg-elevated pl-3 pr-1.5 transition-shadow sm:gap-4 duration-200 sm:pl-5",
+          scrolled || menuOpen
+            ? "border-line shadow-ap-lg"
+            : "border-line shadow-ap",
+        )}
+      >
+        <BrandLockup size={30} className="[&>span]:text-[1.15rem] min-[400px]:[&>span]:text-[1.35rem]" />
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
           {PRIMARY_NAV.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
@@ -87,7 +87,7 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1 sm:gap-2">
           <Link
             href={signedIn ? "/app/home" : "/login"}
             className="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-ink md:inline-flex"
@@ -96,15 +96,15 @@ export function SiteHeader() {
           </Link>
           <Link
             href="/solutions#enterprise"
-            className="hidden whitespace-nowrap rounded-full border border-line bg-muted/60 px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink/30 hover:bg-muted sm:inline-flex"
+            className="hidden whitespace-nowrap rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink/30 hover:bg-muted sm:inline-flex"
           >
             Enterprise
           </Link>
           <Link
             href={signedIn ? "/app/rostr" : "/intake"}
-            className="inline-flex h-10 items-center whitespace-nowrap rounded-full bg-brand px-5 text-sm font-semibold text-white shadow-ap transition-all hover:bg-brand-deep active:scale-[0.98]"
+            className="inline-flex h-10 items-center whitespace-nowrap rounded-full bg-brand px-4 text-sm sm:h-11 sm:px-5 font-semibold text-white shadow-ap transition-all hover:bg-brand-deep active:scale-[0.98]"
           >
-            {signedIn ? "Open ROSTR" : "Get started"}
+            {signedIn ? "Open your workspace" : "Get started"}
           </Link>
           <button
             type="button"
@@ -122,7 +122,7 @@ export function SiteHeader() {
       {menuOpen && (
         <nav
           id="mobile-primary-navigation"
-          className="border-t border-line bg-white px-4 pb-6 pt-3 lg:hidden"
+          className="mx-auto mt-2 max-w-6xl rounded-3xl border border-line bg-elevated px-5 pb-5 pt-2 shadow-ap-lg lg:hidden"
           aria-label="Mobile primary"
         >
           <ul className="mx-auto grid max-w-7xl divide-y divide-line">

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import TrackBeacon from "@/components/TrackBeacon";
@@ -9,18 +9,18 @@ import { PostHogProvider } from "@/lib/analytics/posthog-provider";
 import "./globals.css";
 
 /* Artispreneur Design System: Playfair Display for prestige brand headings, Plus Jakarta Sans for crisp modern UI. */
-const sans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
+const sans = localFont({
+  src: [{ path: "./fonts/PlusJakartaSans-variable.ttf", weight: "200 800", style: "normal" }],
   variable: "--font-sans",
-  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
-const display = Playfair_Display({
-  subsets: ["latin"],
+const display = localFont({
+  src: [
+    { path: "./fonts/PlayfairDisplay-variable.ttf", weight: "400 900", style: "normal" },
+    { path: "./fonts/PlayfairDisplay-italic-variable.ttf", weight: "400 900", style: "italic" },
+  ],
   variable: "--font-display",
-  weight: ["500", "600", "700", "800"],
-  style: ["normal", "italic"],
   display: "swap",
 });
 
