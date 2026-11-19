@@ -75,11 +75,11 @@ export default function TrackPageViewModal({
   const [editGenre, setEditGenre] = useState(track?.primary_genre || "");
   const [editStatus, setEditStatus] = useState(track?.status || "draft");
 
-  const [pubSplits, setPubSplits] = useState<any[]>(metadata.publishing_splits || []);
-  const [masterSplits, setMasterSplits] = useState<any[]>(metadata.master_splits || []);
+  const [pubSplits, setPubSplits] = useState<any[]>(Array.isArray(metadata.publishing_splits) ? metadata.publishing_splits : []);
+  const [masterSplits, setMasterSplits] = useState<any[]>(Array.isArray(metadata.master_splits) ? metadata.master_splits : []);
 
   // Agreements state
-  const [agreements, setAgreements] = useState<any[]>(metadata.agreements || []);
+  const [agreements, setAgreements] = useState<any[]>(Array.isArray(metadata.agreements) ? metadata.agreements : []);
 
   // Hydrate newly opened records, not every parent refresh while editing.
   const hydratedTrackId = useRef<string | null>(null);
@@ -96,8 +96,8 @@ export default function TrackPageViewModal({
     setEditUpc(text(m.upc)); setEditBpm(track.bpm ?? ""); setEditKey(track.musical_key ?? "");
     setEditFrequency(m.frequency ?? m.sample_rate ?? ""); setEditStyle(text(m.style));
     setEditGenre(track.primary_genre ?? ""); setEditStatus(track.status ?? "draft");
-    setPubSplits(m.publishing_splits || []); setMasterSplits(m.master_splits || []);
-    setAgreements(m.agreements || []); setSaveSuccess(false); setSaveError(null); setActiveTab("metadata");
+    setPubSplits(Array.isArray(m.publishing_splits) ? m.publishing_splits : []); setMasterSplits(Array.isArray(m.master_splits) ? m.master_splits : []);
+    setAgreements(Array.isArray(m.agreements) ? m.agreements : []); setSaveSuccess(false); setSaveError(null); setActiveTab("metadata");
   }, [track, isOpen]);
 
   if (!isOpen || !track) return null;
@@ -704,8 +704,9 @@ export default function TrackPageViewModal({
                             />
                           </td>
                           <td className="py-2 text-right">
-                            {pubSplits.length > 1 && (
+                            {pubSplits.length > 0 && (
                               <button
+                                aria-label={`Remove writer row ${idx + 1}`}
                                 onClick={() => setPubSplits((prev) => prev.filter((_, i) => i !== idx))}
                                 className="text-ink-faint hover:text-red-600"
                               >
@@ -855,8 +856,9 @@ export default function TrackPageViewModal({
                             />
                           </td>
                           <td className="py-2 text-right">
-                            {masterSplits.length > 1 && (
+                            {masterSplits.length > 0 && (
                               <button
+                                aria-label={`Remove owner row ${idx + 1}`}
                                 onClick={() => setMasterSplits((prev) => prev.filter((_, i) => i !== idx))}
                                 className="text-ink-faint hover:text-red-600"
                               >

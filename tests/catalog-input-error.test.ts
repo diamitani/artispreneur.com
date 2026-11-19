@@ -21,3 +21,9 @@ test("mobile catalog navigation does not shrink below its controls and new split
  assert.match(source,/flex shrink-0 border-b border-line bg-card px-6/);
  assert.match(source,/writer_share_percent: 0.0/);assert.match(source,/publisher_share_percent: 0.0/);assert.match(source,/pro_affiliation: ""/);
 });
+
+test("a mistaken first split row can be removed and legacy pools are guarded",async()=>{
+ const {readFileSync}=await import("node:fs");const source=readFileSync("components/catalog/TrackPageViewModal.tsx","utf8");
+ assert.match(source,/Remove writer row/);assert.match(source,/Remove owner row/);assert.doesNotMatch(source,/Splits.length > 1/);
+ assert.match(source,/setPubSplits\(Array.isArray/);assert.match(source,/setMasterSplits\(Array.isArray/);assert.match(source,/setAgreements\(Array.isArray/);
+});
