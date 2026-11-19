@@ -12,7 +12,8 @@ const dedupe=(rows:Candidate[],max=12)=>rows.filter((r,i,a)=>a.findIndex(x=>x.va
 export function publicSocialUrl(raw:string):string|null {
  const url=publicUrl(raw);if(!url)return null;const u=new URL(url);if(!socialHost(u.hostname)||u.pathname==="/"||u.search)return null;
  const host=u.hostname.replace(/^www\./,""),parts=u.pathname.split("/").filter(Boolean);
- if(["x.com","twitter.com","instagram.com"].includes(host)&&(parts.length!==1||["i","compose","explore","home","login","signup","accounts","p","reel","reels","stories","direct","search","intent","settings"].includes(parts[0].toLowerCase())))return null;
+ if((u.hostname.endsWith(".x.com")||u.hostname.endsWith(".twitter.com"))&&!u.hostname.startsWith("www."))return null;
+ if(["x.com","twitter.com","instagram.com"].includes(host)&&(parts.length!==1||["i","compose","explore","home","login","signup","accounts","p","reel","reels","stories","direct","search","intent","settings","tos","privacy","about","help","support","rules","jobs"].includes(parts[0].toLowerCase())))return null;
  if(/(?:^|\/)(?:login|signup|accounts|intent|share|search|settings|oauth|authorize)(?:\/|$)/i.test(u.pathname))return null;
  return url;
 }
