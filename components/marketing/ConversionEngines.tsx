@@ -549,7 +549,7 @@ const LANDING_FAQS = [
     a: "Yes. Artispreneur never takes a cut of your masters, royalties, or bookings. Every contract, split sheet, and catalog export stays in your private Supabase Vault.",
   },
   {
-    q: "Why should I pay $9.99/mo when I already have ChatGPT?",
+    q: "Why should I pay $20/mo when I already have ChatGPT?",
     a: "Generic chat threads forget your songs, invent fake venues, and cannot validate 100.00% dual-pool splits or connect to your Gmail and Google Drive with human approval gates. Artispreneur keeps one permanent artist record and runs 48+ specialized music skills.",
   },
   {
@@ -558,7 +558,7 @@ const LANDING_FAQS = [
   },
   {
     q: "Can labels, managers, and agencies isolate multiple artists?",
-    a: "Yes. On the Label & Enterprise layer ($99/mo per artist seat), every artist gets an isolated workspace and Vault so contracts, splits, and inbox actions never cross-contaminate.",
+    a: "Yes. On the Label & Enterprise layer ($25/mo per artist seat), every artist gets an isolated workspace and Vault so contracts, splits, and inbox actions never cross-contaminate.",
   },
   {
     q: "Can I start for free and cancel anytime?",
@@ -644,7 +644,7 @@ export function StickyConversionBar() {
             href="/#pricing"
             className="hidden rounded-full border border-line bg-muted/60 px-3.5 py-1.5 text-xs font-semibold text-ink hover:border-ink/40 sm:inline-flex"
           >
-            $9.99/mo All-Access
+            $20/mo All-Access
           </Link>
           <Link
             href="/signup?next=/intake"
