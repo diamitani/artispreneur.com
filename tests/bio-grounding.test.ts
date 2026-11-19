@@ -1,0 +1,25 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {auditBioLengths, countBioWords} from '../lib/agent/bio-lengths';
+import {getSkill} from '../lib/skills/catalog';
+
+test('bio count checks reject false word-count headings before persistence',()=>{
+ assert.equal(countBioWords('Mira is a Chicago-based producer.'),5);
+ assert.equal(auditBioLengths('## 50-Word Short Bio\nMira makes electronic music.').length,1);
+ assert.equal(auditBioLengths('## 5-Word Short Bio\nMira is a Chicago-based producer.').length,0);
+ assert.equal(auditBioLengths('## Tagline\n'+Array(16).fill('music').join(' ')).length,1);
+ assert.equal(auditBioLengths('## Spotify bio: shorter factual draft\nMira makes electronic music.').length,0);
+ assert.equal(auditBioLengths('## 150-word target: shorter draft\nMira makes electronic music.').length,0);
+ const source=readFileSync('app/api/chat/tools.ts','utf8');
+ assert.ok(source.indexOf('auditBioLengths(content)')<source.indexOf('const cleanContent = content.slice'));
+});
+test('bio instructions agree on all four lengths and factuality takes priority',()=>{
+ const prompt=readFileSync('lib/agent/system-prompt.ts','utf8');
+ assert.match(prompt,/50-word short bio, 150-word Spotify bio, and 400-word press bio/);
+ assert.doesNotMatch(prompt,/150-word \+ 300-word bios/);
+ const bio=getSkill('create-an-artist-bio')!;
+ assert.match(bio.playbook,/Accuracy wins over length/);
+ assert.match(bio.playbook,/fictional QA identity does not authorize invented biography/);
+ assert.match(bio.playbook,/Never invent track titles, gear/);
+});
