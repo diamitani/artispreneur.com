@@ -23,6 +23,9 @@
  * renders what it can verify, and reports everything else in `qa`.
  */
 
+import { normalizeCreativeBrief, selectArtDirection, type EpkCreativeBrief, type EpkDesignFamily } from "./creative/direction";
+import { familyStyles, familyHero } from "./designs/render";
+
 import {
   computeEngagementV1,
   computeSoundSummary,
@@ -175,6 +178,7 @@ export interface EpkSubmissionInputs {
 
   // Design
   accentColor?: string;
+  creativeBrief?: EpkCreativeBrief;
 
   // Sound Summary™ inputs (EPK spec v1.0 Stage 3C): per-preview analysis from
   // the catalog agent (lib/catana/pcm-analysis) or a librosa service.
@@ -294,6 +298,7 @@ export interface EpkCompiledPackage {
     fontBody: string;
     onAccentColor?: string;
   };
+  creativeDirection?: ReturnType<typeof selectArtDirection>;
   designSystemMarkdown?: string;
   buildPrompt?: string;
   htmlOutput: string;
@@ -633,6 +638,7 @@ export function normalizeEpkInputs(raw: unknown): EpkSubmissionInputs {
     coverUrl: s("coverUrl", 1000),
     photoUrls: list(b.photoUrls, (v) => str(v, 1000)),
     additionalLinks: list(b.additionalLinks, (v) => str(v, 500)),
+    creativeBrief: normalizeCreativeBrief(b.creativeBrief),
     accentColor: s("accentColor", 7)?.match(/^#[0-9a-fA-F]{6}$/)?.[0],
   };
 }
@@ -963,7 +969,11 @@ export function contrastRatio(a: string, b: string): number {
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-export function generateDesignSystem(template: EpkTemplateType, _genre: string, accentOverride?: string) {
+export function generateDesignSystem(template: EpkTemplateType, _genre: string, accentOverride?: string, family: EpkDesignFamily = "midnight-editorial") {
+  if (family !== "midnight-editorial") {
+    const paper = family === "paper-gallery";
+    return { primaryColor: paper ? "#355840" : "#151515", secondaryColor: paper ? "#F4F0E7" : "#F5F534", accentColor: paper ? "#355840" : "#151515", onAccentColor: paper ? "#FFFFFF" : "#F5F534", bgStyle: "light", fontDisplay: paper ? "Georgia, serif" : "Impact, Arial Narrow, Arial, sans-serif", fontBody: paper ? "Georgia, serif" : "Arial, sans-serif" };
+  }
   const ink = "#0B0B0C";
   let accent = TEMPLATE_ACCENT[template] || TEMPLATE_ACCENT.general;
   // A custom brand accent is used only if it stays legible on the dark page (≥ 3:1 for large UI).
@@ -1270,6 +1280,7 @@ export function generateEpkHtml(
   ds: ReturnType<typeof generateDesignSystem>,
   engagement?: EpkEngagement,
 ): { html: string; pdfHtml: string } {
+  const direction = selectArtDirection(inputs);
   const e = escapeHtml;
   const nameText = inputs.artistName;
   const name = e(nameText);
@@ -1544,7 +1555,7 @@ ${tiles.join("\n")}
 <meta property="og:title" content="${name} — ${e(label)}">
 <meta property="og:description" content="${e(bios.tagline)}">
 <meta property="og:type" content="website">${ogImage}
-<style>${buildCss(ds.accentColor, ds.onAccentColor || "#111111")}</style></head><body>
+<style>${buildCss(ds.accentColor, ds.onAccentColor || "#111111")}${familyStyles(direction.family)}</style></head><body data-epk-family="${direction.family}">
 <a class="skip" href="#main">Skip to content</a>
 <nav class="nav" id="nav" aria-label="Primary"><div class="wrap"><div class="nav__logo">${nameMarkup(nameText, "b")}</div><ul class="nav__links">${navOrder.map(([id, text]) => `<li><a href="#${id}">${text}</a></li>`).join("")}</ul></div></nav>
 
@@ -1583,7 +1594,16 @@ ${inputs.showPhone && inputs.phoneNumber ? `<p class="booking__meta">Phone: ${e(
 </body></html>`;
 
   // The print stylesheet inside the HTML handles the 3-page Letter PDF.
-  return { html, pdfHtml: html };
+  const styledHtml = html.replace(/<header class="hero[^"]*">[\s\S]*?<\/header>/, (original) => familyHero(direction.family, {
+    original,
+    image: original.match(/<div class="hero__img"[^>]*><\/div>/)?.[0] || "",
+    name: original.match(/<h1[\s\S]*?<\/h1>/)?.[0] || "",
+    eyebrow: kicker,
+    tagline: `<p class="hero__tag">${e(bios.tagline)}</p>`,
+    actions: original.match(/<div class="btn-row">[\s\S]*?<\/div>/)?.[0] || "",
+    meta: original.match(/<p class="hero__meta">[\s\S]*?<\/p>/)?.[0] || "",
+  }));
+  return { html: styledHtml, pdfHtml: styledHtml };
 }
 
 /** Last-resort render used only if the main template throws. Always valid, never fabricated. */
@@ -1622,7 +1642,7 @@ export function runQualityGates(
   const images = html.match(/<img\b[^>]*>|<[a-z]+\b[^>]*\brole="img"[^>]*>/g) || [];
   if (!check("Every image has alt text", images.every((img) => /\b(?:alt|aria-label)="[^"]+"/.test(img)))) errors.push("An image is missing alt text.");
   check("Reduced-motion and print stylesheets present", /prefers-reduced-motion/.test(html) && /@media print/.test(html));
-  const accentContrast = contrastRatio(ctx.ds.accentColor, "#0B0B0C");
+  const accentContrast = contrastRatio(ctx.ds.accentColor, ctx.ds.bgStyle === "light" ? ctx.ds.secondaryColor : "#0B0B0C");
   const onAccentContrast = contrastRatio(ctx.ds.onAccentColor || "#111111", ctx.ds.accentColor);
   check("Accent contrast ≥ 3:1 on page, text on accent ≥ 4.5:1", accentContrast >= 3 && onAccentContrast >= 4.5,
     `${accentContrast.toFixed(1)}:1 / ${onAccentContrast.toFixed(1)}:1`);
@@ -1656,7 +1676,7 @@ export function runQualityGates(
   if (inputs.phoneNumber && !inputs.showPhone) assumptions.push("Phone number kept private (not printed). Set showPhone to include it.");
   if (inputs.dateOfBirth) assumptions.push("Date of birth is stored in master.md only and is never printed.");
   if (ctx.ds.accentColor !== (inputs.accentColor || "").toUpperCase() && inputs.accentColor) {
-    warnings.push(`Custom accent ${inputs.accentColor} was too dark to read on the page; the template accent was used.`);
+    warnings.push(selectArtDirection(inputs).family === "midnight-editorial" ? `Custom accent ${inputs.accentColor} was too dark to read on the page; the template accent was used.` : `Custom accent ${inputs.accentColor} was not applied; this family uses its contrast-checked palette.`);
   }
 
   const readiness = assessReadiness(inputs, ctx.template, ctx.engagement, ctx.bios);
@@ -1797,7 +1817,7 @@ export async function executeEpkBuilderPipeline(
   const press = analyzeLinkContents(inputs);                         // 6
   const discographyCsv = createDiscographyCsv(discography);          // 7
   const bios = generateBios(inputs, theme);                          // 9
-  const designSystem = generateDesignSystem(template, inputs.genreMain, inputs.accentColor); // 10
+  const designSystem = generateDesignSystem(template, inputs.genreMain, inputs.accentColor, selectArtDirection(inputs).family); // 10
   const designSystemMarkdown = createDesignSystemMarkdown(designSystem, template);
   const enhancedMarkdown = compileEnhancedData(inputs, masterMarkdown, discography, socials, press, theme,
     { bios, engagement, designSystemMarkdown });                     // 8
@@ -1840,6 +1860,7 @@ export async function executeEpkBuilderPipeline(
     bios,
     designSystem,
     designSystemMarkdown,
+    creativeDirection: selectArtDirection(inputs),
     buildPrompt,
     htmlOutput: html,
     pdfPrintableHtml: pdfHtml,

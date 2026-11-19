@@ -361,7 +361,7 @@ export async function executeEpkKitPipeline(
 
   if (template === "kit") {
     // One design system for the whole kit: every view shares the general accent.
-    const shared = { ...pkg.inputs, accentColor: pkg.designSystem.accentColor };
+    const shared = { ...pkg.inputs, creativeBrief: { ...pkg.inputs.creativeBrief, family: pkg.creativeDirection?.family }, accentColor: pkg.designSystem.accentColor };
     const viewHtml = {} as Record<EpkViewId, string>;
     for (const { id } of EPK_VIEWS) viewHtml[id] = (await executeEpkBuilderPipeline(shared, id)).htmlOutput;
     pkg.htmlOutput = composeKitHtml(viewHtml, pkg.inputs);
