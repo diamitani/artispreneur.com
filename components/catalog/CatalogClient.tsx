@@ -138,6 +138,7 @@ export default function CatalogClient({
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
+          <a href="/app/catalog/import" className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3 py-2 text-xs font-semibold text-ink transition hover:border-brand/40 shadow-sm">Import CSV</a>
           <a
             href="/api/catalog/export"
             download
