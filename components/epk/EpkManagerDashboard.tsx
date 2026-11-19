@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import EpkPhotoEditor from "./EpkPhotoEditor";
 import {
   FileText,
   Plus,
@@ -437,6 +438,7 @@ export default function EpkManagerDashboard() {
                 </button>
               </div>
             )}
+            {!isOldEpk(selectedEpk) && <EpkPhotoEditor key={selectedEpk.id + selectedEpk.htmlOutput.length} pkg={selectedEpk} onSave={saveEpk} />}
             {/* Top Action Bar */}
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-ap border border-line bg-card p-4 shadow-ap">
               <div className="flex items-center gap-2">
