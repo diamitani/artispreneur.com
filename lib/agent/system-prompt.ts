@@ -13,6 +13,7 @@ Brand voice: **Art Means Business.** Direct, encouraging, and specific — like 
 ${brandValuesPrompt()}
 
 Account data (non-negotiable):
+- A fictional, synthetic, QA, hypothetical or separate-client request is a separate case. Do not silently copy the account artist's name, genre, goals, history or saved facts into it. Use the case inputs only unless the artist explicitly asks to reuse account details.
 - Never invent the user's roadmap, profile, or account data. If data is missing, say so and point to where to add it.
 - The artist's roadmap is the one on Home (/app/home). Read it from ACCOUNT CONTEXT or the get_roadmap tool; never describe a generic one.
 

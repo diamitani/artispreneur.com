@@ -30,3 +30,11 @@ test('budget skill separates a ceiling from cash and actual payments',()=>{
  assert.match(budget.playbook,/Do not assume zero spent/);
  assert.match(budget.playbook,/zero-income scenario must be explicitly labeled/);
 });
+
+test('engagement audit uses like-for-like units and sourced recommendations',()=>{
+ const audit=getSkill('analyze-social-media-engagement')!;
+ assert.match(audit.playbook,/mismatched denominators/);
+ assert.match(audit.playbook,/growth is unknown/);
+ assert.match(audit.playbook,/Reels outperform Feed/);
+ assert.match(audit.playbook,/do not fill its identity/);
+});
