@@ -1,3 +1,4 @@
+import { fitEpkLayout } from "./creative/layout-qa";
 import chromium from "@sparticuz/chromium";
 import { chromium as playwright } from "playwright-core";
 import { safeRemoteFetch } from "@/lib/catana/safe-remote-fetch";
@@ -34,7 +35,9 @@ export async function renderEpkPdf(html: string, view: EpkPdfView = "general"): 
       document.querySelectorAll<HTMLElement>(".view").forEach((el) => { el.hidden = el.id !== selected; });
       document.body.setAttribute("data-view", selected);
     }, view);
+    await page.setViewportSize({ width: 816, height: 1056 });
     await page.emulateMedia({ media: "print" });
+    await fitEpkLayout(page);
     return await page.pdf({ format: "Letter", printBackground: true, preferCSSPageSize: true });
   } finally { await browser.close(); }
 }

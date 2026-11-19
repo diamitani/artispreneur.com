@@ -247,6 +247,12 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       emailAddress: z.string().describe("Official booking/contact email (must be the artist's real address)"),
       template: z.enum(["kit", "one_sheeter", "general", "booking", "media", "brand"]).default("kit")
         .describe("kit=default (one file with General, Booking, Media and Brand views), or a single view: general, booking=venues/promoters, media=press, brand=sponsors, one_sheeter=quick send"),
+      creativeBrief: z.object({
+        family: z.enum(["auto", "midnight-editorial", "paper-gallery", "signal-poster"]).optional(),
+        mood: z.enum(["cinematic", "intimate", "electric"]).optional(),
+        focus: z.enum(["story", "catalog", "live"]).optional(),
+        notes: z.string().max(700).optional(),
+      }).optional().describe("Artist's design brief. Ask for desired mood/focus; honor explicit layout choice. Auto selects a distinct design family from the brief without changing facts. Never claim visual review is complete before inspecting rendered pages."),
       tagline: z.string().optional(),
       artistIdentity: z.string().optional().describe("One-line identity/headline in the artist's words"),
       influences: z.string().optional().describe("Key musical influences"),
