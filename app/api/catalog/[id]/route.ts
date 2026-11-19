@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import {isOwnedCatalogAudio} from "@/lib/catana/audio-object";
 import {catalogInputError} from "@/lib/catana/input-error";
 import {publishingSplitInput,masterSplitInput,trackAgreementInput} from "@/lib/catana/split-input";
 import {
@@ -192,6 +193,9 @@ export async function DELETE(
   // Keep the catalog record if storage removal fails, so the artist can retry.
   if (track.audio_file_url) {
     const bucket = ((track.metadata as Record<string, unknown>)?.storage_bucket as string) || CATALOG_AUDIO_BUCKET;
+    if (!isOwnedCatalogAudio(user.id, bucket, track.audio_file_url)) {
+      return NextResponse.json({ error: "Audio ownership could not be confirmed. Your catalog record was kept." }, { status: 409 });
+    }
     try {
       const { error } = await sb.storage.from(bucket).remove([track.audio_file_url]);
       if (error) return NextResponse.json({ error: "Audio could not be removed. Your catalog record was kept. Please try again." }, { status: 502 });

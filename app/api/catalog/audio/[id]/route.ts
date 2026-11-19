@@ -4,6 +4,7 @@ import {
   getRequestUser,
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
+import {isOwnedCatalogAudio} from "@/lib/catana/audio-object";
 import { CATALOG_AUDIO_BUCKET } from "@/lib/catana/storage";
 
 export const runtime = "nodejs";
@@ -34,6 +35,7 @@ export async function GET(
     .from("catalog_tracks")
     .select("id, user_id, title, audio_file_url, metadata")
     .eq("id", trackId)
+    .eq("user_id", user.id)
     .single();
 
   if (error || !track) {
@@ -52,6 +54,9 @@ export async function GET(
   const metadata = (track.metadata as Record<string, unknown>) || {};
   const bucket = (metadata.storage_bucket as string) || CATALOG_AUDIO_BUCKET;
   const storagePath = track.audio_file_url;
+  if (!isOwnedCatalogAudio(user.id, bucket, storagePath)) {
+    return NextResponse.json({ error: "Audio ownership could not be confirmed." }, { status: 409 });
+  }
 
   // Generate 1-hour signed URL for secure streaming
   const { data: signed, error: signErr } = await sb.storage

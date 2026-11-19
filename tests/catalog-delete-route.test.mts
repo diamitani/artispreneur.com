@@ -6,7 +6,7 @@ let deleteCount=0,quotaCount=0;const scopes:any[]=[];
 const track={id:"track",get user_id(){return owner},audio_file_url:"qa/audio.wav",audio_file_size:100,metadata:{}};
 const sb={storage:{from(){return{async remove(){if(storageThrows)throw Error("offline");return{error:storageError?{message:"no"}:null}}}}},from(table:string){let deleting=false;const q:any={select(){return q},eq(k:string,v:unknown){scopes.push([k,v]);return q},delete(){deleting=true;deleteCount++;return q},async single(){return deleting?{data:emptyDelete?null:{id:"track"},error:dbError?{message:"db"}:null}:{data:track,error:null}}};return q}};
 mock.module("../lib/supabase/server.ts",{namedExports:{createServiceClient:()=>sb,getRequestUser:async()=>signedIn?{id:"qa"}:null,isSupabaseConfigured:()=>true}});
-mock.module("../lib/catana/storage.ts",{namedExports:{adjustUserStorageUsed:async()=>{quotaCount++;return 0},CATALOG_AUDIO_BUCKET:"test"}});
+mock.module("../lib/catana/storage.ts",{namedExports:{adjustUserStorageUsed:async()=>{quotaCount++;return 0},CATALOG_AUDIO_BUCKET:"catalog-audio"}});
 const {DELETE}=await import("../app/api/catalog/[id]/route.ts");
 const call=()=>DELETE(new NextRequest("https://example.com/api/catalog/track",{method:"DELETE"}),{params:{id:"track"}});
 test("storage failures retain the catalog row and do not change quota",async()=>{
@@ -22,4 +22,8 @@ test("delete needs owner authority and a returned deletion confirmation",async()
  assert.equal(quotaCount,0);
  const res=await call();assert.equal(res.status,200);assert.deepEqual(await res.json(),{success:true,deletedId:"track"});assert.equal(quotaCount,1);
  assert.ok(scopes.filter(([k,v])=>k==="user_id"&&v==="qa").length>=5);
+});
+
+test("a corrupted cross-owner audio reference cannot remove storage or the record",async()=>{
+ const before=deleteCount;track.audio_file_url="other/audio.wav";assert.equal((await call()).status,409);assert.equal(deleteCount,before);track.audio_file_url="qa/audio.wav";
 });

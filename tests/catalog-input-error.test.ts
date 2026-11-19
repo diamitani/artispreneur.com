@@ -33,3 +33,10 @@ test("closing a dirty catalog editor requires an explicit discard decision",asyn
  assert.match(source,/hasUnsavedChanges \? setConfirmClose\(true\) : onClose\(\)/);assert.match(source,/Keep editing/);assert.match(source,/Discard changes/);assert.match(source,/onChangeCapture/);assert.match(source,/setHasUnsavedChanges\(false\)/);
  assert.match(source,/Add agreement draft/);assert.doesNotMatch(source,/to pre-clear sync placement/);
 });
+
+test("audio objects require the correct owner folder and supported bucket",async()=>{
+ const {isOwnedCatalogAudio:valid}=await import("../lib/catana/audio-object");
+ assert.equal(valid("qa","catalog-audio","qa/song.wav"),true);assert.equal(valid("qa","artist-assets","qa/song.wav"),true);
+ for(const path of ["other/song.wav","qa/../other.wav","qa/%2e%2e/other.wav","https://example.com/a.wav","qa/","qa//song.wav"]){assert.equal(valid("qa","catalog-audio",path),false);}
+ assert.equal(valid("qa","private-documents","qa/song.wav"),false);
+});
