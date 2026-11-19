@@ -323,6 +323,10 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
 /** Agent-library skills that duplicate a shop skill: run the shop skill instead. */
 export const SKILL_ALIASES: Record<string, string> = {
   "epk-build": "create-an-epk",
+  "pro-health-check": "royalty-readiness",
+  "pro-membership-setup": "register-with-pro",
+  "pro-track-registration": "register-tracks-with-pro",
+  "unclaimed-royalty-recovery": "claim-tracks-with-pro",
   "content-calendar": "create-content-calendar",
   "release-plan": "release-music-with-dsp",
 };

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { RoyaltyHealthCheck } from "@/components/tools/RoyaltyHealthCheck";
@@ -18,6 +19,7 @@ export default function RoyaltyCheckPage() {
         sub="One song earns from four different places, and each needs its own registration. Tell us your songs and setup. You'll see the likely gaps right away, then we'll check every song by hand in the public databases and email you what's missing and how to fix it."
         className="mb-8"
       />
+      <p className="mb-6 text-sm"><Link className="font-semibold text-brand underline" href="/royalty-calculator">Model your royalties using your own assumptions</Link>. No lookup or guaranteed earnings.</p>
       <RoyaltyHealthCheck />
     </div>
   );

@@ -1,3 +1,4 @@
+import { ArtistSpecialistGrid } from "@/components/agent/ArtistSpecialistGrid";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ChatCircleDots, Lightning } from "@phosphor-icons/react/dist/ssr";
@@ -11,7 +12,7 @@ import { ButtonLink } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Agents",
-  description: "Artie, your main agent, and seven specialist teams for business, press, release, booking, outreach and content.",
+  description: "Seven artist-development roles for catalog, business setup, EPKs, outreach, finances, rights and daily planning.",
 };
 
 export const dynamic = "force-dynamic";
@@ -79,7 +80,7 @@ export default async function AgentsPage() {
                 <ChatCircleDots className="h-4 w-4" weight="fill" /> Ask Artie
               </ButtonLink>
               <ButtonLink href="/app/rostr" variant="secondary" className="border-gold/40 text-gold hover:border-gold">
-                <Lightning className="h-4 w-4" weight="fill" /> Master ROSTR Console
+                <Lightning className="h-4 w-4" weight="fill" /> Your artist tools
               </ButtonLink>
               <ButtonLink href="/app/shop" variant="secondary" className="border-transparent">
                 Browse skills
@@ -98,8 +99,10 @@ export default async function AgentsPage() {
 
       {error && <Notice tone="warn">{error}</Notice>}
 
-      <section aria-labelledby="teams-title">
-        <h2 id="teams-title" className="mb-4 font-display text-xl font-bold text-ink">Specialist agents</h2>
+      <ArtistSpecialistGrid />
+      <details className="rounded-xl border border-line p-5"><summary className="cursor-pointer font-semibold text-ink">Your existing team chats and saved work</summary>
+      <section aria-labelledby="teams-title" className="mt-5">
+        <h2 id="teams-title" className="mb-4 font-display text-xl font-bold text-ink">Team chats</h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((d) => {
             const def = deskDefinition(d.base_kind);
@@ -138,6 +141,7 @@ export default async function AgentsPage() {
           })}
         </ul>
       </section>
+      </details>
     </div>
   );
 }
