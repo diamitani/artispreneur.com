@@ -31,9 +31,12 @@ export async function POST(req:Request){
   const setup=await ensureDefaultDesks(ctx.sb,ctx.user.id);if(setup)return dbError(setup,"prepare your starter workspace");
   const desk=await ctx.sb.from("desks").select("id").eq("user_id",ctx.user.id).eq("kind","main").maybeSingle();
   if(!desk.data)return NextResponse.json({error:"Manager workspace unavailable."},{status:503});
+  const slots=await ctx.sb.from("desk_items").select("id",{count:"exact",head:true}).eq("user_id",ctx.user.id).eq("desk_id",desk.data.id);
+  if(slots.error)return dbError(slots.error,"read your workspace layout");
+  const start=slots.count??0;
   const base={user_id:ctx.user.id,desk_id:desk.data.id,status:"draft",source:"agent"};
-  const rows=pack.outputs.map((o,i)=>({...base,id:stableStarterId(ctx.user.id,scope.workspaceId,pack.digest,o.key),type:o.type,title:o.title,body:o.body,canvas_x:32+(i%4)*292,canvas_y:80+Math.floor(i/4)*212,payload:{kind:STARTER_VERSION,workspaceId:scope.workspaceId,digest:pack.digest,output:o.key}}));
-  rows.push({...base,id:stableStarterId(ctx.user.id,scope.workspaceId,pack.digest,"memory"),type:"note",title:pack.memory.title,body:pack.memory.body,canvas_x:32,canvas_y:504,payload:{kind:STARTER_VERSION,workspaceId:scope.workspaceId,digest:pack.digest,output:"memory",memoryKind:"artist-memory-v1",memoryWorkspaceId:scope.workspaceId} as any});
+  const rows=pack.outputs.map((o,i)=>({...base,id:stableStarterId(ctx.user.id,scope.workspaceId,pack.digest,o.key),type:o.type,title:o.title,body:o.body,canvas_x:32+((start+i)%4)*292,canvas_y:80+Math.floor((start+i)/4)*212,payload:{kind:STARTER_VERSION,workspaceId:scope.workspaceId,digest:pack.digest,output:o.key}}));
+  rows.push({...base,id:stableStarterId(ctx.user.id,scope.workspaceId,pack.digest,"memory"),type:"note",title:pack.memory.title,body:pack.memory.body,canvas_x:32+((start+5)%4)*292,canvas_y:80+Math.floor((start+5)/4)*212,payload:{kind:STARTER_VERSION,workspaceId:scope.workspaceId,digest:pack.digest,output:"memory",memoryKind:"artist-memory-v1",memoryWorkspaceId:scope.workspaceId} as any});
   const saved=await ctx.sb.from("desk_items").upsert(rows,{onConflict:"id",ignoreDuplicates:true}).select("id");
   if(saved.error)return dbError(saved.error,"save your starter pack");
   return NextResponse.json({saved:true,created:saved.data?.length??0,outputs:rows.slice(0,5).map(r=>({id:r.id,title:r.title})),memorySaved:true,workspaceId:scope.workspaceId,library:"/app/library",memory:"/app/settings/memory"});
