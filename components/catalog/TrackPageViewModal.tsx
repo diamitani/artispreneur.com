@@ -174,7 +174,8 @@ export default function TrackPageViewModal({
           onTrackUpdated(data.track);
         }
       } else {
-        setSaveError("Your changes were not saved. Please try again.");
+        const failure = await res.json().catch(() => ({}));
+        setSaveError(typeof failure.userMessage === "string" ? failure.userMessage : "Your changes were not saved. Please try again.");
       }
     } catch (err) {
       setSaveError("Your changes were not saved. Check your connection and try again.");

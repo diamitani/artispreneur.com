@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import {catalogInputError} from "@/lib/catana/input-error";
 import {publishingSplitInput,masterSplitInput,trackAgreementInput} from "@/lib/catana/split-input";
 import {
   createServiceClient,
@@ -15,7 +16,7 @@ import { catalogMetadataChecklist } from "@/lib/catana/metadata-checklist";
 export const runtime = "nodejs";
 
 const UpdateTrackSchema = z.object({
-  title: z.string().min(1).max(200).optional(),
+  title: z.string().trim().min(1).max(200).optional(),
   artist: z.string().max(200).optional(),
   isrc: z.string().max(20).nullable().optional(),
   status: z.enum(["draft", "unreleased", "released"]).optional(),
@@ -38,10 +39,10 @@ const UpdateTrackSchema = z.object({
   splits: z
     .array(
       z.object({
-        name: z.string(),
+        name: z.string().trim().min(1).max(200),
         role: z.string(),
-        publishing: z.number(),
-        master: z.number(),
+        publishing: z.number().min(0).max(100),
+        master: z.number().min(0).max(100),
         proAffiliation: z.string().optional(),
         signed: z.boolean().optional(),
       })
@@ -72,7 +73,7 @@ export async function PATCH(
   const parsed = UpdateTrackSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: "Validation failed", details: parsed.error.flatten() },
+      { error: "Validation failed", userMessage: catalogInputError(parsed.error), details: parsed.error.flatten() },
       { status: 422 }
     );
   }
