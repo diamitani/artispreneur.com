@@ -31,6 +31,9 @@ export async function GET(req: NextRequest) {
   if (!catalog.configured) {
     return NextResponse.json({ configured: false, error: "App connections aren't set up yet." }, { status: 503 });
   }
+  if (!accounts.configured || accounts.error) {
+    return NextResponse.json({error: "App connection status could not be checked. Please try again."}, {status: 502});
+  }
   const connected = new Set(accounts.configured ? activeToolkitSlugs(accounts.accounts) : []);
   return NextResponse.json({
     configured: true,

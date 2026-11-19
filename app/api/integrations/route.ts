@@ -52,6 +52,8 @@ export async function GET() {
     return {
       ...t,
       connected: account !== null,
+      accountId: account?.id ?? null,
+      status: account?.status ?? null,
       account: account
         ? {
             id: account.id,

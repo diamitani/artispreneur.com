@@ -107,6 +107,8 @@ export function ConnectionsClient({
         return null;
       }
       setToolkits(data.toolkits);
+      const featured = new Set(data.toolkits.map(toolkit => toolkit.slug.toLowerCase()));
+      setOtherApps((data.connected_accounts ?? []).filter(account => !featured.has(account.toolkit_slug.toLowerCase())).map(account => ({slug:account.toolkit_slug, accountId:account.id, status:account.status})));
       return data;
     } catch {
       setError("App connection status could not be checked. Check your connection and try again.");
