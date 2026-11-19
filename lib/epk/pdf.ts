@@ -31,11 +31,12 @@ export async function renderEpkPdf(html: string, view: EpkPdfView = "general"): 
       }
       await route.abort();
     });
-    await page.setContent(html.replace("</head>", "<style>.bio__img{background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important}</style></head>"), { waitUntil: "load", timeout: 30_000 });
-    if (html.includes("gallery-intro")) {
-      await page.addStyleTag({ content: PDF_SERIF_CSS });
-      await page.evaluate(() => document.fonts.ready);
-    }
+    // addStyleTag waits on a load event that never arrives with scripts disabled.
+    // Inline the trusted PDF-only font CSS before parsing instead.
+    const pdfStyles = ".bio__img{background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important}"
+      + (html.includes("gallery-intro") ? PDF_SERIF_CSS : "");
+    await page.setContent(html.replace("</head>", `<style>${pdfStyles}</style></head>`), { waitUntil: "load", timeout: 30_000 });
+    if (html.includes("gallery-intro")) await page.evaluate(() => document.fonts.ready);
     await page.evaluate((selected) => {
       document.querySelectorAll<HTMLElement>(".view").forEach((el) => { el.hidden = el.id !== selected; });
       document.body.setAttribute("data-view", selected);
