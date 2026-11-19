@@ -19,7 +19,7 @@ export const runtime = "nodejs";
 
 const SplitSchema = z.object({
   track_id: z.string().uuid("Valid track ID is required"),
-  governing_jurisdiction: z.string().default("United States (State of California / New York)"),
+  governing_jurisdiction: z.string().default("Not supplied"),
   publishing_splits: z.array(
     z.object({
       id: z.string().optional(),
@@ -193,8 +193,7 @@ export async function POST(req: NextRequest) {
     .from("catalog_tracks")
     .update({
       metadata: updatedMeta,
-      sync_ready: validation.is_complete,
-      copyright_alert: !validation.is_complete,
+      // Numerical split totals do not establish clearance or a copyright finding.
     })
     .eq("id", track.id)
     .select()

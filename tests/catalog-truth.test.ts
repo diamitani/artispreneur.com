@@ -124,3 +124,17 @@ test("catalog split editor stacks its controls and scrolls readable tables on na
  assert.equal((source.match(/flex flex-col gap-3 border-b border-line pb-3 sm:flex-row/g)??[]).length,3);
  assert.equal((source.match(/w-full min-w-\[760px\] text-left text-xs/g)??[]).length,2);
 });
+
+
+test("adding an agreement creates an unsigned draft with no invented party or effective date",()=>{
+ const source=readFileSync("components/catalog/TrackPageViewModal.tsx","utf8");
+ const add=source.slice(source.indexOf("const addAgreement ="),source.indexOf("  return (",source.indexOf("const addAgreement =")));
+ assert.match(add,/status: "draft"/);assert.match(add,/effective_date: ""/);
+ assert.doesNotMatch(add,/Fully executed|status: "signed"|\[editArtist, "Producer"\]/);
+ assert.match(source,/Your changes were not saved/);assert.match(source,/role="alert"/);
+});
+test("editing split totals does not certify sync clearance or fabricate a jurisdiction",()=>{
+ const source=readFileSync("app/api/catalog/splits/route.ts","utf8");
+ assert.doesNotMatch(source,/sync_ready: validation|copyright_alert: !validation|State of California/);
+ assert.match(source,/governing_jurisdiction: z.string\(\).default\("Not supplied"\)/);
+});

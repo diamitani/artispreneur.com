@@ -48,6 +48,7 @@ export default function TrackPageViewModal({
   const [isDeleting, setIsDeleting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Editable Song Details & Meta Data
   const metadata = (track?.metadata as Record<string, any>) || {};
@@ -92,7 +93,7 @@ export default function TrackPageViewModal({
     setEditFrequency(m.frequency ?? m.sample_rate ?? ""); setEditStyle(text(m.style));
     setEditGenre(track.primary_genre ?? ""); setEditStatus(track.status ?? "draft");
     setPubSplits(m.publishing_splits || []); setMasterSplits(m.master_splits || []);
-    setAgreements(m.agreements || []); setSaveSuccess(false); setActiveTab("metadata");
+    setAgreements(m.agreements || []); setSaveSuccess(false); setSaveError(null); setActiveTab("metadata");
   }, [track, isOpen]);
 
   if (!isOpen || !track) return null;
@@ -135,6 +136,7 @@ export default function TrackPageViewModal({
   const handleSaveChanges = async () => {
     setIsSaving(true);
     setSaveSuccess(false);
+    setSaveError(null);
 
     try {
       const payload: Record<string, any> = {
@@ -171,8 +173,11 @@ export default function TrackPageViewModal({
         if (onTrackUpdated && data.track) {
           onTrackUpdated(data.track);
         }
+      } else {
+        setSaveError("Your changes were not saved. Please try again.");
       }
     } catch (err) {
+      setSaveError("Your changes were not saved. Check your connection and try again.");
       console.error("Save failed:", err);
     } finally {
       setIsSaving(false);
@@ -211,7 +216,7 @@ export default function TrackPageViewModal({
         ownership_percent: 0.0,
         revenue_share_percent: 0.0,
         label_or_master_owner: "",
-        recoupment_terms: "Standard",
+        recoupment_terms: "",
         status: "draft",
       },
     ]);
@@ -222,13 +227,13 @@ export default function TrackPageViewModal({
     setAgreements((prev) => [
       ...prev,
       {
-        id: `agr_${Date.now().toString().slice(-4)}`,
+        id: `agr_${crypto.randomUUID()}`,
         agreement_type: "production",
-        title: "Producer Royalty Agreement",
-        parties: [editArtist, "Producer"],
-        effective_date: new Date().toISOString().slice(0, 10),
-        status: "signed",
-        notes: "Fully executed written agreement",
+        title: "Agreement draft",
+        parties: editArtist.trim() ? [editArtist.trim()] : [],
+        effective_date: "",
+        status: "draft",
+        notes: "",
       },
     ]);
   };
@@ -287,6 +292,7 @@ export default function TrackPageViewModal({
           </div>
         </div>
 
+        {saveError && <p role="alert" className="border-b border-red-200 bg-red-50 px-6 py-3 text-sm text-red-900">{saveError}</p>}
         {/* Tab Navigation */}
         <div className="flex border-b border-line bg-card px-6 text-xs text-ink-soft overflow-x-auto">
           <button
