@@ -6,6 +6,7 @@
  * the tool only ever sees the rows the caller's tier allows.
  */
 import { tool } from "ai";
+import {documentContentSchema} from "@/lib/agent/document-content";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -485,10 +486,7 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         .min(1)
         .max(120)
         .describe("Document title, e.g. 'Luna Ray — EPK'."),
-      content: z
-        .string()
-        .min(50)
-        .max(MAX_DOC_CHARS)
+      content: documentContentSchema
         .describe(
           "The complete document in Markdown. Headings, lists, bold — ready to send to a booker or post. No placeholders like [YOUR NAME]; if a fact is missing, ask first.",
         ),

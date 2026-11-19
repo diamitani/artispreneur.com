@@ -69,7 +69,8 @@ function parseArtistAndTitle(rawTitle: string, rawAuthor?: string): { title: str
     .replace(/\s*[([][^\])]*(?:official|video|audio|visualizer|lyrics|hd|4k)[^\])]*[)\]]/gi, "")
     .trim();
 
-  if (!artist) artist = "Independent Artist";
+  // A platform/channel label is source metadata, not verified recording artist identity.
+  // Missing author stays empty; never invent an artist.
   if (!title) title = rawTitle;
 
   return { title, artist };
