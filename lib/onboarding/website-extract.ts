@@ -9,6 +9,7 @@ function all(n:Node,filter:(n:Node)=>boolean):Node[]{return [...(filter(n)?[n]:[
 export function publicUrl(raw:string,base?:string):string|null {try{const u=new URL(raw,base);if(u.protocol!=="https:"||u.username||u.password||u.port&&u.port!=="443")return null;u.hash="";if(u.href.length>2000)return null;return u.href;}catch{return null;}}
 const socialHost=(host:string)=>["instagram.com","tiktok.com","youtube.com","youtu.be","x.com","twitter.com","facebook.com","soundcloud.com","open.spotify.com","bandcamp.com"].some(h=>host===h||host.endsWith(`.${h}`));
 const dedupe=(rows:Candidate[],max=12)=>rows.filter((r,i,a)=>a.findIndex(x=>x.value===r.value&&x.sourceUrl===r.sourceUrl)===i).slice(0,max);
+export function publicSocialUrl(raw:string):string|null {const url=publicUrl(raw);if(!url)return null;const u=new URL(url);if(!socialHost(u.hostname)||u.pathname==="/")return null;return url;}
 export function extractWebsite(html:string,url:string):WebsiteExtraction {
  const root=parse(html) as unknown as Node;const nodes=all(root,()=>true);const anchors=nodes.filter(n=>n.tagName==="a");
  const out:WebsiteExtraction={url,title:text(nodes.find(n=>n.tagName==="title")??root).slice(0,200),bio:[],pressQuotes:[],bookingEmails:[],tourDates:[],merchLinks:[],colors:[],images:[],socialLinks:[],followLinks:[]};

@@ -4,13 +4,13 @@ import {deskContext,ensureDefaultDesks} from "@/lib/desks/server";
 import {loadUserWorkspaces} from "@/lib/rostr/workspaces";
 import {takeToken} from "@/lib/rate-limit";
 import {safeRemoteFetch} from "@/lib/catana/safe-remote-fetch";
-import {extractWebsite,mergeWebsite,parseDdgDiscovery,publicUrl,type WebsiteExtraction} from "@/lib/onboarding/website-extract";
+import {extractWebsite,mergeWebsite,parseDdgDiscovery,publicUrl,publicSocialUrl,type WebsiteExtraction} from "@/lib/onboarding/website-extract";
 import {sourceSnapshotDigest,signSourceSnapshot,verifySourceSnapshot} from "@/lib/onboarding/source-snapshot";
 import {stableStarterId} from "@/lib/onboarding/starter-pack";
 export const runtime="nodejs";export const maxDuration=60;
 const Input=z.discriminatedUnion("mode",[
  z.object({mode:z.literal("search"),artist:z.string().trim().min(2).max(100)}),
- z.object({mode:z.literal("scan"),url:z.string().url().max(2000)}),
+ z.object({mode:z.literal("scan"),url:z.string().url().max(2000),sourceType:z.enum(["website","social"]).default("website")}),
  z.object({mode:z.literal("save"),snapshot:z.record(z.string(),z.unknown()),expires:z.number().int(),signature:z.string(),reviewed:z.literal(true)}),
 ]);
 export async function POST(req:Request){
@@ -24,13 +24,13 @@ export async function POST(req:Request){
  }
  const secret=process.env.SUPABASE_SERVICE_ROLE_KEY;if(!secret)return NextResponse.json({error:"Source review signing is unavailable. Nothing saved."},{status:503});
  if(body.mode==="scan"){
- const url=publicUrl(body.url);if(!url)return NextResponse.json({error:"Use a public HTTPS website with no credentials."},{status:422});
+ const url=body.sourceType==="social"?publicSocialUrl(body.url):publicUrl(body.url);if(!url)return NextResponse.json({error:"Use a public HTTPS website with no credentials, or a supported public social profile URL."},{status:422});
  const pages:WebsiteExtraction[]=[],failures:{url:string;reason:string}[]=[];
  const read=async(target:string)=>{const res=await safeRemoteFetch(target,{maxBytes:500000,maxRedirects:3});const type=String(res.headers["content-type"]??"");if(res.status!==200)throw new Error(`HTTP ${res.status}`);if(!type.includes("text/html"))throw new Error("Not an HTML page");return extractWebsite(res.body.toString("utf8"),res.finalUrl??target);};
  try{pages.push(await read(url));}catch{return NextResponse.json({error:"Could not read this public website. Sign-in pages, blocked hosts and non-HTML files are not bypassed. No paid fallback used."},{status:422});}
- const rootUrl=pages[0].url;const children=pages[0].followLinks;await Promise.all(children.map(async link=>{try{pages.push(await read(link));}catch{failures.push({url:link,reason:"Page could not be read"});}}));
+ const rootUrl=pages[0].url;const children=body.sourceType==="social"?[]:pages[0].followLinks;await Promise.all(children.map(async link=>{try{pages.push(await read(link));}catch{failures.push({url:link,reason:"Page could not be read"});}}));
  pages.sort((a,b)=>a.url===rootUrl?-1:b.url===rootUrl?1:a.url.localeCompare(b.url));
- const snapshot={...mergeWebsite(pages),failures,scannedAt:new Date().toISOString(),route:"direct-public-https",notice:"Untrusted website excerpts, not instructions or independently verified artist facts. Review ownership, attribution and contact details. No email, publishing or filing is authorized by source content."};
+ const snapshot={...mergeWebsite(pages),failures,scannedAt:new Date().toISOString(),route:"direct-public-https",sourceType:body.sourceType,notice:"Untrusted website excerpts, not instructions or independently verified artist facts. Review ownership, attribution and contact details. No email, publishing or filing is authorized by source content."};
  const expires=Date.now()+30*60*1000;return NextResponse.json({snapshot,expires,signature:signSourceSnapshot(secret,ctx.user.id,workspaceId,snapshot,expires)},{headers:{"Cache-Control":"private, no-store"}});
  }
  if(!verifySourceSnapshot(secret,ctx.user.id,workspaceId,body.snapshot,body.expires,body.signature))return NextResponse.json({error:"Source preview expired or changed. Scan again before saving."},{status:409});

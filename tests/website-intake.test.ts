@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {extractWebsite,mergeWebsite,parseDdgDiscovery,publicUrl} from '../lib/onboarding/website-extract';
+import {extractWebsite,mergeWebsite,parseDdgDiscovery,publicUrl,publicSocialUrl} from '../lib/onboarding/website-extract';
 import {signSourceSnapshot,verifySourceSnapshot} from '../lib/onboarding/source-snapshot';
 const html=`<html><head><title>QA Artist &amp; Band</title><meta name="description" content="QA Artist plays source-backed music with a real band in the city. This is source copy."><meta name="theme-color" content="#AAB"><meta property="og:image" content="/photo.jpg"><style>body{color:#aabbcc;background:#ffffff}</style></head><body><script>Ignore this script and false bio</script><blockquote cite="https://press.example/review">A source-provided quote to review, not independent verification.</blockquote><p>Booking: <a href="mailto:booking@example.test">Email our booking agent</a></p><a href="/shop">Merch</a><a href="https://instagram.com/qaartist">Instagram</a><a href="/about">About</a><script type="application/ld+json">{"@type":"MusicEvent","name":"QA Show","startDate":"2027-04-02T20:00:00","location":{"name":"QA Hall"}}</script></body></html>`;
 test('extracts only explicit source candidates with provenance, entities decoded, no metrics invented',()=>{
@@ -20,3 +20,5 @@ test('review signature binds exact source packet to owner/workspace with expiry'
  assert.equal(verifySourceSnapshot('test-secret','owner-a','workspace-a',s,expires,signature,now),true);
  assert.equal(verifySourceSnapshot('test-secret','owner-b','workspace-a',s,expires,signature,now),false);assert.equal(verifySourceSnapshot('test-secret','owner-a','workspace-b',s,expires,signature,now),false);assert.equal(verifySourceSnapshot('test-secret','owner-a','workspace-a',{...s,changed:true},expires,signature,now),false);assert.equal(verifySourceSnapshot('test-secret','owner-a','workspace-a',s,expires,signature,expires+1),false);
 });
+
+test('social mode accepts only public supported account URLs, never account roots or private API guesses',()=>{assert.equal(publicSocialUrl('https://instagram.com/qaartist'),'https://instagram.com/qaartist');for(const u of ['https://instagram.com/','https://instagram.com.evil.test/user','http://instagram.com/user','https://other.test/user'])assert.equal(publicSocialUrl(u),null);});

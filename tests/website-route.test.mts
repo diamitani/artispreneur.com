@@ -17,3 +17,5 @@ test('scan reads bounded pages, returns source-bound review token, no save until
 test('anonymous and multiple-workspace scans refused; invalid scheme has no network effect',async()=>{
  signed=false;assert.equal((await POST(req({mode:'scan',url:'https://artist.example'}))).status,401);signed=true;multi=true;assert.equal((await POST(req({mode:'scan',url:'https://artist.example'}))).status,409);multi=false;const before=fetches.length;assert.equal((await POST(req({mode:'scan',url:'http://artist.example'}))).status,422);assert.equal(fetches.length,before);
 });
+
+test('social intake reads one public profile only and rejects unsupported hosts',async()=>{const before=fetches.length;const r=await POST(req({mode:'scan',sourceType:'social',url:'https://instagram.com/qaartist'}));assert.equal(r.status,200);assert.equal(fetches.length,before+1);const d=await r.json();assert.equal(d.snapshot.sourceType,'social');assert.equal(d.snapshot.pages.length,1);assert.equal((await POST(req({mode:'scan',sourceType:'social',url:'https://other.test/qaartist'}))).status,422);});
