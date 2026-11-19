@@ -34,6 +34,7 @@ import { InlinePricingSection } from "@/components/marketing/InlinePricingSectio
 import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
 import { HomeSolutions, type SolutionItem } from "@/components/marketing/home/HomeSolutions";
 import { HomeFaq } from "@/components/marketing/home/HomeFaq";
+import { RoyaltyJourney } from "@/components/marketing/home/RoyaltyJourney";
 import {
   ApprovalVisual,
   EpkVisual,
@@ -310,10 +311,10 @@ export default function MarketingHome() {
                 Start free <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/#how-it-works"
+                href="/#missing-royalties"
                 className="inline-flex h-12 items-center gap-2 rounded-full border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] px-7 text-sm font-semibold text-[color:var(--hv-ink)] transition-colors hover:border-[color:var(--hv-ink)]"
               >
-                How it works
+                Find missing royalties
               </Link>
             </div>
           </div>
@@ -375,6 +376,14 @@ export default function MarketingHome() {
           </div>
         </div>
       </section>
+
+      {/* 3b. Flagship journey: find missing royalties */}
+      <RoyaltyJourney />
+
+      {/* 3c. Try the readiness audit right away */}
+      <div className="hv-band-clear -mt-8">
+        <RoyaltyAndReadinessAudit />
+      </div>
 
       {/* 4. How it works */}
       <section id="how-it-works" className="scroll-mt-24 pb-24">
@@ -489,11 +498,6 @@ export default function MarketingHome() {
           ))}
         </div>
       </section>
-
-      {/* 8. Royalty & readiness audit (interactive) */}
-      <div className="hv-band-clear">
-        <RoyaltyAndReadinessAudit />
-      </div>
 
       {/* 9. Stats band — real platform counts only */}
       <section className="py-24">
