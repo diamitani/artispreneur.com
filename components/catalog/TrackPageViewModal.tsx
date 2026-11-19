@@ -31,7 +31,7 @@ interface TrackPageViewModalProps {
   onClose: () => void;
   onPlayTrack?: (track: CatalogTrack) => void;
   isPlaying?: boolean;
-  onDeleteTrack?: (trackId: string) => void;
+  onDeleteTrack?: (trackId: string) => void | boolean | Promise<void | boolean>;
   onTrackUpdated?: (updatedTrack: CatalogTrack) => void;
 }
 
@@ -1055,17 +1055,22 @@ export default function TrackPageViewModal({
                   {onDeleteTrack && (
                     <button
                       onClick={async () => {
-                        if (confirm(`Delete "${track.title}" from catalog? Storage will be reclaimed.`)) {
+                        if (confirm(`Delete "${track.title}" from catalog? This also removes its uploaded audio and cannot be undone here.`)) {
                           setIsDeleting(true);
-                          await onDeleteTrack(track.id);
-                          onClose();
+                          try {
+                            const removed = await onDeleteTrack(track.id);
+                            if (removed === false) setSaveError("Track removal was not confirmed. Refresh the catalog before trying again.");
+                            else onClose();
+                          } catch {
+                            setSaveError("Track removal was not confirmed. Check your connection and refresh before trying again.");
+                          } finally { setIsDeleting(false); }
                         }
                       }}
                       disabled={isDeleting}
                       className="inline-flex items-center gap-1.5 rounded-ap border border-red-500/30 bg-red-500/5 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-500/10 disabled:opacity-50"
                     >
                       <Trash className="h-4 w-4" />
-                      <span>{isDeleting ? "Deleting..." : "Delete Track & Free Space"}</span>
+                      <span>{isDeleting ? "Deleting..." : "Delete track and audio"}</span>
                     </button>
                   )}
                 </div>

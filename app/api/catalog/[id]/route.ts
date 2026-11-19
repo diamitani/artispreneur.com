@@ -189,20 +189,22 @@ export async function DELETE(
     return NextResponse.json({ error: "Track not found." }, { status: 404 });
   }
 
-  // Delete audio from Supabase Storage if path exists
+  // Keep the catalog record if storage removal fails, so the artist can retry.
   if (track.audio_file_url) {
     const bucket = ((track.metadata as Record<string, unknown>)?.storage_bucket as string) || CATALOG_AUDIO_BUCKET;
     try {
-      await sb.storage.from(bucket).remove([track.audio_file_url]);
+      const { error } = await sb.storage.from(bucket).remove([track.audio_file_url]);
+      if (error) return NextResponse.json({ error: "Audio could not be removed. Your catalog record was kept. Please try again." }, { status: 502 });
     } catch {
-      // Non-fatal
+      return NextResponse.json({ error: "Audio could not be removed. Your catalog record was kept. Please try again." }, { status: 502 });
     }
   }
 
-  // Delete from database (cascades assets & splits)
-  const { error: delErr } = await sb.from("catalog_tracks").delete().eq("id", params.id);
-  if (delErr) {
-    return NextResponse.json({ error: delErr.message }, { status: 502 });
+  // Require the owner-scoped deleted row before reporting success.
+  const { data: deleted, error: delErr } = await sb.from("catalog_tracks").delete()
+    .eq("id", params.id).eq("user_id", user.id).select("id").single();
+  if (delErr || !deleted) {
+    return NextResponse.json({ error: "Catalog removal could not be confirmed. Refresh the catalog before trying again." }, { status: 502 });
   }
 
   // Adjust storage used bytes down
