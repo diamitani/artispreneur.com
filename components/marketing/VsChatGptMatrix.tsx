@@ -73,11 +73,11 @@ const COMPARISON_ROWS: ComparisonRow[] = [
     feature: "Connected App Integrations (Gmail, Drive, Spotify)",
     chatGpt: {
       status: false,
-      text: "Isolated text box. Cannot draft Gmail pitches, sync to Google Drive, or query live DSP databases.",
+      text: "Capabilities depend on the chat app, connected tools, and account settings. Review access before sharing.",
     },
     artispreneur: {
       status: true,
-      text: "Composio app integrations with human-in-the-loop approval gates for safe, verified outreach.",
+      text: "Connect your apps and review each pitch before sending.",
     },
   },
   {
