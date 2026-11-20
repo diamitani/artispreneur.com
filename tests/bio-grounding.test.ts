@@ -11,6 +11,14 @@ test('split draft never upgrades proposed shares to agreement',()=>{
  assert.match(skill.playbook,/composition-only draft does not require a master agreement/);
 });
 
+test('logo brief keeps spelling and license uncertainty intact',()=>{
+ const skill=getSkill('create-brand-logo')!;
+ assert.match(skill.playbook,/every referenced letter exists/);
+ assert.match(skill.playbook,/Do not assert free-commercial font licensing/);
+ assert.match(skill.playbook,/not an importable logo design/);
+ assert.match(skill.playbook,/legal clearance remain undone/);
+});
+
 test('bio count checks reject false word-count headings before persistence',()=>{
  assert.equal(countBioWords('Mira is a Chicago-based producer.'),5);
  assert.equal(auditBioLengths('## 50-Word Short Bio\nMira makes electronic music.').length,1);

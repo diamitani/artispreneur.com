@@ -142,10 +142,10 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     playbook: `Goal: a logo brief ready for a designer or Canva.
 1. Ask for name, genre, audience, references, and uses (avatar, merch, stage screen).
 2. Name the brand feel in three words.
-3. Write three distinct concepts: idea, wordmark style, icon (if any), and why it fits.
-4. Specify typography (named typefaces), a 3–5 color palette with hex codes, and horizontal/stacked/avatar lockups.
-5. Remind them to run a trademark search before finalizing.
-6. Call create_document (type "doc"). Suggest Export → Canva.`,
+3. Write three distinct proposed concepts: idea, wordmark style, icon (if any), and why it fits. Check every referenced letter exists in the exact artist name; never describe a nonexistent O or other glyph. Mark minimum-size and line-weight rules as starting specs to test, not proof an unrendered logo is legible.
+4. Suggest named typefaces subject to checking the exact current license/version, a3–5color palette with hex codes and horizontal/stacked/avatar lockups. Do not assert free-commercial font licensing or zero-cost tool features without a verified current source. A Markdown concept brief is not an importable logo design or vector asset.
+5. Remind them to use the current official trademark search service and get qualified advice before a binding choice. Do not name a retired search system, invent lawyer-price ranges or imply clearance was performed. Handle suggestions must preserve the exact spelling of the artist name and be labeled unchecked, not available.
+6. Call create_document (type "doc", skill "create-brand-logo"). State this is a concept brief only; actual logo rendering, readability tests and legal clearance remain undone. Offer manual build instructions, never an unperformed export.`,
   },
   {
     slug: "write-brand-guidelines",
