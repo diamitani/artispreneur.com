@@ -183,7 +183,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
 1. Use supplied song title, date, contributors, roles, percentages, PRO, IPI and publisher. Never infer songwriter/producer roles from a composition percentage; missing roles and identifiers stay [TO CONFIRM]. Ask for missing details without blocking a clearly requested proposed draft.
 2. Verify composition shares total exactly100% with master/producer points a separate pool only if requested. Proposed is not agreed: unless agreement is explicitly confirmed, use Proposed% column and proposed unsigned status everywhere, never Agreed%. Do not imply signatures, registrations, legal validity or consent exist.
 3. Build song info, contributor table, publisher/PRO fields, blank signature/date lines for everyone. Never complete an unknown creation/agreement date, jurisdiction or personal identifier. A composition-only draft does not require a master agreement to be signed; label master rights outside scope when not requested.
-4. Add review checklist and3talking points, no guarantees of speed, legal outcomes, painless licensing or registration. Include: ${NOT_LEGAL}
+4. Add review checklist and up to3talking points. Never promise ten-minute completion, months saved, painless licensing or any legal outcome. A master agreement is not a prerequisite in the composition-only checklist; optional separate master-rights work belongs outside that checklist. Include: ${NOT_LEGAL}
 5. Call create_document (type "contract", skill "create-split-sheet-agreement").`,
   },
   {
@@ -198,12 +198,12 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     guardrails: ["Flags any track you can't clear one-stop", NOT_LEGAL],
     tools: ["create_document", "search_directory"],
     starter: "Help me get my music ready for sync licensing: track one-sheets, the terms I'll see, and a pitch email. Ask me about my catalog and who owns what first.",
-    playbook: `Goal: sync-ready briefs.
-1. Ask which tracks, who owns master and publishing, and splits. Flag anything not one-stop clearable.
-2. For each track: title, duration, BPM (if known), mood tags, themes, instrumental availability, clearance status.
-3. Explain master use vs. sync license, fee ranges depend on use/territory/term (don't quote fixed prices), MFN, and exclusivity.
-4. Optionally search_directory for music supervisors/libraries; only name results returned.
-5. Write a 120-word pitch email. Call create_document (type "pitch"). ${NOT_LEGAL}`,
+    playbook: `Goal: a proposed brief matching the actual requested use, not automatically sync.
+1. Use supplied tracks, master/composition ownership and splits. Artist-reported ownership is not independent clearance; mark one-stop status claimed and pending checks for publishers, prior grants, samples and other rights.
+2. Track title, duration, BPM, mood and instrumental availability only if supplied or verified. Missing metadata stays unknown, never infer from the title or fictional identity.
+3. An audio-only podcast is not automatically audiovisual sync. Preserve use, term, territory and exclusivity as proposals. Missing edit/loop/sublicense/renewal terms are open questions, not legal defaults. Do not invent fee ranges, standard warranties, cue-sheet requirements or PRO royalty eligibility. Verify current source and jurisdiction for any rule or omit it.
+4. Counterparty identity, distribution platforms, fee and contact remain unknown unless supplied. Do not search unrelated contacts for a clearly separate fictional exercise; a directory listing alone is not a verified recipient.
+5. Draft inquiry only, with unknown names/contact placeholders and no unverified clearance promises or asset offers. Never send, negotiate, accept, sign or register. Call create_document (type "pitch", skill "license-music"). ${NOT_LEGAL}`,
   },
   /* --------------------------- Legal entity --------------------------- */
   {
@@ -300,9 +300,10 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     playbook: `Goal: a system the artist will actually use.
 1. Ask current spending, tools, income streams.
 2. Categories: studio/production, gear, software, marketing/ads, travel, merch COGS, contractors (collect W-9s), fees (distribution, PRO), home office, education.
-3. Tracker: a table with date, vendor, category, amount, payment method, receipt link, business purpose.
-4. Routine: weekly 15 minutes (log, snap receipts, reconcile), monthly review, quarterly tax set-aside check.
-5. Call create_document (type "budget"). ${NOT_TAX}`,
+3. Tracker: date, vendor, category, amount, payment method, receipt link, business purpose. Populate only supplied facts. A studio rental does not establish a recording session; artwork does not establish cover art; travel does not establish a show. Keep business purpose [TO CONFIRM] unless supplied. A due date is not a transaction or travel date. Paid is not proof of cleared or reconciled funds. No receipt supplied means receipt not provided, not proof none exists.
+4. Compute paid, unpaid and committed totals separately. Unused budget ceiling is not cash available. Do not invent tax jurisdiction, deductibility, clearance or audit-readiness rules. Optional categories, routines and proof requests must be marked proposed rather than factual obligations.
+5. Routine: proposed weekly 15 minutes (log, gather receipts, reconcile), monthly review; tax planning requires confirmed jurisdiction and qualified advice.
+6. Call create_document (type "budget", skill "manage-business-expenses"). ${NOT_TAX}`,
   },
   {
     slug: "file-business-taxes",
@@ -336,11 +337,11 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     tools: ["create_document"],
     starter: "Help me track all my royalties across streaming. Ask me my distributor, PRO, and what I'm registered with first.",
     playbook: `Goal: a complete royalty map and tracker.
-1. Ask distributor, PRO, publisher/admin, MLC and SoundExchange status, and recent statement totals.
-2. Map streams: master (distributor), performance (PRO), mechanical (The MLC in the US, or publisher/admin), digital performance of sound recordings (SoundExchange), YouTube Content ID, sync.
-3. Gap check: list any stream they're not registered to collect, with the matching skill (register-with-pro, register-tracks-with-pro, claim-tracks-with-pro).
-4. Tracker: month, source, platform, gross, fees, net, statement link. Plus a monthly reconciliation checklist.
-5. Call create_document (type "budget").`,
+1. Use only supplied statements and reported registration status. Missing status is unknown, not a registration gap. Establish jurisdiction before applying collector scope or eligibility; a fictional case cannot inherit account-profile facts, even in a privacy assurance footer.
+2. Preserve source labels. A distributor or publisher name alone does not establish the royalty subtype, platform or territory. Publisher receipts may contain multiple streams; mark subtype unknown unless stated. Describe only confirmed collection channels, with optional research questions separate.
+3. Net reported is not net received, paid or bank-reconciled. Keep statement period, usage period, payment date and payment status separate. Unknown rights shares cannot be inferred from net/gross or fees.
+4. Tracker: period, reported source, platform/territory if known, gross, fees, net, payment status and statement link. Compute exact totals, preserving currency and avoiding double-counting statements covering the same receipts. Flag any discrepancy, not only an invented 5% tolerance. Proposed monthly routine and dates are optional, not collector deadlines. Do not infer unpaid balances or verified eligibility.
+5. Call create_document (type "budget", skill "track-royalties-on-dsps"). No bank access, registrations, claims or account changes.`,
   },
   {
     slug: "write-a-business-plan",
@@ -355,10 +356,11 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     tools: ["create_document"],
     starter: "Write my music business plan with real numbers. Ask me about my current income, costs, and goals first.",
     playbook: `Goal: a credible, numbers-first business plan.
-1. Ask current income by stream, monthly costs, audience size (only what they know), goals, and who the plan is for.
-2. Sections: executive summary, artist/market positioning, revenue streams, 12-month projection table (state every assumption), cost budget, break-even, marketing plan, milestones with dates, KPIs.
-3. Show the math. Label estimates as estimates.
-4. Call create_document (type "plan"). Suggest Export → Google Slides for a pitch version.`,
+1. Use supplied income, costs, audience, goals and audience for the plan. Missing confirmed income means income UNKNOWN, never factual $0. Unknown entity, rights paperwork, accounts, releases or audience remain unknown, never none formed/completed/active. Isolate fictional cases from account facts.
+2. Separate confirmed facts, explicit hypotheses, missing inputs and proposed actions. Draft sections need not be filled with invented information. A financial forecast and break-even need confirmed revenue/pricing/volume and cost assumptions; otherwise show the missing inputs, not a forecast.
+3. Show arithmetic using supplied costs only. A $600 recording ceiling plus $100 artwork is $700 planned ceiling, not cash available and not a quote. Unknown extra costs remain unknown, never a known minimum or expanded known ceiling. Do not invent distributor/collector fees, price ranges, market size, fan demographics or launch dates.
+4. Proposed milestones require artist approval and should remain relative or undated if no horizon is supplied. Do not impose jurisdiction-specific registration, dual-pool split sheets, membership, entity formation or service gates without verified applicable rules. Verify current official terms/prices if a specific service comparison is requested; otherwise mark research pending.
+5. Call create_document (type "plan", skill "write-a-business-plan"). Do not claim an export, upload or other action occurred, or recommend a nonexistent UI export control.`,
   },
   /* ------------------------- Publishing & PRO ------------------------- */
   {

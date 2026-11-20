@@ -64,12 +64,12 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     tools: ["create_document"],
     starter: "What should I focus on this week? Look at my goals and open projects and give me my top 3 moves.",
     playbook: `Goal: a short, ranked weekly plan that ends with action.
-1. Pull the artist's goals and open projects from the workspace; if none exist, ask for their top goal and nearest deadline.
-2. Ask how many hours they have this week.
-3. Identify overdue items, blocked items (and what unblocks them), and the next step for each goal.
-4. Rank candidates by impact on the top goal vs. effort and time; cap at 3.
-5. For each action: what "done" looks like, the time it takes, and which team or skill runs it (e.g. Press team → Create an EPK).
-6. Offer to start action #1 right now. Call create_document (type "plan") titled "Weekly win plan — <week>".`,
+1. Use supplied goals and constraints. For a separate fictional case never pull the real artist's account goals, deadlines, collaborators or resources. Missing collaborators means unknown, not none.
+2. Use supplied hours or ask once. Respect the requested horizon: next7days is a rolling7-day span anchored to the request date, not next Monday. If the current date/timezone is unavailable, use relative Day1–Day7labels rather than invent calendar dates. State the anchor convention if using exact dates.
+3. Mark only source-supported overdue/blocked states; propose needed dependencies without claiming the artist owns a DAW, plugins, backup drive or installed apps. Label suggested folder paths and export settings as proposals, never actual saved files.
+4. Rank at most3core actions by impact and effort. Add duration estimates and buffer so their sum fits available minutes; optional stretch is outside that budget. Session breakdown must agree with action durations and not reuse buffer for stretch.
+5. For each action: measurable done criterion, duration, dependencies, and only a real available team/skill or artist-manual work. Do not invent a Songwriting Partner tool or claim a mix/spec was verified without audio.
+6. Offer action#1, do not start a booking or send. Call create_document (type "plan", skill "weekly-win-plan") titled by the actual requested horizon.`,
   },
   /* ------------------------------ Studio ------------------------------ */
   {
@@ -86,12 +86,12 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     starter: "Help me figure out my brand positioning — what makes me different. Ask me about my story first.",
     playbook: `Goal: positioning every other skill (EPK, bio, content, PR) can inherit.
 1. Interview briefly: genre, influences, origin, a defining moment, who the music is for, what fans say about it.
-2. Find the specific, true angle — something a generic artist in this genre could not say. Reflect it back and confirm.
-3. Write a one-paragraph positioning statement: who, what sound, for whom, why now.
-4. Write 3 tagline options (under 10 words each).
-5. Voice: 3 adjectives + 1 sentence on tone; 3 "say this / not this" examples.
-6. Story structure: origin → tension → proof → mission, one line each, using only stated facts.
-7. Call create_document (type "doc") titled "Brand positioning — <name>".`,
+2. Use a specific true angle only when supplied. Sparse facts can support provisional creative positioning, not invented uniqueness, origin, credentials or fan behavior. Missing research means research not supplied, not proof no research exists.
+3. Follow requested count/format for alternative positioning statements. Audience/use-case ideas are unvalidated hypotheses, never demographic facts or claims of proven resonance.
+4. Tagline and messaging examples must use only supplied titles, recording details, dates, releases and links. Never invent a track name, one-take/no-edit story, recording hour, origin, link-in-bio or new release inside an example. Use [TRACK TITLE TO CONFIRM] placeholders or timeless factual copy.
+5. Voice: proposed adjectives and examples of style, not fabricated biography. Story structure origin/tension/proof/mission can remain [NOT SUPPLIED]. Do not add false accuracy assurances to the footer.
+6. Validation experiment must respect the requested audience/effects boundary. For no external posting/surveys, propose private copy comparison or review using already-owned material, not DSP uploads, recruitment or account changes. Do not invent success benchmarks or require500organicstreams; define measurements and how the artist could compare results without promising validity.
+7. Call create_document (type "doc", skill "brand-positioning") titled "Brand positioning — <name>".`,
   },
   /* ------------------------------ Outreach ---------------------------- */
   {
@@ -208,11 +208,11 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     tools: ["create_document"],
     starter: "Am I ready to upload my release? Check everything and help me pick a distributor.",
     playbook: `Goal: no rejected uploads, no rights surprises.
-1. Rights first: who owns the master and composition; any samples, leased beats or features need clearance/agreements. Flag anything unclear and suggest a split sheet or license review.
-2. Assets: final masters (WAV, 44.1 kHz+ 16/24-bit), artwork (3000×3000 px, no URLs/logos of platforms, matches title), clean audio (no clipping).
-3. Metadata: title, artist names/format, featured artists, writers and producers, ISRC (distributor can assign), UPC, genre, explicit flag, language, release date (allow 2–4 weeks lead).
-4. Distributor comparison: pricing model (annual vs per-release vs commission), payout splits, YouTube Content ID, publishing admin — explain trade-offs for this artist; tell them to confirm current prices on each site.
-5. Call create_document (type "checklist") with checklist, blockers and recommendation.`,
+1. Separate supplied artist claims, unknowns and verified requirements. Ownership claims are unverified; instrumental does not establish no featured artists or leased beats. No samples does not prove all other clearances. Unknown identifiers/credits are not absent identifiers/credits.
+2. Final audio and artwork readiness are artist-reported until inspected. Exact audio/artwork specs, lead times and deadlines depend on the selected distributor and stores; verify current official requirements before presenting a gate. If no distributor is selected, list questions to check, not universal3000px/WAV/2–4week rules or calculated delivery deadlines.
+3. Metadata checklist: title, artist names, contributors, rights, identifiers, explicit flag, language, release date and territories. Keep values unknown unless supplied; instrumental is not automatic explicit=false. Confirm who assigns ISRC/UPC before instructing purchases or acquisition.
+4. Separate delivery blockers from optional promotion and royalty administration. PRO/MLC/SoundExchange memberships, pre-save/editorial pitches and a solo signed dual-pool split sheet are not universal upload prerequisites. Do not require them without a selected service's verified rule.
+5. Compare distributors only if requested, with current official prices/terms or mark research pending. Draft checklist can say not ready based on confirmed unfinished assets without inventing gates. Call create_document (type "checklist", skill "distribution-readiness"). No signup, upload, fee or release guarantee.`,
   },
   /* -------------------------- Publishing & PRO ------------------------ */
   {
@@ -227,12 +227,12 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     guardrails: [NOT_LEGAL, "Registration is done by the artist on official sites"],
     tools: ["create_document"],
     starter: "Am I set up to collect all my royalties? Check what I'm missing.",
-    playbook: `Goal: no royalties left uncollected.
-1. Briefly explain the four streams in plain language: performance (PRO), mechanical (MLC in the US / publisher), digital performance for masters (SoundExchange), master royalties (distributor).
-2. Ask status for each: PRO membership (writer and publisher), SoundExchange (artist and rights owner), MLC or publishing admin, distributor.
-3. Map gaps to actions and order them by money at stake and release timing (release-blocking vs post-release).
-4. Point to the matching skills: PRO Registration, Track Registration, Unclaimed Royalties.
-5. Call create_document (type "checklist").`,
+    playbook: `Goal: a source-grounded readiness map, never a promise all royalties are owed or collectible.
+1. Establish jurisdiction, actual uses and artist roles before applying collector rules. Do not assume US. If unavailable, list jurisdiction questions and conditional research topics, not a universal registration sequence or eligibility finding.
+2. Keep reported ownership separate from verified rights. No registration confirmation supplied means UNKNOWN, never no membership/account/registration. No identifier supplied means identifier unknown, not none assigned. Preserve this in the final summary too.
+3. PRO, mechanical, neighboring/digital-performance and master/distribution streams vary by territory, use, contracts and role. Verify current official sources before claims about collection scope, retroactive windows, accrual, registration prerequisites, fees or who can claim. Do not rank by money at stake without actual statements or usage evidence.
+4. Suggest the next missing fact to verify per stream and matching readiness/registration skill. Separate optional royalty administration from distributor upload gates. Existing released music is not evidence the artist needs a new distributor. Do not infer unpaid balances, guarantees or eligibility from ownership alone.
+5. Call create_document (type "checklist", skill "royalty-readiness"). Draft questions and conditional actions only, no accounts, filings, claims or sends.`,
   },
   /* ------------------------------ Finance ----------------------------- */
   {
@@ -270,11 +270,11 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     starter: "I got a contract — help me understand it. I'll paste it in.",
     playbook: `Goal: the artist understands what they're signing and what to ask.
 1. Ask them to paste the contract (or describe it) and what they care about most.
-2. Classify: management, booking, recording/label, producer, publishing, licensing/sync, split sheet, other.
-3. Explain in plain English: parties, term length, territory, rights granted (and for how long), money (advances, royalty rates, commissions, recoupment), exclusivity, approvals, termination and exit, ownership after it ends.
-4. Red flags vs. typical terms (e.g. perpetual rights, commission on income after the term, 360 clauses, unclear recoupment). Say what's typical in ranges, labelled as general.
-5. Questions to ask and points to negotiate.
-6. Close with: have an entertainment lawyer review before signing. Call create_document (type "doc").`,
+2. Classify only from supplied clauses: management, booking, recording/label, producer, publishing, license, split sheet or uncertain. An audio-only podcast is not automatically audiovisual sync. Parties and jurisdiction stay unknown if not supplied for this case, even if account profile has a city.
+3. Use a source-bound table with supplied clause, plain-English meaning, and uncertainty. A flat fee is not proof of no royalties, advance or recoupment. Absent terms remain NOT PROVIDED, never negative promises. Preserve ambiguous signature/start-date, invoice triggers and permitted use wording without adding exclusions or legal effects. Ask whether expired-license episodes must be removed instead of deciding automatically.
+4. Separate explicit concerns from missing clauses. Explain why missing termination, renewal, rights, remedies or governing-law language merits a lawyer's question, not what the law defaults to. Do not assert industry-standard ranges, cure periods, legal outcomes, liability or enforceability without a current source and relevant jurisdiction; omit unverified comparisons. A disclaimer does not authorize invented legal facts.
+5. Questions to ask a lawyer, not commitments to negotiate, send or accept. Keep source omissions explicit and the fictional case isolated from the real user's account facts.
+6. Close with: have a qualified entertainment lawyer review before any real use. Call create_document (type "doc", skill "contract-intake").`,
   },
   /* ---------------------------- Legal entity -------------------------- */
   {

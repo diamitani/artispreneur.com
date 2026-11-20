@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { getSkill } from "../lib/skills/catalog";
+
+// Policy regressions for facts invented in saved production documents.
+// These checks preserve required guidance. They do not prove model compliance;
+// each affected skill still requires a production output inspection.
+const cases: [string, RegExp[]][] = [
+  ["create-split-sheet-agreement", [/master agreement is not a prerequisite/i, /Never promise ten-minute/]],
+  ["license-music", [/audio-only podcast is not automatically/i, /Do not invent fee ranges/, /ownership is not independent clearance/]],
+  ["contract-intake", [/Absent terms remain NOT PROVIDED/, /not automatically audiovisual sync/, /current source and relevant jurisdiction/]],
+  ["weekly-win-plan", [/rolling7-day span/, /at most3core actions/, /Do not invent a Songwriting Partner/]],
+  ["distribution-readiness", [/Unknown identifiers.*not absent/, /not universal upload prerequisites/, /selected distributor/]],
+  ["royalty-readiness", [/Do not assume US/, /means UNKNOWN/, /Verify current official sources/]],
+  ["brand-positioning", [/Never invent a track name/, /not DSP uploads/, /unvalidated hypotheses/]],
+  ["track-royalties-on-dsps", [/Net reported is not net received/, /royalty subtype/, /not only an invented 5% tolerance/]],
+  ["write-a-business-plan", [/income UNKNOWN/, /never a known minimum/, /Do not impose jurisdiction-specific registration/]],
+  ["manage-business-expenses", [/due date is not a transaction/, /Paid is not proof of cleared/, /business purpose \[TO CONFIRM\]/]],
+];
+for (const [slug, rules] of cases) {
+  test(`${slug} retains source-bound draft requirements`, () => {
+    const skill = getSkill(slug);
+    assert.ok(skill, slug);
+    for (const rule of rules) assert.match(skill.playbook, rule);
+  });
+}
