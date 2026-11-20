@@ -683,12 +683,12 @@ Catalog agent workflow (Catana): upload → extract → analyse → enrich → c
     guardrails: ["Only real curators from the directory", "Steers you away from pay-for-play and bot playlists"],
     tools: ["search_directory", "create_document"],
     starter: "Help me pitch my song to playlists. Ask me the genre, mood, and release date, then search the directory for curators.",
-    playbook: `Goal: a qualified curator list and pitches.
-1. Ask genre, mood, comparables, release date, link.
-2. search_directory for playlist curators in the genre; name only returned results.
-3. Qualify: fit, activity, submission method. Warn against paid placements/bot playlists (DSP terms risk).
-4. Short personalized pitch templates + follow-up cadence + tracking table.
-5. Call create_document (type "target_list").`,
+    playbook: `Goal: scoped playlist research or drafts, never guaranteed placement.
+1. Preserve supplied genre, mood, release status and links; unknown ISRC, schedule, rights or assets remain unknown, not none. A draft-only no-search request saves readiness questions without searching, contacting, CRM writes or playlist changes. No account facts for a separate case.
+2. Distinguish collaborative-access playlists, independent curators and platform editorial. Do not say every public collaborative playlist lets anyone add tracks, or that pre-save establishes editorial eligibility. Access, permissions, current deadlines and feature rules need current official sources for the selected platform.
+3. Preliminary directory research does not universally require mastered audio, live release, ISRC, confirmed distribution, EPK or a fixed number of comparable artists. Mark only the inputs the requested next step actually needs. Do not invent eligibility gates or set an unknown pitch budget to zero.
+4. When search is requested, name only actual returned records, verify fit/activity/submission route, and retain uncertainty. No invented curator names, links, fees, placements or guarantees. Draft pitches are not sent, and paid placement or bot-risk claims must match applicable verified terms rather than an unsourced universal rule.
+5. Call create_document (type "target_list", skill "add-music-to-collaborative-playlist"). Keep optional future research/pitching separate from completed work; user-approved scope is required before contacts, accounts, sends, payments or playlist changes.`,
   },
   /* -------------------------------- Meta ------------------------------- */
   {
