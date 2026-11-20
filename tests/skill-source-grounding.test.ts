@@ -19,6 +19,7 @@ const cases: [string, RegExp[]][] = [
   ["file-business-taxes", [/arithmetic difference only/, /Paid expenses are not automatically claimed/, /No US-specific/]],
   ["get-ein", [/Contractors are not automatically employees/, /No categorical SSN\/ITIN requirement/, /actual retrieved URLs/]],
   ["create-llc", [/do not use account profile/, /Do not invent fees/, /not approval to form an LLC/]],
+  ["build-a-skill", [/validate finite nonnegative inputs/, /never silently discarded/, /never claim no tools were used/]],
   ["booking-outreach", [/Never infer first show/, /self-funded travel/, /No unrequested follow-up sequence/]],
   ["playlist-outreach", [/working-title qualifiers/, /Fit is a hypothesis to verify/, /Existing app access is not outreach approval/]],
   ["media-outreach", [/never debut\/no assets/, /mandatory EPK\/fact-count/, /Existing connections never authorize outreach/]],
