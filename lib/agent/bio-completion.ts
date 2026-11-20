@@ -37,4 +37,11 @@ export function buildSourceBoundBio(facts:BioFacts, userSource:string){
  return {error:null,content,title:`${name} | Artist bios`};
 }
 
-export function isBioCompletionRequest(text:string){return (/\b(create-an-artist-bio|artist bio|artist bios|bio writer)\b/i.test(text)||/\b(write|create|draft|make|build)\b.{0,40}\bbios?\b/i.test(text))&&!(/\b(epk|press kit)\b/i.test(text));}
+export function isBioCompletionRequest(text: string) {
+ const explicitSkills = text.match(/\b(?:run|use)\s+([a-z]+(?:-[a-z]+)+)\b/gi) ?? [];
+ if (explicitSkills.some(skill => !/\bcreate-an-artist-bio$/i.test(skill))) return false;
+ if (/\b(epk|press kit)\b/i.test(text)) return false;
+ // Mentioning a missing bio while requesting profile setup is not a bio request.
+ return /\b(?:run|use)\s+create-an-artist-bio\b/i.test(text)
+  || /\b(?:write|create|draft|make|build|rewrite|finish)\s+(?:(?:me|my|an?|the|our|some|four|4)\s+)*(?:(?:short|long|artist|spotify|press)\s+)*bios?\b/i.test(text);
+}

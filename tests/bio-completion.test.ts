@@ -48,3 +48,16 @@ test('temporary QA identity override is removed from chat and usage',()=>{
   assert.match(source,/messageLimitFor\(await getTier/);
  }
 });
+
+test('bio shortcut requires a bio-writing request and respects explicit other skills',()=>{
+ for(const request of [
+  'Run set-up-dsp for separate fictional artist Cedar Echo. No artist bio or image assets confirmed. Save a draft readiness checklist.',
+  'Help me claim artist profiles. My artist bio is unknown.',
+  'Run artist-profile and draft an artist bio field checklist',
+  'Run create-an-epk and write my bio',
+  'Artist bio assets are missing, create a checklist',
+ ]) assert.equal(isBioCompletionRequest(request),false,request);
+ for(const request of ['Run create-an-artist-bio for Vale Circuit','Write my artist bio','Draft four short bios','Rewrite my Spotify bio']) assert.equal(isBioCompletionRequest(request),true,request);
+ const route=readFileSync('app/api/chat/route.ts','utf8');
+ assert.match(route,/!skillSlug \|\| skillSlug === "create-an-artist-bio"/);
+});

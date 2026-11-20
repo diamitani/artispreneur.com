@@ -804,7 +804,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // A short source-bound bio tool replaces multi-step long JSON drafting.
     // Use only authenticated user turns as its copy-source, never model history.
     const bioSource = messages.filter(m => m.role === "user").map(m => m.content).join("\n");
-    const bioCompletion = !restrictedByok && (isBioCompletionRequest(lastUserText) || (/\b(same bio|finish.*bio|bio request)\b/i.test(lastUserText) && isBioCompletionRequest(bioSource)));
+    const bioCompletion = !restrictedByok && (!skillSlug || skillSlug === "create-an-artist-bio") && (isBioCompletionRequest(lastUserText) || (/\b(same bio|finish.*bio|bio request)\b/i.test(lastUserText) && isBioCompletionRequest(bioSource)));
     const bioTools = {[DOCUMENT_TOOL_NAME]: createBioDocumentTool(bioSource, desk ?? undefined, skillGate ?? undefined)};
     streamStarted = Date.now();
     const streamOnce = () => streamText({
