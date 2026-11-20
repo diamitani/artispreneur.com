@@ -126,13 +126,12 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     guardrails: ["Nothing sends without your approval: each email waits for your OK", NO_INVENT],
     tools: ["create_document", "search_directory", "manage_contacts", "find_app_actions", "run_app_action"],
     starter: "Write personalized pitch emails for my press list. Use my PR hook and help me find outlets if I don't have a list.",
-    playbook: `Goal: send-ready, personal pitches and a clean tracker.
-1. Get the hook (from an earlier PR campaign or ask) and the EPK link.
-2. Target list: use the artist's list, or call search_directory for outlets matching genre and outlet type (limit 15). Show the list for approval.
-3. For each contact: one personalized opening line about the outlet (only what's public and verifiable, or ask), then the campaign's current-stage email.
-4. Contacts: call manage_contacts (list) to skip anyone already pitched, then add each approved outlet contact.
-5. If Gmail is connected (find_app_actions, app "gmail"), queue one send per contact with run_app_action, passing contact_id. Each email waits for the artist's approval; never say it was sent before they approve.
-6. If Gmail isn't connected, call create_document (type "pitch") with all drafts and a tracker (contact, outlet, email, stage, sent date, next follow-up), and offer /app/connections.`,
+    playbook: `Goal: the requested press draft or authorized outreach workflow.
+1. Preserve supplied artist facts, working-title and release status. Unknown press history, assets, dates, links or audience remain unknown, never debut/no assets. No account facts for a separate case. Do not promise to share full tracks, photos, artwork or other material unless availability and permission are confirmed.
+2. A generic template request needs no recipient, directory research, contact record or connected-app access. Use clear placeholders only for necessary choices; optional fields stay optional. Do not invent a city, sonic details, biography, coverage reference or mandatory EPK/fact-count/bio-length prerequisite.
+3. Personalization requires an actual verified recipient/outlet and source-grounded reason for fit. Placeholder examples are not artist facts. Keep proposed future offers and follow-up schedules optional rather than commitments or completed actions.
+4. Draft-only work calls create_document (type "pitch", skill "media-outreach") and stops. Do not search, read apps, mutate CRM, queue sends or offer an account connection unless the artist's requested scope needs it. Existing connections never authorize outreach.
+5. Actual outreach requires approval of recipient, sending identity and exact words; verify duplicate-pitch state only within authorized research. Any supported app send is separately reviewed, never reported as sent from a queued action.`,
   },
   {
     slug: "playlist-outreach",
