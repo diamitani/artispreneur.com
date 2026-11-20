@@ -528,7 +528,7 @@ export default function EpkManagerDashboard() {
             )}
             {selectedEpk.qa && (selectedEpk.qa.errors.length + selectedEpk.qa.warnings.length + selectedEpk.qa.assumptions.length) > 0 && (
               <div className={`rounded-ap border p-4 text-sm ${selectedEpk.qa.passed ? "border-amber-500/60 bg-amber-500/5" : "border-red-500 bg-red-500/5"}`}>
-                <p className="font-bold text-ink">{selectedEpk.qa.passed && selectedEpk.qa.readiness?.stage !== "0" ? "Ready to share — a few things to improve or confirm:" : "Fix before sharing:"}</p>
+                <p className="font-bold text-ink">{selectedEpk.qa.passed && selectedEpk.qa.readiness?.stage !== "0" ? "Saved draft. Review the checks below before sharing:" : "Fix before sharing:"}</p>
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-soft">
                   {[...selectedEpk.qa.errors, ...selectedEpk.qa.warnings, ...selectedEpk.qa.assumptions].map((item) => <li key={item}>{item}</li>)}
                 </ul>

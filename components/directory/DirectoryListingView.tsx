@@ -8,6 +8,7 @@ import {
 import { PUBLIC_TABLE, FULL_TABLE, canonicalCategory } from "@/lib/directory";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
+import { normalizeUrl } from "@/lib/artist-listing-shared";
 
 /**
  * One directory listing — shared by the public page (/directory/[id]) and the
@@ -34,6 +35,7 @@ export async function DirectoryListingView({ id, basePath = "/directory" }: { id
   if (error || !listing) notFound();
 
   const location = [listing.city, listing.state].filter(Boolean).join(", ");
+  const websiteUrl = normalizeUrl(listing.url);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
@@ -95,9 +97,9 @@ export async function DirectoryListingView({ id, basePath = "/directory" }: { id
           <div>
             <h2 className="text-sm font-semibold uppercase tracking-wider text-ink-faint">Contact</h2>
             <div className="mt-3 space-y-3">
-              {listing.url && (
+              {websiteUrl && (
                 <a
-                  href={listing.url}
+                  href={websiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block truncate text-brand hover:text-brand-deep hover:underline"

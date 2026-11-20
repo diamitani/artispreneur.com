@@ -245,7 +245,7 @@ export function GetOfficial() {
           {(
             [
               { p: "sole-prop", title: "Just me, keep it simple", body: "Sole proprietor. Get your EIN today. You can form an LLC later." },
-              { p: "company", title: "Form an LLC or corporation", body: "Protects your personal savings. Form it with your state first, then get the EIN." },
+              { p: "company", title: "Form an LLC or corporation", body: "Compare liability protection and its limits. Form with your state first if choosing this route, then check EIN requirements." },
             ] as const
           ).map((o) => (
             <button
@@ -537,7 +537,7 @@ function StepBody({
           </a>
         </div>
         <p className="text-xs text-ink-faint">
-          Hours: {IRS_HOURS_TEXT}. When you finish, download your confirmation letter (CP 575) as a PDF and keep it safe: your bank will ask for it.
+          Hours: {IRS_HOURS_TEXT}. Check the IRS site for current availability. If issued an EIN, save your confirmation letter securely. Your bank may request it.
         </p>
       </div>
     );
@@ -588,7 +588,7 @@ function StepBody({
           </div>
         </div>
         <p className="text-sm text-ink-soft">
-          Next, your bank will ask for an operating agreement (LLC) or bylaws (corp).{" "}
+          Check your bank's document list. It may request an operating agreement (LLC) or bylaws (corporation).{" "}
           <Link href="/label/entity" className="font-semibold text-brand hover:underline">
             Draft yours free in your browser
           </Link>

@@ -119,26 +119,26 @@ export const STEPS: Record<StepId, JourneyStep> = {
   entity: {
     id: "entity",
     title: "Form your LLC or corporation",
-    summary: "Optional. An LLC keeps your personal savings separate from the business. File with your state yourself, or let a service do it.",
-    cost: "State fee, usually $50–$500",
-    time: "1–10 days for the state to approve",
+    summary: "Optional. Compare entity options and their limits before filing with your state. An LLC does not remove every personal liability.",
+    cost: "Check your state's current filing fee",
+    time: "Check your state's current processing times",
     optional: true,
     doneLabel: "My company is formed",
   },
   ein: {
     id: "ein",
     title: "Get your EIN",
-    summary: "Your free federal tax ID from the IRS. It keeps your Social Security number off contracts, W-9s and bank forms.",
+    summary: "A federal tax ID from the IRS. Apply free if eligible. An EIN does not replace your SSN on every tax or bank form; follow the instructions for your entity.",
     cost: "Free (never pay a website for it)",
-    time: "About 15 minutes",
+    time: "Check current IRS eligibility and application options",
     doneLabel: "I got my EIN",
   },
   bank: {
     id: "bank",
     title: "Open a business bank account",
-    summary: "Music money goes in, music expenses go out, and none of it touches your personal account. This is what makes deductions easy at tax time.",
-    cost: "$0–$15 a month",
-    time: "About 15 minutes online",
+    summary: "Keep business income and expenses separate for clearer records. Compare account requirements, fees and terms before applying.",
+    cost: "Check the bank's current fees",
+    time: "Varies by bank and verification",
     doneLabel: "My business account is open",
   },
   pro: {
@@ -266,7 +266,7 @@ export const EIN_PREP: Array<{ q: string; tip: string }> = [
   { q: "Why are you applying?", tip: "Starting a new business, or banking purposes." },
   { q: "When did you start?", tip: "The month and year you started making money from music is fine." },
   { q: "What do you do?", tip: "Pick 'Other', then describe it, e.g. 'Music recording, performance and songwriting'." },
-  { q: "Employees in the next 12 months?", tip: "Most solo artists answer 0. Paying a producer per project is not an employee." },
+  { q: "Employees in the next 12 months?", tip: "Count employees based on the actual working relationship. Per-project payment alone does not decide contractor status; review IRS classification guidance when unsure." },
   { q: "How do you want your letter?", tip: "Pick 'Receive letter online' so you can download your EIN confirmation (CP 575) as a PDF right away." },
 ];
 

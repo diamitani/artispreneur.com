@@ -505,16 +505,16 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     deliverables: ["Catalog entry per track (metadata with sources, credits, splits, status)", "Audio analysis (tempo, key, loudness, brightness) for WAV files", "Rights and registration status", "Next actions per track"],
     inputs: ["The audio file (MP3, WAV, FLAC, AAC/M4A, OGG)", "Credits and splits", "Registration status (PRO, MLC, SoundExchange)"],
     steps: ["Upload the audio", "Extract metadata and analyse", "Record rights and splits", "Log registration status", "List next actions"],
-    guardrails: ["Your catalog is private to your account", "Duplicates are caught by file hash", "No invented genre, artist or year"],
+    guardrails: ["Your catalog is private to your account", "Duplicate detection depends on the upload path and an actual hash comparison; never guarantee it without a returned match", "No invented genre, artist or year"],
     tools: ["ingest_catalog_audio", "export_master_catalogue", "create_document"],
     starter: "Add a track to my catalog: metadata, credits, splits, and registration status. I'll upload the file.",
-    playbook: `Goal: a complete catalog record other agents reuse (EPK Sound Summary, PRO registration, distribution).
-Catalog agent workflow (Catana): upload → extract → analyse → enrich → completeness → organize.
-1. The artist uploads in the Catalogue (or gives a link for ingest_catalog_audio).
-2. Report what the file told us (with sources) and the analysis; ask only for what's missing: credits, splits, ISRC/UPC, release status/date, registrations.
-3. Build the entry: metadata, rights (master owner, publishing), splits, registration status checklist.
-4. List next actions (register with PRO, register the work, claim at The MLC, add to the EPK).
-5. Call create_document (type "doc") or export_master_catalogue.`,
+    playbook: `Goal: a source-labeled catalog save or audit, not rights registration.
+1. New-file uploads use Catalogue or ingest_catalog_audio with an actual accessible audio URL. For an existing saved record use export_master_catalogue format json with trackId; never re-upload or demand a public URL just to read its fields. Only a successful returned row establishes a save. Do not claim extraction did not run merely because this chat did not call ingest_catalog_audio.
+2. Preserve returned container facts, artist-supplied overrides, tags, filename guesses and uncertain analysis separately. Unknown identifiers, credits, splits and registration remain unknown, never unregistered, unclaimed or no agreement on file. Account-level PRO intake does not prove a particular recording's registration status. Do not let a roadmap override supplied private-demo scope.
+3. BPM/key estimates need actual returned sources and caveats. No invented LUFS from RMS, genre, date, owner or credits. Use the artist's local date for audit date. A local catalog save is not a PRO filing, release, registration, rights verification or clearance.
+4. No universal private-demo gates for ISRC/UPC, two100% split pools, PRO/MLC/SoundExchange, public release, EPK or assets. Request only what the next authorized step needs; jurisdiction and destination rules require current sources. Later possible release work is optional, never completed work or a required checklist now.
+5. Duplicate detection is confirmed only by an actual full-content hash comparison and returned match. Direct uploads and URL ingestion may differ; never promise dedupe universally. A failed or absent dedupe check remains unverified. No reanalysis, external checks, registration or account mutations outside scope.
+6. Save the requested source table/audit via create_document (type "doc", skill "upload-track-to-catalogue") or return an actual export. State what was read, saved and left unknown without claiming the record was unchanged unless that was checked.`,
   },
   /* ------------------------- Content & marketing ---------------------- */
   {

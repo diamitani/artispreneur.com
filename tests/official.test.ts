@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  EIN_PREP,
+  STEPS,
   PARTNERS,
   STEP_IDS,
   getPartner,
@@ -86,4 +88,13 @@ test("tracked links and input validation", () => {
   assert.ok(!isValidJourneyId("../../etc/passwd"));
   assert.ok(isValidEmail("artist@example.com"));
   assert.ok(!isValidEmail("not-an-email"));
+});
+
+
+test("official checklist avoids categorical liability, identity and employment promises", () => {
+  assert.match(STEPS.entity.summary, /does not remove every personal liability/);
+  assert.match(STEPS.entity.cost, /current filing fee/);
+  assert.match(STEPS.ein.summary, /does not replace your SSN on every/);
+  assert.match(STEPS.bank.cost, /current fees/);
+  assert.match(EIN_PREP.find((q) => q.q.startsWith("Employees"))!.tip, /Per-project payment alone does not decide/);
 });

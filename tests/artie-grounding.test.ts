@@ -120,3 +120,10 @@ test("explicit fictional cases exclude automatic account facts and source assets
  assert.equal((route.match(/if \(!separateArtistCase && isSupabaseConfigured\(\)\)/g)??[]).length,3);
  assert.match(route,/Signed-in artist profile, catalog, roadmap, saved memory and uploaded reference assets have been excluded/);
 });
+
+
+test("explicit timezone can be resolved from an instant even when the browser uses UTC", () => {
+ const ctx=buildAccountContext({today:new Date("2026-11-20T02:46:54Z"),timeZone:"UTC",planName:"Free",profile:null,roadmap:null});
+ assert.match(ctx,/Current instant: 2026-11-20T02:46:54.000Z/);
+ assert.match(ctx,/calculate its local date from this instant/);
+});
