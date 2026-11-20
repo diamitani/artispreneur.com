@@ -588,7 +588,7 @@ function StepBody({
           </div>
         </div>
         <p className="text-sm text-ink-soft">
-          Check your bank's document list. It may request an operating agreement (LLC) or bylaws (corporation).{" "}
+          Check your bank&apos;s document list. It may request an operating agreement (LLC) or bylaws (corporation).{" "}
           <Link href="/label/entity" className="font-semibold text-brand hover:underline">
             Draft yours free in your browser
           </Link>
