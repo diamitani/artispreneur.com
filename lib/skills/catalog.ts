@@ -392,12 +392,12 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     guardrails: ["Won't register splits that don't total 100%", "Never changes splits without your direction", "Nothing is submitted without your confirmation"],
     tools: ["create_document", "plan_royalty_registration", "export_master_catalogue"],
     starter: "Help me register my songs with my PRO. Ask me for each song's title, writers, and splits first.",
-    playbook: `Goal: every song registered correctly at the PRO and The MLC.
-1. Pull what the catalog already knows (title, ISRC, writers) and ask for the rest: alternate titles, writers + roles + splits, each writer's PRO/IPI, publisher, release date.
-2. Verify writer splits total 100% per song; resolve before continuing (point to create-split-sheet-agreement if undocumented).
-3. For each destination call plan_royalty_registration (purpose "work_registration", work: title, ISRC, writers with shares). Publishers with volume: mention CWR delivery (MusicMark for ASCAP/BMI, FTP for The MLC) as the bulk route.
-4. The artist reviews and confirms each plan; they sign in during the Live View pause.
-5. Build a registration tracker (song, date submitted, work ID, status). Call create_document (type "checklist").`,
+    playbook: `Goal: source-bound composition registration worksheet or explicitly authorized portal plan.
+1. Use the requested case's supplied composition title, writers and reported shares. Do not pull account catalog for a separate fictional case. Unknown legal names, affiliations, IPI, publisher, roles, performer, links and existing registrations remain unknown. Never fill missing links with none or infer composer/lyricist roles.
+2. Calculate the supplied split total but arithmetic is not rights verification. Preserve reported/unverified labels. Do not silently convert composition ownership shares into a society's writer/publisher pool convention. Missing split documentation is unknown, not absent or a universal legal prerequisite.
+3. Without a selected society and current official requirements, list fields to check rather than declaring universal required or exempt fields. Composition and recording identifiers must stay distinct; do not assume a recording ISRC proves work ownership or is universally required or exempt. Do not group all collector types as sound recording registration or assume US collector scope.
+4. Draft-only work saves a worksheet and missing inputs, not a portal plan, catalog export, submission or affiliation change. Use plan_royalty_registration only for an explicitly requested supported destination after applicable fields and authority are established. Current bulk-delivery routes and membership rules require sources, not remembered assertions.
+5. Call create_document (type "checklist", skill "register-tracks-with-pro"). Keep proposed future steps separate from completed actions and never claim registrations or verified rights from a draft.`,
   },
   {
     slug: "claim-tracks-with-pro",
