@@ -19,6 +19,7 @@ const cases: [string, RegExp[]][] = [
   ["file-business-taxes", [/arithmetic difference only/, /Paid expenses are not automatically claimed/, /No US-specific/]],
   ["get-ein", [/Contractors are not automatically employees/, /No categorical SSN\/ITIN requirement/, /actual retrieved URLs/]],
   ["create-llc", [/do not use account profile/, /Do not invent fees/, /not approval to form an LLC/]],
+  ["artist-profile", [/never zero, no public releases/, /Do not assign Instrumentalist/, /not an upcoming public release/]],
   ["create-merch-designs", [/Unknown quantity prevents a unit-cost total/, /not available cash/, /prerequisite for requesting a vendor quote/]],
   ["upload-music-video-to-youtube", [/not automatically an Official Music Video/, /never a default/, /complete-before-upload gates/]],
   ["release-music-with-dsp", [/A budget ceiling is not cash available/, /Never infer genre from a title/, /No generic2–4week or7day/]],
