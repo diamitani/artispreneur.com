@@ -12,6 +12,7 @@
  * the role column is verified in production.
  */
 import "server-only";
+import { hasVerifiedAdminRole } from "@/lib/admin-role";
 import { NextResponse } from "next/server";
 import {
   createServiceClient,
@@ -37,11 +38,11 @@ export async function isAdmin(): Promise<boolean> {
     const sb = createServiceClient();
     const { data, error } = await sb
       .from("profiles")
-      .select("role")
+      .select("user_id,role")
       .eq("user_id", user.id)
       .maybeSingle();
     if (error) return false;
-    return (data as { role?: string } | null)?.role === "admin";
+    return hasVerifiedAdminRole(user.id, data);
   } catch {
     return false;
   }
