@@ -65,8 +65,8 @@ export const PARTNERS: Partner[] = [
   { id: "mercury", name: "Mercury", step: "bank", url: "https://mercury.com/", blurb: "Online banking that fits LLCs and corporations well.", kind: "partner", affiliateEnv: "AFFILIATE_URL_MERCURY" },
 
   // ── PRO ──
-  { id: "bmi", name: "BMI", step: "pro", url: "https://www.bmi.com/join", blurb: "Free to join as a songwriter. Collects your performance royalties.", kind: "free" },
-  { id: "ascap", name: "ASCAP", step: "pro", url: "https://www.ascap.com/join", blurb: "Free to join as a songwriter. Collects your performance royalties.", kind: "free" },
+  { id: "bmi", name: "BMI", step: "pro", url: "https://www.bmi.com/join", blurb: "Check current songwriter eligibility, fees and terms on BMI's own site.", kind: "free" },
+  { id: "ascap", name: "ASCAP", step: "pro", url: "https://www.ascap.com/join", blurb: "Check current songwriter eligibility, fees and terms on ASCAP's own site.", kind: "free" },
   { id: "sesac", name: "SESAC", step: "pro", url: "https://www.sesac.com/", blurb: "Invitation only. Worth knowing about, but most artists start with BMI or ASCAP.", kind: "free" },
 
   // ── Claim & register your tracks ──
@@ -144,17 +144,17 @@ export const STEPS: Record<StepId, JourneyStep> = {
   pro: {
     id: "pro",
     title: "Join a PRO",
-    summary: "A performing rights organization collects the money owed to you when your songs play on radio, TV, in venues and on streams. Pick one.",
-    cost: "Free (BMI and ASCAP for writers)",
-    time: "About 20 minutes",
+    summary: "Compare societies for your country, rights role and existing agreements. Check eligibility and terms before choosing; affiliation alone does not register every work.",
+    cost: "Check the selected society's current fees",
+    time: "Varies by society and application",
     doneLabel: "I joined a PRO",
   },
   claim: {
     id: "claim",
     title: "Register and claim your tracks",
-    summary: "Register your songs and recordings so every royalty finds you, and claim your artist profiles so you control your page and see your stats.",
-    cost: "Free",
-    time: "About 1 hour for all of them",
+    summary: "Review the relevant song, recording and artist-profile destinations for your country and rights. A checklist cannot guarantee every royalty will be collected.",
+    cost: "Check each destination's current terms",
+    time: "Varies by destination and verification",
     doneLabel: "My tracks are registered and claimed",
   },
 };
@@ -271,7 +271,7 @@ export const EIN_PREP: Array<{ q: string; tip: string }> = [
 ];
 
 export const OFFICIAL_DISCLAIMER =
-  "Educational guidance, not legal, tax or financial advice. IRS, state, PRO, MLC and SoundExchange links are official and always free. Some bank and formation partner links may pay Artispreneur a referral fee at no cost to you; it never changes what we recommend.";
+  "Educational guidance, not legal, tax or financial advice. Linked organizations set their own eligibility, fees and terms. The IRS does not charge for an EIN. Some bank and formation partner links may pay Artispreneur a referral fee. Check current provider terms before choosing a service.";
 
 export function isValidEmail(v: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) && v.length <= 200;

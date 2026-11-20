@@ -457,7 +457,7 @@ function PartnerGrid({ partners, journeyId, onClick }: { partners: Partner[]; jo
               <ArrowSquareOut className="h-4 w-4 shrink-0 text-ink-faint group-hover:text-brand" aria-hidden />
             </span>
             <span className="mt-1 text-sm text-ink-soft">{p.blurb}</span>
-            {p.kind === "free" && <span className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Free · official</span>}
+            {p.kind === "free" && <span className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Official site · check terms</span>}
           </a>
         </li>
       ))}
