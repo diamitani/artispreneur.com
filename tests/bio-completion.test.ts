@@ -33,3 +33,16 @@ test('QA allowance affects one exact identity only until fixed expiry, never pai
  assert.equal(qaSessionMessageLimit('ebe93d9c-1215-4cfb-b094-72c54cefc57c',null,during),null);
  assert.equal(qaSessionMessageLimit('ebe93d9c-1215-4cfb-b094-72c54cefc57c',20,new Date('2026-11-20T12:00:00Z')),20);
 });
+
+import {completedSingleDocumentSkill} from '../lib/agent/final-step';
+test('single-document free skills conclude only after an actual persisted receipt',()=>{
+ const skill={toolName:'use_skill',output:{skill:'create-content-calendar'}};
+ assert.equal(completedSingleDocumentSkill([{toolResults:[skill,{toolName:'create_document',output:{item_id:'saved-item'}}]}]),true);
+ assert.equal(completedSingleDocumentSkill([{toolResults:[skill,{toolName:'create_document',output:{document_id:'generated-only'}}]}]),false);
+ assert.equal(completedSingleDocumentSkill([{toolResults:[skill,{toolName:'create_document',output:{item_id:'x',saved:false,error:'failed'}}]}]),false);
+ assert.equal(completedSingleDocumentSkill([{toolResults:[{toolName:'use_skill',output:{skill:'create-an-epk'}},{toolName:'create_document',output:{item_id:'x'}}]}]),false);
+ assert.equal(completedSingleDocumentSkill([{toolResults:[{...skill,output:{skill:'create-content-calendar',locked:true}},{toolName:'create_document',output:{item_id:'x'}}]}]),false);
+ const route=readFileSync('app/api/chat/route.ts','utf8');
+ assert.match(route,/totalMs:120_000,stepMs:60_000,chunkMs:20_000/);
+ assert.match(route,/isFreeTier && completedSingleDocumentSkill\(steps\)/);
+});

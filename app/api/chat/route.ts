@@ -5,7 +5,7 @@ import { restrictedGemini, RESTRICTED_GEMINI_SYSTEM } from "@/lib/ai/byok-consen
 import { createArtistMemoryTools } from "./memory-tools";
 import { loadArtistMemory, formatArtistMemory } from "@/lib/agent/artist-memory";
 import { createResearchTools } from "./research-tools";
-import { finalAnswerStep } from "@/lib/agent/final-step";
+import { finalAnswerStep, completedSingleDocumentSkill } from "@/lib/agent/final-step";
 import { buildUserMcpTools, userMcpToolsEnabled } from "@/lib/mcp-client/tools";
 import { createRoyaltiesPlanTool, ROYALTIES_PLAN_TOOL_NAME } from "./royalties-tool";
 import { randomUUID } from "node:crypto";
@@ -812,10 +812,13 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       // Keep completed tools intact when a free provider drops its stream.
       ...(isFreeTier ? { streamRetries: 2 } : {}),
       // A tool loop must leave one step for a user-visible conclusion.
-      prepareStep: ({ stepNumber }) => bioCompletion
+      prepareStep: ({ stepNumber, steps }) => bioCompletion
         ? stepNumber === 0
           ? {toolChoice: {type:"tool" as const,toolName:DOCUMENT_TOOL_NAME}, system:"Extract only literal artist facts from the user messages into create_document now. Omit missing fields. The server builds and saves all four honest factual drafts. Do not generate prose or fill missing details."}
           : {toolChoice:"none" as const,system:"Reply in two sentences using the actual save result. State if a save failed. Explain that sparse facts produce shorter factual drafts, not padded biographies. Do not repeat the document."}
+        : isFreeTier && completedSingleDocumentSkill(steps)
+        ? {toolChoice:"none" as const,system:`${system}
+The requested single-document skill has a real saved item receipt. Reply briefly using that result. State actual limitations; do not claim facts or actions the saved output does not support. Do not repeat the document.`}
         : finalAnswerStep(stepNumber, runLimits.maxSteps)
         ? { toolChoice: "none" as const, system: `${system}\nThis is the final step. Answer the artist using the tool results already available. State any missing results honestly. Do not claim an action succeeded without a successful tool result.` }
         : {},
@@ -825,7 +828,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         const id = (providerMetadata?.gateway as { generationId?: unknown } | undefined)?.generationId;
         if (typeof id === "string") generationIds.push(id);
       },
-      ...(bioCompletion ? {timeout:{totalMs:90_000,stepMs:45_000,chunkMs:20_000}} : {}),
+      ...(bioCompletion ? {timeout:{totalMs:90_000,stepMs:45_000,chunkMs:20_000}} : isFreeTier ? {timeout:{totalMs:120_000,stepMs:60_000,chunkMs:20_000}} : {}),
       maxOutputTokens: runLimits.maxOutputTokens,
       // Do not export BYOK prompts, headers or credentials via telemetry.
       telemetry: { functionId: deskKind, isEnabled: !onOwnKey && !isFreeTier },
