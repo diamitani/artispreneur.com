@@ -4,6 +4,7 @@ import type { FeedbackAdapter } from "@assistant-ui/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CaretDown, Check, ClockCounterClockwise, PencilSimple, Plus, Trash, X } from "@phosphor-icons/react";
 import AgentChat from "./AgentChat";
+import SavedConversationDrafts, { type SavedConversationDraft } from "./SavedConversationDrafts";
 import UsageMeter from "./UsageMeter";
 import { ArtieQuickStart } from "./ArtieQuickStart";
 import { createArtispreneurAdapter } from "@/lib/agent/adapter";
@@ -47,6 +48,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   const [chats, setChats] = useState<ChatSummary[]>([]);
   const [session, setSession] = useState<Session>({ key: "new-0", conversationId: null, initialMessages: [], seed });
   const [opening, setOpening] = useState(false);
+  const [savedDrafts, setSavedDrafts] = useState<{ conversationId: string; items: SavedConversationDraft[] } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -118,7 +120,8 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
     setMenuOpen(false);
     setOpening(true);
     try {
-      const { messages } = await deskFetch<{ messages: StoredMessage[] }>(`/api/desks/${desk}/conversations/${id}`);
+      const { messages, items } = await deskFetch<{ messages: StoredMessage[]; items?: SavedConversationDraft[] }>(`/api/desks/${desk}/conversations/${id}`);
+      setSavedDrafts({ conversationId: id, items: items ?? [] });
       setSession({ key: id, conversationId: id, initialMessages: messages, seed: null });
       setUrlChat(id);
       setNotice(null);
@@ -317,6 +320,9 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
         <p className="mt-1 text-xs text-ink-soft">{modelNote}</p>
       </div>
       <ArtieQuickStart usage={usage} />
+      {savedDrafts?.conversationId === session.conversationId && !waiting ? (
+        <SavedConversationDrafts items={savedDrafts.items} />
+      ) : null}
       <div className="relative min-h-0 flex-1">
         {waiting ? (
           <div className="flex h-full items-center justify-center">
