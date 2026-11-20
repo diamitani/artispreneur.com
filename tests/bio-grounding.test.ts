@@ -4,6 +4,13 @@ import {readFileSync} from 'node:fs';
 import {auditBioLengths, countBioWords} from '../lib/agent/bio-lengths';
 import {getSkill} from '../lib/skills/catalog';
 
+test('split draft never upgrades proposed shares to agreement',()=>{
+ const skill=getSkill('create-split-sheet-agreement')!;
+ assert.match(skill.playbook,/use Proposed% column/);
+ assert.match(skill.playbook,/Never infer songwriter\/producer roles/);
+ assert.match(skill.playbook,/composition-only draft does not require a master agreement/);
+});
+
 test('bio count checks reject false word-count headings before persistence',()=>{
  assert.equal(countBioWords('Mira is a Chicago-based producer.'),5);
  assert.equal(auditBioLengths('## 50-Word Short Bio\nMira makes electronic music.').length,1);
