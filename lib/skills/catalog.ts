@@ -553,9 +553,10 @@ Catalog agent workflow (Catana): upload → extract → analyse → enrich → c
     starter: "Write social posts for my release, tailored to each platform. Ask me what I'm promoting, the date, and my platforms first.",
     playbook: `Goal: ready-to-post, platform-native content.
 1. Ask what's being promoted, date, platforms, and voice examples.
-2. Per platform: hook in the first line, correct length, format notes (on-screen text for TikTok/Reels), CTA.
-3. 3–5 hashtags where the platform uses them.
-4. Call create_document (type "captions"). Offer create-lyric-video or a promo video next.`,
+2. Deliver the exact requested count per platform. Hook in the first line, correct length, format notes (on-screen text for TikTok/Reels), optional CTA. Keep production instructions separate from publishable caption text.
+3. Use confirmed assets only. Unless audio was actually provided and inspected, never invent a pad, motif, melody entrance, instrument, beat drop, harmonic swell or resolution at timestamps. Script neutral timing such as play supplied preview seconds0–10; label edits and visual motion as proposed editing directions, not existing features. Do not assume extra audio segments exist.
+4. Never say out everywhere, now streaming, link in bio, pre-save, sold out or similar distribution/availability claims unless supplied or verified. A release date is not proof of distribution destinations. Label missing link placeholders and tell the artist to replace or omit them. Do not present unsupplied account links as real.
+5. Suggest3–5relevant hashtags if appropriate. Call create_document (type "captions", skill "generate-social-media-content"). Draft only, never claim publication or scheduling. Offer create-lyric-video or a promo video next.`,
   },
   {
     slug: "create-lyric-video",
@@ -626,11 +627,11 @@ Catalog agent workflow (Catana): upload → extract → analyse → enrich → c
     tools: ["create_document"],
     starter: "Audit my social media engagement. I'll paste my recent post numbers — ask me which platforms and goals first.",
     playbook: `Goal: an honest audit with next steps.
-1. Ask platforms, goals, and to paste recent post stats (reach, likes, comments, shares, saves, follows).
-2. Compute engagement rate per post; group by format, topic, time.
-3. Top 3 / bottom 3 with likely reasons. Clearly separate their data from general guidance.
-4. Five specific changes for next month and what metric to watch.
-5. Call create_document (type "doc").`,
+1. Use only this sample's supplied platform numbers and confirmed goal. If it is fictional, synthetic, QA or a separate client, do not fill its identity, genre, goals or bottleneck from the account profile. Ask for missing inputs only when needed.
+2. Compute engagement rates with explicit numerators, denominator, unit and period. Per-post audience rates, per-video view rates and monthly total rates are different; never call an average a monthly total. Do not rank platforms by mismatched denominators or infer reach from followers.
+3. Without per-post rows, top/bottom content, format/topic/time effects and causes are unknown. Without two dated snapshots, growth is unknown. State that rather than inventing a ranking or trend.
+4. Offer optional measurement experiments tied to missing evidence, with metrics to record. Do not claim Reels outperform Feed, Shorts convert better/cheaper, or any format is a proven winner without supplied evidence or a current cited source. A suggested cadence is an untested proposal, not a benchmark or prediction. Do not force five recommendations when only one or two are grounded.
+5. Call create_document (type "doc", skill "analyze-social-media-engagement"). Separate supplied data, calculated results, unknowns and optional hypotheses. Never add an unsupported claim then assert that no benchmarks were invented.`,
   },
   /* -------------------------------- Merch ------------------------------ */
   {
