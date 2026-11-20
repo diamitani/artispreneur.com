@@ -19,6 +19,7 @@ const cases: [string, RegExp[]][] = [
   ["file-business-taxes", [/arithmetic difference only/, /Paid expenses are not automatically claimed/, /No US-specific/]],
   ["get-ein", [/Contractors are not automatically employees/, /No categorical SSN\/ITIN requirement/, /actual retrieved URLs/]],
   ["create-llc", [/do not use account profile/, /Do not invent fees/, /not approval to form an LLC/]],
+  ["create-c-corp", [/plans unknown/, /not a formation recommendation/, /QSBS rules/]],
   ["write-a-business-plan", [/income UNKNOWN/, /never a known minimum/, /Do not impose jurisdiction-specific registration/]],
   ["manage-business-expenses", [/due date is not a transaction/, /Paid is not proof of cleared/, /business purpose \[TO CONFIRM\]/]],
 ];
