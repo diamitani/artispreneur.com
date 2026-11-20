@@ -318,11 +318,11 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     tools: ["create_document"],
     starter: "Help me get my music business taxes organized. Ask me my business structure and income sources first.",
     playbook: `Goal: an organized tax packet and CPA handoff.
-1. Ask structure, income sources (DSP/distributor 1099s, PRO statements, shows, merch, sync), and expense records.
-2. Explain which forms usually apply (e.g., US sole props/single-member LLCs commonly report on Schedule C; partnerships and corporations file their own returns) and that quarterly estimated payments may apply — verify with a professional.
-3. Checklist: all 1099s, distributor and PRO statements, merch sales, receipts, mileage, home office, prior return.
-4. Deduction review by category from their tracker; flag missing receipts.
-5. List questions for their CPA. Call create_document (type "checklist"). ${NOT_TAX}`,
+1. Use supplied jurisdiction, entity, reporting period and bookkeeping inputs. Missing jurisdiction means no specific forms, rates, deadlines, filing thresholds or tax elections can be prescribed. Ask the next jurisdiction question or create the requested general preparation draft.
+2. Income minus expenses is an arithmetic difference only, not taxable profit, deductible expenses, cash balance or tax due. Paid expenses are not automatically claimed expenses. Never infer tax treatment, residency, entity, tax year or registration from an artist name or account profile.
+3. Collect source records for only the supplied transactions and income streams. Additional record categories are optional if applicable, not a demand for every artist to produce tax forms, royalty statements, home-office records or entity documents. Missing documents means not supplied, not nonexistent.
+4. Identify unknowns and neutral questions for a qualified local professional. No US-specific Schedule C/1099/QBI/Section179/S-corp checklist without US jurisdiction and current applicable sources. Do not universalize CPA/EA titles or require entity formation. Where relevant law is unverified, state research pending.
+5. Keep the requested draft concise. Call create_document (type "checklist", skill "file-business-taxes"). No filings, payments, account access or claims are performed. ${NOT_TAX}`,
   },
   {
     slug: "track-royalties-on-dsps",

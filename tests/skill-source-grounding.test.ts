@@ -16,6 +16,7 @@ const cases: [string, RegExp[]][] = [
   ["track-royalties-on-dsps", [/Net reported is not net received/, /royalty subtype/, /not only an invented 5% tolerance/]],
   ["artist-goals", [/preserve scope/, /server UTC day/, /supporting tasks and buffer/]],
   ["knowledge-ingestion", [/consent unknown/, /never a generated internal document ID/, /not updating profile/]],
+  ["file-business-taxes", [/arithmetic difference only/, /Paid expenses are not automatically claimed/, /No US-specific/]],
   ["write-a-business-plan", [/income UNKNOWN/, /never a known minimum/, /Do not impose jurisdiction-specific registration/]],
   ["manage-business-expenses", [/due date is not a transaction/, /Paid is not proof of cleared/, /business purpose \[TO CONFIRM\]/]],
 ];
