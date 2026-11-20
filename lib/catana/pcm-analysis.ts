@@ -154,6 +154,18 @@ function pearson(a: number[], b: number[]): number {
 
 /** Estimate tempo from an onset-strength envelope by autocorrelation (60–200 BPM). */
 function estimateTempo(samples: Float32Array, sampleRate: number): number | null {
+  // A nearly constant energy envelope has no supported pulse. Otherwise tiny
+  // quantization/windowing differences in a steady sine can win autocorrelation.
+  const energyBlock = Math.max(1, Math.round(sampleRate * 0.05));
+  const energies: number[] = [];
+  for (let start = 0; start + energyBlock <= samples.length; start += energyBlock) {
+    let sum = 0;
+    for (let i = start; i < start + energyBlock; i++) sum += samples[i] ** 2;
+    energies.push(Math.sqrt(sum / energyBlock));
+  }
+  const meanEnergy = energies.reduce((s, x) => s + x, 0) / Math.max(1, energies.length);
+  const variance = energies.reduce((s, x) => s + (x - meanEnergy) ** 2, 0) / Math.max(1, energies.length);
+  if (meanEnergy < 1e-6 || Math.sqrt(variance) / meanEnergy < 0.01) return null;
   const hop = Math.max(64, Math.round(sampleRate / 172)); // ~172 envelope frames per second
   // Spectral flux on log magnitudes (~46 ms Hann frames): sustained tones have
   // steady magnitudes and produce no flux, so chords and beating between notes
@@ -280,7 +292,10 @@ export function analysePcm(pcm: DecodedPcm): PcmAnalysis {
   let key: string | null = null;
   let mode: "major" | "minor" | null = null;
   let keyConfidence: number | null = null;
-  if (chroma.some((v) => v > 0)) {
+  const chromaTotal = chroma.reduce((s, x) => s + x, 0);
+  // One pitch cannot establish major/minor. Require at least three materially
+  // represented pitch classes before correlating against a harmonic profile.
+  if (chromaTotal > 0 && chroma.filter(v => v / chromaTotal >= 0.05).length >= 3) {
     let best = -2;
     for (let tonic = 0; tonic < 12; tonic++) {
       const rotated = chroma.map((_, i) => chroma[(i + tonic) % 12]);
@@ -314,7 +329,7 @@ export function analysePcm(pcm: DecodedPcm): PcmAnalysis {
     brightnessHz,
     rmsDbfs,
     method:
-      "catana-pcm-v1: onset autocorrelation tempo (felt tempo: > 130 BPM halved), Krumhansl–Kessler key profiles over a 55–2000 Hz chroma, mean spectral centroid, RMS. Indicative analysis, not the artist's claim.",
+      "catana-pcm-v2: energy-variation-gated onset autocorrelation tempo (felt tempo: > 130 BPM halved), Krumhansl–Kessler key profiles over a 55–2000 Hz chroma, mean spectral centroid, RMS. Indicative analysis, not the artist's claim.",
   };
 }
 

@@ -8,6 +8,7 @@ import { formatRoadmapForSystem, type Roadmap } from "@/lib/roadmap";
 
 export interface AccountContextInput {
   today: Date;
+  timeZone?: unknown;
   planName: string;
   profile: IntakeProfile | null;
   roadmap: Roadmap | null;
@@ -27,10 +28,19 @@ export function isoDay(d: Date): string {
 }
 
 export function buildAccountContext(i: AccountContextInput): string {
-  const weekday = i.today.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" });
+  let zone: string | null = null;
+  if (typeof i.timeZone === "string" && i.timeZone.length <= 100) {
+    try { new Intl.DateTimeFormat("en-US", { timeZone: i.timeZone }).format(i.today); zone = i.timeZone; } catch { /* unknown zone: do not guess local dates */ }
+  }
+  const timeZone = zone ?? "UTC";
+  const weekday = i.today.toLocaleDateString("en-US", { weekday: "long", timeZone });
+  const dateParts = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(i.today);
+  const part = (type: string) => dateParts.find(p => p.type === type)?.value;
+  const day = `${part("year")}-${part("month")}-${part("day")}`;
   const parts = [
     `ACCOUNT CONTEXT (live data for this signed-in artist):`,
-    `- Today: ${weekday}, ${isoDay(i.today)} (UTC). Give dates relative to this.`,
+    `- Today: ${weekday}, ${day} (${timeZone}). ${zone ? "Browser-reported timezone; explicit request/venue timezone takes precedence. Use this local date for relative horizons and calculate date arithmetic." : "Server reference only. Artist timezone is unknown: do not turn relative horizons into exact local dates; use Week 1/Day 1 or ask for timezone."}`,
+    `- Current instant: ${i.today.toISOString()}. If an explicit request timezone differs from the browser timezone, calculate its local date from this instant before resolving today/tomorrow.`,
     `- Plan: ${i.planName}.`,
   ];
   if (Number.isSafeInteger(i.catalogTrackCount) && i.catalogTrackCount! >= 0 && !i.unavailable?.includes("catalog")) parts.push(`- Catalog: ${i.catalogTrackCount} saved track record(s), account-wide. This is a record count, not proof of audio, rights, release or workspace isolation. Use /app/catalog for details.`);
@@ -52,4 +62,9 @@ export function buildAccountContext(i: AccountContextInput): string {
     i.roadmap ? formatRoadmapForSystem(i.roadmap) : "ARTIST ROADMAP: unavailable right now. Don't describe one; point to /app/home.",
     i.profile ? formatIntakeForSystem(i.profile).trim() : "",
   ].filter(Boolean).join("\n\n");
+}
+
+/** Explicit separate-case requests must not inherit the signed-in artist's facts. */
+export function isSeparateArtistCase(messages: readonly {role:string;content:string}[]): boolean {
+  return messages.some(m => m.role === "user" && /\b(?:fictional|synthetic|hypothetical)\b|\bseparate (?:client|artist|case)\b|\bunrelated to (?:this|the|my) account\b/i.test(m.content));
 }

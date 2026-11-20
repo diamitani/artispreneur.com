@@ -54,6 +54,14 @@ export async function finalizeCatalogUpload(input: FinalizeUploadInput): Promise
   const title = input.title || extracted.title || fileName.replace(/\.[^/.]+$/, "");
   const artist = input.artist || extracted.artist || "Unknown";
   const isrc = input.isrc || extracted.isrc || null;
+  // Preserve the provenance of form overrides, rather than attributing an
+  // edited title to a filename or still marking a supplied artist as missing.
+  const sources = Object.fromEntries(Object.entries(extraction.fields).map(([k, v]) => [k, v?.source]));
+  if (input.title) sources.title = "artist";
+  if (input.artist) sources.artist = "artist";
+  if (input.isrc) sources.isrc = "artist";
+  const supplied = new Set([input.title ? "title" : "", input.artist ? "artist" : "", input.isrc ? "ISRC" : ""]);
+  const missing = extraction.missing.filter(field => !supplied.has(field));
 
   const aiEvaluation = await evaluateCatanaTrack({
     title,
@@ -101,8 +109,8 @@ export async function finalizeCatalogUpload(input: FinalizeUploadInput): Promise
         extraction: {
           parser: extraction.parser,
           container: extraction.container,
-          sources: Object.fromEntries(Object.entries(extraction.fields).map(([k, v]) => [k, v?.source])),
-          missing: extraction.missing,
+          sources,
+          missing,
           analysis: extraction.analysis,
         },
         ai_evaluation: {
@@ -155,8 +163,8 @@ export async function finalizeCatalogUpload(input: FinalizeUploadInput): Promise
     storage,
     metadata: extracted,
     extraction: {
-      missing: extraction.missing,
-      nextFixes: extraction.nextFixes,
+      missing,
+      nextFixes: extraction.nextFixes.filter((_, i) => !supplied.has(extraction.missing[i])),
       completeness: extraction.completeness,
       parser: extraction.parser,
       warnings: extraction.warnings,

@@ -99,7 +99,7 @@ import {
   recordUserTurn,
 } from "@/lib/desks/server";
 import { retrieveKeyword } from "@/lib/rag/retrieve";
-import { buildAccountContext } from "@/lib/agent/account-context";
+import { buildAccountContext, isSeparateArtistCase } from "@/lib/agent/account-context";
 import { loadArtistState } from "@/lib/roadmap-server";
 import { listPendingProposals } from "@/lib/agent/proposals";
 import { recentHistory } from "@/lib/agent/history";
@@ -241,7 +241,7 @@ export async function POST(req: NextRequest) {
   let streamStarted = requestStarted;
   let modelCalls = 0;
   // Body first: the anonymous trial branch needs the messages before auth.
-  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; anonTrial?: unknown; modelId?: unknown };
+  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; anonTrial?: unknown; modelId?: unknown; timeZone?: unknown };
   try {
     body = (await req.json()) as typeof body;
   } catch {
@@ -460,6 +460,7 @@ export async function POST(req: NextRequest) {
     : attachmentOnlyText((lastUserTurn?.attachmentIds ?? []).map((id) => attachmentRows.get(id)?.name ?? "").filter(Boolean));
   // One id per request: a write proposed in this turn can only be confirmed in a later one.
   const turn = { turnId: randomUUID(), latestUserText: lastUserText };
+  const separateArtistCase = isSeparateArtistCase(messages);
 
   // --- Desk context: brief + saved conversation (desk chats only) ---
   let system = SYSTEM_PROMPT;
@@ -490,26 +491,30 @@ export async function POST(req: NextRequest) {
       console.error("[api/chat] desk persistence:", err instanceof Error ? err.message : err);
     }
   }
+  if (separateArtistCase) {
+    system += buildAccountContext({ today: new Date(), timeZone: body.timeZone, planName: "account entitlements only", profile: null, roadmap: null, unavailable: ["case-specific profile", "case-specific roadmap"] });
+    system += "\nSEPARATE CASE: Signed-in artist profile, catalog, roadmap, saved memory and uploaded reference assets have been excluded. Use only this case conversation and explicitly attached source files. Missing case facts stay unknown. Do not fetch account profile/memory/roadmap tools to fill case gaps, and do not save case facts to the real artist profile or memory.";
+  }
   // --- Account context: date, plan, profile and the real roadmap (Home's source of truth) ---
   // Placed before the skill index so the artist's own data isn't buried.
-  if (isSupabaseConfigured()) {
+  if (!separateArtistCase && isSupabaseConfigured()) {
     try {
       const sb = desk?.sb ?? createServiceClient();
       const [state, tier, pending] = await Promise.all([
         loadArtistState(sb, user.id), getTier(sb, user.id), listPendingProposals(sb, user.id),
       ]);
       system += buildAccountContext({
-        today: new Date(), planName: tierDisplayName(tier),
+        today: new Date(), timeZone: body.timeZone, planName: tierDisplayName(tier),
         profile: state.profile, roadmap: state.roadmap, catalogTrackCount: state.facts.trackCount, unavailable: state.unavailable, pending,
       });
     } catch (err) {
       console.error("[api/chat] account context:", err instanceof Error ? err.message : err);
-      system += buildAccountContext({ today: new Date(), planName: "unknown", profile: null, roadmap: null, unavailable: ["profile", "roadmap"] });
+      system += buildAccountContext({ today: new Date(), timeZone: body.timeZone, planName: "unknown", profile: null, roadmap: null, unavailable: ["profile", "roadmap"] });
     }
   }
 
   // Reviewed notes persist across chats, isolated to the active artist workspace.
-  if (isSupabaseConfigured()) {
+  if (!separateArtistCase && isSupabaseConfigured()) {
     try { system += await loadReviewedWebsiteContext(desk?.sb ?? createServiceClient(), user.id); } catch { /* sources are optional context, never a reason to stop chat */ }
     try { system += formatArtistMemory(await loadArtistMemory(desk?.sb ?? createServiceClient(), user.id)); }
     catch { system += "\nSaved artist memory is unavailable. Never pretend to recall notes."; }
@@ -536,7 +541,7 @@ export async function POST(req: NextRequest) {
   }
 
   // --- Private uploaded source material (the profile itself is in ACCOUNT CONTEXT above) ---
-  if (isSupabaseConfigured()) {
+  if (!separateArtistCase && isSupabaseConfigured()) {
     try {
       const sb = desk?.sb ?? createServiceClient();
       const artistContext = await getArtistContext(sb, user.id);
@@ -799,7 +804,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // A short source-bound bio tool replaces multi-step long JSON drafting.
     // Use only authenticated user turns as its copy-source, never model history.
     const bioSource = messages.filter(m => m.role === "user").map(m => m.content).join("\n");
-    const bioCompletion = !restrictedByok && (isBioCompletionRequest(lastUserText) || (/\b(same bio|finish.*bio|bio request)\b/i.test(lastUserText) && isBioCompletionRequest(bioSource)));
+    const bioCompletion = !restrictedByok && (!skillSlug || skillSlug === "create-an-artist-bio") && (isBioCompletionRequest(lastUserText) || (/\b(same bio|finish.*bio|bio request)\b/i.test(lastUserText) && isBioCompletionRequest(bioSource)));
     const bioTools = {[DOCUMENT_TOOL_NAME]: createBioDocumentTool(bioSource, desk ?? undefined, skillGate ?? undefined)};
     streamStarted = Date.now();
     const streamOnce = () => streamText({

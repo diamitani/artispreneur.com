@@ -104,7 +104,7 @@ async function* runChat(
     res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...(opts.extraBody?.() ?? {}), messages: payload }),
+      body: JSON.stringify({ ...(opts.extraBody?.() ?? {}), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, messages: payload }),
       signal: abortSignal,
     });
     opts.onResponse?.(res);
