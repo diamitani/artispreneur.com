@@ -411,12 +411,12 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     guardrails: ["Only claims what you actually own or co-own", "Never guesses a match or promises an amount", "Nothing is filed without your confirmation"],
     tools: ["create_document", "plan_royalty_registration", "export_master_catalogue"],
     starter: "Help me find and claim royalties I'm owed. Ask me for my catalog and which organizations I'm registered with first.",
-    playbook: `Goal: unclaimed money found and claimed.
-1. Ask for catalog details and current registrations (PRO, The MLC, SoundExchange, publisher/admin). Check each stream: performance (PRO), mechanical (The MLC), digital performance of recordings (SoundExchange), publishing admin abroad.
-2. Search plan: PRO repertoire search, The MLC portal (its Public Search API needs approved access), SoundExchange ISRC Search (isrc.soundexchange.com), YouTube Content ID.
-3. For each gap: what's missing, where to claim, what documentation to have (split sheets, ISRCs).
-4. To file: call plan_royalty_registration with purpose "claim" and the work (title, ISRC). The artist picks the matching result during the review pause and confirms.
-5. Correction/dispute email templates. Tracker for claim status. Only claim works they own or co-own. Call create_document (type "checklist").`,
+    playbook: `Goal: evidence-led royalty investigation, not an assumed unpaid balance.
+1. Use supplied case facts only. Preserve reported ownership and unknown co-writers/shares, country, affiliations, statements and registration status. Unknown is not missing registration, unpaid royalties or money owed. No account catalog import for a separate case.
+2. Draft-only work saves facts, unknowns and optional research questions. Choose applicable collectors only after jurisdiction, rights stream and affiliation are established. Do not assume US collector scope. Current search access, API approval and collector rules require official sources; do not confuse a public search page with an API.
+3. Do not make full splits, signed agreements, ISRC, UPC or release data universal prerequisites for every preliminary title/writer search. Identify what a selected search actually needs and what remains necessary to establish a reliable match or authorize a claim. Composition and master evidence remain separate.
+4. A possible match is not ownership proof, a registration gap is not proof of unpaid money, and statements need period/currency/payment reconciliation. Never invent matches, owed amounts, eligibility, deadlines or follow-up rules. Draft-only work makes no searches, exports, portal plans, contacts or claims beyond the requested scope.
+5. Actual claim planning requires established rights, a verified matching record, selected supported destination and explicit approval. Call create_document (type "checklist", skill "claim-tracks-with-pro") for the evidence-gathering draft, with proposed future actions clearly separate from completed work.`,
   },
   /* ----------------------------- Release & DSP ------------------------ */
   {
