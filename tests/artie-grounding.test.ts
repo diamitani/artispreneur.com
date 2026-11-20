@@ -101,3 +101,12 @@ test("chat tips cannot cover catalog editors, team chats or an active text field
  assert.match(source,/document.querySelector\('\[role="dialog"\]'\)/);
  assert.match(source,/document.activeElement\?\.matches/);
 });
+
+test("relative planning uses browser local day, not tomorrow in UTC", () => {
+ const base = {today:new Date("2026-11-20T01:15:00Z"),planName:"Free",profile:null,roadmap:null};
+ assert.match(buildAccountContext({...base,timeZone:"America/Chicago"}),/Thursday, 2026-11-19 \(America\/Chicago\)/);
+ assert.match(buildAccountContext({...base,timeZone:"Asia/Tokyo"}),/Friday, 2026-11-20 \(Asia\/Tokyo\)/);
+ for (const timeZone of [undefined,"invalid-zone",42,"x".repeat(101)]) assert.match(buildAccountContext({...base,timeZone}),/Artist timezone is unknown/);
+ assert.match(readFileSync("lib/agent/adapter.ts","utf8"),/timeZone: Intl.DateTimeFormat\(\).resolvedOptions\(\).timeZone/);
+ assert.match(readFileSync("app/api/chat/route.ts","utf8"),/timeZone: body.timeZone/);
+});

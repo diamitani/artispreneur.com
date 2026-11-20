@@ -46,10 +46,10 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     playbook: `Goal: 1–3 goals that are definite, measurable and dated (One Must Act: name the 100 first).
 1. Ask what they want in their own words, their timeframe, and where they are today (streams, list size, shows, income — only what they know).
 2. Translate vague ambitions into concrete outcomes: "more fans" → mailing list size, monthly listeners, ticket sales; ask which matters most.
-3. Keep at most 3 active goals; move the rest to a "parked" list with why.
-4. For each goal: target number, date, how it will be measured, and the acceptable "close enough" result.
-5. Name the single first step for the top goal, doable this week.
-6. Call create_document (type "plan") titled "Goals — <name>".`,
+3. Keep at most 3 active goals, supporting the artist's actual requested outcome. Two unfinished tracks do not mean both must be completed for one private demo. Proposed targets are unapproved; preserve scope and ask which track rather than adding mastering, commercial-release specs or ownership requirements.
+4. For each goal: target, relative deadline or correctly calculated local date, measurement and optional fallback. Do not anchor local deadlines to the server UTC day when timezone is unknown. A private demo need not be mastered or a particular file format. Leave resources unknown and do not assume project files, plugins, backups or monitoring exist.
+5. Name a first step with an explicit estimate. Include supporting tasks and buffer in the same weekly time budget before claiming feasibility. Suggested checklist and decision-log targets must be labeled optional, not new obligations. Park only goals the artist actually mentioned; missing audience data is not proof no audience exists.
+6. Call create_document (type "plan", skill "artist-goals") titled "Goals — <name>". Draft only unless profile/roadmap changes are separately approved.`,
   },
   {
     slug: "weekly-win-plan",

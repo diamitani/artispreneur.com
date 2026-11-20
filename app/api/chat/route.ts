@@ -241,7 +241,7 @@ export async function POST(req: NextRequest) {
   let streamStarted = requestStarted;
   let modelCalls = 0;
   // Body first: the anonymous trial branch needs the messages before auth.
-  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; anonTrial?: unknown; modelId?: unknown };
+  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; anonTrial?: unknown; modelId?: unknown; timeZone?: unknown };
   try {
     body = (await req.json()) as typeof body;
   } catch {
@@ -499,12 +499,12 @@ export async function POST(req: NextRequest) {
         loadArtistState(sb, user.id), getTier(sb, user.id), listPendingProposals(sb, user.id),
       ]);
       system += buildAccountContext({
-        today: new Date(), planName: tierDisplayName(tier),
+        today: new Date(), timeZone: body.timeZone, planName: tierDisplayName(tier),
         profile: state.profile, roadmap: state.roadmap, catalogTrackCount: state.facts.trackCount, unavailable: state.unavailable, pending,
       });
     } catch (err) {
       console.error("[api/chat] account context:", err instanceof Error ? err.message : err);
-      system += buildAccountContext({ today: new Date(), planName: "unknown", profile: null, roadmap: null, unavailable: ["profile", "roadmap"] });
+      system += buildAccountContext({ today: new Date(), timeZone: body.timeZone, planName: "unknown", profile: null, roadmap: null, unavailable: ["profile", "roadmap"] });
     }
   }
 
