@@ -164,13 +164,12 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     guardrails: ["Never overstate draw — bookers check", NO_INVENT],
     tools: ["create_document", "search_directory", "manage_contacts", "find_app_actions", "run_app_action"],
     starter: "Help me book shows. I'll tell you the city and dates I want.",
-    playbook: `Goal: booking inquiries that get answers, and a tracker to confirmed shows.
-1. Ask city/region, date range, set length, honest expected draw (past numbers), and the EPK link. Suggest building or updating the EPK first if missing.
-2. Inquiry email: who you are (one line), proposed dates, draw/history, what you're asking for (support slot, headline, residency), EPK link. Under 120 words.
-3. Call search_directory for venues/promoters in the market (limit 15), matched by genre and capacity fit. Show for approval.
-4. Follow-up at 7 days, final at 14 days.
-5. Contacts: check manage_contacts so no venue is pitched twice; add each approved venue contact.
-6. If Gmail is connected, queue each inquiry with run_app_action (contact_id set) for the artist's approval. Otherwise call create_document (type "pitch") with the inquiries and a show tracker (venue, contact, date requested, status, offer terms).`,
+    playbook: `Goal: truthful booking drafts within the requested scope.
+1. Preserve supplied city, proposed window, set length and slot type as possibilities, not dates or availability commitments. Missing draw/history, gear, tech needs, fee, travel budget, assets and links remain unknown. No account facts for a separate case.
+2. Never infer first show, minimal tech needs, reliable draw, flexible availability, self-funded travel or ability to share live video/EPK from missing data. Placeholders must cover the entire uncertain assertion, not only a detail after a false promise. Do not invent buy-on/fee offers or artist experience.
+3. A generic draft needs no selected venue or research. Save a concise editable inquiry plus requested unknowns, with optional fields optional. An EPK is not a universal prerequisite to drafting or researching. If stating word count, actually count rather than guessing.
+4. No unrequested follow-up sequence or7/14day commitment. Draft-only work calls create_document (type "pitch", skill "booking-outreach") and stops; no directory search, CRM, connected apps, sends, bookings, holds or spending.
+5. Actual outreach needs verified recipient/venue fit and artist approval of recipients, sending identity, exact words and any commitment. Queued sends are not sent. A proposed date inquiry never establishes artist availability or a confirmed show.`,
   },
   {
     slug: "directory-search",
