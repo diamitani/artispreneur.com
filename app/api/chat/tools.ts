@@ -1154,11 +1154,12 @@ export function createCatalogueExportTool(gate?: SkillGate) {
       "Export the artist's full music catalogue workbook/spreadsheet according to the Master Catalogue Template standard. " +
       "Includes all 18 tab columns: Song Details, Features, Producers, Writers, Credits, Release Dates, DSP Links, BPM, Key, " +
       "Frequency/Sample Rate, Bit Depth, Format, Style, Genre, ISRC, UPC, Publishing Splits, Master Splits, Agreements, " +
-      "Completeness Score, Sync Status, and Estimated Catalogue Valuation ($).",
+      "Completeness Score, Sync Status, and Estimated Catalogue Valuation ($). Use format json to READ saved records inline with sources, analysis and rights. Optional trackId selects one owned record. Never fetch private export URLs through a public-page reader.",
     inputSchema: z.object({
+      trackId: z.string().uuid().optional().describe("Read one existing owned record by ID, not a new upload."),
       format: z.enum(["csv", "json"]).default("csv").describe("Export format: 'csv' for spreadsheet workbook or 'json' for raw API database archive."),
     }),
-    execute: async ({ format }) => {
+    execute: async ({ format, trackId }) => {
       if (!gate?.sb || !gate?.userId) {
         return { error: "Account storage is unavailable. Sign in to export catalogue." };
       }
@@ -1174,6 +1175,17 @@ export function createCatalogueExportTool(gate?: SkillGate) {
           return { error: `Catalogue export failed: ${error?.message || "No tracks found"}` };
         }
 
+        const selected = trackId ? tracks.filter(t => t.id === trackId) : tracks;
+        if (trackId && !selected.length) return { error: "Track not found in your catalogue.", track_count: 0 };
+        if (format === "json") {
+          return {
+            format: "json", track_count: selected.length,
+            records: selected.slice(0, 50), records_truncated: selected.length > 50,
+            download_url: "/api/catalog/export?format=json",
+            download_scope: "Full owned catalogue, not just the selected record.",
+            summary: "Read saved catalogue records. Analysis is indicative; missing rights/identifiers remain unknown. No upload, registry check or metadata update occurred.",
+          };
+        }
         const { generateCatalogueCsv, estimateTrackValuation } = await import("@/lib/catana/export-spreadsheet");
 
         let totalValuationUsd = 0; let completeValuation = true; let completeRoyalties = true;

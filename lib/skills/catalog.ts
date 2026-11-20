@@ -470,12 +470,12 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     guardrails: ["Every value carries its source (tag, file, analysis, MusicBrainz); nothing is defaulted or guessed", "Keys under 60% confidence are left blank", "Compressed formats use tags for BPM/key until the analysis service is set up"],
     tools: ["ingest_catalog_audio", "export_master_catalogue", "create_document"],
     starter: "Extract the metadata from my track. I'll upload it or send a link — tell me what's missing after.",
-    playbook: `Goal: complete, sourced metadata for each track.
-1. Get the audio: the artist uploads it in the Catalogue (or gives a link for ingest_catalog_audio).
-2. The catalog pipeline reads tags and the container (music-metadata), analyses WAV audio for tempo (felt tempo halves above 130 BPM) and key with confidence, and looks the ISRC up on MusicBrainz. Report each value with its source.
-3. Normalize: title casing, featured artist format, credits (writers, producers, performers), ISRC, UPC, genre, explicit flag, release date, language.
-4. Show the completeness score and the missing fields, registration blockers first (ISRC, writers, splits, PRO).
-5. Never fill a gap with a guess; ask. Deliver the metadata table (export_master_catalogue or create_document, type "doc").`,
+    playbook: `Goal: source-labeled metadata from an actual file or saved owned catalog record.
+1. For an existing record, call export_master_catalogue with format json and trackId to read the owned record inline. Do not send private export endpoints to fetch_web_page or require a new public audio URL/re-upload merely to read saved metadata. A failed public fetch does not prove account access unavailable. If the record is not found, report that specific limit.
+2. For a new file use the Catalogue upload, or ingest_catalog_audio only with an accessible actual audio URL and permission to add the record. Streaming-page links are not master audio. Report actual returned container/tag fields, artist-supplied facts, filename guesses and analysis separately.
+3. BPM/key are estimates only where actually returned. A constant tone or silence cannot establish a pulse or major/minor key. Never predict the actual returned confidence from an input description. Confidence/profile correlation is not a calibrated probability. Do not invent technical values, genre, release dates, identifiers, writers or rights.
+4. Unknown credits/identifiers/rights are unknown, not unregistered, unpaid or absent. ISRC/UPC/PRO data are not universal prerequisites for a private demo; mark readiness requirements only for the requested destination with current sources. Any MusicBrainz lookup must actually run; no silent external enrichment.
+5. Save the requested source table, analysis caveats, unknowns and relevant next checks via create_document (type "doc", skill "extract-metadata-from-track"). Retrieval is not reanalysis, upload, ownership verification, registry search or clearance. No mutations or new actions beyond authorized scope.`,
   },
   {
     slug: "transcribe-lyrics",
