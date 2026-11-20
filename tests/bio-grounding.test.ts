@@ -37,3 +37,11 @@ test('social scripts do not invent unheard audio or distribution',()=>{
  assert.match(skill.playbook,/A release date is not proof of distribution destinations/);
  assert.match(skill.playbook,/exact requested count per platform/);
 });
+
+test('engagement audit uses like-for-like units and sourced recommendations',()=>{
+ const audit=getSkill('analyze-social-media-engagement')!;
+ assert.match(audit.playbook,/mismatched denominators/);
+ assert.match(audit.playbook,/growth is unknown/);
+ assert.match(audit.playbook,/Reels outperform Feed/);
+ assert.match(audit.playbook,/do not fill its identity/);
+});

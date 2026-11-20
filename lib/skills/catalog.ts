@@ -626,11 +626,11 @@ Catalog agent workflow (Catana): upload → extract → analyse → enrich → c
     tools: ["create_document"],
     starter: "Audit my social media engagement. I'll paste my recent post numbers — ask me which platforms and goals first.",
     playbook: `Goal: an honest audit with next steps.
-1. Ask platforms, goals, and to paste recent post stats (reach, likes, comments, shares, saves, follows).
-2. Compute engagement rate per post; group by format, topic, time.
-3. Top 3 / bottom 3 with likely reasons. Clearly separate their data from general guidance.
-4. Five specific changes for next month and what metric to watch.
-5. Call create_document (type "doc").`,
+1. Use only this sample's supplied platform numbers and confirmed goal. If it is fictional, synthetic, QA or a separate client, do not fill its identity, genre, goals or bottleneck from the account profile. Ask for missing inputs only when needed.
+2. Compute engagement rates with explicit numerators, denominator, unit and period. Per-post audience rates, per-video view rates and monthly total rates are different; never call an average a monthly total. Do not rank platforms by mismatched denominators or infer reach from followers.
+3. Without per-post rows, top/bottom content, format/topic/time effects and causes are unknown. Without two dated snapshots, growth is unknown. State that rather than inventing a ranking or trend.
+4. Offer optional measurement experiments tied to missing evidence, with metrics to record. Do not claim Reels outperform Feed, Shorts convert better/cheaper, or any format is a proven winner without supplied evidence or a current cited source. A suggested cadence is an untested proposal, not a benchmark or prediction. Do not force five recommendations when only one or two are grounded.
+5. Call create_document (type "doc", skill "analyze-social-media-engagement"). Separate supplied data, calculated results, unknowns and optional hypotheses. Never add an unsupported claim then assert that no benchmarks were invented.`,
   },
   /* -------------------------------- Merch ------------------------------ */
   {
