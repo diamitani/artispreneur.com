@@ -25,14 +25,6 @@ test('bio route uses compact tool and forces a visible conclusion',()=>{
  assert.match(route,/actual save result/);
 });
 
-import {qaSessionMessageLimit} from '../lib/agent/qa-allowance';
-test('QA allowance affects one exact identity only until fixed expiry, never paid routing',()=>{
- const during=new Date('2026-11-20T02:00:00Z');
- assert.equal(qaSessionMessageLimit('ebe93d9c-1215-4cfb-b094-72c54cefc57c',20,during),200);
- assert.equal(qaSessionMessageLimit('other-user',20,during),20);
- assert.equal(qaSessionMessageLimit('ebe93d9c-1215-4cfb-b094-72c54cefc57c',null,during),null);
- assert.equal(qaSessionMessageLimit('ebe93d9c-1215-4cfb-b094-72c54cefc57c',20,new Date('2026-11-20T12:00:00Z')),20);
-});
 
 import {completedSingleDocumentSkill} from '../lib/agent/final-step';
 test('single-document free skills conclude only after an actual persisted receipt',()=>{
@@ -45,4 +37,14 @@ test('single-document free skills conclude only after an actual persisted receip
  const route=readFileSync('app/api/chat/route.ts','utf8');
  assert.match(route,/totalMs:120_000,stepMs:60_000,chunkMs:20_000/);
  assert.match(route,/isFreeTier && completedSingleDocumentSkill\(steps\)/);
+});
+
+
+test('temporary QA identity override is removed from chat and usage',()=>{
+ const route=readFileSync('app/api/chat/route.ts','utf8');
+ const usage=readFileSync('lib/agent/usage-server.ts','utf8');
+ for(const source of [route,usage]){
+  assert.doesNotMatch(source,/qaSessionMessageLimit|qa-allowance|ebe93d9c-1215-4cfb-b094-72c54cefc57c/);
+  assert.match(source,/messageLimitFor\(await getTier/);
+ }
 });
