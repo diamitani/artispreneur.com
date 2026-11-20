@@ -73,6 +73,7 @@ const STRANGER = "22222222-2222-4222-8222-222222222222";
 function stubComposio() {
   const calls: Array<{ url: string; body: unknown }> = [];
   globalThis.fetch = (async (url: string | URL, init?: RequestInit) => {
+    if (String(url).includes("/connected_accounts?")) return new Response(JSON.stringify({items:[{id:"account-1",user_id:ARTIST,toolkit:{slug:"gmail"},status:"ACTIVE"}]}));
     calls.push({ url: String(url), body: init?.body ? JSON.parse(String(init.body)) : null });
     return new Response(JSON.stringify({ successful: true, data: { id: "msg-1" }, error: null }), { status: 200 });
   }) as typeof fetch;
@@ -91,6 +92,7 @@ test("an approved action runs exactly once and updates the contact", async () =>
 
   const queued = await createPendingAction(sb, {
     userId: ARTIST,
+    connectedAccountId: "account-1",
     toolSlug: "GMAIL_SEND_EMAIL",
     toolkitSlug: "gmail",
     summary: "Email booking pitch to Sam",
@@ -113,6 +115,8 @@ test("an approved action runs exactly once and updates the contact", async () =>
   assert.equal(calls.length, 1);
   assert.match(calls[0].url, /\/tools\/execute\/GMAIL_SEND_EMAIL$/);
   assert.equal((calls[0].body as Row).user_id, ARTIST);
+  assert.equal((calls[0].body as Row).connected_account_id, "account-1");
+  assert.equal("__approval" in ((calls[0].body as Row).arguments as Row), false);
 
   // A second press (double click, replayed request) is refused and sends nothing.
   const second = await decideAction(sb, ARTIST, id, "approve");
@@ -134,6 +138,7 @@ test("a cancelled action never runs", async () => {
   const calls = stubComposio();
   const queued = await createPendingAction(sb, {
     userId: ARTIST,
+    connectedAccountId: "account-1",
     toolSlug: "INSTAGRAM_CREATE_POST",
     toolkitSlug: "instagram",
     summary: "Post release announcement",
@@ -152,10 +157,11 @@ test("a failed send is recorded as failed, not done", async () => {
   const { createPendingAction, decideAction } = await import("../lib/integrations/server");
   const tables: Record<string, Row[]> = { agent_actions: [] };
   const sb = fakeDb(tables);
-  globalThis.fetch = (async () =>
+  globalThis.fetch = (async (url: string | URL) => String(url).includes("/connected_accounts?") ? new Response(JSON.stringify({items:[{id:"account-1", user_id:ARTIST,toolkit:{slug:"gmail"},status:"ACTIVE"}]})) :
     new Response(JSON.stringify({ successful: false, data: null, error: "Recipient address rejected" }), { status: 200 })) as typeof fetch;
   const queued = await createPendingAction(sb, {
     userId: ARTIST,
+    connectedAccountId: "account-1",
     toolSlug: "GMAIL_SEND_EMAIL",
     toolkitSlug: "gmail",
     summary: "Email pitch",
@@ -166,4 +172,23 @@ test("a failed send is recorded as failed, not done", async () => {
   const row = (res as unknown as { row: Row }).row;
   assert.equal(row.status, "failed");
   assert.equal(row.error, "Recipient address rejected");
+});
+
+
+test("old unbound requests and revoked accounts never execute", async () => {
+ const {decideAction, createPendingAction}=await import("../lib/integrations/server");
+ const tables: Record<string,Row[]>={agent_actions:[{id:"old",user_id:ARTIST,status:"pending",created_at:new Date().toISOString(),arguments:{body:"old"}}]};
+ const sb=fakeDb(tables);const calls=stubComposio();
+ const old=await decideAction(sb,ARTIST,"old","approve");assert.equal(old.ok,false);assert.equal(calls.length,0);
+ const queued=await createPendingAction(sb,{userId:ARTIST,connectedAccountId:"revoked",toolSlug:"GMAIL_SEND_EMAIL",toolkitSlug:"gmail",summary:"Draft",args:{body:"reviewed"}});
+ assert.ok(queued.ok);if(!queued.ok)return;
+ assert.equal((await decideAction(sb,ARTIST,queued.id,"approve")).ok,false);assert.equal(calls.length,0);
+ assert.equal((await decideAction(sb,ARTIST,"old","cancel")).ok,true);
+});
+
+test("reserved binding and oversized input cannot enter the approval queue",async()=>{
+ const {createPendingAction}=await import("../lib/integrations/server");const sb=fakeDb({agent_actions:[]});
+ for(const args of [{__approval:{accountId:"other"}},{body:"x".repeat(20001)}]) {
+ const result=await createPendingAction(sb,{userId:ARTIST,connectedAccountId:"account-1",toolSlug:"GMAIL_SEND_EMAIL",toolkitSlug:"gmail",summary:"Draft",args});assert.equal(result.ok,false);
+ }
 });

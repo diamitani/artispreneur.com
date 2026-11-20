@@ -35,3 +35,8 @@ test('exhausted users see a real limit rather than an unlimited-free promise', (
   assert.match(html,/provider quota/);
   assert.doesNotMatch(html,/No AI key or card needed/);
 });
+test('pending approvals show every input including long body and selected account',()=>{
+ const body='complete body '.repeat(100);
+ const html=renderToStaticMarkup(React.createElement(ConnectionsClient,{toolkits:[],justConnected:null,activity:[{id:'a',summary:'Review',app:'gmail',status:'pending',error:null,createdAt:'2026-11-20T20:00:00Z',arguments:[{key:'selected account',value:'account-1'},{key:'bcc',value:'copy@example.test'},{key:'body',value:body}]}]}));
+ assert.ok(html.includes(body));assert.match(html,/copy@example.test/);assert.match(html,/account-1/);assert.match(html,/Review selected account and every input/);
+});

@@ -55,6 +55,7 @@ export interface ActivityView {
   status: "pending" | "running" | "done" | "failed" | "cancelled" | "expired";
   error: string | null;
   createdAt: string;
+  arguments?: {key: string; value: string}[];
 }
 
 const STATUS_LABEL: Record<ActivityView["status"], string> = {
@@ -235,9 +236,14 @@ export function ConnectionsClient({
                     {prettySlug(a.app)} · {new Date(a.createdAt).toLocaleString()}
                   </span>
                 </span>
+                <details className="w-full rounded-ap border border-line p-3 text-xs">
+                  <summary className="cursor-pointer font-semibold">Review selected account and every input</summary>
+                  <dl className="mt-3 max-h-80 space-y-3 overflow-y-auto">{(a.arguments ?? []).map(arg => <div key={arg.key}><dt className="font-semibold">{arg.key}</dt><dd className="whitespace-pre-wrap break-words">{arg.value}</dd></div>)}</dl>
+                  {!a.arguments?.length && <p>Details unavailable. Cancel and ask for a new request.</p>}
+                </details>
                 <button
                   type="button"
-                  disabled={busySlug !== null}
+                  disabled={busySlug !== null || !a.arguments?.length}
                   onClick={() => decide(a.id, "approve")}
                   className="rounded-ap bg-brand px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-deep disabled:opacity-60"
                 >
