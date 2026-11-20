@@ -1,0 +1,17 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { ProductMarketingFrame } from "@/components/marketing/ProductMarketingFrame";
+import { getSkills } from "@/lib/skills/catalog";
+import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
+export const metadata: Metadata = { title: "Artist-development tools | Artispreneur", description: "Organize your music, prepare contracts and split sheets, build your EPK, plan outreach, and understand your royalties. Art means business.", alternates: { canonical: "/product" } };
+const TOOLS = [
+ { title: "Your music, organized", body: "Upload audio or review metadata from a CSV or streaming link. Keep credits and splits with the track, then export your catalog. Link metadata is not the master audio.", href: "/app/catalog", action: "Open your catalog" },
+ { title: "Agreements you can understand", body: "Prepare contract and split-sheet drafts, check the terms, and keep signed copies in your Vault. A draft is not a signed agreement or legal advice.", href: "/contracts", action: "Browse agreement templates" },
+ { title: "A press kit for the right reader", body: "Build an EPK draft for booking, press, brands or festivals from your real facts and source links. Download HTML or use your browser to save it as PDF.", href: "/services/create-an-epk", action: "Build your EPK" },
+ { title: "Your next release, step by step", body: "Prepare a release plan, organize the assets and credits, and review the work before sharing. Artie helps with drafts and next steps, not unapproved distribution.", href: "/services/release-music-with-dsp", action: "Plan a release" },
+ { title: "Make the right introduction", body: `Research venues, press and curators in the ${DIRECTORY_TOTAL_LABEL}-entry industry directory. Prepare a specific pitch, check the contact and approve before sending.`, href: "/directory", action: "Explore the directory" },
+ { title: "Understand your royalties", body: "Review your registration checklist or model a scenario using your own rates, eligible uses and ownership shares. No automatic registry scan or promise of money owed.", href: "/royalty-calculator", action: "Model your royalty scenario" },
+];
+export default function ProductPage() {
+ return <ProductMarketingFrame eyebrow="ART MEANS BUSINESS" title="Your one-stop shop for artist development." description="You make the music. Build the business around it, from your first organized track to your next reviewed pitch. Start with your goal and use the tools you need now." action="Start your artist journey" href="/intake"><section className="mh-section"><div className="mh-section-head"><div><p className="mh-kicker">PRACTICAL TOOLS, CONNECTED WORK</p><h2>Build your next chapter.</h2><p>{getSkills().length} music business skills, your saved artist record, and a clear next move.</p></div></div><div className="mh-platform-grid">{TOOLS.map(tool => <article key={tool.title} className="mh-platform-door"><h3>{tool.title}</h3><p>{tool.body}</p><Link href={tool.href}>{tool.action} →</Link></article>)}</div></section><section className="mh-downloads"><div><p className="mh-kicker">YOUR FACTS. YOUR DECISION.</p><h3>Artie helps. You stay in control.</h3><p>Keep private artist records in the right account, check missing facts, and review drafts before any sending, signing, filing or publishing. Team-wide roster access and some integrations are still developing.</p></div><Link href="/agents">Meet your artist team →</Link></section></ProductMarketingFrame>;
+}

@@ -65,7 +65,7 @@ export function orderAddresses<T extends { family: number }>(addresses: T[]): T[
   return [...addresses].sort((a, b) => (a.family === 4 ? 0 : 1) - (b.family === 4 ? 0 : 1));
 }
 
-export interface SafeRemoteResponse { status: number; headers: Record<string, string | string[] | undefined>; body: Buffer }
+export interface SafeRemoteResponse { finalUrl?: string; status: number; headers: Record<string, string | string[] | undefined>; body: Buffer }
 
 export async function safeRemoteFetch(raw: string, options: {
   method?: "GET" | "POST";
@@ -133,7 +133,7 @@ export async function safeRemoteFetch(raw: string, options: {
       current = new URL(String(result.headers.location), url).href;
       continue;
     }
-    return result;
+    return { ...result, finalUrl: current };
   }
   throw new Error("Too many redirects");
 }

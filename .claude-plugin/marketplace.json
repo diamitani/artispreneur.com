@@ -1,0 +1,30 @@
+{
+  "name": "artispreneur-plugin-bundle",
+  "version": "2.0.0",
+  "description": "Complete music-business toolkit featuring 48 artist skills and modular agent plugins for independent creators.",
+  "owner": {
+    "name": "Patrick Diamitani",
+    "email": "support@artispreneur.com",
+    "url": "https://artispreneur.com"
+  },
+  "metadata": {
+    "version": "2.0.0",
+    "category": "music-business",
+    "tags": [
+      "music-business",
+      "independent-artist",
+      "agents",
+      "outbound",
+      "sales",
+      "automation",
+      "toolkit"
+    ]
+  },
+  "plugins": [
+    {
+      "name": "artispreneur-bundle",
+      "path": "./plugins/bundle",
+      "description": "Complete bundle containing all 48 artist skills and plugin integrations."
+    }
+  ]
+}

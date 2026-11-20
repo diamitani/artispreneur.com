@@ -5,20 +5,20 @@ import { SectionHeading } from "@/components/marketing/SectionHeading";
 export const metadata: Metadata = {
   title: "Developers: MCP server, API and plugins",
   description:
-    "Connect Artispreneur to Claude, ChatGPT, Grok, Cursor or any agent harness with our public MCP server (no sign-in), the account MCP server with OAuth, or download our agents and skills as plugins.",
+    "Connect Artispreneur to Claude, ChatGPT, Grok, Cursor or any agent harness with one MCP endpoint: public tools with no sign-in and account tools unlocked by OAuth sign-in, or download our agents and skills as plugins.",
 };
 
 const SITE = "https://www.artispreneur.com";
 
 const ENDPOINTS = [
-  { name: "Public MCP (no sign-in)", url: `${SITE}/mcp`, body: "Read-only: release planning, release readiness check, skill finder and catalog, EPK outlines, pricing and starter prompts. No account data, no AI spend. Also listed in Claude's connector directory." },
-  { name: "Account MCP (sign in)", url: `${SITE}/mcp/account`, body: "The artist's own directory searches, CRM contacts, catalog and saved deliverables, plus the public tools. OAuth 2.1 sign-in with an Artispreneur account; new users sign up on the consent screen." },
+  { name: "Unified MCP (no sign-in for public tools)", url: `${SITE}/mcp`, body: "One endpoint, mixed auth. Public tools are read-only with no sign-in: release planning, release readiness check, skill finder and catalog, EPK outlines, pricing and starter prompts. Sign in with an Artispreneur account on the same endpoint to unlock directory searches, CRM contacts, catalog and saved deliverables. No AI spend. Also listed in Claude's connector directory." },
+  { name: "Account MCP (separate OAuth endpoint)", url: `${SITE}/mcp/account`, body: "The account tools on a separate OAuth-only endpoint, kept for Claude, Grok, Cursor and other connectors that connect with OAuth. OAuth 2.1 sign-in with an Artispreneur account; new users sign up on the consent screen." },
   { name: "OpenAPI for GPT Actions", url: `${SITE}/api/gpt/openapi`, body: "For Custom GPTs and other action-based tools. Uses a personal connection key from Settings." },
 ];
 
 const CLIENTS = [
   { name: "Claude, Claude Cowork and Claude Code", steps: `Settings → Connectors → Add custom connector → paste ${SITE}/mcp → Connect. No Artispreneur account or sign-in is required. In Claude Code: claude mcp add --transport http artispreneur ${SITE}/mcp. For the artist's own directory, CRM, catalog and saved work, add ${SITE}/mcp/account instead and sign in with OAuth.` },
-  { name: "ChatGPT", steps: `Settings → Apps → Developer mode → Create app → MCP server URL ${SITE}/mcp/account, authentication OAuth.` },
+  { name: "ChatGPT", steps: `Settings → Apps → Developer mode → Create app → MCP server URL ${SITE}/mcp, mixed authentication: public tools need no sign-in, and OAuth sign-in unlocks account tools.` },
   { name: "Grok", steps: `grok.com/connectors → Add custom connector → ${SITE}/mcp/account. For the xAI API, add it as a remote MCP tool.` },
   { name: "Cursor, Windsurf, Codex", steps: `Add a remote MCP server named "artispreneur" with URL ${SITE}/mcp/account. Your editor opens the sign-in page on first use.` },
   { name: "Meta, Instinct and other agent marketplaces", steps: "Any platform that accepts a remote MCP server with OAuth works with the same URL. For platforms that take skill or agent files instead, use the downloads below." },
@@ -31,7 +31,7 @@ export default function DevelopersPage() {
       <SectionHeading
         eyebrow="Developers & AI platforms"
         title="Use Artispreneur inside any AI agent."
-        sub={`Start with the public MCP server at ${SITE}/mcp — no Artispreneur account or sign-in is required. Or connect the account MCP server so people can sign in with their Artispreneur account and their catalog, contacts and work come with them. Both work in Claude, ChatGPT, Grok, Cursor and any harness that speaks MCP.`}
+        sub={`Start with the one MCP endpoint at ${SITE}/mcp: public tools need no Artispreneur account or sign-in, and signing in on the same endpoint unlocks the artist's own catalog, contacts and work. It works in Claude, ChatGPT, Grok, Cursor and any harness that speaks MCP.`}
         className="mb-10"
       />
 
@@ -75,8 +75,8 @@ export default function DevelopersPage() {
       <section aria-labelledby="security" className="mt-12">
         <h2 id="security" className="font-display text-2xl font-bold text-ink">What connected apps can and can&apos;t do</h2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-ink-soft">
-          <li>The public MCP server at <code>{`${SITE}/mcp`}</code> is read-only and needs no account. It does not access artist data.</li>
-          <li>The account MCP server can read the signed-in artist&apos;s plan, directory, contacts, catalog and saved work, and add CRM contacts when asked.</li>
+          <li>One MCP endpoint at <code>{`${SITE}/mcp`}</code> serves both: public tools are read-only and need no account, and signing in on the same endpoint unlocks the artist&apos;s own account tools.</li>
+          <li>Account tools can read the signed-in artist&apos;s plan, directory, contacts, catalog and saved work, and add CRM contacts when asked. The separate OAuth endpoint at <code>{`${SITE}/mcp/account`}</code> is kept for connectors that connect with OAuth.</li>
           <li>They can&apos;t spend AI credits, charge cards, send email or publish anything.</li>
           <li>Account tokens are standard OAuth 2.1 access tokens (PKCE). Artists approve each app on a consent screen.</li>
         </ul>

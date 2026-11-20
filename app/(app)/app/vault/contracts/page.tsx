@@ -51,7 +51,7 @@ export default async function ContractsPage({ searchParams }: { searchParams: { 
           </ButtonLink>
         }
       />
-      <SubNav label="Vault pages" active="/app/vault/contracts" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
+
 
       {userId && !ready && <Notice tone="warn">{MIGRATION_NOTICE}</Notice>}
 

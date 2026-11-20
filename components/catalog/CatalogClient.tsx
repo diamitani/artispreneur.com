@@ -48,6 +48,7 @@ export default function CatalogClient({
   const [pageViewTrack, setPageViewTrack] = useState<CatalogTrack | null>(null);
 
   const handlePlayTrack = (track: CatalogTrack) => {
+    if (!track.audio_file_url) return;
     if (playingTrack?.id === track.id) {
       setPlayingTrack(null);
     } else {
@@ -60,23 +61,41 @@ export default function CatalogClient({
     setQuota(updatedQuota);
   };
 
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const handleDeleteTrack = async (trackId: string) => {
+    setDeleteError(null);
     try {
       const res = await fetch(`/api/catalog/${trackId}`, { method: "DELETE" });
+      if (!res.ok) {
+        setDeleteError("The track could not be removed. Refresh the catalog and try again.");
+        return false;
+      }
+      const result = await res.json();
+      if (result.success !== true || result.deletedId !== trackId) {
+        setDeleteError("Track removal was not confirmed. Refresh the catalog before trying again.");
+        return false;
+      }
       if (res.ok) {
         setTracks((prev) => prev.filter((t) => t.id !== trackId));
         if (playingTrack?.id === trackId) setPlayingTrack(null);
         if (pageViewTrack?.id === trackId) setPageViewTrack(null);
 
         // Refresh quota
-        const quotaRes = await fetch("/api/catalog");
-        if (quotaRes.ok) {
-          const data = await quotaRes.json();
-          if (data.storageQuota) setQuota(data.storageQuota);
+        try {
+          const quotaRes = await fetch("/api/catalog");
+          if (quotaRes.ok) {
+            const data = await quotaRes.json();
+            if (data.storageQuota) setQuota(data.storageQuota);
+          }
+        } catch {
+          setDeleteError("The track was removed, but storage usage could not be refreshed. Reload to see the latest usage.");
         }
       }
+      return true;
     } catch (err) {
+      setDeleteError("Track removal was not confirmed. Check your connection and refresh before trying again.");
       console.error("Delete failed:", err);
+      return false;
     }
   };
 
@@ -121,23 +140,25 @@ export default function CatalogClient({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6 pb-28">
+      {deleteError && <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-900">{deleteError}</p>}
       {/* Top Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-line pb-6">
         <div>
           <div className="flex items-center gap-2.5">
             <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-              Artispreneur Music Catalogue
+              Your music catalog
             </h1>
             <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">
               {totalTracks} Tracks
             </span>
           </div>
           <p className="mt-1 text-sm text-ink-soft">
-            Secure master audio vault with AI metadata extraction, rights clearance, and dual view controls.
+            Your recordings, audio and metadata in one place. Review missing details before release or registration.
           </p>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
+          <a href="/app/catalog/import" className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3 py-2 text-xs font-semibold text-ink transition hover:border-brand/40 shadow-sm">Import CSV</a>
           <a
             href="/api/catalog/export"
             download
@@ -179,7 +200,7 @@ export default function CatalogClient({
         </div>
         <div className="rounded-ap border border-line bg-card p-3.5 shadow-sm">
           <span className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
-            Sync-Ready (100% Cleared)
+            Marked sync-ready
           </span>
           <p className="mt-1 font-display text-2xl font-bold text-green-600 dark:text-green-400">
             {syncReadyCount}
@@ -187,7 +208,7 @@ export default function CatalogClient({
         </div>
         <div className="rounded-ap border border-line bg-card p-3.5 shadow-sm">
           <span className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
-            Live on DSPs
+            Marked released
           </span>
           <p className="mt-1 font-display text-2xl font-bold text-brand">{releasedCount}</p>
         </div>

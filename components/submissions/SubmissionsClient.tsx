@@ -133,7 +133,7 @@ export default function SubmissionsClient() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-lg font-bold text-ink">Add something to apply for</h2>
           <Link href="/app/desks/go?kind=outreach" className="text-sm font-semibold text-brand hover:underline">
-            Ask the Outreach Team to find opportunities
+            Ask the Outreach Manager to find opportunities
           </Link>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">

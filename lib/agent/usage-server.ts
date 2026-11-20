@@ -1,3 +1,4 @@
+import {qaSessionMessageLimit} from "./qa-allowance";
 /** Free-plan message counter storage (migration 031). Server-only. */
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -28,7 +29,7 @@ export async function refundChatMessage(sb: SupabaseClient, userId: string, day:
 
 /** Today's usage for the composer. Null when it can't be read (UI then shows nothing). */
 export async function getChatUsage(sb: SupabaseClient, userId: string, now = new Date()): Promise<ChatUsage | null> {
-  const limit = messageLimitFor(await getTier(sb, userId));
+  const limit = qaSessionMessageLimit(userId, messageLimitFor(await getTier(sb, userId)), now);
   if (!limit) return { limited: false, limit: 0, used: 0, remaining: 0, resetsAt: usageFrom(1, 0, now).resetsAt };
   const { data, error } = await sb.from("chat_message_usage").select("used")
     .eq("user_id", userId).eq("usage_date", now.toISOString().slice(0, 10)).maybeSingle();

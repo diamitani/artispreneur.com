@@ -1,3 +1,4 @@
+import { LearningBridge } from "@/components/marketing/LearningBridge";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -353,6 +354,7 @@ function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: bo
       <Link href="/services" className="mt-12 inline-block font-semibold text-brand hover:underline">
         ← All tools
       </Link>
+      <LearningBridge skillSlug={skill.slug} />
     </div>
   );
 }

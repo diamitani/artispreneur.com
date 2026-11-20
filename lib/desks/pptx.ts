@@ -9,8 +9,10 @@ const GOLD = "F5C100";
 const INK = "1A1A1A";
 const GRAY = "4A4A4A";
 
-export async function downloadPptx(title: string, body: string): Promise<void> {
-  const { default: PptxGenJS } = await import("pptxgenjs");
+type PptxCtor = typeof import("pptxgenjs").default;
+
+/** Build the branded deck. Shared by the browser download and server-side file export. */
+export function buildDeck(PptxGenJS: PptxCtor, title: string, body: string) {
   const pptx = new PptxGenJS();
   pptx.layout = "LAYOUT_WIDE"; // 13.33 x 7.5 in
   pptx.title = title;
@@ -40,7 +42,12 @@ export async function downloadPptx(title: string, body: string): Promise<void> {
     }
     slide.addText("Art Means Business.", { x: 0.7, y: 6.95, w: 6, h: 0.35, fontFace: "Arial", fontSize: 10, color: GRAY });
   });
+  return pptx;
+}
 
+export async function downloadPptx(title: string, body: string): Promise<void> {
+  const { default: PptxGenJS } = await import("pptxgenjs");
+  const pptx = buildDeck(PptxGenJS, title, body);
   const fileName =
     (title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "artispreneur-deck") + ".pptx";
   await pptx.writeFile({ fileName });

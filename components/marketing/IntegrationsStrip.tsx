@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle, Clock, PlugsConnected } from "@phosphor-icons/react/dist/ssr";
 import { Eyebrow } from "@/components/ui/primitives";
 import {
+  CHATGPT_PLUGIN_URL,
   CLAUDE_DIRECTORY_URL,
   INTEGRATIONS,
   PUBLIC_MCP_URL,
@@ -10,7 +11,7 @@ import {
 
 /**
  * Integrations on the homepage. Status labels come only from lib/integrations.ts:
- * Claude is live; ChatGPT and the Grok Bot/Cursor marketplace are in review
+ * Claude and ChatGPT are live; the Grok Bot/Cursor marketplace is in review
  * ("Coming soon"), never "available". Text labels only, no third-party logos.
  */
 
@@ -44,7 +45,15 @@ export function HeroIntegrations() {
         <CheckCircle className="h-4 w-4 text-brand" weight="fill" aria-hidden="true" />
         Now in Claude’s connector directory
       </a>
-      <span className="rounded-full border border-line px-3 py-1.5 text-sm text-ink-soft">ChatGPT · coming soon</span>
+      <a
+        href={CHATGPT_PLUGIN_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-2 rounded-full border border-gold bg-gold-soft/40 px-3 py-1.5 text-sm font-semibold text-ink transition hover:border-brand"
+      >
+        <CheckCircle className="h-4 w-4 text-brand" weight="fill" aria-hidden="true" />
+        Now in ChatGPT
+      </a>
       <span className="rounded-full border border-line px-3 py-1.5 text-sm text-ink-soft">Grok Bot &amp; Cursor · coming soon</span>
       <Link href="#integrations" className="text-sm font-semibold text-brand hover:underline">
         Use it in your AI assistant

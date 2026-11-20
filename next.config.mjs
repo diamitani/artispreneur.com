@@ -15,8 +15,12 @@ const nextConfig = {
     // Enables instrumentation.ts register() at server boot (Next 14).
     // Used for central env validation (lib/env.ts) and tracing.
     instrumentationHook: true,
+    // The royalties portal runner connects to a remote browser over CDP
+    // (lib/royalties/runner/drivers/playwright-cdp.ts); keep playwright-core out of the bundle.
+    serverComponentsExternalPackages: ["playwright-core", "@sparticuz/chromium"],
     // Paid downloads zip these repo folders at request time (lib/downloads/package.ts).
     outputFileTracingIncludes: {
+      "/api/epk/packages/[id]/pdf": ["./node_modules/@sparticuz/chromium/bin/**/*"],
       "/api/downloads/[sku]": ["./agents/agents/**/*", "./artispreneur-epk-agent/**/*", "./agents/skills/**/*"],
     },
   },

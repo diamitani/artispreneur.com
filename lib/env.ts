@@ -77,6 +77,10 @@ const EnvSchema = z.object({
   NEXT_PUBLIC_ADSENSE_CLIENT_ID: z.string().min(1).optional(),
   NEXT_PUBLIC_NEWSLETTER_SPONSOR_ID: z.string().min(1).optional(),
   NEXT_PUBLIC_TICKET_AFFILIATE_ID: z.string().min(1).optional(),
+  // Durable background jobs on the Cloudflare agent runtime (apps/agent-runtime).
+  LONG_RUN_BACKEND: z.string().optional(),
+  CF_AGENTS_URL: z.string().url().optional(),
+  CF_AGENTS_SECRET: z.string().min(32).optional(),
 });
 
 export type AppEnv = z.infer<typeof EnvSchema>;
@@ -92,9 +96,10 @@ const FEATURE_MAP: Array<{ feature: string; vars: Array<keyof AppEnv> }> = [
   { feature: "supabase", vars: ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"] },
   { feature: "stripe", vars: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"] },
   { feature: "ai_gateway", vars: ["AI_GATEWAY_API_KEY"] },
-  { feature: "free_pool", vars: ["GOOGLE_GENERATIVE_AI_API_KEY"] },
+  { feature: "free_pool", vars: ["OPENROUTER_API_KEY"] },
   { feature: "byok", vars: ["BYOK_ENCRYPTION_KEY"] },
   { feature: "harness", vars: ["ARTISPRENEUR_HARNESS_ENABLED"] },
+  { feature: "background_jobs", vars: ["LONG_RUN_BACKEND", "CF_AGENTS_URL", "CF_AGENTS_SECRET"] },
   { feature: "email", vars: ["RESEND_API_KEY"] },
   { feature: "integrations", vars: ["COMPOSIO_API_KEY"] },
   { feature: "video_render", vars: ["HEYGEN_API_KEY"] },

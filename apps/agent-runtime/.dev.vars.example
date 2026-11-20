@@ -1,0 +1,6 @@
+# Copy to .dev.vars for `npm run dev` (never commit .dev.vars).
+AGENTS_SHARED_SECRET=replace-with-32-plus-random-characters-000000
+MODEL_API_KEY=your-ai-gateway-key
+CF_AIG_TOKEN=
+# Local dev: let the runtime call a local Next app.
+ALLOWED_APP_ORIGINS=http://localhost:3000

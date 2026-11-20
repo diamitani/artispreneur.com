@@ -6,7 +6,6 @@ import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { trackAndFlush } from "@/lib/analytics/posthog-server";
 import { getCreditPack } from "@/lib/credits/pricing";
 import { creditsEnabled } from "@/lib/credits/server";
-import { oneTimeLineItem } from "@/lib/stripe-prices";
 
 export const runtime = "nodejs";
 
@@ -32,7 +31,7 @@ export async function POST(req: NextRequest) {
   try {
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      line_items: [await oneTimeLineItem(stripe, pack.lookupKey, `Artispreneur AI credits: ${pack.name}`, pack.priceCents)],
+      line_items: [{ price_data: { currency: "usd", product_data: { name: `Artispreneur AI credits: ${pack.name}` }, unit_amount: pack.priceCents }, quantity: 1 }],
       metadata: { user_id: user.id, kind: "credit_pack", pack_id: pack.id },
       payment_intent_data: { metadata: { user_id: user.id, kind: "credit_pack", pack_id: pack.id } },
       ...(user.email ? { customer_email: user.email } : {}),

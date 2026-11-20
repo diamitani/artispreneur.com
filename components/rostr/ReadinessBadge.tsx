@@ -18,10 +18,10 @@ export function ReadinessBadge({ score, foundationWhole }: ReadinessBadgeProps) 
           isSuccess ? "bg-emerald-500 animate-pulse" : isPartial ? "bg-amber-500" : "bg-rose-500"
         }`}
       />
-      <span>ROSTR Readiness: {score}/100</span>
+      <span>Readiness checklist: {score}/100</span>
       <span className="text-muted-foreground">|</span>
       <span className={foundationWhole ? "text-emerald-500" : "text-amber-500"}>
-        {foundationWhole ? "W=1.00 (Whole)" : "W<1.00 (Fraction)"}
+        {foundationWhole ? "Foundation complete" : "Foundation needs work"}
       </span>
     </div>
   );

@@ -23,6 +23,23 @@
  * renders what it can verify, and reports everything else in `qa`.
  */
 
+import { normalizeCreativeBrief, selectArtDirection, type EpkCreativeBrief, type EpkDesignFamily } from "./creative/direction";
+import { familyStyles, familyHero } from "./designs/render";
+
+import {
+  computeEngagementV1,
+  computeSoundSummary,
+  gate,
+  questionSetsFor,
+  runStatusFromGates,
+  specArtistTypes,
+  type EngagementTier,
+  type GateResult,
+  type SoundPreview,
+  type SoundSummary,
+} from "./spec-v1";
+import { epkWorkflowStatus, type WorkflowRunStep } from "../agents/workflows";
+
 export type EpkTemplateType =
   | "kit"
   | "one_sheeter"
@@ -74,6 +91,10 @@ export interface EpkSocialStat {
   avgComments?: number;
   avgShares?: number;
   postsLast30Days?: number;
+  /** Spec v1 extras: views per video / plays per track, 90-day post count, 30-day growth %. */
+  avgViews?: number;
+  postsLast90Days?: number;
+  growth30dPct?: number;
 }
 
 export interface EpkHighlight {
@@ -157,6 +178,11 @@ export interface EpkSubmissionInputs {
 
   // Design
   accentColor?: string;
+  creativeBrief?: EpkCreativeBrief;
+
+  // Sound Summary™ inputs (EPK spec v1.0 Stage 3C): per-preview analysis from
+  // the catalog agent (lib/catana/pcm-analysis) or a librosa service.
+  soundPreviews?: SoundPreview[];
 }
 
 export interface DiscographyTrack {
@@ -188,6 +214,10 @@ export interface EpkEngagement {
   score: number | null;
   inputs: { platform: string; followers: number; engagementRate: number; postsLast30Days: number | null; score: number }[];
   method: string;
+  /** Spec v1 tier (Table 9), strongest platform and config version. */
+  tier?: EngagementTier;
+  strongest?: string | null;
+  version?: string;
 }
 
 /**
@@ -268,6 +298,7 @@ export interface EpkCompiledPackage {
     fontBody: string;
     onAccentColor?: string;
   };
+  creativeDirection?: ReturnType<typeof selectArtDirection>;
   designSystemMarkdown?: string;
   buildPrompt?: string;
   htmlOutput: string;
@@ -280,6 +311,11 @@ export interface EpkCompiledPackage {
   fileNames?: Record<string, string>;
   createdAt: string;
   deployedSlug?: string;
+  /** EPK spec v1.0: Sound Summary™ (Stage 3), gates G1–G7, and Patrick's EPK Agent workflow status. */
+  soundSummary?: SoundSummary;
+  specGates?: GateResult[];
+  runStatus?: "ready" | "needs_input" | "needs_review" | "failed";
+  workflow?: WorkflowRunStep[];
 }
 
 /* ------------------------------------------------------------------ */
@@ -300,6 +336,11 @@ function str(value: unknown, max = MAX_TEXT): string | undefined {
 function num(value: unknown): number | undefined {
   const n = typeof value === "string" ? Number(value.replace(/[, ]/g, "")) : value;
   return typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : undefined;
+}
+
+function signedNum(value: unknown): number | undefined {
+  const n = typeof value === "string" ? Number(value.replace(/[,% ]/g, "")) : value;
+  return typeof n === "number" && Number.isFinite(n) ? Math.max(-100, Math.min(1000, n)) : undefined;
 }
 
 function list<T>(value: unknown, map: (item: unknown) => T | undefined): T[] {
@@ -561,8 +602,24 @@ export function normalizeEpkInputs(raw: unknown): EpkSubmissionInputs {
         avgComments: num(st.avgComments),
         avgShares: num(st.avgShares),
         postsLast30Days: num(st.postsLast30Days),
+        avgViews: num(st.avgViews),
+        postsLast90Days: num(st.postsLast90Days),
+        growth30dPct: signedNum(st.growth30dPct),
       };
     }),
+    soundPreviews: list<SoundPreview>(b.soundPreviews, (v) => {
+      const p = obj(v);
+      if (!p) return undefined;
+      const mode = p.mode === "major" || p.mode === "minor" ? p.mode : null;
+      return {
+        title: str(p.title, 200),
+        mode,
+        keyConfidence: num(p.keyConfidence) ?? null,
+        tempoBpm: num(p.tempoBpm) ?? null,
+        brightnessHz: num(p.brightnessHz) ?? null,
+        durationSec: num(p.durationSec) ?? null,
+      };
+    }).slice(0, 12),
     draftBio: s("draftBio", 4000) || s("artistBio", 4000),
     managerName: s("managerName", 120),
     managerContact: s("managerContact", 200),
@@ -581,6 +638,7 @@ export function normalizeEpkInputs(raw: unknown): EpkSubmissionInputs {
     coverUrl: s("coverUrl", 1000),
     photoUrls: list(b.photoUrls, (v) => str(v, 1000)),
     additionalLinks: list(b.additionalLinks, (v) => str(v, 500)),
+    creativeBrief: normalizeCreativeBrief(b.creativeBrief),
     accentColor: s("accentColor", 7)?.match(/^#[0-9a-fA-F]{6}$/)?.[0],
   };
 }
@@ -694,8 +752,12 @@ export function analyzeMusicTheme(inputs: EpkSubmissionInputs): {
   sonicComparison: string;
 } {
   const genres = genreList(inputs);
+  const sound = computeSoundSummary(inputs.soundPreviews || [], genres);
   return {
-    styleSummary: inputs.musicTheme?.trim() || (genres.length ? `${joinWords(genres.map(genreProse))} music.` : "Not provided"),
+    styleSummary:
+      inputs.musicTheme?.trim() ||
+      (sound.oneLiner ? `${sound.oneLiner} (${sound.methodNote.toLowerCase()})` : "") ||
+      (genres.length ? `${joinWords(genres.map(genreProse))} music.` : "Not provided"),
     moodKeywords: genres,
     sonicComparison: inputs.influences?.trim() || "Not provided",
   };
@@ -706,26 +768,39 @@ export function analyzeMusicTheme(inputs: EpkSubmissionInputs): {
 /* ------------------------------------------------------------------ */
 
 export function calculateEngagement(inputs: EpkSubmissionInputs): EpkEngagement {
+  // EPK spec v1.0 Stage 4 (engagement_v1): S_p = 0.5E + 0.2C + 0.2K + 0.1G,
+  // audience-weighted, half-up rounded; missing parts drop out and the weights
+  // renormalise; fewer than 2 platforms with data = insufficient data.
   const method =
-    "Per platform: engagement rate = (avg likes + comments + shares per recent post) ÷ followers. " +
-    "Platform score = 80% engagement (6% rate = 100) + 20% cadence (12 posts / 30 days = 100). " +
-    "Overall = mean of platform scores. Fewer than 2 platforms with data = insufficient data.";
-  const rows = (inputs.socialStats || []).flatMap((s) => {
-    if (!s.followers || s.followers <= 0) return [];
-    const interactions = (s.avgLikes || 0) + (s.avgComments || 0) + (s.avgShares || 0);
-    if (interactions <= 0) return [];
-    const engagementRate = interactions / s.followers;
-    const er = Math.min(100, (engagementRate / 0.06) * 100);
-    const cadence = s.postsLast30Days != null ? Math.min(100, (s.postsLast30Days / 12) * 100) : null;
-    const score = Math.round(cadence == null ? er : er * 0.8 + cadence * 0.2);
-    return [{ platform: s.platform, followers: s.followers, engagementRate: Number(engagementRate.toFixed(4)), postsLast30Days: s.postsLast30Days ?? null, score }];
+    "engagement_v1 — per platform: E = interactions per post ÷ (views per video on YouTube/TikTok/SoundCloud, else followers), 6% = 100; " +
+    "C = comments ÷ audience, 0.5% = 100; K = posts in the last 30 days, 12 = 100; G = 50 + 10 × 30-day growth %. " +
+    "S = 0.5E + 0.2C + 0.2K + 0.1G (missing parts drop out, weights renormalised). Overall = audience-weighted mean, rounded half up. " +
+    "Spotify/Apple are reach only. Fewer than 2 platforms with data = insufficient data.";
+  const result = computeEngagementV1(
+    (inputs.socialStats || []).map((s) => ({
+      platform: s.platform,
+      audience: s.followers,
+      avgLikes: s.avgLikes,
+      avgComments: s.avgComments,
+      avgShares: s.avgShares,
+      avgViews: s.avgViews,
+      postsLast30Days: s.postsLast30Days,
+      postsLast90Days: s.postsLast90Days,
+      growth30dPct: s.growth30dPct,
+    })),
+  );
+  const rows = result.platforms.map((p) => {
+    const stat = inputs.socialStats?.find((s) => s.platform === p.platform);
+    return { platform: p.platform, followers: p.audience, engagementRate: p.engagementRate, postsLast30Days: stat?.postsLast30Days ?? null, score: p.score };
   });
-  if (rows.length < 2) return { status: "insufficient_data", score: null, inputs: rows, method };
   return {
-    status: "scored",
-    score: Math.round(rows.reduce((sum, r) => sum + r.score, 0) / rows.length),
+    status: result.status,
+    score: result.score,
     inputs: rows,
     method,
+    tier: result.tier,
+    strongest: result.strongest,
+    version: result.version,
   };
 }
 
@@ -894,7 +969,11 @@ export function contrastRatio(a: string, b: string): number {
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-export function generateDesignSystem(template: EpkTemplateType, _genre: string, accentOverride?: string) {
+export function generateDesignSystem(template: EpkTemplateType, _genre: string, accentOverride?: string, family: EpkDesignFamily = "midnight-editorial") {
+  if (family !== "midnight-editorial") {
+    const paper = family === "paper-gallery";
+    return { primaryColor: paper ? "#355840" : "#151515", secondaryColor: paper ? "#F4F0E7" : "#F5F534", accentColor: paper ? "#355840" : "#151515", onAccentColor: paper ? "#FFFFFF" : "#F5F534", bgStyle: "light", fontDisplay: paper ? "Georgia, serif" : "Impact, Arial Narrow, Arial, sans-serif", fontBody: paper ? "Georgia, serif" : "Arial, sans-serif" };
+  }
   const ink = "#0B0B0C";
   let accent = TEMPLATE_ACCENT[template] || TEMPLATE_ACCENT.general;
   // A custom brand accent is used only if it stays legible on the dark page (≥ 3:1 for large UI).
@@ -1022,7 +1101,7 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
 .stat__label{display:block;margin-top:10px;font-size:var(--fs-micro);letter-spacing:var(--tr-label);text-transform:uppercase;color:var(--c-muted)}
 .bio{display:grid;grid-template-columns:5fr 7fr;gap:56px;align-items:start}
 .bio--solo{grid-template-columns:minmax(0,760px)}
-.bio__img{width:100%;aspect-ratio:4/5;border-radius:var(--r-md);filter:grayscale(1);display:block;background:var(--c-hero-empty) center/cover no-repeat}
+.bio__img{width:100%;aspect-ratio:4/5;border-radius:var(--r-md);filter:grayscale(1);display:block;background-color:var(--c-ink-2);background-position:center;background-size:cover;background-repeat:no-repeat}
 .bio--facts{grid-template-columns:7fr 5fr}
 .facts{background:var(--c-ink-2);border:var(--bw) solid var(--c-line);border-top:var(--bw-accent) solid var(--c-accent);border-radius:var(--r-md);padding:28px}
 .facts dl{display:grid;gap:18px;margin-top:18px}
@@ -1201,6 +1280,7 @@ export function generateEpkHtml(
   ds: ReturnType<typeof generateDesignSystem>,
   engagement?: EpkEngagement,
 ): { html: string; pdfHtml: string } {
+  const direction = selectArtDirection(inputs);
   const e = escapeHtml;
   const nameText = inputs.artistName;
   const name = e(nameText);
@@ -1475,7 +1555,7 @@ ${tiles.join("\n")}
 <meta property="og:title" content="${name} — ${e(label)}">
 <meta property="og:description" content="${e(bios.tagline)}">
 <meta property="og:type" content="website">${ogImage}
-<style>${buildCss(ds.accentColor, ds.onAccentColor || "#111111")}</style></head><body>
+<style>${buildCss(ds.accentColor, ds.onAccentColor || "#111111")}${familyStyles(direction.family)}</style></head><body data-epk-family="${direction.family}">
 <a class="skip" href="#main">Skip to content</a>
 <nav class="nav" id="nav" aria-label="Primary"><div class="wrap"><div class="nav__logo">${nameMarkup(nameText, "b")}</div><ul class="nav__links">${navOrder.map(([id, text]) => `<li><a href="#${id}">${text}</a></li>`).join("")}</ul></div></nav>
 
@@ -1514,7 +1594,16 @@ ${inputs.showPhone && inputs.phoneNumber ? `<p class="booking__meta">Phone: ${e(
 </body></html>`;
 
   // The print stylesheet inside the HTML handles the 3-page Letter PDF.
-  return { html, pdfHtml: html };
+  const styledHtml = html.replace(/<header class="hero[^"]*">[\s\S]*?<\/header>/, (original) => familyHero(direction.family, {
+    original,
+    image: original.match(/<div class="hero__img"[^>]*><\/div>/)?.[0] || "",
+    name: original.match(/<h1[\s\S]*?<\/h1>/)?.[0] || "",
+    eyebrow: kicker,
+    tagline: `<p class="hero__tag">${e(bios.tagline)}</p>`,
+    actions: original.match(/<div class="btn-row">[\s\S]*?<\/div>/)?.[0] || "",
+    meta: original.match(/<p class="hero__meta">[\s\S]*?<\/p>/)?.[0] || "",
+  }));
+  return { html: styledHtml, pdfHtml: styledHtml };
 }
 
 /** Last-resort render used only if the main template throws. Always valid, never fabricated. */
@@ -1553,7 +1642,7 @@ export function runQualityGates(
   const images = html.match(/<img\b[^>]*>|<[a-z]+\b[^>]*\brole="img"[^>]*>/g) || [];
   if (!check("Every image has alt text", images.every((img) => /\b(?:alt|aria-label)="[^"]+"/.test(img)))) errors.push("An image is missing alt text.");
   check("Reduced-motion and print stylesheets present", /prefers-reduced-motion/.test(html) && /@media print/.test(html));
-  const accentContrast = contrastRatio(ctx.ds.accentColor, "#0B0B0C");
+  const accentContrast = contrastRatio(ctx.ds.accentColor, ctx.ds.bgStyle === "light" ? ctx.ds.secondaryColor : "#0B0B0C");
   const onAccentContrast = contrastRatio(ctx.ds.onAccentColor || "#111111", ctx.ds.accentColor);
   check("Accent contrast ≥ 3:1 on page, text on accent ≥ 4.5:1", accentContrast >= 3 && onAccentContrast >= 4.5,
     `${accentContrast.toFixed(1)}:1 / ${onAccentContrast.toFixed(1)}:1`);
@@ -1587,7 +1676,7 @@ export function runQualityGates(
   if (inputs.phoneNumber && !inputs.showPhone) assumptions.push("Phone number kept private (not printed). Set showPhone to include it.");
   if (inputs.dateOfBirth) assumptions.push("Date of birth is stored in master.md only and is never printed.");
   if (ctx.ds.accentColor !== (inputs.accentColor || "").toUpperCase() && inputs.accentColor) {
-    warnings.push(`Custom accent ${inputs.accentColor} was too dark to read on the page; the template accent was used.`);
+    warnings.push(selectArtDirection(inputs).family === "midnight-editorial" ? `Custom accent ${inputs.accentColor} was too dark to read on the page; the template accent was used.` : `Custom accent ${inputs.accentColor} was not applied; this family uses its contrast-checked palette.`);
   }
 
   const readiness = assessReadiness(inputs, ctx.template, ctx.engagement, ctx.bios);
@@ -1728,7 +1817,7 @@ export async function executeEpkBuilderPipeline(
   const press = analyzeLinkContents(inputs);                         // 6
   const discographyCsv = createDiscographyCsv(discography);          // 7
   const bios = generateBios(inputs, theme);                          // 9
-  const designSystem = generateDesignSystem(template, inputs.genreMain, inputs.accentColor); // 10
+  const designSystem = generateDesignSystem(template, inputs.genreMain, inputs.accentColor, selectArtDirection(inputs).family); // 10
   const designSystemMarkdown = createDesignSystemMarkdown(designSystem, template);
   const enhancedMarkdown = compileEnhancedData(inputs, masterMarkdown, discography, socials, press, theme,
     { bios, engagement, designSystemMarkdown });                     // 8
@@ -1746,6 +1835,10 @@ export async function executeEpkBuilderPipeline(
   }
 
   const qa = runQualityGates(inputs, html, { bios, engagement, ds: designSystem, template, usedFallbackRender }); // 12
+
+  const soundSummary = computeSoundSummary(inputs.soundPreviews || [], genreList(inputs));
+  const specGates = evaluateSpecGates(inputs, { qa, bios, engagement, discography, soundSummary, usedFallbackRender });
+  const runStatus = runStatusFromGates(specGates);
 
   const id8 = randomId8();
   const slug = slugify(inputs.artistName);
@@ -1767,6 +1860,7 @@ export async function executeEpkBuilderPipeline(
     bios,
     designSystem,
     designSystemMarkdown,
+    creativeDirection: selectArtDirection(inputs),
     buildPrompt,
     htmlOutput: html,
     pdfPrintableHtml: pdfHtml,
@@ -1782,5 +1876,64 @@ export async function executeEpkBuilderPipeline(
     },
     createdAt: new Date().toISOString(),
     deployedSlug: slug,
+    soundSummary,
+    specGates,
+    runStatus,
+    workflow: epkWorkflowStatus({
+      inputs,
+      hasDiscography: discography.length > 0,
+      soundSummarized: soundSummary.status === "summarized",
+      engagementScored: engagement.status === "scored",
+      hasPress: press.length > 0,
+      biosOk: !qa.errors.some((e) => /bio/i.test(e)),
+      rendered: !usedFallbackRender,
+      qaPassed: qa.passed,
+    }),
   };
     }
+
+/* ------------------------------------------------------------------ */
+/* EPK spec v1.0 gates G1–G7                                           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Evaluate the spec's seven gates from what this build knows. Platform reads
+ * (G2) are artist-stated in this pipeline, so G2 checks that every release and
+ * quote carries a source link; G7 reuses the render checks from runQualityGates.
+ */
+export function evaluateSpecGates(
+  inputs: EpkSubmissionInputs,
+  ctx: {
+    qa: EpkQaReport;
+    bios: EpkCompiledPackage["bios"];
+    engagement: EpkEngagement;
+    discography: DiscographyTrack[];
+    soundSummary: SoundSummary;
+    usedFallbackRender: boolean;
+  },
+): GateResult[] {
+  const missing = missingRequiredFields(inputs);
+  const streaming = [inputs.spotifyLink, inputs.appleMusicLink].some((u) => safeHttpsHref(u));
+  const g1 = gate("G1", missing.length === 0 && streaming, missing.length ? `Missing: ${missing.join(", ")}` : streaming ? undefined : "Add a Spotify or Apple Music link");
+  const unsourcedQuotes = (inputs.pressQuotes || []).filter((q) => !safeHttpsHref(q.url)).length;
+  const g2 = gate("G2", unsourcedQuotes === 0, unsourcedQuotes ? `${unsourcedQuotes} press quote(s) without a source link` : undefined);
+  const bioErrors = ctx.qa.errors.filter((e) => /bio|filler|placeholder/i.test(e));
+  const g3 = gate("G3", bioErrors.length === 0 && Boolean(ctx.bios.shortBio), bioErrors.join("; ") || undefined);
+  const g4 = gate(
+    "G4",
+    ctx.discography.length >= 1,
+    ctx.discography.length === 0
+      ? "No releases yet"
+      : ctx.soundSummary.status === "hidden"
+        ? `Sound block hidden: ${ctx.soundSummary.previewsAnalysed} of 4 previews analysed`
+        : undefined,
+  );
+  const g5 = gate("G5", true, ctx.engagement.status === "scored" ? `${ctx.engagement.score} (${ctx.engagement.version ?? "engagement_v1"})` : "Insufficient data printed");
+  const types = specArtistTypes((inputs.artistType || []).join(", "));
+  const sets = questionSetsFor(types);
+  const needsRider = sets.includes("Q-PERF");
+  const g6 = gate("G6", !needsRider || Boolean(inputs.technicalRider || inputs.performanceRider || inputs.shows?.length), needsRider && !(inputs.technicalRider || inputs.performanceRider || inputs.shows?.length) ? "Performer modules: add a rider or shows, or skip them" : undefined);
+  const renderErrors = ctx.qa.errors.filter((e) => !/bio|filler|placeholder|email|missing/i.test(e));
+  const g7 = gate("G7", !ctx.usedFallbackRender && renderErrors.length === 0, ctx.usedFallbackRender ? "Template render failed" : renderErrors.join("; ") || undefined);
+  return [g1, g2, g3, g4, g5, g6, g7];
+}

@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import {z} from "zod";
+import {publishingSplitInput,masterSplitInput,trackAgreementInput} from "@/lib/catana/split-input";
 import {
   createServiceClient,
   getRequestUser,
@@ -30,6 +32,7 @@ export async function GET(
     .from("catalog_tracks")
     .select("id, title, isrc, user_id, metadata, created_at")
     .eq("id", params.id)
+    .eq("user_id", user.id)
     .single();
 
   if (error || !track || track.user_id !== user.id) {
@@ -37,9 +40,16 @@ export async function GET(
   }
 
   const meta = (track.metadata as Record<string, any>) || {};
-  const pubSplits = meta.publishing_splits || [];
-
-  const masterSplits = meta.master_splits || [];
+  const checked = z.object({
+    publishing: z.array(publishingSplitInput).max(100),
+    masters: z.array(masterSplitInput).max(100),
+    agreements: z.array(trackAgreementInput).max(100),
+  }).safeParse({publishing: meta.publishing_splits ?? [], masters: meta.master_splits ?? [], agreements: meta.agreements ?? []});
+  if (!checked.success) {
+    return NextResponse.json({error: "Some saved splits or agreements need review. Open the track editor and correct them before generating a split sheet."}, {status: 422});
+  }
+  const pubSplits = checked.data.publishing;
+  const masterSplits = checked.data.masters;
 
   const validation = validateSplits(pubSplits, masterSplits);
   const draft: SplitSheetDraft = {
@@ -55,7 +65,7 @@ export async function GET(
     governing_jurisdiction: meta.governing_jurisdiction || "Not supplied",
     publishing_splits: pubSplits,
     master_splits: masterSplits,
-    agreements: meta.agreements || [],
+    agreements: checked.data.agreements,
     validation,
   };
 
@@ -67,6 +77,8 @@ export async function GET(
     status: 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; sandbox",
+      "X-Content-Type-Options": "nosniff",
       ...(isDownload
         ? { "Content-Disposition": `attachment; filename="${filename}"` }
         : {}),

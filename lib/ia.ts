@@ -82,7 +82,7 @@ export const IA_SECTIONS: IaSection[] = [
       { href: "/app/library", label: "Outputs", description: "Docs, bios, pitches, plans and more" },
       { href: "/app/epk", label: "EPKs", description: "Press kits with readiness scores" },
       { href: "/app/projects", label: "Projects", description: "Plans, tasks and roadmaps" },
-      { href: "/app/connections", label: "Connections", description: "Linked accounts and integrations" },
+      { href: "/app/connections", label: "Add your tools", description: "Apps and MCP servers your team can use" },
     ],
   },
   {
@@ -118,12 +118,13 @@ export const IA_SECTIONS: IaSection[] = [
     label: "Agents",
     shortLabel: "Agents",
     href: "/app/agents",
-    purpose: "Artie and the specialist teams that do the work.",
-    owns: ["/app/agents", "/app/desks"],
+    purpose: "Artie and your AI agent team: the specialists that do the work.",
+    owns: ["/app/agents", "/app/desks", "/app/rostr"],
     links: [
-      { href: "/app/agents", label: "All agents", description: "Artie and the seven teams" },
+      { href: "/app/agents", label: "All agents", description: "Artie and your seven-agent team" },
+      { href: "/app/rostr", label: "Artist tools", description: "Autonomous Agent OS & POP 11-Artifact Engine" },
       { href: "/app", label: "Ask Artie", description: "Chat with your main agent" },
-      { href: "/app/desks", label: "Teams", description: "Specialist workspaces" },
+      { href: "/app/desks", label: "Your AI team", description: "Manager, Publicist, Booking Agent and more" },
     ],
   },
 ];

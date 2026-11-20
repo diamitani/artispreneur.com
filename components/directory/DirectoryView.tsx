@@ -101,6 +101,10 @@ export async function DirectoryView({ category, inApp = false }: { category?: st
         }
       />
 
+      <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-ink-soft" role="note">
+        Imported leads, not verified recommendations. Some names, locations and website links may not match. Check the organization on its own website before outreach or export use.
+      </p>
+
       <DirectoryTabs
         basePath={basePath}
         active="contacts"

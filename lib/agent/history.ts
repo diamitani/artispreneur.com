@@ -1,7 +1,7 @@
 /**
  * Ask Artie chat history rules (pure; shared by the chat route, the history
- * API and tests). Chats are stored as Home Base desk conversations
- * (desk_conversations / desk_messages), so they also show in Home Base.
+ * API and tests). Chats are stored as Manager (main desk) conversations
+ * (desk_conversations / desk_messages), so they also show in the Manager agent.
  */
 
 /** How many recent messages the model sees. Older ones stay saved, just not resent. */

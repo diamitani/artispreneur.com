@@ -29,7 +29,7 @@ const config: Config = {
       fontFamily: {
         display: ["var(--font-display)", "Playfair Display", "Georgia", "serif"],
         serif: ["var(--font-display)", "Playfair Display", "Georgia", "serif"],
-        sans: ["var(--font-sans)", "Inter", "Arial", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "Plus Jakarta Sans", "Inter", "Arial", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       borderRadius: {
         ap: "var(--ap-radius)",

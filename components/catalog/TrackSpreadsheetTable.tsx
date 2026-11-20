@@ -121,12 +121,13 @@ export default function TrackSpreadsheetTable({
                 <td className="px-3 py-3 text-center">
                   <button
                     onClick={() => onPlayTrack(t)}
+                    disabled={!t.audio_file_url}
                     className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition shadow-sm ${
                       isThisTrackPlaying
                         ? "bg-brand text-white shadow-brand/30 animate-pulse"
                         : "bg-card border border-line text-ink hover:border-brand hover:text-brand"
                     }`}
-                    title={isThisTrackPlaying ? "Pause" : "Play"}
+                    title={!t.audio_file_url ? "No audio uploaded" : isThisTrackPlaying ? "Pause" : "Play"}
                   >
                     {isThisTrackPlaying ? (
                       <Pause className="h-3.5 w-3.5" weight="fill" />
@@ -202,10 +203,10 @@ export default function TrackSpreadsheetTable({
                 {/* Genre / Style */}
                 <td className="px-3 py-3 text-ink-soft">
                   <span className="truncate block max-w-[110px] font-medium text-ink">
-                    {t.primary_genre || "Hip-Hop"}
+                    {t.primary_genre || "Unknown"}
                   </span>
                   <span className="text-[10px] text-ink-faint block truncate max-w-[110px]">
-                    {meta.style || "Modern"}
+                    {meta.style || "Unknown"}
                   </span>
                 </td>
 
@@ -278,12 +279,12 @@ export default function TrackSpreadsheetTable({
                   {t.sync_ready ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-2 py-0.5 text-[10px] font-semibold text-green-700 dark:text-green-400">
                       <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
-                      <span>Pre-Cleared</span>
+                      <span>Marked sync-ready</span>
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-400">
                       <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                      <span>Splits Needed</span>
+                      <span>Rights review needed</span>
                     </span>
                   )}
                 </td>
@@ -315,19 +316,19 @@ export default function TrackSpreadsheetTable({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="rounded p-1.5 text-ink-soft hover:bg-muted hover:text-brand transition"
-                      title="View Official Split Sheet"
+                      title="View Split Sheet Draft"
                     >
                       <FileText className="h-4 w-4" />
                     </a>
 
-                    <a
+                    {t.audio_file_url && (<a
                       href={`/api/catalog/audio/${t.id}?stream=1`}
                       download
                       className="rounded p-1.5 text-ink-soft hover:bg-muted hover:text-ink transition"
                       title="Download Master"
                     >
                       <DownloadSimple className="h-4 w-4" />
-                    </a>
+                    </a>)}
 
                     {onDeleteTrack && (
                       <button

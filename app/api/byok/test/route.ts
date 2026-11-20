@@ -1,3 +1,4 @@
+import { decodeByokConsent } from "@/lib/ai/byok-consent";
 import { NextRequest, NextResponse } from "next/server";
 import { getRequestUser } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
@@ -58,7 +59,7 @@ export async function POST(req: NextRequest) {
         .eq("provider", provider.id)
         .maybeSingle();
       if (error || !data) return NextResponse.json({ error: "Key storage is unavailable." }, { status: 503, headers });
-      key = decryptKey(String(data.encrypted_key), user.id, provider.id);
+      key = decodeByokConsent(decryptKey(String(data.encrypted_key), user.id, provider.id)).key;
       effectiveBase = effectiveBase ?? ((data.base_url as string | null) ?? null);
     }
     if (!key && provider.id !== "ollama") {

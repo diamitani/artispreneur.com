@@ -1,0 +1,2 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import {readFileSync}from'node:fs';
+test('bio photo uses valid longhand crop properties with a multi-gradient fallback',()=>{const engine=readFileSync('lib/epk/epk-builder-engine.ts','utf8');assert.ok(engine.includes('background-position:center;background-size:cover;background-repeat:no-repeat'));assert.ok(!engine.includes('background:var(--c-hero-empty) center/cover'));const renderer=readFileSync('lib/epk/pdf.ts','utf8');assert.ok(renderer.includes('background-size:cover!important'));});

@@ -1,9 +1,10 @@
+import { ArtistSpecialistGrid } from "@/components/agent/ArtistSpecialistGrid";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ChatCircleDots, Lightning } from "@phosphor-icons/react/dist/ssr";
 import { createServerAuthClient, createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { ensureDefaultDesks } from "@/lib/desks/server";
-import { DESKS, DESK_KINDS, deskDefinition, type DeskKind } from "@/lib/desks/config";
+import { DESKS, DESK_KINDS, agentDisplayName, deskDefinition, type DeskKind } from "@/lib/desks/config";
 import { skillsForDesk } from "@/lib/skills/catalog";
 import { getSection } from "@/lib/ia";
 import { Badge, Notice, PageHeader, SubNav } from "@/components/ui/primitives";
@@ -11,7 +12,7 @@ import { ButtonLink } from "@/components/ui/button";
 
 export const metadata: Metadata = {
   title: "Agents",
-  description: "Artie, your main agent, and seven specialist teams for business, press, release, booking, outreach and content.",
+  description: "Seven artist-development roles for catalog, business setup, EPKs, outreach, finances, rights and daily planning.",
 };
 
 export const dynamic = "force-dynamic";
@@ -25,7 +26,7 @@ interface DeskRow {
 }
 
 async function loadDesks(): Promise<{ desks: DeskRow[]; error: string | null }> {
-  if (!isSupabaseConfigured()) return { desks: [], error: "Teams aren’t configured in this environment." };
+  if (!isSupabaseConfigured()) return { desks: [], error: "Your AI agent team isn’t configured in this environment." };
   try {
     const {
       data: { user },
@@ -38,10 +39,10 @@ async function loadDesks(): Promise<{ desks: DeskRow[]; error: string | null }> 
       .select("id,kind,base_kind,name,tagline")
       .eq("user_id", user.id)
       .order("position", { ascending: true });
-    if (error) return { desks: [], error: "Your teams couldn’t be loaded right now." };
+    if (error) return { desks: [], error: "Your AI agent team couldn’t be loaded right now." };
     return { desks: (data ?? []) as DeskRow[], error: null };
   } catch {
-    return { desks: [], error: "Your teams couldn’t be loaded right now." };
+    return { desks: [], error: "Your AI agent team couldn’t be loaded right now." };
   }
 }
 
@@ -60,9 +61,9 @@ export default async function AgentsPage() {
         eyebrow="Agents"
         title="Your label team, on demand"
         description="Artie runs your business from your record. Each team is a specialist that knows its side of the industry."
-        actions={<ButtonLink href="/app/desks" variant="secondary">Manage teams</ButtonLink>}
+        actions={<ButtonLink href="/app/desks" variant="secondary">Manage your team</ButtonLink>}
       />
-      <SubNav label="Agent pages" active="/app/agents" items={section.links.map((l) => ({ href: l.href, label: l.label }))} />
+
 
       {/* Artie */}
       <section className="ap-stage overflow-hidden rounded-[20px] p-6 text-white sm:p-10">
@@ -77,6 +78,9 @@ export default async function AgentsPage() {
             <div className="mt-6 flex flex-wrap gap-2">
               <ButtonLink href="/app" variant="gold">
                 <ChatCircleDots className="h-4 w-4" weight="fill" /> Ask Artie
+              </ButtonLink>
+              <ButtonLink href="/app/rostr" variant="secondary" className="border-gold/40 text-gold hover:border-gold">
+                <Lightning className="h-4 w-4" weight="fill" /> Your artist tools
               </ButtonLink>
               <ButtonLink href="/app/shop" variant="secondary" className="border-transparent">
                 Browse skills
@@ -95,8 +99,10 @@ export default async function AgentsPage() {
 
       {error && <Notice tone="warn">{error}</Notice>}
 
-      <section aria-labelledby="teams-title">
-        <h2 id="teams-title" className="mb-4 font-display text-xl font-bold text-ink">Specialist teams</h2>
+      <ArtistSpecialistGrid />
+      <details className="rounded-xl border border-line p-5"><summary className="cursor-pointer font-semibold text-ink">Your existing team chats and saved work</summary>
+      <section aria-labelledby="teams-title" className="mt-5">
+        <h2 id="teams-title" className="mb-4 font-display text-xl font-bold text-ink">Team chats</h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((d) => {
             const def = deskDefinition(d.base_kind);
@@ -119,7 +125,7 @@ export default async function AgentsPage() {
                       </Badge>
                     )}
                   </div>
-                  <p className="mt-4 font-display text-lg font-bold text-ink">{d.name}</p>
+                  <p className="mt-4 font-display text-lg font-bold text-ink">{agentDisplayName(d.name, d.kind)}</p>
                   <p className="mt-1 text-sm text-ink-soft">{d.tagline || def.tagline}</p>
                   <ul className="mt-4 space-y-1 text-[13px] text-ink-soft">
                     {def.starters.slice(0, 2).map((s) => (
@@ -135,6 +141,7 @@ export default async function AgentsPage() {
           })}
         </ul>
       </section>
+      </details>
     </div>
   );
 }

@@ -111,9 +111,9 @@ test("nudges: auth pages never show acquisition nudges; quiz CTAs stop after the
   assert.equal((quiz.match(/QUIZ_PLAN_SEEN_KEY, "1"/g) ?? []).length, 2);
 });
 
-test("pricing surfaces: homepage All-Access card labels the annual price per year", async () => {
+test("pricing surfaces: homepage labels the approved monthly All-Access price", async () => {
   const { readFileSync } = await import("node:fs");
   const src = readFileSync("app/(marketing)/page.tsx", "utf8");
-  assert.match(src, /price: allAccess, per: "per year"/);
-  assert.doesNotMatch(src, /price: allAccess, per: "per month"/);
+  assert.match(src, /All-Access \(\{allAccess\}\/mo\)/);
+  assert.doesNotMatch(src, /All-Access \(\{allAccess\}\/(?:year|yr)\)/);
 });

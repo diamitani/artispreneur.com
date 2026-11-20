@@ -25,7 +25,7 @@ async function readError(res: Response, fallback: string): Promise<string> {
 }
 
 /** PUTs the file to a signed storage URL, reporting progress (0-100). */
-function putToSignedUrl(signedUrl: string, file: File, onProgress?: (pct: number) => void): Promise<void> {
+export function putToSignedUrl(signedUrl: string, file: File, onProgress?: (pct: number) => void): Promise<void> {
   return new Promise((resolve, reject) => {
     const form = new FormData();
     form.append("cacheControl", "3600");

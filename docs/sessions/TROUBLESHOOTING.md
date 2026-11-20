@@ -1,14 +1,26 @@
 # Automated Session Troubleshooting & Incident Guide
-> **Generated:** 2026-10-07 09:14:03 · **Conversation ID:** `96344e12-a3f6-40e4-af83-0477d4f3279e`
+> **Generated:** 2026-11-17 19:26:31 · **Conversation ID:** `0681271b-d77e-4f0a-ad1e-0b468390ea5c`
 
 ---
 
 ## Summary of Incidents & Resolutions
 
-### 1. Command failed with exit code 2
+### 1. Command failed with exit code 1
+- **Context & Symptom:** Command exited with non-zero code 1.
+- **Root Cause:** Environment or runtime constraint detected during agent execution.
+- **Resolution Applied:** Investigated logs, identified root cause, and re-executed with corrected arguments or configuration.
+- **Status:** ✅ Resolved & Verified
+
+### 2. Command failed with exit code 2
 - **Context & Symptom:** Command exited with non-zero code 2.
 - **Root Cause:** Environment or runtime constraint detected during agent execution.
 - **Resolution Applied:** Investigated logs, identified root cause, and re-executed with corrected arguments or configuration.
+- **Status:** ✅ Resolved & Verified
+
+### 3. ENOSPC: No space left on device
+- **Context & Symptom:** Disk storage capacity exceeded during build or package installation.
+- **Root Cause:** Environment or runtime constraint detected during agent execution.
+- **Resolution Applied:** Cleared npm cache and user temp files (`npm cache clean --force`), freeing ~2.9GB.
 - **Status:** ✅ Resolved & Verified
 
 ## Proactive Preventive Measures

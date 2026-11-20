@@ -767,6 +767,10 @@ export default function IntakeWizard() {
 
           {saveState === "saved" && (
             <div className="mt-8">
+              <a href="/app/onboarding" className="mb-6 block rounded-ap border border-brand bg-brand/5 p-5">
+                <strong>Build your catalog &amp; workspace →</strong>
+                <span className="mt-1 block text-sm text-ink-soft">Review five starter drafts from your saved facts: artist summary, catalog snapshot, Rights self-check, EPK one-sheeter and Co-Sign preparation pack.</span>
+              </a>
               <QuickConnect
                 returnTo="/app/home"
                 title="Connect your apps (optional, 1 minute)"
@@ -785,7 +789,7 @@ export default function IntakeWizard() {
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">
               {saveState === "saved"
                 ? "Your roadmap is saved. Open your workspace and choose an EIN guide, EPK, or release plan as your first job."
-                : "Create an account to save your roadmap, return to this exact plan, and choose an EIN guide, EPK, or release plan as your first job."}
+                : signedIn ? "Save your roadmap to your account, then choose an EIN guide, EPK, or release plan as your first job." : "Create an account to save your roadmap, return to this exact plan, and choose an EIN guide, EPK, or release plan as your first job."}
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
               <Link
@@ -795,13 +799,13 @@ export default function IntakeWizard() {
               >
                 {saveState === "saved" ? "Open my workspace →" : "Save my roadmap →"}
               </Link>
-              <Link
+              {!signedIn && <Link
                 href="/login?next=/intake"
                 onClick={markPendingSave}
                 className="font-semibold text-brand hover:underline"
               >
                 I already have an account
-              </Link>
+              </Link>}
             </div>
           </div>
 

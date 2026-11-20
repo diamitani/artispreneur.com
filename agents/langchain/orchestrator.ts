@@ -50,6 +50,9 @@ export function routeIntentToSubAgent(userPrompt: string): SubAgentDefinition {
   if (lower.includes("press") || lower.includes("blog coverage") || lower.includes("playlist pitch") || lower.includes("pr campaign")) {
     return SUB_AGENTS["pr-manager"];
   }
+  if (lower.includes("budget") || lower.includes("expense") || lower.includes("royalty") || lower.includes("revenue")) {
+    return SUB_AGENTS["finance-manager"];
+  }
   if (lower.includes("release") || lower.includes("distribute") || lower.includes("distrokid") || lower.includes("metadata") || lower.includes("dsp")) {
     return SUB_AGENTS["distribution-manager"];
   }
@@ -58,9 +61,6 @@ export function routeIntentToSubAgent(userPrompt: string): SubAgentDefinition {
   }
   if (lower.includes("outreach list") || lower.includes("crm") || lower.includes("follow up") || lower.includes("contacts")) {
     return SUB_AGENTS["outreach-manager"];
-  }
-  if (lower.includes("budget") || lower.includes("expense") || lower.includes("royalty") || lower.includes("revenue")) {
-    return SUB_AGENTS["finance-manager"];
   }
   if (lower.includes("contract") || lower.includes("agreement") || lower.includes("split sheet") || lower.includes("deal")) {
     return SUB_AGENTS["contracts-agent"];

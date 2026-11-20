@@ -1,0 +1,52 @@
+{
+  // Artispreneur agent runtime: durable long-running jobs for the AI agent team.
+  //   JobAgent          Durable Object (Agents SDK, SQLite) — one per artist, owns their jobs
+  //   AgentJobWorkflow  Cloudflare Workflow — one instance per job, each model/tool call a retriable step
+  // Deploy steps: README.md. Nothing here is deployed from CI.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "artispreneur-agent-runtime",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-13",
+  "compatibility_flags": ["nodejs_compat"],
+  "upload_source_maps": true,
+  // Workflow callbacks route back to the Agent by class name: keep names through bundling.
+  "keep_names": true,
+
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": { "invocation_logs": true },
+    "traces": { "enabled": true }
+  },
+
+  "durable_objects": {
+    "bindings": [{ "name": "JobAgent", "class_name": "JobAgent" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["JobAgent"] }],
+
+  "workflows": [
+    {
+      "name": "artispreneur-agent-job",
+      "binding": "AGENT_JOB_WORKFLOW",
+      "class_name": "AgentJobWorkflow"
+    }
+  ],
+
+  // Non-secret settings.
+  "vars": {
+    // OpenAI-compatible endpoint. Default: Vercel AI Gateway (same model ids as the site).
+    // Cloudflare AI Gateway also works: https://gateway.ai.cloudflare.com/v1/<account>/<gateway>/compat
+    "MODEL_BASE_URL": "https://ai-gateway.vercel.sh/v1",
+    "DEFAULT_MODEL": "openai/gpt-4o-mini",
+    "MAX_STEPS": "25",
+    "MAX_OUTPUT_TOKENS": "4096",
+    // Where the runtime may send tool calls and job callbacks (comma-separated origins).
+    "ALLOWED_APP_ORIGINS": "https://www.artispreneur.com,https://artispreneur.com"
+  },
+
+  // Secrets (`npx wrangler secret put NAME`, never committed):
+  //   AGENTS_SHARED_SECRET  32+ chars; the same value as CF_AGENTS_SECRET on Vercel
+  //   MODEL_API_KEY         AI Gateway API key (the site's AI_GATEWAY_API_KEY works)
+  //   CF_AIG_TOKEN          optional: only for an authenticated Cloudflare AI Gateway (src/env.d.ts)
+  "secrets": { "required": ["AGENTS_SHARED_SECRET", "MODEL_API_KEY"] }
+}

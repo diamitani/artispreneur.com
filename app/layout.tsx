@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import TrackBeacon from "@/components/TrackBeacon";
@@ -8,28 +8,29 @@ import { RevenueCatProvider } from "@/components/billing/RevenueCatProvider";
 import { PostHogProvider } from "@/lib/analytics/posthog-provider";
 import "./globals.css";
 
-/* Design System v2 ("Laurel"): Playfair Display for display, Inter for UI. */
-const sans = Inter({
-  subsets: ["latin"],
+/* Artispreneur Design System: Playfair Display for prestige brand headings, Plus Jakarta Sans for crisp modern UI. */
+const sans = localFont({
+  src: [{ path: "./fonts/PlusJakartaSans-variable.ttf", weight: "200 800", style: "normal" }],
   variable: "--font-sans",
   display: "swap",
 });
 
-const display = Playfair_Display({
-  subsets: ["latin"],
+const display = localFont({
+  src: [
+    { path: "./fonts/PlayfairDisplay-variable.ttf", weight: "400 900", style: "normal" },
+    { path: "./fonts/PlayfairDisplay-italic-variable.ttf", weight: "400 900", style: "italic" },
+  ],
   variable: "--font-display",
-  weight: ["500", "600", "700", "800"],
-  style: ["normal", "italic"],
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: {
-    default: "Artispreneur — Organize and grow your music career",
+    default: "Artispreneur · AI Operating System for Music Businesses",
     template: "%s | Artispreneur",
   },
   description:
-    "Keep your contracts, press kit and contacts in one place. Get help with everyday music-business tasks, learn what you need to know, and find the right people. Free to start.",
+    "Run your independent music career or label roster from one AI operating system. Contracts, EPKs, catalog splits, PRO registration, and 48+ music business skills. Free to start.",
 };
 
 export default function RootLayout({
@@ -49,7 +50,7 @@ export default function RootLayout({
           `}
         </Script>
       </head>
-      <body className="font-sans">
+      <body className="bg-bg font-sans text-ink antialiased">
         <a href="#main-content" className="skip-link">Skip to content</a>
         <PostHogProvider>
           <RevenueCatProvider>

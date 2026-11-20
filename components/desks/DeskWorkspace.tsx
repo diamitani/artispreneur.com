@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChatsCircle, Files, SidebarSimple, SquaresFour, DownloadSimple } from "@phosphor-icons/react";
-import { ITEM_TYPES, deskDefinition, deskStarters, type DeskItem, type DeskStarter, type ItemType } from "@/lib/desks/config";
+import { ITEM_TYPES, agentDisplayName, deskDefinition, deskStarters, type DeskItem, type DeskStarter, type ItemType } from "@/lib/desks/config";
 import { cn } from "@/lib/utils";
 import { getSkill } from "@/lib/skills/catalog";
 import { AgentPortabilityModal } from "@/components/agent/AgentPortabilityModal";
@@ -130,7 +130,7 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
         <h1 className="font-display text-2xl font-bold">{error.status === 404 ? "Team not found" : "Couldn't load this team"}</h1>
         <p className="mt-2 text-sm text-ink-soft">{error.message}</p>
         <Link href="/app/desks" className="mt-6 inline-block rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep hover:text-white">
-          Back to desks
+          Back to your team
         </Link>
       </div>
     );
@@ -146,7 +146,7 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
   const chatPanel = (
     <DeskChatPanel
       deskId={desk.id}
-      deskName={desk.name}
+      deskName={agentDisplayName(desk.name, desk.kind)}
       kind={desk.kind}
       baseKind={desk.base_kind}
       starters={starters}
@@ -159,7 +159,7 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
   );
 
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] min-h-0 flex-col">
+    <div className="flex h-[calc(100dvh-7rem)] min-h-0 flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-line bg-bg px-4 py-2 text-xs sm:px-5">
         <span className="font-semibold text-ink">Starter prompts</span>
         <div className="flex rounded-ap border border-line p-0.5" role="group" aria-label="Prompt audience">
@@ -185,7 +185,7 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
         <div className="flex min-w-0 items-center gap-3">
           <DeskTile kind={desk.kind} baseKind={desk.base_kind} />
           <div className="min-w-0">
-            <h1 className="truncate font-display text-lg font-bold leading-tight text-ink">{desk.name}</h1>
+            <h1 className="truncate font-display text-lg font-bold leading-tight text-ink">{agentDisplayName(desk.name, desk.kind)}</h1>
             <p className="hidden truncate text-xs text-ink-soft sm:block">{desk.tagline ?? def.tagline}</p>
           </div>
         </div>
@@ -230,7 +230,7 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
         isOpen={portabilityOpen}
         onClose={() => setPortabilityOpen(false)}
         currentDeskId={desk.id}
-        currentDeskName={desk.name}
+        currentDeskName={agentDisplayName(desk.name, desk.kind)}
         currentDeskKind={desk.kind}
       />
 
@@ -259,12 +259,17 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
           ) : null}
         </main>
 
-        {/* Chat stays mounted while hidden so a streaming reply isn't lost. */}
-        {wide ? (
-          <aside className={cn("w-[440px] shrink-0 border-l border-line", !chatOpen && "hidden")}>{chatPanel}</aside>
-        ) : (
-          <div className={cn("min-h-0 min-w-0 flex-1", effectiveView !== "chat" && "hidden")}>{chatPanel}</div>
-        )}
+        {/* One stable host across breakpoints preserves the live chat and unsent text. */}
+        <aside
+          aria-label="Agent chat"
+          className={cn(
+            "min-h-0 min-w-0",
+            wide ? "w-[440px] shrink-0 border-l border-line" : "flex-1",
+            (wide ? !chatOpen : effectiveView !== "chat") && "hidden",
+          )}
+        >
+          {chatPanel}
+        </aside>
       </div>
 
       {editing && (

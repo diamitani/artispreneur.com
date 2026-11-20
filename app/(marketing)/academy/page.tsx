@@ -1,3 +1,4 @@
+import { LearningBridge } from "@/components/marketing/LearningBridge";
 import Link from "next/link";
 import { getCourses, getCourseCategories } from "@/lib/content";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
@@ -60,6 +61,8 @@ export default function AcademyIndex() {
           </ButtonLink>
         </div>
       </section>
+
+      <LearningBridge />
 
       {/* Academy content lanes: Courses, Articles, eBooks. */}
       <section className="mb-12">
@@ -243,13 +246,7 @@ export default function AcademyIndex() {
         <p className="mt-3 max-w-3xl leading-relaxed text-ink-soft">
           All-Access is $20 per month, billed monthly, and the full Academy
           catalog of {courses.length} courses is included. Preview the first
-          lesson of any course free before you decide. Building out your
-          artist profile earns points worth up to 50 percent off, which can
-          lower the price to the $10 per month floor. See{" "}
-          <Link href="/points-and-referrals" className="font-semibold text-brand hover:underline">
-            how points and referrals work
-          </Link>{" "}
-          and the full{" "}
+          lesson of any course free before you decide. See the full{" "}
           <Link href="/pricing" className="font-semibold text-brand hover:underline">
             Pricing
           </Link>{" "}

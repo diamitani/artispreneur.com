@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { SupabaseClient } from "@supabase/supabase-js";
-import { extractAudioMetadata, ParsedAudioMetadata } from "./audio-parser";
+import { extractCatalogMetadata, toParsedAudioMetadata } from "./metadata-pipeline";
 import { evaluateCatanaTrack, CatanaTrackEvaluationResult } from "./typesafe";
 import {
   ensureAudioBucket,
@@ -171,6 +171,16 @@ export async function ingestCatalogueFileByUrl(
     throw new Error("Downloaded file buffer is empty (0 bytes).");
   }
 
+  // 2. Hash & MIME detection
+  const sha256 = crypto.createHash("sha256").update(buffer).digest("hex");
+  const urlParts = input.file_url.split("/");
+  const rawFileName = decodeURIComponent(urlParts[urlParts.length - 1].split("?")[0] || "track.mp3");
+
+  // 3. Extract Audio Metadata
+  const extraction = await extractCatalogMetadata(buffer, { fileName: rawFileName, mimeType, sizeBytes: buffer.length });
+  if (!extraction.container) {
+    throw new IngestInputError("This URL did not return supported audio. Use the master audio file, not a streaming-service page or metadata link.");
+  }
   // Check user storage quota
   const quota = await getUserStorageQuota(sb, userId);
   if (quota.usedBytes + buffer.length > quota.limitBytes) {
@@ -179,15 +189,9 @@ export async function ingestCatalogueFileByUrl(
     );
   }
 
-  // 2. Hash & MIME detection
-  const sha256 = crypto.createHash("sha256").update(buffer).digest("hex");
-  const urlParts = input.file_url.split("/");
-  const rawFileName = decodeURIComponent(urlParts[urlParts.length - 1].split("?")[0] || "track.mp3");
-
-  // 3. Extract Audio Metadata
-  const extracted = extractAudioMetadata(buffer, rawFileName, mimeType);
+  const extracted = toParsedAudioMetadata(extraction, rawFileName, buffer.length);
   const title = input.song_context?.recording_title || extracted.title || rawFileName.replace(/\.[^/.]+$/, "");
-  const artist = input.song_context?.primary_artist || extracted.artist || "Independent Artist";
+  const artist = input.song_context?.primary_artist || extracted.artist || "Unknown";
   const isrc = input.song_context?.isrc || extracted.isrc || null;
   const upc = input.song_context?.upc || extracted.upc || null;
 
@@ -266,23 +270,24 @@ export async function ingestCatalogueFileByUrl(
         duration_seconds: extracted.durationSeconds || null,
         bpm: extracted.bpm || null,
         musical_key: extracted.musicalKey || null,
-        primary_genre: aiEval.primaryGenre || extracted.genre || "Hip-Hop / Rap",
-        sub_genres: extracted.album ? [extracted.album] : [],
+        primary_genre: input.song_context?.genre || extracted.genre || null,
+        sub_genres: [],
         audio_file_url: storagePath,
         audio_file_size: buffer.length,
         audio_format: extracted.audioFormat,
         completeness_score: completenessScore,
-        sync_ready: aiEval.isSyncReady,
-        copyright_alert: aiEval.hasCopyrightRisk,
+        sync_ready: false,
+        copyright_alert: null,
         metadata: {
           artist,
+          rights: {status: "unverified"},
           features: input.song_context?.features || extracted.features || [],
           producers: input.song_context?.producers || extracted.producers || [],
           writers: input.song_context?.writers || extracted.writers || [],
           credits: input.song_context?.credits || "",
           release_date: input.song_context?.release_date || null,
           upc,
-          style: input.song_context?.style || extracted.style || "Modern",
+          style: input.song_context?.style || extracted.style || null,
           sample_rate: extracted.sampleRate,
           bit_depth: extracted.bitDepth,
           channels: extracted.channels,
@@ -370,9 +375,9 @@ export async function ingestCatalogueFileByUrl(
       mime_type: mimeType,
       file_size_bytes: buffer.length,
       duration_ms: (extracted.durationSeconds || 0) * 1000,
-      sample_rate_hz: extracted.sampleRate || 44100,
-      bit_depth: extracted.bitDepth || 16,
-      channels: extracted.channels || 2,
+      sample_rate_hz: extracted.sampleRate ?? 0,
+      bit_depth: extracted.bitDepth ?? 0,
+      channels: extracted.channels ?? 0,
       download_url: savedTrackRecord?.id
         ? `/api/catalog/audio/${savedTrackRecord.id}?stream=1`
         : undefined,
@@ -392,21 +397,21 @@ export async function ingestCatalogueFileByUrl(
       },
       bpm: {
         value: extracted.bpm || null,
-        source_type: "audio_analysis",
-        confidence: 0.85,
-        verification_status: "unverified",
+        source_type: extraction.fields.bpm?.source ?? "missing",
+        confidence: extraction.fields.bpm ? extraction.fields.bpm.confidence ?? 0.95 : 0,
+        verification_status: extraction.fields.bpm ? "unverified" : "not_applicable",
       },
       musical_key: {
         value: extracted.musicalKey || null,
-        source_type: "audio_analysis",
-        confidence: 0.85,
-        verification_status: "unverified",
+        source_type: extraction.fields.musicalKey?.source ?? "missing",
+        confidence: extraction.fields.musicalKey ? extraction.fields.musicalKey.confidence ?? 0.95 : 0,
+        verification_status: extraction.fields.musicalKey ? "unverified" : "not_applicable",
       },
       frequency: {
-        value: extracted.sampleRate || 44100,
-        source_type: "riff_or_id3_header",
-        confidence: 1.0,
-        verification_status: "verified",
+        value: extracted.sampleRate ?? null,
+        source_type: extraction.fields.sampleRate ? "container" : "missing",
+        confidence: extraction.fields.sampleRate ? 1.0 : 0,
+        verification_status: extraction.fields.sampleRate ? "verified" : "not_applicable",
       },
       isrc: {
         value: isrc,

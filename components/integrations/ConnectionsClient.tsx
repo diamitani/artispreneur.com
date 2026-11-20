@@ -1,5 +1,7 @@
 "use client";
 
+import { connectionStatusLabel, isActiveConnection } from "@/lib/integrations/connection-status";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -27,6 +29,7 @@ interface IntegrationsApiResponse {
   configured: boolean;
   toolkits: ToolkitView[];
   error?: string;
+  connected_accounts?: {id: string; toolkit_slug: string; status: string}[];
 }
 
 interface CatalogApp {
@@ -77,36 +80,52 @@ export function ConnectionsClient({
   otherApps: initialOther = [],
   activity: initialActivity = [],
   justConnected,
+  initialStatusError = null,
+  children,
 }: {
   toolkits: ToolkitView[];
   otherApps?: OtherAppView[];
   activity?: ActivityView[];
   justConnected: string | null;
+  initialStatusError?: string | null;
+  /** Extra sections (the MCP servers panel) rendered under the apps. */
+  children?: React.ReactNode;
 }) {
   const router = useRouter();
   const [toolkits, setToolkits] = useState<ToolkitView[]>(initialToolkits);
   const [otherApps, setOtherApps] = useState<OtherAppView[]>(initialOther);
   const [activity, setActivity] = useState<ActivityView[]>(initialActivity);
   const [busySlug, setBusySlug] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialStatusError);
+  const [pendingDisconnect, setPendingDisconnect] = useState<{ slug: string; accountId: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     try {
       const res = await fetch("/api/integrations", { cache: "no-store" });
       const data = (await res.json()) as IntegrationsApiResponse;
-      if (res.ok && data.configured) setToolkits(data.toolkits);
+      if (!res.ok || !data.configured) {
+        setError("App connection status could not be checked. Your last shown connections have been kept.");
+        return null;
+      }
+      setToolkits(data.toolkits);
+      const featured = new Set(data.toolkits.map(toolkit => toolkit.slug.toLowerCase()));
+      setOtherApps((data.connected_accounts ?? []).filter(account => !featured.has(account.toolkit_slug.toLowerCase())).map(account => ({slug:account.toolkit_slug, accountId:account.id, status:account.status})));
+      return data;
     } catch {
-      // Refresh is best-effort; the page already rendered server state.
+      setError("App connection status could not be checked. Check your connection and try again.");
+      return null;
     }
   }, []);
 
   // After returning from the provider's sign-in, refresh status and confirm.
   useEffect(() => {
     if (!justConnected) return;
-    refresh().then(() => {
+    refresh().then((data) => {
+      const active = data?.connected_accounts?.some(account => account.toolkit_slug.toLowerCase() === justConnected.toLowerCase() && isActiveConnection(account.status));
       const match = initialToolkits.find((t) => t.slug === justConnected);
-      setNotice(`Connected to ${match ? match.name : prettySlug(justConnected)}. Your team can now work through it.`);
+      if (active) setNotice(`Connected to ${match ? match.name : prettySlug(justConnected)}. Review the available actions before using it.`);
+      else if (data) setError("Sign-in returned, but an active connection has not been confirmed. Check the app status before trying again.");
       router.replace("/app/connections");
       router.refresh();
     });
@@ -124,9 +143,10 @@ export function ConnectionsClient({
     // On success the browser is leaving for the provider's sign-in page.
   }
 
-  async function handleDisconnect(slug: string, accountId: string | null) {
+  async function handleDisconnect(slug: string, accountId: string | null, confirmed = false) {
     if (!accountId) return;
-    if (!window.confirm("Remove this connection? Your team will lose access to it.")) return;
+    if (!confirmed) { setPendingDisconnect({ slug, accountId }); return; }
+    setPendingDisconnect(null);
     setBusySlug(slug);
     setError(null);
     try {
@@ -170,22 +190,26 @@ export function ConnectionsClient({
     }
   }
 
-  const connectedCount = toolkits.filter((t) => t.connected).length + otherApps.length;
+  const connectedCount = toolkits.filter((t) => t.connected && isActiveConnection(t.status)).length + otherApps.filter((a) => isActiveConnection(a.status)).length;
   const pending = activity.filter((a) => a.status === "pending");
   const history = activity.filter((a) => a.status !== "pending");
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <header className="mb-8">
-        <h1 className="font-display text-3xl sm:text-4xl">Connections</h1>
+        <h1 className="font-display text-3xl sm:text-4xl">Add your tools</h1>
         <p className="mt-2 max-w-2xl text-ink-soft">
           Connect the apps you already use so your team can work in them: check your inbox for replies, put shows on
           your calendar, file your contracts. You sign in with the app itself, we never see your password, and nothing
           gets sent or posted without your OK.{" "}
-          <span className="font-medium text-ink">{connectedCount} connected.</span>
+          <span className="font-medium text-ink">{initialStatusError ? "Connection status unavailable." : `${connectedCount} connected.`}</span>
         </p>
       </header>
 
+      {pendingDisconnect && <section role="alertdialog" aria-label="Confirm disconnect" className="rounded-ap border border-amber-300 bg-amber-50 p-4 text-sm text-ink">
+        <p>Remove the {prettySlug(pendingDisconnect.slug)} connection? Your team will lose access to it.</p>
+        <div className="mt-3 flex gap-3"><button className="rounded-ap bg-ink px-4 py-2 text-white" onClick={() => void handleDisconnect(pendingDisconnect.slug, pendingDisconnect.accountId, true)}>Confirm disconnect</button><button className="rounded-ap border border-line px-4 py-2" onClick={() => setPendingDisconnect(null)}>Keep connected</button></div>
+      </section>}
       {notice && (
         <div role="status" className="mb-6 flex items-start gap-3 rounded-ap border border-line bg-elevated p-4 text-sm shadow-ap">
           <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-brand" weight="fill" />
@@ -251,7 +275,7 @@ export function ConnectionsClient({
                   <h3 className="font-display text-lg leading-tight">{t.name}</h3>
                   {t.connected && (
                     <p className="text-xs font-semibold uppercase tracking-wider text-brand">
-                      Connected{t.status ? ` · ${t.status.toLowerCase()}` : ""}
+                      {connectionStatusLabel(t.status)}
                     </p>
                   )}
                 </div>
@@ -259,14 +283,27 @@ export function ConnectionsClient({
               <p className="mt-3 flex-1 text-sm text-ink-soft">{t.blurb}</p>
               <div className="mt-4 border-t border-line pt-4">
                 {t.connected ? (
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handleDisconnect(t.slug, t.accountId)}
-                    className="text-sm font-medium text-ink-soft transition hover:text-ink disabled:opacity-50"
-                  >
-                    {busy ? "Working…" : "Disconnect"}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-4">
+                    {!isActiveConnection(t.status) && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleConnect(t.slug)}
+                        className="inline-flex items-center gap-2 rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-deep disabled:opacity-60"
+                      >
+                        {busy ? <SpinnerGap className="h-4 w-4 animate-spin" /> : <Plug className="h-4 w-4" />}
+                        {busy ? "Starting…" : "Reconnect"}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => handleDisconnect(t.slug, t.accountId)}
+                      className="text-sm font-medium text-ink-soft transition hover:text-ink disabled:opacity-50"
+                    >
+                      {busy ? "Working…" : "Disconnect"}
+                    </button>
+                  </div>
                 ) : (
                   <button
                     type="button"
@@ -293,7 +330,7 @@ export function ConnectionsClient({
             {otherApps.map((a) => (
               <li key={a.accountId} className="flex items-center gap-3 px-4 py-3 text-sm">
                 <span className="min-w-0 flex-1 font-semibold text-ink">{prettySlug(a.slug)}</span>
-                <span className="text-xs uppercase tracking-wider text-brand">{a.status.toLowerCase()}</span>
+                <span className="text-xs uppercase tracking-wider text-brand">{connectionStatusLabel(a.status)}</span>
                 <button
                   type="button"
                   disabled={busySlug === a.slug}
@@ -339,6 +376,8 @@ export function ConnectionsClient({
           </ul>
         </section>
       )}
+
+      {children}
 
       <p className="mt-8 text-xs text-ink-soft">
         Connections are stored and refreshed by our integration provider. Removing a connection revokes your team&apos;s

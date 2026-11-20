@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CaretDown, Check, ClockCounterClockwise, PencilSimple, Plus, Trash, X } from "@phosphor-icons/react";
 import AgentChat from "./AgentChat";
 import UsageMeter from "./UsageMeter";
+import { ArtieQuickStart } from "./ArtieQuickStart";
 import { createArtispreneurAdapter } from "@/lib/agent/adapter";
 import type { ChatSummary } from "@/lib/agent/history";
 import type { ChatUsage } from "@/lib/agent/usage";
@@ -39,7 +40,7 @@ function setUrlChat(id: string | null) {
 
 /**
  * Ask Artie: the chat plus its saved history. Chats save to the artist's
- * Home Base desk (desk_conversations), titled from the first message.
+ * Manager desk (desk_conversations), titled from the first message.
  */
 export default function AgentHomeClient({ seed, conversationId }: Props) {
   const [history, setHistory] = useState<HistoryState>({ status: "loading" });
@@ -50,6 +51,28 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [usage, setUsage] = useState<ChatUsage | null>(null);
+  const [modelId, setModelId] = useState("auto");
+  const modelRef = useRef("auto");
+  modelRef.current = modelId;
+  const [modelOptions, setModelOptions] = useState<{ id: string; label: string; available: boolean }[]>([{ id: "auto", label: "Auto (current route)", available: true }]);
+  const [modelNote, setModelNote] = useState("Loading model options...");
+  const [creditLabel, setCreditLabel] = useState("Loading credits...");
+  const refreshCredits = useCallback(async () => {
+    try {
+      const res = await fetch("/api/credits", { cache: "no-store" });
+      const data = await res.json();
+      setCreditLabel(!res.ok ? "Credit balance unavailable" : !data.enabled ? "Credit purchases not enabled" : data.wallet ? `${data.wallet.total.toLocaleString()} credits` : "Credit balance unavailable");
+    } catch { setCreditLabel("Credit balance unavailable"); }
+  }, []);
+  useEffect(() => {
+    void refreshCredits();
+    void fetch("/api/chat/models", { cache: "no-store" }).then(async (res) => {
+      const data = await res.json();
+      if (res.ok) { setModelOptions(data.models); setModelNote(data.note); }
+      else setModelNote(data.error || "Model options unavailable. Auto keeps your current route.");
+    }).catch(() => setModelNote("Model options unavailable. Auto keeps your current route."));
+  }, [refreshCredits]);
+
 
   const deskId = history.status === "ready" ? history.deskId : null;
   const deskRef = useRef<string | null>(null);
@@ -142,11 +165,11 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
     }
   };
 
-  // One adapter per chat: saves into Home Base and learns the new chat's id.
+  // One adapter per chat: saves into Manager and learns the new chat's id.
   const adapter = useMemo(
     () =>
       createArtispreneurAdapter({
-        extraBody: () => (deskRef.current ? { deskId: deskRef.current, conversationId: convRef.current } : {}),
+        extraBody: () => ({ modelId: modelRef.current, ...(deskRef.current ? { deskId: deskRef.current, conversationId: convRef.current } : {}) }),
         onResponse: (res) => {
           const id = res.headers.get("x-conversation-id");
           if (id && id !== convRef.current) {
@@ -158,6 +181,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
         onRunEnd: () => {
           void refresh();
           void refreshUsage();
+          void refreshCredits();
         },
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -181,11 +205,11 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   }), []);
 
   const active = chats.find((c) => c.id === session.conversationId);
-  const waiting = history.status === "loading" || opening;
+  const waiting = opening || (Boolean(conversationId) && history.status === "loading");
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="relative flex items-center gap-2 border-b border-line px-3 py-2">
+      <div className="relative flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
         <button
           type="button"
           onClick={() => setMenuOpen((o) => !o)}
@@ -280,6 +304,19 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
         <p role="status" className="border-b border-line bg-muted px-4 py-2 text-xs text-ink-soft">{notice}</p>
       ) : null}
 
+
+      <div className="shrink-0 border-b border-line bg-muted px-4 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <label className="flex items-center gap-2">Model
+            <select aria-label="Chat model" value={modelId} onChange={(event) => setModelId(event.target.value)} className="max-w-[220px] rounded border border-line bg-elevated px-2 py-1 text-ink">
+              {modelOptions.map((model) => <option key={model.id} value={model.id} disabled={!model.available}>{model.label}{model.available ? "" : " - not enabled"}</option>)}
+            </select>
+          </label>
+          <a className="text-brand underline" href="/app/settings#credits">{creditLabel}</a>
+        </div>
+        <p className="mt-1 text-xs text-ink-soft">{modelNote}</p>
+      </div>
+      <ArtieQuickStart usage={usage} />
       <div className="relative min-h-0 flex-1">
         {waiting ? (
           <div className="flex h-full items-center justify-center">
@@ -293,7 +330,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
             initialMessages={session.initialMessages}
             seed={session.seed}
             className="h-full"
-            threadOptions={{ composerNote: <UsageMeter usage={usage} /> }}
+            threadOptions={{ emptySubtitle: "Ask about your next release, booking, EPK or artist business. Start with what you know. No profile setup is required to ask a question.", composerNote: <UsageMeter usage={usage} /> }}
           />
         )}
       </div>

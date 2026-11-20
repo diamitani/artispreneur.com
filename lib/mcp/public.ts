@@ -1,13 +1,14 @@
 /** Public, read-only MCP. Deliberately has no auth, DB, AI or workforce imports. */
 import { DESKS, DESK_KINDS, type DeskKind } from "@/lib/desks/config";
-import { getSkills } from "@/lib/skills/catalog";
+import { projectRoyalties, type ProjectionInput } from "@/lib/royalty-check/projection";
+import { getSkill, getSkills } from "@/lib/skills/catalog";
 import { EPK_VARIANT_IDS, type EpkVariant } from "@/lib/epk/variants";
 import { DESK_PROMPTS, epkOutline, findSkills, planRelease } from "./public-outcomes";
 import { z } from "zod";
 
 export const PROTOCOL_VERSIONS = ["2025-03-26", "2025-06-18", "2025-11-25"] as const;
 const MAX_BODY_BYTES = 16_384;
-const DRAFT_NOTE = "Return a draft in the conversation using supplied facts only. Mark missing facts [CONFIRM]. Do not call app-only tools, access accounts, save, send, publish, file, sign or pay. Catalog tools retrieve instructions only; planning tools (release readiness, release plan, EPK outline) compute checklists from what the artist supplies, not approvals. No tool executes a skill or builds an artifact. Legal and tax content is general information for professional review.";
+export const DRAFT_NOTE = "Return a draft in the conversation using supplied facts only. Mark missing facts [CONFIRM]. Do not call app-only tools, access accounts, save, send, publish, file, sign or pay. Catalog tools retrieve instructions only; planning tools (release readiness, release plan, EPK outline) compute checklists from what the artist supplies, not approvals. No tool executes a skill or builds an artifact. Legal and tax content is general information for professional review.";
 export const SERVER_VERSION = "1.2.1";
 /**
  * Pricing ladder (Patrick, 2026-10-28). Static on purpose: this public
@@ -37,7 +38,9 @@ const readinessSchema = z.object({
   promotion: status3,
 }).strict();
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD");
+const projectionSchema = z.object({ streams: z.array(z.object({ id: z.enum(["master", "mechanical", "performance", "soundexchange"]), monthlyUses: z.number().finite().min(0).max(1e10), ratePerUse: z.number().finite().min(0).max(1000), ownershipPercent: z.number().finite().min(0).max(100) }).strict()).length(4), monthlyGrowthPercent: z.number().finite().min(-100).max(100), months: z.number().int().min(1).max(12) }).strict();
 const schemas = {
+  royalty_projection_calculator: projectionSchema,
   get_pricing: z.object({}).strict(),
   check_release_readiness: readinessSchema,
   list_desks: z.object({}).strict(),
@@ -82,7 +85,7 @@ export const PUBLIC_TOOLS = [
   },
   {
     name: "list_desks", title: "List artist desks",
-    description: "List the seven public Artispreneur artist desks (home base, business, press, release, booking, content, outreach) with taglines and numbered starter prompts. No account data.",
+    description: "List the seven agents on an artist's Artispreneur AI team (Manager, Business Manager, Publicist, Release Manager, Booking Agent, Content Director, Outreach Manager; ids main, business, press, release, booking, content, outreach) with taglines and numbered starter prompts. No account data.",
     inputSchema: obj({}),
     outputSchema: obj({ desks: { type: "array", items: obj({ kind: str, name: str, tagline: str, starters: { type: "array", items: obj({ index: int, title: str }) } }) } }),
   },
@@ -142,6 +145,12 @@ export const PUBLIC_TOOLS = [
       bio_word_targets: obj({ short: int, standard: int, long: int }),
       claims_needing_sources: strArr, claim_policy: str, scaffold_markdown: str, related_skills: strArr, next_step: str,
     }),
+  },
+  {
+    name: "royalty_projection_calculator", title: "Model a royalty scenario",
+    description: "Calculate a 1-12-month modeled royalty scenario across four distinct rights streams from artist-supplied eligible uses, USD rates per use, ownership shares and monthly use growth. No benchmark rates, registry scan, money-owed claim, storage or external action. Month 1 is the baseline; total sums monthly compound-use scenarios. Do not include personal details or credentials. See /royalty-calculator for the interactive calculator.",
+    inputSchema: obj({ streams: { type: "array", minItems: 4, maxItems: 4, items: obj({ id: { type: "string", enum: ["master", "mechanical", "performance", "soundexchange"] }, monthlyUses: { type: "number", minimum: 0, maximum: 1e10 }, ratePerUse: { type: "number", minimum: 0, maximum: 1000 }, ownershipPercent: { type: "number", minimum: 0, maximum: 100 } }) }, monthlyGrowthPercent: { type: "number", minimum: -100, maximum: 100 }, months: { type: "integer", minimum: 1, maximum: 12 } }),
+    outputSchema: obj({ modelVersion: str, currency: str, baselineMonthly: { type: "number" }, total: { type: "number" }, finalMonth: { type: "number" }, baselineTotal: { type: "number" }, differenceFromFlat: { type: "number" }, monthly: { type: "array", items: obj({ month: int, amount: { type: "number" } }) }, formula: str, limitations: str }),
   },
 ].map((tool) => ({
   ...tool,
@@ -244,6 +253,10 @@ export function callPublicTool(name: string, args: unknown) {
   if (!parsed.success) {
     return toolError(`Invalid arguments for ${name}. Fix the listed fields and retry.`, parsed.error.issues.slice(0, 10).map((i) => ({ path: i.path.join(".") || "(root)", message: i.code === "unrecognized_keys" ? "Unexpected field. Send only the documented arguments." : i.message })));
   }
+  if (name === "royalty_projection_calculator") {
+    try { const p = projectRoyalties(parsed.data as ProjectionInput); return toolResult({ modelVersion: p.modelVersion, currency: p.currency, baselineMonthly: p.baselineMonthly, total: p.total, finalMonth: p.finalMonth, baselineTotal: p.baselineTotal, differenceFromFlat: p.differenceFromFlat, monthly: p.monthly.map(m => ({ month: m.month, amount: m.amount })), formula: p.formula, limitations: p.limitations }); }
+    catch (e) { return toolError(e instanceof Error ? e.message : "Check the scenario inputs."); }
+  }
   if (name === "get_pricing") return toolResult({ currency: PRICING_LADDER.currency, canonical_page: PRICING_LADDER.canonical_page, tiers: PRICING_LADDER.tiers });
   if (name === "check_release_readiness") return toolResult(checkReleaseReadiness(parsed.data));
   if (name === "plan_release") {
@@ -262,13 +275,14 @@ export function callPublicTool(name: string, args: unknown) {
     return toolResult({ skills: publicSkills().filter((s) => !filter || s.desk === filter).map((s) => ({ slug: s.slug, name: s.name, desk: s.desk, category: s.category, tagline: s.tagline })) });
   }
   if (name === "get_skill") {
-    const s = publicSkills().find((s) => s.slug === (parsed.data as { slug: string }).slug);
+    const requested = getSkill((parsed.data as { slug: string }).slug);
+    const s = requested && publicSkills().find((s) => s.slug === requested.slug);
     if (!s) return toolError("Public skill not found. Use find_skills or list_skills for supported slugs.");
     return toolResult({ slug: s.slug, name: s.name, desk: s.desk, inputs: s.inputs, deliverables: s.deliverables, steps: s.steps, guardrails: s.guardrails, playbook: s.playbook, starter: s.starter, execution: "instructions_only", outside_app: DRAFT_NOTE });
   }
   const a = parsed.data as { desk: DeskKind; starter_index: number };
   const starter = DESKS[a.desk].starters[a.starter_index];
-  if (!starter) return toolError(`Starter not found. The ${a.desk} desk has starters 0-${DESKS[a.desk].starters.length - 1}; use list_desks.`);
+  if (!starter) return toolError(`Starter not found. The ${DESKS[a.desk].name} agent has starters 0-${DESKS[a.desk].starters.length - 1}; use list_desks.`);
   return toolResult({ desk: a.desk, title: starter.title, prompt: starter.prompt, execution: "instructions_only", outside_app: DRAFT_NOTE });
 }
 /** MCP prompts: the public desk starters, usable as slash commands in clients that support prompts. */

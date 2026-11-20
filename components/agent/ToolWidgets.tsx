@@ -91,6 +91,9 @@ interface DocumentArgs {
 }
 
 interface DocumentResult {
+  error?: string;
+  issues?: string[];
+  saved?: boolean;
   item_id?: string;
   desk_name?: string;
   document_id?: string;
@@ -219,6 +222,8 @@ export const CreateDocumentToolUI = makeAssistantToolUI<DocumentArgs, DocumentRe
   toolName: "create_document",
   render: ({ args, result, status }) => {
     if (isLocked(result)) return <LockedSkillCard result={result} />;
+    if (result?.error) return <div role="alert" className="my-3 rounded-ap border border-red-200 bg-red-50 p-4 text-sm text-red-900"><p className="font-semibold">Document not saved</p><p>{result.error}</p>{result.issues?.map((issue) => <p key={issue}>{issue}</p>)}</div>;
+    if (status?.type === "complete" && !result?.content) return <div role="alert" className="my-3 rounded-ap border border-amber-200 p-4 text-sm">The document did not complete. No save was confirmed. Try a shorter factual draft.</div>;
     const running = status?.type === "running" || !result?.content;
     const title = result?.title || args?.title || "Your document";
     const content = result?.content ?? "";
@@ -398,7 +403,7 @@ export const SubAgentToolUI = makeAssistantToolUI<{ name?: string; mission?: str
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-sm font-bold text-ink">{result?.name ?? args?.name ?? "New sub-agent"}</p>
             <p className="truncate text-xs text-ink-faint">
-              {running ? "Creating your sub-agent…" : result?.error ?? `Sub-agent team · based on ${result?.based_on ?? "Home Base"}`}
+              {running ? "Creating your sub-agent…" : result?.error ?? `Sub-agent team · based on ${result?.based_on ?? "Manager"}`}
             </p>
           </div>
           {result?.url && (
@@ -413,5 +418,53 @@ export const SubAgentToolUI = makeAssistantToolUI<{ name?: string; mission?: str
         {args?.mission && <p className="border-t border-line px-4 py-2.5 text-xs text-ink-soft">{args.mission}</p>}
       </div>
     );
+  },
+});
+
+/* Read/creation receipts come from tool results, never from model prose. */
+interface ResearchResult {
+  ok?: boolean; created?: boolean; error?: string; note?: string;
+  results?: unknown[]; text?: string | null; name?: string; format?: string; download_url?: string;
+}
+function researchReceipt(toolName: string, label: string) {
+  return makeAssistantToolUI<Record<string, unknown>, ResearchResult>({
+    toolName,
+    render: ({ result, status }) => {
+      const running = status?.type === "running" || !result;
+      const failed = result?.ok === false || result?.created === false || Boolean(result?.error);
+      const link = result?.created && /^\/api\/artifacts\/[a-f0-9-]+$/i.test(result.download_url ?? "") ? result.download_url : null;
+      const detail = running ? "Working..." : failed ? result?.error ?? result?.note ?? "Not completed" : result?.results ? `${result.results.length} search results` : result?.created ? `${result.format?.toUpperCase()} review draft saved` : result?.text ? "Source text read" : "No readable text returned";
+      return <div className="my-3 w-full max-w-lg rounded-ap border border-line bg-card p-4 text-sm shadow-ap">
+        <div className="flex items-center gap-2 font-semibold text-ink">{running ? <SpinnerGap className="size-4 animate-spin" /> : <FileText className="size-4" />} {label}</div>
+        <p className="mt-1 text-xs text-ink-soft">{detail}</p>
+        {link && <a href={link} className="mt-3 inline-flex rounded-ap bg-brand px-4 py-2 text-xs font-semibold text-white">Download {result?.format?.toUpperCase()} draft</a>}
+      </div>;
+    },
+  });
+}
+export const WebSearchToolUI = researchReceipt("web_search", "Public web search");
+export const WebReadToolUI = researchReceipt("fetch_web_page", "Read public source");
+export const DocumentReadToolUI = researchReceipt("read_uploaded_document", "Read your document");
+export const ArtworkToolUI = researchReceipt("create_visual_artwork", "Vector artwork");
+export const SourceBuildToolUI = researchReceipt("build_website_or_code", "Website / code source");
+
+
+/** The EPK build is a designed deliverable, not an invisible tool result. */
+export const BuildEpkToolUI = makeAssistantToolUI<
+  { artistName?: string },
+  { saved?: boolean; locked?: boolean; artist?: string; live_preview_url?: string; press_pdf?: { download_url?: string }; epk_id?: string }
+>({
+  toolName: "build_complete_epk",
+  render: ({ args, result, status }) => {
+    const running = status?.type === "running" || !result;
+    const previewUrl = result?.epk_id ? `/app/epk?epk=${encodeURIComponent(result.epk_id)}` : result?.live_preview_url;
+    const pdfUrl = result?.epk_id ? `/api/epk/packages/${encodeURIComponent(result.epk_id)}/pdf?view=general` : result?.press_pdf?.download_url;
+    return <section className="my-3 rounded-xl border border-line bg-white p-4 text-sm" aria-label="EPK build result">
+      <p className="font-semibold">{running ? `Building ${args?.artistName || "your"} EPK...` : result.saved ? `${result.artist || "Your"} EPK saved` : result.locked ? "EPK access required" : "EPK was not saved"}</p>
+      {result?.saved && <><p className="mt-1 text-ink-soft">Designed press kit. Review the draft before sharing.</p><div className="mt-3 flex flex-wrap gap-3">
+        {previewUrl?.startsWith("/app/epk") && <a className="font-semibold underline" href={previewUrl}>Open designed EPK</a>}
+        {pdfUrl?.startsWith("/api/epk/packages/") && <a className="font-semibold underline" href={pdfUrl}>Download PDF</a>}
+      </div></>}
+    </section>;
   },
 });

@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {documentContentSchema} from '../lib/agent/document-content';import {readFileSync} from 'node:fs';
+test('document tool accepts exact nonempty short bodies, no padding required',()=>{assert.equal(documentContentSchema.parse('Fresh account tools passed.'),'Fresh account tools passed.');assert.equal(documentContentSchema.safeParse('').success,false);assert.match(readFileSync('app/api/chat/tools.ts','utf8'),/content: documentContentSchema/);});

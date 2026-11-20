@@ -93,7 +93,7 @@ export default async function LibraryPage() {
         description="Every skill run and every edit saves here, versioned by date. Open one to update it, export it or share it."
         actions={<ButtonLink href="/app/shop">Make something new</ButtonLink>}
       />
-      <SubNav label="Vault pages" active="/app/library" items={section.links.map((l) => ({ href: l.href, label: l.label, count: l.href === "/app/library" ? entries.length : undefined }))} />
+
       <LibraryClient entries={entries} error={error} />
     </div>
   );

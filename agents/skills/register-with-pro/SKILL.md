@@ -1,135 +1,85 @@
 ---
 name: register-with-pro
-display_name: Register With Pro
-version: 0.1.0
-category: music-industry/skills
-requires_approval: false
+display_name: PRO Registration
+desk: release
+agent: Release Manager
+version: 2.0.0
+category: Publishing & PRO
+tier: free
+requires_approval: true
+capabilities: [secure-form, computer-use]
+tools: [create_document, plan_royalty_registration]
+outputs: [doc, xlsx]
+typical_minutes: 20
+source: Artispreneur Agents doc (P.R.O. Agent) + Publishing Manager soul
 ---
-# PRO Registration — Artispreneur Skill Package
+# PRO Registration
 
-> **Tagline:** Join ASCAP, BMI, or SESAC the right way — writer and publisher.  
-> **Desk:** `legal` · **Specialist Agent:** `legal-business-setup-agent` · **Estimated Time:** 20 min · **Pricing:** $15
+Join ASCAP, BMI, or SESAC the right way — writer and publisher.
 
----
+## When to use
+- Triggers: "Help me register with a PRO (ASCAP, BMI, or SESAC)"
+- Runs on: Release Manager (your AI agent team), workflow `pro-artist-registration`
 
-## 1. Executive Summary & Purpose
+## Inputs
+| Input | Required | Source | Notes |
+|---|---|---|---|
+| Country and whether you write/co-write your songs | yes | artist | never guessed |
+| Any existing PRO, publisher, or admin deal | yes | artist | never guessed |
+| Legal name, pen names, address, date of birth | if available | artist | never guessed |
+| SSN/ITIN (or EIN for a publisher) — only in the secure form | if available | secure form only | never guessed |
 
-ASCAP, BMI, or SESAC — set up right the first time.
+Ask for every missing required input in ONE message. Unknown stays unknown.
 
-As an independent artist, executing business workflows properly is what transforms creative talent into sustainable, equity-building enterprise value. The **PRO Registration** skill gives you step-by-step specialist execution without expensive retainer lawyers, agency middlemen, or hours lost to administrative confusion.
+## Steps
+1. Choose a PRO and role
+2. Collect your details
+3. Add your tax ID in the secure form
+4. Review and confirm the plan
+5. Runner fills the portal; you handle login, ID check and fees
+6. Save member/IPI numbers
 
----
+### Workflow acceptance checks (P.R.O. Agent — artist / company registration)
+1. **Choose the PRO and role** — in: Country, writer/publisher, existing affiliations → out: Recommended PRO (BMI, ASCAP; SESAC/GMR are invite-only). Accept: One writer PRO only; publisher entity name checked for availability
+2. **Collect the applicant profile** — in: Legal name, address, DOB, email, publisher name → out: Profile (non-sensitive). Accept: All non-sensitive fields present
+3. **Collect SSN/TIN securely** — in: Secure form on the review page (never chat) → out: Token + last 4. Accept: Token stored; the agent never sees the number (`/app/royalties secure form → /api/secure/tax-id`)
+4. **Build the portal fill plan** — in: Profile, token, destination → out: FormFillPlan + hash. Accept: Plan lists every field; secrets referenced by token only (`plan_royalty_registration`)
+5. **Artist confirms** — in: Plan summary → out: Confirmation bound to plan hash. Accept: No submit without a confirmation matching the plan (`/api/royalties/runs/[id]/confirm`)
+6. **Fill the portal (computer use)** — in: Confirmed plan → out: Masked screenshots, audit log, confirmation number. Accept: Secrets injected server-side at fill time; payments handed to the artist (`lib/royalties/runner`)
+7. **Update the key sheet** — in: Member/IPI numbers → out: Account record. Accept: Passwords never stored in the key sheet
 
-## 2. When to Use & Intent Triggers
+## Guardrails
+- One PRO per writer per territory — checks for conflicts first
+- Your SSN/TIN never appears in chat, prompts or logs
+- Nothing is submitted without your explicit confirmation
+- No PRO has a public registration API; portals are filled with your confirmation
+- SSNs/TINs and card numbers are never stored in plaintext, put in prompts, logged, or seen by the model. Tax IDs go through the secure form (encrypted, Supabase Vault, token only); cards through Stripe.
+- Nothing external is submitted without the artist's explicit, hash-bound confirmation; every run is audit-logged.
+- Nothing external happens without the artist's explicit approval.
 
-Use this skill when:
-- An artist asks: *"Help me register with a PRO (ASCAP, BMI, or SESAC). Ask me where I'm based and whether I already have any deals first."*
-- An artist needs to complete or update their **pro registration** deliverables.
-- The master orchestrator or desk agent identifies a missing prerequisite in the artist's library or roadmap.
+## Self-check (must pass before "done")
+- [ ] Every number/name/link came from the artist, the file, or a cited source
+- [ ] The artist reviewed and confirmed the plan; no secret appears in chat
+- [ ] Output saved and the tool returned success
 
-**Key Intent Keywords:** `register with pro`, `pro registration`, `publishing & pro`.
+## Deliverables
+- Which PRO fits you (and why)
+- Writer (and publisher) application plan you review and confirm
+- Assisted portal run: fields filled, your tax ID injected securely, you confirm the submit
+- Key sheet: member and IPI numbers (no passwords)
 
----
-
-## 3. TypeSafe AI (Jev System One) & Vercel AI Gateway Execution Blueprint
-
-This skill is powered by Artispreneur's dual-engine AI architecture:
-
-### A. Sub-50ms TypeSafe AI (Jev System One) Evaluation
-Before generating heavy content or calling tools, TypeSafe's Jev model evaluates artist readiness and regulatory risk:
-- **Department Routing:** Classified as `business_legal`.
-- **Claim Verification:** `Bypassed` — detects numeric streaming statistics, chart awards, or press quotes requiring factual sourcing.
-- **Compute Sandbox:** `Not required`.
-- **Pro Entitlement:** `Standard one-time or subscription access`.
-
-### B. Vercel AI Gateway Streaming Model Execution
-Once validated, execution routes through the Vercel AI Gateway (`AI_GATEWAY_API_KEY`):
-- **Model:** `openai/gpt-4o-mini` (or configured `AI_MODEL`).
-- **Streaming & Tools:** Dispatches tool calls (`create_document`) to generate structured deliverables directly into the artist's Library.
-- **Fail-Safe Contract:** If the AI Gateway is temporarily unreachable, execution degrades gracefully to deterministic heuristic playbooks.
-
----
-
-## 4. Required Artist Inputs
-
-Before drafting or finalizing, interview the artist for the following details:
-- **Country and whether you write/co-write your songs**
-- **Any existing PRO, publisher, or admin deal**
-- **Your legal name and any pen names**
-
----
-
-## 5. Step-by-Step Playbook
-
-Follow these chronological steps with the artist:
-1. **Choose a PRO**
-2. **Register as a writer**
-3. **Decide on a publisher entity**
-4. **Plan work registrations next**
-
-### Agent Internal Execution Instructions
+## Agent playbook
 ```text
 Goal: the artist registered as a writer (and publisher if chosen).
 1. Ask country, whether they write, existing PRO/publisher/admin deals, legal and pen names.
-2. Compare ASCAP and BMI on what matters to them (both open to writers; SESAC is invitation-based). Tell them to confirm current fees/terms on each site.
-3. Walk writer registration step by step; they submit on the PRO site.
-4. Explain publisher shares and when a self-publishing entity or admin deal makes sense.
-5. Next: register works (register-tracks-with-pro) and check The MLC/SoundExchange.
-6. Call create_document (type "checklist").
+2. Compare ASCAP and BMI on what matters to them (both open to writers; SESAC and GMR are invitation-only). Tell them to confirm current fees/terms on each site. Be plain: neither has a public registration API.
+3. Explain publisher shares and when a self-publishing entity or admin deal makes sense.
+4. When they're ready: call plan_royalty_registration (destination "bmi" or "ascap", purpose "writer_registration" or "publisher_registration") with only non-sensitive profile fields. NEVER ask for or accept an SSN/TIN in chat; the artist adds it in the secure form on the review page.
+5. Give them the review link: they check every field, confirm, and start the run. Login, ID checks and fees are theirs to do in Live View; the runner never types card numbers.
+6. If the runner isn't switched on, walk the application step by step and they submit on the PRO site.
+7. Next: register works (register-tracks-with-pro) and check The MLC/SoundExchange. Call create_document (type "checklist").
 ```
 
----
-
-## 6. Deliverables & Output Artifacts
-
-Upon completion, this skill compiles and saves the following items into the user's Library:
-- Which PRO fits you (and why)
-- Writer registration walkthrough
-- Self-publishing entity decision
-- Checklist of what to have ready
-
-Deliverables are persisted via `create_document` or corresponding tool APIs, and can be exported as PDF, Markdown, or pushed to external partners.
-
----
-
-## 7. Guardrails & Compliance Guidelines
-
-- One PRO per writer per territory — checks for conflicts first
-- You submit on the PRO's site
-- **Anti-Hallucination:** Never fabricate metrics, streams, placements, awards, or collaborators. If the artist has not provided an answer, ask directly or mark as pending.
-- **Data Privacy & Security:** Never solicit, repeat, or store Social Security Numbers (SSNs), bank login credentials, or secret API keys.
-- **Legal/Tax Boundary:** Educational and preparation walkthrough only. All formal binding agreements or tax filings should be reviewed with certified legal or accounting counsel.
-
----
-
-## 8. Example End-to-End Walkthrough
-
-### Initial Artist Prompt
-> "Help me register with a PRO (ASCAP, BMI, or SESAC). Ask me where I'm based and whether I already have any deals first."
-
-### Step 1: Jev System One Evaluation (<50ms)
-```json
-{
-  "department": "business_legal",
-  "departmentConfidence": 0.96,
-  "hasUnverifiedClaims": false,
-  "needsSandbox": false,
-  "requiresPro": false
-}
-```
-
-### Step 2: Agent Response (via Vercel AI Gateway)
-The agent opens with an encouraging, professional tone, asks the necessary clarifying questions from **Section 4**, verifies prerequisites, and guides the artist through the structured steps.
-
-### Step 3: Tool Invocation & Delivery
-The agent executes the required tool call (e.g. `create_document`), linking the finished deliverable to the artist's workspace Library.
-
----
-*Artispreneur Skill Specification · Version 1.0.0 · Art Means Business.*
-
-
-## Guardrails
-- Strictly adhere to verified artist data.
-- Never perform irreversible side effects without user confirmation.
-- Always include relevant professional disclaimers where applicable.
-
+## Outside the app (MCP / instructions-only)
+Return a draft in the conversation from supplied facts only; mark missing facts [CONFIRM];
+do not call app-only tools, save, send, publish, file, sign or pay. Royalties MCP (/mcp/royalties) can plan a run but never confirm or submit it.

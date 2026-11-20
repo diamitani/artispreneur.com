@@ -77,5 +77,5 @@ end;
 $$;
 
 -- Only the service role (used server-side by the API routes) may execute it.
-revoke all on function public.consume_rate_limit_bucket(text, double precision, double precision) from public;
+revoke all on function public.consume_rate_limit_bucket(text, double precision, double precision) from public, anon, authenticated;
 grant execute on function public.consume_rate_limit_bucket(text, double precision, double precision) to service_role;

@@ -39,7 +39,7 @@ const COMPARISON_ROWS: ComparisonRow[] = [
     },
     artispreneur: {
       status: true,
-      text: "Permanent Artist Vault. Save your business identity once; all 7 agent desks and 30 contracts read it automatically.",
+      text: "Permanent Artist Vault. Save your business identity once; all 7 agents on your AI team and 30 contracts read it automatically.",
       highlight: true,
     },
   },
@@ -73,11 +73,11 @@ const COMPARISON_ROWS: ComparisonRow[] = [
     feature: "Connected App Integrations (Gmail, Drive, Spotify)",
     chatGpt: {
       status: false,
-      text: "Isolated text box. Cannot draft Gmail pitches, sync to Google Drive, or query live DSP databases.",
+      text: "Capabilities depend on the chat app, connected tools, and account settings. Review access before sharing.",
     },
     artispreneur: {
       status: true,
-      text: "Composio app integrations with human-in-the-loop approval gates for safe, verified outreach.",
+      text: "Connect your apps and review each pitch before sending.",
     },
   },
   {
@@ -89,7 +89,7 @@ const COMPARISON_ROWS: ComparisonRow[] = [
     },
     artispreneur: {
       status: true,
-      text: "7 dedicated desks (Business, Press, Release, Booking, Outreach, Content, Home Base) with Jev System-One intent routing.",
+      text: "A 7-agent AI team (Manager, Business Manager, Publicist, Release Manager, Booking Agent, Content Director, Outreach Manager) with Jev System-One intent routing.",
     },
   },
 ];
@@ -218,10 +218,10 @@ export function VsChatGptMatrix({ className = "" }: { className?: string }) {
             </p>
           </div>
           <Link
-            href="/signup?next=/free"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-ap bg-brand hover:bg-brand-deep text-white font-semibold text-sm transition shadow-ap"
+            href="/signup?next=/intake"
+            className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white shadow-ap transition hover:bg-brand-deep"
           >
-            Start Your Free Workspace <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Start Free Workspace <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </div>

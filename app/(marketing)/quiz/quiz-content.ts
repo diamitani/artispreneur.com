@@ -117,7 +117,7 @@ export const PROFILES: Record<string, Profile> = {
     moves: [
       { team: "Business", move: "Audits your PRO registration and closes the leaks." },
       { team: "Release", move: "Sets up royalty routing so every stream pays the right people — starting with you." },
-      { team: "Home Base", move: "Unlimited contracts: every split locked in writing, forever." },
+      { team: "Manager", move: "Unlimited contracts: every split locked in writing, forever." },
     ],
   },
   organized: {
@@ -126,7 +126,7 @@ export const PROFILES: Record<string, Profile> = {
     pattern:
       "The business has no operating system, so everything lives in your head — and your head is where the music is supposed to live.",
     moves: [
-      { team: "Home Base", move: "Gives your business a workspace: everything in one place, nothing in your head." },
+      { team: "Manager", move: "Gives your business a workspace: everything in one place, nothing in your head." },
       { team: "Business", move: "Handles registration and setup — EIN, LLC, bank checklist, done right." },
       { team: "First Session", move: "Turns the chaos into a plan: pick EIN, EPK, or release plan and start there." },
     ],

@@ -97,8 +97,13 @@ export function validateSplits(
     master.reduce((acc, m) => acc + (m.ownership_percent || 0), 0) * 100
   ) / 100;
 
-  const isPublishingValid = Math.abs(pubTotal - 100.0) < 0.01;
-  const isMasterValid = Math.abs(masterTotal - 100.0) < 0.01;
+  const validPercent = (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100;
+  const publishingSharesValid = publishing.every(p => validPercent(p.total_composition_share_percent));
+  const masterSharesValid = master.every(m => validPercent(m.ownership_percent));
+  const isPublishingValid = publishingSharesValid && Math.round(pubTotal * 100) === 10000;
+  const isMasterValid = masterSharesValid && Math.round(masterTotal * 100) === 10000;
+  if (!publishingSharesValid) errors.push("Every composition share must be a finite percentage between 0 and 100.");
+  if (!masterSharesValid) errors.push("Every master share must be a finite percentage between 0 and 100.");
 
   if (publishing.length === 0) errors.push("Publishing ownership has not been supplied.");
   if (master.length === 0) errors.push("Master ownership has not been supplied.");
@@ -145,7 +150,8 @@ export function generateSplitSheetHtml(draft: SplitSheetDraft): string {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Split Sheet — ${draft.composition_title}</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Split Sheet — ${escapeHtml(draft.composition_title)}</title>
   <style>
     @page { margin: 20mm; size: letter; }
     body {
@@ -247,10 +253,10 @@ export function generateSplitSheetHtml(draft: SplitSheetDraft): string {
   <div class="header">
     <div>
       <div class="title">Musical Work & Master Split Sheet</div>
-      <div class="subtitle">Artispreneur Music Catalogue & Rights Register</div>
+      <div class="subtitle">Artispreneur | Unsigned ownership review draft</div>
     </div>
     <div class="doc-meta">
-      <div>Ref ID: ${draft.id}</div>
+      <div>Ref ID: ${escapeHtml(draft.id)}</div>
       <div>Date: ${dateStr}</div>
       <div>Hash: ${checksum}</div>
     </div>
@@ -265,9 +271,13 @@ export function generateSplitSheetHtml(draft: SplitSheetDraft): string {
     <div class="info-item"><strong>Governing Law:</strong> ${escapeHtml(draft.governing_jurisdiction)}</div>
   </div>
 
+  <div class="legal-notice"><strong>Unsigned review draft.</strong> These are declared details, not verified ownership, signatures, clearance or registration.
+    ${draft.validation.errors.length ? `<ul>${draft.validation.errors.map(error => `<li>${escapeHtml(error)}</li>`).join("")}</ul>` : "Both declared ownership totals equal 100%. Every party still needs to review and agree."}
+  </div>
+
   <h2>1. Underlying Composition / Publishing Ownership (Musical Work)</h2>
   <p style="font-size:11px; color:#4a5568; margin-bottom:8px;">
-    The writers, lyricists, and composers listed below agree that the ownership of the musical composition is partitioned as follows:
+    Proposed composition ownership for review by every listed writer, lyricist and composer:
   </p>
   <table>
     <thead>
@@ -288,9 +298,9 @@ export function generateSplitSheetHtml(draft: SplitSheetDraft): string {
           (p) => `<tr>
         <td><strong>${escapeHtml(p.contributor_name)}</strong>${p.legal_name ? `<br><small style="color:#718096">Legal: ${escapeHtml(p.legal_name)}</small>` : ""}</td>
         <td>${escapeHtml(p.role)}</td>
-        <td>${escapeHtml(p.pro_affiliation || "None")}</td>
+        <td>${escapeHtml(p.pro_affiliation || "Not supplied")}</td>
         <td>${escapeHtml(p.pro_cae_ipi || "--")}</td>
-        <td>${escapeHtml(p.publisher_name || "Self-Published")}</td>
+        <td>${escapeHtml(p.publisher_name || "Not supplied")}</td>
         <td class="text-right">${p.writer_share_percent.toFixed(2)}%</td>
         <td class="text-right">${p.publisher_share_percent.toFixed(2)}%</td>
         <td class="text-right"><strong>${p.total_composition_share_percent.toFixed(2)}%</strong></td>
@@ -302,7 +312,7 @@ export function generateSplitSheetHtml(draft: SplitSheetDraft): string {
         <td class="text-right">
           ${draft.validation.publishing_total.toFixed(2)}%
           <span class="badge ${draft.validation.is_publishing_valid ? "badge-valid" : "badge-warn"}">
-            ${draft.validation.is_publishing_valid ? "100.00% Valid" : "Incomplete"}
+            ${draft.validation.is_publishing_valid ? "Totals 100.00%" : "Incomplete"}
           </span>
         </td>
       </tr>
@@ -330,8 +340,8 @@ export function generateSplitSheetHtml(draft: SplitSheetDraft): string {
           (m) => `<tr>
         <td><strong>${escapeHtml(m.contributor_name)}</strong>${m.legal_name ? `<br><small style="color:#718096">Legal: ${escapeHtml(m.legal_name)}</small>` : ""}</td>
         <td>${escapeHtml(m.role)}</td>
-        <td>${escapeHtml(m.label_or_master_owner || "Independent")}</td>
-        <td>${escapeHtml(m.recoupment_terms || "Standard")}</td>
+        <td>${escapeHtml(m.label_or_master_owner || "Not supplied")}</td>
+        <td>${escapeHtml(m.recoupment_terms || "Not supplied")}</td>
         <td class="text-right"><strong>${m.ownership_percent.toFixed(2)}%</strong></td>
         <td class="text-right">${m.revenue_share_percent.toFixed(2)}%</td>
       </tr>`
@@ -342,7 +352,7 @@ export function generateSplitSheetHtml(draft: SplitSheetDraft): string {
         <td class="text-right">
           ${draft.validation.master_total.toFixed(2)}%
           <span class="badge ${draft.validation.is_master_valid ? "badge-valid" : "badge-warn"}">
-            ${draft.validation.is_master_valid ? "100.00% Valid" : "Incomplete"}
+            ${draft.validation.is_master_valid ? "Totals 100.00%" : "Incomplete"}
           </span>
         </td>
         <td></td>
@@ -379,7 +389,7 @@ export function generateSplitSheetHtml(draft: SplitSheetDraft): string {
   }
 
   <div class="legal-notice">
-    <strong>Agreement & Warranty:</strong> Each party warrants that their contribution is original, contains no uncleared samples or infringements, and confirms the percentages declared herein accurately reflect their agreement. This is an unsigned review draft unless signatures have been recorded. Numerical totals do not verify ownership, sample clearance, authority or agreement.
+    <strong>Review required:</strong> Before signing, each party should confirm their contribution, sample clearances, authority and declared percentages. This unsigned review draft does not record signatures or prove agreement. Arrange signatures separately after review. Numerical totals do not verify ownership, clearance or registration.
   </div>
 
   <h2>Signatures & Execution</h2>
@@ -391,7 +401,7 @@ export function generateSplitSheetHtml(draft: SplitSheetDraft): string {
       .map(
         (party) => `<div class="sig-block">
         <p><strong>${escapeHtml(party.name)}</strong> (${escapeHtml(party.role)})</p>
-        <p style="color:#718096">Email: ${party.email ? escapeHtml(party.email) : "On file"}</p>
+        <p style="color:#718096">Email: ${party.email ? escapeHtml(party.email) : "Not supplied"}</p>
         <div style="height:35px"></div>
         <p style="border-top:1px dashed #a0aec0; padding-top:4px;">Signature / Date</p>
       </div>`

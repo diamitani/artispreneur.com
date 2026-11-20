@@ -47,10 +47,10 @@ export default async function CatalogUploadPage() {
 
       <div>
         <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-          Master Audio Vault & Metadata Extractor
+          Upload master audio
         </h1>
         <p className="mt-1 text-sm text-ink-soft">
-          Upload your WAV, MP3, or FLAC masters. Artispreneur uploads directly to your Supabase audio storage and extracts DDEX metadata, BPM, Key, and rights readiness.
+          Add your WAV, MP3 or FLAC file to your private vault. Review extracted metadata and any missing details. An upload does not verify ownership or clear rights.
         </p>
       </div>
 

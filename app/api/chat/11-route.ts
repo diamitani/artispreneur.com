@@ -51,7 +51,7 @@ import { settleTokenUsage, CHAT_RESERVE_TOKENS } from "@/lib/budgets";
 import { reservePaidAi } from "@/lib/ai/paid-budget";
 import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
 import { agentModelId } from "@/lib/agent/model";
-import { buildDeskBrief } from "@/lib/desks/config";
+import { buildDeskBrief } from "@/lib/desks/soul";
 import { getSkillAccessMap } from "@/lib/skills/access";
 import { buildActiveSkillFocus, buildDeskSkillFocus, buildSkillIndex } from "@/lib/skills/prompt";
 import { formatArtistContextForSystem, getArtistContext } from "@/lib/artist-context";
@@ -260,7 +260,7 @@ export async function POST(req: NextRequest) {
   }
 
   // --- Live mode: stream via AI Gateway ---
-  const modelId = credential ? (credential.provider === "google" ? "google/gemini-2.5-flash" : "openai/gpt-4o-mini") : agentModelId();
+  const modelId = credential ? (credential.provider === "google" ? "google/gemini-4-hydrogen" : "openai/gpt-4o-mini") : agentModelId();
   try {
     const model = credential ? userModel(credential) : paidModel(modelId);
     // Directory search is tier-enforced server-side; without Supabase the

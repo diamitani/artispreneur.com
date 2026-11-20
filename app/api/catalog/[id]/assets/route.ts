@@ -41,6 +41,7 @@ export async function POST(
     .from("catalog_tracks")
     .select("id, user_id, title")
     .eq("id", params.id)
+    .eq("user_id", user.id)
     .single();
 
   if (fetchErr || !track || track.user_id !== user.id) {
@@ -68,6 +69,9 @@ export async function POST(
     return NextResponse.json({ error: "Unsupported asset type." }, { status: 422 });
   }
   // This route receives the file body, so Vercel's ~4.5 MB request cap applies.
+  if (file.size === 0) {
+    return NextResponse.json({ error: "Choose a file that is not empty." }, { status: 422 });
+  }
   if (file.size > 4 * 1024 * 1024) {
     return NextResponse.json({ error: "Asset files must be 4 MB or smaller." }, { status: 413 });
   }
@@ -117,8 +121,15 @@ export async function POST(
     .select()
     .single();
 
-  if (insertError) {
-    return NextResponse.json({ error: insertError.message }, { status: 502 });
+  if (insertError || !assetRecord) {
+    // A stored file is not a saved catalog asset without its returned record.
+    try {
+      const { error: cleanupError } = await sb.storage.from(bucketName).remove([storagePath]);
+      if (cleanupError) console.error("[catana/assets] Upload rollback failed", cleanupError);
+    } catch (cleanupError) {
+      console.error("[catana/assets] Upload rollback failed", cleanupError);
+    }
+    return NextResponse.json({ error: "Your asset could not be saved to the catalog. Please refresh before trying again." }, { status: 502 });
   }
 
   // Adjust storage used

@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { ChatCircleDots, List, MagnifyingGlass, X } from "@phosphor-icons/react";
-import { IA_SECTIONS, SETTINGS_LINK, getSection, sectionForPath } from "@/lib/ia";
+import { IA_SECTIONS, SETTINGS_LINK, getSection } from "@/lib/ia";
+import { NavigationLinks } from "./SectionNavigation";
+import { CATALOG_LINKS, SETTINGS_LINKS, navigationSection, activeNavigationHref, sectionLinks } from "@/lib/section-navigation";
 import { cn } from "@/lib/utils";
 import { BrandLockup } from "@/components/ui/primitives";
 import { SignOutButton } from "@/components/auth/SignOutButton";
@@ -31,7 +33,9 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname() ?? "/app";
-  const activeId = sectionForPath(pathname);
+  const tab = useSearchParams()?.get("tab") ?? null;
+  const activeId = navigationSection(pathname, tab);
+  const catalogArea = pathname.startsWith("/app/catalog") || pathname === "/app/onboarding/website";
   const active = activeId ? getSection(activeId) : null;
   // Full-height tools (Artie chat, a desk workspace) own the whole viewport.
   const immersive = pathname === "/app" || /^\/app\/desks\/[^/]+$/.test(pathname);
@@ -51,13 +55,13 @@ export function AppShell({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  useEffect(() => setDrawerOpen(false), [pathname]);
+  useEffect(() => setDrawerOpen(false), [pathname, tab]);
 
   return (
     <div className="min-h-screen bg-muted text-ink">
       {/* ---------------- Desktop rail ---------------- */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-line bg-card lg:flex" aria-label="Workspace">
-        <SidebarBody pathname={pathname} activeId={activeId} email={email} planLabel={planLabel} onSearch={openPalette} />
+        <SidebarBody pathname={pathname} activeId={activeId} tab={tab} email={email} planLabel={planLabel} onSearch={openPalette} />
       </aside>
 
       {/* ---------------- Mobile drawer ---------------- */}
@@ -73,7 +77,7 @@ export function AppShell({
             >
               <X className="h-5 w-5" />
             </button>
-            <SidebarBody pathname={pathname} activeId={activeId} email={email} planLabel={planLabel} onSearch={openPalette} />
+            <SidebarBody pathname={pathname} activeId={activeId} tab={tab} email={email} planLabel={planLabel} onSearch={openPalette} />
           </aside>
         </div>
       )}
@@ -115,7 +119,11 @@ export function AppShell({
           </div>
         </header>
 
-        <main id="main-content" className={cn("min-h-[calc(100dvh-3.5rem)] lg:pb-0", !immersive && "pb-24")}>
+        {active && <NavigationLinks links={sectionLinks(activeId)} pathname={pathname} tab={tab} label={`${active.label} pages`} />}
+        {pathname.startsWith("/app/settings") && <NavigationLinks links={SETTINGS_LINKS} pathname={pathname} tab={tab} label="Settings pages" />}
+        {catalogArea && <NavigationLinks links={CATALOG_LINKS} pathname={pathname} tab={tab} label="Catalog pages" compact />}
+
+        <main id="main-content" className={cn("min-h-[calc(100dvh-7rem)] lg:pb-0", !immersive && "pb-24")}>
           {children}
         </main>
       </div>
@@ -152,12 +160,14 @@ export function AppShell({
 function SidebarBody({
   pathname,
   activeId,
+  tab,
   email,
   planLabel,
   onSearch,
 }: {
   pathname: string;
   activeId: string | null;
+  tab: string | null;
   email?: string;
   planLabel: string;
   onSearch: () => void;
@@ -205,7 +215,7 @@ function SidebarBody({
                 {on && s.links.length > 1 && (
                   <ul className="mb-2 ml-[1.35rem] mt-1 space-y-0.5 border-l border-line pl-3">
                     {s.links.map((l) => {
-                      const cur = pathname === l.href || (l.href !== s.href && l.href !== "/app" && pathname.startsWith(`${l.href}/`));
+                      const cur = activeNavigationHref(s.links, pathname, tab) === l.href;
                       return (
                         <li key={l.href}>
                           <Link

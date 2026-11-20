@@ -3,7 +3,7 @@
  *
  * 1 credit = $0.01 to the artist. A run is charged its real Vercel AI Gateway
  * cost (list price, no gateway markup) times MARGIN, rounded up. Patrick's
- * call (2026-10-17): 3x.
+ * approved pricing (2026-11-18): 30% model-cost gross margin, before fees/taxes.
  *
  * Buckets (see supabase/migrations/028_credit_wallet.sql): plan credits come
  * with a subscription and top up monthly; free credits are a one-time starter
@@ -12,7 +12,7 @@
 import type { Tier } from "@/lib/tiers";
 
 export const CREDIT_USD = 0.01;
-export const MARGIN = 3;
+export const MARGIN = 1 / 0.70;
 
 /** Credits to charge for a real gateway cost in USD. Never less than 1 for a paid call. */
 export function creditsForCost(costUsd: number): number {
@@ -52,7 +52,7 @@ export const PLAN_MONTHLY_CREDITS: Record<Tier, number> = {
 export const RUN_RESERVE_MIN = 3;
 export const RUN_RESERVE_MAX = 40;
 
-/** Default global cap on free-credit spend per UTC day (3,000 credits = $10 of real cost at 3x). */
+/** Default global cap on free-credit spend per UTC day (3,000 credits = $21 of model cost at 30% gross margin). */
 export const DEFAULT_FREE_POOL_DAILY_CREDITS = 3000;
 
 export function freePoolDailyCredits(env: Record<string, string | undefined> = process.env): number {
@@ -71,8 +71,8 @@ export interface CreditPack {
 
 export const CREDIT_PACKS: readonly CreditPack[] = [
   { id: "pack-5", name: "500 credits", priceCents: 500, credits: 500, lookupKey: "credits_500" },
-  { id: "pack-20", name: "2,100 credits", priceCents: 2000, credits: 2100, lookupKey: "credits_2100" },
-  { id: "pack-50", name: "5,500 credits", priceCents: 5000, credits: 5500, lookupKey: "credits_5500" },
+  { id: "pack-20", name: "2,000 credits", priceCents: 2000, credits: 2000, lookupKey: "credits_2000" },
+  { id: "pack-50", name: "5,000 credits", priceCents: 5000, credits: 5000, lookupKey: "credits_5000" },
 ];
 
 export function getCreditPack(id: unknown): CreditPack | undefined {

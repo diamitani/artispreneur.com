@@ -1,0 +1,33 @@
+{
+  "name": "artispreneur-set-up-dsp",
+  "displayName": "Artispreneur DSP Setup",
+  "version": "1.0.0",
+  "description": "DSP Setup for independent musicians: Claim and polish your artist profiles on every streaming service. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
+  "author": {
+    "name": "Artispreneur Inc.",
+    "email": "pat@artispreneur.com",
+    "url": "https://www.artispreneur.com"
+  },
+  "homepage": "https://www.artispreneur.com",
+  "repository": "https://github.com/diamitani/artispreneur.com",
+  "license": "UNLICENSED",
+  "keywords": [
+    "Spotify for Artists",
+    "Apple Music for Artists",
+    "artist profile",
+    "DSP",
+    "dsp setup",
+    "release & dsp",
+    "release team",
+    "music business",
+    "independent artists",
+    "musicians",
+    "artist manager",
+    "artispreneur"
+  ],
+  "icon": "./assets/icon.svg",
+  "documentationUrl": "https://www.artispreneur.com/developers",
+  "supportUrl": "https://www.artispreneur.com/support",
+  "privacyPolicyUrl": "https://www.artispreneur.com/legal/privacy",
+  "termsOfServiceUrl": "https://www.artispreneur.com/legal/terms"
+}

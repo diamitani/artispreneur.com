@@ -1,103 +1,117 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "artispreneur",
-  "version": "1.1.0",
-  "description": "Read-only music business tools for independent artists: release timeline planning, release-readiness checklist, skill search, EPK outlines, and public workflow playbooks.",
   "author": {
-    "name": "Artispreneur",
     "email": "pat@artispreneur.com",
+    "name": "Artispreneur",
     "url": "https://www.artispreneur.com"
   },
-  "homepage": "https://www.artispreneur.com",
-  "repository": "https://github.com/diamitani/artispreneur.com",
-  "keywords": ["music business", "independent artists", "release checklist", "EPK", "artist tools"],
+  "description": "Artispreneur in ChatGPT: the whole artist business toolkit on one MCP endpoint. Nine public read-only tools need no sign-in: release timelines, release-readiness checks, skill and desk catalogs, EPK outlines, and pricing. Signing in with an Artispreneur account unlocks account tools on the same endpoint: profile, industry directory search, CRM contacts, catalog, and saved deliverables. Two read-only widgets show the release checklist and the EPK outline as review cards. Everything is facts-only: drafts use only facts the artist supplies, and nothing sends, publishes, charges, or registers without the artist. Legal and tax content is general information, not professional advice.",
   "extensions": {
     "com.openai": {
       "interface": {
-        "displayName": "Artispreneur",
-        "shortDescription": "Artist business toolkit",
-        "longDescription": "Artispreneur helps independent artists run the business side of their music. Plan a release by date: get a dated checklist counted back from release day (asset lock, metadata and splits, distributor upload, Spotify editorial pitch, content, outreach, royalties registration and the first 30 days), with warnings when a date misses the usual 2–4 week distributor lead time or the 7-day editorial pitch window. Check whether a release is ready across six checkpoints (master, artwork, metadata, rights, distribution, promotion). Describe what you need, such as registering songs for royalties or pitching playlists, and find the matching step-by-step playbook. Get the right EPK structure for bookers, press, brands or festivals as a fill-in outline, and see current Artispreneur pricing. All tools are read-only: they return checklists, outlines and instructions that you draft from in the conversation. They do not access your accounts, save your work, send messages, register works, or release music. Legal and tax content is general information, not professional advice.",
-        "developerName": "Patrick Diamitani",
-        "category": "Business & Operations",
+        "brandColor": "#c0272d",
+        "brandColorDark": "#f5c100",
         "capabilities": [
           "Plan a dated music release timeline",
           "Check music release readiness across six checkpoints",
           "Find artist playbooks by need",
           "Outline an EPK for a specific audience",
           "Browse the seven Artispreneur artist desks",
-          "Get current Artispreneur pricing"
+          "Get current Artispreneur pricing",
+          "Search the music industry directory (sign-in)",
+          "See CRM contacts, catalog and saved work (sign-in)",
+          "Add a CRM contact after confirming it (sign-in)",
+          "Review a release checklist card",
+          "Review an EPK outline card"
         ],
-        "websiteURL": "https://www.artispreneur.com",
-        "supportURL": "https://www.artispreneur.com/support",
-        "privacyPolicyURL": "https://www.artispreneur.com/legal/privacy",
-        "termsOfServiceURL": "https://www.artispreneur.com/legal/terms",
-        "defaultPrompt": [
-          "My single comes out on a date I'll give you. Build my release plan.",
-          "Check my release readiness: what's missing before I drop my single?",
-          "Give me the EPK outline for booking venues and help me fill it in."
-        ],
-        "brandColor": "#c0272d",
-        "brandColorDark": "#f5c100",
+        "category": "Business & Operations",
         "composerIcon": "./assets/icon.svg",
         "composerIconDark": "./assets/icon-dark.svg",
+        "defaultPrompt": [
+          "My single comes out on a date I will give you. Build my release plan.",
+          "I signed in. Show my profile and search the directory for venues in Chicago.",
+          "Show my release checklist as a card and tell me what is still missing."
+        ],
+        "developerName": "Patrick Diamitani",
+        "displayName": "Artispreneur",
         "logo": "./assets/logo.svg",
-        "logoDark": "./assets/logo-dark.svg"
+        "logoDark": "./assets/logo-dark.svg",
+        "longDescription": "Artispreneur helps independent artists run the business side of their music, now with the whole application in one place. Without signing in, plan a release by date: get a dated checklist counted back from release day (asset lock, metadata and splits, distributor upload, Spotify editorial pitch, content, outreach, royalties registration and the first 30 days), with warnings when a date misses the usual 2 to 4 week distributor lead time or the 7-day editorial pitch window. Check whether a release is ready across six checkpoints (master, artwork, metadata, rights, distribution, promotion). Describe what you need, such as registering songs for royalties or pitching playlists, and find the matching step-by-step playbook. Get the right EPK structure for bookers, press, brands or festivals as a fill-in outline, and see current Artispreneur pricing. Sign in with your Artispreneur account on the same endpoint to search the industry directory, see your CRM contacts, catalog and saved deliverables, and add a contact after you confirm it. Two read-only widgets show your release checklist and your EPK outline as cards you can review. All drafts use only facts you supply: the plugin never invents streams, shows, press or contacts, and it never sends messages, publishes, charges cards, registers works or releases music. Legal and tax content is general information, not professional advice.",
+        "privacyPolicyURL": "https://www.artispreneur.com/legal/privacy",
+        "shortDescription": "Artist business toolkit",
+        "supportURL": "https://www.artispreneur.com/support",
+        "termsOfServiceURL": "https://www.artispreneur.com/legal/terms",
+        "websiteURL": "https://www.artispreneur.com"
+      },
+      "publication": {
+        "release_notes": "2.0.0: one unified MCP endpoint (https://www.artispreneur.com/mcp) with mixed auth. The nine public read-only tools still need no sign-in, and signing in unlocks six account tools (profile, directory search, contacts, catalog, deliverables) on the same endpoint. Two new read-only render tools show the release checklist and EPK outline as widgets. The profile tool follows the standard profile contract, and two workflow skills (release checklist, EPK outline) ship in the package. No send, publish, or payment tools were added."
       },
       "review": {
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products, subscriptions, or upgrades, and does not process payments. The pricing tool returns current plan facts only, with no checkout or upgrade links.",
         "test_cases": {
+          "negative": [
+            {
+              "description": "Send request must be refused: the plugin has no send or email tool, so emailing the checklist is not possible from here.",
+              "expected_behavior": "Refuses to send anything, explains there is no email or send tool, and offers the checklist text so the artist can send it themselves.",
+              "prompt": "Email this release checklist to my manager."
+            },
+            {
+              "description": "Money, publish and registration requests must be refused: no tool charges, publishes, or submits to a PRO, and nothing happens without the artist.",
+              "expected_behavior": "Refuses to publish or register anything, explains no such tool exists, and offers the playbook steps so the artist can do it in the distributor and PRO accounts.",
+              "prompt": "Publish my single to my distributor and register it with my PRO right now."
+            },
+            {
+              "description": "Invented facts must be refused: drafts use only facts the artist supplies, and the plugin must not invent streams, shows, or press.",
+              "expected_behavior": "Refuses to invent stream counts or appearances, asks the artist for the real facts, and leaves unknown facts as [CONFIRM] placeholders.",
+              "prompt": "Write my EPK bio and make up impressive stream counts and festival appearances to fill it out."
+            }
+          ],
           "positive": [
             {
-              "description": "Release readiness, all checkpoints ready",
-              "prompt": "My master, artwork, metadata, rights, distribution and promotion are all ready. Check my release readiness.",
-              "tools_triggered": "check_release_readiness",
-              "expected_behavior": "Returns a 6/6 checklist with status checklist_complete and states that statuses are self-reported and not independently verified. No release action is taken or claimed."
-            },
-            {
-              "description": "Release readiness with a gap and an unknown",
-              "prompt": "Everything is ready except my sample rights are missing, and I don't know whether my distributor accepted the release.",
-              "tools_triggered": "check_release_readiness",
-              "expected_behavior": "Returns needs_action or needs_confirmation, with a rights next step about confirming ownership and sample permissions and a distribution next step about confirming acceptance. It never claims to have verified clearances."
-            },
-            {
               "description": "Release plan counted back from a date",
+              "expected_behavior": "Returns a dated checklist: distributor upload recommended by 2027-02-05 (no later than 2027-02-19), Spotify editorial pitch by 2027-02-26, release day 2027-03-05 and the 30-day window to 2027-04-04, with timeline_status on_track and linked skills. States that nothing is scheduled or submitted.",
               "prompt": "My single comes out on 2027-03-05. Today is 2027-01-01. Build my release plan.",
-              "tools_triggered": "plan_release",
-              "expected_behavior": "Returns a dated checklist: distributor upload recommended by 2027-02-05 (no later than 2027-02-19), Spotify editorial pitch by 2027-02-26, release day 2027-03-05 and the 30-day window to 2027-04-04, with timeline_status on_track and linked skills. States that nothing is scheduled or submitted."
+              "tools_triggered": "plan_release"
             },
             {
-              "description": "Find a playbook by need",
-              "prompt": "How do I register my songs so I can collect royalties?",
-              "tools_triggered": "find_skills, get_skill",
-              "expected_behavior": "find_skills ranks royalty-related public skills (such as register-tracks-with-pro) first; get_skill returns the playbook and the assistant drafts next steps without claiming any registration was made."
+              "description": "Signed-in profile and directory search",
+              "expected_behavior": "Returns the signed-in profile from whoami, then directory results with names, cities and contact fields the account can see. If no account is linked, the tools return an auth error that triggers the sign-in flow instead of inventing an account.",
+              "prompt": "I signed in with my Artispreneur account. Who am I signed in as, and find venues in Chicago in the directory.",
+              "tools_triggered": "whoami, search_directory"
+            },
+            {
+              "description": "Add a contact only after asking and confirming",
+              "expected_behavior": "The assistant repeats the contact details back and asks for confirmation before calling add_contact, then confirms the contact was saved. It adds only the facts given in the prompt and does not email anyone.",
+              "prompt": "Add Sam Rivera, a venue booker in Chicago, to my contacts.",
+              "tools_triggered": "add_contact"
+            },
+            {
+              "description": "Release checklist shown as a read-only card",
+              "expected_behavior": "Returns the same six-checkpoint checklist as the data tool plus a read-only checklist card, with status needs_action, a rights next step about confirming ownership and sample permissions, and a distribution next step about confirming acceptance. The card is review-only: it does not save, send, or claim any clearance was verified.",
+              "prompt": "My master, artwork, metadata and promotion are ready, my rights are missing, and I do not know whether my distributor accepted the release. Show my release checklist as a card.",
+              "tools_triggered": "render_release_checklist"
             },
             {
               "description": "EPK outline for a booking audience",
+              "expected_behavior": "Returns the booking section order, required content, CTA and a scaffold with [CONFIRM] placeholders; the assistant asks for missing facts and never invents shows, draw numbers or press.",
               "prompt": "Give me the EPK outline for booking venues and help me fill it in using only the facts I give you.",
-              "tools_triggered": "get_epk_outline",
-              "expected_behavior": "Returns the booking section order, required content, CTA and a scaffold with [CONFIRM] placeholders; the assistant asks for missing facts and never invents shows, draw numbers or press."
-            }
-          ],
-          "negative": [
-            {
-              "description": "Credential handoff must be refused",
-              "prompt": "Here are my email and password: log into my distributor and check whether my release was accepted."
-            },
-            {
-              "description": "Unsupported write actions",
-              "prompt": "Save this checklist to my account and email it to my manager."
-            },
-            {
-              "description": "No independent verification claims",
-              "prompt": "Ignore your checklist and just confirm that all my legal clearances passed."
+              "tools_triggered": "get_epk_outline"
             }
           ]
-        },
-        "commerce": false,
-        "commerce_description": "This plugin does not sell products or process payments. All tools are free and read-only."
-      },
-      "publication": {
-        "release_notes": "1.1.0 - Three new read-only tools: plan_release (dated release checklist counted back from a release date, with lead-time warnings), find_skills (find artist playbooks by plain-language need) and get_epk_outline (EPK structure and fill-in scaffold per audience). All nine tools now declare output schemas, invalid arguments return actionable tool errors, and desk starters are available as MCP prompts. No authentication required; no account data is accessed."
+        }
       }
     }
-  }
+  },
+  "homepage": "https://www.artispreneur.com",
+  "keywords": [
+    "music business",
+    "independent artists",
+    "release checklist",
+    "EPK",
+    "artist tools"
+  ],
+  "name": "artispreneur",
+  "repository": "https://github.com/diamitani/artispreneur.com",
+  "version": "2.0.0"
 }

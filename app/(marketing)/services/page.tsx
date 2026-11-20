@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DownloadSimple, Lightning, Robot, Stack } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, DownloadSimple, Lightning, Robot, Stack } from "@phosphor-icons/react/dist/ssr";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
 import { getSkillCategories } from "@/lib/skills/catalog";
 import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
@@ -7,29 +7,29 @@ import { PROMPT_COUNT } from "@/lib/prompts";
 import { DESKS, DESK_KINDS } from "@/lib/desks/config";
 
 export const metadata = {
-  title: "Artist Shop — every tool for your music business",
+  title: "Artist Shop · Every skill for your music business",
   description:
-    "Every tool an independent artist needs: EIN, LLC, PRO registration, EPKs, bios, release plans, PR, booking, budgets and more — plus a library of ready-to-use prompts. Run them free in your Artispreneur Workspace.",
+    "48+ specialized music business skills for your music business: EIN, LLC, PRO registration, EPKs, bios, release plans, PR, booking, and budgets. Free for signed-in members.",
 };
 
 const WAYS = [
   {
     icon: Lightning,
     title: "Run it free",
-    body: "Every tool is free for signed-in members. The agent runs it with you in the right team and the finished deliverable lands in your Artist Vault.",
+    body: "Every skill is free for signed-in members. Artie runs it with you and saves the finished deliverable to your Artist Vault.",
     foot: "Free · for members",
   },
   {
     icon: Robot,
     title: "Add it to your agent",
-    body: "All-Access adds all 7 team agents, 5× token capacity, directory CSV export, and the full Academy — one agent that knows your whole career and grows with it.",
-    foot: "$20/month · billed monthly",
+    body: "All-Access unlocks all 7 team agents, 5x token capacity, directory CSV export, and the full Academy.",
+    foot: "$20/month · cancel anytime",
   },
   {
     icon: DownloadSimple,
     title: "Take it with you",
-    body: "Own a tool in Workspace, then download its SKILL.md plugin for Claude Code or paste it into other AI tools — Workspace remains the home for running work.",
-    foot: "Free for members",
+    body: "Own a skill in Workspace, then export its portable SKILL.md for Claude Code, Cursor, or Antigravity.",
+    foot: "Portable SKILL.md",
   },
 ];
 
@@ -49,34 +49,50 @@ function toShop(s: ReturnType<typeof getFlagshipSkills>[number], lab?: boolean):
 }
 
 export default function ArtistShop() {
-  // Featured (flagship) skills lead; every other skill follows. All are runnable.
   const all = [...getFlagshipSkills(), ...getLabSkills()];
   const shop = all.map((s) => toShop(s));
 
   return (
-    <div>
-      <section className="relative overflow-hidden border-b border-line">
+    <div className="bg-white text-ink">
+      <section className="relative overflow-hidden border-b border-line bg-white">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(700px 300px at 85% -10%, rgb(192 39 45 / 0.10), transparent 70%), radial-gradient(500px 260px at 0% 110%, rgb(217 119 6 / 0.10), transparent 70%)",
+              "radial-gradient(700px 300px at 85% -10%, rgb(192 39 45 / 0.08), transparent 70%), radial-gradient(500px 260px at 0% 110%, rgb(245 193 0 / 0.12), transparent 70%)",
           }}
           aria-hidden
         />
-        <div className="relative mx-auto max-w-6xl px-4 pb-12 pt-14 sm:px-6 sm:pt-20">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">The Artist Shop</p>
-          <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-6xl">
+        <div className="relative mx-auto max-w-7xl px-4 pb-12 pt-14 sm:px-6 sm:pt-20 lg:px-8">
+          <p className="ap-eyebrow">The Artist Shop</p>
+          <h1 className="mt-3 max-w-3xl font-display text-4xl font-bold leading-[1.06] tracking-tight text-ink sm:text-6xl">
             Start the business. Ship the music.
           </h1>
-          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft sm:text-xl">
-            {all.length} tools for every part of your music business — EIN, LLC, PRO, EPK, bio, release plan, PR,
-            booking, budgets, and more. Each one opens in the right Workspace team agent, and the result is saved to
-            your Artist Vault. Plus <Link href="/prompts" className="font-semibold text-brand hover:underline">{PROMPT_COUNT} ready-to-use prompts</Link>.
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg">
+            {all.length} music business skills for every part of your music business. Each one opens in the right Workspace team and saves finished work to your Artist Vault. Plus{" "}
+            <Link href="/prompts" className="font-semibold text-brand hover:underline">
+              {PROMPT_COUNT} ready-to-use prompts
+            </Link>
+            .
           </p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Link
+              href="/signup?next=/app/rostr"
+              className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-6 text-sm font-semibold text-white shadow-ap hover:bg-brand-deep"
+            >
+              Run skills free <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/#pricing"
+              className="inline-flex h-11 items-center rounded-full border border-line bg-white px-6 text-sm font-semibold text-ink hover:border-ink/40"
+            >
+              Compare plans
+            </Link>
+          </div>
+
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
             {[
-              [String(all.length), "tools"],
+              [String(all.length), "skills"],
               [String(getSkillCategories().length), "categories"],
               [String(PROMPT_COUNT), "prompts"],
               ["Free", "for members"],
@@ -93,10 +109,10 @@ export default function ArtistShop() {
         </div>
       </section>
 
-      <section className="border-b border-line bg-muted/60">
-        <div className="mx-auto grid max-w-6xl gap-4 px-4 py-10 sm:px-6 md:grid-cols-3">
+      <section className="border-b border-line bg-muted/30">
+        <div className="mx-auto grid max-w-7xl gap-4 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8">
           {WAYS.map((w, i) => (
-            <div key={w.title} className="rounded-2xl border border-line bg-card p-6 shadow-sm">
+            <div key={w.title} className="rounded-2xl border border-line bg-white p-6 shadow-ap">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand/10 text-brand">
                   <w.icon className="h-5 w-5" weight="duotone" aria-hidden />
@@ -111,102 +127,43 @@ export default function ArtistShop() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6" aria-label="All tools">
+      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8" aria-label="All skills">
         <SkillShop skills={shop} />
       </section>
 
-      <section className="border-y border-line bg-ink text-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2">
+      <section className="border-y border-line bg-parchment">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-ink">How it works</p>
-            <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
-              One agent. Every tool. The right team every time.
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-gold-ink">How it works</p>
+            <h2 className="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">
+              One agent. Every skill. The right team every time.
             </h2>
-            <p className="mt-4 max-w-lg leading-relaxed text-white/70">
-              Your agent routes each tool to the team that owns it — Press, Release, Booking, Outreach, Content,
-              Business, or Home Base. Workspace is teams plus Library: where the business actually runs.
+            <p className="mt-4 max-w-lg leading-relaxed text-ink-soft">
+              Artie routes each skill to the specialist team that owns it: Press, Release, Booking, Outreach, Content, Business, or Home Base.
             </p>
             <Link
-              href="/app/desks"
-              className="mt-7 inline-flex items-center gap-2 rounded-ap bg-white px-5 py-3 font-semibold text-ink transition hover:bg-gold-soft"
+              href="/app/rostr"
+              className="mt-7 inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white shadow-ap hover:bg-brand-deep"
             >
-              <Stack className="h-5 w-5" aria-hidden /> Open your teams
+              <Stack className="h-4 w-4" aria-hidden /> Open Artispreneur Console
             </Link>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6" aria-hidden>
-            <div className="mx-auto w-fit rounded-xl bg-brand px-4 py-2 text-sm font-bold">Your agent</div>
-            <div className="mx-auto h-6 w-px bg-white/20" />
+          <div className="rounded-2xl border border-line bg-white p-6 shadow-ap" aria-hidden>
+            <div className="mx-auto w-fit rounded-full bg-brand px-4 py-2 text-xs font-bold text-white">
+              Artie &amp; artist workspace
+            </div>
+            <div className="mx-auto h-6 w-px bg-line" />
             <div className="grid grid-cols-3 gap-2">
               {DESK_KINDS.map((k) => (
-                <div key={k} className="rounded-lg border border-white/10 bg-white/[0.06] px-2 py-2 text-center text-xs font-semibold">
+                <div key={k} className="rounded-xl border border-line bg-muted/40 px-2 py-2 text-center text-xs font-semibold text-ink">
                   {DESKS[k].name.replace(" Team", "")}
-                  <span className="mt-0.5 block text-[10px] font-normal text-white/50">
-                    {all.filter((s) => s.desk === k).length} tools
+                  <span className="mt-0.5 block text-[10px] font-normal text-ink-faint">
+                    {all.filter((s) => s.desk === k).length} skills
                   </span>
                 </div>
               ))}
             </div>
-            <div className="mx-auto h-6 w-px bg-white/20" />
-            <div className="flex flex-wrap justify-center gap-1.5">
-              {getFlagshipSkills().map((s) => (
-                <span key={s.slug} className="rounded-full bg-white/10 px-2.5 py-1 text-[11px] text-white/80">
-                  {s.name}
-                </span>
-              ))}
-            </div>
           </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="grid gap-4 md:grid-cols-3">
-          {[
-            {
-              name: "Tools",
-              price: "Free",
-              note: "Every tool and every prompt, free for signed-in members. Keep the deliverable and the plugin.",
-              cta: "Browse prompts",
-              href: "/prompts",
-            },
-            {
-              name: "All-Access",
-              price: "$20/month",
-              note: `All 7 team agents, 5× token capacity, directory CSV export, and the full Academy, plus every tool free for members. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.`,
-              cta: "Go All-Access",
-              href: "/pricing",
-              featured: true,
-            },
-            {
-              name: "Label",
-              price: "$25/seat/mo",
-              note: "Planned and waitlist only, not available for purchase. For labels and managers: a multi-artist roster, team seats, and consolidated royalty analytics are planned.",
-              cta: "Join the waitlist",
-              href: "/for-managers",
-            },
-          ].map((p) => (
-            <div
-              key={p.name}
-              className={
-                p.featured
-                  ? "rounded-2xl border-2 border-brand bg-card p-6 shadow-ap"
-                  : "rounded-2xl border border-line bg-card p-6 shadow-sm"
-              }
-            >
-              <p className="text-sm font-semibold text-ink-soft">{p.name}</p>
-              <p className="mt-2 font-display text-3xl font-bold text-ink">{p.price}</p>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{p.note}</p>
-              <Link
-                href={p.href}
-                className={
-                  p.featured
-                    ? "mt-5 inline-block rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep hover:text-white"
-                    : "mt-5 inline-block rounded-ap border border-line px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-ink/30"
-                }
-              >
-                {p.cta}
-              </Link>
-            </div>
-          ))}
         </div>
       </section>
     </div>

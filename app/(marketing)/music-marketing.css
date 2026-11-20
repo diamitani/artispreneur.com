@@ -1,0 +1,30 @@
+/* Shared public marketing theme. No root variables or signed-in app edits. */
+.marketing-presentation[data-music-theme="true"]{
+ --ap-bg:#101010;--ap-bg-elevated:#1c1c1c;--ap-bg-muted:#242424;
+ --ap-card:#1a1a1a;--ap-ink:#f5f5f5;--ap-ink-soft:#bcbcbc;--ap-ink-faint:#a0a0a0;
+ --ap-line:#383838;--ap-gold-soft:#42351c;--ap-gold-ink:#ffcf40;
+ --ap-shadow:0 8px 24px #0003;--ap-shadow-lg:0 15px 35px #0005;--ap-shadow-xl:0 25px 70px #0007;
+ background:var(--ap-bg);color:var(--ap-ink);min-height:100vh;
+}
+.marketing-presentation[data-music-theme="true"] .font-display{font-family:var(--font-sans),Arial,sans-serif;letter-spacing:-.04em;font-weight:800}
+.marketing-presentation[data-music-theme="true"] header a[aria-label="Artispreneur home"] span,.marketing-presentation[data-music-theme="true"] footer a[aria-label="Artispreneur home"] span{font-family:var(--font-display),Georgia,serif}
+.marketing-presentation[data-music-theme="true"]>div>header{background:#080808;color:#fff}
+.marketing-presentation[data-music-theme="true"] .bg-white{background-color:#1b1b1b}
+.marketing-presentation[data-music-theme="true"] .bg-ink{background-color:#080808}
+.marketing-presentation[data-music-theme="true"] .bg-gold.text-ink{color:#18120a}
+.marketing-presentation[data-music-theme="true"] .ap-paper{background-image:none}
+.marketing-presentation[data-music-theme="true"] .ap-card{box-shadow:none}
+.marketing-presentation[data-music-theme="true"] .text-brand:not(.bg-brand){color:#ff7681}
+.marketing-presentation[data-music-theme="true"] input,.marketing-presentation[data-music-theme="true"] textarea,.marketing-presentation[data-music-theme="true"] select{color-scheme:dark}
+.marketing-presentation[data-music-theme="true"] :focus-visible{outline-color:#ffce32}
+.marketing-presentation[data-music-theme="true"] main>div>header,.marketing-presentation[data-music-theme="true"] main>div>main>header{background:transparent}
+.marketing-presentation[data-music-theme="true"] .learning-bridge{margin:30px auto;border:1px solid var(--ap-line);background:var(--ap-card);border-radius:14px;padding:24px}
+.learning-bridge h2{font-weight:800;letter-spacing:-.035em;font-size:23px;line-height:1.2}
+.learning-bridge p{font-size:14px;line-height:1.7;color:var(--ap-ink-soft);margin-top:10px}
+.learning-bridge ul{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;list-style:none;padding:0}
+.learning-bridge a{display:block;border:1px solid var(--ap-line);border-radius:10px;padding:17px;font-size:14px;font-weight:700}
+.learning-bridge a:hover{border-color:#b99646}
+.learning-bridge a span{display:block;color:var(--ap-ink-faint);font-size:11px;margin-top:7px;font-weight:500}
+@media(max-width:640px){.learning-bridge ul{grid-template-columns:1fr}.learning-bridge{padding:20px}}
+/* Allow real directory names/contact strings to shrink inside mobile grids. */
+.marketing-presentation[data-music-theme="true"] .grid>li{min-width:0;overflow-wrap:anywhere}

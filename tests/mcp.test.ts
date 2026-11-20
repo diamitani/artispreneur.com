@@ -36,8 +36,8 @@ function conforms(value: unknown, schema: any, path = "$"): string[] {
   if (t === "array" && schema.items) (value as unknown[]).forEach((v, i) => errs.push(...conforms(v, schema.items, `${path}[${i}]`)));
   return errs;
 }
-const ALL_TOOLS = ["get_pricing", "check_release_readiness", "list_desks", "list_skills", "get_skill", "get_desk_prompt", "plan_release", "find_skills", "get_epk_outline"];
-test("nine read-only tools, never account or execution tools", () => {
+const ALL_TOOLS = ["get_pricing", "check_release_readiness", "list_desks", "list_skills", "get_skill", "get_desk_prompt", "plan_release", "find_skills", "get_epk_outline", "royalty_projection_calculator"];
+test("ten read-only tools, never account or execution tools", () => {
   assert.deepEqual(PUBLIC_TOOLS.map((t) => t.name), ALL_TOOLS);
   for (const t of PUBLIC_TOOLS) assert.equal(t.annotations.readOnlyHint, true);
   for (const file of ["../lib/mcp/public.ts", "../lib/mcp/public-outcomes.ts", "../lib/epk/variants.ts"]) {
@@ -49,6 +49,7 @@ test("nine read-only tools, never account or execution tools", () => {
 test("every public tool keeps a descriptive title and full read-only annotations", async () => {
   const titles = Object.fromEntries(PUBLIC_TOOLS.map((t) => [t.name, (t as { title?: string }).title]));
   assert.deepEqual(titles, {
+    royalty_projection_calculator: "Model a royalty scenario",
     get_pricing: "Artispreneur pricing",
     check_release_readiness: "Check music release readiness",
     list_desks: "List artist desks",
@@ -67,7 +68,7 @@ test("every public tool keeps a descriptive title and full read-only annotations
   }
   const listed = (await (await handlePublicMcp(request(rpc("tools/list")))).json()).result.tools as { name: string; title?: string; annotations?: { title?: string } }[];
   const expected = new Map(PUBLIC_TOOLS.map((t) => [t.name, (t as { title?: string }).title]));
-  assert.equal(listed.length, 9);
+  assert.equal(listed.length, 10);
   for (const t of listed) {
     assert.equal(t.title, expected.get(t.name), t.name);
     assert.equal(t.annotations?.title, expected.get(t.name), t.name);
@@ -131,7 +132,7 @@ test("initialize, notification, ping, list and call are valid MCP JSON responses
   assert.equal(init.headers.get("mcp-session-id"), null);
   assert.equal((await handlePublicMcp(request({ jsonrpc: "2.0", method: "notifications/initialized" }))).status, 202);
   assert.deepEqual((await (await handlePublicMcp(request(rpc("ping")))).json()).result, {});
-  assert.equal((await (await handlePublicMcp(request(rpc("tools/list")))).json()).result.tools.length, 9);
+  assert.equal((await (await handlePublicMcp(request(rpc("tools/list")))).json()).result.tools.length, 10);
   const call = await (await handlePublicMcp(request(rpc("tools/call", { name: "get_skill", arguments: { slug: "create-an-epk" } })))).json();
   assert.equal(call.result.structuredContent.slug, "create-an-epk");
   assert.deepEqual(JSON.parse(call.result.content[0].text), call.result.structuredContent);
@@ -157,6 +158,7 @@ test("bounded rate guard returns 429 on a burst", async () => {
 });
 test("every successful tool result conforms to its declared outputSchema", () => {
   const samples: Record<string, unknown[]> = {
+    royalty_projection_calculator: [{ streams: ["master", "mechanical", "performance", "soundexchange"].map(id => ({id, monthlyUses: 1000, ratePerUse: 0.01, ownershipPercent: 50})), monthlyGrowthPercent: 10, months: 3 }],
     get_pricing: [{}],
     check_release_readiness: [{ master: "ready", artwork: "missing", metadata: "unknown", rights: "ready", distribution: "ready", promotion: "ready" }],
     list_desks: [{}],
@@ -293,7 +295,14 @@ test("ChatGPT plugin review cases reference real tools and match live tool outpu
   const manifest = JSON.parse(readFileSync(new URL("../chatgpt-plugin/plugin.json", import.meta.url), "utf8"));
   const cases = manifest.extensions["com.openai"].review.test_cases;
   assert.equal(cases.positive.length, 5); assert.equal(cases.negative.length, 3);
-  const names = new Set(PUBLIC_TOOLS.map((t) => t.name));
+  // D8 (WS4 v2 manifest): positive review cases may now trigger account and
+  // render tools, so the allowed surface is the full 17-tool v2 surface (9
+  // public + 6 account + 2 render), not just the 9 public tools. The
+  // account/render names are literals here because this suite runs under
+  // plain tsx and cannot import the server-only account module;
+  // tests/mcp-unified.test.ts pins the same 17 names against the live
+  // tools/list response.
+  const names = new Set([...PUBLIC_TOOLS.map((t) => t.name), "whoami", "search_directory", "list_contacts", "add_contact", "list_catalog", "list_deliverables", "render_release_checklist", "render_epk_outline"]);
   for (const c of cases.positive) for (const t of c.tools_triggered.split(",").map((x: string) => x.trim())) assert.ok(names.has(t), t);
   const royalties = sc(callPublicTool("find_skills", { need: "How do I register my songs so I can collect royalties?" }));
   assert.equal(royalties.results[0].slug, "register-tracks-with-pro");
@@ -311,8 +320,11 @@ test("unexpected fields are rejected without echoing their names or values", () 
 });
 test("developers page tells Claude to use the public MCP URL without sign-in, and keeps account MCP as a separate OAuth option", () => {
   const src = readFileSync(new URL("../app/(marketing)/developers/page.tsx", import.meta.url), "utf8");
-  assert.match(src, /name: "Public MCP \(no sign-in\)", url: `\$\{SITE\}\/mcp`/);
-  assert.match(src, /name: "Account MCP \(sign in\)", url: `\$\{SITE\}\/mcp\/account`/);
+  // D1 (WS4 unified-endpoint copy): the ENDPOINTS names and SectionHeading
+  // sub now describe one unified endpoint. Only these 3 pins changed; every
+  // other pin in this test (Claude/Cursor steps) is byte-identical.
+  assert.match(src, /name: "Unified MCP \(no sign-in for public tools\)", url: `\$\{SITE\}\/mcp`/);
+  assert.match(src, /name: "Account MCP \(separate OAuth endpoint\)", url: `\$\{SITE\}\/mcp\/account`/);
   const claude = src.match(/name: "Claude, Claude Cowork and Claude Code", steps: `([^`]+)`/)?.[1] ?? "";
   assert.ok(claude, "Claude client steps missing");
   assert.match(claude, /paste \$\{SITE\}\/mcp → Connect/);
@@ -320,8 +332,17 @@ test("developers page tells Claude to use the public MCP URL without sign-in, an
   assert.match(claude, /No Artispreneur account or sign-in is required/);
   assert.match(claude, /claude mcp add --transport http artispreneur \$\{SITE\}\/mcp/);
   assert.match(claude, /add \$\{SITE\}\/mcp\/account instead and sign in with OAuth/);
-  assert.match(src, /Start with the public MCP server at \$\{SITE\}\/mcp/);
+  assert.match(src, /Start with the one MCP endpoint at \$\{SITE\}\/mcp/);
   const cursor = src.match(/name: "Cursor, Windsurf, Codex", steps: `([^`]+)`/)?.[1] ?? "";
   assert.match(cursor, /\$\{SITE\}\/mcp\/account/);
   assert.doesNotMatch(src, /name: "Claude and Claude Cowork", steps: `[^`]*paste \$\{SITE\}\/mcp\/account/);
+});
+
+test("canonical PRO skill aliases stay inside the public allowlist and remain instructions only", () => {
+ for (const [alias, slug] of Object.entries({ "pro-health-check": "royalty-readiness", "pro-membership-setup": "register-with-pro", "pro-track-registration": "register-tracks-with-pro", "unclaimed-royalty-recovery": "claim-tracks-with-pro" })) { const out=sc(callPublicTool("get_skill",{slug:alias})); assert.equal(out.slug,slug); assert.equal(out.execution,"instructions_only"); }
+});
+test("royalty calculator computes an actual scenario and rejects duplicate streams", () => {
+ const streams=["master","mechanical","performance","soundexchange"].map(id=>({id,monthlyUses:1000,ratePerUse:0.01,ownershipPercent:50}));
+ const a={streams,monthlyGrowthPercent:10,months:3};const p=sc(callPublicTool("royalty_projection_calculator",a));assert.ok(Math.abs(p.total-66.2)<1e-8);assert.equal(p.monthly[0].amount,20);assert.match(p.limitations,/not a royalty statement/);
+ streams[0].id="mechanical";assert.equal(callPublicTool("royalty_projection_calculator",a).isError,true);
 });

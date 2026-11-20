@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowRight, ChatsCircle, CheckCircle, Files, Plus, X, Cpu } from "@phosphor-icons/react";
-import { DESKS, DESK_KINDS, type DeskKind, type DeskSummary } from "@/lib/desks/config";
+import { DESKS, DESK_KINDS, agentDisplayName, type DeskKind, type DeskSummary } from "@/lib/desks/config";
 import { cn } from "@/lib/utils";
 import { AgentPortabilityModal } from "@/components/agent/AgentPortabilityModal";
 import { DeskApiError, DeskTile, SetupRequired, Spinner, deskAccent, deskFetch, timeAgo } from "./ui";
@@ -48,10 +48,10 @@ export default function DesksHome() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand">Workspace</p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Your teams</h1>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">Your AI agent team</h1>
           <p className="mt-2 max-w-xl text-sm text-ink-soft">
-            Each desk runs one side of your music business, with its own agent, a library of finished work,
-            and a canvas to lay it all out.
+            Your own label staff: each agent runs one side of your music business, with its own role, a library
+            of finished work, and a canvas to lay it all out.
           </p>
         </div>
         <div className="flex items-center gap-2.5">
@@ -69,7 +69,7 @@ export default function DesksHome() {
             className="inline-flex items-center gap-2 rounded-ap bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-ap transition hover:bg-brand-deep"
           >
             <Plus className="h-4 w-4" weight="bold" aria-hidden />
-            New desk
+            New agent
           </button>
         </div>
       </div>
@@ -91,7 +91,7 @@ export default function DesksHome() {
             <div className="flex items-start gap-4">
               <DeskTile kind="main" baseKind="main" size="lg" inverted />
               <div>
-                <h2 className="font-display text-2xl font-bold">{main.name}</h2>
+                <h2 className="font-display text-2xl font-bold">{agentDisplayName(main.name, main.kind)}</h2>
                 <p className="mt-1 max-w-md text-sm text-white/70">{main.tagline ?? DESKS.main.tagline}</p>
               </div>
             </div>
@@ -118,7 +118,7 @@ export default function DesksHome() {
           className="flex min-h-[188px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line text-sm font-medium text-ink-faint transition hover:border-brand/50 hover:bg-brand/[0.03] hover:text-brand"
         >
           <Plus className="h-6 w-6" aria-hidden />
-          Add a custom desk
+          Add a custom agent
           <span className="text-xs font-normal">Sync, merch, fan club… anything</span>
         </button>
       </div>
@@ -156,7 +156,7 @@ function DeskCard({ desk, index }: { desk: DeskSummary; index: number }) {
         <DeskTile kind={desk.kind} baseKind={desk.base_kind} />
         <span className="text-[11px] text-ink-faint">{timeAgo(desk.updated_at)}</span>
       </div>
-      <h3 className="mt-4 font-display text-lg font-bold text-ink">{desk.name}</h3>
+      <h3 className="mt-4 font-display text-lg font-bold text-ink">{agentDisplayName(desk.name, desk.kind)}</h3>
       <p className="mt-1 line-clamp-2 text-sm text-ink-soft">
         {desk.tagline ?? DESKS[desk.base_kind as DeskKind]?.tagline}
       </p>
@@ -218,10 +218,10 @@ function NewDeskDialog({ onClose }: { onClose: () => void }) {
         onSubmit={submit}
         className="animate-message-in relative w-full max-w-lg rounded-t-2xl border border-line bg-card p-6 shadow-ap sm:rounded-2xl"
         role="dialog"
-        aria-label="New team"
+        aria-label="New agent"
       >
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-bold">New team</h2>
+          <h2 className="font-display text-xl font-bold">New agent</h2>
           <button type="button" onClick={onClose} className="rounded-lg p-1.5 text-ink-faint hover:bg-muted" aria-label="Close">
             <X className="h-5 w-5" />
           </button>
@@ -233,7 +233,7 @@ function NewDeskDialog({ onClose }: { onClose: () => void }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={60}
-            placeholder="Sync Team"
+            placeholder="Sync Agent"
             className="mt-1.5 w-full rounded-ap border border-line bg-bg px-3 py-2.5 text-sm text-ink outline-none transition focus:border-brand/60"
           />
         </label>
@@ -247,7 +247,7 @@ function NewDeskDialog({ onClose }: { onClose: () => void }) {
             className="mt-1.5 w-full rounded-ap border border-line bg-bg px-3 py-2.5 text-sm text-ink outline-none transition focus:border-brand/60"
           />
         </label>
-        <p className="mt-4 text-xs font-semibold text-ink-soft">Agent style</p>
+        <p className="mt-4 text-xs font-semibold text-ink-soft">Works like</p>
         <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {DESK_KINDS.map((k) => (
             <button
@@ -260,7 +260,7 @@ function NewDeskDialog({ onClose }: { onClose: () => void }) {
               )}
             >
               <DeskTile kind={k} baseKind={k} size="sm" inverted={baseKind === k} />
-              {DESKS[k].name.replace(" Team", "")}
+              {DESKS[k].name}
             </button>
           ))}
         </div>

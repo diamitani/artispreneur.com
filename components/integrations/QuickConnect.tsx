@@ -1,5 +1,6 @@
 "use client";
 
+import { isActiveConnection } from "@/lib/integrations/connection-status";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle, Plug, SpinnerGap } from "@phosphor-icons/react";
@@ -34,6 +35,7 @@ interface ToolkitState {
   initial: string;
   accent: string;
   connected: boolean;
+  status: string | null;
 }
 
 /** The apps that unlock the most for a new artist, in order. */
@@ -71,7 +73,7 @@ export function QuickConnect({
           return;
         }
         const bySlug = new Map((data.toolkits as ToolkitState[]).map((t) => [t.slug, t]));
-        setApps(slugs.map((s) => bySlug.get(s)).filter((t): t is ToolkitState => Boolean(t)));
+        setApps(slugs.map((s) => bySlug.get(s)).filter((t): t is ToolkitState => Boolean(t)).map((t) => ({...t, connected: t.connected && isActiveConnection(t.status)})));
       })
       .catch(() => !cancelled && setHidden(true));
     return () => {

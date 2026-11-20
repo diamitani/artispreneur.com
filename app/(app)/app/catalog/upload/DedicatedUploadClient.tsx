@@ -1,4 +1,5 @@
 "use client";
+import DspLinkImport from "@/components/catalog/DspLinkImport";
 
 import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -72,16 +73,7 @@ export default function DedicatedUploadClient({
     }
   };
 
-  const handleDspUrlChange = (val: string) => {
-    setDspUrl(val);
-    setErrorMessage(null);
-    if (val.trim().length > 5) {
-      const p = identifyDspPlatform(val.trim());
-      setDetectedPlatform(p !== "other" ? p : "streaming link");
-    } else {
-      setDetectedPlatform(null);
-    }
-  };
+
 
   const handleFileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,37 +115,6 @@ export default function DedicatedUploadClient({
       setErrorMessage(err instanceof Error ? err.message : "Upload and extraction failed.");
     } finally {
       timers.forEach(clearTimeout);
-    }
-  };
-
-  const handleDspSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!dspUrl.trim()) {
-      setErrorMessage("Please enter a valid streaming link.");
-      return;
-    }
-
-    setErrorMessage(null);
-    setStep("fetching_dsp");
-
-    try {
-      const response = await fetch("/api/catalog/import-dsp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: dspUrl.trim(), status: "released" }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to import from link.");
-      }
-
-      setUploadedTrack(data.track);
-      setStep("success");
-    } catch (err) {
-      setStep("error");
-      setErrorMessage(err instanceof Error ? err.message : "Could not import from streaming link.");
     }
   };
 
@@ -397,76 +358,7 @@ export default function DedicatedUploadClient({
             </div>
           </form>
         ) : (
-          <form onSubmit={handleDspSubmit} className="space-y-5">
-            <div className="rounded-ap border border-line bg-elevated p-6 space-y-3">
-              <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                <Globe className="h-4 w-4 text-brand" />
-                <span>Paste Streaming Track URL</span>
-              </div>
-              <p className="text-xs text-ink-soft">
-                Enter any public SoundCloud, YouTube, or Spotify link. Artispreneur automatically extracts the title, artist, cover art, and checks for uncollected PRO royalties.
-              </p>
-
-              <div className="relative pt-1">
-                <input
-                  type="url"
-                  placeholder="https://soundcloud.com/artist/track or https://youtube.com/watch?v=..."
-                  value={dspUrl}
-                  onChange={(e) => handleDspUrlChange(e.target.value)}
-                  className="w-full rounded-ap border border-line bg-card px-4 py-3 text-xs text-ink focus:border-brand focus:outline-none font-mono"
-                />
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 pt-2">
-                <span className="text-[11px] text-ink-faint">Detected Platform:</span>
-                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition ${
-                  detectedPlatform === "soundcloud" ? "bg-orange-500 text-white" : "bg-muted text-ink-soft"
-                }`}>
-                  SoundCloud
-                </span>
-                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition ${
-                  detectedPlatform === "youtube" ? "bg-red-500 text-white" : "bg-muted text-ink-soft"
-                }`}>
-                  YouTube / Music
-                </span>
-                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition ${
-                  detectedPlatform === "spotify" ? "bg-green-500 text-white" : "bg-muted text-ink-soft"
-                }`}>
-                  Spotify
-                </span>
-                <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold transition ${
-                  detectedPlatform === "apple_music" ? "bg-pink-500 text-white" : "bg-muted text-ink-soft"
-                }`}>
-                  Apple Music
-                </span>
-              </div>
-            </div>
-
-            {errorMessage && (
-              <div className="flex items-center gap-2 rounded-ap border border-red-500/30 bg-red-500/10 p-3.5 text-xs text-red-600 dark:text-red-400">
-                <WarningCircle className="h-4 w-4 shrink-0" weight="fill" />
-                <span>{errorMessage}</span>
-              </div>
-            )}
-
-            {step === "fetching_dsp" && (
-              <div className="flex items-center gap-2 rounded-ap border border-line bg-elevated p-4 text-xs font-semibold text-brand animate-pulse">
-                <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-brand border-t-transparent" />
-                <span>Querying DSP streaming metadata & running TypeSafe AI audit...</span>
-              </div>
-            )}
-
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="submit"
-                disabled={!dspUrl.trim() || step === "fetching_dsp"}
-                className="inline-flex items-center gap-2 rounded-ap bg-brand px-6 py-2.5 text-xs font-semibold text-white shadow-ap transition hover:bg-brand-deep disabled:opacity-50"
-              >
-                <Sparkle className="h-4 w-4" />
-                <span>Extract from Streaming Link</span>
-              </button>
-            </div>
-          </form>
+          <DspLinkImport />
         )}
       </div>
     </div>

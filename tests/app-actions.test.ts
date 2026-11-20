@@ -126,3 +126,28 @@ test("false read-only metadata cannot auto-run sends, deletes or unknown actions
   }
   assert.equal(classifyAction({slug:"GMAIL_FETCH_EMAILS", tags:["readOnlyHint"]}), "read");
 });
+
+
+// Account existence is not proof that its authorization is usable.
+import { connectionStatusLabel, isActiveConnection, preferredAccountsByToolkit } from "../lib/integrations/connection-status";
+
+test("only ACTIVE connections are counted and labeled as connected", () => {
+  assert.equal(isActiveConnection("ACTIVE"), true);
+  assert.equal(isActiveConnection("active"), true);
+  assert.equal(connectionStatusLabel("ACTIVE"), "Connected");
+  for (const status of ["EXPIRED", "FAILED", "INITIATED", "INACTIVE", "", null, undefined]) {
+    assert.equal(isActiveConnection(status), false);
+    assert.doesNotMatch(connectionStatusLabel(status), /^Connected/);
+  }
+});
+
+test("an inactive duplicate cannot hide an active account regardless of order or slug case", () => {
+  const active = {id:"active-id",toolkit_slug:"gmail",status:"ACTIVE"};
+  const expired = {id:"expired-id",toolkit_slug:"GMAIL",status:"EXPIRED"};
+  for (const accounts of [[active,expired],[expired,active]]) {
+    const selected = preferredAccountsByToolkit(accounts);
+    assert.equal(selected.size, 1);
+    assert.equal(selected.get("gmail")?.id, "active-id");
+  }
+  assert.equal(preferredAccountsByToolkit([expired]).get("gmail")?.id, "expired-id");
+});

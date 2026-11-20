@@ -52,8 +52,9 @@ export async function PUT(req: NextRequest) {
   try {
     const raw = await req.text();
     if (raw.length > 8192) return NextResponse.json({ error: "Request too large." }, { status: 413, headers });
-    const body = JSON.parse(raw) as { provider?: unknown; key?: unknown; model?: unknown; baseUrl?: unknown };
+    const body = JSON.parse(raw) as { provider?: unknown; key?: unknown; model?: unknown; baseUrl?: unknown; consent?: unknown; googleEligible?: unknown; paidPrivate?: unknown };
     const provider = byokProvider(body.provider);
+    if (body.consent !== true || (provider?.id === "gemini" && body.googleEligible !== true)) return NextResponse.json({ error: "Review and confirm provider data-use terms and Gemini eligibility first." }, { status: 422, headers });
     const key = typeof body.key === "string" ? body.key.trim() : "";
     // Ollama runs keyless on a local/tunnel endpoint; every other provider needs a real key.
     const keyOk = provider?.id === "ollama" ? key.length <= 512 : key.length >= 8 && key.length <= 512 && !/\s/.test(key);
@@ -75,7 +76,7 @@ export async function PUT(req: NextRequest) {
       }
       baseUrl = validation.url;
     }
-    await saveByokKey(user.id, provider.id as ByokProviderId, key, { model, baseUrl });
+    await saveByokKey(user.id, provider.id as ByokProviderId, key, { model, baseUrl, contextMode: provider.id === "gemini" && body.paidPrivate === true ? "paid-private" : "restricted" });
     return NextResponse.json({ saved: true, provider: provider.id, last4: key.slice(-4) }, { headers });
   } catch {
     return NextResponse.json({ error: "Could not save the key. Check the input or try later." }, { status: 503, headers });

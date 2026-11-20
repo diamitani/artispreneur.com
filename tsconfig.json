@@ -33,6 +33,8 @@
     "artispreneur-epk-agent",
     "paperclip-master",
     "cloudflare",
-    "apps"
+    "apps",
+    "OpenMontage",
+    "template-rostr-agent-harness"
   ]
 }

@@ -107,6 +107,13 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ received: true });
       }
       if (checkout.payment_status !== "paid") return NextResponse.json({ received: true, pending: true });
+      // A signed event still needs the approved amount/currency and environment.
+      // Never grant production wallet credits from a test-mode checkout.
+      const expectedLive = process.env.STRIPE_SECRET_KEY?.startsWith("sk_live_") || process.env.STRIPE_SECRET_KEY?.startsWith("rk_live_");
+      if (checkout.amount_total !== pack.priceCents || checkout.currency !== "usd" || checkout.livemode !== Boolean(expectedLive)) {
+        return NextResponse.json({ error: "credit_payment_mismatch" }, { status: 400 });
+      }
+
       try {
         await grantCreditPack(userId, pack, checkout.id);
       } catch {

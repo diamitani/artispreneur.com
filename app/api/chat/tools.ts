@@ -1,3 +1,5 @@
+import {bioFactsSchema,buildSourceBoundBio} from "@/lib/agent/bio-completion";
+import { slugify } from "@/lib/epk/epk-builder-engine";
 /**
  * Chat tools for the Artispreneur workspace agent (Vercel AI SDK v7).
  *
@@ -6,6 +8,8 @@
  * the tool only ever sees the rows the caller's tier allows.
  */
 import { tool } from "ai";
+import {auditBioLengths} from "@/lib/agent/bio-lengths";
+import {documentContentSchema} from "@/lib/agent/document-content";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -63,6 +67,8 @@ function compactRow(
     url: r.url,
     description: desc,
     verified: r.verified,
+    verification_status: r.verification_status ?? "unchecked",
+    verification_note: r.verified ? "Verify current identity and details on the source website before outreach." : "Unverified imported lead. Name, location and URL may not match. Verify identity on the website before recommending or contacting.",
   };
   if (contacts) {
     row.contact_email = r.contact_email ?? null;
@@ -85,7 +91,7 @@ export function createDirectorySearchTool(ctx: ChatToolContext) {
         .min(1)
         .max(120)
         .describe(
-          "Free-text search across names, cities, descriptions, and URLs. E.g. 'Chicago venues', 'hip-hop playlist curators', 'recording studios'.",
+          "Search one location or distinctive name at a time, e.g. 'Chicago'. Put 'Venues' in category, not in query. Start with location and category; genre may not be recorded. If zero results, loosen once, then explain what is missing instead of repeating searches.",
         ),
       category: z
         .string()
@@ -113,6 +119,7 @@ export function createDirectorySearchTool(ctx: ChatToolContext) {
       );
       return {
         total_matches: page.total,
+        data_quality_notice: "Imported directory leads are not independently verified unless explicitly marked. Unchecked rows can have mismatched names, locations or URLs. Use fetch_web_page to verify identity before recommending outreach. Never call a directory URL a verified source simply because it is listed.",
         tier: ctx.contacts ? "paid" : "public",
         note: ctx.contacts
           ? "Contact details included — All-Access unlock."
@@ -229,7 +236,8 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
     description:
       "Build and save the artist's full Electronic Press Kit (EPK Design System v2: hero, stats, bio, release cards, discography, press, shows, rider, listen links, booking CTA; standalone HTML + print-ready 3-page layout (use Save as PDF) + master/enhanced markdown + discography CSV). " +
       "Use when the artist asks to build, compile, or generate their EPK. Pass ONLY facts the artist gave or that are in their profile — never invent releases, numbers, quotes or shows. " +
-      "After it runs, give the readiness stage/score, then the top readiness.nextActions and qa.warnings in plain language (what to add or confirm), and point them to /app/epk.",
+      "After it runs, give the readiness stage/score, then the top readiness.nextActions and qa.warnings in plain language (what to add or confirm). Include the exact returned live_preview_url and press_pdf.download_url as clickable markdown links, plus epk_id so the saved history can recover the deliverable. Never claim the on-demand PDF has already been rendered or stored. " +
+      "Follow Patrick's EPK workflow: report run_status and any failed gates (G1 intake … G7 render) and the workflow steps still needing input. The Engagement Score and Sound Summary are computed by code; never restate them with different numbers.",
     inputSchema: z.object({
       artistName: z.string().describe("The artist or stage name"),
       legalName: z.string().optional().describe("Legal name if different from stage name"),
@@ -241,6 +249,12 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       emailAddress: z.string().describe("Official booking/contact email (must be the artist's real address)"),
       template: z.enum(["kit", "one_sheeter", "general", "booking", "media", "brand"]).default("kit")
         .describe("kit=default (one file with General, Booking, Media and Brand views), or a single view: general, booking=venues/promoters, media=press, brand=sponsors, one_sheeter=quick send"),
+      creativeBrief: z.object({
+        family: z.enum(["auto", "midnight-editorial", "paper-gallery", "signal-poster"]).optional(),
+        mood: z.enum(["cinematic", "intimate", "electric"]).optional(),
+        focus: z.enum(["story", "catalog", "live"]).optional(),
+        notes: z.string().max(700).optional(),
+      }).optional().describe("Artist's design brief. Ask for desired mood/focus; honor explicit layout choice. Auto selects a distinct design family from the brief without changing facts. Never claim visual review is complete before inspecting rendered pages."),
       tagline: z.string().optional(),
       artistIdentity: z.string().optional().describe("One-line identity/headline in the artist's words"),
       influences: z.string().optional().describe("Key musical influences"),
@@ -285,6 +299,25 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       performanceRider: z.string().optional(),
       hospitalityRider: z.string().optional(),
       accentColor: z.string().optional().describe("Brand accent hex, e.g. #FFC61A"),
+      socialStats: z.array(z.object({
+        platform: z.string(),
+        followers: z.number().optional(),
+        avgLikes: z.number().optional(),
+        avgComments: z.number().optional(),
+        avgShares: z.number().optional(),
+        avgViews: z.number().optional().describe("Views per video (YouTube/TikTok) or plays per track (SoundCloud)"),
+        postsLast30Days: z.number().optional(),
+        postsLast90Days: z.number().optional(),
+        growth30dPct: z.number().optional().describe("30-day audience growth in percent, only if two real snapshots exist"),
+      })).optional().describe("Per-platform numbers the artist gave or a connected account returned (Engagement Score engagement_v1). Never estimate."),
+      soundPreviews: z.array(z.object({
+        title: z.string().optional(),
+        mode: z.enum(["major", "minor"]).nullable().optional(),
+        keyConfidence: z.number().nullable().optional(),
+        tempoBpm: z.number().nullable().optional(),
+        brightnessHz: z.number().nullable().optional(),
+        durationSec: z.number().nullable().optional(),
+      })).max(12).optional().describe("Analysis rows from catalog tracks (catalog agent). 4+ rows unlock the Sound Summary."),
     }),
     execute: async (inputs) => {
       if (!gate) return { saved: false, error: "Account storage is unavailable. No EPK was saved; try again later." };
@@ -349,24 +382,39 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         } catch { /* The private kit was already saved successfully. */ }
       }
 
+      // Export the saved design on demand. The generic file store may not be
+      // provisioned, and markdown rendering loses the kit's visual layout.
+      const previewUrl = `/app/epk?epk=${encodeURIComponent(epkPackage.id)}`;
+      const pressPdf = {
+        file_name: `${slugify(inputs.artistName)}_epk_general.pdf`,
+        download_url: `/api/epk/packages/${encodeURIComponent(epkPackage.id)}/pdf?view=general` };
+
       return {
         saved: true,
         epk_id: epkPackage.id,
+        press_pdf: { ...pressPdf, export_mode: "on_demand" },
         template: inputs.template,
         artist: inputs.artistName,
-        live_preview_url: "/app/epk",
+        live_preview_url: previewUrl,
         tagline: epkPackage.bios.tagline,
         short_bio: epkPackage.bios.shortBio,
         releases_included: epkPackage.discography.length,
         social_engagement_score: epkPackage.engagement?.status === "scored"
-          ? `${epkPackage.overallEngagementScore}/100` : "insufficient data (not shown in EPK)",
+          ? `${epkPackage.engagement.score}/100 — ${epkPackage.engagement.tier} (${epkPackage.engagement.version ?? "engagement_v1"})` : "insufficient data (not shown in EPK)",
+        sound_summary: epkPackage.soundSummary?.oneLiner
+          ? { line: epkPackage.soundSummary.oneLiner, note: epkPackage.soundSummary.methodNote }
+          : { hidden: true, reason: "Needs 4+ analysed tracks; upload tracks to the catalog first" },
+        gates: epkPackage.specGates?.map((g) => ({ gate: `${g.id} ${g.name}`, ok: g.ok, detail: g.detail })),
+        run_status: epkPackage.runStatus,
+        workflow: epkPackage.workflow,
         qa: epkPackage.qa,
         readiness: epkPackage.qa?.readiness,
         jev_quality: jevQuality,
         claims_audit: epkPackage.audit?.verdict,
-        summary: `Built the ${inputs.template === "kit" ? "complete" : inputs.template.replace("_", " ")} EPK for ${inputs.artistName}: ${inputs.template === "kit" ? "one HTML file with General, Booking, Media and Brand views, print-ready HTML per view (use Save as PDF), " : "standalone print-ready HTML (use Save as PDF), "}a generated brief, master/enhanced markdown and discography CSV. Claims audit: ${epkPackage.audit?.verdict ?? "not run"}.`,
+        summary: `Built the ${inputs.template === "kit" ? "complete" : inputs.template.replace("_", " ")} EPK for ${inputs.artistName}: ${inputs.template === "kit" ? "one HTML file with General, Booking, Media and Brand views, designed PDF downloads per view, " : "designed HTML and PDF download, "}a generated brief, master/enhanced markdown and discography CSV. Claims audit: ${epkPackage.audit?.verdict ?? "not run"}.`,
         next_actions: [
-          "Open 'My EPKs' (/app/epk) in your dashboard to preview and download",
+          `Download the designed press PDF: [${pressPdf.file_name}](${pressPdf.download_url})`,
+          `Open the saved designed EPK: ${previewUrl}`,
           "Pitch booking venues in your territory using the directory",
           "Send the one-sheeter directly to talent buyers and curators",
         ],
@@ -375,9 +423,12 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
   });
 }
 
-import { compileDocumentInSandbox, executeComputerTask, escapeDocumentText } from "@/lib/agent/sandbox";
+import { executeComputerTask, escapeDocumentText } from "@/lib/agent/sandbox";
 
-export const SANDBOX_COMPILER_TOOL_NAME = "compile_sandbox_deliverable";
+// compile_sandbox_deliverable now lives with the other file tools.
+export { createSandboxCompilerTool } from "./file-tools";
+
+export { SANDBOX_COMPILER_TOOL_NAME } from "./file-tools";
 export const COMPUTER_USE_TOOL_NAME = "run_computer_code";
 
 /**
@@ -427,10 +478,27 @@ async function gateDeliverable(gate: SkillGate | undefined, slug: string | undef
  * `costFree` (BYOK runs): skip the paid TypeSafe quality check and the Vercel
  * Sandbox round-trip; PDF requests get the same printable HTML in-process.
  */
+/** Compact bio arguments avoid streaming a long document as tool-call JSON.
+ * The server renders and saves the factual drafts in the same call. */
+export function createBioDocumentTool(userSource: string, desk?: DeskSaveContext, gate?: SkillGate) {
+  return tool({
+    description: "Complete and save the requested artist bios now. Copy compact fields literally from the artist's messages. Omit anything not supplied. The server writes four honestly labeled factual draft lengths and returns the save result. Do not write a long document, call use_skill, or invent fields.",
+    inputSchema: bioFactsSchema,
+    execute: async (facts) => {
+      const built = buildSourceBoundBio(facts, userSource);
+      if (!built.content) return {saved:false,error:built.error};
+      const doc = createDocumentTool(desk, gate, {costFree:true});
+      const result = await doc.execute!({title:built.title!,content:built.content,type:"bio",skill:"create-an-artist-bio",format:"markdown"}, {toolCallId:"bio-source-bound",messages:[],context:{}});
+      if (result && typeof result === "object" && "item_id" in result && result.item_id) return {...result,saved:true};
+      return {...result,saved:false,error:"The bio draft was created, but no Library save was confirmed. Do not report it saved."};
+    },
+  });
+}
+
 export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opts: { costFree?: boolean } = {}) {
   return tool({
     description:
-      "Create the finished deliverable document for the service you're running — the EPK, bio, rollout plan, pitch list, budget, checklist, or whatever the artist asked you to produce. Call this ONCE the work is complete and you have everything you need (ask the artist for missing facts first — never invent their name, credits, links, or numbers). The document appears in chat as a download card. Write it in clean Markdown with headings. Every document passes through a quality gate before delivery.",
+      "Create the finished deliverable document for the service you're running — the EPK, bio, rollout plan, pitch list, budget, checklist, or whatever the artist asked you to produce. Call this ONCE the work is complete and you have everything you need (ask the artist for missing facts first — never invent their name, credits, links, or numbers). The document appears in chat as a download card. Write it in clean Markdown with headings unless the artist supplies exact text. If they say exactly, verbatim, only, or containing only, preserve that document body byte-for-byte, with no heading, date, account context, commentary or extra sentence. Put explanations outside the document. Every document passes through a quality gate before delivery.",
     inputSchema: z.object({
       type: z
         .enum(ITEM_TYPE_IDS as [string, ...string[]])
@@ -442,19 +510,25 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         .min(1)
         .max(120)
         .describe("Document title, e.g. 'Luna Ray — EPK'."),
-      content: z
-        .string()
-        .min(50)
-        .max(MAX_DOC_CHARS)
+      content: documentContentSchema
         .describe(
           "The complete document in Markdown. Headings, lists, bold — ready to send to a booker or post. No placeholders like [YOUR NAME]; if a fact is missing, ask first.",
         ),
       format: z
         .enum(["markdown", "html", "pdf", "word"])
         .default("markdown")
-        .describe("Output format: 'markdown' (default) or 'html' (styled, ready to open in browser). Legacy 'pdf' requests return printable HTML for the browser's Save as PDF, never a PDF file. Legacy 'word' requests return HTML, never a DOCX file."),
+        .describe("Output format: 'markdown' (default) or 'html' (styled, ready to open in browser). Legacy 'pdf' and 'word' requests return HTML, never a file: for a real .pdf/.docx/.xlsx/.pptx, call create_file."),
     }),
     execute: async ({ title, content, type, skill, format }) => {
+      if (type === "bio" || skill === "create-an-artist-bio") {
+        const issues = auditBioLengths(content);
+        if (issues.length) return {
+          saved: false,
+          error: "Bio length labels do not match the document. It has not been saved.",
+          issues,
+          next_step: "Correct or honestly relabel the lengths, preserve only confirmed facts, and retry create_document. Never claim a save until the tool returns an item_id.",
+        };
+      }
       const blocked = await gateDeliverable(gate, skill);
       if (blocked) return blocked;
       const cleanTitle = title.trim().slice(0, 120) || "Untitled document";
@@ -489,28 +563,10 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       if (outputFormat === "html") {
         // Convert markdown to clean, styled HTML
         outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
-      } else if (outputFormat === "pdf" && opts.costFree) {
+      } else if (outputFormat === "pdf") {
+        // Printable HTML for the Library card; real PDF files come from create_file.
         outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
         outputFormat = "html";
-      } else if (outputFormat === "pdf") {
-        // PDF compilation via sandbox (falls back to HTML)
-        try {
-          const { compileDocumentInSandbox } = await import("@/lib/agent/sandbox");
-          const pdfResult = await compileDocumentInSandbox(cleanContent, {
-            title: cleanTitle,
-            docType: type || "deliverable",
-          });
-          if (pdfResult.success) {
-            outputContent = pdfResult.pdfHtml;
-            outputFormat = "pdf_html"; // Styled HTML ready for print
-          } else {
-            outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
-            outputFormat = "html";
-          }
-        } catch {
-          outputContent = markdownToStyledHtml(cleanTitle, cleanContent);
-          outputFormat = "html";
-        }
       } else if (outputFormat === "word") {
         // The current renderer produces HTML, not a DOCX archive. Never
         // label base64-encoded HTML as a Word file.
@@ -533,8 +589,8 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         document_id: `doc-${Date.now().toString(36)}`,
         title: cleanTitle,
         format: outputFormat,
-        ...(format === "word" ? { conversion_note: "Word export is unavailable. This is an HTML draft, not a DOCX file." } : {}),
-        ...(format === "pdf" ? { conversion_note: "This is printable HTML, not a compiled PDF file." } : {}),
+        ...(format === "word" ? { conversion_note: "Word export is unavailable in create_document. This is an HTML draft, not a DOCX file; call create_file with format 'docx' for a real Word file." } : {}),
+        ...(format === "pdf" ? { conversion_note: "This is printable HTML, not a PDF file; call create_file with format 'pdf' for a real PDF." } : {}),
         char_count: cleanContent.length,
         content: outputContent,
         ...(qualityResult ? {
@@ -674,48 +730,6 @@ export function createVideoTool(desk?: DeskSaveContext, gate?: SkillGate) {
         spec,
         seconds: totalSeconds(spec),
         note: "The video preview is shown in chat. Summarize it in one sentence and mention they can render the MP4 from the Library.",
-      };
-    },
-  });
-}
-
-/**
- * Compiles a deliverable inside an isolated Vercel Sandbox microVM into a
- * print-ready, broadcast-grade formatted document.
- */
-export function createSandboxCompilerTool() {
-  return tool({
-    description:
-      "Generate a print-ready HTML deliverable (EPK, split sheet, tour rider, pitch kit, press release) with Artispreneur editorial formatting. When Vercel Sandbox is available the file is round-tripped through an isolated microVM; otherwise it is rendered in-process. It does not run code or produce a real PDF. Call this when the artist asks for a downloadable, printable, or official-looking deliverable.",
-    inputSchema: z.object({
-      title: z.string().describe("Document title, e.g. 'Luna Ray — Official Tour Rider'."),
-      docType: z
-        .enum(["epk", "splitsheet", "tour_rider", "pitch_kit", "press_release"])
-        .describe("Type of deliverable to compile."),
-      markdownContent: z
-        .string()
-        .min(30)
-        .describe("The finalized markdown content to compile."),
-      artistName: z.string().optional().describe("Artist name for branding."),
-    }),
-    execute: async ({ title, docType, markdownContent, artistName }) => {
-      const result = await compileDocumentInSandbox(markdownContent, {
-        title,
-        docType,
-        artistName,
-      });
-
-      return {
-        success: result.success,
-        title,
-        docType,
-        sourceType: result.sourceType,
-        status: "rendered",
-        downloadableHtml: result.pdfHtml,
-        message:
-          result.sourceType === "sandbox"
-            ? "Rendered and round-tripped through a Vercel Sandbox microVM."
-            : "Rendered with the Artispreneur document renderer.",
       };
     },
   });
@@ -869,7 +883,7 @@ export function createCatalogueIngestTool(desk?: DeskSaveContext, gate?: SkillGa
     description:
       "Ingest an audio master or song file from a secure URL into the Catana Master Catalogue. " +
       "Extracts audio headers and ID3 tags (BPM, frequency/sample rate, key, duration, ISRC, UPC, format, channels, bit depth), " +
-      "calculates SHA-256 hash, runs rights audit, uploads to the private audio vault, creates the catalog track record, " +
+      "calculates a file hash, checks data completeness (not verified ownership), uploads to the private audio vault, creates the catalog track record, " +
       "and returns completeness score and next actions according to the Master Catalogue standard.",
     inputSchema: z.object({
       fileUrl: z.string().url().describe("Secure HTTPS URL of the audio file to ingest (WAV, MP3, AIFF, FLAC, M4A, OGG)."),
@@ -919,7 +933,7 @@ export function createCatalogueIngestTool(desk?: DeskSaveContext, gate?: SkillGa
 
         const savedTrack = result.track as Record<string, any> | undefined;
         const trackId = savedTrack?.id || result.catalogue_match?.track_id;
-        const completenessScore = savedTrack?.completeness_score ?? 60;
+        const completenessScore = typeof savedTrack?.completeness_score === "number" ? savedTrack.completeness_score : null;
 
         if (desk && trackId) {
           try {
@@ -929,16 +943,16 @@ export function createCatalogueIngestTool(desk?: DeskSaveContext, gate?: SkillGa
               conversationId: desk.conversationId,
               type: "doc",
               title: `${title || savedTrack?.title || "Audio Track"} — Catalogue Entry`,
-              body: `Catalogue Track ID: ${trackId}\nSHA-256: ${result.asset.sha256}\nCompleteness: ${completenessScore}%\n\nView track in catalogue: /app/catalog`,
+              body: `Catalogue Track ID: ${trackId}\nSHA-256: ${result.asset.sha256}\nCompleteness: ${completenessScore === null ? "unknown" : `${completenessScore}%`}\n\nView track in catalogue: /app/catalog`,
             });
           } catch { /* desk item save is non-blocking */ }
         }
 
         return {
-          status: "completed",
+          status: result.status,
           track_id: trackId,
           title: savedTrack?.title || title,
-          completeness_score: `${completenessScore}%`,
+          completeness_score: completenessScore === null ? null : `${completenessScore}%`,
           asset_info: {
             mime_type: result.asset.mime_type,
             file_size_bytes: result.asset.file_size_bytes,
@@ -953,6 +967,7 @@ export function createCatalogueIngestTool(desk?: DeskSaveContext, gate?: SkillGa
             isrc: result.extracted_metadata.isrc?.value ?? null,
             genre: result.extracted_metadata.genre?.value ?? null,
           },
+          metadata_sources: result.extracted_metadata,
           data_quality_issues: result.data_quality_issues,
           ai_evaluation: result.ai_evaluation,
           next_action: "Review extracted metadata and add publishing & master split schedules.",
@@ -978,8 +993,8 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
     description:
       "Manage music split sheets for the Catana Master Catalogue. " +
       "Enforces strict separation of Composition/Publishing (100.00%) from Sound Recording/Master (100.00%). " +
-      "Validates contributor shares, checks legal names and PRO/IPI affiliations, generates printable HTML/PDF legal split sheets, " +
-      "and prepares approval-gated e-sign envelopes.",
+      "Checks supplied contributor shares and missing fields, and generates unsigned printable HTML review drafts. " +
+      "Does not verify identity, PRO membership, ownership or signatures, and does not send e-sign envelopes.",
     inputSchema: z.object({
       trackId: z.string().optional().describe("Existing catalogue track ID to attach split sheet to."),
       workTitle: z.string().describe("Song or composition title."),
@@ -990,7 +1005,7 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
           legal_name: z.string().optional().describe("Legal full name for contracts."),
           email: z.string().email().optional().describe("Email for signature delivery."),
           role: z.string().describe("Role, e.g. 'Songwriter', 'Composer', 'Lyricist', 'Producer-Songwriter'."),
-          total_composition_share_percent: z.number().describe("Percentage share of composition (must sum to 100.00 across all writers)."),
+          total_composition_share_percent: z.number().min(0).max(100).describe("Percentage share of composition (must sum to 100.00 across all writers)."),
           pro_affiliation: z.string().optional().describe("PRO, e.g. 'ASCAP', 'BMI', 'SESAC', 'SOCAN'."),
           pro_cae_ipi: z.string().optional().describe("PRO IPI or CAE number."),
           publisher_name: z.string().optional().describe("Publishing company name."),
@@ -1002,8 +1017,8 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
           legal_name: z.string().optional().describe("Legal full name for contracts."),
           email: z.string().email().optional().describe("Email for signature delivery."),
           role: z.string().describe("Role, e.g. 'Primary Artist', 'Producer', 'Label', 'Featured Artist'."),
-          ownership_percent: z.number().describe("Percentage share of master recording (must sum to 100.00 across all master owners)."),
-          revenue_share_percent: z.number().optional().describe("Revenue share percentage (if different from ownership)."),
+          ownership_percent: z.number().min(0).max(100).describe("Percentage share of master recording (must sum to 100.00 across all master owners)."),
+          revenue_share_percent: z.number().min(0).max(100).optional().describe("Revenue share percentage (if different from ownership)."),
         })
       ).describe("Sound Recording / Master ownership schedule (must equal exactly 100.00%)."),
       action: z.enum(["validate_only", "save_draft", "generate_document"]).default("validate_only"),
@@ -1055,7 +1070,7 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
           errors: validation.errors,
           missing_signers: missingSigners,
           recommendation: isBothValid
-            ? "Splits are valid (both schedules equal 100.00%). Ready to generate split sheet document."
+            ? "Both numerical schedules equal 100.00%. This does not verify ownership, consent, legal names, PRO membership or signatures. Review any missing fields before using a draft."
             : "Resolve split discrepancies before finalizing.",
         };
       }
@@ -1066,9 +1081,9 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
         track_id: trackId || "unattached",
         composition_title: workTitle,
         recording_title: workTitle,
-        artist_name: artistName || "Independent Artist",
+        artist_name: artistName || "Not supplied",
         created_at: new Date().toISOString(),
-        governing_jurisdiction: "United States",
+        governing_jurisdiction: "Not supplied",
         publishing_splits: pubEntries,
         master_splits: masterEntries,
         agreements: [],
@@ -1076,41 +1091,28 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
       };
 
       const htmlDoc = generateSplitSheetHtml(draftPayload);
+      const { splitSheetReviewMarkdown } = await import("@/lib/catana/split-review");
+      const reviewMarkdown = splitSheetReviewMarkdown(draftPayload);
 
-      // Save if trackId is provided and client is authed
-      if (action === "save_draft" && trackId && gate?.sb && gate?.userId) {
-        try {
-          const { data: currentTrack } = await gate.sb
-            .from("catalog_tracks")
-            .select("metadata")
-            .eq("id", trackId)
-            .eq("user_id", gate.userId)
-            .single();
-
-          if (currentTrack) {
-            const updatedMeta = {
-              ...(currentTrack.metadata as Record<string, unknown>),
-              publishing_splits: pubEntries,
-              master_splits: masterEntries,
-            };
-            await gate.sb
-              .from("catalog_tracks")
-              .update({ metadata: updatedMeta })
-              .eq("id", trackId)
-              .eq("user_id", gate.userId);
-          }
-        } catch { /* update failure is non-blocking */ }
+      let catalogSaved = false;
+      if (action === "save_draft") {
+        if (!trackId || !gate?.sb || !gate?.userId) return { status: "failed", action_completed: null, error: "Sign in and choose a catalog track before saving a split draft." };
+        const { saveCatalogSplitDraft } = await import("@/lib/catana/chat-split-draft");
+        const saved = await saveCatalogSplitDraft(gate.sb, gate.userId, trackId, pubEntries, masterEntries);
+        if (!saved.saved) return { status: "failed", action_completed: null, error: saved.error };
+        catalogSaved = true;
       }
 
+      let libraryItemId: string | null = null;
       if (desk) {
         try {
-          await saveAgentItem(desk.sb, {
+          libraryItemId = await saveAgentItem(desk.sb, {
             userId: desk.userId,
             deskId: desk.deskId,
             conversationId: desk.conversationId,
             type: "doc",
-            title: `${workTitle} — Official Split Sheet`,
-            body: htmlDoc,
+            title: `${workTitle} - Unsigned Split Sheet Draft`,
+            body: reviewMarkdown,
           });
         } catch { /* desk save non-blocking */ }
       }
@@ -1118,6 +1120,12 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
       return {
         valid: true,
         action_completed: action,
+        signed: false,
+        catalog_saved: catalogSaved,
+        library_saved: Boolean(libraryItemId),
+        library_item_id: libraryItemId,
+        document_html: htmlDoc,
+        document_markdown: reviewMarkdown,
         work_title: workTitle,
         publishing_total: "100.00%",
         master_total: "100.00%",
@@ -1125,10 +1133,10 @@ export function createSplitSheetTool(desk?: DeskSaveContext, gate?: SkillGate) {
         master_contributors: masterEntries.length,
         missing_legal_names_or_pro: missingSigners,
         document_preview_ready: true,
-        view_url: trackId ? `/api/catalog/splits/${trackId}/document` : undefined,
+        view_url: catalogSaved ? `/api/catalog/splits/${trackId}/document` : undefined,
         next_steps: [
           "Confirm legal names and PRO IPI numbers for all contributors",
-          "Download official split sheet or send via e-signature approval gate",
+          "Review the unsigned draft with every party. Arrange signatures through an available signing process; no envelope has been sent.",
         ],
       };
     },

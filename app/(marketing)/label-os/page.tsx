@@ -11,7 +11,7 @@ import { RosterReviewForm } from "./RosterReviewForm";
  * book a roster review form; roster pain (the three leaks); product; seat
  * math at 5, 10 and 25 seats with the free roster health check on 3 artists;
  * proof and risk reversal with FAQ.
- * Primary CTA: Book a roster review. Label is on waitlist; the displayed
+ * Primary CTA: Ask about Label OS. Label is on waitlist; the displayed
  * seat price is $25 per artist seat per month, billed monthly, per the
  * 2026-10-28 pricing ladder (WS2 sweep). Pricing page and products.ts
  * are owned by WS1 and WS4 respectively and are not edited here.
@@ -25,9 +25,9 @@ import { RosterReviewForm } from "./RosterReviewForm";
  */
 
 export const metadata: Metadata = {
-  title: "Label OS: your whole roster, registered and claimed",
+  title: "Label OS: a planned workspace for your roster",
   description:
-    "One workspace where every artist on your roster has registrations checked, royalty gaps flagged, and releases tracked in one place. $25 per artist seat per month, billed monthly. Label is on waitlist.",
+    "Explore the planned Label OS roster workspace and join the waitlist. Roster views, team seats and consolidated royalty analytics are not available for purchase yet.",
   alternates: { canonical: "/label-os" },
 };
 
@@ -49,15 +49,15 @@ const LEAKS = [
 const PRODUCT = [
   {
     title: "Roster view",
-    body: "Every artist on the roster in one dashboard, each with a plain status: registered, claimed, or at risk. The question a label should answer in one screen.",
+    body: "Planned: every artist on the roster in one dashboard, each with a plain status: registered, claimed, or at risk. The question a label should answer in one screen.",
   },
   {
     title: "Team seats",
-    body: "One seat per artist, with team roles for the people who run the roster. Managers, admins and artists each see the work that belongs to them.",
+    body: "Planned: one seat per artist, with team roles for the people who run the roster. Managers, admins and artists each see the work that belongs to them.",
   },
   {
     title: "Consolidated royalty analytics",
-    body: "Royalty signals rolled up across the roster, with gaps flagged as tasks with an owner, instead of discoveries made months later in a spreadsheet.",
+    body: "Planned: royalty signals rolled up across the roster, with gaps flagged as tasks with an owner, instead of discoveries made months later in a spreadsheet.",
   },
 ];
 
@@ -70,15 +70,15 @@ const SEAT_MATH = [
 const FAQ = [
   {
     q: "Does Label OS replace our distributor?",
-    a: "No. Label OS sits above distribution: it tracks registrations, claims and royalty signals for the roster. Your distributor still delivers the music.",
+    a: "No. Label OS is planned to sit alongside distribution, not deliver music. Your distributor still handles delivery.",
   },
   {
     q: "Does it replace our PRO or royalty accountant?",
-    a: "No. It shows registration and claim status in one view and flags gaps as tasks. Your PRO relationships and your royalty accounting stay yours; Label OS makes their inputs complete and current.",
+    a: "No. The planned view would help organize registration and claim status. It does not replace your PRO relationships or professional royalty accounting.",
   },
   {
     q: "What happens in the free roster health check?",
-    a: "We take 3 artists from your roster and check their registrations and claims the same way the full workspace does. You see the roster view with your own artists in it, including any gaps found, before any seat decision.",
+    a: "The review request opens an email for you to send to our team. Ask about a review of 3 artists and the planned workspace. Availability and scope need to be confirmed by the team; sending a request does not book a review.",
   },
   {
     q: "What data is needed to start?",
@@ -86,7 +86,7 @@ const FAQ = [
   },
   {
     q: "What is never shared?",
-    a: "Your roster data is never shared with other labels, never used to market to your artists directly, and never shown outside your workspace. Each artist's numbers stay inside your account.",
+    a: "The page shows a fictional concept, not your private roster. Do not send private artist data through the enquiry form. Ask the team about data handling before sharing a roster.",
   },
 ];
 
@@ -98,13 +98,13 @@ export default function LabelOsPage() {
         <div>
           <Eyebrow>Label OS for labels and managers</Eyebrow>
           <h1 className="mt-4 font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">
-            Your whole roster, registered and claimed
+            Your whole roster. One planned workspace.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft">
-            Artispreneur Label OS gives labels and managers one roster
-            dashboard with team seats and consolidated royalty analytics for
-            every artist you represent. See who is registered, who is
-            claimed, and who has money sitting uncollected.
+            Artispreneur Label OS is planned to bring your roster into one
+            workspace, with team seats and consolidated royalty analytics.
+            These features are in planning, not available to buy or use yet.
+            Explore the idea and ask about the waitlist.
           </p>
           <p className="mt-4 text-sm font-medium text-ink-soft">
             $25 per artist seat per month, billed monthly. Label is on
@@ -138,8 +138,8 @@ export default function LabelOsPage() {
               ))}
             </ul>
             <p className="mt-4 text-xs leading-relaxed text-ink-faint">
-              How the roster view is organized. No artist names, no earnings
-              figures: demo captures come from the real product only.
+              Concept for the planned roster view, not a live product screen.
+              No real artists, registrations or earnings are shown.
             </p>
           </div>
         </div>
@@ -175,7 +175,7 @@ export default function LabelOsPage() {
       {/* Section 3: Product */}
       <section className="mt-16">
         <h2 className="font-display text-3xl font-bold text-ink">
-          One workspace for the whole roster
+          Planned for the whole roster
         </h2>
         <ul className="mt-8 grid gap-4 md:grid-cols-3">
           {PRODUCT.map((p) => (
@@ -193,7 +193,7 @@ export default function LabelOsPage() {
           ))}
         </ul>
         <p className="mt-6 text-sm text-ink-soft">
-          Signed-in label workspaces live at{" "}
+          Explore the existing signed-in label area at{" "}
           <Link href="/app/label-os" className="font-semibold text-brand hover:underline">
             the roster workspace
           </Link>
@@ -209,9 +209,9 @@ export default function LabelOsPage() {
       <section className="mt-16 rounded-ap border border-line bg-elevated p-8">
         <h2 className="font-display text-3xl font-bold text-ink">Seat math</h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-ink-soft">
-          $25 per artist seat per month, billed monthly. Label is on
-          waitlist, and the entry offer is a free roster health check on 3
-          artists, so the first view of your roster costs nothing.
+          Planned pricing is $25 per artist seat per month, billed monthly.
+          These examples show the proposed seat cost, not an offer available
+          for checkout. Ask the team about the waitlist and review options.
         </p>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {SEAT_MATH.map((s) => (
@@ -231,15 +231,13 @@ export default function LabelOsPage() {
       {/* Section 5: Proof and risk reversal + FAQ */}
       <section className="mt-16">
         <h2 className="font-display text-3xl font-bold text-ink">
-          Start with the health check, not a contract
+          Ask about the plan before sharing your roster
         </h2>
         <p className="mt-3 max-w-3xl leading-relaxed text-ink-soft">
-          The free roster health check runs on 3 of your artists. You see
-          their registration and claim status in the roster view, including
-          any gaps, before you decide on a single seat. The data needed is
-          the roster and catalog information you already hold. Your roster
-          data is never shared outside your workspace, and Label OS does not
-          replace your distributor, your PRO, or your royalty accountant.
+          Request information about Label OS and the roster review. The team
+          needs to confirm availability, scope and data handling before you
+          share private artist records. This page does not book a review,
+          start a subscription or register any works.
         </p>
         <div className="mt-8 divide-y divide-line rounded-ap border border-line bg-card">
           {FAQ.map((f) => (
@@ -267,14 +265,14 @@ export default function LabelOsPage() {
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-white/80">
             If you cannot answer that for every seat on your roster in one
-            screen, that is the problem Label OS solves.
+            screen, that is the problem Label OS is being planned to address.
           </p>
           <div className="mt-6">
             <a
               href="#book"
               className="inline-flex h-12 items-center rounded-xl bg-gold px-6 text-base font-semibold text-ink shadow-ap transition hover:brightness-95"
             >
-              Book a roster review
+              Ask about Label OS
             </a>
           </div>
         </div>

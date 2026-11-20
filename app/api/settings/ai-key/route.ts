@@ -33,6 +33,7 @@ export async function PUT(req: NextRequest) {
     const body = JSON.parse(raw);
     if (!validProvider(body.provider) || typeof body.key !== "string" || body.key.trim().length < 20 || body.key.length > 512 || /\s/.test(body.key.trim()) || body.consent !== true || (body.provider === "google" && body.googleEligible !== true))
       return NextResponse.json({ error: "Choose a provider, enter a key, and confirm the usage and eligibility notice." }, { status: 422, headers });
+    if (body.provider === "google") return NextResponse.json({ error: "Use Settings > Your AI keys for Gemini setup and privacy consent." }, { status: 422, headers });
     await saveUserKey(user.id, body.provider, body.key.trim());
     return NextResponse.json({ saved: true, provider: body.provider }, { headers });
   } catch { return NextResponse.json({ error: "Could not save the key. Check the input or try later." }, { status: 503, headers }); }

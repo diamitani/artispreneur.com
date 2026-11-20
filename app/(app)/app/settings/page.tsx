@@ -1,3 +1,4 @@
+import { ComputerPricing } from "@/components/billing/ComputerPricing";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createServerAuthClient } from "@/lib/supabase/server";
@@ -7,6 +8,7 @@ import { SignOutButton } from "@/components/auth/SignOutButton";
 import { AiPlansCard } from "@/components/settings/AiPlansCard";
 import { AgentPilot } from "@/components/AgentPilot";
 import { ByokCard } from "@/components/settings/ByokCard";
+import { ArtieAccessChoices } from "@/components/settings/ArtieAccessChoices";
 import { CreditsCard } from "@/components/settings/CreditsCard";
 import { ConnectedAppsCard } from "@/components/settings/ConnectedAppsCard";
 import { GptConnectionCard } from "@/components/settings/GptConnectionCard";
@@ -30,9 +32,12 @@ export default async function SettingsPage({ searchParams }: { searchParams?: { 
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <header className="mb-10">
         <h1 className="font-display text-3xl sm:text-4xl">Settings</h1>
+        <Link href="/app/settings/memory" className="mt-4 inline-flex text-sm text-brand underline">Review what Artie remembers</Link>
       </header>
 
       <div className="space-y-4">
+        <ArtieAccessChoices />
+        <ComputerPricing />
         <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
           <h2 className="font-display text-lg">Account</h2>
           <dl className="mt-3 space-y-2 text-sm">

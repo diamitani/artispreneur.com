@@ -20,7 +20,7 @@ export default function AppPage({ searchParams }: PageProps) {
   const threadKey = typeof searchParams?.t === "string" ? searchParams.t : "default";
   const conversationId = typeof searchParams?.c === "string" && /^[0-9a-f-]{36}$/i.test(searchParams.c) ? searchParams.c : null;
   return (
-    <div className="h-[calc(100dvh-3.5rem)]">
+    <div className="h-[calc(100dvh-7rem)]">
       <AgentHomeClient key={threadKey} seed={seed} conversationId={conversationId} />
     </div>
   );
