@@ -373,14 +373,12 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     guardrails: ["One PRO per writer per territory — checks for conflicts first", "Your SSN/TIN never appears in chat, prompts or logs", "Nothing is submitted without your explicit confirmation", "No PRO has a public registration API; portals are filled with your confirmation"],
     tools: ["create_document", "plan_royalty_registration"],
     starter: "Help me register with a PRO (ASCAP, BMI, or SESAC). Ask me where I'm based and whether I already have any deals first.",
-    playbook: `Goal: the artist registered as a writer (and publisher if chosen).
-1. Ask country, whether they write, existing PRO/publisher/admin deals, legal and pen names.
-2. Compare ASCAP and BMI on what matters to them (both open to writers; SESAC and GMR are invitation-only). Tell them to confirm current fees/terms on each site. Be plain: neither has a public registration API.
-3. Explain publisher shares and when a self-publishing entity or admin deal makes sense.
-4. When they're ready: call plan_royalty_registration (destination "bmi" or "ascap", purpose "writer_registration" or "publisher_registration") with only non-sensitive profile fields. NEVER ask for or accept an SSN/TIN in chat; the artist adds it in the secure form on the review page.
-5. Give them the review link: they check every field, confirm, and start the run. Login, ID checks and fees are theirs to do in Live View; the runner never types card numbers.
-6. If the runner isn't switched on, walk the application step by step and they submit on the PRO site.
-7. Next: register works (register-tracks-with-pro) and check The MLC/SoundExchange. Call create_document (type "checklist").`,
+    playbook: `Goal: applicable PRO/CMO readiness or an explicitly requested registration plan.
+1. Preserve supplied facts and unknowns. No collaborators stated does not establish sole ownership; missing affiliation is unknown, not unaffiliated. A separate case must not inherit account facts. Establish country and relevant residence, rights role and existing deals before selecting a society.
+2. For readiness-only work, save confirmed facts, unanswered eligibility questions and next research steps. Do not collect legal identity, date of birth or tax identifiers when the artist asks for no identity collection. Do not make all possible fields prerequisites for every society. ISRC identifies a recording, not proof of composition ownership or a universal writer-membership requirement.
+3. Society availability, exclusivity, fees, identification and membership requirements need applicable current official sources. No default ASCAP/BMI choice, one-society-per-territory rule, SSN/ITIN/EIN requirement or publisher registration requirement without verification. Do not present MLC/SoundExchange as universal next steps without jurisdiction and rights scope.
+4. Actual portal planning requires a selected supported destination and explicit request beyond drafting. Only then use plan_royalty_registration with non-sensitive authorized fields. Never request tax identifiers in chat; use only the supported secure flow. No submission, fees, account changes or claim of successful affiliation without separate approval and confirmation.
+5. Call create_document (type "checklist", skill "register-with-pro"). The final reply must accurately describe remaining unknowns and unverified requirements, not claim no rules were assumed when the draft asserts them.`,
   },
   {
     slug: "register-tracks-with-pro",
