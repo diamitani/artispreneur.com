@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildRoadmap, customStepsFromTasks, formatRoadmapForSystem } from "../lib/roadmap";
-import { buildAccountContext } from "../lib/agent/account-context";
+import { buildAccountContext, isSeparateArtistCase } from "../lib/agent/account-context";
 import { SYSTEM_PROMPT } from "../lib/agent/system-prompt";
 import type { IntakeProfile } from "../lib/intake";
 
@@ -109,4 +109,14 @@ test("relative planning uses browser local day, not tomorrow in UTC", () => {
  for (const timeZone of [undefined,"invalid-zone",42,"x".repeat(101)]) assert.match(buildAccountContext({...base,timeZone}),/Artist timezone is unknown/);
  assert.match(readFileSync("lib/agent/adapter.ts","utf8"),/timeZone: Intl.DateTimeFormat\(\).resolvedOptions\(\).timeZone/);
  assert.match(readFileSync("app/api/chat/route.ts","utf8"),/timeZone: body.timeZone/);
+});
+
+
+test("explicit fictional cases exclude automatic account facts and source assets", () => {
+ for (const content of ["Run create-llc for fictional artist Low Meadow", "Separate client Rowan", "Hypothetical artist", "unrelated to this account"]) assert.equal(isSeparateArtistCase([{role:"user",content}]),true);
+ assert.equal(isSeparateArtistCase([{role:"user",content:"Use my current artist profile"}]),false);
+ assert.equal(isSeparateArtistCase([{role:"assistant",content:"fictional artist"}]),false);
+ const route=readFileSync("app/api/chat/route.ts","utf8");
+ assert.equal((route.match(/if \(!separateArtistCase && isSupabaseConfigured\(\)\)/g)??[]).length,3);
+ assert.match(route,/Signed-in artist profile, catalog, roadmap, saved memory and uploaded reference assets have been excluded/);
 });

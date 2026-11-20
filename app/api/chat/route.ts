@@ -99,7 +99,7 @@ import {
   recordUserTurn,
 } from "@/lib/desks/server";
 import { retrieveKeyword } from "@/lib/rag/retrieve";
-import { buildAccountContext } from "@/lib/agent/account-context";
+import { buildAccountContext, isSeparateArtistCase } from "@/lib/agent/account-context";
 import { loadArtistState } from "@/lib/roadmap-server";
 import { listPendingProposals } from "@/lib/agent/proposals";
 import { recentHistory } from "@/lib/agent/history";
@@ -460,6 +460,7 @@ export async function POST(req: NextRequest) {
     : attachmentOnlyText((lastUserTurn?.attachmentIds ?? []).map((id) => attachmentRows.get(id)?.name ?? "").filter(Boolean));
   // One id per request: a write proposed in this turn can only be confirmed in a later one.
   const turn = { turnId: randomUUID(), latestUserText: lastUserText };
+  const separateArtistCase = isSeparateArtistCase(messages);
 
   // --- Desk context: brief + saved conversation (desk chats only) ---
   let system = SYSTEM_PROMPT;
@@ -490,9 +491,13 @@ export async function POST(req: NextRequest) {
       console.error("[api/chat] desk persistence:", err instanceof Error ? err.message : err);
     }
   }
+  if (separateArtistCase) {
+    system += buildAccountContext({ today: new Date(), timeZone: body.timeZone, planName: "account entitlements only", profile: null, roadmap: null, unavailable: ["case-specific profile", "case-specific roadmap"] });
+    system += "\nSEPARATE CASE: Signed-in artist profile, catalog, roadmap, saved memory and uploaded reference assets have been excluded. Use only this case conversation and explicitly attached source files. Missing case facts stay unknown. Do not fetch account profile/memory/roadmap tools to fill case gaps, and do not save case facts to the real artist profile or memory.";
+  }
   // --- Account context: date, plan, profile and the real roadmap (Home's source of truth) ---
   // Placed before the skill index so the artist's own data isn't buried.
-  if (isSupabaseConfigured()) {
+  if (!separateArtistCase && isSupabaseConfigured()) {
     try {
       const sb = desk?.sb ?? createServiceClient();
       const [state, tier, pending] = await Promise.all([
@@ -509,7 +514,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Reviewed notes persist across chats, isolated to the active artist workspace.
-  if (isSupabaseConfigured()) {
+  if (!separateArtistCase && isSupabaseConfigured()) {
     try { system += await loadReviewedWebsiteContext(desk?.sb ?? createServiceClient(), user.id); } catch { /* sources are optional context, never a reason to stop chat */ }
     try { system += formatArtistMemory(await loadArtistMemory(desk?.sb ?? createServiceClient(), user.id)); }
     catch { system += "\nSaved artist memory is unavailable. Never pretend to recall notes."; }
@@ -536,7 +541,7 @@ export async function POST(req: NextRequest) {
   }
 
   // --- Private uploaded source material (the profile itself is in ACCOUNT CONTEXT above) ---
-  if (isSupabaseConfigured()) {
+  if (!separateArtistCase && isSupabaseConfigured()) {
     try {
       const sb = desk?.sb ?? createServiceClient();
       const artistContext = await getArtistContext(sb, user.id);

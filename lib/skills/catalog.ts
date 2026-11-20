@@ -238,12 +238,11 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     tools: ["create_document"],
     starter: "Walk me through forming an LLC for my music business. Ask me which state I'm in and whether I have partners first.",
     playbook: `Goal: an LLC filing in motion.
-1. Ask state, solo vs. partners, name ideas, and whether they already have an EIN or DBA.
-2. Explain why most artists file in their home state; note any annual report/franchise obligations exist and must be checked on the state site.
-3. Steps: name search on the Secretary of State site, registered agent, articles of organization, filing fee (tell them to confirm the current fee on the state site), operating agreement.
-4. Outline an operating agreement (ownership, management, profit splits, what happens if a member leaves).
-5. After approval: EIN (get-ein skill), business bank account, PRO publisher entity, bookkeeping.
-6. Call create_document (type "checklist"). ${NOT_LEGAL}`,
+1. Establish country/jurisdiction, existing entity and the artist's decision. A consideration/readiness request is not approval to form an LLC. For separate fictional cases do not use account profile, city, catalog, PRO status, career stage or goals. Unknown income is not zero and solo songwriter is not proof no business partners exist.
+2. Without jurisdiction and applicable sources, discuss questions rather than assert tax classification, liability protection, default formation state, bank requirements, legal effects or required memberships. Do not invent fees, examples, tax-saving claims, income thresholds or milestones. An unverified label does not make an invented figure useful.
+3. Separate optional entity choices, missing inputs and verified requirements. Recommend a qualified local professional for actual entity/tax advice without prescribing credentials/titles or paid consults as mandatory. Do not imply every artist needs an LLC, EIN or publisher entity.
+4. If an actual filing plan is later requested, research the relevant official jurisdiction rules first, preserving current sources and limits. Never promise protection, savings, approval or timing. No identifiers, applications, purchases or account changes for a draft-only case.
+5. Call create_document (type "checklist", skill "create-llc") with source facts, unknowns and non-binding questions. ${NOT_LEGAL}`,
   },
   {
     slug: "create-c-corp",

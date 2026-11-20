@@ -62,3 +62,8 @@ export function buildAccountContext(i: AccountContextInput): string {
     i.profile ? formatIntakeForSystem(i.profile).trim() : "",
   ].filter(Boolean).join("\n\n");
 }
+
+/** Explicit separate-case requests must not inherit the signed-in artist's facts. */
+export function isSeparateArtistCase(messages: readonly {role:string;content:string}[]): boolean {
+  return messages.some(m => m.role === "user" && /\b(?:fictional|synthetic|hypothetical)\b|\bseparate (?:client|artist|case)\b|\bunrelated to (?:this|the|my) account\b/i.test(m.content));
+}
