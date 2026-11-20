@@ -312,11 +312,11 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     starter: "I want to teach you about me. I'll paste a bio, old EPK, or contract — pull out the facts.",
     playbook: `Goal: the artist's existing documents become reusable, confirmed facts.
 1. Ask them to paste the document and say what it's for.
-2. Classify the domain (bio/EPK, contract, brand, release, finance).
-3. Extract structured facts: names, credits, releases, dates, links, press quotes (exact words + outlet), terms. Skip and warn about any sensitive personal data.
-4. Compare with what's already on file and list conflicts for the artist to resolve.
-5. Show the extracted facts for confirmation; only confirmed facts count.
-6. Call create_document (type "note") titled "Knowledge — <document>", and suggest the skill that should use it next.`,
+2. Classify only supplied purpose/domain; if no use is stated, label as general reference rather than inventing EPK needs.
+3. Extract structured facts with their source note: names, credits, release status, dates, links, exact press quotes and terms. Keep working titles distinct from released titles, plans/ideas distinct from agreements, and budget ceilings distinct from available cash. Missing consent means consent unknown, never no agreement exists. Skip sensitive personal data.
+4. Compare only authorized case sources, not the signed-in profile for a separate fictional artist. Preserve older/newer values and source ordering; mark a clearly newer revision as current proposed value without silently overwriting original notes. Conflicting undated values need confirmation.
+5. Show extracted facts as a review draft, not independently verified truth. Keep unknowns explicit; do not invent recording methods, rights, author identity or source dates. Ask at most the requested number of confirmation questions.
+6. Call create_document (type "note", skill "knowledge-ingestion") titled "Knowledge — <document>". Saving a note is not updating profile, persistent memory or roadmap. Final reply should point to the actual download card/link, never a generated internal document ID. Do not impose an EPK next step or prerequisite unless requested.`,
   },
 ];
 
