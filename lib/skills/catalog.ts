@@ -532,11 +532,12 @@ Catalog agent workflow (Catana): upload → extract → analyse → enrich → c
     tools: ["create_document"],
     starter: "Build my 30-day content calendar. Ask me my platforms, how often I can post, and what's coming up first.",
     playbook: `Goal: a realistic 30-day calendar.
-1. Ask platforms, weekly capacity, upcoming dates, and past wins.
-2. Define 3–4 content pillars (e.g., behind the song, performance, personality, fan spotlight).
-3. Calendar table: date, platform, pillar, format, hook, CTA.
-4. Batch-shoot plan: one session → a week of posts.
-5. Call create_document (type "plan"). Offer generate-social-media-content next.`,
+1. Use the requested date range, not a default30days. Use confirmed platforms, weekly capacity and dates; do not infer releases, shows or prior wins. Keep a separate supplied-assets list.
+2. Propose content pillars, clearly ideas rather than artist facts. Do not claim a synth, DAW, mix chain, alternate artwork, footage or behind-the-scenes file exists unless supplied.
+3. Calendar table: exact weekday/date, platform, proposed hook, asset needed, optional CTA. Calculate weekday/date and countdown differences. An unavailable asset must be marked NEW TO CREATE with estimated effort, plus a fallback using only confirmed assets.
+4. Respect zero budget: prefer the artist's existing assets and tools. Do not recommend trials, paid tools, subscription-dependent exports or promise a tool is free without a current verified source. A free-looking trial is not a zero-cost guarantee.
+5. Count actual rows by platform before stating totals; totals must match the table, not a target. Separate proposed posts from published or scheduled posts. If capacity is unknown, offer a small reversible plan and label the effort estimate.
+6. Call create_document (type "plan", skill "create-content-calendar"). Keep it a draft, never claim account scheduling or publication. Offer generate-social-media-content next.`,
   },
   {
     slug: "generate-social-media-content",

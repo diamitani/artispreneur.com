@@ -31,6 +31,14 @@ test('budget skill separates a ceiling from cash and actual payments',()=>{
  assert.match(budget.playbook,/zero-income scenario must be explicitly labeled/);
 });
 
+test('calendar uses confirmed assets and checks real row totals',()=>{
+ const calendar=getSkill('create-content-calendar')!;
+ assert.match(calendar.playbook,/NEW TO CREATE/);
+ assert.match(calendar.playbook,/Count actual rows by platform/);
+ assert.match(calendar.playbook,/free-looking trial is not a zero-cost guarantee/);
+ assert.match(calendar.playbook,/exact weekday\/date/);
+});
+
 test('social scripts do not invent unheard audio or distribution',()=>{
  const skill=getSkill('generate-social-media-content')!;
  assert.match(skill.playbook,/Unless audio was actually provided and inspected/);
