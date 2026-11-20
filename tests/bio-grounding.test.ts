@@ -30,3 +30,10 @@ test('budget skill separates a ceiling from cash and actual payments',()=>{
  assert.match(budget.playbook,/Do not assume zero spent/);
  assert.match(budget.playbook,/zero-income scenario must be explicitly labeled/);
 });
+
+test('social scripts do not invent unheard audio or distribution',()=>{
+ const skill=getSkill('generate-social-media-content')!;
+ assert.match(skill.playbook,/Unless audio was actually provided and inspected/);
+ assert.match(skill.playbook,/A release date is not proof of distribution destinations/);
+ assert.match(skill.playbook,/exact requested count per platform/);
+});
