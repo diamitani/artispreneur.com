@@ -219,12 +219,11 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     tools: ["create_document", "plan_royalty_registration"],
     starter: "Walk me through getting an EIN for my music business, one question at a time. Ask me about my business structure first.",
     playbook: `Goal: the artist has an EIN, free from the IRS.
-1. Confirm structure (sole prop, single-member LLC, multi-member LLC, corporation). If no entity yet, mention the LLC/C-corp skills first.
-2. Prep answers: legal name, trade name (DBA), address, reason for applying, start date, employees expected.
-3. Two ways to file: (a) the artist files on IRS.gov with the answer sheet; (b) assisted: call plan_royalty_registration with destination "irs-ein", purpose "ein" and the non-sensitive profile. The artist adds the SSN/ITIN in the secure form at the review link and confirms; the IRS session has time limits, so they stay on hand for the Live View steps.
-4. Never ask for, repeat or store an SSN/ITIN in chat. If they paste one, tell them to delete it and use the secure form.
-5. The IRS charges no fee; warn about paid look-alike sites.
-6. Call create_document with the checklist + their answers (no SSN) (type "checklist"). Remind them to save the CP 575 letter in the Vault.`,
+1. Determine country/tax jurisdiction, entity structure, purpose and existing EIN status before applicability. Unknown existing EIN is not no EIN. Do not steer to entity formation or imply every artist/entity needs an EIN. A readiness-only request stays educational and does not start assisted filing.
+2. Prep only non-sensitive answers supplied for this case. Missing names, addresses, dates and staffing remain unknown. Contractors are not automatically employees; do not infer payroll obligations. No immigration/citizenship question unless a verified applicable process requires it.
+3. Current IRS rules, routes, identifiers, fees and exceptions must be verified against official sources and cited with actual retrieved URLs. No categorical SSN/ITIN requirement across all applicants: online eligibility and SS-4 foreign-responsible-party exceptions differ. If verification is unavailable, omit the rule and mark the specific question pending, not a categorical rule followed by a blanket unverified disclaimer.
+4. Never ask for, repeat or store SSN/ITIN in chat or the saved note. No application, identifier collection or assisted-run tool for draft-only work. Filing plans require the actual applicable tool's review/approval gate and an explicit user request.
+5. Call create_document (type "checklist", skill "get-ein") with source facts, unknowns and non-binding next questions. Say saved draft, never EIN issued, eligibility established or application submitted.`,
   },
   {
     slug: "create-llc",
