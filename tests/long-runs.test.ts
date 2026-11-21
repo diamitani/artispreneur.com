@@ -23,7 +23,7 @@ test("chat maxDuration matches vercel.json and the shared constant", () => {
 test("step and token caps: sane defaults, env overrides, clamped", () => {
   withEnv({ AGENT_MAX_STEPS: undefined, AGENT_MAX_OUTPUT_TOKENS: undefined, AGENT_MAX_STEPS_FREE: undefined }, () => {
     assert.deepEqual(chatRunLimits("paid"), { maxSteps: 25, maxOutputTokens: 4096 });
-    assert.deepEqual(chatRunLimits("free"), { maxSteps: 10, maxOutputTokens: 1800 });
+    assert.deepEqual(chatRunLimits("free"), { maxSteps: 10, maxOutputTokens: 4096 });
     assert.deepEqual(chatRunLimits("byok"), { maxSteps: 10, maxOutputTokens: 1800 });
   });
   withEnv({ AGENT_MAX_STEPS: "40", AGENT_MAX_OUTPUT_TOKENS: "999999", AGENT_MAX_STEPS_FREE: "nope" }, () => {

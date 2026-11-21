@@ -6,7 +6,7 @@ export function finalAnswerStep(stepNumber: number, maxSteps: number): boolean {
 /** These skills deliver a single document containing their requested sections.
  * A receipt must contain a real persisted item, never just generated text. */
 export function completedSingleDocumentSkill(steps: readonly {toolResults?: readonly {toolName:string;output?:unknown}[]}[]): boolean {
- const skills=new Set(['analyze-social-media-engagement','create-content-calendar','generate-social-media-content','create-split-sheet-agreement']);
+ const skills=new Set(['analyze-social-media-engagement','create-content-calendar','generate-social-media-content','create-split-sheet-agreement','create-brand-logo','write-brand-guidelines','license-music']);
  let selected=false;
  for(const step of steps){
   for(const result of step.toolResults??[]){

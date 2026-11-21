@@ -1,3 +1,4 @@
+import {auditLogoBrief} from "@/lib/agent/logo-claims";
 import {catalogScopeError} from "@/lib/catana/workspace-safety";
 import {bioFactsSchema,buildSourceBoundBio} from "@/lib/agent/bio-completion";
 import { slugify } from "@/lib/epk/epk-builder-engine";
@@ -529,6 +530,11 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opt
           issues,
           next_step: "Correct or honestly relabel the lengths, preserve only confirmed facts, and retry create_document. Never claim a save until the tool returns an item_id.",
         };
+      }
+      if (skill === "create-brand-logo" || /\b(logo|wordmark)\b/i.test(title)) {
+        const issues = auditLogoBrief(content);
+        if (issues.length) return {saved: false, error: "Unsupported brand-brief instructions. Not saved.", issues,
+          next_step: "Remove unsupported instructions, retain the artist's facts and proposed concepts, then retry create_document. Do not claim a save without item_id."};
       }
       const blocked = await gateDeliverable(gate, skill);
       if (blocked) return blocked;
