@@ -43,5 +43,7 @@ export function isBioCompletionRequest(text: string) {
  if (/\b(epk|press kit)\b/i.test(text)) return false;
  // Mentioning a missing bio while requesting profile setup is not a bio request.
  return /\b(?:run|use)\s+create-an-artist-bio\b/i.test(text)
+  || /\buse\s+(?:(?:your|the|an?)\s+)?artist\s+bio\s+(?:writer\s+)?skill\b/i.test(text)
+  || /\bsave\s+(?:all\s+)?(?:four|4)\s+(?:artist\s+)?bio\s+drafts?\b/i.test(text)
   || /\b(?:write|create|draft|make|build|rewrite|finish)\s+(?:(?:me|my|an?|the|our|some|four|4)\s+)*(?:(?:short|long|artist|spotify|press)\s+)*bios?\b/i.test(text);
 }

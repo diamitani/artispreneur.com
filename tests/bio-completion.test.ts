@@ -57,7 +57,7 @@ test('bio shortcut requires a bio-writing request and respects explicit other sk
   'Run create-an-epk and write my bio',
   'Artist bio assets are missing, create a checklist',
  ]) assert.equal(isBioCompletionRequest(request),false,request);
- for(const request of ['Run create-an-artist-bio for Vale Circuit','Write my artist bio','Draft four short bios','Rewrite my Spotify bio']) assert.equal(isBioCompletionRequest(request),true,request);
+ for(const request of ['Run create-an-artist-bio for Vale Circuit','Write my artist bio','Draft four short bios','Rewrite my Spotify bio','Use your artist bio skill and save all four bio drafts','Save all four bio drafts for Cedar Vale']) assert.equal(isBioCompletionRequest(request),true,request);
  const route=readFileSync('app/api/chat/route.ts','utf8');
  assert.match(route,/!skillSlug \|\| skillSlug === "create-an-artist-bio"/);
 });
