@@ -49,7 +49,7 @@ export const IRS_EIN_INFO_URL =
 
 export const PARTNERS: Partner[] = [
   // ── EIN ──
-  { id: "irs-ein", name: "IRS.gov EIN application", step: "ein", url: IRS_EIN_URL, blurb: "The only official place to get an EIN. Free, about 15 minutes.", kind: "free" },
+  { id: "irs-ein", name: "IRS.gov EIN application", step: "ein", url: IRS_EIN_URL, blurb: "Review the official IRS application route and current requirements before beginning.", kind: "free" },
   { id: "irs-ein-info", name: "IRS EIN information page", step: "ein", url: IRS_EIN_INFO_URL, blurb: "Hours, rules and other ways to apply (phone, fax, mail).", kind: "free" },
 
   // ── Entity (optional) ──
