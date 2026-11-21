@@ -19,6 +19,7 @@ test('bounded draft routing preserves explicit selected skill and full-design di
  assert.equal(boundedDraftKind('Save compact Brand Logo brief','license-music'),null);
  assert.equal(boundedDraftKind('Help me create my brand logo; ask me about my sound'),null);
  assert.equal(boundedDraftKind('Do not save a compact Brand Logo brief'),null);
+ assert.equal(boundedDraftKind('Save a compact Brand Logo brief containing only this exact text'),null);
  assert.equal(boundedDraftKind('Save compact Brand Logo brief '+ 'x'.repeat(12000)),null);
 });
 test('bounded source receipts do not infer biography, rights, prices, rendered readability or software steps',()=>{
