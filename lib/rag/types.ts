@@ -23,6 +23,10 @@ export interface RagChunk {
   sourceUrl: string;
   /** ISO date when the source was last updated / exported. */
   lastUpdated: string;
+  /** Body hash identifies source changes; not an approval or freshness check. */
+  sourceVersion?: string;
+  sourceVerifiedAt?: string | null;
+  provenance?: string;
   /** Plain text body used for retrieval + prompt context. */
   text: string;
   /** Optional search keywords (boosted in keyword retrieval). */
