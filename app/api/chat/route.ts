@@ -13,7 +13,8 @@ import { propagateAttributes } from "@langfuse/tracing";
 import { flushLangfuse } from "@/lib/observability/langfuse";
 import { getUserKey } from "@/lib/ai/user-key";
 import { userModel, userModelId, paidModel, providerError } from "@/lib/ai/provider";
-import { streamText, stepCountIs } from "ai";
+import { streamText, stepCountIs, createUIMessageStreamResponse } from "ai";
+import { EMPTY_REPLY_NOTICE, withEmptyReplyNotice } from "@/lib/agent/empty-reply";
 import {
   DIRECTORY_TOOL_NAME,
   DOCUMENT_TOOL_NAME,
@@ -845,7 +846,11 @@ The requested single-document skill has a real saved item receipt. Reply briefly
       },
       // Fired when the stream finishes; the AI SDK awaits this before closing
       // the response, so the rows land reliably.
-      onEnd: async ({ usage, steps }) => {
+      onEnd: async ({ usage, steps, finishReason }) => {
+        const answered = (steps ?? []).some((st) => Boolean(st.text?.trim()) || (st.toolCalls?.length ?? 0) > 0);
+        const hasReplyText = (steps ?? []).some(st => Boolean(st.text?.trim()));
+        if (!hasReplyText && freeRoute) invalidateFreePoolRoute(freeRoute.modelId);
+        console.log(JSON.stringify({ event: "chat_output_state", answered, hasReplyText, finishReason, outputTokens: safeTokens(usage?.outputTokens) }));
         console.log(JSON.stringify({ event: "chat_finish_timing", totalMs: Date.now() - requestStarted, streamMs: Date.now() - streamStarted, calls: modelCalls, steps: steps.length }));
         const tokensIn = safeTokens(usage?.inputTokens);
         const tokensOut = safeTokens(usage?.outputTokens);
@@ -856,7 +861,7 @@ The requested single-document skill has a real saved item receipt. Reply briefly
           userId: user.id,
           tokensIn,
           tokensOut,
-          status: "complete",
+          status: streamFailed || !hasReplyText ? "failed" : "complete",
           inputSummary: {
             messageCount: messages.length,
             stepCount: Array.isArray(steps) ? steps.length : 0,
@@ -874,7 +879,6 @@ The requested single-document skill has a real saved item receipt. Reply briefly
         const actual = knownUsageTotal(streamFailed, usage);
         if (actual !== undefined) await settle(actual);
         // Only answered messages count toward the free allowance.
-        const answered = (steps ?? []).some((st) => Boolean(st.text?.trim()) || (st.toolCalls?.length ?? 0) > 0);
         if (streamFailed || !answered) await refundMessage();
         // Flush Langfuse spans here: the AI SDK awaits onEnd before closing
         // the response, so traces land reliably on serverless (Next 14 has no
@@ -885,7 +889,7 @@ The requested single-document skill has a real saved item receipt. Reply briefly
             .map((s) => s.text?.trim())
             .filter(Boolean)
             .join("\n\n");
-          await recordAssistantTurn(desk.sb, user.id, desk.conversationId, text).catch((e) =>
+          await recordAssistantTurn(desk.sb, user.id, desk.conversationId, !hasReplyText && !streamFailed ? EMPTY_REPLY_NOTICE : text).catch((e) =>
             console.error("[api/chat] save reply:", e instanceof Error ? e.message : e),
           );
         }
@@ -905,13 +909,13 @@ The requested single-document skill has a real saved item receipt. Reply briefly
           },
           streamOnce,
         );
-    return result.toUIMessageStreamResponse({ headers: convHeaders, onError: error => {
+    return createUIMessageStreamResponse({ headers: convHeaders, stream: result.toUIMessageStream({ onError: error => {
       streamFailed = true;
       // Best effort: settle whatever already ran. settle() is idempotent with onEnd.
       void settle(generationIds.length ? 1 : 0);
       void refundMessage();
       return onOwnKey ? providerError(error).message : freeRoute ? "The free model could not answer just now. Your message was not counted, try again in a moment." : "AI request failed. Try again later.";
-    } });
+    } }).pipeThrough(withEmptyReplyNotice()) });
   } catch (err) {
     const safe = onOwnKey ? providerError(err) : { status: 502, message: "AI request failed. Try again later." };
     const message = safe.message;

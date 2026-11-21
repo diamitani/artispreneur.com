@@ -22,9 +22,11 @@ export function buildSourceBoundBio(facts:BioFacts, userSource:string){
  const missing=Object.entries(facts).filter(([,v])=>v&&!norm(userSource).includes(norm(v))).map(([k])=>k);
  if(missing.length)return {error:`These fields are not present in the artist's supplied text: ${missing.join(', ')}. Omit unsupported fields or ask for confirmation.`,content:null};
  const name=facts.artistName;
- const intro=`${name}${facts.roles?` is a ${facts.roles}`:''}${facts.city?` based in ${facts.city}`:''}${facts.genre?`, making ${facts.genre}`:''}.`;
+ const role=facts.roles;
+ const article=role&&/^[aeiou]/i.test(role)?'an':'a';
+ const intro=`${name}${role?` is ${article} ${role}`:''}${facts.city?` based in ${facts.city}`:''}${facts.genre&&!norm(role??'').includes(norm(facts.genre))?`, making ${facts.genre}`:''}.`;
  const origin=facts.startedYear?`${name} began composing in ${facts.startedYear}.`:'';
- const release=facts.releaseTitle?`${facts.releaseDescription?`The ${facts.releaseDescription}`:'The release'} "${facts.releaseTitle}"${facts.releaseYear?` was released in ${facts.releaseYear}`:''}.`:'';
+ const release=facts.releaseTitle?`${name}'s ${facts.releaseDescription||'release'} is "${facts.releaseTitle}"${facts.releaseYear?`, released in ${facts.releaseYear}`:''}.`:'';
  const details=facts.releaseDetails?`Release detail: ${facts.releaseDetails}.`:'';
  const story=facts.story?`The artist describes the through-line as "${facts.story}".`:'';
  const taglineCandidate=[name,facts.genre?`makes ${facts.genre}`:'',facts.city?`in ${facts.city}`:''].filter(Boolean).join(' ')+'.';
@@ -43,5 +45,7 @@ export function isBioCompletionRequest(text: string) {
  if (/\b(epk|press kit)\b/i.test(text)) return false;
  // Mentioning a missing bio while requesting profile setup is not a bio request.
  return /\b(?:run|use)\s+create-an-artist-bio\b/i.test(text)
+  || /\buse\s+(?:(?:your|the|an?)\s+)?artist\s+bio\s+(?:writer\s+)?skill\b/i.test(text)
+  || /\bsave\s+(?:all\s+)?(?:four|4)\s+(?:artist\s+)?bio\s+drafts?\b/i.test(text)
   || /\b(?:write|create|draft|make|build|rewrite|finish)\s+(?:(?:me|my|an?|the|our|some|four|4)\s+)*(?:(?:short|long|artist|spotify|press)\s+)*bios?\b/i.test(text);
 }
