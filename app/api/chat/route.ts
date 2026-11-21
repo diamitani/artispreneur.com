@@ -1,3 +1,5 @@
+import {catalogReadFile,sourceBoundCatalogRead} from "@/lib/catana/source-bound-read";
+import {buildEinChecklist,isEinChecklistRequest} from "@/lib/agent/ein-checklist";
 import {isBioCompletionRequest} from "@/lib/agent/bio-completion";
 import { loadReviewedWebsiteContext } from "@/lib/onboarding/website-context";
 import { restrictedGemini, RESTRICTED_GEMINI_SYSTEM } from "@/lib/ai/byok-consent";
@@ -13,7 +15,7 @@ import { propagateAttributes } from "@langfuse/tracing";
 import { flushLangfuse } from "@/lib/observability/langfuse";
 import { getUserKey } from "@/lib/ai/user-key";
 import { userModel, userModelId, paidModel, providerError } from "@/lib/ai/provider";
-import { streamText, stepCountIs, createUIMessageStreamResponse } from "ai";
+import { streamText, stepCountIs, createUIMessageStreamResponse, createUIMessageStream } from "ai";
 import { EMPTY_REPLY_NOTICE, withEmptyReplyNotice } from "@/lib/agent/empty-reply";
 import {
   DIRECTORY_TOOL_NAME,
@@ -572,6 +574,39 @@ export async function POST(req: NextRequest) {
   const convHeaders: Record<string, string> = desk?.conversationId
     ? { "x-conversation-id": desk.conversationId }
     : {};
+
+  if (!restrictedByok && isEinChecklistRequest(lastUserText, skillSlug)) {
+    try {
+      const draft = await buildEinChecklist();
+      const doc = createDocumentTool(desk ?? undefined, skillGate ?? undefined, {costFree:true});
+      const receipt = await doc.execute!({type:"doc",title:draft.title,content:draft.content,skill:"get-ein",format:"markdown"},{toolCallId:"ein-readiness",messages:[],context:{}});
+      const saved = receipt && typeof receipt === "object" && "item_id" in receipt && Boolean(receipt.item_id);
+      await settle(0);
+      if (!saved) await refundMessage();
+      const text = saved ? "Saved your private EIN readiness checklist. It separates EIN preparation from worker classification, labels the current IRS source checks, and leaves unconfirmed facts open. No application or submission was made." : "The EIN checklist could not be saved. Nothing was submitted. Please try again.";
+      if (desk?.conversationId) await recordAssistantTurn(desk.sb,user.id,desk.conversationId,text);
+      return createUIMessageStreamResponse({headers:convHeaders,stream:createUIMessageStream({execute:({writer})=>{
+        writer.write({type:"start"});
+        if (saved) {writer.write({type:"tool-input-available",toolCallId:"ein-readiness",toolName:DOCUMENT_TOOL_NAME,input:{title:draft.title}});writer.write({type:"tool-output-available",toolCallId:"ein-readiness",output:receipt});}
+        writer.write({type:"text-start",id:"ein-reply"});writer.write({type:"text-delta",id:"ein-reply",delta:text});writer.write({type:"text-end",id:"ein-reply"});writer.write({type:"finish"});
+      }})});
+    } catch {
+      await settle(0); await refundMessage();
+      return NextResponse.json({error:"The EIN checklist could not be completed. Nothing was filed or submitted."},{status:502,headers:convHeaders});
+    }
+  }
+
+  const catalogFile = catalogReadFile(lastUserText);
+  if (!restrictedByok && catalogFile && skillGate?.sb) {
+    const receipt = await createCatalogueExportTool(skillGate).execute!({format:"json"},{toolCallId:"catalog-evidence",messages:[],context:{}}) as {records?:Record<string,unknown>[];error?:string;records_truncated?:boolean};
+    const text = receipt.error ? `Catalog read unavailable: ${receipt.error}. Nothing was changed.` : sourceBoundCatalogRead(receipt.records??[],catalogFile)+(receipt.records_truncated?"\n\nOnly the latest 50 owned records were searched. Select an exact track ID for older records.":"");
+    await settle(0);
+    if (receipt.error) await refundMessage();
+    if (desk?.conversationId) await recordAssistantTurn(desk.sb,user.id,desk.conversationId,text);
+    return createUIMessageStreamResponse({headers:convHeaders,stream:createUIMessageStream({execute:({writer})=>{
+      writer.write({type:"start"});writer.write({type:"text-start",id:"catalog-reply"});writer.write({type:"text-delta",id:"catalog-reply",delta:text});writer.write({type:"text-end",id:"catalog-reply"});writer.write({type:"finish"});
+    }})});
+  }
 
   const apiKey = process.env.AI_GATEWAY_API_KEY;
 

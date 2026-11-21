@@ -2,6 +2,9 @@ import test,{mock} from "node:test";
 import assert from "node:assert/strict";
 let signed=true,empty=false;const inserted:any[]=[];
 const sb={from(){const q:any={insert(row:any){inserted.push(row);return q},select(){return q},async single(){return {data:empty?null:{id:"qa",...inserted.at(-1)},error:null}}};return q}};
+// Model a successful owner-scoped legacy workspace read, not a guard bypass.
+const originalFrom=sb.from.bind(sb);
+sb.from=((table:string)=>table==="project_workspaces"?{select:()=>({eq:()=>({maybeSingle:async()=>({data:null,error:null})})})}:originalFrom(table)) as typeof sb.from;
 mock.module("../lib/supabase/server.ts",{namedExports:{createServiceClient:()=>sb,getRequestUser:async()=>signed?{id:"qa"}:null,isSupabaseConfigured:()=>true}});
 mock.module("../lib/catana/storage.ts",{namedExports:{getUserStorageQuota:async()=>({})}});
 const {POST}=await import("../app/api/catalog/route.ts");

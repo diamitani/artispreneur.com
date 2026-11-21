@@ -1,3 +1,4 @@
+import {catalogScopeError} from "@/lib/catana/workspace-safety";
 import { NextResponse } from "next/server";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { hasTierAtLeast } from "@/lib/entitlements";
@@ -13,6 +14,8 @@ export async function GET() {
   const user = await getRequestUser();
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   const sb = createServiceClient();
+  const scopeError=await catalogScopeError(sb,user.id);
+  if(scopeError)return NextResponse.json(scopeError,{status:scopeError.status});
   const [works, bridge] = await Promise.all([loadSpineWorks(sb, user.id), loadProfileBridge(sb, user.id)]);
   return NextResponse.json({ works, completeness: bridge.completeness, artistKind: bridge.artistKind, musicSubtypes: bridge.musicSubtypes, available: true });
 }
@@ -22,6 +25,8 @@ export async function POST(req: Request) {
   const user = await getRequestUser();
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   const sb = createServiceClient();
+  const scopeError=await catalogScopeError(sb,user.id);
+  if(scopeError)return NextResponse.json(scopeError,{status:scopeError.status});
   if (!(await hasTierAtLeast(sb, user.id, "all_access"))) {
     return NextResponse.json({ error: "All-Access is required for spine writes." }, { status: 403 });
   }

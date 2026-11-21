@@ -1,3 +1,4 @@
+import {catalogScopeError} from "./workspace-safety";
 import crypto from "crypto";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { extractCatalogMetadata, toParsedAudioMetadata } from "./metadata-pipeline";
@@ -172,6 +173,8 @@ export async function ingestCatalogueFileByUrl(
   }
 
   // 2. Hash & MIME detection
+  const scopeError = await catalogScopeError(sb,userId);
+  if (scopeError) throw new IngestInputError(scopeError.error);
   const sha256 = crypto.createHash("sha256").update(buffer).digest("hex");
   const urlParts = input.file_url.split("/");
   const rawFileName = decodeURIComponent(urlParts[urlParts.length - 1].split("?")[0] || "track.mp3");
@@ -293,6 +296,7 @@ export async function ingestCatalogueFileByUrl(
           channels: extracted.channels,
           source_file_url: input.file_url,
           source_hash: sha256,
+          hash_scope: "full-file-sha256",
           storage_bucket: bucketName,
           storage_path: storagePath,
           mime_type: mimeType,

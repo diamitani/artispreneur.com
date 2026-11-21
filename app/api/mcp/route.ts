@@ -1,3 +1,4 @@
+import {catalogScopeError} from "@/lib/catana/workspace-safety";
 import { NextRequest, NextResponse } from "next/server";
 import { ARTISPRENEUR_MCP_MANIFEST, ARTISPRENEUR_MCP_TOOLS } from "@/lib/mcp/registry";
 import { searchDirectory } from "@/lib/directory";
@@ -51,6 +52,8 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Authenticated user session required for catalog lookups." }, { status: 401 });
       }
       const sb = createServiceClient();
+  const scopeError=await catalogScopeError(sb,user.id);
+  if(scopeError)return NextResponse.json(scopeError,{status:scopeError.status});
       let query = sb.from("catalog_tracks").select("id, title, isrc, duration_seconds, musical_key, bpm, primary_genre, status").eq("user_id", user.id);
       if (args.trackTitle) {
         query = query.ilike("title", `%${args.trackTitle}%`);

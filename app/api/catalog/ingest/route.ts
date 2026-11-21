@@ -1,3 +1,4 @@
+import {catalogScopeError} from "@/lib/catana/workspace-safety";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -84,6 +85,8 @@ export async function POST(req: NextRequest) {
 
   try {
     const sb = createServiceClient();
+  const scopeError = await catalogScopeError(sb,user.id);
+  if (scopeError) return NextResponse.json({error:scopeError.error,code:scopeError.code},{status:scopeError.status});
     const result = await ingestCatalogueFileByUrl(sb, user.id, parsed.data as CatalogueIngestInput);
     return NextResponse.json(result, { status: 201 });
   } catch (err) {

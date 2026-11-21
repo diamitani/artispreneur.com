@@ -1,3 +1,4 @@
+import {catalogScopeError} from "@/lib/catana/workspace-safety";
 import {bioFactsSchema,buildSourceBoundBio} from "@/lib/agent/bio-completion";
 import { slugify } from "@/lib/epk/epk-builder-engine";
 /**
@@ -1165,6 +1166,8 @@ export function createCatalogueExportTool(gate?: SkillGate) {
       }
 
       try {
+        const scopeError = await catalogScopeError(gate.sb,gate.userId);
+        if (scopeError) return scopeError;
         const { data: tracks, error } = await gate.sb
           .from("catalog_tracks")
           .select("*")
@@ -1184,6 +1187,7 @@ export function createCatalogueExportTool(gate?: SkillGate) {
             download_url: "/api/catalog/export?format=json",
             download_scope: "Full owned catalogue, not just the selected record.",
             summary: "Read saved catalogue records. Analysis is indicative; missing rights/identifiers remain unknown. No upload, registry check or metadata update occurred.",
+            evidence_limits: "Matching size, duration, title or PCM estimates are NOT a file fingerprint. Only a recorded full-file SHA-256 match proves identical bytes, never authorship or rights. Never suggest 100% ownership or composition N/A without supplied rights evidence. Missing rights and splits stay unknown even for a test tone. Old saved analysis can be stale and does not prove the current analyzer was run.",
           };
         }
         const { generateCatalogueCsv, estimateTrackValuation } = await import("@/lib/catana/export-spreadsheet");

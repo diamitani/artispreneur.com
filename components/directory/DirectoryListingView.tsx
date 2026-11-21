@@ -1,3 +1,4 @@
+import {directoryIdentitySafe} from "@/lib/directory-identity";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -26,13 +27,14 @@ export async function DirectoryListingView({ id, basePath = "/directory" }: { id
   const paid = Boolean(user);
   const table = paid ? FULL_TABLE : PUBLIC_TABLE;
 
-  const { data: listing, error } = await sb
+  const { data: rawListing, error } = await sb
     .from(table)
     .select("*")
     .eq("id", id)
     .single();
 
-  if (error || !listing) notFound();
+  if (error || !rawListing) notFound();
+  const listing=directoryIdentitySafe(rawListing);
 
   const location = [listing.city, listing.state].filter(Boolean).join(", ");
   const websiteUrl = normalizeUrl(listing.url);

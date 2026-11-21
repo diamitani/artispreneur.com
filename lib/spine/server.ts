@@ -1,3 +1,4 @@
+import {catalogScopeError} from "@/lib/catana/workspace-safety";
 /**
  * WS9 spine server access. Fail graceful everywhere: when Supabase is not
  * configured or migrations 036 to 039 are not applied yet, reads return
@@ -28,6 +29,7 @@ async function safeRows<T>(q: PromiseLike<{ data: unknown; error: unknown }>): P
 }
 
 export async function loadSpineWorks(sb: SupabaseClient, userId: string): Promise<SpineWork[]> {
+  if(await catalogScopeError(sb,userId))return [];
   const [tracks, splits, regs] = await Promise.all([
     safeRows<Record<string, unknown>>(
       sb.from("catalog_tracks").select("id,user_id,title,isrc,iswc,upc,status,metadata,completeness_score,release_date").eq("user_id", userId).limit(500),

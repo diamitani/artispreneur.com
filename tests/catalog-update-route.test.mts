@@ -4,6 +4,9 @@ import {NextRequest} from "next/server";
 let owner="qa",signedIn=true,writeError=false,emptyWrite=false;let writes:any[]=[];let scopes:any[]=[];
 const track={id:"d015e0d9-18f7-562f-ac2f-4c39ee548dfc",get user_id(){return owner},title:"QA",audio_file_url:null,metadata:{artist:"QA Artist",source:{kind:"test"},ai_evaluation:{sync_suitability:1}},status:"draft"};
 const sb={from(table:string){let update:any;const q:any={select(){return q},eq(k:string,v:unknown){scopes.push([table,k,v]);return q},update(value:any){update=value;writes.push(value);return q},async single(){return update?{data:emptyWrite?null:{...track,...update},error:writeError?{message:"not saved"}:null}:{data:track,error:null}}};return q}};
+// Model a successful owner-scoped legacy workspace read, not a guard bypass.
+const originalFrom=sb.from.bind(sb);
+sb.from=((table:string)=>table==="project_workspaces"?{select:()=>({eq:()=>({maybeSingle:async()=>({data:null,error:null})})})}:originalFrom(table)) as typeof sb.from;
 mock.module("../lib/supabase/server.ts",{namedExports:{createServiceClient:()=>sb,getRequestUser:async()=>signedIn?{id:"qa"}:null,isSupabaseConfigured:()=>true}});
 mock.module("../lib/catana/storage.ts",{namedExports:{adjustUserStorageUsed:async()=>0,CATALOG_AUDIO_BUCKET:"test"}});
 const {PATCH}=await import("../app/api/catalog/[id]/route.ts");
