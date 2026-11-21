@@ -46,3 +46,11 @@ for (const [slug, rules] of cases) {
     for (const rule of rules) assert.match(skill.playbook, rule);
   });
 }
+
+
+test("EIN card does not advertise an unregistered filing runner or tax-ID collector",()=>{
+ const skill=getSkill("get-ein")!;
+ assert.deepEqual(skill.tools,["create_document"]);
+ assert.doesNotMatch(skill.deliverables.join(" "),/runner|assisted filing|every IRS question/);
+ assert.match(skill.playbook,/No assisted filing or tax-ID collection tool is available/);
+});
