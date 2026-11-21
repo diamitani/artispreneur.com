@@ -27,7 +27,7 @@ function useIsWide() {
   return wide;
 }
 
-export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId: string; initialSkill?: string | null }) {
+export default function DeskWorkspace({ deskId, initialSkill = null, initialItem = null }: { deskId: string; initialSkill?: string | null; initialItem?: string | null }) {
   const { data, setData, error, refresh } = useDeskDetail(deskId);
   const wide = useIsWide();
   const [view, setView] = useState<View>("canvas");
@@ -38,6 +38,18 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
   const [portabilityOpen, setPortabilityOpen] = useState(false);
   const [audience, setAudience] = useState<"artist" | "label">("artist");
   const nonce = useRef(0);
+  const openedInitialItem = useRef(false);
+  useEffect(() => {
+    if (!data || !initialItem || openedInitialItem.current) return;
+    openedInitialItem.current = true;
+    // The server has already filtered this list by desk and owner. Never
+    // fetch or display an arbitrary ID from a query string as an owned item.
+    if (data.items.some(item => item.id === initialItem)) {
+      setEditingId(initialItem);
+      setView("library");
+    }
+  }, [data, initialItem]);
+
 
   // "chat" is a tab only on narrow screens; on wide screens chat is a side panel.
   const effectiveView: View = wide && view === "chat" ? "canvas" : view;
@@ -172,6 +184,7 @@ export default function DeskWorkspace({ deskId, initialSkill = null }: { deskId:
         </div>
         {audience === "label" && <span className="text-ink-soft">Supply the artist and release brief in chat. Drafts need review; nothing is sent automatically.</span>}
       </div>
+      {initialItem && data && !data.items.some(item => item.id === initialItem) && <p role="status" className="px-4 py-2 text-sm text-ink-soft">The requested saved output is not available in this team's loaded library. No other output was opened.</p>}
       {/* Desk header */}
       <header className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line bg-bg px-4 py-3 sm:px-5">
         <Link
