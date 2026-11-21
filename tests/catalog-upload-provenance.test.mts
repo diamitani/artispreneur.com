@@ -3,7 +3,7 @@ import test,{mock} from "node:test";
 import assert from "node:assert/strict";
 mock.module("server-only",{namedExports:{}});
 mock.module("../lib/catana/typesafe.ts",{namedExports:{evaluateCatanaTrack:async()=>({completenessScorePercent:25,completenessTier:"Draft",recommendations:[],isMock:false})}});
-mock.module("../lib/catana/storage.ts",{namedExports:{adjustUserStorageUsed:async()=>100}});
+mock.module("../lib/catana/storage.ts",{namedExports:{adjustUserStorageUsed:async()=>100,formatBytes:(n:number)=>`${n} bytes`}});
 const {finalizeCatalogUpload}=await import("../lib/catana/finalize-upload");
 import {makeWav} from "./helpers/wav-fixtures";
 import {fakeSupabase} from "./helpers/fake-supabase";
@@ -15,6 +15,7 @@ test("upload form overrides retain artist provenance and remove stale missing fi
  assert.equal(row.metadata.extraction.sources.title,"artist");assert.equal(row.metadata.extraction.sources.artist,"artist");assert.equal(row.metadata.extraction.sources.isrc,"artist");
  assert.equal(row.metadata.extraction.missing.includes("artist"),false);assert.equal(row.metadata.extraction.missing.includes("ISRC"),false);
  assert.equal(row.metadata.rights.status,"unverified");assert.equal(row.sync_ready,false);
+ if(result.ok){assert.equal(result.storage.formattedUsed,"100 bytes");assert.equal(result.storage.formattedRemaining,"999899 bytes");assert.equal(result.storage.percentUsed,0);assert.equal(result.storage.isOverLimit,false);}
  if(result.ok)assert.doesNotMatch(result.extraction.nextFixes.join(" "),/primary artist|Get the ISRC/);
 });
 
