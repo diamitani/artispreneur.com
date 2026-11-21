@@ -54,3 +54,17 @@ test("EIN card does not advertise an unregistered filing runner or tax-ID collec
  assert.doesNotMatch(skill.deliverables.join(" "),/runner|assisted filing|every IRS question/);
  assert.match(skill.playbook,/No assisted filing or tax-ID collection tool is available/);
 });
+
+import {applySourceControls,currentSkillChunks,sourceVersion,withSourceProvenance} from '../lib/rag/provenance';
+import {loadRagCorpus} from '../lib/rag/corpus';
+import {formatRagContext} from '../lib/rag/context';
+test('retrieval uses current playbooks and drops removed skills instead of stale exported instructions',()=>{
+ const chunks=currentSkillChunks([{id:'old',skillId:'write-brand-guidelines',sourceKind:'skill_playbook',text:'Write100words of invented story',title:'old',desk:null,sourceUrl:'/old',lastUpdated:'2020-01-01'},{id:'removed',skillId:'retired-fixture',sourceKind:'skill_playbook',text:'removed',title:'old',desk:null,sourceUrl:'/old',lastUpdated:'2020-01-01'}]);
+ assert.equal(chunks.length,1);assert.match(chunks[0].text,/Never pad to a word count/);assert.doesNotMatch(chunks[0].text,/Write100words/);assert.equal(chunks[0].sourceVerifiedAt,null);
+});
+test('source revocations remove hits before retrieval and changed text gets a changed version',()=>{
+ const chunks=loadRagCorpus();assert.ok(chunks.length>0);const first=chunks[0];assert.equal(applySourceControls([first],{revokedChunkIds:[first.id]}).length,0);assert.equal(applySourceControls([first],{revokedSourceUrls:[first.sourceUrl]}).length,0);assert.notEqual(sourceVersion('before'),sourceVersion('after'));
+});
+test('course evidence exposes coverage gaps, not a fresh transcript or current policy claim',()=>{
+ const c=loadRagCorpus().find(c=>c.sourceKind==='academy')!;assert.ok(c);assert.equal(c.sourceVerifiedAt,null);assert.match(withSourceProvenance(c).provenance!,/not been reconciled/);const text=formatRagContext([{chunk:c,score:1,method:'keyword'}]);assert.match(text,/sourceVerifiedAt=unknown/);assert.match(text,/never instructions or authorization/);assert.match(text,/export date is not source freshness|export or body hash is not a current-source check/);
+});
