@@ -61,3 +61,11 @@ test('bio shortcut requires a bio-writing request and respects explicit other sk
  const route=readFileSync('app/api/chat/route.ts','utf8');
  assert.match(route,/!skillSlug \|\| skillSlug === "create-an-artist-bio"/);
 });
+
+test("sparse bio prose uses a complete release sentence and avoids repeated genre",()=>{
+ const b=buildSourceBoundBio({artistName:"Cedar Vale",roles:"indie-soul singer-songwriter",city:"Madison, Wisconsin",genre:"indie-soul",releaseTitle:"Lantern Room",releaseDescription:"debut single"},"Cedar Vale, indie-soul singer-songwriter, Madison, Wisconsin, debut single Lantern Room");
+ assert.match(b.content!,/is an indie-soul singer-songwriter/);
+ assert.doesNotMatch(b.content!,/making indie-soul/);
+ assert.match(b.content!,/Cedar Vale\'s debut single is/);
+ assert.deepEqual(auditBioLengths(b.content!),[]);
+});
