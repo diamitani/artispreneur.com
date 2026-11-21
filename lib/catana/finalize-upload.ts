@@ -10,7 +10,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ParsedAudioMetadata } from "@/lib/catana/audio-parser";
 import { extractCatalogMetadata, toParsedAudioMetadata, type CatalogMetadataResult } from "@/lib/catana/metadata-pipeline";
 import { evaluateCatanaTrack } from "@/lib/catana/typesafe";
-import { adjustUserStorageUsed, type StorageQuotaInfo } from "@/lib/catana/storage";
+import { adjustUserStorageUsed, formatBytes, type StorageQuotaInfo } from "@/lib/catana/storage";
 import { safeUploadFileName } from "@/lib/catana/upload-flow";
 
 export interface FinalizeUploadInput {
@@ -182,6 +182,10 @@ export async function finalizeCatalogUpload(input: FinalizeUploadInput): Promise
     ...quota,
     usedBytes: updatedUsed,
     remainingBytes: Math.max(0, quota.limitBytes - updatedUsed),
+    formattedUsed: formatBytes(updatedUsed),
+    formattedRemaining: formatBytes(Math.max(0, quota.limitBytes - updatedUsed)),
+    percentUsed: Math.min(100, Math.round((updatedUsed / quota.limitBytes) * 100)),
+    isOverLimit: updatedUsed >= quota.limitBytes,
   };
 
   return {

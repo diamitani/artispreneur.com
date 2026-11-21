@@ -1,5 +1,6 @@
 import {catalogScopeError} from "./workspace-safety";
 import crypto from "crypto";
+import {digestTrackId} from "./read-digest";
 import { SupabaseClient } from "@supabase/supabase-js";
 import { extractCatalogMetadata, toParsedAudioMetadata } from "./metadata-pipeline";
 import { evaluateCatanaTrack, CatanaTrackEvaluationResult } from "./typesafe";
@@ -128,6 +129,22 @@ export class IngestInputError extends Error {
   }
 }
 
+/** A byte match reuses the saved record. New context never rewrites artist metadata. */
+function duplicateIngestResult(jobId: string, track: Record<string, any>, sha256: string, mimeType: string): CatalogueIngestResult {
+  const metadata = track.metadata ?? {};
+  const field = (value: unknown) => ({value: value ?? null, source_type: "saved_record", confidence: 0, verification_status: "unverified"});
+  return {
+    job_id: jobId, status: "needs_review", track,
+    asset: {sha256, mime_type: mimeType, file_size_bytes: Number(track.audio_file_size) || 0,
+      duration_ms: (Number(track.duration_seconds) || 0) * 1000,
+      sample_rate_hz: metadata.sample_rate ?? 0, bit_depth: metadata.bit_depth ?? 0, channels: metadata.channels ?? 0,
+      download_url: `/api/catalog/audio/${track.id}?stream=1`},
+    extracted_metadata: {title: field(track.title), artist: field(metadata.artist), bpm: field(track.bpm), musical_key: field(track.musical_key), isrc: field(track.isrc)},
+    catalogue_match: {match_status: "matched", track_id: String(track.id), confidence: 1},
+    data_quality_issues: [{code: "IDENTICAL_AUDIO", severity: "info", field: "sha256", message: "Identical full-file SHA-256 already registered. Existing metadata was not changed. Byte identity does not verify ownership."}],
+  };
+}
+
 export async function ingestCatalogueFileByUrl(
   sb: SupabaseClient,
   userId: string,
@@ -159,7 +176,7 @@ export async function ingestCatalogueFileByUrl(
     throw new IngestInputError("Invalid or blocked source URL. Only public HTTPS file URLs are allowed.");
   }
 
-  if (response.status < 200 || response.status >= 300) {
+  if (response.status !== 200) {
     throw new IngestInputError(`Failed to fetch source file (HTTP ${response.status}).`);
   }
 
@@ -168,6 +185,10 @@ export async function ingestCatalogueFileByUrl(
     (Array.isArray(contentType) ? contentType[0] : contentType)?.split(";")[0]?.trim() || "audio/mpeg";
   const buffer = response.body;
 
+  const declaredSize = response.headers["content-length"];
+  if (declaredSize !== undefined && (!/^\d+$/.test(String(declaredSize)) || Number(declaredSize) !== buffer.length)) {
+    throw new IngestInputError("Incomplete source file response. Nothing registered.");
+  }
   if (buffer.length === 0) {
     throw new Error("Downloaded file buffer is empty (0 bytes).");
   }
@@ -184,6 +205,10 @@ export async function ingestCatalogueFileByUrl(
   if (!extraction.container) {
     throw new IngestInputError("This URL did not return supported audio. Use the master audio file, not a streaming-service page or metadata link.");
   }
+  const canonicalId = digestTrackId(userId, sha256);
+  const {data: existing, error: lookupError} = await sb.from("catalog_tracks").select("*").eq("user_id", userId).eq("id", canonicalId).maybeSingle();
+  if (lookupError) throw new Error("Could not check for an existing upload. Nothing registered.");
+  if (existing) return duplicateIngestResult(jobId, existing, sha256, mimeType);
   // Check user storage quota
   const quota = await getUserStorageQuota(sb, userId);
   if (quota.usedBytes + buffer.length > quota.limitBytes) {
@@ -250,7 +275,7 @@ export async function ingestCatalogueFileByUrl(
   if (!input.options?.dry_run) {
     const bucketName = await ensureAudioBucket(sb);
     const cleanName = safeFileName(rawFileName);
-    storagePath = `${userId}/${Date.now()}-${cleanName}`;
+    storagePath = `${userId}/${Date.now()}-${crypto.randomBytes(6).toString("hex")}-${cleanName}`;
 
     // Upload to audio storage vault
     const { error: uploadError } = await sb.storage.from(bucketName).upload(storagePath, buffer, {
@@ -266,6 +291,7 @@ export async function ingestCatalogueFileByUrl(
     const { data: trackData, error: insertError } = await sb
       .from("catalog_tracks")
       .insert({
+        id: canonicalId,
         user_id: userId,
         title,
         isrc,
@@ -315,6 +341,10 @@ export async function ingestCatalogueFileByUrl(
 
     if (insertError) {
       await sb.storage.from(bucketName).remove([storagePath]);
+      if (insertError.code === "23505") {
+        const {data: winner} = await sb.from("catalog_tracks").select("*").eq("user_id", userId).eq("id", canonicalId).maybeSingle();
+        if (winner) return duplicateIngestResult(jobId, winner, sha256, mimeType);
+      }
       throw new Error(`Failed to insert track into catalogue database: ${insertError.message}`);
     }
 

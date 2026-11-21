@@ -1023,7 +1023,7 @@ export default function EpkManagerDashboard() {
                   </div>
 
                   <div className="rounded-ap border border-brand/20 bg-brand/5 p-4 text-xs text-ink-soft">
-                    <span className="font-semibold text-brand">Pipeline Execution:</span> When you click &quot;Generate EPK&quot;, Artie compiles your <code className="font-mono text-ink">master.md</code>, builds your discography, writes short, standard and long bios from your answers, runs quality checks, and outputs a standalone HTML page and a 3-page print-ready PDF. Nothing is invented — only what you entered appears.
+                    <span className="font-semibold text-brand">Pipeline Execution:</span> When you click &quot;Generate EPK&quot;, Artie compiles your <code className="font-mono text-ink">master.md</code>, builds your discography, writes short, standard and long bios from your answers, runs quality checks, and outputs standalone HTML and print-ready PDFs. One-Sheet uses a compact single-page layout; other templates can span several pages. Nothing is invented — only what you entered appears.
                   </div>
                 </div>
               )}
@@ -1047,13 +1047,15 @@ export default function EpkManagerDashboard() {
                 {wizardStep < 4 ? (
                   <button
                     type="button"
-                    onClick={() => setWizardStep((s) => s + 1)}
+                    key="next-step"
+                    onClick={(event) => { event.preventDefault(); setWizardStep((s) => s + 1); }}
                     className="rounded bg-brand px-5 py-2.5 text-xs font-semibold text-white shadow-ap hover:bg-brand-deep"
                   >
                     Next Step →
                   </button>
                 ) : (
                   <button
+                    key="generate-epk"
                     type="submit"
                     disabled={isBuilding}
                     className="flex items-center gap-2 rounded bg-brand px-6 py-2.5 text-xs font-semibold text-white shadow-ap hover:bg-brand-deep disabled:opacity-60"
