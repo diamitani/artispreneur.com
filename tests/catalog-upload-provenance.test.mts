@@ -25,3 +25,10 @@ test("identical full bytes return the existing row without replacing metadata or
  assert.equal(a.ok,true);assert.equal(b.ok,true);assert.equal(db.tables.catalog_tracks.length,1);assert.equal(db.tables.catalog_tracks[0].title,"original");
  assert.equal((db.tables.catalog_tracks[0].metadata as any).hash_scope,"full-file-sha256");
 });
+test("a concurrent duplicate insert reuses the owner-scoped primary-key winner",async()=>{
+ const head=makeWav(()=>0,{seconds:3}),hash=createHash("sha256").update(head).digest("hex");let reads=0,removed=0;
+ const winner={id:"winner",user_id:"owner",audio_file_url:"owner/winner.wav"};
+ const sb={storage:{from:()=>({remove:async()=>{removed++;return{error:null}}})},from(){let insertion=false;const q:any={select(){return q},eq(){return q},insert(){insertion=true;return q},async maybeSingle(){reads++;return{data:reads===1?null:winner,error:null}},async single(){return{data:null,error:insertion?{code:"23505"}:null}}};return q}} as any;
+ const result=await finalizeCatalogUpload({sb,userId:"owner",bucketName:"test",storagePath:"owner/loser.wav",fileName:"same.wav",mimeType:"audio/wav",sizeBytes:head.length,head,sha256:hash,status:"draft",quota:{usedBytes:0,limitBytes:999999} as never});
+ assert.equal(result.ok,true);if(result.ok)assert.equal(result.track.id,"winner");assert.equal(removed,1);assert.equal(reads,2);
+});
