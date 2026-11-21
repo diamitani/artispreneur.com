@@ -1167,7 +1167,7 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
  .facts{padding:16px}.facts dl{gap:10px;margin-top:10px}.facts dd{font-size:12.5px}
  .bio{gap:28px}.bio p{margin-bottom:9px;line-height:1.5}.bio__img{max-width:2.6in}.bio .bio__pull{margin-bottom:var(--s3)}.chips--bio{display:none}.section__title{margin-bottom:var(--s4)}
  .page-1{page-break-after:always}.page-break{page-break-before:always;padding-top:.45in}
- .bio p,.card,.bio .bio__pull,.quote,.rider__item,.disco__row{page-break-inside:avoid}
+ .bio p,.card,.bio .bio__pull,.quote,.rider__item,.disco__row,.credits,.credit{page-break-inside:avoid;break-inside:avoid}
  .card__art{aspect-ratio:1.25}.card__art--empty{font-size:40px}.card__body{padding:var(--s3)}.disco__row{padding:var(--s2) 0;font-size:12px}
  .chip--solid{padding:5px 11px;font-size:10px}.chips{margin-top:var(--s3)}.credits{margin-top:var(--s4)}.sub{margin-top:var(--s5)}
  .tile{padding:14px}#listen,#shows,#press,#rider,#audience,#glance,#bios,#fit{page-break-inside:avoid}.booking{padding:30px 0;page-break-inside:avoid}.footer{padding:14px 0}

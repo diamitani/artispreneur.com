@@ -164,7 +164,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
 2. Write: brand story (100 words), positioning line, voice rules (5 do's, 5 don'ts with example sentences).
 3. Visual rules: palette with hex + usage ratio, type hierarchy, logo clear space and misuse.
 4. Channel rules: social, merch, press photos, collaborator checklist.
-5. Call create_document (type "doc"). Suggest Export → Google Slides or PowerPoint for sharing.`,
+5. Call create_document (type "doc", skill "write-brand-guidelines") with a compact complete text-only draft. Preserve supplied brand rules; mark missing facts unknown and optional choices proposed. Do not promise slide, Canva or vector exports that were not actually created. Do not assert tool features, font licensing or legal clearance without current source evidence.`,
   },
   /* ----------------------------- Contracts ---------------------------- */
   {

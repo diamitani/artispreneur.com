@@ -7,7 +7,8 @@
  *   AGENT_MAX_STEPS            paid gateway turns (default 25, 1–50)
  *   AGENT_MAX_STEPS_FREE       free pool / BYOK turns (default 10, 1–25)
  *   AGENT_MAX_OUTPUT_TOKENS    per model step, paid (default 4096, 256–16000)
- * Free and BYOK turns keep 1800 output tokens per step.
+ * Free-pool turns get 4096 output tokens for complete document tool arguments.
+ * BYOK keeps its existing 1800-token cost bound.
  */
 export interface RunLimits {
   maxSteps: number;
@@ -30,7 +31,7 @@ export function chatRunLimits(route: "paid" | "free" | "byok"): RunLimits {
       maxOutputTokens: intEnv("AGENT_MAX_OUTPUT_TOKENS", 4096, 256, 16000),
     };
   }
-  return { maxSteps: intEnv("AGENT_MAX_STEPS_FREE", 10, 1, 25), maxOutputTokens: 1800 };
+  return { maxSteps: intEnv("AGENT_MAX_STEPS_FREE", 10, 1, 25), maxOutputTokens: route === "free" ? 4096 : 1800 };
 }
 
 /**

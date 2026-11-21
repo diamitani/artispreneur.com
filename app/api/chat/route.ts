@@ -914,7 +914,7 @@ The requested single-document skill has a real saved item receipt. Reply briefly
         const actual = knownUsageTotal(streamFailed, usage);
         if (actual !== undefined) await settle(actual);
         // Only answered messages count toward the free allowance.
-        if (streamFailed || !answered) await refundMessage();
+        if (streamFailed || !hasReplyText) await refundMessage();
         // Flush Langfuse spans here: the AI SDK awaits onEnd before closing
         // the response, so traces land reliably on serverless (Next 14 has no
         // after()). No-op when Langfuse is not configured.
