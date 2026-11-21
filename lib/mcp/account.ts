@@ -1,3 +1,4 @@
+import {catalogScopeError} from "@/lib/catana/workspace-safety";
 /**
  * Account MCP: the signed-in Artispreneur MCP server at /mcp/account.
  *
@@ -45,7 +46,7 @@ const contactSchema = {
 
 export const ACCOUNT_TOOLS = [
   { name: "whoami", title: "My Artispreneur account", description: "The signed-in artist's profile: stable account id and email, plus plan and AI credit balance in the result text. Sign-in is required.", inputSchema: { type: "object", properties: {}, additionalProperties: false }, outputSchema: { type: "object", additionalProperties: false, required: ["id"], properties: { id: { type: "string" }, name: { type: "string" }, email: { type: "string" }, nickname: { type: "string" } } }, annotations: read },
-  { name: "search_directory", title: "Search the music industry directory", description: "Search verified venues, press, radio, playlist curators and labels. Returns names, cities and contact fields the account can see.", inputSchema: { type: "object", additionalProperties: false, properties: {
+  { name: "search_directory", title: "Search the music industry directory", description: "Search imported venue, press, radio, playlist curators and labels. Returns names, cities and contact fields the account can see.", inputSchema: { type: "object", additionalProperties: false, properties: {
     query: { type: "string", maxLength: 120 }, category: { type: "string", maxLength: 40, description: "e.g. venues, press, radio, playlists, blogs, podcasts" }, state: { type: "string", maxLength: 40 }, limit: { type: "integer", minimum: 1, maximum: 25 },
   } }, outputSchema: { type: "object", additionalProperties: false, required: ["total", "results"], properties: {
     total: { type: "integer", minimum: 0 },
@@ -148,6 +149,8 @@ export async function callAccountTool(userId: string, email: string | undefined,
     return result({ saved: true, contact: contactFromRow(data) });
   }
   if (name === "list_catalog") {
+    const scopeError=await catalogScopeError(sb,userId);
+    if(scopeError)return result(scopeError,true);
     const a = parsed.data as z.infer<typeof argSchemas.list_catalog>;
     let q = sb.from("catalog_tracks").select("id,title,isrc,status,primary_genre,musical_key,bpm,duration_seconds").eq("user_id", userId).order("created_at", { ascending: false }).limit(100);
     if (a.title) q = q.ilike("title", `%${a.title.replace(/[%_]/g, "")}%`);

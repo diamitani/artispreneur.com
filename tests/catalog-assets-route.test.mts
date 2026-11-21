@@ -4,6 +4,9 @@ import {NextRequest} from "next/server";
 let emptyInsert=false,insertError=false,owner="qa",uploads=0,removals=0,quotaUpdates=0;const scopes:any[]=[];
 const sb={storage:{from(){return{async upload(){uploads++;return{error:null}},async remove(){removals++;return{error:null}}}}},from(table:string){const q:any={select(){return q},eq(k:string,v:string){scopes.push([k,v]);return q},insert(){return q},async single(){return table==="catalog_tracks"?{data:{id:"track",user_id:owner,title:"QA"},error:null}:{data:emptyInsert?null:{id:"asset"},error:insertError?{message:"not saved"}:null}}};return q}};
 class AudioStorageUnavailableError extends Error{}
+// Model a successful owner-scoped legacy workspace read, not a guard bypass.
+const originalFrom=sb.from.bind(sb);
+sb.from=((table:string)=>table==="project_workspaces"?{select:()=>({eq:()=>({maybeSingle:async()=>({data:null,error:null})})})}:originalFrom(table)) as typeof sb.from;
 mock.module("../lib/supabase/server.ts",{namedExports:{createServiceClient:()=>sb,getRequestUser:async()=>({id:"qa"}),isSupabaseConfigured:()=>true}});
 mock.module("../lib/catana/storage.ts",{namedExports:{AudioStorageUnavailableError,ensureAudioBucket:async()=>"catalog-audio",getUserStorageQuota:async()=>({usedBytes:0,limitBytes:1000}),adjustUserStorageUsed:async()=>{quotaUpdates++;return 0}}});
 const {POST}=await import("../app/api/catalog/[id]/assets/route.ts");

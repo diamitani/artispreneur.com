@@ -1,3 +1,4 @@
+import {catalogScopeError} from "@/lib/catana/workspace-safety";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import {isOwnedCatalogAudio} from "@/lib/catana/audio-object";
@@ -80,6 +81,8 @@ export async function PATCH(
   }
 
   const sb = createServiceClient();
+  const scopeError = await catalogScopeError(sb,user.id);
+  if (scopeError) return NextResponse.json({error:scopeError.error,code:scopeError.code},{status:scopeError.status});
   const { data: existing, error: fetchErr } = await sb
     .from("catalog_tracks")
     .select("*")
@@ -179,6 +182,8 @@ export async function DELETE(
   }
 
   const sb = createServiceClient();
+  const scopeError = await catalogScopeError(sb,user.id);
+  if (scopeError) return NextResponse.json({error:scopeError.error,code:scopeError.code},{status:scopeError.status});
   const { data: track, error: fetchErr } = await sb
     .from("catalog_tracks")
     .select("id, user_id, audio_file_url, audio_file_size, metadata")

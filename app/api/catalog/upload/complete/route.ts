@@ -1,3 +1,4 @@
+import {catalogScopeError} from "@/lib/catana/workspace-safety";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
@@ -10,7 +11,7 @@ import {
   isSupportedAudioFile,
 } from "@/lib/catana/upload-flow";
 import { finalizeCatalogUpload } from "@/lib/catana/finalize-upload";
-import { readObjectHead } from "@/lib/catana/read-head";
+import { readObjectDigest } from "@/lib/catana/read-digest";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -63,6 +64,8 @@ export async function POST(req: NextRequest) {
   }
 
   const sb = createServiceClient();
+  const scopeError = await catalogScopeError(sb,user.id);
+  if (scopeError) return NextResponse.json({error:scopeError.error,code:scopeError.code},{status:scopeError.status});
 
   let bucket: string;
   try {
@@ -89,22 +92,22 @@ export async function POST(req: NextRequest) {
 
   const { data: signed, error: signErr } = await sb.storage.from(bucket).createSignedUrl(input.path, 120);
   if (signErr || !signed?.signedUrl) {
-    return NextResponse.json({ error: "Uploaded file not found. Please upload again." }, { status: 404 });
+    return NextResponse.json({ error: "Complete uploaded bytes could not be verified. Please retry the completion step." }, { status: 404 });
   }
 
-  let headInfo: { head: Buffer; size: number } | null;
+  let headInfo: { head: Buffer; size: number; sha256: string } | null;
   try {
-    headInfo = await readObjectHead(signed.signedUrl, AUDIO_HEAD_BYTES);
+    headInfo = await readObjectDigest(signed.signedUrl, MAX_AUDIO_UPLOAD_BYTES, AUDIO_HEAD_BYTES);
   } catch (err) {
-    console.error("[catana/upload/complete] readObjectHead failed:", err);
+    console.error("[catana/upload/complete] readObjectDigest failed:", err);
     headInfo = null;
   }
   if (!headInfo) {
-    return NextResponse.json({ error: "Uploaded file not found. Please upload again." }, { status: 404 });
+    return NextResponse.json({ error: "Complete uploaded bytes could not be verified. Please retry the completion step." }, { status: 502 });
   }
 
   // Enforce limits on the real size, not the size the browser claimed.
-  if (headInfo.size > MAX_AUDIO_UPLOAD_BYTES || quota.usedBytes + headInfo.size > quota.limitBytes) {
+  if (headInfo.size > MAX_AUDIO_UPLOAD_BYTES) {
     await sb.storage.from(bucket).remove([input.path]);
     return NextResponse.json(
       { error: `File is too large for your plan (${quota.formattedRemaining} remaining, 150 MB per file).`, quota },
@@ -121,6 +124,7 @@ export async function POST(req: NextRequest) {
     mimeType: input.mimeType || "audio/mpeg",
     sizeBytes: headInfo.size,
     head: headInfo.head,
+    sha256: headInfo.sha256,
     title: input.title,
     artist: input.artist,
     isrc: input.isrc,
