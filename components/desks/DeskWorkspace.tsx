@@ -184,7 +184,7 @@ export default function DeskWorkspace({ deskId, initialSkill = null, initialItem
         </div>
         {audience === "label" && <span className="text-ink-soft">Supply the artist and release brief in chat. Drafts need review; nothing is sent automatically.</span>}
       </div>
-      {initialItem && data && !data.items.some(item => item.id === initialItem) && <p role="status" className="px-4 py-2 text-sm text-ink-soft">The requested saved output is not available in this team's loaded library. No other output was opened.</p>}
+      {initialItem && data && !data.items.some(item => item.id === initialItem) && <p role="status" className="px-4 py-2 text-sm text-ink-soft">The requested saved output is not available in the loaded team library. No other output was opened.</p>}
       {/* Desk header */}
       <header className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line bg-bg px-4 py-3 sm:px-5">
         <Link
