@@ -29,3 +29,5 @@ test('bounded source receipts do not infer biography, rights, prices, rendered r
  const p=buildBoundedDraft('write-brand-guidelines','<script>x</script> [link](https://example.com)');assert.doesNotMatch(p.content,/<script>/);assert.match(p.content,/&lt;script/);
  assert.throws(()=>buildBoundedDraft('license-music','x'.repeat(12001)));
 });
+
+test('catalog receipt describes a reused row without registration or enrichment claims',()=>{const s=readFileSync('components/catalog/TrackUploadModal.tsx','utf8');assert.doesNotMatch(s,/Track Successfully Registered|is now live/);assert.match(s,/matching upload reuses the existing record/);});
