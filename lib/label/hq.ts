@@ -43,8 +43,9 @@ export interface HqView {
   deadlinesSoon: ArtistSubmission[];
   /** Submissions the artist still means to apply for. */
   openSubmissions: number;
-  /** Pitches that went out in the last 30 days (from the action log). */
-  sentLast30Days: number;
+  /** Completed actions in the supplied log window, not a send or full-period count. */
+  completedActionsLast30Days: number;
+  actionLogRows: number;
   /** True when there's nothing yet, so Home can show a starter prompt. */
   empty: boolean;
 }
@@ -72,7 +73,7 @@ export function buildHq(
 
   const fresh = (a: HqAction) => {
     const t = Date.parse(a.createdAt);
-    return Number.isFinite(t) && now.getTime() - t <= ACTION_TTL_MS;
+    return Number.isFinite(t) && t <= now.getTime() && now.getTime() - t <= ACTION_TTL_MS;
   };
   const byNewest = (a: HqAction, b: HqAction) => b.createdAt.localeCompare(a.createdAt);
 
@@ -83,7 +84,7 @@ export function buildHq(
     .slice(0, 5);
 
   const monthAgo = now.getTime() - 30 * 24 * 60 * 60 * 1000;
-  const sentLast30Days = actions.filter((a) => a.status === "done" && Date.parse(a.createdAt) >= monthAgo).length;
+  const completedActionsLast30Days = actions.filter((a) => a.status === "done" && Date.parse(a.createdAt) >= monthAgo && Date.parse(a.createdAt) <= now.getTime()).length;
 
   return {
     totalContacts: contacts.length,
@@ -91,7 +92,8 @@ export function buildHq(
     followUpsDue,
     pendingApprovals,
     recentActivity,
-    sentLast30Days,
+    completedActionsLast30Days,
+    actionLogRows: actions.length,
     deadlinesSoon: upcomingDeadlines(submissions, now).slice(0, 5),
     openSubmissions: submissions.filter((s) => OPEN_STATUSES.includes(s.status)).length,
     empty: contacts.length === 0 && actions.length === 0 && submissions.length === 0,
