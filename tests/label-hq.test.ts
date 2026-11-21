@@ -51,7 +51,7 @@ test("approvals show only fresh pending actions; activity shows finished ones", 
   }, NOW);
   assert.deepEqual(v.pendingApprovals.map((a) => a.id), ["p-new"]);
   assert.deepEqual(v.recentActivity.map((a) => a.id), ["failed-1", "done-1", "old-done"]);
-  assert.equal(v.sentLast30Days, 1);
+  assert.equal(v.completedActionsLast30Days, 1);
 });
 
 test("a brand new artist gets the empty starter view", () => {
@@ -72,4 +72,10 @@ test("deadlines coming up come from open submissions", () => {
   assert.deepEqual(v.deadlinesSoon.map((s) => s.id), ["fest"]);
   assert.equal(v.openSubmissions, 2);
   assert.equal(v.empty, false);
+});
+
+test('activity counts do not call all completed actions sends or include future timestamps',async()=>{
+ const v=buildHq({contacts:[],actions:[action('read','done','2026-10-06T11:00:00Z'),action('future','done','2027-10-06T11:00:00Z'),action('future-approval','pending','2027-10-06T11:00:00Z')]},NOW);
+ assert.equal(v.completedActionsLast30Days,1);assert.equal(v.actionLogRows,3);assert.equal(v.pendingApprovals.length,0);
+ const {readFileSync}=await import('node:fs');const view=readFileSync('components/label/LabelHq.tsx','utf8');assert.doesNotMatch(view,/sent by your team/);assert.match(view,/not a sent-message count/);assert.match(view,/up to 50/);
 });
