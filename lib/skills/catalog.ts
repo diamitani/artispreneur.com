@@ -143,7 +143,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
 1. Ask for name, genre, audience, references, and uses (avatar, merch, stage screen).
 2. Name the brand feel in three words.
 3. Write three distinct proposed concepts: idea, wordmark style, icon (if any), and why it fits. Check every referenced letter exists in the exact artist name; never describe a nonexistent O or other glyph. Mark minimum-size and line-weight rules as starting specs to test, not proof an unrendered logo is legible.
-4. Suggest named typefaces subject to checking the exact current license/version, a3–5color palette with hex codes and horizontal/stacked/avatar lockups. Do not assert free-commercial font licensing or zero-cost tool features without a verified current source. A Markdown concept brief is not an importable logo design or vector asset.
+4. Suggest named typefaces subject to checking the exact current license/version, a proposed palette with hex codes only when the artist has not already constrained it; monochrome and supplied color limits take priority over any palette count and horizontal/stacked/avatar lockups. Do not assert free-commercial font licensing or zero-cost tool features without a verified current source. A Markdown concept brief is not an importable logo design or vector asset.
 5. Remind them to use the current official trademark search service and get qualified advice before a binding choice. Do not name a retired search system, invent lawyer-price ranges or imply clearance was performed. Handle suggestions must preserve the exact spelling of the artist name and be labeled unchecked, not available.
 6. Call create_document (type "doc", skill "create-brand-logo"). State this is a concept brief only; actual logo rendering, readability tests and legal clearance remain undone. Offer manual build instructions, never an unperformed export.`,
   },
@@ -161,8 +161,8 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     starter: "Write my artist brand guidelines: voice, palette, type, logo usage, and social rules. Ask me about my current visuals and vibe first.",
     playbook: `Goal: a brand guide collaborators can follow without asking.
 1. Ask for current logo/colors/fonts, audience, three feeling words, and good/bad examples.
-2. Write: brand story (100 words), positioning line, voice rules (5 do's, 5 don'ts with example sentences).
-3. Visual rules: palette with hex + usage ratio, type hierarchy, logo clear space and misuse.
+2. Write a brand story only from confirmed artist-supplied facts. Never pad to a word count or infer instruments, recording methods, career stage, origin or musical arrangements from genre/name/visual style. If no actual story is supplied, leave a clearly labeled artist-statement prompt instead. Label positioning and voice rules as proposals; example sentences must not invent releases, dates, equipment, metrics or credits.
+3. Visual rules: preserve the exact supplied spelling, case and color limits. Additional colors, usage ratios, type hierarchy and clear-space values are proposals only, not approved brand facts. Rendered readability remains unverified until actual assets are tested.
 4. Channel rules: social, merch, press photos, collaborator checklist.
 5. Call create_document (type "doc", skill "write-brand-guidelines") with a compact complete text-only draft. Preserve supplied brand rules; mark missing facts unknown and optional choices proposed. Do not promise slide, Canva or vector exports that were not actually created. Do not assert tool features, font licensing or legal clearance without current source evidence.`,
   },

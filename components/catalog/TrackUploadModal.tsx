@@ -266,10 +266,10 @@ export default function TrackUploadModal({
             </div>
             <div>
               <h3 className="font-display text-lg font-bold text-ink">
-                Track Successfully Registered & Enriched
+                Track available in your catalog
               </h3>
               <p className="mt-1 text-xs text-ink-soft">
-                &ldquo;{uploadedTrack.title}&rdquo; is now live in your Artispreneur catalogue.
+                &ldquo;{uploadedTrack.title}&rdquo; is in your private catalog. A matching upload reuses the existing record without replacing its details.
               </p>
             </div>
 

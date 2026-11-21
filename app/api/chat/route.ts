@@ -1,3 +1,4 @@
+import {boundedDraftKind,buildBoundedDraft} from "@/lib/agent/bounded-drafts";
 import {catalogReadFile,sourceBoundCatalogRead} from "@/lib/catana/source-bound-read";
 import {buildEinChecklist,isEinChecklistRequest} from "@/lib/agent/ein-checklist";
 import {isBioCompletionRequest} from "@/lib/agent/bio-completion";
@@ -574,6 +575,28 @@ export async function POST(req: NextRequest) {
   const convHeaders: Record<string, string> = desk?.conversationId
     ? { "x-conversation-id": desk.conversationId }
     : {};
+
+  const boundedKind = !restrictedByok ? boundedDraftKind(lastUserText, skillSlug) : null;
+  if (boundedKind) {
+    try {
+      const draft = buildBoundedDraft(boundedKind,lastUserText);
+      const receipt = await createDocumentTool(desk ?? undefined,skillGate ?? undefined,{costFree:true}).execute!(
+        {type:"doc",title:draft.title,content:draft.content,skill:boundedKind,format:"markdown"},
+        {toolCallId:"bounded-draft",messages:[],context:{}});
+      const saved = receipt && typeof receipt === "object" && "item_id" in receipt && Boolean(receipt.item_id);
+      await settle(0); if (!saved) await refundMessage();
+      const text = saved ? draft.reply : "The private draft could not be saved. No external action was taken. Please try again.";
+      if (desk?.conversationId) await recordAssistantTurn(desk.sb,user.id,desk.conversationId,text);
+      return createUIMessageStreamResponse({headers:convHeaders,stream:createUIMessageStream({execute:({writer})=>{
+        writer.write({type:"start"});
+        if(saved){writer.write({type:"tool-input-available",toolCallId:"bounded-draft",toolName:DOCUMENT_TOOL_NAME,input:{title:draft.title}});writer.write({type:"tool-output-available",toolCallId:"bounded-draft",output:receipt});}
+        writer.write({type:"text-start",id:"bounded-reply"});writer.write({type:"text-delta",id:"bounded-reply",delta:text});writer.write({type:"text-end",id:"bounded-reply"});writer.write({type:"finish"});
+      }})});
+    } catch {
+      await settle(0);await refundMessage();
+      return NextResponse.json({error:"The private source-bound draft could not be completed. No external action was taken."},{status:502,headers:convHeaders});
+    }
+  }
 
   if (!restrictedByok && isEinChecklistRequest(lastUserText, skillSlug)) {
     try {
