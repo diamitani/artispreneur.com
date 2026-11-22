@@ -5,7 +5,7 @@
       "maxDuration": 30
     },
     "app/api/chat/route.ts": {
-      "maxDuration": 800
+      "maxDuration": 300
     },
     "app/api/directory/export/route.ts": {
       "maxDuration": 60

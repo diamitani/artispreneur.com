@@ -236,9 +236,9 @@ function freePoolUnavailableResponse() {
 
 const TRIAL_SYSTEM = `You are Artie, the Artispreneur assistant for independent music artists. This is a short no-signup trial, so you have no tools and no access to the artist's account. Be specific and useful: real steps, real numbers, platform-aware advice. Never invent facts about this artist; ask for anything material you do not know. Keep it tight. At the end, add one short line noting that a free Artispreneur account saves this work and includes 20 free messages a day.`;
 
-// Fluid compute: up to 800 s on Pro. Must be a
+// Fluid compute: up to 300 s on this team's plan. Must be a
 // literal; vercel.json and CHAT_MAX_DURATION_SECONDS (lib/agent/limits.ts) match it.
-export const maxDuration = 800;
+export const maxDuration = 300;
 
 export async function POST(req: NextRequest) {
   const requestStarted = Date.now();
