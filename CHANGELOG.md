@@ -17,4 +17,4 @@ provider retries: the reply was lost and the artist's daily free message was
 still counted. Artists now either keep the reply they got or get the message
 back.
 
-**PR:** pending (branch fix/stream-budget-refund-persist)
+**PR:** https://github.com/diamitani/artispreneur.com/pull/188
