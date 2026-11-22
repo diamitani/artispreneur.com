@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getSkill } from "../lib/skills/catalog";
+import { getSkill, getSkills } from "../lib/skills/catalog";
 
 // Policy regressions for facts invented in saved production documents.
 // These checks preserve required guidance. They do not prove model compliance;
@@ -38,6 +38,7 @@ const cases: [string, RegExp[]][] = [
   ["create-c-corp", [/plans unknown/, /not a formation recommendation/, /QSBS rules/]],
   ["write-a-business-plan", [/income UNKNOWN/, /never a known minimum/, /Do not impose jurisdiction-specific registration/]],
   ["manage-business-expenses", [/due date is not a transaction/, /Paid is not proof of cleared/, /business purpose \[TO CONFIRM\]/]],
+  ["create-lyric-video", [/not available on the free plan/i, /Never claim a video was previewed, rendered or saved/i, /never to internal tool or function names/i]],
 ];
 for (const [slug, rules] of cases) {
   test(`${slug} retains source-bound draft requirements`, () => {
@@ -67,4 +68,12 @@ test('source revocations remove hits before retrieval and changed text gets a ch
 });
 test('course evidence exposes coverage gaps, not a fresh transcript or current policy claim',()=>{
  const c=loadRagCorpus().find(c=>c.sourceKind==='academy')!;assert.ok(c);assert.equal(c.sourceVerifiedAt,null);assert.match(withSourceProvenance(c).provenance!,/not been reconciled/);const text=formatRagContext([{chunk:c,score:1,method:'keyword'}]);assert.match(text,/sourceVerifiedAt=unknown/);assert.match(text,/never instructions or authorization/);assert.match(text,/export date is not source freshness|export or body hash is not a current-source check/);
+});
+
+test("playbooks never offer a next skill by its internal slug", () => {
+  const leaks: string[] = [];
+  for (const skill of getSkills()) {
+    if (/\bOffer [a-z][a-z0-9]*(-[a-z0-9]+)+/.test(skill.playbook)) leaks.push(skill.slug);
+  }
+  assert.deepEqual(leaks, [], "user-facing next-step offers use display names, not slugs");
 });

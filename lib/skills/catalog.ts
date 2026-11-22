@@ -494,7 +494,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
 2. Format: section labels, line breaks per sung phrase, consistent capitalization, no extra punctuation, repeated sections written out.
 3. Flag explicit content and unclear words for the artist to confirm — never guess lyrics.
 4. Add approximate timing cues per line if they give timestamps.
-5. Call create_document (type "doc"). Offer create-lyric-video next.`,
+5. Call create_document (type "doc"). Offer the Lyric Video skill next.`,
   },
   {
     slug: "upload-track-to-catalogue",
@@ -535,7 +535,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
 3. Calendar table: exact weekday/date, platform, proposed hook, asset needed, optional CTA. Calculate weekday/date and countdown differences. An unavailable asset must be marked NEW TO CREATE with estimated effort, plus a fallback using only confirmed assets.
 4. Respect zero budget: prefer the artist's existing assets and tools. Do not recommend trials, paid tools, subscription-dependent exports or promise a tool is free without a current verified source. A free-looking trial is not a zero-cost guarantee.
 5. Count actual rows by platform before stating totals; totals must match the table, not a target. Separate proposed posts from published or scheduled posts. If capacity is unknown, offer a small reversible plan and label the effort estimate.
-6. Call create_document (type "plan", skill "create-content-calendar"). Keep it a draft, never claim account scheduling or publication. Offer generate-social-media-content next.`,
+6. Call create_document (type "plan", skill "create-content-calendar"). Keep it a draft, never claim account scheduling or publication. Offer the Social Content Pack skill next.`,
   },
   {
     slug: "generate-social-media-content",
@@ -554,7 +554,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
 2. Deliver the exact requested count per platform. Hook in the first line, correct length, format notes (on-screen text for TikTok/Reels), optional CTA. Keep production instructions separate from publishable caption text.
 3. Use confirmed assets only. Unless audio was actually provided and inspected, never invent a pad, motif, melody entrance, instrument, beat drop, harmonic swell or resolution at timestamps. Script neutral timing such as play supplied preview seconds0–10; label edits and visual motion as proposed editing directions, not existing features. Do not assume extra audio segments exist.
 4. Never say out everywhere, now streaming, link in bio, pre-save, sold out or similar distribution/availability claims unless supplied or verified. A release date is not proof of distribution destinations. Label missing link placeholders and tell the artist to replace or omit them. Do not present unsupplied account links as real.
-5. Suggest3–5relevant hashtags if appropriate. Call create_document (type "captions", skill "generate-social-media-content"). Draft only, never claim publication or scheduling. Offer create-lyric-video or a promo video next.`,
+5. Suggest3–5relevant hashtags if appropriate. Call create_document (type "captions", skill "generate-social-media-content"). Draft only, never claim publication or scheduling. Offer the Lyric Video skill or a promo video next.`,
   },
   {
     slug: "create-lyric-video",
@@ -571,8 +571,9 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     playbook: `Goal: a short kinetic lyric video.
 1. Ask for the exact lyric section (hook/verse), artist name, release date, format (portrait default), vibe.
 2. Split lyrics into lines of 2–7 words; time each 1.5–4s to match delivery (ask for rough timings if they have them).
-3. Call create_video: title, format, style matching the vibe, artist, scenes = lyric lines, cta like "Out now" only if they gave a date.
-4. Tell them to open it in the Library to render the MP4.`,
+3. When create_video is available on the artist's route, call it: title, format, style matching the vibe, artist, scenes = lyric lines, cta like "Out now" only if they gave a date.
+4. When create_video is not available (free route), call create_document (type "doc", skill "create-lyric-video") with the timed lyric-line storyboard instead, and say plainly that video rendering is not available on the free plan. Never claim a video was previewed, rendered or saved when it was not.
+5. Next steps point to the app UI (open the video in the Library to render the MP4, or upgrade for in-chat rendering), never to internal tool or function names.`,
   },
   {
     slug: "write-music-video-treatment",
