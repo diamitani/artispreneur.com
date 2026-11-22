@@ -32,3 +32,14 @@ test('bounded source receipts do not infer biography, rights, prices, rendered r
 });
 
 test('catalog receipt describes a reused row without registration or enrichment claims',()=>{const s=readFileSync('components/catalog/TrackUploadModal.tsx','utf8');assert.doesNotMatch(s,/Track Successfully Registered|is now live/);assert.match(s,/matching upload reuses the existing record/);});
+
+test('trademark lesson and exported corpus name the current USPTO search and no stale fees',()=>{
+ const lesson=readFileSync('data/lessons/how-to-trademark-your-music.md','utf8');
+ assert.match(lesson,/tmsearch\.uspto\.gov/);
+ assert.doesNotMatch(lesson,/TESS \(Trademark Electronic Search System\) tool/);
+ assert.doesNotMatch(lesson,/\$\d+ to \$\d+ per class/);
+ const corpus=readFileSync('content/rag/corpus.json','utf8');
+ assert.match(corpus,/tmsearch\.uspto\.gov/);
+ assert.doesNotMatch(corpus,/TESS \(Trademark Electronic Search System\) tool/);
+ assert.doesNotMatch(corpus,/\$225 to \$400/);
+});
