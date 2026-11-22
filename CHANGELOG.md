@@ -21,7 +21,7 @@ set has no create_video) and pointed the artist at an internal function
 instead of the app. Artists now get an honest storyboard and a real next
 step.
 
-**PR:** pending (branch fix/lyric-video-honesty)
+**PR:** https://github.com/diamitani/artispreneur.com/pull/189
 
 ## 2026-11-21 — Chat runs can no longer eat a message on a timeout
 
