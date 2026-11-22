@@ -1,8 +1,8 @@
 /**
  * Per-turn run limits for /api/chat (Agent Standard §5 cost controls).
  *
- * The chat function may run for up to 300 s (vercel.json; Fluid compute on
- * Hobby and Pro). Step and output-token caps are configurable with env vars
+ * The chat function may run for up to 800 s (vercel.json; Fluid compute on
+ * Pro). Step and output-token caps are configurable with env vars
  * so long skills can take more tool steps without a redeploy:
  *   AGENT_MAX_STEPS            paid gateway turns (default 25, 1–50)
  *   AGENT_MAX_STEPS_FREE       free pool / BYOK turns (default 10, 1–25)
@@ -16,7 +16,18 @@ export interface RunLimits {
 }
 
 /** Keep in step with vercel.json → functions["app/api/chat/route.ts"].maxDuration. */
-export const CHAT_MAX_DURATION_SECONDS = 300;
+export const CHAT_MAX_DURATION_SECONDS = 800;
+
+/**
+ * Wall-clock budget for one live chat stream, safely below the platform hard
+ * kill above. Vercel terminates the function at maxDuration without running
+ * stream handlers, and free-pool stream retries (totalMs per attempt) could
+ * push a turn past the old 300 s kill, losing both the reply and the message
+ * refund. The watchdog in lib/agent/stream-budget.ts aborts the stream at
+ * this budget so cleanup always runs: persist a partial reply, or refund the
+ * held message when nothing was answered.
+ */
+export const CHAT_STREAM_BUDGET_MS = 280_000;
 
 function intEnv(name: string, fallback: number, min: number, max: number): number {
   const raw = process.env[name]?.trim();

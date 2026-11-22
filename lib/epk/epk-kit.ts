@@ -14,6 +14,7 @@
 import {
   PLATFORM_LINKS,
   analyzeMusicTheme,
+  articleFor,
   cityShort,
   escapeHtml,
   executeEpkBuilderPipeline,
@@ -73,7 +74,8 @@ export function buildStoryline(inputs: EpkSubmissionInputs): { beats: StorylineB
   const releases = [...(inputs.releases || [])].sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
 
   if (city || inputs.yearStarted) {
-    const who = `${name} is ${city ? `a ${city}` : "an"} ${roles.length ? joinWords(roles) : "artist"}`;
+    const described = `${city ? `${city} ` : ""}${roles.length ? joinWords(roles) : "artist"}`;
+    const who = `${name} is ${articleFor(described)} ${described}`;
     beats.push({
       beat: "Origin",
       text: `${who}${inputs.yearStarted ? `, releasing music since ${inputs.yearStarted}` : ""}.`,
