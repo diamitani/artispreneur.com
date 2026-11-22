@@ -69,7 +69,8 @@ import { logRun, safeTokens } from "@/lib/cost";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { CHAT_RESERVE_TOKENS } from "@/lib/budgets";
-import { chatRunLimits, jobRunLimits } from "@/lib/agent/limits";
+import { chatRunLimits, jobRunLimits, CHAT_STREAM_BUDGET_MS } from "@/lib/agent/limits";
+import { startStreamBudget } from "@/lib/agent/stream-budget";
 import { selectLongRunBackend } from "@/lib/agent/long-run";
 import {
   BACKGROUND_SYSTEM_NOTE,
@@ -235,7 +236,7 @@ function freePoolUnavailableResponse() {
 
 const TRIAL_SYSTEM = `You are Artie, the Artispreneur assistant for independent music artists. This is a short no-signup trial, so you have no tools and no access to the artist's account. Be specific and useful: real steps, real numbers, platform-aware advice. Never invent facts about this artist; ask for anything material you do not know. Keep it tight. At the end, add one short line noting that a free Artispreneur account saves this work and includes 20 free messages a day.`;
 
-// Fluid compute: up to 300 s on Hobby and Pro (Pro allows up to 800). Must be a
+// Fluid compute: up to 300 s on this team's plan. Must be a
 // literal; vercel.json and CHAT_MAX_DURATION_SECONDS (lib/agent/limits.ts) match it.
 export const maxDuration = 300;
 
@@ -866,8 +867,26 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     const bioCompletion = !restrictedByok && (!skillSlug || skillSlug === "create-an-artist-bio") && (isBioCompletionRequest(lastUserText) || (/\b(same bio|finish.*bio|bio request)\b/i.test(lastUserText) && isBioCompletionRequest(bioSource)));
     const bioTools = {[DOCUMENT_TOOL_NAME]: createBioDocumentTool(bioSource, desk ?? undefined, skillGate ?? undefined)};
     streamStarted = Date.now();
+    // Wall-clock watchdog below the platform hard kill (see lib/agent/limits.ts).
+    // onEnd only fires when every step completes; if the stream dies mid-run or
+    // free-pool retries stretch past the kill, this aborts the stream in time to
+    // persist a partial reply or refund the held message.
+    let replyPersisted = false;
+    const streamBudget = startStreamBudget(CHAT_STREAM_BUDGET_MS, {
+      log: (e) => console.log(JSON.stringify({ ...e, route: freeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: modelId, elapsedMs: Date.now() - requestStarted })),
+      persistPartial: async (text) => {
+        if (!desk?.conversationId || replyPersisted) return;
+        replyPersisted = true;
+        await recordAssistantTurn(desk.sb, user.id, desk.conversationId, text).catch((e) =>
+          console.error("[api/chat] save partial reply:", e instanceof Error ? e.message : e),
+        );
+      },
+      refund: () => refundMessage(),
+    });
     const streamOnce = () => streamText({
       model,
+      abortSignal: streamBudget.signal,
+      onChunk: ({ chunk }) => { if (chunk.type === "text-delta") streamBudget.noteText(chunk.text); },
       system: onOwnKey ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : isFreeTier ? `${system}\nFree plan: you are running on a free model. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
       messages: modelTurns.messages,
       tools: bioCompletion ? bioTools : onOwnKey || isFreeTier ? byokTools : tools,
@@ -900,11 +919,12 @@ The requested single-document skill has a real saved item receipt. Reply briefly
         console.error("[api/chat] stream error:", JSON.stringify({ route: freeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: modelId, message: (error instanceof Error ? error.message : String(error)).slice(0, 400), cause: String((error as { cause?: unknown } | null)?.cause ?? "").slice(0, 200) }));
         // A free-provider retry can still recover. Only the terminal UI
         // stream error marks this run failed and refunds the message.
-        if (!isFreeTier) { streamFailed = true; await refundMessage(); }
+        if (!isFreeTier) { streamFailed = true; if (!streamBudget.fired()) await refundMessage(); }
       },
       // Fired when the stream finishes; the AI SDK awaits this before closing
       // the response, so the rows land reliably.
       onEnd: async ({ usage, steps, finishReason }) => {
+        streamBudget.cancel();
         const answered = (steps ?? []).some((st) => Boolean(st.text?.trim()) || (st.toolCalls?.length ?? 0) > 0);
         const hasReplyText = (steps ?? []).some(st => Boolean(st.text?.trim()));
         if (!hasReplyText && freeRoute) invalidateFreePoolRoute(freeRoute.modelId);
@@ -942,7 +962,8 @@ The requested single-document skill has a real saved item receipt. Reply briefly
         // the response, so traces land reliably on serverless (Next 14 has no
         // after()). No-op when Langfuse is not configured.
         await flushLangfuse();
-        if (desk?.conversationId) {
+        if (desk?.conversationId && !replyPersisted) {
+          replyPersisted = true;
           const text = (steps ?? [])
             .map((s) => s.text?.trim())
             .filter(Boolean)
@@ -969,9 +990,12 @@ The requested single-document skill has a real saved item receipt. Reply briefly
         );
     return createUIMessageStreamResponse({ headers: convHeaders, stream: result.toUIMessageStream({ onError: error => {
       streamFailed = true;
+      streamBudget.cancel();
       // Best effort: settle whatever already ran. settle() is idempotent with onEnd.
       void settle(generationIds.length ? 1 : 0);
-      void refundMessage();
+      // When the stream budget aborted this run, its watchdog already persisted
+      // any partial reply or refunded the empty run.
+      if (!streamBudget.fired()) void refundMessage();
       return onOwnKey ? providerError(error).message : freeRoute ? "The free model could not answer just now. Your message was not counted, try again in a moment." : "AI request failed. Try again later.";
     } }).pipeThrough(withEmptyReplyNotice()) });
   } catch (err) {

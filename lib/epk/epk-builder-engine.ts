@@ -463,6 +463,11 @@ function roleChip(r: string): string {
   return r.split("/")[0].trim();
 }
 
+/** English indefinite article for a noun phrase: "an Austin singer", "a Nashville artist". */
+export function articleFor(phrase: string): string {
+  return /^[aeiou]/i.test(phrase.trim()) ? "an" : "a";
+}
+
 export function cityShort(city: string | undefined): string | undefined {
   return city?.split(",")[0].trim() || undefined;
 }
@@ -900,7 +905,8 @@ export function generateBios(inputs: EpkSubmissionInputs, theme: { styleSummary:
   const latest = releases[0];
   const legal = inputs.legalName && inputs.legalName !== name ? inputs.legalName : undefined;
 
-  const who = `${name}${legal ? ` is the stage name of ${legal},` : " is"} ${city ? `a ${city}` : "an"} ${roles.length ? joinWords(roles) : "artist"}${genres.length ? ` working across ${joinWords(genres)}` : ""}.`;
+  const described = `${city ? `${city} ` : ""}${roles.length ? joinWords(roles) : "artist"}`;
+  const who = `${name}${legal ? ` is the stage name of ${legal},` : " is"} ${articleFor(described)} ${described}${genres.length ? ` working across ${joinWords(genres)}` : ""}.`;
   const since = inputs.yearStarted ? `${name} has been releasing music since ${inputs.yearStarted}.` : "";
   const latestLine = latest
     ? `The latest release is ${latest.type ? `the ${latest.type.toLowerCase()} ` : ""}"${latest.title}"${releaseYear(latest) ? ` (${releaseYear(latest)})` : ""}${latest.label ? ` on ${latest.label}` : ""}.`
