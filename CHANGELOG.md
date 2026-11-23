@@ -2,6 +2,24 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-11-23 — Errored chats keep the partial reply too
+
+**What changed**
+- When a chat stream dies with a terminal error AFTER text already streamed
+  (provider failure, not the timeout watchdog), the partial reply is now
+  saved to the conversation, best effort, instead of vanishing on reload.
+  The message is still refunded as before.
+- New `partialText()` on the stream-budget tracker; the error path reuses
+  the same guarded persist as the watchdog.
+
+**Why**
+PR 188 fixed lost replies on platform timeouts, but a mid-stream provider
+error had the same symptom: the artist saw text, then an error, and the
+text was gone on reload. Now any partial answer survives either failure
+mode.
+
+**PR:** pending (branch fix/errored-partial-persist)
+
 ## 2026-11-22 — Lyric Video tells the truth on the free plan, skill offers use real names
 
 **What changed**

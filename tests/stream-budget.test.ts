@@ -40,6 +40,15 @@ test("normal completion cancels the watchdog: no abort, no cleanup", async () =>
   assert.equal(cleaned, 0);
 });
 
+test("partialText exposes the trimmed accumulated reply for the error path", () => {
+  const b = startStreamBudget(60_000, { refund: () => {}, persistPartial: () => {} });
+  assert.equal(b.partialText(), "");
+  b.noteText("Some ans");
+  b.noteText("wer.  ");
+  assert.equal(b.partialText(), "Some answer.");
+  b.cancel();
+});
+
 test("budget sits below the platform hard kill and the route wires it up", () => {
   assert.ok(CHAT_STREAM_BUDGET_MS < CHAT_MAX_DURATION_SECONDS * 1000);
   const route = readFileSync("app/api/chat/route.ts", "utf8");
@@ -49,6 +58,9 @@ test("budget sits below the platform hard kill and the route wires it up", () =>
   // Terminal handlers defer the refund to the watchdog once it fired.
   assert.match(route, /if \(!streamBudget\.fired\(\)\) await refundMessage\(\)/);
   assert.match(route, /if \(!streamBudget\.fired\(\)\) void refundMessage\(\)/);
+  // Terminal errors after text streamed also keep the partial reply.
+  assert.match(route, /streamBudget\.partialText\(\)/);
+  assert.match(route, /save errored partial reply/);
 });
 
 test("indefinite article agrees with the first word of the description", () => {
