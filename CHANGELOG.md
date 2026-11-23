@@ -18,7 +18,7 @@ error had the same symptom: the artist saw text, then an error, and the
 text was gone on reload. Now any partial answer survives either failure
 mode.
 
-**PR:** pending (branch fix/errored-partial-persist)
+**PR:** https://github.com/diamitani/artispreneur.com/pull/201
 
 ## 2026-11-22 — Lyric Video tells the truth on the free plan, skill offers use real names
 
