@@ -50,7 +50,7 @@ async function loadLibrary(): Promise<{ entries: LibraryEntry[]; error: string |
         where: deskNames.get(row.desk_id as string) ?? "Team",
         excerpt: String(row.body ?? "").replace(/[#*_>`-]/g, "").replace(/\s+/g, " ").trim().slice(0, 180),
         updatedAt: row.updated_at as string,
-        href: `/app/desks/${row.desk_id as string}`,
+        href: `/app/desks/${row.desk_id as string}?item=${encodeURIComponent(row.id as string)}`,
       });
     }
 
@@ -65,12 +65,13 @@ async function loadLibrary(): Promise<{ entries: LibraryEntry[]; error: string |
         title: `${pkg.inputs?.artistName ?? "Artist"} EPK`,
         type: "epk",
         typeLabel: "EPK",
-        status: "final",
+        // A generated package has no recorded human final-review decision.
+        status: "draft",
         source: "agent",
         where: pkg.templateType === "kit" ? "Complete kit (4 views)" : `${pkg.templateType ?? "General"} template`,
         excerpt: pkg.bios?.tagline ?? "",
         updatedAt: row.updated_at as string,
-        href: "/app/epk",
+        href: `/app/epk?epk=${encodeURIComponent(row.id as string)}`,
       });
     }
 
@@ -90,7 +91,7 @@ export default async function LibraryPage() {
       <PageHeader
         eyebrow="The Artist Vault · Outputs"
         title="Everything you’ve made"
-        description="Every skill run and every edit saves here, versioned by date. Open one to update it, export it or share it."
+        description="Saved outputs are listed by their latest update. Open one to review or export it. An update date is not version history or approval."
         actions={<ButtonLink href="/app/shop">Make something new</ButtonLink>}
       />
 

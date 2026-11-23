@@ -1,3 +1,4 @@
+import {catalogScopeError} from "@/lib/catana/workspace-safety";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -39,6 +40,8 @@ export async function GET() {
   }
   try {
     const sb = createServiceClient();
+  const scopeError = await catalogScopeError(sb,user.id);
+  if (scopeError) return NextResponse.json({error:scopeError.error,code:scopeError.code},{status:scopeError.status});
     const [tracksResult, quota] = await Promise.all([
       sb
         .from("catalog_tracks")
@@ -91,6 +94,8 @@ export async function POST(req: Request) {
 
   try {
     const sb = createServiceClient();
+  const scopeError = await catalogScopeError(sb,user.id);
+  if (scopeError) return NextResponse.json({error:scopeError.error,code:scopeError.code},{status:scopeError.status});
     const { data, error } = await sb
       .from("catalog_tracks")
       .insert({

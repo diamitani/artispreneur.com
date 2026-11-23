@@ -24,12 +24,12 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     guardrails: [NO_INVENT, "Date of birth and phone stay private unless you say otherwise"],
     tools: ["create_document"],
     starter: "Set up my artist profile so every agent knows who I am. Ask only for what you don't already have.",
-    playbook: `Goal: one complete, accurate artist record that no other skill has to re-ask.
-1. Review what the workspace already knows about the artist (profile, earlier conversations). List it back briefly.
-2. Ask ONLY for missing fields, one short group at a time: stage name / legal name, genres (main + secondary), city and hometown, roles (singer, rapper, producer, songwriter, DJ, instrumentalist), year started, releases so far, live shows so far, streaming links, social links, booking email.
-3. Classify career stage — new, developing, established, professional — from release count, show count and audience numbers the artist supplied. Explain the reason in one sentence.
-4. Note gaps that weaken their materials (no press photo, no booking email, no latest release link).
-5. Call create_document (type "doc") titled "Artist profile — <name>" with the record as a clean table, the stage assessment, and a short "add next" list.`,
+    playbook: `Goal: an accurate profile draft, not a complete invented record.
+1. Use supplied facts only. A separate fictional/client case must not inherit account profile, earlier unrelated conversations, catalog or memory. For an actual account profile request, review existing owned sources without overwriting unknowns or resolving conflicts by guessing.
+2. Missing release/show/audience/income data means unknown, never zero, no public releases or pre-release/new status. Do not assign Instrumentalist/Producer/Composer roles from instrumental project alone. Stage assessment remains unknown unless supplied evidence supports it.
+3. Preserve the requested private goal and weekly capacity; a private demo is not an upcoming public release. Relative dates use the artist's local request date, not server UTC. Do not add genre, branding, achievements, collaborators or links.
+4. Missing facts to ask later are optional enrichment, not legal-identity or platform prerequisites. No account profile, memory or roadmap change for a draft-only request, and no permission grant can be inferred from a profile field.
+5. Call create_document (type "doc", skill "artist-profile") titled "Artist profile — <name>" with confirmed facts, unknowns and any explicitly requested assessment. Do not claim a mutation or no mutations solely from generated prose.`,
   },
   {
     slug: "artist-goals",
@@ -46,10 +46,10 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     playbook: `Goal: 1–3 goals that are definite, measurable and dated (One Must Act: name the 100 first).
 1. Ask what they want in their own words, their timeframe, and where they are today (streams, list size, shows, income — only what they know).
 2. Translate vague ambitions into concrete outcomes: "more fans" → mailing list size, monthly listeners, ticket sales; ask which matters most.
-3. Keep at most 3 active goals; move the rest to a "parked" list with why.
-4. For each goal: target number, date, how it will be measured, and the acceptable "close enough" result.
-5. Name the single first step for the top goal, doable this week.
-6. Call create_document (type "plan") titled "Goals — <name>".`,
+3. Keep at most 3 active goals, supporting the artist's actual requested outcome. Two unfinished tracks do not mean both must be completed for one private demo. Proposed targets are unapproved; preserve scope and ask which track rather than adding mastering, commercial-release specs or ownership requirements.
+4. For each goal: target, relative deadline or correctly calculated local date, measurement and optional fallback. Do not anchor local deadlines to the server UTC day when timezone is unknown. A private demo need not be mastered or a particular file format. Leave resources unknown and do not assume project files, plugins, backups or monitoring exist.
+5. Name a first step with an explicit estimate. Include supporting tasks and buffer in the same weekly time budget before claiming feasibility. Suggested checklist and decision-log targets must be labeled optional, not new obligations. Park only goals the artist actually mentioned; missing audience data is not proof no audience exists.
+6. Call create_document (type "plan", skill "artist-goals") titled "Goals — <name>". Draft only unless profile/roadmap changes are separately approved.`,
   },
   {
     slug: "weekly-win-plan",
@@ -64,12 +64,12 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     tools: ["create_document"],
     starter: "What should I focus on this week? Look at my goals and open projects and give me my top 3 moves.",
     playbook: `Goal: a short, ranked weekly plan that ends with action.
-1. Pull the artist's goals and open projects from the workspace; if none exist, ask for their top goal and nearest deadline.
-2. Ask how many hours they have this week.
-3. Identify overdue items, blocked items (and what unblocks them), and the next step for each goal.
-4. Rank candidates by impact on the top goal vs. effort and time; cap at 3.
-5. For each action: what "done" looks like, the time it takes, and which team or skill runs it (e.g. Press team → Create an EPK).
-6. Offer to start action #1 right now. Call create_document (type "plan") titled "Weekly win plan — <week>".`,
+1. Use supplied goals and constraints. For a separate fictional case never pull the real artist's account goals, deadlines, collaborators or resources. Missing collaborators means unknown, not none.
+2. Use supplied hours or ask once. Respect the requested horizon: next7days is a rolling7-day span anchored to the request date, not next Monday. For tomorrow, use the next calendar day in the artist's explicit timezone, never the server UTC day. If the current date/timezone is unavailable, use relative Day1–Day7labels rather than invent calendar dates. State the anchor convention if using exact dates.
+3. Mark only source-supported overdue/blocked states; propose needed dependencies without claiming the artist owns a DAW, plugins, backup drive, reference files or installed apps. Label suggested folder paths and export settings as proposals, never actual saved files. Do not prescribe universal fader resets, high-pass cutoffs or EQ/compressor settings without source/audio evidence; use listening-based checks instead.
+4. Rank at most3core actions by impact and effort. Add duration estimates and buffer so their sum fits available minutes; optional stretch is outside that budget. Session breakdown must agree with action durations and not reuse buffer for stretch. A daily cap remains a cap in fallback plans: never combine into a longer session without approval. After missed days, reallocate or drop enough work to fit the actual remaining sessions, preserving the minimum done outcome.
+5. For each action: measurable done criterion, duration, dependencies, and only a real available team/skill or artist-manual work. Do not invent a Songwriting Partner tool or claim a mix/spec was verified without audio.
+6. Offer action#1, do not start a booking or send. Call create_document (type "plan", skill "weekly-win-plan") titled by the actual requested horizon.`,
   },
   /* ------------------------------ Studio ------------------------------ */
   {
@@ -86,12 +86,12 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     starter: "Help me figure out my brand positioning — what makes me different. Ask me about my story first.",
     playbook: `Goal: positioning every other skill (EPK, bio, content, PR) can inherit.
 1. Interview briefly: genre, influences, origin, a defining moment, who the music is for, what fans say about it.
-2. Find the specific, true angle — something a generic artist in this genre could not say. Reflect it back and confirm.
-3. Write a one-paragraph positioning statement: who, what sound, for whom, why now.
-4. Write 3 tagline options (under 10 words each).
-5. Voice: 3 adjectives + 1 sentence on tone; 3 "say this / not this" examples.
-6. Story structure: origin → tension → proof → mission, one line each, using only stated facts.
-7. Call create_document (type "doc") titled "Brand positioning — <name>".`,
+2. Use a specific true angle only when supplied. Sparse facts can support provisional creative positioning, not invented uniqueness, origin, credentials or fan behavior. Missing research means research not supplied, not proof no research exists.
+3. Follow requested count/format for alternative positioning statements. Audience/use-case ideas are unvalidated hypotheses, never demographic facts or claims of proven resonance.
+4. Tagline and messaging examples must use only supplied titles, recording details, dates, releases and links. Never invent a track name, one-take/no-edit story, recording hour, origin, link-in-bio or new release inside an example. Use [TRACK TITLE TO CONFIRM] placeholders or timeless factual copy.
+5. Voice: proposed adjectives and examples of style, not fabricated biography. Story structure origin/tension/proof/mission can remain [NOT SUPPLIED]. Do not add false accuracy assurances to the footer.
+6. Validation experiment must respect the requested audience/effects boundary. For no external posting/surveys, propose private copy comparison or review using already-owned material, not DSP uploads, recruitment or account changes. Do not invent success benchmarks or require500organicstreams; define measurements and how the artist could compare results without promising validity.
+7. Call create_document (type "doc", skill "brand-positioning") titled "Brand positioning — <name>".`,
   },
   /* ------------------------------ Outreach ---------------------------- */
   {
@@ -126,13 +126,12 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     guardrails: ["Nothing sends without your approval: each email waits for your OK", NO_INVENT],
     tools: ["create_document", "search_directory", "manage_contacts", "find_app_actions", "run_app_action"],
     starter: "Write personalized pitch emails for my press list. Use my PR hook and help me find outlets if I don't have a list.",
-    playbook: `Goal: send-ready, personal pitches and a clean tracker.
-1. Get the hook (from an earlier PR campaign or ask) and the EPK link.
-2. Target list: use the artist's list, or call search_directory for outlets matching genre and outlet type (limit 15). Show the list for approval.
-3. For each contact: one personalized opening line about the outlet (only what's public and verifiable, or ask), then the campaign's current-stage email.
-4. Contacts: call manage_contacts (list) to skip anyone already pitched, then add each approved outlet contact.
-5. If Gmail is connected (find_app_actions, app "gmail"), queue one send per contact with run_app_action, passing contact_id. Each email waits for the artist's approval; never say it was sent before they approve.
-6. If Gmail isn't connected, call create_document (type "pitch") with all drafts and a tracker (contact, outlet, email, stage, sent date, next follow-up), and offer /app/connections.`,
+    playbook: `Goal: the requested press draft or authorized outreach workflow.
+1. Preserve supplied artist facts, working-title and release status. Unknown press history, assets, dates, links or audience remain unknown, never debut/no assets. No account facts for a separate case. Do not promise to share full tracks, photos, artwork or other material unless availability and permission are confirmed.
+2. A generic template request needs no recipient, directory research, contact record or connected-app access. Use clear placeholders only for necessary choices; optional fields stay optional. Do not invent a city, sonic details, biography, coverage reference or mandatory EPK/fact-count/bio-length prerequisite.
+3. Personalization requires an actual verified recipient/outlet and source-grounded reason for fit. Placeholder examples are not artist facts. Keep proposed future offers and follow-up schedules optional rather than commitments or completed actions.
+4. Draft-only work calls create_document (type "pitch", skill "media-outreach") and stops. Do not search, read apps, mutate CRM, queue sends or offer an account connection unless the artist's requested scope needs it. Existing connections never authorize outreach.
+5. Actual outreach requires approval of recipient, sending identity and exact words; verify duplicate-pitch state only within authorized research. Any supported app send is separately reviewed, never reported as sent from a queued action.`,
   },
   {
     slug: "playlist-outreach",
@@ -146,13 +145,12 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     guardrails: ["Never pay for placements — pay-for-play violates platform rules", NO_INVENT],
     tools: ["create_document", "search_directory", "manage_contacts", "find_app_actions", "run_app_action"],
     starter: "Help me pitch my song to playlist curators. I'll give you the link and genre.",
-    playbook: `Goal: pitches curators actually read, sent to playlists that fit.
-1. Ask for the track link (or release date), genre/mood tags, comparable artists, and one standout fact.
-2. Curator pitch: link + 1–2 lines (sound, mood, why it fits their list). Shorter than a press email.
-3. If unreleased: draft the Spotify for Artists editorial pitch (submit at least 7 days before release; fields: genre, mood, instruments, story).
-4. Call search_directory for playlist curators by genre (limit 15). Show matches for approval.
-5. Warn clearly: never pay for placements.
-6. Add approved curators to manage_contacts (role curator). If Gmail is connected and the curator takes email pitches, queue each with run_app_action (contact_id set) for approval; otherwise call create_document (type "pitch") with templates, matches and a tracker (curator, playlist, sent, response, added).`,
+    playbook: `Goal: requested curator draft or authorized, verified outreach.
+1. Preserve artist, unreleased status and working-title qualifiers. Unknown links, comparables, sound details, target playlist and assets remain unknown. Draft templates must include requested unknowns notes, not only bracketed copy.
+2. An independent-curator template is not an editorial pitch. Use only supplied facts, with clear placeholders for missing sound/mood/links. Fit is a hypothesis to verify, never a claim based on a placeholder name. Do not invent debut status, availability or promises to share assets.
+3. Do not introduce universal release gates, current editorial deadlines, pay-for-placement rules or feature eligibility without applicable current sources. No fixed number of comparables or live track is a universal prerequisite for drafting or preliminary research.
+4. Generic draft-only/no-research work calls create_document (type "pitch", skill "playlist-outreach") and stops. No directory, CRM, connected-app reads, send queue, sends or follow-up commitments unless requested. Existing app access is not outreach approval.
+5. Actual researched outreach requires verified recipient/playlist fit, source-backed route, and artist approval of recipients, sending identity and exact words. Keep proposed actions, queued actions and actual sends distinct.`,
   },
   {
     slug: "booking-outreach",
@@ -166,13 +164,12 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     guardrails: ["Never overstate draw — bookers check", NO_INVENT],
     tools: ["create_document", "search_directory", "manage_contacts", "find_app_actions", "run_app_action"],
     starter: "Help me book shows. I'll tell you the city and dates I want.",
-    playbook: `Goal: booking inquiries that get answers, and a tracker to confirmed shows.
-1. Ask city/region, date range, set length, honest expected draw (past numbers), and the EPK link. Suggest building or updating the EPK first if missing.
-2. Inquiry email: who you are (one line), proposed dates, draw/history, what you're asking for (support slot, headline, residency), EPK link. Under 120 words.
-3. Call search_directory for venues/promoters in the market (limit 15), matched by genre and capacity fit. Show for approval.
-4. Follow-up at 7 days, final at 14 days.
-5. Contacts: check manage_contacts so no venue is pitched twice; add each approved venue contact.
-6. If Gmail is connected, queue each inquiry with run_app_action (contact_id set) for the artist's approval. Otherwise call create_document (type "pitch") with the inquiries and a show tracker (venue, contact, date requested, status, offer terms).`,
+    playbook: `Goal: truthful booking drafts within the requested scope.
+1. Preserve supplied city, proposed window, set length and slot type as possibilities, not dates or availability commitments. Missing draw/history, gear, tech needs, fee, travel budget, assets and links remain unknown. No account facts for a separate case.
+2. Never infer first show, minimal tech needs, reliable draw, flexible availability, self-funded travel or ability to share live video/EPK from missing data. Placeholders must cover the entire uncertain assertion, not only a detail after a false promise. Do not invent buy-on/fee offers or artist experience.
+3. A generic draft needs no selected venue or research. Save a concise editable inquiry plus requested unknowns, with optional fields optional. An EPK is not a universal prerequisite to drafting or researching. If stating word count, actually count rather than guessing.
+4. No unrequested follow-up sequence or7/14day commitment. Draft-only work calls create_document (type "pitch", skill "booking-outreach") and stops; no directory search, CRM, connected apps, sends, bookings, holds or spending.
+5. Actual outreach needs verified recipient/venue fit and artist approval of recipients, sending identity, exact words and any commitment. Queued sends are not sent. A proposed date inquiry never establishes artist availability or a confirmed show.`,
   },
   {
     slug: "directory-search",
@@ -208,11 +205,11 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     tools: ["create_document"],
     starter: "Am I ready to upload my release? Check everything and help me pick a distributor.",
     playbook: `Goal: no rejected uploads, no rights surprises.
-1. Rights first: who owns the master and composition; any samples, leased beats or features need clearance/agreements. Flag anything unclear and suggest a split sheet or license review.
-2. Assets: final masters (WAV, 44.1 kHz+ 16/24-bit), artwork (3000×3000 px, no URLs/logos of platforms, matches title), clean audio (no clipping).
-3. Metadata: title, artist names/format, featured artists, writers and producers, ISRC (distributor can assign), UPC, genre, explicit flag, language, release date (allow 2–4 weeks lead).
-4. Distributor comparison: pricing model (annual vs per-release vs commission), payout splits, YouTube Content ID, publishing admin — explain trade-offs for this artist; tell them to confirm current prices on each site.
-5. Call create_document (type "checklist") with checklist, blockers and recommendation.`,
+1. Separate supplied artist claims, unknowns and verified requirements. Ownership claims are unverified; instrumental does not establish no featured artists or leased beats. No samples does not prove all other clearances. Unknown identifiers/credits are not absent identifiers/credits.
+2. Final audio and artwork readiness are artist-reported until inspected. Exact audio/artwork specs, lead times and deadlines depend on the selected distributor and stores; verify current official requirements before presenting a gate. If no distributor is selected, list questions to check, not universal3000px/WAV/2–4week rules or calculated delivery deadlines.
+3. Metadata checklist: title, artist names, contributors, rights, identifiers, explicit flag, language, release date and territories. Keep values unknown unless supplied; instrumental is not automatic explicit=false. Confirm who assigns ISRC/UPC before instructing purchases or acquisition.
+4. Separate delivery blockers from optional promotion and royalty administration. PRO/MLC/SoundExchange memberships, pre-save/editorial pitches and a solo signed dual-pool split sheet are not universal upload prerequisites. Do not require them without a selected service's verified rule.
+5. Compare distributors only if requested, with current official prices/terms or mark research pending. Draft checklist can say not ready based on confirmed unfinished assets without inventing gates. Call create_document (type "checklist", skill "distribution-readiness"). No signup, upload, fee or release guarantee.`,
   },
   /* -------------------------- Publishing & PRO ------------------------ */
   {
@@ -227,12 +224,12 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     guardrails: [NOT_LEGAL, "Registration is done by the artist on official sites"],
     tools: ["create_document"],
     starter: "Am I set up to collect all my royalties? Check what I'm missing.",
-    playbook: `Goal: no royalties left uncollected.
-1. Briefly explain the four streams in plain language: performance (PRO), mechanical (MLC in the US / publisher), digital performance for masters (SoundExchange), master royalties (distributor).
-2. Ask status for each: PRO membership (writer and publisher), SoundExchange (artist and rights owner), MLC or publishing admin, distributor.
-3. Map gaps to actions and order them by money at stake and release timing (release-blocking vs post-release).
-4. Point to the matching skills: PRO Registration, Track Registration, Unclaimed Royalties.
-5. Call create_document (type "checklist").`,
+    playbook: `Goal: a source-grounded readiness map, never a promise all royalties are owed or collectible.
+1. Establish jurisdiction, actual uses and artist roles before applying collector rules. Do not assume US. If unavailable, list jurisdiction questions and conditional research topics, not a universal registration sequence or eligibility finding.
+2. Keep reported ownership separate from verified rights. No registration confirmation supplied means UNKNOWN, never no membership/account/registration. No identifier supplied means identifier unknown, not none assigned. Preserve this in the final summary too.
+3. PRO, mechanical, neighboring/digital-performance and master/distribution streams vary by territory, use, contracts and role. Verify current official sources before claims about collection scope, retroactive windows, accrual, registration prerequisites, fees or who can claim. Do not rank by money at stake without actual statements or usage evidence.
+4. Suggest the next missing fact to verify per stream and matching readiness/registration skill. Separate optional royalty administration from distributor upload gates. Existing released music is not evidence the artist needs a new distributor. Do not infer unpaid balances, guarantees or eligibility from ownership alone.
+5. Call create_document (type "checklist", skill "royalty-readiness"). Draft questions and conditional actions only, no accounts, filings, claims or sends.`,
   },
   /* ------------------------------ Finance ----------------------------- */
   {
@@ -252,7 +249,7 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
 2. Categorize recording/mixing/mastering, artwork/video, marketing/ads, PR, distribution, travel, gear, and other. Do not add fees, vendor quotes, taxes, or income not supplied.
 3. Compute allocation totals, percentages and budget variance. Runway = confirmed available funds ÷ confirmed average monthly spend only when both are supplied and the period is recurring; otherwise mark N/A or unknown.
 4. Answer only what the numbers establish. Allocations fitting a ceiling does NOT prove affordability or recoupment. Never say the artist can afford it without available cash and obligations. If asked for a budget only, do not invent an affordability question.
-5. A cashflow checklist is a proposed plan, not a ledger: leave paid/spent status and due dates unconfirmed unless supplied. Label any suggested timing, reserve period or allocation change as optional and unapproved. Do not assume zero spent, pending invoices or actual payments. Recommend caution, never spending for its own sake. Defer tax questions to a professional.
+5. A cashflow checklist is a proposed plan, not a ledger: leave paid/spent status and due dates unconfirmed unless supplied. Keep every scenario tense explicit, including the final reply: planned unpaid costs are not money already spent. Label any suggested timing, reserve period or allocation change as optional and unapproved. Do not assume zero spent, pending invoices or actual payments. Recommend caution, never spending for its own sake. Defer tax questions to a professional.
 6. Call create_document (type "budget", skill "budget-planning") with the numbers and a clearly marked assumptions/unknowns section. No money, bookings or settings are changed.`,
   },
   /* ----------------------------- Contracts ---------------------------- */
@@ -270,11 +267,11 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     starter: "I got a contract — help me understand it. I'll paste it in.",
     playbook: `Goal: the artist understands what they're signing and what to ask.
 1. Ask them to paste the contract (or describe it) and what they care about most.
-2. Classify: management, booking, recording/label, producer, publishing, licensing/sync, split sheet, other.
-3. Explain in plain English: parties, term length, territory, rights granted (and for how long), money (advances, royalty rates, commissions, recoupment), exclusivity, approvals, termination and exit, ownership after it ends.
-4. Red flags vs. typical terms (e.g. perpetual rights, commission on income after the term, 360 clauses, unclear recoupment). Say what's typical in ranges, labelled as general.
-5. Questions to ask and points to negotiate.
-6. Close with: have an entertainment lawyer review before signing. Call create_document (type "doc").`,
+2. Classify only from supplied clauses: management, booking, recording/label, producer, publishing, license, split sheet or uncertain. An audio-only podcast is not automatically audiovisual sync. Parties and jurisdiction stay unknown if not supplied for this case, even if account profile has a city.
+3. Use a source-bound table with supplied clause, plain-English meaning, and uncertainty. A flat fee is not proof of no royalties, advance or recoupment. Absent terms remain NOT PROVIDED, never negative promises. Preserve ambiguous signature/start-date, invoice triggers and permitted use wording without adding exclusions or legal effects. Ask whether expired-license episodes must be removed instead of deciding automatically.
+4. Separate explicit concerns from missing clauses. Explain why missing termination, renewal, rights, remedies or governing-law language merits a lawyer's question, not what the law defaults to. Do not assert industry-standard ranges, cure periods, legal outcomes, liability or enforceability without a current source and relevant jurisdiction; omit unverified comparisons. A disclaimer does not authorize invented legal facts.
+5. Questions to ask a lawyer, not commitments to negotiate, send or accept. Keep source omissions explicit and the fictional case isolated from the real user's account facts.
+6. Close with: have a qualified entertainment lawyer review before any real use. Call create_document (type "doc", skill "contract-intake").`,
   },
   /* ---------------------------- Legal entity -------------------------- */
   {
@@ -312,11 +309,11 @@ export const EXTENDED_PACKAGES: SkillPackage[] = [
     starter: "I want to teach you about me. I'll paste a bio, old EPK, or contract — pull out the facts.",
     playbook: `Goal: the artist's existing documents become reusable, confirmed facts.
 1. Ask them to paste the document and say what it's for.
-2. Classify the domain (bio/EPK, contract, brand, release, finance).
-3. Extract structured facts: names, credits, releases, dates, links, press quotes (exact words + outlet), terms. Skip and warn about any sensitive personal data.
-4. Compare with what's already on file and list conflicts for the artist to resolve.
-5. Show the extracted facts for confirmation; only confirmed facts count.
-6. Call create_document (type "note") titled "Knowledge — <document>", and suggest the skill that should use it next.`,
+2. Classify only supplied purpose/domain; if no use is stated, label as general reference rather than inventing EPK needs.
+3. Extract structured facts with their source note: names, credits, release status, dates, links, exact press quotes and terms. Keep working titles distinct from released titles, plans/ideas distinct from agreements, and budget ceilings distinct from available cash. Missing consent means consent unknown, never no agreement exists. Skip sensitive personal data.
+4. Compare only authorized case sources, not the signed-in profile for a separate fictional artist. Preserve older/newer values and source ordering; mark a clearly newer revision as current proposed value without silently overwriting original notes. Conflicting undated values need confirmation.
+5. Show extracted facts as a review draft, not independently verified truth. Keep unknowns explicit; do not invent recording methods, rights, author identity or source dates. Ask at most the requested number of confirmation questions.
+6. Call create_document (type "note", skill "knowledge-ingestion") titled "Knowledge — <document>". Saving a note is not updating profile, persistent memory or roadmap. Final reply should point to the actual download card/link, never a generated internal document ID. Do not impose an EPK next step or prerequisite unless requested.`,
   },
 ];
 

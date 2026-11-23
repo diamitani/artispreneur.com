@@ -17,7 +17,7 @@ function database(mode: "ok" | "missing" | "read-error" | "write-error" | "zero-
       return { data: mode === "zero-row" ? null : {id:"track-1"}, error: mode === "write-error" ? {message:"write failed"} : null };
     },
   };
-  return { sb: {from:()=>chain} as unknown as SupabaseClient, filters, patch:()=>patch };
+  return { sb: {from:(table:string)=>table==="project_workspaces"?{select:()=>({eq:()=>({maybeSingle:async()=>({data:null,error:null})})})}:chain} as unknown as SupabaseClient, filters, patch:()=>patch };
 }
 test("split draft saves only after an owner-scoped update confirms its row", async()=>{
   const db=database("ok");

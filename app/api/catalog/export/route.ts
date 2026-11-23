@@ -1,3 +1,4 @@
+import {catalogScopeError} from "@/lib/catana/workspace-safety";
 import { NextRequest, NextResponse } from "next/server";
 import {
   createServiceClient,
@@ -30,6 +31,8 @@ export async function GET(req: NextRequest) {
   }
 
   const sb = createServiceClient();
+  const scopeError = await catalogScopeError(sb,user.id);
+  if (scopeError) return NextResponse.json({error:scopeError.error,code:scopeError.code},{status:scopeError.status});
   const { data: tracks, error } = await sb
     .from("catalog_tracks")
     .select(COLUMNS)

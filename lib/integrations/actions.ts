@@ -122,25 +122,21 @@ export interface ArgPreview {
   value: string;
 }
 
-const PREVIEW_VALUE_MAX = 600;
-const PREVIEW_MAX_KEYS = 30;
-
-/**
- * Readable key/value lines for the approval card. Long values are cut, and if
- * an action has more fields than fit, the card says so: the artist must never
- * approve something with inputs they can't see exist.
- */
+/** Complete approval data. Never truncate words, recipients or attachments. */
 export function previewArgs(args: Record<string, unknown> | null | undefined): ArgPreview[] {
   if (!args || typeof args !== "object") return [];
-  const entries = Object.entries(args).filter(([, v]) => v !== undefined && v !== null && v !== "");
-  const lines = entries.slice(0, PREVIEW_MAX_KEYS).map(([key, v]) => {
-    const raw = typeof v === "string" ? v : JSON.stringify(v);
-    const value = raw.length > PREVIEW_VALUE_MAX ? `${raw.slice(0, PREVIEW_VALUE_MAX).trimEnd()}…` : raw;
-    return { key: key.replace(/_/g, " "), value };
-  });
-  const hidden = entries.length - lines.length;
-  if (hidden > 0) lines.push({ key: "more", value: `${hidden} more field${hidden === 1 ? "" : "s"} not shown. Ask your team to list them before approving.` });
-  return lines;
+  return Object.entries(args).filter(([key, v]) => key !== "__approval" && v !== undefined && v !== null && v !== "").map(([key, v]) => ({
+    key: key.replace(/_/g, " "), value: typeof v === "string" ? v : JSON.stringify(v),
+  }));
+}
+
+export interface ApprovalBinding { version: 1; accountId: string }
+export function approvalBinding(args: Record<string, unknown>): ApprovalBinding | null {
+  const value = args.__approval as Partial<ApprovalBinding> | undefined;
+  return value?.version === 1 && typeof value.accountId === "string" && value.accountId.length > 0 ? value as ApprovalBinding : null;
+}
+export function actionArguments(args: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(args).filter(([key]) => key !== "__approval"));
 }
 
 /** Cap a tool result so a huge inbox dump can't flood the model or the DB. */

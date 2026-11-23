@@ -1,3 +1,5 @@
+import {auditLogoBrief} from "@/lib/agent/logo-claims";
+import {catalogScopeError} from "@/lib/catana/workspace-safety";
 import {bioFactsSchema,buildSourceBoundBio} from "@/lib/agent/bio-completion";
 import { slugify } from "@/lib/epk/epk-builder-engine";
 /**
@@ -528,6 +530,11 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opt
           issues,
           next_step: "Correct or honestly relabel the lengths, preserve only confirmed facts, and retry create_document. Never claim a save until the tool returns an item_id.",
         };
+      }
+      if (skill === "create-brand-logo" || /\b(logo|wordmark)\b/i.test(title)) {
+        const issues = auditLogoBrief(content);
+        if (issues.length) return {saved: false, error: "Unsupported brand-brief instructions. Not saved.", issues,
+          next_step: "Remove unsupported instructions, retain the artist's facts and proposed concepts, then retry create_document. Do not claim a save without item_id."};
       }
       const blocked = await gateDeliverable(gate, skill);
       if (blocked) return blocked;
@@ -1154,16 +1161,19 @@ export function createCatalogueExportTool(gate?: SkillGate) {
       "Export the artist's full music catalogue workbook/spreadsheet according to the Master Catalogue Template standard. " +
       "Includes all 18 tab columns: Song Details, Features, Producers, Writers, Credits, Release Dates, DSP Links, BPM, Key, " +
       "Frequency/Sample Rate, Bit Depth, Format, Style, Genre, ISRC, UPC, Publishing Splits, Master Splits, Agreements, " +
-      "Completeness Score, Sync Status, and Estimated Catalogue Valuation ($).",
+      "Completeness Score, Sync Status, and Estimated Catalogue Valuation ($). Use format json to READ saved records inline with sources, analysis and rights. Optional trackId selects one owned record. Never fetch private export URLs through a public-page reader.",
     inputSchema: z.object({
+      trackId: z.string().uuid().optional().describe("Read one existing owned record by ID, not a new upload."),
       format: z.enum(["csv", "json"]).default("csv").describe("Export format: 'csv' for spreadsheet workbook or 'json' for raw API database archive."),
     }),
-    execute: async ({ format }) => {
+    execute: async ({ format, trackId }) => {
       if (!gate?.sb || !gate?.userId) {
         return { error: "Account storage is unavailable. Sign in to export catalogue." };
       }
 
       try {
+        const scopeError = await catalogScopeError(gate.sb,gate.userId);
+        if (scopeError) return scopeError;
         const { data: tracks, error } = await gate.sb
           .from("catalog_tracks")
           .select("*")
@@ -1174,6 +1184,18 @@ export function createCatalogueExportTool(gate?: SkillGate) {
           return { error: `Catalogue export failed: ${error?.message || "No tracks found"}` };
         }
 
+        const selected = trackId ? tracks.filter(t => t.id === trackId) : tracks;
+        if (trackId && !selected.length) return { error: "Track not found in your catalogue.", track_count: 0 };
+        if (format === "json") {
+          return {
+            format: "json", track_count: selected.length,
+            records: selected.slice(0, 50), records_truncated: selected.length > 50,
+            download_url: "/api/catalog/export?format=json",
+            download_scope: "Full owned catalogue, not just the selected record.",
+            summary: "Read saved catalogue records. Analysis is indicative; missing rights/identifiers remain unknown. No upload, registry check or metadata update occurred.",
+            evidence_limits: "Matching size, duration, title or PCM estimates are NOT a file fingerprint. Only a recorded full-file SHA-256 match proves identical bytes, never authorship or rights. Never suggest 100% ownership or composition N/A without supplied rights evidence. Missing rights and splits stay unknown even for a test tone. Old saved analysis can be stale and does not prove the current analyzer was run.",
+          };
+        }
         const { generateCatalogueCsv, estimateTrackValuation } = await import("@/lib/catana/export-spreadsheet");
 
         let totalValuationUsd = 0; let completeValuation = true; let completeRoyalties = true;

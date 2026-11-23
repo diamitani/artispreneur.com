@@ -126,11 +126,11 @@ Before registering your trademark, it's important to decide what elements of you
 
 Trademark registration can be done through the U.S. Patent and Trademark Office (USPTO). Here’s a step-by-step guide:
 
-Step 1: Conduct a Trademark SearchBefore registering, you must ensure that no one else has already trademarked a similar name or logo. You can perform a trademark search using the USPTO’s TESS (Trademark Electronic Search System) tool.
+Step 1: Conduct a Trademark SearchBefore registering, you must ensure that no one else has already trademarked a similar name or logo. Use the USPTO’s current official trademark search tool at tmsearch.uspto.gov (the USPTO retired its older TESS system in 2023).
 
 Step 2: File Your Trademark ApplicationVisit the USPTO website and choose the correct form for your trademark application. You’ll need to provide information about the name, logo, or sound you are trademarking, as well as details about how you intend to use it in commerce.
 
-- Step 3: Pay the Filing FeeThe cost to file a trademark application typically ranges from $225 to $400 per class of goods or services, depending on the specifics of the registration.
+- Step 3: Pay the Filing FeeUSPTO filing fees change over time and depend on the application type and number of classes. Check the current USPTO trademark fee schedule at uspto.gov before filing rather than relying on a remembered number.
 Step 4: Submit Evidence of UseFor a trademark to be registered, you must demonstrate that it is already being used in commerce. This could include images of your logo on merchandise, screenshots of your website, or evidence of your name being used for live performances.
 
 Step 5: Wait for ApprovalThe trademark registration process can take several months. During this time, your application will be reviewed, and any potential conflicts will be identified. If no issues arise, your trademark will be approved, and you’ll receive a registration certificate.
@@ -237,7 +237,7 @@ If your brand has global reach, you should consider international trademark regi
 
 ### Costs and Timelines for Trademark Registration
 
-Costs: The cost of registering a trademark varies, but the typical filing fee ranges from $225 to $400 per class of goods or services.
+Costs: USPTO filing fees change over time and depend on the application type and number of classes. Check the current USPTO trademark fee schedule at uspto.gov before filing rather than relying on a remembered number.
 
 - Timelines: The trademark registration process can take anywhere from 6 to 12 months, depending on the complexity of the application and whether any conflicts arise during the review process.
 

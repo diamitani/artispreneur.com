@@ -1,3 +1,4 @@
+import {ONE_SHEET_PRINT_CSS} from "./one-sheet-print";
 /**
  * EPK Builder Engine — Artispreneur (generation v3)
  *
@@ -462,6 +463,11 @@ function roleChip(r: string): string {
   return r.split("/")[0].trim();
 }
 
+/** English indefinite article for a noun phrase: "an Austin singer", "a Nashville artist". */
+export function articleFor(phrase: string): string {
+  return /^[aeiou]/i.test(phrase.trim()) ? "an" : "a";
+}
+
 export function cityShort(city: string | undefined): string | undefined {
   return city?.split(",")[0].trim() || undefined;
 }
@@ -899,7 +905,8 @@ export function generateBios(inputs: EpkSubmissionInputs, theme: { styleSummary:
   const latest = releases[0];
   const legal = inputs.legalName && inputs.legalName !== name ? inputs.legalName : undefined;
 
-  const who = `${name}${legal ? ` is the stage name of ${legal},` : " is"} ${city ? `a ${city}` : "an"} ${roles.length ? joinWords(roles) : "artist"}${genres.length ? ` working across ${joinWords(genres)}` : ""}.`;
+  const described = `${city ? `${city} ` : ""}${roles.length ? joinWords(roles) : "artist"}`;
+  const who = `${name}${legal ? ` is the stage name of ${legal},` : " is"} ${articleFor(described)} ${described}${genres.length ? ` working across ${joinWords(genres)}` : ""}.`;
   const since = inputs.yearStarted ? `${name} has been releasing music since ${inputs.yearStarted}.` : "";
   const latestLine = latest
     ? `The latest release is ${latest.type ? `the ${latest.type.toLowerCase()} ` : ""}"${latest.title}"${releaseYear(latest) ? ` (${releaseYear(latest)})` : ""}${latest.label ? ` on ${latest.label}` : ""}.`
@@ -1166,7 +1173,7 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
  .facts{padding:16px}.facts dl{gap:10px;margin-top:10px}.facts dd{font-size:12.5px}
  .bio{gap:28px}.bio p{margin-bottom:9px;line-height:1.5}.bio__img{max-width:2.6in}.bio .bio__pull{margin-bottom:var(--s3)}.chips--bio{display:none}.section__title{margin-bottom:var(--s4)}
  .page-1{page-break-after:always}.page-break{page-break-before:always;padding-top:.45in}
- .bio p,.card,.bio .bio__pull,.quote,.rider__item,.disco__row{page-break-inside:avoid}
+ .bio p,.card,.bio .bio__pull,.quote,.rider__item,.disco__row,.credits,.credit{page-break-inside:avoid;break-inside:avoid}
  .card__art{aspect-ratio:1.25}.card__art--empty{font-size:40px}.card__body{padding:var(--s3)}.disco__row{padding:var(--s2) 0;font-size:12px}
  .chip--solid{padding:5px 11px;font-size:10px}.chips{margin-top:var(--s3)}.credits{margin-top:var(--s4)}.sub{margin-top:var(--s5)}
  .tile{padding:14px}#listen,#shows,#press,#rider,#audience,#glance,#bios,#fit{page-break-inside:avoid}.booking{padding:30px 0;page-break-inside:avoid}.footer{padding:14px 0}
@@ -1308,7 +1315,7 @@ ${stats.map((s) => `<div class="stat"><b class="stat__value">${e(s.value)}</b><s
 </div></div></section>`;
   }
 
-  const bioText = template === "one_sheeter" ? bios.standardBio || bios.shortBio : template === "media" ? bios.standardBio || bios.longBio || bios.pressBio : bios.longBio || bios.pressBio;
+  const bioText = template === "one_sheeter" ? bios.shortBio || bios.standardBio || "" : template === "media" ? bios.standardBio || bios.longBio || bios.pressBio : bios.longBio || bios.pressBio;
   const bioParas = bioText.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   const chips = [cityShort(inputs.currentCity), ...inputs.artistType.map(roleChip), ...genres].filter((c): c is string => !!c);
   const facts: [string, string][] = [
@@ -1394,7 +1401,7 @@ ${factGrid(rows.slice(0, 6))}
   // Music: featured cards + remaining discography + popular tracks + credits
   // Featured: the newest release, then the strongest projects (albums/EPs, then ones with cover art).
   const weight = (r: EpkRelease) => (/album|ep|mixtape/i.test(r.type || "") ? 2 : 0) + (safeHttpsHref(r.coverUrl) ? 1 : 0);
-  const featured = releases.length ? [releases[0], ...releases.slice(1)
+  const featured = template === "one_sheeter" ? releases.slice(0,1) : releases.length ? [releases[0], ...releases.slice(1)
     .map((r, i) => ({ r, i })).sort((a, b) => weight(b.r) - weight(a.r) || a.i - b.i).slice(0, 2).map((x) => x.r)] : [];
   const rest = template === "one_sheeter" ? [] : releases.filter((r) => !featured.includes(r));
   const credits: EpkHighlight[] = [{ label: "Artist", value: nameText }];
@@ -1429,7 +1436,7 @@ ${rest.map((r) => {
     }).join("\n")}
 </ul>`);
   }
-  if (inputs.popularTracks?.length) {
+  if (template !== "one_sheeter" && inputs.popularTracks?.length) {
     musicParts.push(`<h3 class="kicker sub">Popular tracks</h3>
 <div class="chips" style="margin-top:0">${inputs.popularTracks.map((t) => `<span class="chip chip--solid">${e(t)}</span>`).join("")}</div>`);
   }
@@ -1555,7 +1562,7 @@ ${tiles.join("\n")}
 <meta property="og:title" content="${name} — ${e(label)}">
 <meta property="og:description" content="${e(bios.tagline)}">
 <meta property="og:type" content="website">${ogImage}
-<style>${buildCss(ds.accentColor, ds.onAccentColor || "#111111")}${familyStyles(direction.family)}</style></head><body data-epk-family="${direction.family}">
+<style>${buildCss(ds.accentColor, ds.onAccentColor || "#111111")}${familyStyles(direction.family)}${template === "one_sheeter" ? ONE_SHEET_PRINT_CSS : ""}</style></head><body data-epk-template="${template}" data-epk-family="${direction.family}">
 <a class="skip" href="#main">Skip to content</a>
 <nav class="nav" id="nav" aria-label="Primary"><div class="wrap"><div class="nav__logo">${nameMarkup(nameText, "b")}</div><ul class="nav__links">${navOrder.map(([id, text]) => `<li><a href="#${id}">${text}</a></li>`).join("")}</ul></div></nav>
 

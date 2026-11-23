@@ -83,7 +83,10 @@ export function createFindAppActionsTool(ctx: AppToolContext) {
       app: z.string().max(60).optional().describe("Limit to one app by slug, e.g. 'gmail', 'googlecalendar', 'googledrive'. Omit to search all connected apps."),
     }),
     execute: async ({ task, app }) => {
-      const connected = await connectedSlugs(ctx.userId);
+      const accountList = await listConnectedAccounts(ctx.userId);
+      if (!accountList.configured) return NOT_ON;
+      if (accountList.error) return { error: accountList.error };
+      const connected = activeToolkitSlugs(accountList.accounts);
       if (connected === null) return NOT_ON;
       if (connected.length === 0) {
         return {
@@ -113,6 +116,7 @@ export function createFindAppActionsTool(ctx: AppToolContext) {
         }));
       return {
         connected_apps: connected,
+        accounts: accountList.accounts.filter(a => a.status.toUpperCase() === "ACTIVE").map(a => ({id:a.id, app:a.toolkit_slug, alias:a.alias})),
         actions,
         note:
           actions.length === 0
@@ -132,22 +136,24 @@ export function createRunAppActionTool(ctx: AppToolContext) {
       "After a write, tell the artist it's ready for their approval. Never say it was sent until they approve.",
     inputSchema: z.object({
       action: z.string().min(3).max(120).describe("Action slug from find_app_actions, e.g. 'GMAIL_SEND_EMAIL'."),
+      connected_account_id: z.string().max(200).optional().describe("Exact account id from discovery. Required when more than one account is active for this app."),
       arguments: z.record(z.string(), z.unknown()).describe("The action's inputs, as named in find_app_actions."),
       summary: z.string().min(3).max(200).describe("One plain line the artist approves, e.g. 'Email booking pitch to Sam at The Hideout'."),
       contact_id: z.string().uuid().optional().describe("For outreach: the manage_contacts id of the person this goes to. When the send is approved and succeeds, that contact moves to 'pitched' with a follow-up date."),
     }),
-    execute: async ({ action, arguments: args, summary, contact_id }) => {
+    execute: async ({ action, arguments: args, summary, contact_id, connected_account_id }) => {
       if (!isValidToolSlug(action)) return { error: "That isn't a valid action slug. Call find_app_actions first." };
-      const [connected, found] = await Promise.all([connectedSlugs(ctx.userId), getTool(action)]);
-      if (connected === null || !found.configured) return NOT_ON;
+      const [listed, found] = await Promise.all([listConnectedAccounts(ctx.userId), getTool(action)]);
+      if (!listed.configured || !found.configured) return NOT_ON;
+      if (listed.error) return { error: listed.error };
       const def = found.tool;
-      if (!def) return { error: `Unknown action "${action}". Call find_app_actions to get a real slug.` };
-      if (!connected.includes(def.toolkitSlug)) {
-        return { error: `${def.toolkitName || def.toolkitSlug} isn't connected. Ask the artist to connect it at ${CONNECT_URL}.` };
-      }
+      if (!def) return { error: "Unknown action. Call find_app_actions first." };
+      const matches = listed.accounts.filter(a => a.toolkit_slug === def.toolkitSlug && a.status.toUpperCase() === "ACTIVE");
+      const selected = connected_account_id ? matches.find(a => a.id === connected_account_id) : matches.length === 1 ? matches[0] : undefined;
+      if (!selected) return { error: "Choose one active account before running this action.", accounts: matches.map(a => ({ id: a.id, alias: a.alias, app: a.toolkit_slug })) };
 
       if (classifyAction(def) === "read") {
-        const run = await executeTool(ctx.userId, action, { args });
+        const run = await executeTool(ctx.userId, action, { args, connectedAccountId: selected.id });
         if (!run.configured) return NOT_ON;
         if (!run.ok) return { kind: "read", app: def.toolkitSlug, action, ok: false, error: run.error };
         return { kind: "read", app: def.toolkitSlug, app_name: def.toolkitName, action, ok: true, data: compactResult(run.data) };
@@ -165,6 +171,7 @@ export function createRunAppActionTool(ctx: AppToolContext) {
       const queued = await createPendingAction(ctx.sb, {
         userId: ctx.userId,
         toolSlug: action,
+        connectedAccountId: selected.id,
         toolkitSlug: def.toolkitSlug,
         summary,
         args,
@@ -180,7 +187,7 @@ export function createRunAppActionTool(ctx: AppToolContext) {
         action,
         action_name: def.name || humanizeSlug(action, def.toolkitSlug),
         summary,
-        arguments: previewArgs(args),
+        arguments: [{ key: "selected account", value: selected.alias ? `${selected.alias} (${selected.id})` : selected.id }, ...previewArgs(args)],
         linked_contact: contactId !== null,
         note: "Shown to the artist as an approval card. Nothing has been sent yet. Tell them it's ready to review and approve, and don't queue the same action again.",
       };

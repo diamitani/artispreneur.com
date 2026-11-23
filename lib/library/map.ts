@@ -69,7 +69,7 @@ export function mapDeskItem(row: DeskItemRow, deskNames: Record<string, string> 
     deskName: deskNames[row.desk_id],
     status: row.status ?? undefined,
     updatedAt: row.updated_at || row.created_at || new Date(0).toISOString(),
-    href: `/app/desks/${row.desk_id}`,
+    href: `/app/desks/${row.desk_id}?item=${encodeURIComponent(row.id)}`,
   };
 }
 
@@ -93,7 +93,7 @@ export function mapEpk(row: EpkRow): LibraryItem | null {
     readiness: score,
     status: old ? "needs regeneration" : score === undefined || score < 50 ? "saved draft" : "saved",
     updatedAt: row.updated_at || row.created_at || new Date(0).toISOString(),
-    href: "/app/epk",
+    href: `/app/epk?epk=${encodeURIComponent(row.id)}`,
   };
 }
 

@@ -31,7 +31,17 @@ export async function GET(_req: NextRequest, { params }: Params) {
     .order("created_at", { ascending: true })
     .limit(400);
   if (msgErr) return dbError(msgErr, "load the conversation");
-  return NextResponse.json({ conversation: conv, messages });
+  // Restore persisted drafts separately from text history. Never replay tool calls.
+  const { data: items, error: itemErr } = await sb
+    .from("desk_items")
+    .select("id, title, body, type, status")
+    .eq("conversation_id", conv.id)
+    .eq("desk_id", params.id)
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: true })
+    .limit(100);
+  if (itemErr) return dbError(itemErr, "load saved drafts");
+  return NextResponse.json({ conversation: conv, messages, items });
 }
 
 /** PATCH — rename a saved conversation. Body: { title }. */

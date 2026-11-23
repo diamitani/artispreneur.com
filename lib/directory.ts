@@ -1,3 +1,4 @@
+import {directoryIdentitySafe} from "./directory-identity";
 /**
  * Directory data layer — real Supabase queries (Patrick's access tiers).
  *
@@ -210,7 +211,7 @@ export async function searchDirectory(
 
   const { data, error, count } = await qb.range(offset, offset + limit - 1);
   if (error) throw new Error(`Directory search failed: ${error.message}`);
-  return { results: (data ?? []) as (DirectoryListing | DirectoryListingPublic)[], total: count ?? 0 };
+  return { results: ((data ?? []) as (DirectoryListing | DirectoryListingPublic)[]).map(directoryIdentitySafe), total: count ?? 0 };
 }
 
 /**
@@ -274,7 +275,7 @@ async function searchRegionFirst(
     );
   }
 
-  return { results, total: total ?? 0 };
+  return { results:results.map(directoryIdentitySafe), total: total ?? 0 };
 }
 
 export interface FacetValue {

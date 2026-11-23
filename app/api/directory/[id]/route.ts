@@ -1,3 +1,4 @@
+import {directoryIdentitySafe} from "@/lib/directory-identity";
 import { NextResponse } from "next/server";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { PUBLIC_TABLE, FULL_TABLE } from "@/lib/directory";
@@ -38,7 +39,7 @@ export async function GET(
 
     return NextResponse.json({
       tier_applied,
-      listing: data,
+      listing: directoryIdentitySafe(data),
     });
   } catch (e) {
     console.error("[api/directory/[id]]", e);

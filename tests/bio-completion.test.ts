@@ -25,11 +25,47 @@ test('bio route uses compact tool and forces a visible conclusion',()=>{
  assert.match(route,/actual save result/);
 });
 
-import {qaSessionMessageLimit} from '../lib/agent/qa-allowance';
-test('QA allowance affects one exact identity only until fixed expiry, never paid routing',()=>{
- const during=new Date('2026-11-20T02:00:00Z');
- assert.equal(qaSessionMessageLimit('ebe93d9c-1215-4cfb-b094-72c54cefc57c',20,during),200);
- assert.equal(qaSessionMessageLimit('other-user',20,during),20);
- assert.equal(qaSessionMessageLimit('ebe93d9c-1215-4cfb-b094-72c54cefc57c',null,during),null);
- assert.equal(qaSessionMessageLimit('ebe93d9c-1215-4cfb-b094-72c54cefc57c',20,new Date('2026-11-20T12:00:00Z')),20);
+
+import {completedSingleDocumentSkill} from '../lib/agent/final-step';
+test('single-document free skills conclude only after an actual persisted receipt',()=>{
+ const skill={toolName:'use_skill',output:{skill:'create-content-calendar'}};
+ assert.equal(completedSingleDocumentSkill([{toolResults:[skill,{toolName:'create_document',output:{item_id:'saved-item'}}]}]),true);
+ assert.equal(completedSingleDocumentSkill([{toolResults:[skill,{toolName:'create_document',output:{document_id:'generated-only'}}]}]),false);
+ assert.equal(completedSingleDocumentSkill([{toolResults:[skill,{toolName:'create_document',output:{item_id:'x',saved:false,error:'failed'}}]}]),false);
+ assert.equal(completedSingleDocumentSkill([{toolResults:[{toolName:'use_skill',output:{skill:'create-an-epk'}},{toolName:'create_document',output:{item_id:'x'}}]}]),false);
+ assert.equal(completedSingleDocumentSkill([{toolResults:[{...skill,output:{skill:'create-content-calendar',locked:true}},{toolName:'create_document',output:{item_id:'x'}}]}]),false);
+ const route=readFileSync('app/api/chat/route.ts','utf8');
+ assert.match(route,/totalMs:120_000,stepMs:60_000,chunkMs:20_000/);
+ assert.match(route,/isFreeTier && completedSingleDocumentSkill\(steps\)/);
+});
+
+
+test('temporary QA identity override is removed from chat and usage',()=>{
+ const route=readFileSync('app/api/chat/route.ts','utf8');
+ const usage=readFileSync('lib/agent/usage-server.ts','utf8');
+ for(const source of [route,usage]){
+  assert.doesNotMatch(source,/qaSessionMessageLimit|qa-allowance|ebe93d9c-1215-4cfb-b094-72c54cefc57c/);
+  assert.match(source,/messageLimitFor\(await getTier/);
+ }
+});
+
+test('bio shortcut requires a bio-writing request and respects explicit other skills',()=>{
+ for(const request of [
+  'Run set-up-dsp for separate fictional artist Cedar Echo. No artist bio or image assets confirmed. Save a draft readiness checklist.',
+  'Help me claim artist profiles. My artist bio is unknown.',
+  'Run artist-profile and draft an artist bio field checklist',
+  'Run create-an-epk and write my bio',
+  'Artist bio assets are missing, create a checklist',
+ ]) assert.equal(isBioCompletionRequest(request),false,request);
+ for(const request of ['Run create-an-artist-bio for Vale Circuit','Write my artist bio','Draft four short bios','Rewrite my Spotify bio','Use your artist bio skill and save all four bio drafts','Save all four bio drafts for Cedar Vale']) assert.equal(isBioCompletionRequest(request),true,request);
+ const route=readFileSync('app/api/chat/route.ts','utf8');
+ assert.match(route,/!skillSlug \|\| skillSlug === "create-an-artist-bio"/);
+});
+
+test("sparse bio prose uses a complete release sentence and avoids repeated genre",()=>{
+ const b=buildSourceBoundBio({artistName:"Cedar Vale",roles:"indie-soul singer-songwriter",city:"Madison, Wisconsin",genre:"indie-soul",releaseTitle:"Lantern Room",releaseDescription:"debut single"},"Cedar Vale, indie-soul singer-songwriter, Madison, Wisconsin, debut single Lantern Room");
+ assert.match(b.content!,/is an indie-soul singer-songwriter/);
+ assert.doesNotMatch(b.content!,/making indie-soul/);
+ assert.match(b.content!,/Cedar Vale\'s debut single is/);
+ assert.deepEqual(auditBioLengths(b.content!),[]);
 });
