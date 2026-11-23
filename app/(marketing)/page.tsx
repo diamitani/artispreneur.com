@@ -1,4 +1,6 @@
 import { TryArtie } from "@/components/marketing/TryArtie";
+import type { CSSProperties } from "react";
+import { DM_Sans } from "next/font/google";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -44,6 +46,9 @@ import {
   SplitVisual,
 } from "@/components/marketing/home/visuals";
 import "@/components/marketing/home/home.css";
+
+/** DM Sans body copy for the centred white/red/gold homepage. */
+const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
 
 const ECOSYSTEM_MARKS = [
   { name: "Spotify", icon: MusicNotes },
@@ -282,12 +287,19 @@ export default function MarketingHome() {
   ];
 
   return (
-    <div className="hv3 -mt-[76px] overflow-x-clip pb-6">
+    <div
+      className={`hv3 -mt-[58px] overflow-x-clip pb-6 ${dmSans.variable}`}
+      style={
+        {
+          "--font-sans": "var(--font-dm-sans), 'Plus Jakarta Sans', Inter, Arial, sans-serif",
+        } as CSSProperties
+      }
+    >
       {/* 1. Hero */}
-      <section className="relative overflow-hidden pb-16 pt-[120px] sm:pt-[136px]">
+      <section className="relative overflow-hidden pb-16 pt-[102px] sm:pt-[118px]">
         <div className="hv-streaks pointer-events-none absolute inset-x-0 top-0 -z-0 h-[720px]" aria-hidden="true" />
 
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="relative mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <Link href="/product" className="hv-chip transition-colors hover:text-[color:var(--hv-ink)]">
               <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">New</span>
@@ -336,7 +348,7 @@ export default function MarketingHome() {
 
       {/* 2. Trust strip / marquee */}
       <section className="border-y border-[color:var(--hv-line)] py-8">
-        <div className="mx-auto flex max-w-7xl flex-col items-center gap-6 px-4 sm:px-6 lg:flex-row lg:px-8">
+        <div className="mx-auto flex max-w-[1120px] flex-col items-center gap-6 px-4 sm:px-6 lg:flex-row lg:px-8">
           <p className="shrink-0 text-center text-sm leading-snug text-[color:var(--hv-ink-soft)] lg:max-w-[220px] lg:border-r lg:border-[color:var(--hv-line)] lg:pr-8 lg:text-left">
             Built for independent artists, producers, managers, and modern music teams.
           </p>
@@ -358,7 +370,7 @@ export default function MarketingHome() {
       </section>
 
       <section id="artist-journeys" className="scroll-mt-24 py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro chip="Your artist journey" title="Start where you are." accent="Build what comes next." body="You do not need to know every part of the business today. Pick the goal that matters now, then follow the next step." />
           <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {[
@@ -413,7 +425,7 @@ export default function MarketingHome() {
 
       {/* 4. How it works */}
       <section id="how-it-works" className="scroll-mt-24 pb-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
             chip="How it works"
             title="From idea to approved asset,"
@@ -442,7 +454,7 @@ export default function MarketingHome() {
 
       {/* 5. Core features bento */}
       <section className="pb-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
             chip="The platform"
             title="One workspace."
@@ -486,7 +498,7 @@ export default function MarketingHome() {
 
       {/* 6. Solutions by audience */}
       <section className="pb-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <SectionIntro align="left" chip="Who it's for" title="Built for every kind of" accent="music business." />
             <p className="max-w-sm text-sm leading-relaxed text-[color:var(--hv-ink-soft)]">
@@ -499,7 +511,7 @@ export default function MarketingHome() {
 
       {/* 7. Alternating feature blocks */}
       <section className="pb-24">
-        <div className="mx-auto max-w-7xl space-y-20 px-4 sm:px-6 lg:space-y-28 lg:px-8">
+        <div className="mx-auto max-w-[1120px] space-y-20 px-4 sm:px-6 lg:space-y-28 lg:px-8">
           {featureBlocks.map((b, i) => (
             <div key={b.chip} className="hv-reveal grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
               <div className={i % 2 === 1 ? "lg:order-2" : ""}>
@@ -527,7 +539,7 @@ export default function MarketingHome() {
 
       {/* 9. Stats band — real platform counts only */}
       <section className="py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro chip="By the numbers" title="Everything an independent" accent="needs, in one place." />
           <div className="mt-14 grid gap-5 md:grid-cols-3">
             {stats.map((s) => (
@@ -560,7 +572,7 @@ export default function MarketingHome() {
 
       {/* 12. Principles (instead of testimonials: we only show what's true) */}
       <section className="py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro chip="Our promise" title="Three rules behind" accent="every draft." />
           <div className="mt-14 grid gap-5 md:grid-cols-3">
             {principles.map((p) => (
@@ -583,7 +595,7 @@ export default function MarketingHome() {
 
       {/* 14. Integrations */}
       <section className="pb-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
             chip="Use it where you already work"
             title="Use Artispreneur with"
@@ -628,7 +640,7 @@ export default function MarketingHome() {
 
       {/* 15. FAQ */}
       <section className="pb-24">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
+        <div className="mx-auto grid max-w-[1120px] gap-10 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
           <div>
             <SectionIntro
               align="left"
@@ -647,7 +659,7 @@ export default function MarketingHome() {
 
       {/* 16. Closing CTA */}
       <section className="px-2 sm:px-4">
-        <div className="hv-glow relative mx-auto max-w-7xl overflow-hidden rounded-[32px] px-6 py-20 text-center sm:py-24">
+        <div className="hv-glow relative mx-auto max-w-[1120px] overflow-hidden rounded-[32px] px-6 py-20 text-center sm:py-24">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[rgb(42_26_16/0.7)]">We help artists become entrepreneurs</p>
           <h2 className="mx-auto mt-4 max-w-3xl font-display text-4xl leading-[1.08] text-[color:var(--hv-ink)] sm:text-6xl">
             Every artist is an entrepreneur. <em className="italic">Grow into yours.</em>

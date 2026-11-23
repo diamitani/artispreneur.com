@@ -79,7 +79,7 @@ export function RoyaltyAndReadinessAudit() {
 
   return (
     <section className="py-20 lg:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">
             Check what your music business is leaving exposed.
@@ -308,7 +308,7 @@ export function InteractiveDeliverableLab({ skills }: { skills: PreviewSkillItem
 
   return (
     <section className="border-y border-line bg-muted/25 py-20 lg:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">
             Test the tools before you create an account.

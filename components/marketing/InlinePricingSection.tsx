@@ -34,7 +34,7 @@ export function InlinePricingSection({
         dark ? "hv-dark rounded-[32px] bg-[#24140c] mx-2 sm:mx-4" : "border-t border-line bg-white",
       )}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className={cn("font-display text-3xl font-bold leading-tight sm:text-5xl", dark ? "text-white" : "text-ink")}>
             Start free. Scale when your catalog grows.

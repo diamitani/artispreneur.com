@@ -1,20 +1,21 @@
 /*
- * Homepage v3 — warm editorial SaaS look.
- * Layout cues: floating pill nav, glowing gradient panels, numbered steps,
+ * Homepage v3 — centred white / red / gold look (1120px column).
+ * Originally a warm editorial look; retheme only, the layout and copy are unchanged.
+ * Layout cues: flat centred nav, glowing gradient panels, numbered steps,
  * dark pricing band. Palette stays on the Artispreneur brand (red #C0272D,
- * gold #F5C100) over a warm cream base with an espresso dark band.
+ * gold #F5C100) over a white base with a charcoal dark band.
  * Everything here is scoped to `.hv3` so no other page changes.
  */
 
 .hv3 {
-  --hv-cream: #fbf7f1;
-  --hv-cream-2: #f5eee3;
-  --hv-card: #fffdf9;
-  --hv-line: #ece2d2;
-  --hv-espresso: #24140c;
-  --hv-espresso-2: #33200f;
-  --hv-ink: #2a1a10;
-  --hv-ink-soft: #5c4a3d;
+  --hv-cream: #ffffff;
+  --hv-cream-2: #f7f5f1;
+  --hv-card: #ffffff;
+  --hv-line: #e8e4dc;
+  --hv-espresso: #1c1917;
+  --hv-espresso-2: #292524;
+  --hv-ink: #1c1917;
+  --hv-ink-soft: #57534e;
   background: var(--hv-cream);
   color: var(--hv-ink);
 }
