@@ -996,6 +996,15 @@ The requested single-document skill has a real saved item receipt. Reply briefly
       // When the stream budget aborted this run, its watchdog already persisted
       // any partial reply or refunded the empty run.
       if (!streamBudget.fired()) void refundMessage();
+      // A terminal error after text streamed loses the partial reply on reload.
+      // Keep it, best effort, the same way the budget watchdog does.
+      const partial = streamBudget.partialText();
+      if (!streamBudget.fired() && partial && desk?.conversationId && !replyPersisted) {
+        replyPersisted = true;
+        void recordAssistantTurn(desk.sb, user.id, desk.conversationId, partial).catch((e) =>
+          console.error("[api/chat] save errored partial reply:", e instanceof Error ? e.message : e),
+        );
+      }
       return onOwnKey ? providerError(error).message : freeRoute ? "The free model could not answer just now. Your message was not counted, try again in a moment." : "AI request failed. Try again later.";
     } }).pipeThrough(withEmptyReplyNotice()) });
   } catch (err) {
