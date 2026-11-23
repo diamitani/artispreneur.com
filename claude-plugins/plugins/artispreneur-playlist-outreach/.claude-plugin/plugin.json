@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-playlist-outreach",
   "displayName": "Artispreneur Playlist Curator Pitching",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Playlist Curator Pitching for independent musicians: Short, curator-friendly pitches matched to playlists in your genre. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -9,7 +9,7 @@
     "url": "https://www.artispreneur.com"
   },
   "homepage": "https://www.artispreneur.com",
-  "repository": "https://github.com/diamitani/artispreneur.com",
+  "repository": "https://github.com/diamitani/artispreneur-claude-plugins",
   "license": "UNLICENSED",
   "keywords": [
     "playlist curators",

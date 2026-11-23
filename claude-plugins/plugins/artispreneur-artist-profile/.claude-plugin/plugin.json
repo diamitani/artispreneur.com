@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-artist-profile",
   "displayName": "Artispreneur Artist Profile",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Artist Profile for independent musicians: Build one complete artist record (identity, genre, stage, city, links) with a career-stage assessment and a list of gaps. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -9,7 +9,7 @@
     "url": "https://www.artispreneur.com"
   },
   "homepage": "https://www.artispreneur.com",
-  "repository": "https://github.com/diamitani/artispreneur.com",
+  "repository": "https://github.com/diamitani/artispreneur-claude-plugins",
   "license": "UNLICENSED",
   "keywords": [
     "artist profile",

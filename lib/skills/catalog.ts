@@ -122,7 +122,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     tools: ["create_document"],
     starter: "Write my artist bio in every length: tagline, 50-word, 150-word Spotify bio, and 400-word press bio. Ask me for my name, genre, and biggest credits first.",
     playbook: `Goal: four bios that tell one consistent story.
-1. Use confirmed name, genre, city, origin, influences, and real credits already supplied. Do not infer pronouns. A fictional QA identity does not authorize invented biography.
+1. Use confirmed name, genre, city, origin, influences, and real credits already supplied. Do not infer pronouns. A fictional example does not authorize invented biography.
 2. Find one through-line from those facts. Never invent track titles, gear/software, recording locations or methods, influences, collaborators, production duties, deals, future releases, or submission history. No press/awards/metrics is not evidence of never submitting work.
 3. Target: tagline (≤15 words), 50-word, 150-word (Spotify), 400-word (press). Third person, present tense. Count words before labeling lengths. Accuracy wins over length: when facts are sparse, deliver shorter factual versions clearly labeled as shorter drafts, and ask ONE focused question after delivery. Do not add factual filler or pretend the target was met.
 4. Review every factual sentence against the supplied or retrieved sources; remove unsupported details. Call create_document with all four under headings (type "bio", skill "create-an-artist-bio"). For shorter drafts label the heading by actual word count or as "Shorter factual draft", not the unmet target length. Keep missing-input questions outside the bios.`,
@@ -626,7 +626,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     tools: ["create_document"],
     starter: "Audit my social media engagement. I'll paste my recent post numbers — ask me which platforms and goals first.",
     playbook: `Goal: an honest audit with next steps.
-1. Use only this sample's supplied platform numbers and confirmed goal. If it is fictional, synthetic, QA or a separate client, do not fill its identity, genre, goals or bottleneck from the account profile. Ask for missing inputs only when needed.
+1. Use only this sample's supplied platform numbers and confirmed goal. If it is fictional, synthetic or a separate client, do not fill its identity, genre, goals or bottleneck from the account profile. Ask for missing inputs only when needed.
 2. Compute engagement rates with explicit numerators, denominator, unit and period. Per-post audience rates, per-video view rates and monthly total rates are different; never call an average a monthly total. Do not rank platforms by mismatched denominators or infer reach from followers.
 3. Without per-post rows, top/bottom content, format/topic/time effects and causes are unknown. Without two dated snapshots, growth is unknown. State that rather than inventing a ranking or trend.
 4. Offer optional measurement experiments tied to missing evidence, with metrics to record. Do not claim Reels outperform Feed, Shorts convert better/cheaper, or any format is a proven winner without supplied evidence or a current cited source. A suggested cadence is an untested proposal, not a benchmark or prediction. Do not force five recommendations when only one or two are grounded.

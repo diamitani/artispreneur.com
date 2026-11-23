@@ -2,7 +2,7 @@
 
 Business Tax Filing for independent musicians: Get organized for tax season instead of panicking through it. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.
 
-Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.0.
+Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.1.
 
 ## What's inside
 
@@ -20,7 +20,7 @@ Legal, tax and financial content is general information, not professional advice
 In Claude Code:
 
 ```
-/plugin marketplace add diamitani/artispreneur.com
+/plugin marketplace add diamitani/artispreneur-claude-plugins
 /plugin install artispreneur-file-business-taxes@artispreneur
 ```
 

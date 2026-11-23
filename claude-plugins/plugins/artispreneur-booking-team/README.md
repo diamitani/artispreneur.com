@@ -2,7 +2,7 @@
 
 Artispreneur Booking Agent for independent musicians: Venues, tours, and booking pitches from the live directory. Use when an artist wants the booking agent to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.
 
-Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.0.
+Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.1.
 
 ## What's inside
 
@@ -21,7 +21,7 @@ Legal, tax and financial content is general information, not professional advice
 In Claude Code:
 
 ```
-/plugin marketplace add diamitani/artispreneur.com
+/plugin marketplace add diamitani/artispreneur-claude-plugins
 /plugin install artispreneur-booking-team@artispreneur
 ```
 

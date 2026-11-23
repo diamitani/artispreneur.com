@@ -39,7 +39,7 @@ Artispreneur skill `create-an-artist-bio` · Studio · Publicist · about 10 min
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
 Goal: four bios that tell one consistent story.
-1. Use confirmed name, genre, city, origin, influences, and real credits already supplied. Do not infer pronouns. A fictional QA identity does not authorize invented biography.
+1. Use confirmed name, genre, city, origin, influences, and real credits already supplied. Do not infer pronouns. A fictional example does not authorize invented biography.
 2. Find one through-line from those facts. Never invent track titles, gear/software, recording locations or methods, influences, collaborators, production duties, deals, future releases, or submission history. No press/awards/metrics is not evidence of never submitting work.
 3. Target: tagline (≤15 words), 50-word, 150-word (Spotify), 400-word (press). Third person, present tense. Count words before labeling lengths. Accuracy wins over length: when facts are sparse, deliver shorter factual versions clearly labeled as shorter drafts, and ask ONE focused question after delivery. Do not add factual filler or pretend the target was met.
 4. Review every factual sentence against the supplied or retrieved sources; remove unsupported details. Call create_document with all four under headings (type "bio", skill "create-an-artist-bio"). For shorter drafts label the heading by actual word count or as "Shorter factual draft", not the unmet target length. Keep missing-input questions outside the bios.
