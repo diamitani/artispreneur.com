@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-upload-music-video-to-youtube",
   "displayName": "Artispreneur YouTube Upload",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "YouTube Upload for independent musicians: Everything ready to upload your video to YouTube. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -9,7 +9,7 @@
     "url": "https://www.artispreneur.com"
   },
   "homepage": "https://www.artispreneur.com",
-  "repository": "https://github.com/diamitani/artispreneur.com",
+  "repository": "https://github.com/diamitani/artispreneur-claude-plugins",
   "license": "UNLICENSED",
   "keywords": [
     "YouTube",

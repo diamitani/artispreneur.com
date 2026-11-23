@@ -17,7 +17,7 @@ const ENDPOINTS = [
 ];
 
 const CLIENTS = [
-  { name: "Claude, Claude Cowork and Claude Code", steps: `Settings → Connectors → Add custom connector → paste ${SITE}/mcp → Connect. No Artispreneur account or sign-in is required. In Claude Code: claude mcp add --transport http artispreneur ${SITE}/mcp. For the artist's own directory, CRM, catalog and saved work, add ${SITE}/mcp/account instead and sign in with OAuth.` },
+  { name: "Claude, Claude Cowork and Claude Code", steps: `Settings → Connectors → Add custom connector → paste ${SITE}/mcp → Connect. No Artispreneur account or sign-in is required. In Claude Code: claude mcp add --transport http artispreneur ${SITE}/mcp. For all 48 skills and 7 desks, run /plugin marketplace add diamitani/artispreneur-claude-plugins, then /plugin install artispreneur@artispreneur. For the artist's own directory, CRM, catalog and saved work, add ${SITE}/mcp/account instead and sign in with OAuth.` },
   { name: "ChatGPT", steps: `Settings → Apps → Developer mode → Create app → MCP server URL ${SITE}/mcp, mixed authentication: public tools need no sign-in, and OAuth sign-in unlocks account tools.` },
   { name: "Grok", steps: `grok.com/connectors → Add custom connector → ${SITE}/mcp/account. For the xAI API, add it as a remote MCP tool.` },
   { name: "Cursor, Windsurf, Codex", steps: `Add a remote MCP server named "artispreneur" with URL ${SITE}/mcp/account. Your editor opens the sign-in page on first use.` },

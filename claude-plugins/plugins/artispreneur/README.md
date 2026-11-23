@@ -2,7 +2,7 @@
 
 All 48 Artispreneur music business skills and all 7 Artispreneur desks as agents, plus the read-only Artispreneur MCP server, for independent musicians and artist managers: EPKs and bios, LLC, EIN and taxes, split sheets and contracts, PRO and royalty registration, release planning and distribution, content, merch, playlist, press and booking outreach. Drafts only; nothing is filed, sent, published or paid.
 
-Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.0.
+Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.1.
 
 ## What's inside
 
@@ -72,7 +72,7 @@ Legal, tax and financial content is general information, not professional advice
 In Claude Code:
 
 ```
-/plugin marketplace add diamitani/artispreneur.com
+/plugin marketplace add diamitani/artispreneur-claude-plugins
 /plugin install artispreneur@artispreneur
 ```
 
