@@ -1,12 +1,21 @@
 /**
  * Unified MCP endpoint: one server at /mcp serving ALL tools with per-tool auth.
  *
- * - 9 public tools (lib/mcp/public.ts): anonymous, read-only, noauth.
- * - 6 account tools (lib/mcp/account.ts): signed-in only, oauth2. Unauthenticated
- *   calls get an ERROR tool result carrying _meta["mcp/www_authenticate"] so
- *   ChatGPT surfaces its OAuth linking UI (metadata alone does not trigger it).
+ * - 10 public tools (lib/mcp/public.ts): anonymous, read-only, noauth.
+ * - 2 verification tools (lib/mcp/verify-tools.ts): anonymous, read-only,
+ *   noauth. verify_isrc_release does live public-registry lookups
+ *   (MusicBrainz, Apple Music search); validate_release_pack is deterministic.
+ * - 6 account tools (lib/mcp/account.ts): signed-in only, oauth2.
+ * - 7 executor tools (lib/mcp/executor-tools.ts): signed-in only, oauth2.
+ *   Approval-gated writes into the artist's own account (Library, catalog,
+ *   EPK, approval queue) plus the royalties planning tools. Nothing sends,
+ *   publishes, files or charges: outreach becomes a pending approval card.
  * - 2 render tools: same arguments and structuredContent as their data tools,
  *   plus UI _meta pointing at the widget resources. Read-only, noauth.
+ *
+ * Unauthenticated calls to oauth2 tools get an ERROR tool result carrying
+ * _meta["mcp/www_authenticate"] so ChatGPT surfaces its OAuth linking UI
+ * (metadata alone does not trigger it).
  *
  * Stateless: never issues Mcp-Session-Id; identity comes from the validated
  * bearer token on every request. The /mcp/account route (Claude/Grok/Cursor)
@@ -28,6 +37,8 @@ import {
 } from "./public";
 import { ACCOUNT_TOOLS, ACCOUNT_TOOL_NAMES, callAccountTool, userFromBearer } from "./account";
 import { UNIFIED_MCP_PATH } from "./account-path";
+import { EXECUTOR_TOOLS, EXECUTOR_TOOL_NAMES, callExecutorTool } from "./executor-tools";
+import { VERIFY_TOOLS, VERIFY_TOOL_NAMES, callVerifyTool } from "./verify-tools";
 import {
   MCP_HEADERS,
   checkIpRateLimit,
@@ -51,8 +62,9 @@ export const UNIFIED_INSTRUCTIONS =
   "Facts only: use only facts the artist supplies, mark anything missing [CONFIRM], and never invent streams, shows, press, or contacts. " +
   "Drafts are drafts until the artist approves them. " +
   "Never send, publish, file, sign, or spend money without the artist's explicit approval. " +
-  "Account tools (directory, contacts, catalog, deliverables) need sign-in; public tools work without it. " +
-  "Public tools return checklists, outlines, and instructions to draft from in the conversation; they do not save, send, publish, or run skills. " +
+  "Account tools (directory, contacts, catalog, deliverables, saving work) need sign-in; public tools work without it. " +
+  "Public tools return checklists, outlines, live registry lookups, and instructions to draft from in the conversation; they do not save, send, publish, or run skills. " +
+  "Signed-in write tools save only to the artist's own account and only after the artist asks. Outreach is queued as an approval card the artist approves in the app; no tool sends it. " +
   "Ask before adding a contact; adding a contact never emails anyone. " +
   "For full agent runs send the user to https://www.artispreneur.com/app. " +
   "Legal and tax content is general information for professional review.";
@@ -112,8 +124,8 @@ export const RENDER_TOOLS = [
   ),
 ];
 
-/** All 18 tools, in group order: 10 public, 6 account, 2 render. */
-export const UNIFIED_TOOLS = [...PUBLIC_TOOLS, ...ACCOUNT_TOOLS, ...RENDER_TOOLS];
+/** All 27 tools, in group order: 10 public, 2 verification, 6 account, 7 executor, 2 render. */
+export const UNIFIED_TOOLS = [...PUBLIC_TOOLS, ...VERIFY_TOOLS, ...ACCOUNT_TOOLS, ...EXECUTOR_TOOLS, ...RENDER_TOOLS];
 export const UNIFIED_TOOL_NAMES = UNIFIED_TOOLS.map((t) => t.name);
 
 const PUBLIC_TOOL_NAMES = new Set(PUBLIC_TOOLS.map((t) => t.name));
@@ -153,9 +165,16 @@ export async function callUnifiedTool(user: UnifiedUser, name: string, args: unk
     return { ...result, _meta: { ui: { resourceUri: RENDER_RESOURCE_URI[name] } } };
   }
   if (PUBLIC_TOOL_NAMES.has(name)) return callPublicTool(name, args);
+  if (VERIFY_TOOL_NAMES.includes(name)) return callVerifyTool(name, args);
   if (ACCOUNT_TOOL_NAMES.includes(name)) {
     if (!user) return authChallengeResult(origin);
     return callAccountTool(user.id, user.email, name, args);
+  }
+  if (EXECUTOR_TOOL_NAMES.includes(name)) {
+    if (!user) return authChallengeResult(origin);
+    // Loaded after auth so anonymous requests never touch the database layer.
+    const { executorDeps } = await import("./executor-server");
+    return callExecutorTool(user.id, name, args, await executorDeps(user.id));
   }
   throw new UnknownToolError("Unknown tool");
 }

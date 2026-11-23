@@ -17,7 +17,7 @@ export const ROYALTIES_TOOLS = [
   {
     name: "list_royalty_destinations",
     title: "Where to register and claim royalties",
-    description: "BMI, ASCAP, SESAC, GMR, The MLC, SoundExchange, publishing admins and the IRS EIN assistant: what each collects, who can join, and the honest API status (most have no public registration API). No account data.",
+    description: "BMI, ASCAP, SESAC, GMR, The MLC, SoundExchange, publisher administrators and the IRS EIN assistant: what each collects, who can join, and the honest API status (most have no public registration API). No account data.",
     inputSchema: { type: "object", additionalProperties: false, properties: {} },
     annotations: { title: "Where to register and claim royalties", ...read },
   },

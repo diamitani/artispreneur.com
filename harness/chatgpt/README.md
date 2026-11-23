@@ -7,8 +7,8 @@
 
    https://www.artispreneur.com/mcp
 
-3. The five public, read only tools appear: `check_release_readiness`,
-   `list_desks`, `list_skills`, `get_skill`, `get_desk_prompt`.
+3. The 27 tools from `harness/README.md` appear. Public and verification
+   tools work right away; account and executor tools prompt the OAuth link.
 
 The same server also answers the OAuth discovery and app challenge
 endpoints the repo already ships under `app/.well-known/`, and a separate
@@ -16,8 +16,9 @@ ChatGPT connection key flow exists for account level tools (the `apk_`
 connection key, issued and revoked in the app). Those account tools are the
 existing core in `lib/gpt/` and `app/api/gpt/`; this folder adds no fork.
 
-## Directory submission
+## Directory listing
 
-A ChatGPT app directory listing is an external submission. Status: NOT
-submitted. Submission is Patrick's tap, using the live MCP server above
-plus the account key flow that already exists.
+The site lists Artispreneur as live in ChatGPT (`lib/integrations.ts`,
+`CHATGPT_PLUGIN_URL`). New tools on the server may need an app
+resubmission before they show in the listed app; any resubmission is
+Patrick's tap.

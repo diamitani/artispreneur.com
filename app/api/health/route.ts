@@ -15,6 +15,14 @@ function supabaseProjectRef(): string | null {
   }
 }
 
+/** "live" | "test" from the key prefix only; the key itself is never echoed. */
+function stripeMode(): "live" | "test" | null {
+  const key = process.env.STRIPE_SECRET_KEY ?? "";
+  if (/^(sk|rk)_live_/.test(key)) return "live";
+  if (/^(sk|rk)_test_/.test(key)) return "test";
+  return null;
+}
+
 export async function GET() {
   return NextResponse.json({
     ok: true,
@@ -33,6 +41,12 @@ export async function GET() {
       supabase: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY),
       integrations: Boolean(process.env.COMPOSIO_API_KEY),
       videoRender: Boolean(process.env.HEYGEN_API_KEY || process.env.HYPERFRAMES_API_KEY),
+      stripe: Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET),
+      stripeMode: stripeMode(),
+      stripeLadderPrices: Boolean(process.env.STRIPE_PRICE_ALL_ACCESS_MONTHLY && process.env.STRIPE_PRICE_PRO_MONTHLY),
+      durableRuntime: process.env.LONG_RUN_BACKEND?.trim() === "cloudflare" && Boolean(process.env.CF_AGENTS_URL && process.env.CF_AGENTS_SECRET),
+      mlcLookup: Boolean(process.env.MLC_API_BASE_URL && (process.env.MLC_API_KEY || process.env.MLC_API_TOKEN)),
+      publicRegistryLookup: true,
     },
   });
 }

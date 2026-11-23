@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const SITE = "https://www.artispreneur.com";
 
 const ENDPOINTS = [
-  { name: "Unified MCP (no sign-in for public tools)", url: `${SITE}/mcp`, body: "One endpoint, mixed auth. Public tools are read-only with no sign-in: release planning, release readiness check, skill finder and catalog, EPK outlines, pricing and starter prompts. Sign in with an Artispreneur account on the same endpoint to unlock directory searches, CRM contacts, catalog and saved deliverables. No AI spend. Also listed in Claude's connector directory." },
+  { name: "Unified MCP (no sign-in for public tools)", url: `${SITE}/mcp`, body: "One endpoint, mixed auth. Public tools are read-only with no sign-in: release planning, release readiness check, skill finder and catalog, EPK outlines, pricing and starter prompts. Also public: live ISRC verification (MusicBrainz, Apple Music) and distributor-readiness checks. Sign in with an Artispreneur account on the same endpoint to unlock directory searches, CRM contacts, catalog and saved deliverables, plus approval-gated writes: save to your Library, update your catalog, build your EPK, plan royalties registrations and queue outreach emails that wait for your Approve. No AI spend. Also listed in Claude's connector directory." },
   { name: "Account MCP (separate OAuth endpoint)", url: `${SITE}/mcp/account`, body: "The account tools on a separate OAuth-only endpoint, kept for Claude, Grok, Cursor and other connectors that connect with OAuth. OAuth 2.1 sign-in with an Artispreneur account; new users sign up on the consent screen." },
   { name: "OpenAPI for GPT Actions", url: `${SITE}/api/gpt/openapi`, body: "For Custom GPTs and other action-based tools. Uses a personal connection key from Settings." },
 ];
