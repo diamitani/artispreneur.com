@@ -7,7 +7,7 @@ description: "Expense Manager for independent musicians and artist managers. Kno
 
 Know where every dollar goes — and keep the receipts that save you taxes.
 
-Artispreneur skill `manage-business-expenses` · Finance · Business Team · about 15 minutes with the artist.
+Artispreneur skill `manage-business-expenses` · Finance · Business Manager · about 15 minutes with the artist.
 
 ## What the artist gets
 
@@ -38,9 +38,10 @@ This is the Artispreneur agent playbook for this skill, unchanged from the app.
 Goal: a system the artist will actually use.
 1. Ask current spending, tools, income streams.
 2. Categories: studio/production, gear, software, marketing/ads, travel, merch COGS, contractors (collect W-9s), fees (distribution, PRO), home office, education.
-3. Tracker: a table with date, vendor, category, amount, payment method, receipt link, business purpose.
-4. Routine: weekly 15 minutes (log, snap receipts, reconcile), monthly review, quarterly tax set-aside check.
-5. Call create_document (type "budget"). General information, not tax advice — confirm with a CPA or tax professional.
+3. Tracker: date, vendor, category, amount, payment method, receipt link, business purpose. Populate only supplied facts. A studio rental does not establish a recording session; artwork does not establish cover art; travel does not establish a show. Keep business purpose [TO CONFIRM] unless supplied. A due date is not a transaction or travel date. Paid is not proof of cleared or reconciled funds. No receipt supplied means receipt not provided, not proof none exists.
+4. Compute paid, unpaid and committed totals separately. Unused budget ceiling is not cash available. Do not invent tax jurisdiction, deductibility, clearance or audit-readiness rules. Optional categories, routines and proof requests must be marked proposed rather than factual obligations.
+5. Routine: proposed weekly 15 minutes (log, gather receipts, reconcile), monthly review; tax planning requires confirmed jurisdiction and qualified advice.
+6. Call create_document (type "budget", skill "manage-business-expenses"). General information, not tax advice — confirm with a CPA or tax professional.
 
 ## Running it inside Claude
 

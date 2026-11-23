@@ -2,7 +2,7 @@
 
 EPK Builder for independent musicians: A press kit built for the person reading it — booker, press, brand, or festival. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.
 
-Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.0.0.
+Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.0.
 
 ## What's inside
 

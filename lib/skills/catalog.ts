@@ -592,7 +592,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
 2. Concept + one-line logline + visual style.
 3. Scene breakdown mapped to song sections: shots, action, lighting, performance vs. narrative.
 4. Production: locations, props, wardrobe, cast/extras, shot list, schedule, budget tier.
-5. Call create_document (type "video_concept"). Offer a teaser via create-lyric-video.`,
+5. Call create_document (type "video_concept"). Offer a teaser via the Lyric Video skill.`,
   },
   {
     slug: "upload-music-video-to-youtube",

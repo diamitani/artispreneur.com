@@ -1,8 +1,8 @@
 {
   "name": "artispreneur-content-team",
-  "displayName": "Artispreneur Content Team",
-  "version": "1.0.0",
-  "description": "Artispreneur Content Team for independent musicians: Captions, threads, video concepts, and newsletters. Use when an artist wants the content team to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.",
+  "displayName": "Artispreneur Content Director",
+  "version": "1.1.0",
+  "description": "Artispreneur Content Director for independent musicians: Captions, threads, video concepts, and newsletters. Use when an artist wants the content director to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.",
   "author": {
     "name": "Artispreneur Inc.",
     "email": "pat@artispreneur.com",
@@ -12,7 +12,7 @@
   "repository": "https://github.com/diamitani/artispreneur.com",
   "license": "UNLICENSED",
   "keywords": [
-    "content team",
+    "content director",
     "music agent",
     "lyric transcriber",
     "content calendar",

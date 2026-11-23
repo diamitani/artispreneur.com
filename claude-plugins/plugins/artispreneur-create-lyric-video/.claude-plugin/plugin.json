@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-create-lyric-video",
   "displayName": "Artispreneur Lyric Video",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Lyric Video for independent musicians: Plan a kinetic lyric video: timed lyric lines, format, style and a scene list ready for an editor or the Artispreneur app to render. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -16,7 +16,7 @@
     "music video",
     "visualizer",
     "content & marketing",
-    "content team",
+    "content director",
     "music business",
     "independent artists",
     "musicians",

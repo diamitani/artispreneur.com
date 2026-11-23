@@ -2,7 +2,7 @@
 
 Artist Profile for independent musicians: Build one complete artist record (identity, genre, stage, city, links) with a career-stage assessment and a list of gaps. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.
 
-Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.0.0.
+Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.0.
 
 ## What's inside
 

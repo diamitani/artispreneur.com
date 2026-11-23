@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-release-music-with-dsp",
   "displayName": "Artispreneur Release Engine",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Release Engine for independent musicians: A release plan that works backward from drop day. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -18,7 +18,7 @@
     "Spotify pitch",
     "release engine",
     "release & dsp",
-    "release team",
+    "release manager",
     "music business",
     "independent artists",
     "musicians",

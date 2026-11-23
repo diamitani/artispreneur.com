@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-create-split-sheet-agreement",
   "displayName": "Artispreneur Split Sheet Agreement",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Split Sheet Agreement for independent musicians: Everyone's share, in writing, before the song blows up. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -17,7 +17,7 @@
     "co-writing agreement",
     "split sheet agreement",
     "contracts",
-    "business team",
+    "business manager",
     "music business",
     "independent artists",
     "musicians",

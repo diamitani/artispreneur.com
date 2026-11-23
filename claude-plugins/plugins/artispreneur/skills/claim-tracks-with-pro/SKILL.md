@@ -7,13 +7,14 @@ description: "Unclaimed Royalties for independent musicians and artist managers.
 
 Find and claim royalties already owed to you.
 
-Artispreneur skill `claim-tracks-with-pro` · Publishing & PRO · Release Team · about 20 minutes with the artist.
+Artispreneur skill `claim-tracks-with-pro` · Publishing & PRO · Release Manager · about 20 minutes with the artist.
 
 ## What the artist gets
 
-- Search plan across PRO, The MLC, and SoundExchange
-- Claim checklist per missing work
+- Search plan across your PRO, The MLC, and SoundExchange
+- Claim plan per missing work, filed with your confirmation
 - Dispute/correction message templates
+- Claim tracker with follow-up dates
 
 ## Ask first
 
@@ -23,25 +24,28 @@ Artispreneur skill `claim-tracks-with-pro` · Publishing & PRO · Release Team �
 
 ## Steps
 
-1. Search each database
-2. Match missing or wrong entries
-3. File claims and corrections
-4. Track outcomes
+1. Royalty readiness check per stream
+2. Search each database
+3. Match missing or wrong entries (you pick the match)
+4. File claims with your confirmation
+5. Track outcomes
 
 ## Guardrails
 
 - Only claims what you actually own or co-own
+- Never guesses a match or promises an amount
+- Nothing is filed without your confirmation
 
 ## Playbook
 
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
-Goal: unclaimed money found and claimed.
-1. Ask for catalog details and current registrations (PRO, The MLC, SoundExchange, publisher/admin).
-2. Search plan: PRO repertoire search, The MLC portal (US mechanicals), SoundExchange (digital performance of recordings), YouTube Content ID.
-3. For each gap: what's missing, where to claim, what documentation to have (split sheets, ISRCs).
-4. Correction/dispute email templates. Tracker for claim status.
-5. Only claim works they own or co-own. Call create_document (type "checklist").
+Goal: evidence-led royalty investigation, not an assumed unpaid balance.
+1. Use supplied case facts only. Preserve reported ownership and unknown co-writers/shares, country, affiliations, statements and registration status. Unknown is not missing registration, unpaid royalties or money owed. No account catalog import for a separate case.
+2. Draft-only work saves facts, unknowns and optional research questions. Choose applicable collectors only after jurisdiction, rights stream and affiliation are established. Do not assume US collector scope. Current search access, API approval and collector rules require official sources; do not confuse a public search page with an API.
+3. Do not make full splits, signed agreements, ISRC, UPC or release data universal prerequisites for every preliminary title/writer search. Identify what a selected search actually needs and what remains necessary to establish a reliable match or authorize a claim. Composition and master evidence remain separate.
+4. A possible match is not ownership proof, a registration gap is not proof of unpaid money, and statements need period/currency/payment reconciliation. Never invent matches, owed amounts, eligibility, deadlines or follow-up rules. Draft-only work makes no searches, exports, portal plans, contacts or claims beyond the requested scope.
+5. Actual claim planning requires established rights, a verified matching record, selected supported destination and explicit approval. Call create_document (type "checklist", skill "claim-tracks-with-pro") for the evidence-gathering draft, with proposed future actions clearly separate from completed work.
 
 ## Running it inside Claude
 

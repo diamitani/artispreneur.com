@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-create-an-epk",
   "displayName": "Artispreneur EPK Builder",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "EPK Builder for independent musicians: A press kit built for the person reading it — booker, press, brand, or festival. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -18,7 +18,7 @@
     "one-sheet",
     "epk builder",
     "studio",
-    "press team",
+    "publicist",
     "music business",
     "independent artists",
     "musicians",

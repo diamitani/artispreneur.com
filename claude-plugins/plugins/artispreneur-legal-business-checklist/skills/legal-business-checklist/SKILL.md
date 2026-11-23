@@ -7,7 +7,7 @@ description: "Business Setup Checklist for independent musicians and artist mana
 
 The business basics — entity, copyright, licensing, PRO — in the right order.
 
-Artispreneur skill `legal-business-checklist` · Legal entity · Business Team · about 15 minutes with the artist.
+Artispreneur skill `legal-business-checklist` · Legal entity · Business Manager · about 15 minutes with the artist.
 
 ## What the artist gets
 

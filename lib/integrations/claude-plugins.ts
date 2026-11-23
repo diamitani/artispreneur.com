@@ -21,7 +21,7 @@ import { getSkills, type Skill, type SkillTool } from "@/lib/skills/catalog";
 import { DRAFT_NOTE, PUBLIC_SKILL_SLUGS, PUBLIC_TOOLS, SERVER_VERSION } from "@/lib/mcp/public";
 
 /** Bump on every content change that should reach installed users. */
-export const CLAUDE_PLUGIN_VERSION = "1.0.0";
+export const CLAUDE_PLUGIN_VERSION = "1.1.0";
 export const MARKETPLACE_NAME = "artispreneur";
 export const BUNDLE_NAME = "artispreneur";
 export const PLUGIN_PREFIX = "artispreneur-";

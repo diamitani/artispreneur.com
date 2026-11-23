@@ -73,7 +73,7 @@ test('course evidence exposes coverage gaps, not a fresh transcript or current p
 test("playbooks never offer a next skill by its internal slug", () => {
   const leaks: string[] = [];
   for (const skill of getSkills()) {
-    if (/\bOffer [a-z][a-z0-9]*(-[a-z0-9]+)+/.test(skill.playbook)) leaks.push(skill.slug);
+    if (/\bOffer\b[^.]*?([a-z][a-z0-9]*(-[a-z0-9]+)+)/.test(skill.playbook)) leaks.push(skill.slug);
   }
   assert.deepEqual(leaks, [], "user-facing next-step offers use display names, not slugs");
 });

@@ -7,7 +7,7 @@ description: "Lyric Video for independent musicians and artist managers. Plan a 
 
 Plan a kinetic lyric video: timed lyric lines, format, style and a scene list ready for an editor or the Artispreneur app to render.
 
-Artispreneur skill `create-lyric-video` · Content & marketing · Content Team · about 15 minutes with the artist.
+Artispreneur skill `create-lyric-video` · Content & marketing · Content Director · about 15 minutes with the artist.
 
 ## What the artist gets
 
@@ -40,8 +40,9 @@ This is the Artispreneur agent playbook for this skill, unchanged from the app.
 Goal: a short kinetic lyric video.
 1. Ask for the exact lyric section (hook/verse), artist name, release date, format (portrait default), vibe.
 2. Split lyrics into lines of 2–7 words; time each 1.5–4s to match delivery (ask for rough timings if they have them).
-3. Call create_video: title, format, style matching the vibe, artist, scenes = lyric lines, cta like "Out now" only if they gave a date.
-4. Tell them to open it in the Library to render the MP4.
+3. When create_video is available on the artist's route, call it: title, format, style matching the vibe, artist, scenes = lyric lines, cta like "Out now" only if they gave a date.
+4. When create_video is not available (free route), call create_document (type "doc", skill "create-lyric-video") with the timed lyric-line storyboard instead, and say plainly that video rendering is not available on the free plan. Never claim a video was previewed, rendered or saved when it was not.
+5. Next steps point to the app UI (open the video in the Library to render the MP4, or upgrade for in-chat rendering), never to internal tool or function names.
 
 ## Running it inside Claude
 

@@ -1,12 +1,12 @@
-# Artispreneur Outreach Team
+# Artispreneur Outreach Manager
 
-Artispreneur Outreach Team for independent musicians: Pitch emails for bookings, press and partnerships, plus submission kits and follow-up plans. Use when an artist wants the outreach team to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.
+Artispreneur Outreach Manager for independent musicians: Pitch emails for bookings, press and partnerships, plus submission kits and follow-up plans. Use when an artist wants the outreach manager to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.
 
-Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.0.0.
+Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.0.
 
 ## What's inside
 
-- The Outreach Team as a subagent, `agents/outreach-team.md` (Claude Code and Cowork).
+- The Outreach Manager as a subagent, `agents/outreach-team.md` (Claude Code and Cowork).
 - The same desk as a skill, `outreach-team-desk`, for claude.ai chat.
 - `.mcp.json` pointing at the public, read-only Artispreneur MCP server, whose `get_skill` tool returns any desk skill's playbook.
 

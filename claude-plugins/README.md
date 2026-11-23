@@ -21,13 +21,13 @@ Install any single skill or desk the same way, for example `/plugin install arti
 
 | Plugin | Name | Category |
 | - | - | - |
-| `artispreneur-home-base` | Home Base | agents |
-| `artispreneur-business-team` | Business Team | agents |
-| `artispreneur-press-team` | Press Team | agents |
-| `artispreneur-release-team` | Release Team | agents |
-| `artispreneur-booking-team` | Booking Team | agents |
-| `artispreneur-content-team` | Content Team | agents |
-| `artispreneur-outreach-team` | Outreach Team | agents |
+| `artispreneur-home-base` | Manager | agents |
+| `artispreneur-business-team` | Business Manager | agents |
+| `artispreneur-press-team` | Publicist | agents |
+| `artispreneur-release-team` | Release Manager | agents |
+| `artispreneur-booking-team` | Booking Agent | agents |
+| `artispreneur-content-team` | Content Director | agents |
+| `artispreneur-outreach-team` | Outreach Manager | agents |
 
 ## Skills
 

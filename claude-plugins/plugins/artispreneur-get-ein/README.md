@@ -1,8 +1,8 @@
 # Artispreneur EIN Registration
 
-EIN Registration for independent musicians: Your federal tax ID — free from the IRS, done step by step. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.
+EIN Registration for independent musicians: Prepare a source-backed checklist before using the official IRS process. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.
 
-Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.0.0.
+Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.0.
 
 ## What's inside
 

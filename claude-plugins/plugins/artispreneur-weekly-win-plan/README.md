@@ -2,7 +2,7 @@
 
 Weekly Win Plan for independent musicians: Your top 3 moves this week, ranked by what actually moves the needle. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.
 
-Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.0.0.
+Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.0.
 
 ## What's inside
 

@@ -7,7 +7,7 @@ description: "Artist Bio Writer for independent musicians and artist managers. O
 
 One story, told at every length you'll ever need.
 
-Artispreneur skill `create-an-artist-bio` · Studio · Press Team · about 10 minutes with the artist.
+Artispreneur skill `create-an-artist-bio` · Studio · Publicist · about 10 minutes with the artist.
 
 ## What the artist gets
 
@@ -39,10 +39,10 @@ Artispreneur skill `create-an-artist-bio` · Studio · Press Team · about 10 mi
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
 Goal: four bios that tell one consistent story.
-1. Ask for name, genre, city, origin, influences, and 2–5 real credits.
-2. Find one through-line (what makes this artist specific).
-3. Write: tagline (≤15 words), 50-word, 150-word (Spotify), 400-word (press). Third person, present tense, concrete details.
-4. Call create_document with all four under headings (type "bio").
+1. Use confirmed name, genre, city, origin, influences, and real credits already supplied. Do not infer pronouns. A fictional QA identity does not authorize invented biography.
+2. Find one through-line from those facts. Never invent track titles, gear/software, recording locations or methods, influences, collaborators, production duties, deals, future releases, or submission history. No press/awards/metrics is not evidence of never submitting work.
+3. Target: tagline (≤15 words), 50-word, 150-word (Spotify), 400-word (press). Third person, present tense. Count words before labeling lengths. Accuracy wins over length: when facts are sparse, deliver shorter factual versions clearly labeled as shorter drafts, and ask ONE focused question after delivery. Do not add factual filler or pretend the target was met.
+4. Review every factual sentence against the supplied or retrieved sources; remove unsupported details. Call create_document with all four under headings (type "bio", skill "create-an-artist-bio"). For shorter drafts label the heading by actual word count or as "Shorter factual draft", not the unmet target length. Keep missing-input questions outside the bios.
 
 ## Running it inside Claude
 

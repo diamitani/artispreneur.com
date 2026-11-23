@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-analyze-social-media-engagement",
   "displayName": "Artispreneur Engagement Audit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Engagement Audit for independent musicians: See what's working, what's not, and what to post next. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -15,7 +15,7 @@
     "engagement audit",
     "social analytics",
     "content & marketing",
-    "content team",
+    "content director",
     "music business",
     "independent artists",
     "musicians",

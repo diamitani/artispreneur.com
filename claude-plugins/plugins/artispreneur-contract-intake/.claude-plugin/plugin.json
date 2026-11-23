@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-contract-intake",
   "displayName": "Artispreneur Contract Explainer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Contract Explainer for independent musicians: Understand any music contract in plain English before you sign. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -17,7 +17,7 @@
     "contract review",
     "contract explainer",
     "contracts",
-    "business team",
+    "business manager",
     "music business",
     "independent artists",
     "musicians",
