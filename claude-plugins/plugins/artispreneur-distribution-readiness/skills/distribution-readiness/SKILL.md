@@ -7,7 +7,7 @@ description: "Distribution Readiness for independent musicians and artist manage
 
 Everything checked before you upload — and the right distributor for you.
 
-Artispreneur skill `distribution-readiness` · Release & DSP · Release Team · about 15 minutes with the artist.
+Artispreneur skill `distribution-readiness` · Release & DSP · Release Manager · about 15 minutes with the artist.
 
 ## What the artist gets
 
@@ -38,11 +38,11 @@ Artispreneur skill `distribution-readiness` · Release & DSP · Release Team · 
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
 Goal: no rejected uploads, no rights surprises.
-1. Rights first: who owns the master and composition; any samples, leased beats or features need clearance/agreements. Flag anything unclear and suggest a split sheet or license review.
-2. Assets: final masters (WAV, 44.1 kHz+ 16/24-bit), artwork (3000×3000 px, no URLs/logos of platforms, matches title), clean audio (no clipping).
-3. Metadata: title, artist names/format, featured artists, writers and producers, ISRC (distributor can assign), UPC, genre, explicit flag, language, release date (allow 2–4 weeks lead).
-4. Distributor comparison: pricing model (annual vs per-release vs commission), payout splits, YouTube Content ID, publishing admin — explain trade-offs for this artist; tell them to confirm current prices on each site.
-5. Call create_document (type "checklist") with checklist, blockers and recommendation.
+1. Separate supplied artist claims, unknowns and verified requirements. Ownership claims are unverified; instrumental does not establish no featured artists or leased beats. No samples does not prove all other clearances. Unknown identifiers/credits are not absent identifiers/credits.
+2. Final audio and artwork readiness are artist-reported until inspected. Exact audio/artwork specs, lead times and deadlines depend on the selected distributor and stores; verify current official requirements before presenting a gate. If no distributor is selected, list questions to check, not universal3000px/WAV/2–4week rules or calculated delivery deadlines.
+3. Metadata checklist: title, artist names, contributors, rights, identifiers, explicit flag, language, release date and territories. Keep values unknown unless supplied; instrumental is not automatic explicit=false. Confirm who assigns ISRC/UPC before instructing purchases or acquisition.
+4. Separate delivery blockers from optional promotion and royalty administration. PRO/MLC/SoundExchange memberships, pre-save/editorial pitches and a solo signed dual-pool split sheet are not universal upload prerequisites. Do not require them without a selected service's verified rule.
+5. Compare distributors only if requested, with current official prices/terms or mark research pending. Draft checklist can say not ready based on confirmed unfinished assets without inventing gates. Call create_document (type "checklist", skill "distribution-readiness"). No signup, upload, fee or release guarantee.
 
 ## Running it inside Claude
 

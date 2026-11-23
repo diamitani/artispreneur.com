@@ -7,7 +7,7 @@ description: "Music Licensing Brief for independent musicians and artist manager
 
 Pitch-ready sync briefs and licensing basics, in plain English.
 
-Artispreneur skill `license-music` · Contracts · Business Team · about 15 minutes with the artist.
+Artispreneur skill `license-music` · Contracts · Business Manager · about 15 minutes with the artist.
 
 ## What the artist gets
 
@@ -37,12 +37,12 @@ Artispreneur skill `license-music` · Contracts · Business Team · about 15 min
 
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
-Goal: sync-ready briefs.
-1. Ask which tracks, who owns master and publishing, and splits. Flag anything not one-stop clearable.
-2. For each track: title, duration, BPM (if known), mood tags, themes, instrumental availability, clearance status.
-3. Explain master use vs. sync license, fee ranges depend on use/territory/term (don't quote fixed prices), MFN, and exclusivity.
-4. Optionally search_directory for music supervisors/libraries; only name results returned.
-5. Write a 120-word pitch email. Call create_document (type "pitch"). General information, not legal advice — review anything binding with a lawyer.
+Goal: a proposed brief matching the actual requested use, not automatically sync.
+1. Use supplied tracks, master/composition ownership and splits. Artist-reported ownership is not independent clearance; mark one-stop status claimed and pending checks for publishers, prior grants, samples and other rights.
+2. Track title, duration, BPM, mood and instrumental availability only if supplied or verified. Missing metadata stays unknown, never infer from the title or fictional identity.
+3. An audio-only podcast is not automatically audiovisual sync. Preserve use, term, territory and exclusivity as proposals. Missing edit/loop/sublicense/renewal terms are open questions, not legal defaults. Do not invent fee ranges, standard warranties, cue-sheet requirements or PRO royalty eligibility. Verify current source and jurisdiction for any rule or omit it.
+4. Counterparty identity, distribution platforms, fee and contact remain unknown unless supplied. Do not search unrelated contacts for a clearly separate fictional exercise; a directory listing alone is not a verified recipient.
+5. Draft inquiry only, with unknown names/contact placeholders and no unverified clearance promises or asset offers. Never send, negotiate, accept, sign or register. Call create_document (type "pitch", skill "license-music"). General information, not legal advice — review anything binding with a lawyer.
 
 ## Running it inside Claude
 

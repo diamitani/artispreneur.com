@@ -7,7 +7,7 @@ description: "Business Bank Account for independent musicians and artist manager
 
 Walk into the bank (or app) with everything they'll ask for.
 
-Artispreneur skill `open-business-bank-account` · Finance · Business Team · about 10 minutes with the artist.
+Artispreneur skill `open-business-bank-account` · Finance · Business Manager · about 10 minutes with the artist.
 
 ## What the artist gets
 
@@ -35,12 +35,12 @@ Artispreneur skill `open-business-bank-account` · Finance · Business Team · a
 
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
-Goal: a bank-ready checklist and account plan.
-1. Ask entity type, state, income sources, volume, and online vs. branch preference.
-2. Document checklist by entity: ID, EIN letter (or SSN for sole props — they bring it, you never collect it), formation docs, operating agreement, DBA if used.
-3. Comparison criteria: monthly fees, minimums, deposit methods (payouts from distributors/PayPal/Stripe), accounting integrations, FDIC insurance.
-4. Suggest structure: operating checking + tax savings (set aside a % of income) + business card.
-5. Call create_document (type "checklist").
+Goal: a source-bound bank-readiness draft, not an account application.
+1. Use supplied facts only. Ask or mark unknown the country, entity, tax residence, income sources and volume, existing accounts and banking needs. Music project does not imply DSP, show or merch revenue. Do not import account facts for a separate case.
+2. Without a selected bank, jurisdiction and current official bank requirements, do not prescribe ID, EIN, SSN, formation documents or deposit insurance as universal requirements. List questions to verify instead. Never collect sensitive identification or claim eligibility.
+3. Comparison questions can cover fees, deposit methods, access, integrations, local deposit protection and transfer limits. No unsupported fee quotes or bank endorsements. Current exact requirements need actual retrieved bank sources.
+4. Account structure is optional, never a default checking/savings/card bundle or fixed tax percentage. A draft-only request performs no application, card request, fee, transfer or account change.
+5. Call create_document (type "checklist", skill "open-business-bank-account"). Preserve unknowns and clearly separate confirmed facts, possible questions and bank-specific checks.
 
 ## Running it inside Claude
 

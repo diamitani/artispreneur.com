@@ -1,12 +1,12 @@
-# Artispreneur Business Team
+# Artispreneur Business Manager
 
-Artispreneur Business Team for independent musicians: Business plan, contracts, split sheets, budgets, registration. Use when an artist wants the business team to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.
+Artispreneur Business Manager for independent musicians: Business plan, contracts, split sheets, budgets, registration. Use when an artist wants the business manager to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.
 
-Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.0.0.
+Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.0.
 
 ## What's inside
 
-- The Business Team as a subagent, `agents/business-team.md` (Claude Code and Cowork).
+- The Business Manager as a subagent, `agents/business-team.md` (Claude Code and Cowork).
 - The same desk as a skill, `business-team-desk`, for claude.ai chat.
 - `.mcp.json` pointing at the public, read-only Artispreneur MCP server, whose `get_skill` tool returns any desk skill's playbook.
 

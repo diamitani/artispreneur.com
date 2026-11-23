@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-pr-campaign",
   "displayName": "Artispreneur PR Campaign",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "PR Campaign for independent musicians: A 5-email press sequence built around one real, newsworthy hook. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -16,7 +16,7 @@
     "music PR",
     "press release",
     "outreach",
-    "press team",
+    "publicist",
     "music business",
     "independent artists",
     "musicians",

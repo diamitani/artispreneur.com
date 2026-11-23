@@ -7,7 +7,7 @@ description: "Split Sheet Agreement for independent musicians and artist manager
 
 Everyone's share, in writing, before the song blows up.
 
-Artispreneur skill `create-split-sheet-agreement` · Contracts · Business Team · about 10 minutes with the artist.
+Artispreneur skill `create-split-sheet-agreement` · Contracts · Business Manager · about 10 minutes with the artist.
 
 ## What the artist gets
 
@@ -39,11 +39,11 @@ Artispreneur skill `create-split-sheet-agreement` · Contracts · Business Team 
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
 Goal: a signable split sheet.
-1. Ask for song title, date, each writer/producer, role, agreed %, PRO, IPI, and publisher.
-2. Verify the writer shares total exactly 100% (and master/producer points separately if relevant). If not, stop and resolve.
-3. Build the sheet: song info, table of contributors, publisher/PRO fields, signature + date lines for everyone.
-4. Add 3 talking points for raising splits early and a note: General information, not legal advice — review anything binding with a lawyer.
-5. Call create_document (type "contract").
+1. Use supplied song title, date, contributors, roles, percentages, PRO, IPI and publisher. Never infer songwriter/producer roles from a composition percentage; missing roles and identifiers stay [TO CONFIRM]. Ask for missing details without blocking a clearly requested proposed draft.
+2. Verify composition shares total exactly100% with master/producer points a separate pool only if requested. Proposed is not agreed: unless agreement is explicitly confirmed, use Proposed% column and proposed unsigned status everywhere, never Agreed%. Do not imply signatures, registrations, legal validity or consent exist.
+3. Build song info, contributor table, publisher/PRO fields, blank signature/date lines for everyone. Never complete an unknown creation/agreement date, jurisdiction or personal identifier. A composition-only draft does not require a master agreement to be signed; label master rights outside scope when not requested.
+4. Add review checklist and up to3talking points. Never promise ten-minute completion, months saved, painless licensing or any legal outcome. A master agreement is not a prerequisite in the composition-only checklist; optional separate master-rights work belongs outside that checklist. Include: General information, not legal advice — review anything binding with a lawyer.
+5. Call create_document (type "contract", skill "create-split-sheet-agreement").
 
 ## Running it inside Claude
 

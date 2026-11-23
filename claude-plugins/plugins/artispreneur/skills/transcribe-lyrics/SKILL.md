@@ -7,7 +7,7 @@ description: "Lyric Transcriber for independent musicians and artist managers. C
 
 Clean, formatted lyrics ready for DSPs, videos, and liner notes.
 
-Artispreneur skill `transcribe-lyrics` · Catalogue · Content Team · about 10 minutes with the artist.
+Artispreneur skill `transcribe-lyrics` · Catalogue · Content Director · about 10 minutes with the artist.
 
 ## What the artist gets
 
@@ -41,7 +41,7 @@ Goal: DSP-ready lyrics.
 2. Format: section labels, line breaks per sung phrase, consistent capitalization, no extra punctuation, repeated sections written out.
 3. Flag explicit content and unclear words for the artist to confirm — never guess lyrics.
 4. Add approximate timing cues per line if they give timestamps.
-5. Call create_document (type "doc"). Offer create-lyric-video next.
+5. Call create_document (type "doc"). Offer the Lyric Video skill next.
 
 ## Running it inside Claude
 

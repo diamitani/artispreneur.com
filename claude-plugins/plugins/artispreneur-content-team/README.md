@@ -1,12 +1,12 @@
-# Artispreneur Content Team
+# Artispreneur Content Director
 
-Artispreneur Content Team for independent musicians: Captions, threads, video concepts, and newsletters. Use when an artist wants the content team to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.
+Artispreneur Content Director for independent musicians: Captions, threads, video concepts, and newsletters. Use when an artist wants the content director to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.
 
-Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.0.0.
+Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.0.
 
 ## What's inside
 
-- The Content Team as a subagent, `agents/content-team.md` (Claude Code and Cowork).
+- The Content Director as a subagent, `agents/content-team.md` (Claude Code and Cowork).
 - The same desk as a skill, `content-team-desk`, for claude.ai chat.
 - `.mcp.json` pointing at the public, read-only Artispreneur MCP server, whose `get_skill` tool returns any desk skill's playbook.
 

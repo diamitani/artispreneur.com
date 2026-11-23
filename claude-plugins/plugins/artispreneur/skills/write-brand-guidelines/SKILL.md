@@ -7,7 +7,7 @@ description: "Brand Guidelines for independent musicians and artist managers. Yo
 
 Your brand bible: voice, visuals, and rules everyone follows.
 
-Artispreneur skill `write-brand-guidelines` · Studio · Business Team · about 20 minutes with the artist.
+Artispreneur skill `write-brand-guidelines` · Studio · Business Manager · about 20 minutes with the artist.
 
 ## What the artist gets
 
@@ -39,10 +39,10 @@ This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
 Goal: a brand guide collaborators can follow without asking.
 1. Ask for current logo/colors/fonts, audience, three feeling words, and good/bad examples.
-2. Write: brand story (100 words), positioning line, voice rules (5 do's, 5 don'ts with example sentences).
-3. Visual rules: palette with hex + usage ratio, type hierarchy, logo clear space and misuse.
+2. Write a brand story only from confirmed artist-supplied facts. Never pad to a word count or infer instruments, recording methods, career stage, origin or musical arrangements from genre/name/visual style. If no actual story is supplied, leave a clearly labeled artist-statement prompt instead. Label positioning and voice rules as proposals; example sentences must not invent releases, dates, equipment, metrics or credits.
+3. Visual rules: preserve the exact supplied spelling, case and color limits. Additional colors, usage ratios, type hierarchy and clear-space values are proposals only, not approved brand facts. Rendered readability remains unverified until actual assets are tested.
 4. Channel rules: social, merch, press photos, collaborator checklist.
-5. Call create_document (type "doc"). Suggest Export → Google Slides or PowerPoint for sharing.
+5. Call create_document (type "doc", skill "write-brand-guidelines") with a compact complete text-only draft. Preserve supplied brand rules; mark missing facts unknown and optional choices proposed. Do not promise slide, Canva or vector exports that were not actually created. Do not assert tool features, font licensing or legal clearance without current source evidence.
 
 ## Running it inside Claude
 

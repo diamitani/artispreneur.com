@@ -1,8 +1,8 @@
 {
   "name": "artispreneur-booking-team",
-  "displayName": "Artispreneur Booking Team",
-  "version": "1.0.0",
-  "description": "Artispreneur Booking Team for independent musicians: Venues, tours, and booking pitches from the live directory. Use when an artist wants the booking team to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.",
+  "displayName": "Artispreneur Booking Agent",
+  "version": "1.1.0",
+  "description": "Artispreneur Booking Agent for independent musicians: Venues, tours, and booking pitches from the live directory. Use when an artist wants the booking agent to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.",
   "author": {
     "name": "Artispreneur Inc.",
     "email": "pat@artispreneur.com",
@@ -12,7 +12,7 @@
   "repository": "https://github.com/diamitani/artispreneur.com",
   "license": "UNLICENSED",
   "keywords": [
-    "booking team",
+    "booking agent",
     "music agent",
     "playlist pitching",
     "industry contact finder",

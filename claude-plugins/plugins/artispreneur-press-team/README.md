@@ -1,12 +1,12 @@
-# Artispreneur Press Team
+# Artispreneur Publicist
 
-Artispreneur Press Team for independent musicians: Bios, EPKs, press releases, and media pitches. Use when an artist wants the press team to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.
+Artispreneur Publicist for independent musicians: Bios, EPKs, press releases, and media pitches. Use when an artist wants the publicist to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.
 
-Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.0.0.
+Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.0.
 
 ## What's inside
 
-- The Press Team as a subagent, `agents/press-team.md` (Claude Code and Cowork).
+- The Publicist as a subagent, `agents/press-team.md` (Claude Code and Cowork).
 - The same desk as a skill, `press-team-desk`, for claude.ai chat.
 - `.mcp.json` pointing at the public, read-only Artispreneur MCP server, whose `get_skill` tool returns any desk skill's playbook.
 

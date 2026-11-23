@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-budget-planning",
   "displayName": "Artispreneur Budget & Runway",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Budget & Runway for independent musicians: A plain-language budget and runway for your release, tour, or year. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -18,7 +18,7 @@
     "release budget",
     "budget & runway",
     "finance",
-    "business team",
+    "business manager",
     "music business",
     "independent artists",
     "musicians",

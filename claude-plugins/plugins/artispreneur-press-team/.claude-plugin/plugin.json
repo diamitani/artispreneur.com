@@ -1,8 +1,8 @@
 {
   "name": "artispreneur-press-team",
-  "displayName": "Artispreneur Press Team",
-  "version": "1.0.0",
-  "description": "Artispreneur Press Team for independent musicians: Bios, EPKs, press releases, and media pitches. Use when an artist wants the press team to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.",
+  "displayName": "Artispreneur Publicist",
+  "version": "1.1.0",
+  "description": "Artispreneur Publicist for independent musicians: Bios, EPKs, press releases, and media pitches. Use when an artist wants the publicist to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.",
   "author": {
     "name": "Artispreneur Inc.",
     "email": "pat@artispreneur.com",
@@ -12,7 +12,7 @@
   "repository": "https://github.com/diamitani/artispreneur.com",
   "license": "UNLICENSED",
   "keywords": [
-    "press team",
+    "publicist",
     "music agent",
     "epk builder",
     "artist bio writer",

@@ -2,7 +2,7 @@
 
 Teach Your Agent for independent musicians: Turn pasted bios, contracts and past EPKs into confirmed, structured facts and a list of conflicts to resolve. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.
 
-Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.0.0.
+Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.0.
 
 ## What's inside
 

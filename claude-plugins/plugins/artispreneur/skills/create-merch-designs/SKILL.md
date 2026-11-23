@@ -7,7 +7,7 @@ description: "Merch Designs for independent musicians and artist managers. Merch
 
 Merch your fans actually want to wear.
 
-Artispreneur skill `create-merch-designs` · Merch · Content Team · about 15 minutes with the artist.
+Artispreneur skill `create-merch-designs` · Merch · Content Director · about 15 minutes with the artist.
 
 ## What the artist gets
 
@@ -37,12 +37,12 @@ Artispreneur skill `create-merch-designs` · Merch · Content Team · about 15 m
 
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
-Goal: a sellable merch plan with design briefs.
-1. Ask brand, fan culture, budget, sales channels.
-2. Product mix: 3–5 items with price points and target margins (show the math).
-3. Brief per item: concept, placement, colors, typography, print method.
-4. Rights check: lyrics/artwork ownership, trademarks.
-5. Call create_document (type "plan"). Suggest Export → Canva; offer set-up-merch-drop-shipping next.
+Goal: the requested merch design brief with honest economics.
+1. Preserve requested item count, materials, colors, exact words and exclusions. One tote does not become a3–5item product line. Unknown audience, demand, preorder data, vendor, price, rights or available cash remain unknown. A budget ceiling is not available cash.
+2. Design choices may be optional proposals, not existing brand facts. Do not invent unit costs, sales volumes, profit forecasts or demand. Mark rights and trademark clearance unknown, never verified by originality alone. No image generation or purchases unless separately requested and authorized.
+3. An empty margin worksheet keeps all unknown inputs blank. Separate per-unit costs from batch/setup costs and quantity: landed unit cost = variable unit cost + allocated batch costs/quantity. Unknown quantity prevents a unit-cost total. Include tax/duties, shipping/packaging, selling/payment fees and returns as applicable unknowns; distinguish gross margin from contribution and profit.
+4. Do not make known retail price, demand or final cost a prerequisite for requesting a vendor quote. Proposed research steps are not performed actions. No vendor accounts, sends, uploads, production or spending for draft-only work.
+5. Call create_document (type "plan", skill "create-merch-designs"). Never recommend a nonexistent Export to Canva control or imply a design brief is a generated print-ready image.
 
 ## Running it inside Claude
 

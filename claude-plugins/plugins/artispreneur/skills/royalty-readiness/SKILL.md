@@ -7,7 +7,7 @@ description: "Royalty Readiness for independent musicians and artist managers. M
 
 Make sure every royalty stream you're owed has somewhere to land.
 
-Artispreneur skill `royalty-readiness` · Publishing & PRO · Business Team · about 15 minutes with the artist.
+Artispreneur skill `royalty-readiness` · Publishing & PRO · Business Manager · about 15 minutes with the artist.
 
 ## What the artist gets
 
@@ -37,12 +37,12 @@ Artispreneur skill `royalty-readiness` · Publishing & PRO · Business Team · a
 
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
-Goal: no royalties left uncollected.
-1. Briefly explain the four streams in plain language: performance (PRO), mechanical (MLC in the US / publisher), digital performance for masters (SoundExchange), master royalties (distributor).
-2. Ask status for each: PRO membership (writer and publisher), SoundExchange (artist and rights owner), MLC or publishing admin, distributor.
-3. Map gaps to actions and order them by money at stake and release timing (release-blocking vs post-release).
-4. Point to the matching skills: PRO Registration, Track Registration, Unclaimed Royalties.
-5. Call create_document (type "checklist").
+Goal: a source-grounded readiness map, never a promise all royalties are owed or collectible.
+1. Establish jurisdiction, actual uses and artist roles before applying collector rules. Do not assume US. If unavailable, list jurisdiction questions and conditional research topics, not a universal registration sequence or eligibility finding.
+2. Keep reported ownership separate from verified rights. No registration confirmation supplied means UNKNOWN, never no membership/account/registration. No identifier supplied means identifier unknown, not none assigned. Preserve this in the final summary too.
+3. PRO, mechanical, neighboring/digital-performance and master/distribution streams vary by territory, use, contracts and role. Verify current official sources before claims about collection scope, retroactive windows, accrual, registration prerequisites, fees or who can claim. Do not rank by money at stake without actual statements or usage evidence.
+4. Suggest the next missing fact to verify per stream and matching readiness/registration skill. Separate optional royalty administration from distributor upload gates. Existing released music is not evidence the artist needs a new distributor. Do not infer unpaid balances, guarantees or eligibility from ownership alone.
+5. Call create_document (type "checklist", skill "royalty-readiness"). Draft questions and conditional actions only, no accounts, filings, claims or sends.
 
 ## Running it inside Claude
 

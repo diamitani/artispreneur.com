@@ -2,7 +2,7 @@
 
 Split Sheet Agreement for independent musicians: Everyone's share, in writing, before the song blows up. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.
 
-Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.0.0.
+Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.0.
 
 ## What's inside
 

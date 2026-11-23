@@ -7,7 +7,7 @@ description: "Royalty Tracker for independent musicians and artist managers. Eve
 
 Every royalty stream in one tracker, so nothing slips through.
 
-Artispreneur skill `track-royalties-on-dsps` · Finance · Release Team · about 20 minutes with the artist.
+Artispreneur skill `track-royalties-on-dsps` · Finance · Release Manager · about 20 minutes with the artist.
 
 ## What the artist gets
 
@@ -37,11 +37,11 @@ Artispreneur skill `track-royalties-on-dsps` · Finance · Release Team · about
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
 Goal: a complete royalty map and tracker.
-1. Ask distributor, PRO, publisher/admin, MLC and SoundExchange status, and recent statement totals.
-2. Map streams: master (distributor), performance (PRO), mechanical (The MLC in the US, or publisher/admin), digital performance of sound recordings (SoundExchange), YouTube Content ID, sync.
-3. Gap check: list any stream they're not registered to collect, with the matching skill (register-with-pro, register-tracks-with-pro, claim-tracks-with-pro).
-4. Tracker: month, source, platform, gross, fees, net, statement link. Plus a monthly reconciliation checklist.
-5. Call create_document (type "budget").
+1. Use only supplied statements and reported registration status. Missing status is unknown, not a registration gap. Establish jurisdiction before applying collector scope or eligibility; a fictional case cannot inherit account-profile facts, even in a privacy assurance footer.
+2. Preserve source labels. A distributor or publisher name alone does not establish the royalty subtype, platform or territory. Publisher receipts may contain multiple streams; mark subtype unknown unless stated. Describe only confirmed collection channels, with optional research questions separate.
+3. Net reported is not net received, paid or bank-reconciled. Keep statement period, usage period, payment date and payment status separate. Unknown rights shares cannot be inferred from net/gross or fees.
+4. Tracker: period, reported source, platform/territory if known, gross, fees, net, payment status and statement link. Compute exact totals, preserving currency and avoiding double-counting statements covering the same receipts. Flag any discrepancy, not only an invented 5% tolerance. Proposed monthly routine and dates are optional, not collector deadlines. Do not infer unpaid balances or verified eligibility.
+5. Call create_document (type "budget", skill "track-royalties-on-dsps"). No bank access, registrations, claims or account changes.
 
 ## Running it inside Claude
 

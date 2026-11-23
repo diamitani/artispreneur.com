@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-extract-metadata-from-track",
   "displayName": "Artispreneur Metadata Extractor",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Metadata Extractor for independent musicians: Clean, complete metadata for every track in your catalog. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -17,7 +17,7 @@
     "credits",
     "metadata extractor",
     "catalogue",
-    "release team",
+    "release manager",
     "music business",
     "independent artists",
     "musicians",

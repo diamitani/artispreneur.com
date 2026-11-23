@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-register-tracks-with-pro",
   "displayName": "Artispreneur Track Registration",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Track Registration for independent musicians: Register every song so royalties can actually find you. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -19,7 +19,7 @@
     "publishing",
     "track registration",
     "publishing & pro",
-    "release team",
+    "release manager",
     "music business",
     "independent artists",
     "musicians",

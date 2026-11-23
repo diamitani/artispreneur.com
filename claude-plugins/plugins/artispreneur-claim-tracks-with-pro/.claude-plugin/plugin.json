@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-claim-tracks-with-pro",
   "displayName": "Artispreneur Unclaimed Royalties",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Unclaimed Royalties for independent musicians: Find and claim royalties already owed to you. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -17,7 +17,7 @@
     "The MLC",
     "SoundExchange",
     "publishing & pro",
-    "release team",
+    "release manager",
     "music business",
     "independent artists",
     "musicians",

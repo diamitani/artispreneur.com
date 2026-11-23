@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-build-an-agent",
   "displayName": "Artispreneur Build an Agent",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Build an Agent for independent musicians: Design a project sub-agent: mission, scope, skills, guardrails and starter prompts. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -17,7 +17,7 @@
     "agent design",
     "build an agent",
     "meta",
-    "home base",
+    "manager",
     "music business",
     "independent artists",
     "musicians",

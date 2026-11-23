@@ -7,7 +7,7 @@ description: "Merch Fulfillment for independent musicians and artist managers. P
 
 Print-on-demand merch with zero inventory risk.
 
-Artispreneur skill `set-up-merch-drop-shipping` · Merch · Business Team · about 20 minutes with the artist.
+Artispreneur skill `set-up-merch-drop-shipping` · Merch · Business Manager · about 20 minutes with the artist.
 
 ## What the artist gets
 

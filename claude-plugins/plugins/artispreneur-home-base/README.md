@@ -1,12 +1,12 @@
-# Artispreneur Home Base
+# Artispreneur Manager
 
-Artispreneur Home Base for independent musicians: Your HQ: priorities, planning, and anything cross-team. Use when an artist wants the home base to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.
+Artispreneur Manager for independent musicians: Your HQ: priorities, planning, and anything across the team. Use when an artist wants the manager to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.
 
-Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.0.0.
+Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.0.
 
 ## What's inside
 
-- The Home Base as a subagent, `agents/home-base.md` (Claude Code and Cowork).
+- The Manager as a subagent, `agents/home-base.md` (Claude Code and Cowork).
 - The same desk as a skill, `home-base-desk`, for claude.ai chat.
 - `.mcp.json` pointing at the public, read-only Artispreneur MCP server, whose `get_skill` tool returns any desk skill's playbook.
 
