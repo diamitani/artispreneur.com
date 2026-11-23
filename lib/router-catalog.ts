@@ -85,11 +85,16 @@ function bandForFreeModel(id: string): string {
 
 /** Names must match lib/mcp/public.ts PUBLIC_TOOLS (asserted in tests). */
 export const ROUTER_PUBLIC_MCP_TOOLS: RouterToolEntry[] = [
+  { name: "get_pricing", surface: "public MCP", access: "free", note: "Current plans: Free, All-Access $20/month, Pro $200/month." },
   { name: "check_release_readiness", surface: "public MCP", access: "free", note: "Score six self reported release checkpoints and get the next action for each." },
   { name: "list_desks", surface: "public MCP", access: "free", note: "List the seven agents on the artist's AI team (internal ids main…outreach) and their starter prompts." },
   { name: "list_skills", surface: "public MCP", access: "free", note: "List the allowlisted public artist skills, optionally by desk." },
   { name: "get_skill", surface: "public MCP", access: "free", note: "Read one public skill guide. Instructions only, nothing executes." },
   { name: "get_desk_prompt", surface: "public MCP", access: "free", note: "Read one agent's starter prompt by index." },
+  { name: "plan_release", surface: "public MCP", access: "free", note: "Dated release checklist counted back from a release date." },
+  { name: "find_skills", surface: "public MCP", access: "free", note: "Find public skills for a plain-language need." },
+  { name: "get_epk_outline", surface: "public MCP", access: "free", note: "EPK section outline for one audience." },
+  { name: "royalty_projection_calculator", surface: "public MCP", access: "free", note: "Project royalties from supplied uses, rates and ownership." },
 ];
 
 /** Names must match lib/mcp/registry.ts ARTISPRENEUR_MCP_TOOLS (asserted in tests). */
@@ -97,7 +102,6 @@ export const ROUTER_ACCOUNT_MCP_TOOLS: RouterToolEntry[] = [
   { name: "search_directory", surface: "account MCP", access: "all tiers", note: "Search the industry directory. Full results need a signed in account." },
   { name: "lookup_music_catalog", surface: "account MCP", access: "signed in", note: "Look up your own catalog tracks and ISRC codes." },
   { name: "create_contract_document", surface: "account MCP", access: "all tiers", note: "Build a contract document from a template and your variables." },
-  { name: "query_artist_record_crm", surface: "account MCP", access: "signed in", note: "Read your artist record: profile, goals, assets, catalog." },
 ];
 
 export interface RouterCatalog {
