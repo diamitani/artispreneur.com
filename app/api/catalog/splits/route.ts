@@ -1,5 +1,7 @@
+import {catalogScopeError} from "@/lib/catana/workspace-safety";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import {publishingSplitInput,masterSplitInput,trackAgreementInput} from "@/lib/catana/split-input";
 import {
   createServiceClient,
   getRequestUser,
@@ -7,72 +9,20 @@ import {
 } from "@/lib/supabase/server";
 import {
   validateSplits,
-  generateSplitSheetHtml,
   PublishingSplitEntry,
   MasterSplitEntry,
   TrackAgreementEntry,
   SplitSheetDraft,
 } from "@/lib/catana/split-sheets";
-import { dispatchCatalogueWebhook } from "@/lib/catana/webhook";
 
 export const runtime = "nodejs";
 
 const SplitSchema = z.object({
   track_id: z.string().uuid("Valid track ID is required"),
-  governing_jurisdiction: z.string().default("United States (State of California / New York)"),
-  publishing_splits: z.array(
-    z.object({
-      id: z.string().optional(),
-      contributor_name: z.string().min(1, "Contributor name required"),
-      legal_name: z.string().optional(),
-      email: z.string().email().optional().or(z.literal("")),
-      role: z.string().default("Songwriter"),
-      writer_share_percent: z.number().min(0).max(100),
-      publisher_share_percent: z.number().min(0).max(100),
-      total_composition_share_percent: z.number().min(0).max(100),
-      pro_affiliation: z.string().optional(),
-      pro_cae_ipi: z.string().optional(),
-      publisher_name: z.string().optional(),
-      publisher_ipi: z.string().optional(),
-      status: z.enum(["draft", "pending_signature", "signed", "rejected"]).optional(),
-    })
-  ),
-  master_splits: z.array(
-    z.object({
-      id: z.string().optional(),
-      contributor_name: z.string().min(1, "Contributor name required"),
-      legal_name: z.string().optional(),
-      email: z.string().email().optional().or(z.literal("")),
-      role: z.string().default("Primary Artist"),
-      ownership_percent: z.number().min(0).max(100),
-      revenue_share_percent: z.number().min(0).max(100),
-      label_or_master_owner: z.string().optional(),
-      recoupment_terms: z.string().optional(),
-      status: z.enum(["draft", "pending_signature", "signed", "rejected"]).optional(),
-    })
-  ),
-  agreements: z
-    .array(
-      z.object({
-        id: z.string(),
-        agreement_type: z.enum([
-          "production",
-          "work_for_hire",
-          "songwriter",
-          "label",
-          "split_sheet",
-          "sample_clearance",
-          "featured_artist_release",
-        ]),
-        title: z.string(),
-        parties: z.array(z.string()),
-        effective_date: z.string().optional(),
-        status: z.enum(["draft", "pending_review", "signed", "active"]),
-        file_url: z.string().optional(),
-        notes: z.string().optional(),
-      })
-    )
-    .optional(),
+  governing_jurisdiction: z.string().default("Not supplied"),
+  publishing_splits: z.array(publishingSplitInput).max(100),
+  master_splits: z.array(masterSplitInput).max(100),
+  agreements: z.array(trackAgreementInput).max(100).optional(),
 });
 
 export async function GET(req: NextRequest) {
@@ -91,10 +41,13 @@ export async function GET(req: NextRequest) {
   }
 
   const sb = createServiceClient();
+  const scopeError = await catalogScopeError(sb,user.id);
+  if (scopeError) return NextResponse.json({error:scopeError.error,code:scopeError.code},{status:scopeError.status});
   const { data: track, error } = await sb
     .from("catalog_tracks")
     .select("id, title, isrc, user_id, metadata, created_at")
     .eq("id", trackId)
+    .eq("user_id", user.id)
     .single();
 
   if (error || !track || track.user_id !== user.id) {
@@ -155,10 +108,13 @@ export async function POST(req: NextRequest) {
   }
 
   const sb = createServiceClient();
+  const scopeError = await catalogScopeError(sb,user.id);
+  if (scopeError) return NextResponse.json({error:scopeError.error,code:scopeError.code},{status:scopeError.status});
   const { data: track, error: fetchErr } = await sb
     .from("catalog_tracks")
     .select("*")
     .eq("id", parsed.data.track_id)
+    .eq("user_id", user.id)
     .single();
 
   if (fetchErr || !track || track.user_id !== user.id) {
@@ -193,20 +149,22 @@ export async function POST(req: NextRequest) {
     .from("catalog_tracks")
     .update({
       metadata: updatedMeta,
-      sync_ready: validation.is_complete,
-      copyright_alert: !validation.is_complete,
+      // Numerical split totals do not establish clearance or a copyright finding.
     })
     .eq("id", track.id)
+    .eq("user_id", user.id)
     .select()
     .single();
 
-  if (updateErr) {
-    return NextResponse.json({ error: updateErr.message }, { status: 502 });
+  if (updateErr || !updatedTrack) {
+    return NextResponse.json({ error: updateErr?.message || "The catalog did not confirm the split update." }, { status: 502 });
   }
 
-  // Sync to catalog_splits table for relational queries
+  // Metadata is saved above. Report a separate failure if the secondary index fails.
+  let relationalSync = false;
   try {
-    await sb.from("catalog_splits").delete().eq("track_id", track.id);
+    const removed = await sb.from("catalog_splits").delete().eq("track_id", track.id).eq("user_id", user.id);
+    if (removed.error) throw removed.error;
 
     const rowsToInsert = [
       ...pubSplits.map((p) => ({
@@ -239,8 +197,10 @@ export async function POST(req: NextRequest) {
     ];
 
     if (rowsToInsert.length > 0) {
-      await sb.from("catalog_splits").insert(rowsToInsert);
+      const inserted = await sb.from("catalog_splits").insert(rowsToInsert);
+      if (inserted.error) throw inserted.error;
     }
+    relationalSync = true;
   } catch (syncErr) {
     console.warn("[catana/splits] Relational split sync warning:", syncErr);
   }
@@ -264,6 +224,8 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({
     success: true,
+    relationalSync,
+    warnings: relationalSync ? [] : ["The split draft was saved to your track, but the contributor index did not finish updating. Registration readiness is not confirmed."],
     draft,
     track: updatedTrack,
     validation,

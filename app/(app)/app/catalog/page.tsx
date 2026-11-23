@@ -1,3 +1,4 @@
+import {catalogScopeError} from "@/lib/catana/workspace-safety";
 import type { Metadata } from "next";
 import {
   createServerAuthClient,
@@ -32,6 +33,8 @@ export default async function CatalogPage() {
 
       if (user) {
         const sb = createServiceClient();
+        const scopeError=await catalogScopeError(sb,user.id);
+        if(scopeError)throw new Error(scopeError.error);
         const [tracksRes, quotaRes] = await Promise.all([
           sb
             .from("catalog_tracks")

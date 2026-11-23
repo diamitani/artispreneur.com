@@ -3,6 +3,7 @@ import type {
   TextMessagePart,
   ThreadAssistantMessagePart,
 } from "@assistant-ui/react";
+import { EMPTY_REPLY_NOTICE } from "./empty-reply";
 import { formatReset } from "./usage";
 import { attachmentIdsOf } from "./attachment-adapter";
 
@@ -104,7 +105,7 @@ async function* runChat(
     res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...(opts.extraBody?.() ?? {}), messages: payload }),
+      body: JSON.stringify({ ...(opts.extraBody?.() ?? {}), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, messages: payload }),
       signal: abortSignal,
     });
     opts.onResponse?.(res);
@@ -291,6 +292,8 @@ async function* runChat(
           } satisfies TextMessagePart,
         ],
       };
+    } else if (!Array.from(textById.values()).some(text => text.trim())) {
+      yield { content: [...snapshot().content, { type: "text", text: EMPTY_REPLY_NOTICE } satisfies TextMessagePart] };
     } else {
       yield snapshot();
     }

@@ -55,6 +55,7 @@ export interface CatanaTrackEvaluationResult {
   isSyncReady: boolean;
   recommendations: string[];
   isMock: boolean;
+  rightsStatus?: "unverified";
 }
 
 let cachedClient: TypeSafeClient | null = null;
@@ -127,13 +128,13 @@ function heuristicEvaluation(input: CatanaTrackEvaluationInput): CatanaTrackEval
   const hasDspLinks = Boolean(input.dspLinks && Object.keys(input.dspLinks).length > 0);
   const hasProOpportunity = (input.status === "released" || hasDspLinks) && input.splits.some((s) => !s.proAffiliation);
   if (hasProOpportunity) {
-    recommendations.push("Track is released on DSPs but lacks PRO work registration. Claim performance royalties via ASCAP/BMI/MLC.");
+    recommendations.push("Review the released track's PRO and mechanical registrations. Missing affiliation details do not establish unclaimed royalties.");
   }
 
   const isSyncReady = scorePoints >= 80 && !hasCopyrightRisk;
 
   // Use provided genre or sensible default
-  const primaryGenre = input.genre || "Hip-Hop / Rap";
+  const primaryGenre = input.genre || "";
 
   return {
     completenessRating,
@@ -220,7 +221,7 @@ Status: ${input.status}
  * Evaluates track metadata completeness, rights risks, and sync opportunities
  * using TypeSafe's Jev System One model, with Vercel AI Gateway and heuristic fallbacks.
  */
-export async function evaluateCatanaTrack(
+async function evaluateCatanaTrackRaw(
   input: CatanaTrackEvaluationInput
 ): Promise<CatanaTrackEvaluationResult> {
   const client = getTypeSafeClient();
@@ -343,4 +344,16 @@ export async function evaluateCatanaTrack(
     console.warn("[catana/typesafe] Fallback to heuristic evaluation:", err);
     return heuristicEvaluation(input);
   }
+}
+
+/** Model analysis and supplied signature flags are not clearance evidence. */
+export async function evaluateCatanaTrack(input: CatanaTrackEvaluationInput): Promise<CatanaTrackEvaluationResult> {
+  const result = await evaluateCatanaTrackRaw(input);
+  return {
+    ...result,
+    isSyncReady: false,
+    rightsStatus: "unverified",
+    completenessTier: ["Sync-Ready", "Label-Grade"].includes(result.completenessTier) ? "Metadata complete" : result.completenessTier,
+    recommendations: [...result.recommendations, "This is a metadata review, not a registry search or rights clearance. Verify ownership, signed agreements and sample licenses before licensing or registration."],
+  };
 }

@@ -59,7 +59,7 @@ export default function AboutPage() {
 
           <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {[
-              { value: `${skillCount}+`, label: "ROSTR music skills" },
+              { value: `${skillCount}+`, label: "music business skills" },
               { value: `${courseCount}`, label: "Academy courses" },
               { value: `${CONTRACT_COUNT}`, label: "Music contract templates" },
               { value: DIRECTORY_TOTAL_LABEL, label: "Industry directory entries" },
@@ -81,7 +81,7 @@ export default function AboutPage() {
               Five principles behind every deliverable.
             </h2>
             <p className="mt-3 text-base text-ink-soft">
-              Every output produced by Artie or a specialist ROSTR skill is evaluated against our five-question quality standard.
+              Every output produced by Artie or a specialist music business skill is evaluated against our five-question quality standard.
             </p>
           </div>
 

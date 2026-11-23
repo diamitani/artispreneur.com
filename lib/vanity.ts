@@ -26,16 +26,16 @@
 export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   // App tree roots and infrastructure
   "api", "app", "auth", "admin", "connect", "dev-preview", "economy", "go", "mcp", "ref",
-  "epk", "_next", "static", "public", "seo", "settings", "news", "learn",
+  "epk", "fonts", "_next", "static", "public", "seo", "settings", "news", "learn",
   // Marketing routes (app/(marketing) children)
   "about", "product", "solutions",
   "academy", "agents", "catalog", "artist", "artist-shop", "artists", "audit", "billing", "blog", "contracts",
   "daily", "developers", "directory", "first-session", "for-managers",
   "free", "free-ai-key", "intake", "label", "label-os", "legal", "login",
   "marketplace", "mission", "oauth", "official", "points-and-referrals",
-  "playbuild", "press", "pricing", "privacy", "prompts", "quiz", "recover", "resources", "royalty-check",
-  "services", "signup", "split-sheets", "start", "support", "terms", "tools",
-  "worth",
+  "playbuild", "press", "pricing", "privacy", "prompts", "quiz", "recover", "resources", "royalty-check", "royalty-calculator",
+  "services", "signup", "split-sheets", "stagecraft", "start", "support", "terms", "tools",
+  "venues", "worth",
 ]);
 
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-_]*$/;

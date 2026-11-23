@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import EpkPhotoEditor from "./EpkPhotoEditor";
+import EpkDesignEditor from "./EpkDesignEditor";
 import {
   FileText,
   Plus,
@@ -100,9 +102,9 @@ export default function EpkManagerDashboard() {
     birthCity: "",
     currentCity: "",
     hometown: "",
-    genreMain: "Hip-hop / R&B",
+    genreMain: "",
     genreAdditional: "",
-    artistType: ["Vocalist/Singer", "Songwriter"],
+    artistType: [],
     yearStarted: "",
     proRegistered: "",
     influences: "",
@@ -164,7 +166,8 @@ export default function EpkManagerDashboard() {
         setUserId(data.userId);
         setLoaded(true);
         setEpks(data.packages);
-        setSelectedEpk(data.packages[0] || null);
+        const requestedId = new URLSearchParams(window.location.search).get("epk");
+        setSelectedEpk(data.packages.find((pkg: EpkCompiledPackage) => pkg.id === requestedId) || data.packages[0] || null);
         const raw = localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : [];
         if (Array.isArray(parsed)) {
@@ -296,21 +299,10 @@ export default function EpkManagerDashboard() {
     URL.revokeObjectURL(url);
   };
 
-  // Each audience view prints to its own Letter PDF (choose "Save as PDF").
-  const handlePrintPdf = (view?: string) => {
+  // Download the saved design directly. No print dialog or popup timing race.
+  const handlePrintPdf = (view = "general") => {
     if (!selectedEpk || isOldEpk(selectedEpk)) return;
-    const printWindow = window.open("", "_blank");
-    if (printWindow) {
-      const html = view
-        ? selectedEpk.pdfPrintableHtml.replace("</body>", `<script>location.hash="#${view}"</script></body>`)
-        : selectedEpk.pdfPrintableHtml;
-      printWindow.document.write(html);
-      printWindow.document.close();
-      printWindow.focus();
-      setTimeout(() => {
-        printWindow.print();
-      }, 500);
-    }
+    window.location.assign(`/api/epk/packages/${encodeURIComponent(selectedEpk.id)}/pdf?view=${encodeURIComponent(view)}`);
   };
 
   const copyMarkdown = (content: string) => {
@@ -339,13 +331,13 @@ export default function EpkManagerDashboard() {
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand">
             <Robot className="h-4 w-4" />
-            <span>Autonomous EPK Builder Agent</span>
+            <span>EPK Builder</span>
           </div>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             My Electronic Press Kits (EPKs)
           </h1>
           <p className="mt-1 text-sm text-ink-soft">
-            Build an EPK for talent bookers, press, and sponsors. Kits save privately to your account and sync across devices. Download HTML or use browser Save as PDF before sharing.
+            Build an EPK for talent bookers, press, and sponsors. Kits save privately to your account and sync across devices. Download the designed HTML or PDF and review it before sharing.
           </p>
         </div>
 
@@ -428,7 +420,7 @@ export default function EpkManagerDashboard() {
             <h3 className="text-xs font-bold uppercase tracking-wider text-ink">Supported Formats</h3>
             <ul className="mt-2 space-y-1.5 text-xs text-ink-soft">
               <li>✓ <strong>Standalone HTML:</strong> Artist-supplied content and links</li>
-              <li>✓ <strong>Print / Save as PDF:</strong> Opens your browser print dialog</li>
+              <li>✓ <strong>Designed PDF:</strong> Direct download from your saved kit</li>
               <li>✓ <strong>Enhanced .MD:</strong> Structured for media partners</li>
             </ul>
           </div>
@@ -447,6 +439,8 @@ export default function EpkManagerDashboard() {
                 </button>
               </div>
             )}
+            {!isOldEpk(selectedEpk) && <EpkDesignEditor key={selectedEpk.id + (selectedEpk.creativeDirection?.family || "legacy")} pkg={selectedEpk} onSave={saveEpk} />}
+            {!isOldEpk(selectedEpk) && <EpkPhotoEditor key={selectedEpk.id + selectedEpk.htmlOutput.length} pkg={selectedEpk} onSave={saveEpk} />}
             {/* Top Action Bar */}
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-ap border border-line bg-card p-4 shadow-ap">
               <div className="flex items-center gap-2">
@@ -477,7 +471,7 @@ export default function EpkManagerDashboard() {
                         className="flex items-center gap-1.5 rounded-ap border border-line bg-muted/60 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
                       >
                         <DownloadSimple className="h-3.5 w-3.5" />
-                        <span>Print / PDF · {v.label}</span>
+                        <span>Download PDF · {v.label}</span>
                       </button>
                     ))
                   : <button
@@ -486,7 +480,7 @@ export default function EpkManagerDashboard() {
                       className="flex items-center gap-1.5 rounded-ap border border-line bg-muted/60 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
                     >
                       <DownloadSimple className="h-3.5 w-3.5" />
-                      <span>Print / Save as PDF</span>
+                      <span>Download PDF</span>
                     </button>}
 
                 {selectedEpk.briefMarkdown && <button
@@ -534,7 +528,7 @@ export default function EpkManagerDashboard() {
             )}
             {selectedEpk.qa && (selectedEpk.qa.errors.length + selectedEpk.qa.warnings.length + selectedEpk.qa.assumptions.length) > 0 && (
               <div className={`rounded-ap border p-4 text-sm ${selectedEpk.qa.passed ? "border-amber-500/60 bg-amber-500/5" : "border-red-500 bg-red-500/5"}`}>
-                <p className="font-bold text-ink">{selectedEpk.qa.passed && selectedEpk.qa.readiness?.stage !== "0" ? "Ready to share — a few things to improve or confirm:" : "Fix before sharing:"}</p>
+                <p className="font-bold text-ink">{selectedEpk.qa.passed && selectedEpk.qa.readiness?.stage !== "0" ? "Saved draft. Review the checks below before sharing:" : "Fix before sharing:"}</p>
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-soft">
                   {[...selectedEpk.qa.errors, ...selectedEpk.qa.warnings, ...selectedEpk.qa.assumptions].map((item) => <li key={item}>{item}</li>)}
                 </ul>
@@ -1029,7 +1023,7 @@ export default function EpkManagerDashboard() {
                   </div>
 
                   <div className="rounded-ap border border-brand/20 bg-brand/5 p-4 text-xs text-ink-soft">
-                    <span className="font-semibold text-brand">Pipeline Execution:</span> When you click &quot;Generate EPK&quot;, Artie compiles your <code className="font-mono text-ink">master.md</code>, builds your discography, writes short, standard and long bios from your answers, runs quality checks, and outputs a standalone HTML page and a 3-page print-ready PDF. Nothing is invented — only what you entered appears.
+                    <span className="font-semibold text-brand">Pipeline Execution:</span> When you click &quot;Generate EPK&quot;, Artie compiles your <code className="font-mono text-ink">master.md</code>, builds your discography, writes short, standard and long bios from your answers, runs quality checks, and outputs standalone HTML and print-ready PDFs. One-Sheet uses a compact single-page layout; other templates can span several pages. Nothing is invented — only what you entered appears.
                   </div>
                 </div>
               )}
@@ -1053,13 +1047,15 @@ export default function EpkManagerDashboard() {
                 {wizardStep < 4 ? (
                   <button
                     type="button"
-                    onClick={() => setWizardStep((s) => s + 1)}
+                    key="next-step"
+                    onClick={(event) => { event.preventDefault(); setWizardStep((s) => s + 1); }}
                     className="rounded bg-brand px-5 py-2.5 text-xs font-semibold text-white shadow-ap hover:bg-brand-deep"
                   >
                     Next Step →
                   </button>
                 ) : (
                   <button
+                    key="generate-epk"
                     type="submit"
                     disabled={isBuilding}
                     className="flex items-center gap-2 rounded bg-brand px-6 py-2.5 text-xs font-semibold text-white shadow-ap hover:bg-brand-deep disabled:opacity-60"

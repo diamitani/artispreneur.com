@@ -105,6 +105,8 @@ function tipFor(pathname: string, state: SessionState): Tip | null {
   // Most specific match wins; /app/home before /app, and skip /app for home.
   const candidates = TIPS
     .filter((t) => pathname === t.match || (t.match !== "/" && pathname.startsWith(t.match + "/")) || (t.match === "/" && !pathname.startsWith("/app") && !pathname.startsWith("/intake") && !pathname.startsWith("/pricing")))
+    // The chat hint belongs to Ask Artie, never a catalog editor or team workspace.
+    .filter((t) => t.id !== "chat-idle" || pathname === "/app")
     .filter((t) => !state.shown.includes(t.id) && !state.dismissed.includes(t.id));
   if (candidates.length === 0) return null;
   const exact = candidates.find((t) => t.match !== "/");
@@ -158,6 +160,7 @@ export function ArtieNudges() {
     if (isIntakeStartTip(candidate) && intakeComplete()) { setTip(null); return; }
 
     const show = () => {
+      if (document.querySelector('[role="dialog"]') || document.activeElement?.matches("input, textarea, select, [contenteditable=true]")) return;
       const fresh = loadState();
       if (fresh.shown.length >= 2 || fresh.shown.includes(candidate.id) || fresh.dismissed.includes(candidate.id)) return;
       if (isIntakeStartTip(candidate) && intakeComplete()) return;
@@ -172,7 +175,7 @@ export function ArtieNudges() {
     }
     const timer = setTimeout(show, DWELL_MS);
     return () => clearTimeout(timer);
-  }, [pathname]);
+  }, [pathname, isAuthPage]);
 
   if (!tip || isAuthPage) return null;
   return (

@@ -31,7 +31,7 @@ test("BYOK cannot call paid helpers or silently fall back after a key failure", 
  const chat=readFileSync("app/api/chat/route.ts","utf8");
  assert.match(chat,/lastUser && !onOwnKey && !isFreeTier/);assert.match(chat,/credential \|\| byokSecret \|\| isFreeTier \? retrieveKeyword : retrieve/);
  // BYOK (and free-pool) turns get only the cost-free tool set: no sandbox, computer use, video, AI ingest or metered app actions.
- assert.match(chat,/tools: onOwnKey \|\| isFreeTier \? byokTools : tools/);
+ assert.match(chat,/tools: bioCompletion \? bioTools : onOwnKey \|\| isFreeTier \? byokTools : tools/);
  const free=chat.slice(chat.indexOf("function costFreeTools("), chat.indexOf("interface IncomingMessage"));
  for (const paid of ["SANDBOX_COMPILER_TOOL_NAME","COMPUTER_USE_TOOL_NAME","VIDEO_TOOL_NAME","CATALOGUE_INGEST_TOOL_NAME","RUN_APP_ACTION_TOOL_NAME","FIND_APP_ACTIONS_TOOL_NAME"]) assert.ok(!free.includes(paid), paid);
  assert.match(free,/createDocumentTool\(desk, gate, \{ costFree: true \}\)/);

@@ -219,7 +219,7 @@ export function RoyaltyAndReadinessAudit() {
                         <div>
                           <p className="text-xs font-bold text-ink">{gap.risk}</p>
                           <p className="mt-0.5 text-[11px] text-ink-soft">
-                            Fix with ROSTR skill: {gap.skill}
+                            Fix with music business tool: {gap.skill}
                           </p>
                         </div>
                       </div>
@@ -243,7 +243,7 @@ export function RoyaltyAndReadinessAudit() {
                 Fix my gaps free in Workspace <ArrowRight className="h-4 w-4" />
               </Link>
               <p className="text-center text-xs text-ink-faint">
-                Free account saves your checklist and unlocks 48+ ROSTR skills.
+                Free account saves your checklist and unlocks 48+ music business skills.
               </p>
             </div>
           </div>
@@ -270,7 +270,7 @@ const EPK_VARIANTS = {
     label: "Booking & Venues",
     focus: "Live draw, stage plot, tech rider, past rooms, and instant booking contact",
     highlights: ["Capacity fit: 150 to 600 cap rooms", "35 min tight live set + stems", "Stage plot & input list attached"],
-    cta: "Email venue talent buyer via Composio",
+    cta: "Email venue talent buyer with your approval",
   },
   press: {
     label: "Press & Media",
@@ -314,7 +314,7 @@ export function InteractiveDeliverableLab({ skills }: { skills: PreviewSkillItem
             Test the tools before you create an account.
           </h2>
           <p className="mt-4 text-base text-ink-soft sm:text-lg">
-            Verify split math, preview EPK formats, and inspect real ROSTR skills right here.
+            Verify split math, preview EPK formats, and inspect real music business skills right here.
           </p>
         </div>
 
@@ -324,7 +324,7 @@ export function InteractiveDeliverableLab({ skills }: { skills: PreviewSkillItem
             [
               { id: "splits", label: "100% Split Sheet Math", icon: Disc },
               { id: "epk", label: "EPK Variant Switcher", icon: FileText },
-              { id: "skills", label: `Explore ${skills.length} ROSTR Skills`, icon: Lightning },
+              { id: "skills", label: `Explore ${skills.length} Music Business Skills`, icon: Lightning },
             ] as const
           ).map((tab) => (
             <button
@@ -546,7 +546,7 @@ export function InteractiveDeliverableLab({ skills }: { skills: PreviewSkillItem
 const LANDING_FAQS = [
   {
     q: "Do I keep 100% ownership of my masters, publishing, and contracts?",
-    a: "Yes. Artispreneur never takes a cut of your masters, royalties, or bookings. Every contract, split sheet, and catalog export stays in your private Supabase Vault.",
+    a: "Yes. Artispreneur never takes a cut of your masters, royalties, or bookings. Every contract, split sheet, and catalog export stays in your private Artist Vault.",
   },
   {
     q: "Why should I pay $20/mo when I already have ChatGPT?",
@@ -554,11 +554,11 @@ const LANDING_FAQS = [
   },
   {
     q: "Does Artie send emails or post to my accounts automatically?",
-    a: "Never without your approval. Composio read actions pull live context right away, while every outbound email, calendar invite, or social post pauses as an approval card until you click Approve.",
+    a: "Never without your approval. Connected-app read actions pull live context right away, while every outbound email, calendar invite, or social post pauses as an approval card until you click Approve.",
   },
   {
     q: "Can labels, managers, and agencies isolate multiple artists?",
-    a: "Yes. On the Label & Enterprise layer ($25/mo per artist seat), every artist gets an isolated workspace and Vault so contracts, splits, and inbox actions never cross-contaminate.",
+    a: "Label and team features are developing. Keep each artist's private records in their own account until multi-artist access is available.",
   },
   {
     q: "Can I start for free and cancel anytime?",
@@ -636,7 +636,7 @@ export function StickyConversionBar() {
             <Sparkle className="h-3.5 w-3.5" weight="fill" />
           </span>
           <p className="text-xs font-semibold text-ink sm:text-sm">
-            48+ ROSTR skills &amp; private Artist Vault
+            48+ music business skills &amp; private Artist Vault
           </p>
         </div>
         <div className="flex items-center gap-2">

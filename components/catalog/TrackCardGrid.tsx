@@ -155,12 +155,12 @@ export default function TrackCardGrid({
                   {t.sync_ready ? (
                     <span className="inline-flex items-center gap-1 font-semibold text-green-700 dark:text-green-400">
                       <CheckCircle className="h-3.5 w-3.5" weight="fill" />
-                      <span>Sync Ready</span>
+                      <span>Marked sync-ready</span>
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400">
                       <WarningCircle className="h-3.5 w-3.5" weight="fill" />
-                      <span>Splits Needed</span>
+                      <span>Rights review needed</span>
                     </span>
                   )}
                 </div>

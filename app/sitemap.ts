@@ -40,6 +40,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/official",
     "/royalty-check",
     "/label",
+    "/stagecraft",
+    "/venues",
     "/label/entity",
     "/for-managers",
     "/legal/terms",

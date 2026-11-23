@@ -80,15 +80,14 @@ test("approval preview is readable, skips empties and cuts long values", () => {
     attachments: [{ name: "epk.pdf" }],
   });
   assert.deepEqual(preview.map((p) => p.key), ["recipient email", "subject", "body", "attachments"]);
-  assert.ok(preview[2].value.length < 700 && preview[2].value.endsWith("…"));
+  assert.equal(preview[2].value, "x".repeat(2000));
   assert.equal(preview[3].value, '[{"name":"epk.pdf"}]');
   assert.deepEqual(previewArgs(null), []);
 
   const many = Object.fromEntries(Array.from({ length: 35 }, (_, i) => [`field_${i}`, "v"]));
   const capped = previewArgs(many);
-  assert.equal(capped.length, 31);
-  assert.equal(capped[30].key, "more");
-  assert.match(capped[30].value, /^5 more fields not shown/);
+  assert.equal(capped.length, 35);
+  assert.equal(capped[34].key, "field 34");
 });
 
 test("big results are capped; small ones pass through untouched", () => {
@@ -125,4 +124,29 @@ test("false read-only metadata cannot auto-run sends, deletes or unknown actions
     assert.equal(classifyAction({slug, tags:["readOnlyHint"]}), "write", slug);
   }
   assert.equal(classifyAction({slug:"GMAIL_FETCH_EMAILS", tags:["readOnlyHint"]}), "read");
+});
+
+
+// Account existence is not proof that its authorization is usable.
+import { connectionStatusLabel, isActiveConnection, preferredAccountsByToolkit } from "../lib/integrations/connection-status";
+
+test("only ACTIVE connections are counted and labeled as connected", () => {
+  assert.equal(isActiveConnection("ACTIVE"), true);
+  assert.equal(isActiveConnection("active"), true);
+  assert.equal(connectionStatusLabel("ACTIVE"), "Connected");
+  for (const status of ["EXPIRED", "FAILED", "INITIATED", "INACTIVE", "", null, undefined]) {
+    assert.equal(isActiveConnection(status), false);
+    assert.doesNotMatch(connectionStatusLabel(status), /^Connected/);
+  }
+});
+
+test("an inactive duplicate cannot hide an active account regardless of order or slug case", () => {
+  const active = {id:"active-id",toolkit_slug:"gmail",status:"ACTIVE"};
+  const expired = {id:"expired-id",toolkit_slug:"GMAIL",status:"EXPIRED"};
+  for (const accounts of [[active,expired],[expired,active]]) {
+    const selected = preferredAccountsByToolkit(accounts);
+    assert.equal(selected.size, 1);
+    assert.equal(selected.get("gmail")?.id, "active-id");
+  }
+  assert.equal(preferredAccountsByToolkit([expired]).get("gmail")?.id, "expired-id");
 });

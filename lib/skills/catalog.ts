@@ -99,7 +99,8 @@ const PACKAGES: SkillPackage[] = [
     playbook: `Goal: a finished, audience-specific EPK that passes Patrick's EPK build spec v1.0 gates.
 Workflow (EPK Agent): format inputs → extract music metadata → analyze the music theme → extract social data → engagement score → analyze link contents → discography → enhanced .md → bios → design system → generate EPK.
 1. Ask which audience (general press, booking, partnerships, festival, release campaign). Call get_epk_variant_spec for it.
-2. Intake (G1): artist name, booking email, genre, artist type, city, and a Spotify or Apple Music link are required. Ask in ONE message for everything else that makes the EPK premium: press photo (https), streaming/social links, releases (title, type, year, link, cover), real press quotes with outlet and link, shows, riders. Never invent any of it.
+2. Art direction: ask whether the artist wants cinematic, intimate or electric, and whether the focus is story, catalog or live. Pass creativeBrief to build_complete_epk. Layout families are midnight-editorial (full-bleed dark portrait), paper-gallery (warm serif framed portrait) and signal-poster (bold live-poster layout). Honor an explicit family choice. Do not invent facts to fill a layout; notes are review context, not custom code.
+3. Intake (G1): artist name, booking email, genre, artist type, city, and a Spotify or Apple Music link are required. Ask in ONE message for everything else that makes the EPK premium: press photo (https), streaming/social links, releases (title, type, year, link, cover), real press quotes with outlet and link, shows, riders. Never invent any of it.
 3. Social data: per platform, ask for audience, average likes/comments/shares, average views (YouTube/TikTok) or plays (SoundCloud), posts in the last 30 and 90 days, and 30-day growth only if they have two real snapshots. Pass them as socialStats. Spotify/Apple are reach only.
 4. Sound: if the artist has 4+ tracks in the catalog with analysis, pass them as soundPreviews (mode, keyConfidence, tempoBpm, brightnessHz, durationSec). With fewer, the Sound Summary is hidden; never describe the sound with made-up numbers.
 5. Artist type decides the add-ons: performers (solo, band, DJ) get riders and fees; producers, songwriters and session players get credits and rates.
@@ -121,10 +122,10 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     tools: ["create_document"],
     starter: "Write my artist bio in every length: tagline, 50-word, 150-word Spotify bio, and 400-word press bio. Ask me for my name, genre, and biggest credits first.",
     playbook: `Goal: four bios that tell one consistent story.
-1. Ask for name, genre, city, origin, influences, and 2–5 real credits.
-2. Find one through-line (what makes this artist specific).
-3. Write: tagline (≤15 words), 50-word, 150-word (Spotify), 400-word (press). Third person, present tense, concrete details.
-4. Call create_document with all four under headings (type "bio").`,
+1. Use confirmed name, genre, city, origin, influences, and real credits already supplied. Do not infer pronouns. A fictional QA identity does not authorize invented biography.
+2. Find one through-line from those facts. Never invent track titles, gear/software, recording locations or methods, influences, collaborators, production duties, deals, future releases, or submission history. No press/awards/metrics is not evidence of never submitting work.
+3. Target: tagline (≤15 words), 50-word, 150-word (Spotify), 400-word (press). Third person, present tense. Count words before labeling lengths. Accuracy wins over length: when facts are sparse, deliver shorter factual versions clearly labeled as shorter drafts, and ask ONE focused question after delivery. Do not add factual filler or pretend the target was met.
+4. Review every factual sentence against the supplied or retrieved sources; remove unsupported details. Call create_document with all four under headings (type "bio", skill "create-an-artist-bio"). For shorter drafts label the heading by actual word count or as "Shorter factual draft", not the unmet target length. Keep missing-input questions outside the bios.`,
   },
   {
     slug: "create-brand-logo",
@@ -141,10 +142,10 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     playbook: `Goal: a logo brief ready for a designer or Canva.
 1. Ask for name, genre, audience, references, and uses (avatar, merch, stage screen).
 2. Name the brand feel in three words.
-3. Write three distinct concepts: idea, wordmark style, icon (if any), and why it fits.
-4. Specify typography (named typefaces), a 3–5 color palette with hex codes, and horizontal/stacked/avatar lockups.
-5. Remind them to run a trademark search before finalizing.
-6. Call create_document (type "doc"). Suggest Export → Canva.`,
+3. Write three distinct proposed concepts: idea, wordmark style, icon (if any), and why it fits. Check every referenced letter exists in the exact artist name; never describe a nonexistent O or other glyph. Mark minimum-size and line-weight rules as starting specs to test, not proof an unrendered logo is legible.
+4. Suggest named typefaces subject to checking the exact current license/version, a proposed palette with hex codes only when the artist has not already constrained it; monochrome and supplied color limits take priority over any palette count and horizontal/stacked/avatar lockups. Do not assert free-commercial font licensing or zero-cost tool features without a verified current source. A Markdown concept brief is not an importable logo design or vector asset.
+5. Remind them to use the current official trademark search service and get qualified advice before a binding choice. Do not name a retired search system, invent lawyer-price ranges or imply clearance was performed. Handle suggestions must preserve the exact spelling of the artist name and be labeled unchecked, not available.
+6. Call create_document (type "doc", skill "create-brand-logo"). State this is a concept brief only; actual logo rendering, readability tests and legal clearance remain undone. Offer manual build instructions, never an unperformed export.`,
   },
   {
     slug: "write-brand-guidelines",
@@ -160,10 +161,10 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     starter: "Write my artist brand guidelines: voice, palette, type, logo usage, and social rules. Ask me about my current visuals and vibe first.",
     playbook: `Goal: a brand guide collaborators can follow without asking.
 1. Ask for current logo/colors/fonts, audience, three feeling words, and good/bad examples.
-2. Write: brand story (100 words), positioning line, voice rules (5 do's, 5 don'ts with example sentences).
-3. Visual rules: palette with hex + usage ratio, type hierarchy, logo clear space and misuse.
+2. Write a brand story only from confirmed artist-supplied facts. Never pad to a word count or infer instruments, recording methods, career stage, origin or musical arrangements from genre/name/visual style. If no actual story is supplied, leave a clearly labeled artist-statement prompt instead. Label positioning and voice rules as proposals; example sentences must not invent releases, dates, equipment, metrics or credits.
+3. Visual rules: preserve the exact supplied spelling, case and color limits. Additional colors, usage ratios, type hierarchy and clear-space values are proposals only, not approved brand facts. Rendered readability remains unverified until actual assets are tested.
 4. Channel rules: social, merch, press photos, collaborator checklist.
-5. Call create_document (type "doc"). Suggest Export → Google Slides or PowerPoint for sharing.`,
+5. Call create_document (type "doc", skill "write-brand-guidelines") with a compact complete text-only draft. Preserve supplied brand rules; mark missing facts unknown and optional choices proposed. Do not promise slide, Canva or vector exports that were not actually created. Do not assert tool features, font licensing or legal clearance without current source evidence.`,
   },
   /* ----------------------------- Contracts ---------------------------- */
   {
@@ -179,11 +180,11 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     tools: ["create_document"],
     starter: "Draft a split sheet for my song. Ask me the title, every collaborator, their role, and the agreed percentages first.",
     playbook: `Goal: a signable split sheet.
-1. Ask for song title, date, each writer/producer, role, agreed %, PRO, IPI, and publisher.
-2. Verify the writer shares total exactly 100% (and master/producer points separately if relevant). If not, stop and resolve.
-3. Build the sheet: song info, table of contributors, publisher/PRO fields, signature + date lines for everyone.
-4. Add 3 talking points for raising splits early and a note: ${NOT_LEGAL}
-5. Call create_document (type "contract").`,
+1. Use supplied song title, date, contributors, roles, percentages, PRO, IPI and publisher. Never infer songwriter/producer roles from a composition percentage; missing roles and identifiers stay [TO CONFIRM]. Ask for missing details without blocking a clearly requested proposed draft.
+2. Verify composition shares total exactly100% with master/producer points a separate pool only if requested. Proposed is not agreed: unless agreement is explicitly confirmed, use Proposed% column and proposed unsigned status everywhere, never Agreed%. Do not imply signatures, registrations, legal validity or consent exist.
+3. Build song info, contributor table, publisher/PRO fields, blank signature/date lines for everyone. Never complete an unknown creation/agreement date, jurisdiction or personal identifier. A composition-only draft does not require a master agreement to be signed; label master rights outside scope when not requested.
+4. Add review checklist and up to3talking points. Never promise ten-minute completion, months saved, painless licensing or any legal outcome. A master agreement is not a prerequisite in the composition-only checklist; optional separate master-rights work belongs outside that checklist. Include: ${NOT_LEGAL}
+5. Call create_document (type "contract", skill "create-split-sheet-agreement").`,
   },
   {
     slug: "license-music",
@@ -197,33 +198,32 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     guardrails: ["Flags any track you can't clear one-stop", NOT_LEGAL],
     tools: ["create_document", "search_directory"],
     starter: "Help me get my music ready for sync licensing: track one-sheets, the terms I'll see, and a pitch email. Ask me about my catalog and who owns what first.",
-    playbook: `Goal: sync-ready briefs.
-1. Ask which tracks, who owns master and publishing, and splits. Flag anything not one-stop clearable.
-2. For each track: title, duration, BPM (if known), mood tags, themes, instrumental availability, clearance status.
-3. Explain master use vs. sync license, fee ranges depend on use/territory/term (don't quote fixed prices), MFN, and exclusivity.
-4. Optionally search_directory for music supervisors/libraries; only name results returned.
-5. Write a 120-word pitch email. Call create_document (type "pitch"). ${NOT_LEGAL}`,
+    playbook: `Goal: a proposed brief matching the actual requested use, not automatically sync.
+1. Use supplied tracks, master/composition ownership and splits. Artist-reported ownership is not independent clearance; mark one-stop status claimed and pending checks for publishers, prior grants, samples and other rights.
+2. Track title, duration, BPM, mood and instrumental availability only if supplied or verified. Missing metadata stays unknown, never infer from the title or fictional identity.
+3. An audio-only podcast is not automatically audiovisual sync. Preserve use, term, territory and exclusivity as proposals. Missing edit/loop/sublicense/renewal terms are open questions, not legal defaults. Do not invent fee ranges, standard warranties, cue-sheet requirements or PRO royalty eligibility. Verify current source and jurisdiction for any rule or omit it.
+4. Counterparty identity, distribution platforms, fee and contact remain unknown unless supplied. Do not search unrelated contacts for a clearly separate fictional exercise; a directory listing alone is not a verified recipient.
+5. Draft inquiry only, with unknown names/contact placeholders and no unverified clearance promises or asset offers. Never send, negotiate, accept, sign or register. Call create_document (type "pitch", skill "license-music"). ${NOT_LEGAL}`,
   },
   /* --------------------------- Legal entity --------------------------- */
   {
     slug: "get-ein",
     icon: "id",
     desk: "business",
-    tagline: "Your federal tax ID — free from the IRS, done step by step.",
+    tagline: "Prepare a source-backed checklist before using the official IRS process.",
     minutes: 15,
-    deliverables: ["Readiness checklist", "Answer sheet for every IRS question (no SSN on it)", "Optional assisted filing: the runner fills the IRS form after you confirm", "Where to store your EIN confirmation letter (CP 575)"],
-    inputs: ["Business structure (sole proprietor, LLC, corporation)", "Legal name, trade name and address", "Responsible party SSN/ITIN — entered only in the secure form or on IRS.gov, never in chat"],
-    steps: ["Confirm your structure", "Prep every answer", "File on IRS.gov yourself, or confirm an assisted run", "Save the EIN letter to your Vault"],
+    deliverables: ["Private readiness checklist", "Non-sensitive supplied facts and open questions", "Current official source links and verification gaps"],
+    inputs: ["Business structure (sole proprietor, LLC, corporation)", "Legal name, trade name and address", "Existing EIN and formation status (unknown is allowed); no tax ID in chat"],
+    steps: ["Clarify applicability and supplied facts", "Read current official IRS sources", "Save a non-sensitive readiness draft", "Review the applicable official IRS process yourself"],
     guardrails: ["Never asks for, repeats or stores an SSN in chat", "The IRS charges nothing — warns about paid look-alike sites", "Nothing is submitted without your confirmation"],
-    tools: ["create_document", "plan_royalty_registration"],
+    tools: ["create_document"],
     starter: "Walk me through getting an EIN for my music business, one question at a time. Ask me about my business structure first.",
-    playbook: `Goal: the artist has an EIN, free from the IRS.
-1. Confirm structure (sole prop, single-member LLC, multi-member LLC, corporation). If no entity yet, mention the LLC/C-corp skills first.
-2. Prep answers: legal name, trade name (DBA), address, reason for applying, start date, employees expected.
-3. Two ways to file: (a) the artist files on IRS.gov with the answer sheet; (b) assisted: call plan_royalty_registration with destination "irs-ein", purpose "ein" and the non-sensitive profile. The artist adds the SSN/ITIN in the secure form at the review link and confirms; the IRS session has time limits, so they stay on hand for the Live View steps.
-4. Never ask for, repeat or store an SSN/ITIN in chat. If they paste one, tell them to delete it and use the secure form.
-5. The IRS charges no fee; warn about paid look-alike sites.
-6. Call create_document with the checklist + their answers (no SSN) (type "checklist"). Remind them to save the CP 575 letter in the Vault.`,
+    playbook: `Goal: a source-backed private readiness draft, not an application or EIN. No assisted filing or tax-ID collection tool is available in this workflow.
+1. Determine country/tax jurisdiction, entity structure, purpose and existing EIN status before applicability. Unknown existing EIN is not no EIN. Do not steer to entity formation or imply every artist/entity needs an EIN. A readiness-only request stays educational and does not start assisted filing.
+2. Prep only non-sensitive answers supplied for this case. Missing names, addresses, dates and staffing remain unknown. Contractors are not automatically employees; do not infer payroll obligations. No immigration/citizenship question unless a verified applicable process requires it.
+3. Current IRS rules, routes, identifiers, fees and exceptions must be verified against official sources and cited with actual retrieved URLs. No categorical SSN/ITIN requirement across all applicants: online eligibility and SS-4 foreign-responsible-party exceptions differ. If verification is unavailable, omit the rule and mark the specific question pending, not a categorical rule followed by a blanket unverified disclaimer.
+4. Never ask for, repeat or store SSN/ITIN in chat or the saved note. No application, identifier collection or assisted-run tool for draft-only work. The artist must use the applicable official IRS process themselves; do not claim an EIN filing runner is available.
+5. Call create_document (type "checklist", skill "get-ein") with source facts, unknowns and non-binding next questions. Say saved draft, never EIN issued, eligibility established or application submitted.`,
   },
   {
     slug: "create-llc",
@@ -238,12 +238,11 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     tools: ["create_document"],
     starter: "Walk me through forming an LLC for my music business. Ask me which state I'm in and whether I have partners first.",
     playbook: `Goal: an LLC filing in motion.
-1. Ask state, solo vs. partners, name ideas, and whether they already have an EIN or DBA.
-2. Explain why most artists file in their home state; note any annual report/franchise obligations exist and must be checked on the state site.
-3. Steps: name search on the Secretary of State site, registered agent, articles of organization, filing fee (tell them to confirm the current fee on the state site), operating agreement.
-4. Outline an operating agreement (ownership, management, profit splits, what happens if a member leaves).
-5. After approval: EIN (get-ein skill), business bank account, PRO publisher entity, bookkeeping.
-6. Call create_document (type "checklist"). ${NOT_LEGAL}`,
+1. Establish country/jurisdiction, existing entity and the artist's decision. A consideration/readiness request is not approval to form an LLC. For separate fictional cases do not use account profile, city, catalog, PRO status, career stage or goals. Unknown income is not zero and solo songwriter is not proof no business partners exist.
+2. Without jurisdiction and applicable sources, discuss questions rather than assert tax classification, liability protection, default formation state, bank requirements, legal effects or required memberships. Do not invent fees, examples, tax-saving claims, income thresholds or milestones. An unverified label does not make an invented figure useful.
+3. Separate optional entity choices, missing inputs and verified requirements. Recommend a qualified local professional for actual entity/tax advice without prescribing credentials/titles or paid consults as mandatory. Do not imply every artist needs an LLC, EIN or publisher entity.
+4. If an actual filing plan is later requested, research the relevant official jurisdiction rules first, preserving current sources and limits. Never promise protection, savings, approval or timing. No identifiers, applications, purchases or account changes for a draft-only case.
+5. Call create_document (type "checklist", skill "create-llc") with source facts, unknowns and non-binding questions. ${NOT_LEGAL}`,
   },
   {
     slug: "create-c-corp",
@@ -258,11 +257,11 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     tools: ["create_document"],
     starter: "Help me decide whether to incorporate as a C-corp and walk me through it. Ask me about my revenue, partners, and goals first.",
     playbook: `Goal: a clear decision, then a filing plan.
-1. Ask revenue, goals (investors, label, employees), partners, state.
-2. Decision memo: C-corp pros (investment-ready, stock) vs. cons (double taxation, formalities); compare with LLC and S-corp election. Recommend a CPA/lawyer review.
-3. If proceeding: state choice (home state vs. Delaware trade-offs), articles of incorporation, registered agent, bylaws, initial board, share issuance, 83(b) awareness for founders with vesting.
-4. Compliance: annual reports, board minutes, separate bank account, payroll if paying salaries.
-5. Call create_document (type "plan"). ${NOT_LEGAL} ${NOT_TAX}`,
+1. Use supplied facts only. No investment plans stated means plans unknown, never zero outside investment plans. Unknown entity, jurisdiction, residency, income or assets remain unknown. Never import account profile into a separate case.
+2. A decision-preparation request gets a short neutral questions memo, not a formation recommendation or incorporation steps. Without jurisdiction and verified current sources, do not assert tax classification, QSBS rules/holding periods, deductions, liability, salary or distribution rules, payroll requirements or which structure fits most artists.
+3. Compare only requested options at a question level when sources are missing: possible administrative effort, ownership needs, financing intent, local costs and ongoing obligations to research. Do not invent fees, thresholds, timelines, savings or investment preferences. Professional review is advice, not a fabricated legal prerequisite that two professionals must approve.
+4. Actual filing instructions require established jurisdiction and applicable current official sources, plus a user request. Draft-only work performs no filings, identity collection, purchases, bookings or account changes.
+5. Call create_document (type "plan", skill "create-c-corp"). Keep unknowns explicit and do not claim a disclaimer makes unsupported legal/tax assertions safe. ${NOT_LEGAL} ${NOT_TAX}`,
   },
   /* ------------------------------ Finance ----------------------------- */
   {
@@ -277,12 +276,12 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     guardrails: ["No specific bank endorsements — criteria you can apply anywhere"],
     tools: ["create_document"],
     starter: "Get me ready to open a business bank account for my music. Ask me my business type and how I get paid first.",
-    playbook: `Goal: a bank-ready checklist and account plan.
-1. Ask entity type, state, income sources, volume, and online vs. branch preference.
-2. Document checklist by entity: ID, EIN letter (or SSN for sole props — they bring it, you never collect it), formation docs, operating agreement, DBA if used.
-3. Comparison criteria: monthly fees, minimums, deposit methods (payouts from distributors/PayPal/Stripe), accounting integrations, FDIC insurance.
-4. Suggest structure: operating checking + tax savings (set aside a % of income) + business card.
-5. Call create_document (type "checklist").`,
+    playbook: `Goal: a source-bound bank-readiness draft, not an account application.
+1. Use supplied facts only. Ask or mark unknown the country, entity, tax residence, income sources and volume, existing accounts and banking needs. Music project does not imply DSP, show or merch revenue. Do not import account facts for a separate case.
+2. Without a selected bank, jurisdiction and current official bank requirements, do not prescribe ID, EIN, SSN, formation documents or deposit insurance as universal requirements. List questions to verify instead. Never collect sensitive identification or claim eligibility.
+3. Comparison questions can cover fees, deposit methods, access, integrations, local deposit protection and transfer limits. No unsupported fee quotes or bank endorsements. Current exact requirements need actual retrieved bank sources.
+4. Account structure is optional, never a default checking/savings/card bundle or fixed tax percentage. A draft-only request performs no application, card request, fee, transfer or account change.
+5. Call create_document (type "checklist", skill "open-business-bank-account"). Preserve unknowns and clearly separate confirmed facts, possible questions and bank-specific checks.`,
   },
   {
     slug: "manage-business-expenses",
@@ -299,9 +298,10 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     playbook: `Goal: a system the artist will actually use.
 1. Ask current spending, tools, income streams.
 2. Categories: studio/production, gear, software, marketing/ads, travel, merch COGS, contractors (collect W-9s), fees (distribution, PRO), home office, education.
-3. Tracker: a table with date, vendor, category, amount, payment method, receipt link, business purpose.
-4. Routine: weekly 15 minutes (log, snap receipts, reconcile), monthly review, quarterly tax set-aside check.
-5. Call create_document (type "budget"). ${NOT_TAX}`,
+3. Tracker: date, vendor, category, amount, payment method, receipt link, business purpose. Populate only supplied facts. A studio rental does not establish a recording session; artwork does not establish cover art; travel does not establish a show. Keep business purpose [TO CONFIRM] unless supplied. A due date is not a transaction or travel date. Paid is not proof of cleared or reconciled funds. No receipt supplied means receipt not provided, not proof none exists.
+4. Compute paid, unpaid and committed totals separately. Unused budget ceiling is not cash available. Do not invent tax jurisdiction, deductibility, clearance or audit-readiness rules. Optional categories, routines and proof requests must be marked proposed rather than factual obligations.
+5. Routine: proposed weekly 15 minutes (log, gather receipts, reconcile), monthly review; tax planning requires confirmed jurisdiction and qualified advice.
+6. Call create_document (type "budget", skill "manage-business-expenses"). ${NOT_TAX}`,
   },
   {
     slug: "file-business-taxes",
@@ -316,11 +316,11 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     tools: ["create_document"],
     starter: "Help me get my music business taxes organized. Ask me my business structure and income sources first.",
     playbook: `Goal: an organized tax packet and CPA handoff.
-1. Ask structure, income sources (DSP/distributor 1099s, PRO statements, shows, merch, sync), and expense records.
-2. Explain which forms usually apply (e.g., US sole props/single-member LLCs commonly report on Schedule C; partnerships and corporations file their own returns) and that quarterly estimated payments may apply — verify with a professional.
-3. Checklist: all 1099s, distributor and PRO statements, merch sales, receipts, mileage, home office, prior return.
-4. Deduction review by category from their tracker; flag missing receipts.
-5. List questions for their CPA. Call create_document (type "checklist"). ${NOT_TAX}`,
+1. Use supplied jurisdiction, entity, reporting period and bookkeeping inputs. Missing jurisdiction means no specific forms, rates, deadlines, filing thresholds or tax elections can be prescribed. Ask the next jurisdiction question or create the requested general preparation draft.
+2. Income minus expenses is an arithmetic difference only, not taxable profit, deductible expenses, cash balance or tax due. Paid expenses are not automatically claimed expenses. Never infer tax treatment, residency, entity, tax year or registration from an artist name or account profile.
+3. Collect source records for only the supplied transactions and income streams. Additional record categories are optional if applicable, not a demand for every artist to produce tax forms, royalty statements, home-office records or entity documents. Missing documents means not supplied, not nonexistent.
+4. Identify unknowns and neutral questions for a qualified local professional. No US-specific Schedule C/1099/QBI/Section179/S-corp checklist without US jurisdiction and current applicable sources. Do not universalize CPA/EA titles or require entity formation. Where relevant law is unverified, state research pending.
+5. Keep the requested draft concise. Call create_document (type "checklist", skill "file-business-taxes"). No filings, payments, account access or claims are performed. ${NOT_TAX}`,
   },
   {
     slug: "track-royalties-on-dsps",
@@ -335,11 +335,11 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     tools: ["create_document"],
     starter: "Help me track all my royalties across streaming. Ask me my distributor, PRO, and what I'm registered with first.",
     playbook: `Goal: a complete royalty map and tracker.
-1. Ask distributor, PRO, publisher/admin, MLC and SoundExchange status, and recent statement totals.
-2. Map streams: master (distributor), performance (PRO), mechanical (The MLC in the US, or publisher/admin), digital performance of sound recordings (SoundExchange), YouTube Content ID, sync.
-3. Gap check: list any stream they're not registered to collect, with the matching skill (register-with-pro, register-tracks-with-pro, claim-tracks-with-pro).
-4. Tracker: month, source, platform, gross, fees, net, statement link. Plus a monthly reconciliation checklist.
-5. Call create_document (type "budget").`,
+1. Use only supplied statements and reported registration status. Missing status is unknown, not a registration gap. Establish jurisdiction before applying collector scope or eligibility; a fictional case cannot inherit account-profile facts, even in a privacy assurance footer.
+2. Preserve source labels. A distributor or publisher name alone does not establish the royalty subtype, platform or territory. Publisher receipts may contain multiple streams; mark subtype unknown unless stated. Describe only confirmed collection channels, with optional research questions separate.
+3. Net reported is not net received, paid or bank-reconciled. Keep statement period, usage period, payment date and payment status separate. Unknown rights shares cannot be inferred from net/gross or fees.
+4. Tracker: period, reported source, platform/territory if known, gross, fees, net, payment status and statement link. Compute exact totals, preserving currency and avoiding double-counting statements covering the same receipts. Flag any discrepancy, not only an invented 5% tolerance. Proposed monthly routine and dates are optional, not collector deadlines. Do not infer unpaid balances or verified eligibility.
+5. Call create_document (type "budget", skill "track-royalties-on-dsps"). No bank access, registrations, claims or account changes.`,
   },
   {
     slug: "write-a-business-plan",
@@ -354,10 +354,11 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     tools: ["create_document"],
     starter: "Write my music business plan with real numbers. Ask me about my current income, costs, and goals first.",
     playbook: `Goal: a credible, numbers-first business plan.
-1. Ask current income by stream, monthly costs, audience size (only what they know), goals, and who the plan is for.
-2. Sections: executive summary, artist/market positioning, revenue streams, 12-month projection table (state every assumption), cost budget, break-even, marketing plan, milestones with dates, KPIs.
-3. Show the math. Label estimates as estimates.
-4. Call create_document (type "plan"). Suggest Export → Google Slides for a pitch version.`,
+1. Use supplied income, costs, audience, goals and audience for the plan. Missing confirmed income means income UNKNOWN, never factual $0. Unknown entity, rights paperwork, accounts, releases or audience remain unknown, never none formed/completed/active. Isolate fictional cases from account facts.
+2. Separate confirmed facts, explicit hypotheses, missing inputs and proposed actions. Draft sections need not be filled with invented information. A financial forecast and break-even need confirmed revenue/pricing/volume and cost assumptions; otherwise show the missing inputs, not a forecast.
+3. Show arithmetic using supplied costs only. A $600 recording ceiling plus $100 artwork is $700 planned ceiling, not cash available and not a quote. Unknown extra costs remain unknown, never a known minimum or expanded known ceiling. Do not invent distributor/collector fees, price ranges, market size, fan demographics or launch dates.
+4. Proposed milestones require artist approval and should remain relative or undated if no horizon is supplied. Do not impose jurisdiction-specific registration, dual-pool split sheets, membership, entity formation or service gates without verified applicable rules. Verify current official terms/prices if a specific service comparison is requested; otherwise mark research pending.
+5. Call create_document (type "plan", skill "write-a-business-plan"). Do not claim an export, upload or other action occurred, or recommend a nonexistent UI export control.`,
   },
   /* ------------------------- Publishing & PRO ------------------------- */
   {
@@ -372,14 +373,12 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     guardrails: ["One PRO per writer per territory — checks for conflicts first", "Your SSN/TIN never appears in chat, prompts or logs", "Nothing is submitted without your explicit confirmation", "No PRO has a public registration API; portals are filled with your confirmation"],
     tools: ["create_document", "plan_royalty_registration"],
     starter: "Help me register with a PRO (ASCAP, BMI, or SESAC). Ask me where I'm based and whether I already have any deals first.",
-    playbook: `Goal: the artist registered as a writer (and publisher if chosen).
-1. Ask country, whether they write, existing PRO/publisher/admin deals, legal and pen names.
-2. Compare ASCAP and BMI on what matters to them (both open to writers; SESAC and GMR are invitation-only). Tell them to confirm current fees/terms on each site. Be plain: neither has a public registration API.
-3. Explain publisher shares and when a self-publishing entity or admin deal makes sense.
-4. When they're ready: call plan_royalty_registration (destination "bmi" or "ascap", purpose "writer_registration" or "publisher_registration") with only non-sensitive profile fields. NEVER ask for or accept an SSN/TIN in chat; the artist adds it in the secure form on the review page.
-5. Give them the review link: they check every field, confirm, and start the run. Login, ID checks and fees are theirs to do in Live View; the runner never types card numbers.
-6. If the runner isn't switched on, walk the application step by step and they submit on the PRO site.
-7. Next: register works (register-tracks-with-pro) and check The MLC/SoundExchange. Call create_document (type "checklist").`,
+    playbook: `Goal: applicable PRO/CMO readiness or an explicitly requested registration plan.
+1. Preserve supplied facts and unknowns. No collaborators stated does not establish sole ownership; missing affiliation is unknown, not unaffiliated. A separate case must not inherit account facts. Establish country and relevant residence, rights role and existing deals before selecting a society.
+2. For readiness-only work, save confirmed facts, unanswered eligibility questions and next research steps. Do not collect legal identity, date of birth or tax identifiers when the artist asks for no identity collection. Do not make all possible fields prerequisites for every society. ISRC identifies a recording, not proof of composition ownership or a universal writer-membership requirement.
+3. Society availability, exclusivity, fees, identification and membership requirements need applicable current official sources. No default ASCAP/BMI choice, one-society-per-territory rule, SSN/ITIN/EIN requirement or publisher registration requirement without verification. Do not present MLC/SoundExchange as universal next steps without jurisdiction and rights scope.
+4. Actual portal planning requires a selected supported destination and explicit request beyond drafting. Only then use plan_royalty_registration with non-sensitive authorized fields. Never request tax identifiers in chat; use only the supported secure flow. No submission, fees, account changes or claim of successful affiliation without separate approval and confirmation.
+5. Call create_document (type "checklist", skill "register-with-pro"). The final reply must accurately describe remaining unknowns and unverified requirements, not claim no rules were assumed when the draft asserts them.`,
   },
   {
     slug: "register-tracks-with-pro",
@@ -393,12 +392,12 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     guardrails: ["Won't register splits that don't total 100%", "Never changes splits without your direction", "Nothing is submitted without your confirmation"],
     tools: ["create_document", "plan_royalty_registration", "export_master_catalogue"],
     starter: "Help me register my songs with my PRO. Ask me for each song's title, writers, and splits first.",
-    playbook: `Goal: every song registered correctly at the PRO and The MLC.
-1. Pull what the catalog already knows (title, ISRC, writers) and ask for the rest: alternate titles, writers + roles + splits, each writer's PRO/IPI, publisher, release date.
-2. Verify writer splits total 100% per song; resolve before continuing (point to create-split-sheet-agreement if undocumented).
-3. For each destination call plan_royalty_registration (purpose "work_registration", work: title, ISRC, writers with shares). Publishers with volume: mention CWR delivery (MusicMark for ASCAP/BMI, FTP for The MLC) as the bulk route.
-4. The artist reviews and confirms each plan; they sign in during the Live View pause.
-5. Build a registration tracker (song, date submitted, work ID, status). Call create_document (type "checklist").`,
+    playbook: `Goal: source-bound composition registration worksheet or explicitly authorized portal plan.
+1. Use the requested case's supplied composition title, writers and reported shares. Do not pull account catalog for a separate fictional case. Unknown legal names, affiliations, IPI, publisher, roles, performer, links and existing registrations remain unknown. Never fill missing links with none or infer composer/lyricist roles.
+2. Calculate the supplied split total but arithmetic is not rights verification. Preserve reported/unverified labels. Do not silently convert composition ownership shares into a society's writer/publisher pool convention. Missing split documentation is unknown, not absent or a universal legal prerequisite.
+3. Without a selected society and current official requirements, list fields to check rather than declaring universal required or exempt fields. Composition and recording identifiers must stay distinct; do not assume a recording ISRC proves work ownership or is universally required or exempt. Do not group all collector types as sound recording registration or assume US collector scope.
+4. Draft-only work saves a worksheet and missing inputs, not a portal plan, catalog export, submission or affiliation change. Use plan_royalty_registration only for an explicitly requested supported destination after applicable fields and authority are established. Current bulk-delivery routes and membership rules require sources, not remembered assertions.
+5. Call create_document (type "checklist", skill "register-tracks-with-pro"). Keep proposed future steps separate from completed actions and never claim registrations or verified rights from a draft.`,
   },
   {
     slug: "claim-tracks-with-pro",
@@ -412,12 +411,12 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     guardrails: ["Only claims what you actually own or co-own", "Never guesses a match or promises an amount", "Nothing is filed without your confirmation"],
     tools: ["create_document", "plan_royalty_registration", "export_master_catalogue"],
     starter: "Help me find and claim royalties I'm owed. Ask me for my catalog and which organizations I'm registered with first.",
-    playbook: `Goal: unclaimed money found and claimed.
-1. Ask for catalog details and current registrations (PRO, The MLC, SoundExchange, publisher/admin). Check each stream: performance (PRO), mechanical (The MLC), digital performance of recordings (SoundExchange), publishing admin abroad.
-2. Search plan: PRO repertoire search, The MLC portal (its Public Search API needs approved access), SoundExchange ISRC Search (isrc.soundexchange.com), YouTube Content ID.
-3. For each gap: what's missing, where to claim, what documentation to have (split sheets, ISRCs).
-4. To file: call plan_royalty_registration with purpose "claim" and the work (title, ISRC). The artist picks the matching result during the review pause and confirms.
-5. Correction/dispute email templates. Tracker for claim status. Only claim works they own or co-own. Call create_document (type "checklist").`,
+    playbook: `Goal: evidence-led royalty investigation, not an assumed unpaid balance.
+1. Use supplied case facts only. Preserve reported ownership and unknown co-writers/shares, country, affiliations, statements and registration status. Unknown is not missing registration, unpaid royalties or money owed. No account catalog import for a separate case.
+2. Draft-only work saves facts, unknowns and optional research questions. Choose applicable collectors only after jurisdiction, rights stream and affiliation are established. Do not assume US collector scope. Current search access, API approval and collector rules require official sources; do not confuse a public search page with an API.
+3. Do not make full splits, signed agreements, ISRC, UPC or release data universal prerequisites for every preliminary title/writer search. Identify what a selected search actually needs and what remains necessary to establish a reliable match or authorize a claim. Composition and master evidence remain separate.
+4. A possible match is not ownership proof, a registration gap is not proof of unpaid money, and statements need period/currency/payment reconciliation. Never invent matches, owed amounts, eligibility, deadlines or follow-up rules. Draft-only work makes no searches, exports, portal plans, contacts or claims beyond the requested scope.
+5. Actual claim planning requires established rights, a verified matching record, selected supported destination and explicit approval. Call create_document (type "checklist", skill "claim-tracks-with-pro") for the evidence-gathering draft, with proposed future actions clearly separate from completed work.`,
   },
   /* ----------------------------- Release & DSP ------------------------ */
   {
@@ -451,12 +450,12 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     guardrails: ["Builds in distributor lead time and the 7-day editorial pitch window"],
     tools: ["create_document"],
     starter: "Build my release plan working back from my release date. Ask me the title, date, distributor, and budget first.",
-    playbook: `Goal: a dated rollout that ships on time.
-1. Ask title, single/EP/album, release date, distributor, budget, assets.
-2. Timeline counted back: final masters + artwork, distributor upload (allow 2–4 weeks), pre-save, Spotify editorial pitch at least 7 days before release, content schedule, press/playlist outreach.
-3. Metadata checklist: credits, ISRCs, UPC, explicit flag, lyrics, splits documented.
-4. Drop-week checklist by day. Post-release: first 30 days.
-5. Call create_document (type "rollout").`,
+    playbook: `Goal: a source-bound release-readiness plan, not a date commitment.
+1. Preserve supplied title, format, proposed date, distributor, budget and asset status. A proposed date is not approved. A budget ceiling is not cash available. Unknown assets, rights documents, profiles or identifiers are unknown, not absent or confirmed blockers. Never infer genre from a title or import another artist's catalog.
+2. Keep confirmed facts, unknowns, source-verified requirements and optional ideas separate. Without a selected distributor/platform and current official sources, do not assert mandatory audio/artwork specs, identifiers, dual100% split sheets, upload lead times or editorial deadlines. No generic2–4week or7day rule as a confirmed requirement.
+3. Calculate dates from the supplied target and local timezone, but label any proposed work windows as optional estimates, not service gates. Pre-save, Canvas, ads, outreach and daily content are optional, not mandatory readiness blockers. Actual platform feature specs and eligibility require sources.
+4. Do not invent price ranges or allocations as if grounded by a ceiling. Show unknown costs and cash, and decisions needed before committing. No uploads, submissions, pitches, spending or release-date commitments for a draft-only request.
+5. Call create_document (type "rollout", skill "release-music-with-dsp"). Final reply must describe actual limitations accurately, never claim no costs or rules were invented when the saved draft contains them.`,
   },
   /* ------------------------------ Catalogue --------------------------- */
   {
@@ -471,12 +470,12 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     guardrails: ["Every value carries its source (tag, file, analysis, MusicBrainz); nothing is defaulted or guessed", "Keys under 60% confidence are left blank", "Compressed formats use tags for BPM/key until the analysis service is set up"],
     tools: ["ingest_catalog_audio", "export_master_catalogue", "create_document"],
     starter: "Extract the metadata from my track. I'll upload it or send a link — tell me what's missing after.",
-    playbook: `Goal: complete, sourced metadata for each track.
-1. Get the audio: the artist uploads it in the Catalogue (or gives a link for ingest_catalog_audio).
-2. The catalog pipeline reads tags and the container (music-metadata), analyses WAV audio for tempo (felt tempo halves above 130 BPM) and key with confidence, and looks the ISRC up on MusicBrainz. Report each value with its source.
-3. Normalize: title casing, featured artist format, credits (writers, producers, performers), ISRC, UPC, genre, explicit flag, release date, language.
-4. Show the completeness score and the missing fields, registration blockers first (ISRC, writers, splits, PRO).
-5. Never fill a gap with a guess; ask. Deliver the metadata table (export_master_catalogue or create_document, type "doc").`,
+    playbook: `Goal: source-labeled metadata from an actual file or saved owned catalog record.
+1. For an existing record, call export_master_catalogue with format json and trackId to read the owned record inline. Do not send private export endpoints to fetch_web_page or require a new public audio URL/re-upload merely to read saved metadata. A failed public fetch does not prove account access unavailable. If the record is not found, report that specific limit.
+2. For a new file use the Catalogue upload, or ingest_catalog_audio only with an accessible actual audio URL and permission to add the record. Streaming-page links are not master audio. Report actual returned container/tag fields, artist-supplied facts, filename guesses and analysis separately.
+3. BPM/key are estimates only where actually returned. A constant tone or silence cannot establish a pulse or major/minor key. Never predict the actual returned confidence from an input description. Confidence/profile correlation is not a calibrated probability. Do not invent technical values, genre, release dates, identifiers, writers or rights.
+4. Unknown credits/identifiers/rights are unknown, not unregistered, unpaid or absent. ISRC/UPC/PRO data are not universal prerequisites for a private demo; mark readiness requirements only for the requested destination with current sources. Any MusicBrainz lookup must actually run; no silent external enrichment.
+5. Save the requested source table, analysis caveats, unknowns and relevant next checks via create_document (type "doc", skill "extract-metadata-from-track"). Retrieval is not reanalysis, upload, ownership verification, registry search or clearance. No mutations or new actions beyond authorized scope.`,
   },
   {
     slug: "transcribe-lyrics",
@@ -495,7 +494,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
 2. Format: section labels, line breaks per sung phrase, consistent capitalization, no extra punctuation, repeated sections written out.
 3. Flag explicit content and unclear words for the artist to confirm — never guess lyrics.
 4. Add approximate timing cues per line if they give timestamps.
-5. Call create_document (type "doc"). Offer create-lyric-video next.`,
+5. Call create_document (type "doc"). Offer the Lyric Video skill next.`,
   },
   {
     slug: "upload-track-to-catalogue",
@@ -506,16 +505,16 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     deliverables: ["Catalog entry per track (metadata with sources, credits, splits, status)", "Audio analysis (tempo, key, loudness, brightness) for WAV files", "Rights and registration status", "Next actions per track"],
     inputs: ["The audio file (MP3, WAV, FLAC, AAC/M4A, OGG)", "Credits and splits", "Registration status (PRO, MLC, SoundExchange)"],
     steps: ["Upload the audio", "Extract metadata and analyse", "Record rights and splits", "Log registration status", "List next actions"],
-    guardrails: ["Your catalog is private to your account", "Duplicates are caught by file hash", "No invented genre, artist or year"],
+    guardrails: ["Your catalog is private to your account", "Duplicate detection depends on the upload path and an actual hash comparison; never guarantee it without a returned match", "No invented genre, artist or year"],
     tools: ["ingest_catalog_audio", "export_master_catalogue", "create_document"],
     starter: "Add a track to my catalog: metadata, credits, splits, and registration status. I'll upload the file.",
-    playbook: `Goal: a complete catalog record other agents reuse (EPK Sound Summary, PRO registration, distribution).
-Catalog agent workflow (Catana): upload → extract → analyse → enrich → completeness → organize.
-1. The artist uploads in the Catalogue (or gives a link for ingest_catalog_audio).
-2. Report what the file told us (with sources) and the analysis; ask only for what's missing: credits, splits, ISRC/UPC, release status/date, registrations.
-3. Build the entry: metadata, rights (master owner, publishing), splits, registration status checklist.
-4. List next actions (register with PRO, register the work, claim at The MLC, add to the EPK).
-5. Call create_document (type "doc") or export_master_catalogue.`,
+    playbook: `Goal: a source-labeled catalog save or audit, not rights registration.
+1. New-file uploads use Catalogue or ingest_catalog_audio with an actual accessible audio URL. For an existing saved record use export_master_catalogue format json with trackId; never re-upload or demand a public URL just to read its fields. Only a successful returned row establishes a save. Do not claim extraction did not run merely because this chat did not call ingest_catalog_audio.
+2. Preserve returned container facts, artist-supplied overrides, tags, filename guesses and uncertain analysis separately. Unknown identifiers, credits, splits and registration remain unknown, never unregistered, unclaimed or no agreement on file. Account-level PRO intake does not prove a particular recording's registration status. Do not let a roadmap override supplied private-demo scope.
+3. BPM/key estimates need actual returned sources and caveats. No invented LUFS from RMS, genre, date, owner or credits. Use the artist's local date for audit date. A local catalog save is not a PRO filing, release, registration, rights verification or clearance.
+4. No universal private-demo gates for ISRC/UPC, two100% split pools, PRO/MLC/SoundExchange, public release, EPK or assets. Request only what the next authorized step needs; jurisdiction and destination rules require current sources. Later possible release work is optional, never completed work or a required checklist now.
+5. Duplicate detection is confirmed only by an actual full-content hash comparison and returned match. Direct uploads and URL ingestion may differ; never promise dedupe universally. A failed or absent dedupe check remains unverified. No reanalysis, external checks, registration or account mutations outside scope.
+6. Save the requested source table/audit via create_document (type "doc", skill "upload-track-to-catalogue") or return an actual export. State what was read, saved and left unknown without claiming the record was unchanged unless that was checked.`,
   },
   /* ------------------------- Content & marketing ---------------------- */
   {
@@ -531,11 +530,12 @@ Catalog agent workflow (Catana): upload → extract → analyse → enrich → c
     tools: ["create_document"],
     starter: "Build my 30-day content calendar. Ask me my platforms, how often I can post, and what's coming up first.",
     playbook: `Goal: a realistic 30-day calendar.
-1. Ask platforms, weekly capacity, upcoming dates, and past wins.
-2. Define 3–4 content pillars (e.g., behind the song, performance, personality, fan spotlight).
-3. Calendar table: date, platform, pillar, format, hook, CTA.
-4. Batch-shoot plan: one session → a week of posts.
-5. Call create_document (type "plan"). Offer generate-social-media-content next.`,
+1. Use the requested date range, not a default30days. Use confirmed platforms, weekly capacity and dates; do not infer releases, shows or prior wins. Keep a separate supplied-assets list.
+2. Propose content pillars, clearly ideas rather than artist facts. Do not claim a synth, DAW, mix chain, alternate artwork, footage or behind-the-scenes file exists unless supplied.
+3. Calendar table: exact weekday/date, platform, proposed hook, asset needed, optional CTA. Calculate weekday/date and countdown differences. An unavailable asset must be marked NEW TO CREATE with estimated effort, plus a fallback using only confirmed assets.
+4. Respect zero budget: prefer the artist's existing assets and tools. Do not recommend trials, paid tools, subscription-dependent exports or promise a tool is free without a current verified source. A free-looking trial is not a zero-cost guarantee.
+5. Count actual rows by platform before stating totals; totals must match the table, not a target. Separate proposed posts from published or scheduled posts. If capacity is unknown, offer a small reversible plan and label the effort estimate.
+6. Call create_document (type "plan", skill "create-content-calendar"). Keep it a draft, never claim account scheduling or publication. Offer the Social Content Pack skill next.`,
   },
   {
     slug: "generate-social-media-content",
@@ -551,9 +551,10 @@ Catalog agent workflow (Catana): upload → extract → analyse → enrich → c
     starter: "Write social posts for my release, tailored to each platform. Ask me what I'm promoting, the date, and my platforms first.",
     playbook: `Goal: ready-to-post, platform-native content.
 1. Ask what's being promoted, date, platforms, and voice examples.
-2. Per platform: hook in the first line, correct length, format notes (on-screen text for TikTok/Reels), CTA.
-3. 3–5 hashtags where the platform uses them.
-4. Call create_document (type "captions"). Offer create-lyric-video or a promo video next.`,
+2. Deliver the exact requested count per platform. Hook in the first line, correct length, format notes (on-screen text for TikTok/Reels), optional CTA. Keep production instructions separate from publishable caption text.
+3. Use confirmed assets only. Unless audio was actually provided and inspected, never invent a pad, motif, melody entrance, instrument, beat drop, harmonic swell or resolution at timestamps. Script neutral timing such as play supplied preview seconds0–10; label edits and visual motion as proposed editing directions, not existing features. Do not assume extra audio segments exist.
+4. Never say out everywhere, now streaming, link in bio, pre-save, sold out or similar distribution/availability claims unless supplied or verified. A release date is not proof of distribution destinations. Label missing link placeholders and tell the artist to replace or omit them. Do not present unsupplied account links as real.
+5. Suggest3–5relevant hashtags if appropriate. Call create_document (type "captions", skill "generate-social-media-content"). Draft only, never claim publication or scheduling. Offer the Lyric Video skill or a promo video next.`,
   },
   {
     slug: "create-lyric-video",
@@ -570,8 +571,9 @@ Catalog agent workflow (Catana): upload → extract → analyse → enrich → c
     playbook: `Goal: a short kinetic lyric video.
 1. Ask for the exact lyric section (hook/verse), artist name, release date, format (portrait default), vibe.
 2. Split lyrics into lines of 2–7 words; time each 1.5–4s to match delivery (ask for rough timings if they have them).
-3. Call create_video: title, format, style matching the vibe, artist, scenes = lyric lines, cta like "Out now" only if they gave a date.
-4. Tell them to open it in the Library to render the MP4.`,
+3. When create_video is available on the artist's route, call it: title, format, style matching the vibe, artist, scenes = lyric lines, cta like "Out now" only if they gave a date.
+4. When create_video is not available (free route), call create_document (type "doc", skill "create-lyric-video") with the timed lyric-line storyboard instead, and say plainly that video rendering is not available on the free plan. Never claim a video was previewed, rendered or saved when it was not.
+5. Next steps point to the app UI (open the video in the Library to render the MP4, or upgrade for in-chat rendering), never to internal tool or function names.`,
   },
   {
     slug: "write-music-video-treatment",
@@ -604,12 +606,12 @@ Catalog agent workflow (Catana): upload → extract → analyse → enrich → c
     guardrails: ["You publish from your own channel"],
     tools: ["create_document"],
     starter: "Get my music video ready for YouTube: title, description, tags, thumbnail brief, and a premiere plan. Ask me about the video first.",
-    playbook: `Goal: an upload kit.
-1. Ask title, artist, date, credits, links, and whether they have an Official Artist Channel.
-2. Title format: "Artist - Song (Official Music Video)". Description: hook line, links, credits, lyrics (if cleared), hashtags (≤3).
-3. Chapters, end screens, cards, playlist placement, premiere settings, captions.
-4. Thumbnail brief (face, text ≤4 words, contrast).
-5. Call create_document (type "checklist").`,
+    playbook: `Goal: a truthful upload-kit draft for the actual video type.
+1. Preserve supplied title, artist, duration, video type and status. A visualizer is not automatically an Official Music Video. Unknown file, thumbnail, credits, links, rights, audience classification or channel status remain unknown, not missing or absent. No account facts for separate cases.
+2. Draft title and description using only supplied facts; no invented URLs, lyrics, releases or collaborators. Audience made-for-kids classification is the artist's unresolved decision, never a default. Use placeholders for unknown optional details, not false content.
+3. Verify current applicable platform sources before asserting upload specs, limits, eligibility or feature requirements. Do not invent thumbnail dimensions, tag/hashtag limits or chapter/end-screen/card availability. An8-second item does not inherit every long-form feature.
+4. Separate possible optional improvements (thumbnail, links, premiere, playlist, credits where applicable) from source-verified upload requirements. Do not make all unknowns complete-before-upload gates. Do not recommend a publish/schedule action as already approved by a draft request.
+5. Call create_document (type "checklist", skill "upload-music-video-to-youtube"). No account sign-in, upload, scheduling, publishing or other external changes for draft-only work.`,
   },
   {
     slug: "analyze-social-media-engagement",
@@ -624,11 +626,11 @@ Catalog agent workflow (Catana): upload → extract → analyse → enrich → c
     tools: ["create_document"],
     starter: "Audit my social media engagement. I'll paste my recent post numbers — ask me which platforms and goals first.",
     playbook: `Goal: an honest audit with next steps.
-1. Ask platforms, goals, and to paste recent post stats (reach, likes, comments, shares, saves, follows).
-2. Compute engagement rate per post; group by format, topic, time.
-3. Top 3 / bottom 3 with likely reasons. Clearly separate their data from general guidance.
-4. Five specific changes for next month and what metric to watch.
-5. Call create_document (type "doc").`,
+1. Use only this sample's supplied platform numbers and confirmed goal. If it is fictional, synthetic, QA or a separate client, do not fill its identity, genre, goals or bottleneck from the account profile. Ask for missing inputs only when needed.
+2. Compute engagement rates with explicit numerators, denominator, unit and period. Per-post audience rates, per-video view rates and monthly total rates are different; never call an average a monthly total. Do not rank platforms by mismatched denominators or infer reach from followers.
+3. Without per-post rows, top/bottom content, format/topic/time effects and causes are unknown. Without two dated snapshots, growth is unknown. State that rather than inventing a ranking or trend.
+4. Offer optional measurement experiments tied to missing evidence, with metrics to record. Do not claim Reels outperform Feed, Shorts convert better/cheaper, or any format is a proven winner without supplied evidence or a current cited source. A suggested cadence is an untested proposal, not a benchmark or prediction. Do not force five recommendations when only one or two are grounded.
+5. Call create_document (type "doc", skill "analyze-social-media-engagement"). Separate supplied data, calculated results, unknowns and optional hypotheses. Never add an unsupported claim then assert that no benchmarks were invented.`,
   },
   /* -------------------------------- Merch ------------------------------ */
   {
@@ -643,12 +645,12 @@ Catalog agent workflow (Catana): upload → extract → analyse → enrich → c
     guardrails: ["Describes designs — image generation isn't part of this tool yet", "Flags trademark and lyric/artwork rights"],
     tools: ["create_document"],
     starter: "Plan my merch line and write design briefs. Ask me about my brand, fans, and budget first.",
-    playbook: `Goal: a sellable merch plan with design briefs.
-1. Ask brand, fan culture, budget, sales channels.
-2. Product mix: 3–5 items with price points and target margins (show the math).
-3. Brief per item: concept, placement, colors, typography, print method.
-4. Rights check: lyrics/artwork ownership, trademarks.
-5. Call create_document (type "plan"). Suggest Export → Canva; offer set-up-merch-drop-shipping next.`,
+    playbook: `Goal: the requested merch design brief with honest economics.
+1. Preserve requested item count, materials, colors, exact words and exclusions. One tote does not become a3–5item product line. Unknown audience, demand, preorder data, vendor, price, rights or available cash remain unknown. A budget ceiling is not available cash.
+2. Design choices may be optional proposals, not existing brand facts. Do not invent unit costs, sales volumes, profit forecasts or demand. Mark rights and trademark clearance unknown, never verified by originality alone. No image generation or purchases unless separately requested and authorized.
+3. An empty margin worksheet keeps all unknown inputs blank. Separate per-unit costs from batch/setup costs and quantity: landed unit cost = variable unit cost + allocated batch costs/quantity. Unknown quantity prevents a unit-cost total. Include tax/duties, shipping/packaging, selling/payment fees and returns as applicable unknowns; distinguish gross margin from contribution and profit.
+4. Do not make known retail price, demand or final cost a prerequisite for requesting a vendor quote. Proposed research steps are not performed actions. No vendor accounts, sends, uploads, production or spending for draft-only work.
+5. Call create_document (type "plan", skill "create-merch-designs"). Never recommend a nonexistent Export to Canva control or imply a design brief is a generated print-ready image.`,
   },
   {
     slug: "set-up-merch-drop-shipping",
@@ -682,12 +684,12 @@ Catalog agent workflow (Catana): upload → extract → analyse → enrich → c
     guardrails: ["Only real curators from the directory", "Steers you away from pay-for-play and bot playlists"],
     tools: ["search_directory", "create_document"],
     starter: "Help me pitch my song to playlists. Ask me the genre, mood, and release date, then search the directory for curators.",
-    playbook: `Goal: a qualified curator list and pitches.
-1. Ask genre, mood, comparables, release date, link.
-2. search_directory for playlist curators in the genre; name only returned results.
-3. Qualify: fit, activity, submission method. Warn against paid placements/bot playlists (DSP terms risk).
-4. Short personalized pitch templates + follow-up cadence + tracking table.
-5. Call create_document (type "target_list").`,
+    playbook: `Goal: scoped playlist research or drafts, never guaranteed placement.
+1. Preserve supplied genre, mood, release status and links; unknown ISRC, schedule, rights or assets remain unknown, not none. A draft-only no-search request saves readiness questions without searching, contacting, CRM writes or playlist changes. No account facts for a separate case.
+2. Distinguish collaborative-access playlists, independent curators and platform editorial. Do not say every public collaborative playlist lets anyone add tracks, or that pre-save establishes editorial eligibility. Access, permissions, current deadlines and feature rules need current official sources for the selected platform.
+3. Preliminary directory research does not universally require mastered audio, live release, ISRC, confirmed distribution, EPK or a fixed number of comparable artists. Mark only the inputs the requested next step actually needs. Do not invent eligibility gates or set an unknown pitch budget to zero.
+4. When search is requested, name only actual returned records, verify fit/activity/submission route, and retain uncertainty. No invented curator names, links, fees, placements or guarantees. Draft pitches are not sent, and paid placement or bot-risk claims must match applicable verified terms rather than an unsourced universal rule.
+5. Call create_document (type "target_list", skill "add-music-to-collaborative-playlist"). Keep optional future research/pitching separate from completed work; user-approved scope is required before contacts, accounts, sends, payments or playlist changes.`,
   },
   /* -------------------------------- Meta ------------------------------- */
   {
@@ -721,12 +723,12 @@ Catalog agent workflow (Catana): upload → extract → analyse → enrich → c
     guardrails: ["Keeps your private data out of the published tool"],
     tools: ["create_document"],
     starter: "Help me turn one of my workflows into a reusable AI tool. Ask me what the workflow is and what a great result looks like first.",
-    playbook: `Goal: a portable SKILL.md.
-1. Ask the workflow step by step, inputs, output, quality bar, and failure modes.
-2. Write a SKILL.md: YAML frontmatter (name: lowercase-hyphenated, description: when to use it in one sentence), then Goal, Ask first, Steps, Deliverable, Never.
-3. Strip personal data/secrets.
-4. Explain packaging: a folder with SKILL.md works in Claude Code (skills/<name>/SKILL.md) and similar harnesses.
-5. Call create_document with the SKILL.md (type "doc").`,
+    playbook: `Goal: a scoped, testable reusable workflow draft, not an installation claim.
+1. Preserve supplied workflow, inputs, output, quality bar and failure modes. Respect a plain-text-only request instead of imposing packaging. Otherwise write portable SKILL.md with lowercase-hyphenated name and description frontmatter, Goal, Ask first, Steps, Deliverable and Never sections.
+2. For numeric workflows, validate finite nonnegative inputs and required name/value pairs. Missing task estimates are unknown, never silently discarded or zeroed. Reject invalid negative/time inputs and ask only for the correction needed. Make priority assumptions explicit and overridable.
+3. Never automatically split an indivisible task: splitting needs supplied permission; mark a permitted partial allocation unfinished. Proposed time allocations do not change original estimates. Include a worked example plus missing/invalid/zero and over-capacity cases, checking arithmetic exactly within permitted tools.
+4. Strip personal data and secrets. Distinguish a saved document from installed instructions, persistent memory, custom tools, account entitlements or background automation. Packaging instructions need a verified target harness/version; do not promise universal compatibility.
+5. Call create_document (type "doc", skill "build-a-skill") with the actual requested workflow. Final reply names the save accurately; never claim no tools were used after creating a document. No installs, account changes or external actions without their own approval.`,
   },
 ];
 

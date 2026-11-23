@@ -6,7 +6,9 @@ export function finiteInput(value: unknown): number | null {
 }
 function escapeCsvField(val: unknown): string {
   if (val === null || val === undefined) return "";
-  const str = String(val);
+  const raw = String(val);
+  // CSV quoting alone does not stop spreadsheet formula evaluation.
+  const str = typeof val === "string" && /^[\s]*[=+@-]/.test(raw) ? `'${raw}` : raw;
   if (str.includes(",") || str.includes('"') || str.includes("\n") || str.includes("\r")) {
     return `"${str.replace(/"/g, '""')}"`;
   }
@@ -70,7 +72,7 @@ export function generateCatalogueCsv(tracks: CatalogTrack[]): string {
     "Label Agreements",
     // 4. Valuation & Rights Status
     "Completeness Score %",
-    "Sync Pre-Cleared",
+    "Marked Sync-Ready (not verified clearance)",
     "Copyright Alert",
     "Reported Stream Count",
     "Reported Annual Royalties ($)",
@@ -82,10 +84,11 @@ export function generateCatalogueCsv(tracks: CatalogTrack[]): string {
 
   const rows = tracks.map((t) => {
     const meta = (t.metadata as Record<string, any>) || {};
-    const splits = meta.splits || [];
-    const pubSplits = meta.publishing_splits || [];
-    const masterSplits = meta.master_splits || [];
-    const agreements = meta.agreements || [];
+    const rows = (value: unknown): Record<string, any>[] => Array.isArray(value) ? value.filter(v => v && typeof v === "object" && !Array.isArray(v)) : [];
+    const splits = rows(meta.splits);
+    const pubSplits = rows(meta.publishing_splits);
+    const masterSplits = rows(meta.master_splits);
+    const agreements = rows(meta.agreements);
     const dspLinks = t.dsp_links || meta.dsp_links || {};
     const valuation = estimateTrackValuation(t);
 
@@ -112,11 +115,11 @@ export function generateCatalogueCsv(tracks: CatalogTrack[]): string {
 
     // Splits representation
     const pubCollabsStr = pubSplits.length > 0
-      ? pubSplits.map((p: any) => `${p.contributor_name || p.name} (${p.total_composition_share_percent || p.publishing}%)`).join("; ")
+      ? pubSplits.map((p: any) => `${p.contributor_name || p.name} (${p.total_composition_share_percent ?? p.publishing ?? "Unknown"}%)`).join("; ")
       : splits.map((s: any) => `${s.name} (${s.publishing}%)`).join("; ");
 
     const masterCollabsStr = masterSplits.length > 0
-      ? masterSplits.map((m: any) => `${m.contributor_name || m.name} (${m.ownership_percent || m.master}%)`).join("; ")
+      ? masterSplits.map((m: any) => `${m.contributor_name || m.name} (${m.ownership_percent ?? m.master ?? "Unknown"}%)`).join("; ")
       : splits.map((s: any) => `${s.name} (${s.master}%)`).join("; ");
 
     // Agreements

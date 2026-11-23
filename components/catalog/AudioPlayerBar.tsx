@@ -35,11 +35,16 @@ export default function AudioPlayerBar({
 
   // Fetch signed audio stream URL whenever track changes
   useEffect(() => {
-    if (!track) {
-      setAudioSrc(null);
-      setIsPlaying(false);
-      return;
-    }
+    // Stop the old recording before fetching the newly selected track.
+    const previousAudio = audioRef.current;
+    previousAudio?.pause();
+    previousAudio?.removeAttribute("src");
+    previousAudio?.load();
+    setAudioSrc(null);
+    setIsPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+    if (!track) return;
 
     let isMounted = true;
     setLoading(true);
@@ -152,6 +157,9 @@ export default function AudioPlayerBar({
           if (audioRef.current) setDuration(audioRef.current.duration);
         }}
         onEnded={() => setIsPlaying(false)}
+        onPause={() => setIsPlaying(false)}
+        onPlay={() => setIsPlaying(true)}
+        onError={() => { setIsPlaying(false); setError("This audio could not be played. Try opening the track again."); }}
       />
 
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">

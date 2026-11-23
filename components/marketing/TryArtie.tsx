@@ -130,9 +130,10 @@ export function TryArtie() {
         </span>
       </div>
       <p className="mt-2 text-sm text-ink-soft">
-        Ask a real music-business question and get a real answer from the Artispreneur assistant, right here.
+        Start with a non-sensitive music-business question. No account, card or AI key needed for the trial. Available free models and daily limits apply.
       </p>
 
+      <p className="mt-2 flex flex-wrap gap-4 text-xs font-semibold"><Link className="text-brand underline" href="/app/settings/keys#add-key">Bring your own key (BYOK)</Link><Link className="text-brand underline" href="/free-ai-key#gemini-steps">Free Google key instructions</Link></p>
       {messages.length > 0 && (
         <div className="mt-4 space-y-3" aria-live="polite">
           {messages.map((m, i) => (
@@ -155,7 +156,7 @@ export function TryArtie() {
         <div className="mt-4 rounded-ap border border-brand bg-white p-4">
           <p className="text-sm font-semibold">That was the trial. Your free account keeps it going.</p>
           <p className="mt-1 text-sm text-ink-soft">
-            20 free assistant messages a day, your plan and chats saved, and unlimited chats when you add your own free AI key.
+            20 free assistant messages a day, your plan and chats saved. Add your own key to use your provider quota instead. Provider limits and charges apply.
           </p>
           <div className="mt-3 flex flex-wrap gap-3">
             <Link href="/signup?next=/app/home" className="rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white">

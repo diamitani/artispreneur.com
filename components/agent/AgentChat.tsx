@@ -15,7 +15,7 @@ import type { StoredMessage } from "@/lib/agent/projects";
 import ArtispreneurThread, { type ThreadOptions } from "./ArtispreneurThread";
 import {
   ArtworkToolUI, WebSearchToolUI, WebReadToolUI, DocumentReadToolUI, SourceBuildToolUI,
-  CreateDocumentToolUI,
+  CreateDocumentToolUI, BuildEpkToolUI,
   CreateVideoToolUI,
   DeskChatContext,
   SearchDirectoryToolUI,
@@ -117,7 +117,7 @@ export default function AgentChat({
       <DeskChatContext.Provider value={deskCtx}>
         <SearchDirectoryToolUI />
         <ArtworkToolUI /><WebSearchToolUI /><WebReadToolUI /><DocumentReadToolUI /><SourceBuildToolUI />
-        <CreateDocumentToolUI />
+        <CreateDocumentToolUI /><BuildEpkToolUI />
         <CreateVideoToolUI />
         <UseSkillToolUI />
         <SubAgentToolUI />

@@ -1,3 +1,5 @@
+import {catalogScopeError} from "@/lib/catana/workspace-safety";
+import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import {
   createServiceClient,
@@ -79,17 +81,10 @@ export async function POST(req: NextRequest) {
   }
 
   const sb = createServiceClient();
+  const scopeError = await catalogScopeError(sb,user.id);
+  if (scopeError) return NextResponse.json({error:scopeError.error,code:scopeError.code},{status:scopeError.status});
 
   const quota = await getUserStorageQuota(sb, user.id);
-  if (quota.usedBytes + file.size > quota.limitBytes) {
-    return NextResponse.json(
-      {
-        error: `Storage quota exceeded for your ${quota.tier} tier (${quota.formattedLimit}). You currently have ${quota.formattedRemaining} remaining, but this file is ${(file.size / (1024 * 1024)).toFixed(1)} MB. Please upgrade or delete unneeded tracks.`,
-        quota,
-      },
-      { status: 413 }
-    );
-  }
 
   let bucketName: string;
   try {
@@ -125,6 +120,7 @@ export async function POST(req: NextRequest) {
     mimeType,
     sizeBytes: file.size,
     head: buffer.subarray(0, 2 * 1024 * 1024),
+    sha256: createHash("sha256").update(buffer).digest("hex"),
     title: text("title"),
     artist: text("artist"),
     isrc: text("isrc"),

@@ -48,6 +48,7 @@ export default function CatalogClient({
   const [pageViewTrack, setPageViewTrack] = useState<CatalogTrack | null>(null);
 
   const handlePlayTrack = (track: CatalogTrack) => {
+    if (!track.audio_file_url) return;
     if (playingTrack?.id === track.id) {
       setPlayingTrack(null);
     } else {
@@ -56,27 +57,45 @@ export default function CatalogClient({
   };
 
   const handleUploadSuccess = (newTrack: CatalogTrack, updatedQuota: StorageQuota) => {
-    setTracks((prev) => [newTrack, ...prev]);
+    setTracks((prev) => [newTrack, ...prev.filter((track) => track.id !== newTrack.id)]);
     setQuota(updatedQuota);
   };
 
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const handleDeleteTrack = async (trackId: string) => {
+    setDeleteError(null);
     try {
       const res = await fetch(`/api/catalog/${trackId}`, { method: "DELETE" });
+      if (!res.ok) {
+        setDeleteError("The track could not be removed. Refresh the catalog and try again.");
+        return false;
+      }
+      const result = await res.json();
+      if (result.success !== true || result.deletedId !== trackId) {
+        setDeleteError("Track removal was not confirmed. Refresh the catalog before trying again.");
+        return false;
+      }
       if (res.ok) {
         setTracks((prev) => prev.filter((t) => t.id !== trackId));
         if (playingTrack?.id === trackId) setPlayingTrack(null);
         if (pageViewTrack?.id === trackId) setPageViewTrack(null);
 
         // Refresh quota
-        const quotaRes = await fetch("/api/catalog");
-        if (quotaRes.ok) {
-          const data = await quotaRes.json();
-          if (data.storageQuota) setQuota(data.storageQuota);
+        try {
+          const quotaRes = await fetch("/api/catalog");
+          if (quotaRes.ok) {
+            const data = await quotaRes.json();
+            if (data.storageQuota) setQuota(data.storageQuota);
+          }
+        } catch {
+          setDeleteError("The track was removed, but storage usage could not be refreshed. Reload to see the latest usage.");
         }
       }
+      return true;
     } catch (err) {
+      setDeleteError("Track removal was not confirmed. Check your connection and refresh before trying again.");
       console.error("Delete failed:", err);
+      return false;
     }
   };
 
@@ -121,6 +140,7 @@ export default function CatalogClient({
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6 pb-28">
+      {deleteError && <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-900">{deleteError}</p>}
       {/* Top Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-line pb-6">
         <div>

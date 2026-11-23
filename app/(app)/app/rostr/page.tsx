@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { MasterRostrDashboard } from "@/components/rostr/MasterRostrDashboard";
 
 export const metadata: Metadata = {
-  title: "Master ROSTR Console · Agent OS",
+  title: "Artist tools · Agent OS",
   description:
-    "ROSTR Runtime, Skill Activation & Registration, Saved Workspaces, POP 11-Artifact Generator, Composio Integrations, and Cloudflare Edge Agents.",
+    "artist workspace, Skill Activation & Registration, Saved Workspaces, POP 11-Artifact Generator, Composio Integrations, and Background works.",
 };
 
 export const dynamic = "force-dynamic";

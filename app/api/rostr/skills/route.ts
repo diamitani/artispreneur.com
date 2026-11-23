@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
       skills: res.skills,
     });
   } catch {
-    return NextResponse.json({ error: "Could not load ROSTR skills." }, { status: 503 });
+    return NextResponse.json({ error: "Could not load music business skills." }, { status: 503 });
   }
 }
 

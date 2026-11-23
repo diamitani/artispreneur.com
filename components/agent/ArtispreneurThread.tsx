@@ -26,6 +26,7 @@ import {
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import Markdown from "./Markdown";
+import AssistantText from "./AssistantText";
 
 /* ------------------------------------------------------------------ */
 /*  Icons: one family (Phosphor) across the whole console               */
@@ -315,7 +316,7 @@ const AssistantMessageBase: FC<{ showFeedback?: boolean }> = ({ showFeedback }) 
   <MessagePrimitive.Root className="animate-message-in group w-full py-4">
     <MessagePrimitive.Content
       components={{
-        Text: ({ text }) => <Markdown text={text} />,
+        Text: AssistantText,
       }}
     />
     <ActionBarPrimitive.Root
@@ -368,9 +369,9 @@ const ArtispreneurThread: FC<{ className?: string; options?: ThreadOptions }> = 
             }}
           />
         </div>
-        <ThreadPrimitive.ViewportFooter className="sticky bottom-0 flex justify-center pb-2">
+        <ThreadPrimitive.ViewportFooter className="pointer-events-none sticky bottom-0 flex justify-center pb-2">
           <ThreadPrimitive.ScrollToBottom
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-elevated text-ink-soft shadow-ap transition hover:text-brand"
+            className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-line bg-elevated text-ink-soft shadow-ap transition hover:text-brand"
             title="Scroll to latest"
           >
             <ArrowDownIcon className="h-4 w-4" />

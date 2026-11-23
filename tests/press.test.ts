@@ -26,12 +26,12 @@ test("Claude and ChatGPT are marked live; in-review platforms say coming soon", 
   }
 });
 
-test("public MCP tool list matches the nine live tools", () => {
+test("public MCP tool list matches the ten live tools", () => {
   assert.deepEqual(
     PUBLIC_MCP_TOOLS.map((t) => t.name).sort(),
     [
       "check_release_readiness", "find_skills", "get_desk_prompt", "get_epk_outline",
-      "get_pricing", "get_skill", "list_desks", "list_skills", "plan_release",
+      "get_pricing", "get_skill", "list_desks", "list_skills", "plan_release", "royalty_projection_calculator",
     ],
   );
 });

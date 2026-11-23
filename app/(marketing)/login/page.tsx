@@ -7,7 +7,7 @@ import { LoginForm } from "./LoginForm";
 export const metadata: Metadata = {
   title: "Sign in",
   description:
-    "Sign in to your Artispreneur Workspace: teams, ROSTR skills, Artist Vault, and the industry directory.",
+    "Sign in to your Artispreneur Workspace: teams, music business skills, Artist Vault, and the industry directory.",
 };
 
 export default function LoginPage() {
@@ -20,7 +20,7 @@ export default function LoginPage() {
             Sign in to your Workspace.
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            Pick up your saved roadmap, open your Artist Vault, and run your activated ROSTR skills.
+            Pick up your saved roadmap, open your Artist Vault, and run your activated music business skills.
           </p>
         </div>
 

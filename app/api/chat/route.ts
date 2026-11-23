@@ -1,9 +1,13 @@
+import {boundedDraftKind,buildBoundedDraft} from "@/lib/agent/bounded-drafts";
+import {catalogReadFile,sourceBoundCatalogRead} from "@/lib/catana/source-bound-read";
+import {buildEinChecklist,isEinChecklistRequest} from "@/lib/agent/ein-checklist";
+import {isBioCompletionRequest} from "@/lib/agent/bio-completion";
 import { loadReviewedWebsiteContext } from "@/lib/onboarding/website-context";
 import { restrictedGemini, RESTRICTED_GEMINI_SYSTEM } from "@/lib/ai/byok-consent";
 import { createArtistMemoryTools } from "./memory-tools";
 import { loadArtistMemory, formatArtistMemory } from "@/lib/agent/artist-memory";
 import { createResearchTools } from "./research-tools";
-import { finalAnswerStep } from "@/lib/agent/final-step";
+import { finalAnswerStep, completedSingleDocumentSkill } from "@/lib/agent/final-step";
 import { buildUserMcpTools, userMcpToolsEnabled } from "@/lib/mcp-client/tools";
 import { createRoyaltiesPlanTool, ROYALTIES_PLAN_TOOL_NAME } from "./royalties-tool";
 import { randomUUID } from "node:crypto";
@@ -12,7 +16,8 @@ import { propagateAttributes } from "@langfuse/tracing";
 import { flushLangfuse } from "@/lib/observability/langfuse";
 import { getUserKey } from "@/lib/ai/user-key";
 import { userModel, userModelId, paidModel, providerError } from "@/lib/ai/provider";
-import { streamText, stepCountIs } from "ai";
+import { streamText, stepCountIs, createUIMessageStreamResponse, createUIMessageStream } from "ai";
+import { EMPTY_REPLY_NOTICE, withEmptyReplyNotice } from "@/lib/agent/empty-reply";
 import {
   DIRECTORY_TOOL_NAME,
   DOCUMENT_TOOL_NAME,
@@ -29,6 +34,7 @@ import {
   createSubAgentTool,
   type SkillGate,
   createDocumentTool,
+  createBioDocumentTool,
   createEpkVariantTool,
   createEpkValidateTool,
   createEpkBuildTool,
@@ -63,7 +69,8 @@ import { logRun, safeTokens } from "@/lib/cost";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { CHAT_RESERVE_TOKENS } from "@/lib/budgets";
-import { chatRunLimits, jobRunLimits } from "@/lib/agent/limits";
+import { chatRunLimits, jobRunLimits, CHAT_STREAM_BUDGET_MS } from "@/lib/agent/limits";
+import { startStreamBudget } from "@/lib/agent/stream-budget";
 import { selectLongRunBackend } from "@/lib/agent/long-run";
 import {
   BACKGROUND_SYSTEM_NOTE,
@@ -97,7 +104,7 @@ import {
   recordUserTurn,
 } from "@/lib/desks/server";
 import { retrieveKeyword } from "@/lib/rag/retrieve";
-import { buildAccountContext } from "@/lib/agent/account-context";
+import { buildAccountContext, isSeparateArtistCase } from "@/lib/agent/account-context";
 import { loadArtistState } from "@/lib/roadmap-server";
 import { listPendingProposals } from "@/lib/agent/proposals";
 import { recentHistory } from "@/lib/agent/history";
@@ -229,7 +236,7 @@ function freePoolUnavailableResponse() {
 
 const TRIAL_SYSTEM = `You are Artie, the Artispreneur assistant for independent music artists. This is a short no-signup trial, so you have no tools and no access to the artist's account. Be specific and useful: real steps, real numbers, platform-aware advice. Never invent facts about this artist; ask for anything material you do not know. Keep it tight. At the end, add one short line noting that a free Artispreneur account saves this work and includes 20 free messages a day.`;
 
-// Fluid compute: up to 300 s on Hobby and Pro (Pro allows up to 800). Must be a
+// Fluid compute: up to 300 s on this team's plan. Must be a
 // literal; vercel.json and CHAT_MAX_DURATION_SECONDS (lib/agent/limits.ts) match it.
 export const maxDuration = 300;
 
@@ -239,7 +246,7 @@ export async function POST(req: NextRequest) {
   let streamStarted = requestStarted;
   let modelCalls = 0;
   // Body first: the anonymous trial branch needs the messages before auth.
-  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; anonTrial?: unknown; modelId?: unknown };
+  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; anonTrial?: unknown; modelId?: unknown; timeZone?: unknown };
   try {
     body = (await req.json()) as typeof body;
   } catch {
@@ -458,6 +465,7 @@ export async function POST(req: NextRequest) {
     : attachmentOnlyText((lastUserTurn?.attachmentIds ?? []).map((id) => attachmentRows.get(id)?.name ?? "").filter(Boolean));
   // One id per request: a write proposed in this turn can only be confirmed in a later one.
   const turn = { turnId: randomUUID(), latestUserText: lastUserText };
+  const separateArtistCase = isSeparateArtistCase(messages);
 
   // --- Desk context: brief + saved conversation (desk chats only) ---
   let system = SYSTEM_PROMPT;
@@ -488,26 +496,30 @@ export async function POST(req: NextRequest) {
       console.error("[api/chat] desk persistence:", err instanceof Error ? err.message : err);
     }
   }
+  if (separateArtistCase) {
+    system += buildAccountContext({ today: new Date(), timeZone: body.timeZone, planName: "account entitlements only", profile: null, roadmap: null, unavailable: ["case-specific profile", "case-specific roadmap"] });
+    system += "\nSEPARATE CASE: Signed-in artist profile, catalog, roadmap, saved memory and uploaded reference assets have been excluded. Use only this case conversation and explicitly attached source files. Missing case facts stay unknown. Do not fetch account profile/memory/roadmap tools to fill case gaps, and do not save case facts to the real artist profile or memory.";
+  }
   // --- Account context: date, plan, profile and the real roadmap (Home's source of truth) ---
   // Placed before the skill index so the artist's own data isn't buried.
-  if (isSupabaseConfigured()) {
+  if (!separateArtistCase && isSupabaseConfigured()) {
     try {
       const sb = desk?.sb ?? createServiceClient();
       const [state, tier, pending] = await Promise.all([
         loadArtistState(sb, user.id), getTier(sb, user.id), listPendingProposals(sb, user.id),
       ]);
       system += buildAccountContext({
-        today: new Date(), planName: tierDisplayName(tier),
+        today: new Date(), timeZone: body.timeZone, planName: tierDisplayName(tier),
         profile: state.profile, roadmap: state.roadmap, catalogTrackCount: state.facts.trackCount, unavailable: state.unavailable, pending,
       });
     } catch (err) {
       console.error("[api/chat] account context:", err instanceof Error ? err.message : err);
-      system += buildAccountContext({ today: new Date(), planName: "unknown", profile: null, roadmap: null, unavailable: ["profile", "roadmap"] });
+      system += buildAccountContext({ today: new Date(), timeZone: body.timeZone, planName: "unknown", profile: null, roadmap: null, unavailable: ["profile", "roadmap"] });
     }
   }
 
   // Reviewed notes persist across chats, isolated to the active artist workspace.
-  if (isSupabaseConfigured()) {
+  if (!separateArtistCase && isSupabaseConfigured()) {
     try { system += await loadReviewedWebsiteContext(desk?.sb ?? createServiceClient(), user.id); } catch { /* sources are optional context, never a reason to stop chat */ }
     try { system += formatArtistMemory(await loadArtistMemory(desk?.sb ?? createServiceClient(), user.id)); }
     catch { system += "\nSaved artist memory is unavailable. Never pretend to recall notes."; }
@@ -534,7 +546,7 @@ export async function POST(req: NextRequest) {
   }
 
   // --- Private uploaded source material (the profile itself is in ACCOUNT CONTEXT above) ---
-  if (isSupabaseConfigured()) {
+  if (!separateArtistCase && isSupabaseConfigured()) {
     try {
       const sb = desk?.sb ?? createServiceClient();
       const artistContext = await getArtistContext(sb, user.id);
@@ -564,6 +576,61 @@ export async function POST(req: NextRequest) {
   const convHeaders: Record<string, string> = desk?.conversationId
     ? { "x-conversation-id": desk.conversationId }
     : {};
+
+  const boundedKind = !restrictedByok ? boundedDraftKind(lastUserText, skillSlug) : null;
+  if (boundedKind) {
+    try {
+      const draft = buildBoundedDraft(boundedKind,lastUserText);
+      const receipt = await createDocumentTool(desk ?? undefined,skillGate ?? undefined,{costFree:true}).execute!(
+        {type:"doc",title:draft.title,content:draft.content,skill:boundedKind,format:"markdown"},
+        {toolCallId:"bounded-draft",messages:[],context:{}});
+      const saved = receipt && typeof receipt === "object" && "item_id" in receipt && Boolean(receipt.item_id);
+      await settle(0); if (!saved) await refundMessage();
+      const text = saved ? draft.reply : "The private draft could not be saved. No external action was taken. Please try again.";
+      if (desk?.conversationId) await recordAssistantTurn(desk.sb,user.id,desk.conversationId,text);
+      return createUIMessageStreamResponse({headers:convHeaders,stream:createUIMessageStream({execute:({writer})=>{
+        writer.write({type:"start"});
+        if(saved){writer.write({type:"tool-input-available",toolCallId:"bounded-draft",toolName:DOCUMENT_TOOL_NAME,input:{title:draft.title}});writer.write({type:"tool-output-available",toolCallId:"bounded-draft",output:receipt});}
+        writer.write({type:"text-start",id:"bounded-reply"});writer.write({type:"text-delta",id:"bounded-reply",delta:text});writer.write({type:"text-end",id:"bounded-reply"});writer.write({type:"finish"});
+      }})});
+    } catch {
+      await settle(0);await refundMessage();
+      return NextResponse.json({error:"The private source-bound draft could not be completed. No external action was taken."},{status:502,headers:convHeaders});
+    }
+  }
+
+  if (!restrictedByok && isEinChecklistRequest(lastUserText, skillSlug)) {
+    try {
+      const draft = await buildEinChecklist();
+      const doc = createDocumentTool(desk ?? undefined, skillGate ?? undefined, {costFree:true});
+      const receipt = await doc.execute!({type:"doc",title:draft.title,content:draft.content,skill:"get-ein",format:"markdown"},{toolCallId:"ein-readiness",messages:[],context:{}});
+      const saved = receipt && typeof receipt === "object" && "item_id" in receipt && Boolean(receipt.item_id);
+      await settle(0);
+      if (!saved) await refundMessage();
+      const text = saved ? "Saved your private EIN readiness checklist. It separates EIN preparation from worker classification, labels the current IRS source checks, and leaves unconfirmed facts open. No application or submission was made." : "The EIN checklist could not be saved. Nothing was submitted. Please try again.";
+      if (desk?.conversationId) await recordAssistantTurn(desk.sb,user.id,desk.conversationId,text);
+      return createUIMessageStreamResponse({headers:convHeaders,stream:createUIMessageStream({execute:({writer})=>{
+        writer.write({type:"start"});
+        if (saved) {writer.write({type:"tool-input-available",toolCallId:"ein-readiness",toolName:DOCUMENT_TOOL_NAME,input:{title:draft.title}});writer.write({type:"tool-output-available",toolCallId:"ein-readiness",output:receipt});}
+        writer.write({type:"text-start",id:"ein-reply"});writer.write({type:"text-delta",id:"ein-reply",delta:text});writer.write({type:"text-end",id:"ein-reply"});writer.write({type:"finish"});
+      }})});
+    } catch {
+      await settle(0); await refundMessage();
+      return NextResponse.json({error:"The EIN checklist could not be completed. Nothing was filed or submitted."},{status:502,headers:convHeaders});
+    }
+  }
+
+  const catalogFile = catalogReadFile(lastUserText);
+  if (!restrictedByok && catalogFile && skillGate?.sb) {
+    const receipt = await createCatalogueExportTool(skillGate).execute!({format:"json"},{toolCallId:"catalog-evidence",messages:[],context:{}}) as {records?:Record<string,unknown>[];error?:string;records_truncated?:boolean};
+    const text = receipt.error ? `Catalog read unavailable: ${receipt.error}. Nothing was changed.` : sourceBoundCatalogRead(receipt.records??[],catalogFile)+(receipt.records_truncated?"\n\nOnly the latest 50 owned records were searched. Select an exact track ID for older records.":"");
+    await settle(0);
+    if (receipt.error) await refundMessage();
+    if (desk?.conversationId) await recordAssistantTurn(desk.sb,user.id,desk.conversationId,text);
+    return createUIMessageStreamResponse({headers:convHeaders,stream:createUIMessageStream({execute:({writer})=>{
+      writer.write({type:"start"});writer.write({type:"text-start",id:"catalog-reply"});writer.write({type:"text-delta",id:"catalog-reply",delta:text});writer.write({type:"text-end",id:"catalog-reply"});writer.write({type:"finish"});
+    }})});
+  }
 
   const apiKey = process.env.AI_GATEWAY_API_KEY;
 
@@ -794,17 +861,47 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         console.error("[api/chat] background job not started; running inline:", err instanceof Error ? err.message : err);
       }
     }
+    // A short source-bound bio tool replaces multi-step long JSON drafting.
+    // Use only authenticated user turns as its copy-source, never model history.
+    const bioSource = messages.filter(m => m.role === "user").map(m => m.content).join("\n");
+    const bioCompletion = !restrictedByok && (!skillSlug || skillSlug === "create-an-artist-bio") && (isBioCompletionRequest(lastUserText) || (/\b(same bio|finish.*bio|bio request)\b/i.test(lastUserText) && isBioCompletionRequest(bioSource)));
+    const bioTools = {[DOCUMENT_TOOL_NAME]: createBioDocumentTool(bioSource, desk ?? undefined, skillGate ?? undefined)};
     streamStarted = Date.now();
+    // Wall-clock watchdog below the platform hard kill (see lib/agent/limits.ts).
+    // onEnd only fires when every step completes; if the stream dies mid-run or
+    // free-pool retries stretch past the kill, this aborts the stream in time to
+    // persist a partial reply or refund the held message.
+    let replyPersisted = false;
+    const streamBudget = startStreamBudget(CHAT_STREAM_BUDGET_MS, {
+      log: (e) => console.log(JSON.stringify({ ...e, route: freeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: modelId, elapsedMs: Date.now() - requestStarted })),
+      persistPartial: async (text) => {
+        if (!desk?.conversationId || replyPersisted) return;
+        replyPersisted = true;
+        await recordAssistantTurn(desk.sb, user.id, desk.conversationId, text).catch((e) =>
+          console.error("[api/chat] save partial reply:", e instanceof Error ? e.message : e),
+        );
+      },
+      refund: () => refundMessage(),
+    });
     const streamOnce = () => streamText({
       model,
+      abortSignal: streamBudget.signal,
+      onChunk: ({ chunk }) => { if (chunk.type === "text-delta") streamBudget.noteText(chunk.text); },
       system: onOwnKey ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : isFreeTier ? `${system}\nFree plan: you are running on a free model. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
       messages: modelTurns.messages,
-      tools: onOwnKey || isFreeTier ? byokTools : tools,
+      tools: bioCompletion ? bioTools : onOwnKey || isFreeTier ? byokTools : tools,
       stopWhen: stepCountIs(runLimits.maxSteps),
       // Keep completed tools intact when a free provider drops its stream.
       ...(isFreeTier ? { streamRetries: 2 } : {}),
       // A tool loop must leave one step for a user-visible conclusion.
-      prepareStep: ({ stepNumber }) => finalAnswerStep(stepNumber, runLimits.maxSteps)
+      prepareStep: ({ stepNumber, steps }) => bioCompletion
+        ? stepNumber === 0
+          ? {toolChoice: {type:"tool" as const,toolName:DOCUMENT_TOOL_NAME}, system:"Extract only literal artist facts from the user messages into create_document now. Omit missing fields. The server builds and saves all four honest factual drafts. Do not generate prose or fill missing details."}
+          : {toolChoice:"none" as const,system:"Reply in two sentences using the actual save result. State if a save failed. Explain that sparse facts produce shorter factual drafts, not padded biographies. Do not repeat the document."}
+        : isFreeTier && completedSingleDocumentSkill(steps)
+        ? {toolChoice:"none" as const,system:`${system}
+The requested single-document skill has a real saved item receipt. Reply briefly using that result. State actual limitations; do not claim facts or actions the saved output does not support. Do not repeat the document.`}
+        : finalAnswerStep(stepNumber, runLimits.maxSteps)
         ? { toolChoice: "none" as const, system: `${system}\nThis is the final step. Answer the artist using the tool results already available. State any missing results honestly. Do not claim an action succeeded without a successful tool result.` }
         : {},
       onLanguageModelCallEnd: ({ providerMetadata }) => {
@@ -813,6 +910,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         const id = (providerMetadata?.gateway as { generationId?: unknown } | undefined)?.generationId;
         if (typeof id === "string") generationIds.push(id);
       },
+      ...(bioCompletion ? {timeout:{totalMs:90_000,stepMs:45_000,chunkMs:20_000}} : isFreeTier ? {timeout:{totalMs:120_000,stepMs:60_000,chunkMs:20_000}} : {}),
       maxOutputTokens: runLimits.maxOutputTokens,
       // Do not export BYOK prompts, headers or credentials via telemetry.
       telemetry: { functionId: deskKind, isEnabled: !onOwnKey && !isFreeTier },
@@ -821,11 +919,16 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         console.error("[api/chat] stream error:", JSON.stringify({ route: freeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: modelId, message: (error instanceof Error ? error.message : String(error)).slice(0, 400), cause: String((error as { cause?: unknown } | null)?.cause ?? "").slice(0, 200) }));
         // A free-provider retry can still recover. Only the terminal UI
         // stream error marks this run failed and refunds the message.
-        if (!isFreeTier) { streamFailed = true; await refundMessage(); }
+        if (!isFreeTier) { streamFailed = true; if (!streamBudget.fired()) await refundMessage(); }
       },
       // Fired when the stream finishes; the AI SDK awaits this before closing
       // the response, so the rows land reliably.
-      onEnd: async ({ usage, steps }) => {
+      onEnd: async ({ usage, steps, finishReason }) => {
+        streamBudget.cancel();
+        const answered = (steps ?? []).some((st) => Boolean(st.text?.trim()) || (st.toolCalls?.length ?? 0) > 0);
+        const hasReplyText = (steps ?? []).some(st => Boolean(st.text?.trim()));
+        if (!hasReplyText && freeRoute) invalidateFreePoolRoute(freeRoute.modelId);
+        console.log(JSON.stringify({ event: "chat_output_state", answered, hasReplyText, finishReason, outputTokens: safeTokens(usage?.outputTokens) }));
         console.log(JSON.stringify({ event: "chat_finish_timing", totalMs: Date.now() - requestStarted, streamMs: Date.now() - streamStarted, calls: modelCalls, steps: steps.length }));
         const tokensIn = safeTokens(usage?.inputTokens);
         const tokensOut = safeTokens(usage?.outputTokens);
@@ -836,7 +939,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
           userId: user.id,
           tokensIn,
           tokensOut,
-          status: "complete",
+          status: streamFailed || !hasReplyText ? "failed" : "complete",
           inputSummary: {
             messageCount: messages.length,
             stepCount: Array.isArray(steps) ? steps.length : 0,
@@ -854,18 +957,18 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         const actual = knownUsageTotal(streamFailed, usage);
         if (actual !== undefined) await settle(actual);
         // Only answered messages count toward the free allowance.
-        const answered = (steps ?? []).some((st) => Boolean(st.text?.trim()) || (st.toolCalls?.length ?? 0) > 0);
-        if (streamFailed || !answered) await refundMessage();
+        if (streamFailed || !hasReplyText) await refundMessage();
         // Flush Langfuse spans here: the AI SDK awaits onEnd before closing
         // the response, so traces land reliably on serverless (Next 14 has no
         // after()). No-op when Langfuse is not configured.
         await flushLangfuse();
-        if (desk?.conversationId) {
+        if (desk?.conversationId && !replyPersisted) {
+          replyPersisted = true;
           const text = (steps ?? [])
             .map((s) => s.text?.trim())
             .filter(Boolean)
             .join("\n\n");
-          await recordAssistantTurn(desk.sb, user.id, desk.conversationId, text).catch((e) =>
+          await recordAssistantTurn(desk.sb, user.id, desk.conversationId, !hasReplyText && !streamFailed ? EMPTY_REPLY_NOTICE : text).catch((e) =>
             console.error("[api/chat] save reply:", e instanceof Error ? e.message : e),
           );
         }
@@ -885,13 +988,16 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
           },
           streamOnce,
         );
-    return result.toUIMessageStreamResponse({ headers: convHeaders, onError: error => {
+    return createUIMessageStreamResponse({ headers: convHeaders, stream: result.toUIMessageStream({ onError: error => {
       streamFailed = true;
+      streamBudget.cancel();
       // Best effort: settle whatever already ran. settle() is idempotent with onEnd.
       void settle(generationIds.length ? 1 : 0);
-      void refundMessage();
+      // When the stream budget aborted this run, its watchdog already persisted
+      // any partial reply or refunded the empty run.
+      if (!streamBudget.fired()) void refundMessage();
       return onOwnKey ? providerError(error).message : freeRoute ? "The free model could not answer just now. Your message was not counted, try again in a moment." : "AI request failed. Try again later.";
-    } });
+    } }).pipeThrough(withEmptyReplyNotice()) });
   } catch (err) {
     const safe = onOwnKey ? providerError(err) : { status: 502, message: "AI request failed. Try again later." };
     const message = safe.message;

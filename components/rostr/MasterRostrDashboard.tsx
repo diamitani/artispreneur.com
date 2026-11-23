@@ -104,7 +104,7 @@ export function MasterRostrDashboard({
     {
       role: "assistant",
       content:
-        "Artie & Master ROSTR Agent OS ready. Your workspace, activated skills, Composio integrations, and Cloudflare edge tools are synced. Ask me to activate a skill, draft a deliverable, audit splits, or save tasks to your workspace.",
+        "Welcome to your artist tools. Ask Artie to prepare a draft, review your splits or plan your next task. Connections and saved work are checked below; nothing has been synced or completed just by opening this page.",
     },
   ]);
   const [input, setInput] = useState(initialGoal || "");
@@ -120,7 +120,7 @@ export function MasterRostrDashboard({
   const [newWsMode, setNewWsMode] = useState<"independent" | "enterprise">("independent");
   const [newWsSeats, setNewWsSeats] = useState(1);
 
-  // ROSTR Skills Registry state
+  // Artispreneur Skills Registry state
   const [skills, setSkills] = useState<RuntimeSkill[]>([]);
   const [skillFilter, setSkillFilter] = useState("");
   const [selectedSkillSlug, setSelectedSkillSlug] = useState(initialSkillSlug || "");
@@ -322,10 +322,10 @@ export function MasterRostrDashboard({
       });
       const data = await res.json();
       setCfDispatchResult(
-        `${data.mode === "cloudflare_edge" ? "Cloudflare Edge" : "Local Vercel AI DAG"} (${data.elapsedMs}ms): ${data.summary}`,
+        `${data.mode === "cloudflare_edge" ? "Background service" : "Standard processing"} (${data.elapsedMs}ms): ${data.summary}`,
       );
     } catch {
-      setCfDispatchResult("Could not dispatch edge agent run.");
+      setCfDispatchResult("Could not run the background task.");
     } finally {
       setCfLoading(false);
     }
@@ -452,20 +452,20 @@ export function MasterRostrDashboard({
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#bfe3cb] bg-[#effaf2] px-3 py-1 text-xs font-semibold text-success">
                 <span className="h-2 w-2 rounded-full bg-success" />
-                ROSTR Runtime Live
+                Your artist workspace
               </span>
               <span className="rounded-full border border-[#f1dc8a] bg-gold-soft px-3 py-1 text-xs font-bold text-gold-ink">
-                One Must Act · W = 1.00
+                Your next step, clearly
               </span>
               <span className="rounded-full border border-line bg-muted px-3 py-1 text-xs font-semibold text-ink">
                 {activeSkillCount} / {skills.length} Skills Active
               </span>
             </div>
             <h1 className="mt-2 font-display text-3xl font-bold text-ink">
-              Master ROSTR Agent Console
+              Your artist tools
             </h1>
             <p className="mt-1 text-sm text-ink-soft">
-              Saved user workspaces, skill activation &amp; registration, Composio tools, and Cloudflare edge agents.
+              Your saved plans, music business skills, connected apps and reviewed work.
             </p>
           </div>
 
@@ -544,12 +544,12 @@ export function MasterRostrDashboard({
         <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
           {(
             [
-              { id: "skills", label: `Skills Registry (${skills.length})`, icon: Lightning },
-              { id: "runtime", label: "Composio & Cloudflare", icon: Plug },
-              { id: "pop", label: "POP 11-Artifacts", icon: FolderOpen },
+              { id: "skills", label: `Music business skills (${skills.length})`, icon: Lightning },
+              { id: "runtime", label: "Apps & background work", icon: Plug },
+              { id: "pop", label: "Project planning package", icon: FolderOpen },
               { id: "creative", label: "Creative Studio", icon: Sparkle },
               { id: "booking", label: "Tour & Booking", icon: Compass },
-              { id: "audit", label: "System QA Audit", icon: ShieldCheck },
+              { id: "audit", label: "App checks", icon: ShieldCheck },
             ] as const
           ).map((tab) => (
             <button
@@ -576,7 +576,7 @@ export function MasterRostrDashboard({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-display text-xl font-bold text-ink">
-                ROSTR Skills Registry &amp; Activation
+                Your music business skills
               </h2>
               <p className="text-xs text-ink-soft">
                 Activate built-in skills or register new custom workflows into {activeWorkspace?.name || "your workspace"}.
@@ -752,7 +752,7 @@ export function MasterRostrDashboard({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Plug className="h-5 w-5 text-brand" weight="duotone" />
-                <h2 className="font-display text-xl font-bold text-ink">Composio App Integrations</h2>
+                <h2 className="font-display text-xl font-bold text-ink">Connected apps</h2>
               </div>
               <span
                 className={cn(
@@ -760,12 +760,12 @@ export function MasterRostrDashboard({
                   composioStatus.configured ? "bg-[#effaf2] text-success" : "bg-gold-soft text-gold-ink",
                 )}
               >
-                {composioStatus.configured ? "API Connected" : "Pending Key"}
+                {composioStatus.configured ? "App service available" : "Service not configured"}
               </span>
             </div>
             <p className="text-sm text-ink-soft">
               {composioStatus.connectedCount > 0
-                ? `Active OAuth apps: ${composioStatus.connectedNames.join(", ")}.`
+                ? `Connected apps: ${composioStatus.connectedNames.join(", ")}.`
                 : "Connect Gmail, Google Drive, Calendar, or Spotify so Artie can read live context and queue approved outreach."}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -773,7 +773,7 @@ export function MasterRostrDashboard({
                 href="/app/connections"
                 className="inline-flex items-center gap-1.5 rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-deep"
               >
-                Manage Composio connections
+                Manage your connections
               </Link>
               <Link
                 href="/app/vault"
@@ -788,14 +788,14 @@ export function MasterRostrDashboard({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <CloudCheck className="h-5 w-5 text-brand" weight="duotone" />
-                <h2 className="font-display text-xl font-bold text-ink">Cloudflare Edge Agent</h2>
+                <h2 className="font-display text-xl font-bold text-ink">Background work</h2>
               </div>
               <span className="rounded-full border border-line bg-muted px-2.5 py-0.5 text-[11px] font-semibold text-ink">
-                {cfStatus?.configured && cfStatus.workerHealthy ? "Cloudflare Edge" : "Vercel AI DAG Ready"}
+                {cfStatus?.configured && cfStatus.workerHealthy ? "Background service connected" : "Standard processing"}
               </span>
             </div>
             <p className="text-sm text-ink-soft">
-              Dispatches background workspace jobs to Cloudflare Workers + Durable Objects when configured, or executes locally via Middle-Out DAG.
+              Run a supported background task and inspect its actual result. A connected service is not proof that a task has finished.
             </p>
             {cfDispatchResult && (
               <div className="rounded-xl border border-line bg-muted/50 p-3 text-xs text-ink">
@@ -809,7 +809,7 @@ export function MasterRostrDashboard({
               className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
             >
               <Lightning className="h-4 w-4 text-gold" weight="fill" />
-              {cfLoading ? "Dispatching..." : "Run Edge Agent Dispatch"}
+              {cfLoading ? "Dispatching..." : "Run background task"}
             </button>
           </div>
         </section>
@@ -822,10 +822,10 @@ export function MasterRostrDashboard({
             <div>
               <h2 className="flex items-center gap-2 font-display text-xl font-bold text-ink">
                 <FileText className="h-5 w-5 text-brand" />
-                POP (Project Output Planner) 11-Artifact Engine
+                Your project planning package
               </h2>
               <p className="mt-0.5 text-xs text-ink-soft">
-                Turns any project brief into a complete 11-document package with W = 1.00 wholeness.
+                Turn a project brief into draft planning documents. Review facts, assumptions and missing inputs before use.
               </p>
             </div>
             <button
@@ -835,7 +835,7 @@ export function MasterRostrDashboard({
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-xs font-bold text-white shadow-ap hover:bg-brand-deep disabled:opacity-50"
             >
               <Lightning className="h-4 w-4" weight="fill" />
-              {popLoading ? "Compiling 11 Artifacts..." : "Generate POP Package"}
+              {popLoading ? "Preparing drafts..." : "Prepare planning drafts"}
             </button>
           </div>
 
@@ -866,7 +866,7 @@ export function MasterRostrDashboard({
                 <div className="flex items-center gap-2">
                   <CheckCircle className="h-4 w-4 text-success" weight="fill" />
                   <span className="text-xs font-semibold text-success">
-                    11-Artifact Package Compiled (W = 1.00)
+                    Planning drafts prepared for review
                   </span>
                 </div>
                 <button
@@ -905,17 +905,17 @@ export function MasterRostrDashboard({
         </section>
       )}
 
-      {/* System QA Audit */}
+      {/* App checks */}
       {mode === "audit" && (
         <section className="rounded-[22px] border border-line bg-white p-6 shadow-ap space-y-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="flex items-center gap-2 font-display text-xl font-bold text-ink">
                 <ShieldCheck className="h-5 w-5 text-success" />
-                Autonomous System QA &amp; Security Verifier
+                App service checks
               </h2>
               <p className="mt-0.5 text-xs text-ink-soft">
-                Executes 17 autonomous regression checks across Action Compressor, Truth Guard, POP, and Soul Builder.
+                Inspect reported app-service checks. Passing a check is not a full security audit or proof that a real outside action succeeded.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -946,7 +946,7 @@ export function MasterRostrDashboard({
                 Middle-Out Compression: {compressResult.compressionRatio}x speedup ({compressResult.actualElapsedMs}ms)
               </p>
               <p className="mt-1 text-ink-soft">
-                Collapsed {compressResult.totalOriginalSteps} steps into {compressResult.compressedWaves.length} parallel DAG waves.
+                Collapsed {compressResult.totalOriginalSteps} steps into {compressResult.compressedWaves.length} parallel task groups.
               </p>
             </div>
           )}
@@ -971,7 +971,7 @@ export function MasterRostrDashboard({
                   <p className="mt-1 text-base font-bold text-brand">{qaReport.benchmarks.compressionRatio}x</p>
                 </div>
                 <div className="rounded-xl border border-line bg-muted/30 p-3">
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-faint">POP Latency</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-faint">Planning time</p>
                   <p className="mt-1 text-base font-bold text-gold-ink">{qaReport.benchmarks.popGenerationMs}ms</p>
                 </div>
               </div>
@@ -997,12 +997,12 @@ export function MasterRostrDashboard({
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-success" />
             <span className="text-xs font-bold uppercase tracking-wider text-ink">
-              Artie · Master ROSTR Agent ({activeWorkspace?.name || "Workspace"})
+              Artie · Artie ({activeWorkspace?.name || "Workspace"})
             </span>
           </div>
           <div className="flex items-center gap-2 text-[11px] text-ink-soft">
             <LockKey className="h-3.5 w-3.5 text-brand" />
-            <span>Vercel AI SDK + Composio + Cloudflare</span>
+            <span>Your artist workspace</span>
           </div>
         </div>
 
@@ -1040,7 +1040,7 @@ export function MasterRostrDashboard({
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask Artie to activate a skill, draft an EPK, save a workspace task, or check Composio..."
+            placeholder="Ask Artie to activate a skill, draft an EPK, save a workspace task, or review my connected apps..."
             className="ap-input flex-1 bg-white"
           />
           <button

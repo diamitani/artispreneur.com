@@ -354,7 +354,7 @@ export async function initiateConnection(
 
 export type ListAccountsResult =
   | { configured: false }
-  | { configured: true; accounts: ConnectedAccount[] };
+  | { configured: true; accounts: ConnectedAccount[]; error?: string };
 
 /** All connected accounts for one of our users (PRIVATE by default). */
 export async function listConnectedAccounts(
@@ -366,7 +366,7 @@ export async function listConnectedAccounts(
     `/connected_accounts?user_ids=${encodeURIComponent(userId)}&limit=100`,
   );
   if (!res.configured) return { configured: false };
-  if (!res.ok) return { configured: true, accounts: [] };
+  if (!res.ok) return { configured: true, accounts: [], error: "App connection status could not be checked. Please try again." };
   // Defense in depth: keep only accounts that are explicitly this user's.
   const items = ((res.data?.items ?? []) as any[]).filter(
     (a) => a?.user_id === undefined || a.user_id === userId,
@@ -465,7 +465,7 @@ export interface CatalogApp {
 
 export type CatalogResult =
   | { configured: false }
-  | { configured: true; apps: CatalogApp[]; nextCursor: string | null; total: number };
+  | { configured: true; apps: CatalogApp[]; nextCursor: string | null; total: number; error?: string };
 
 /**
  * Search every app Composio supports (hundreds), most-used first. The
@@ -483,7 +483,7 @@ export async function listCatalog(opts: {
   if (opts.cursor) params.set("cursor", opts.cursor.slice(0, 200));
   const res = await composioFetch(`/toolkits?${params.toString()}`);
   if (!res.configured) return { configured: false };
-  if (!res.ok) return { configured: true, apps: [], nextCursor: null, total: 0 };
+  if (!res.ok) return { configured: true, apps: [], nextCursor: null, total: 0, error: "Apps could not be loaded. Please try again." };
   const items = (res.data?.items ?? []) as any[];
   return {
     configured: true,

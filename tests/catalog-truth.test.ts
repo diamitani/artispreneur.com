@@ -106,3 +106,54 @@ test('admin metrics do not fabricate revenue, mock receipts or nonexistent budge
  assert.doesNotMatch(source,/revenue\.mrr.*toFixed|users\.total \?\? 0/);
  assert.match(source,/Requires reconciled payment records/);
 });
+
+
+test("split totals cannot hide negative, excessive or non-finite individual shares",()=>{
+ const publishing=(shares:number[])=>shares.map((share,i)=>({contributor_name:`Writer ${i}`,role:"Writer",writer_share_percent:share,publisher_share_percent:0,total_composition_share_percent:share}));
+ const masters=(shares:number[])=>shares.map((share,i)=>({contributor_name:`Owner ${i}`,role:"Artist",ownership_percent:share,revenue_share_percent:share}));
+ for(const invalid of [[-10,110],[NaN,100],[Infinity,-Infinity],[101,-1]]){
+  const p=validateSplits(publishing(invalid),masters([100]));assert.equal(p.is_publishing_valid,false);assert.equal(p.is_complete,false);
+  const m=validateSplits(publishing([100]),masters(invalid));assert.equal(m.is_master_valid,false);assert.equal(m.is_complete,false);
+ }
+ assert.equal(validateSplits(publishing([33.33,33.33,33.34]),masters([50,50])).is_complete,true);
+ assert.equal(validateSplits(publishing([99.99]),masters([100])).is_complete,false);
+});
+
+test("catalog split editor stacks its controls and scrolls readable tables on narrow screens",()=>{
+ const source=readFileSync('components/catalog/TrackPageViewModal.tsx','utf8');
+ assert.equal((source.match(/flex flex-col gap-3 border-b border-line pb-3 sm:flex-row/g)??[]).length,3);
+ assert.equal((source.match(/w-full min-w-\[760px\] text-left text-xs/g)??[]).length,2);
+});
+
+
+test("adding an agreement creates an unsigned draft with no invented party or effective date",()=>{
+ const source=readFileSync("components/catalog/TrackPageViewModal.tsx","utf8");
+ const add=source.slice(source.indexOf("const addAgreement ="),source.indexOf("  return (",source.indexOf("const addAgreement =")));
+ assert.match(add,/status: "draft"/);assert.match(add,/effective_date: ""/);
+ assert.doesNotMatch(add,/Fully executed|status: "signed"|\[editArtist, "Producer"\]/);
+ assert.match(source,/Your changes were not saved/);assert.match(source,/role="alert"/);
+});
+test("editing split totals does not certify sync clearance or fabricate a jurisdiction",()=>{
+ const source=readFileSync("app/api/catalog/splits/route.ts","utf8");
+ assert.doesNotMatch(source,/sync_ready: validation|copyright_alert: !validation|State of California/);
+ assert.match(source,/governing_jurisdiction: z.string\(\).default\("Not supplied"\)/);
+});
+
+
+test("split HTML escapes the title and reference and never invents missing affiliations or terms",()=>{
+ const html=generateSplitSheetHtml({id:'</div><script>bad()</script>',track_id:'qa',composition_title:'</title><script>bad()</script>',recording_title:'QA',artist_name:'QA',created_at:'2026-11-19T00:00:00Z',governing_jurisdiction:'Not supplied',publishing_splits:[{contributor_name:'QA',role:'Writer',writer_share_percent:100,publisher_share_percent:0,total_composition_share_percent:100}],master_splits:[{contributor_name:'QA',role:'Artist',ownership_percent:100,revenue_share_percent:100}],agreements:[],validation:validateSplits([],[])});
+ assert.doesNotMatch(html,/<script>|On file|Self-Published|>Independent<|>Standard</);
+ assert.match(html,/&lt;script&gt;bad/);assert.match(html,/Content-Security-Policy/);assert.match(html,/default-src 'none'/);
+});
+
+test("catalog CSV preserves zero shares and survives legacy object or malformed split data",()=>{
+ const valid={...track,metadata:{publishing_splits:[{contributor_name:"Zero Writer",total_composition_share_percent:0}],master_splits:[{contributor_name:"Zero Owner",ownership_percent:0}]}};
+ assert.match(generateCatalogueCsv([valid as CatalogTrack]),/Zero Writer \(0%\)/);assert.match(generateCatalogueCsv([valid as CatalogTrack]),/Zero Owner \(0%\)/);
+ const legacy={...track,metadata:{splits:{artist:100},agreements:"invalid",publishing_splits:[null],master_splits:[]}};
+ assert.doesNotThrow(()=>generateCatalogueCsv([legacy as any]));
+});
+test("catalog CSV prevents user text from executing as spreadsheet formulas",()=>{
+ const csv=generateCatalogueCsv([{...track,title:"=1+1",metadata:{artist:" @SUM(A1)",credits:"+123"}}]);
+ assert.match(csv,/'=1\+1/);assert.match(csv,/' @SUM\(A1\)/);assert.match(csv,/'\+123/);
+ assert.match(csv,/not verified clearance/);
+});

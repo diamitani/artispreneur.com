@@ -9,7 +9,7 @@ import { DESKS, DESK_KINDS } from "@/lib/desks/config";
 export const metadata = {
   title: "Artist Shop · Every skill for your music business",
   description:
-    "48+ specialized ROSTR skills for your music business: EIN, LLC, PRO registration, EPKs, bios, release plans, PR, booking, and budgets. Free for signed-in members.",
+    "48+ specialized music business skills for your music business: EIN, LLC, PRO registration, EPKs, bios, release plans, PR, booking, and budgets. Free for signed-in members.",
 };
 
 const WAYS = [
@@ -69,7 +69,7 @@ export default function ArtistShop() {
             Start the business. Ship the music.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg">
-            {all.length} ROSTR skills for every part of your music business. Each one opens in the right Workspace team and saves finished work to your Artist Vault. Plus{" "}
+            {all.length} music business skills for every part of your music business. Each one opens in the right Workspace team and saves finished work to your Artist Vault. Plus{" "}
             <Link href="/prompts" className="font-semibold text-brand hover:underline">
               {PROMPT_COUNT} ready-to-use prompts
             </Link>
@@ -145,12 +145,12 @@ export default function ArtistShop() {
               href="/app/rostr"
               className="mt-7 inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white shadow-ap hover:bg-brand-deep"
             >
-              <Stack className="h-4 w-4" aria-hidden /> Open ROSTR Console
+              <Stack className="h-4 w-4" aria-hidden /> Open Artispreneur Console
             </Link>
           </div>
           <div className="rounded-2xl border border-line bg-white p-6 shadow-ap" aria-hidden>
             <div className="mx-auto w-fit rounded-full bg-brand px-4 py-2 text-xs font-bold text-white">
-              Artie &amp; ROSTR Runtime
+              Artie &amp; artist workspace
             </div>
             <div className="mx-auto h-6 w-px bg-line" />
             <div className="grid grid-cols-3 gap-2">

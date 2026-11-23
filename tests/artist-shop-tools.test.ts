@@ -10,7 +10,7 @@ import { getSkill } from "../lib/skills/catalog";
 import { parseRpcBody } from "../lib/mcp-client/client";
 import { isReadOnly, validateMcpUrl } from "../lib/mcp-client/servers";
 import { mcpToolName, wrapUntrusted, userMcpToolsEnabled } from "../lib/mcp-client/tools";
-import { executeTool, initiateConnection, isComposioUserId, listConnectedAccounts } from "../lib/composio";
+import { executeTool, initiateConnection, isComposioUserId, listCatalog, listConnectedAccounts } from "../lib/composio";
 
 const UID = "6f1c2d3e-4a5b-4c6d-8e9f-0a1b2c3d4e5f";
 const OTHER = "11111111-2222-4333-8444-555555555555";
@@ -131,4 +131,38 @@ test("Composio: user ids must be Supabase UUIDs; execute refuses someone else's 
     globalThis.fetch = realFetch;
     delete process.env.COMPOSIO_API_KEY;
   }
+});
+
+test("a failed connection lookup is not reported as a verified empty account list",async()=>{
+ process.env.COMPOSIO_API_KEY="test-key";const previous=globalThis.fetch;
+ globalThis.fetch=(async()=>new Response("unavailable",{status:503})) as typeof fetch;
+ try{const result=await listConnectedAccounts(UID);assert.ok(result.configured);if(result.configured)assert.ok(result.error);}finally{globalThis.fetch=previous;delete process.env.COMPOSIO_API_KEY;}
+ const {readFileSync}=await import("node:fs");const ui=readFileSync("components/integrations/ConnectionsClient.tsx","utf8");assert.match(ui,/if \(active\) setNotice/);assert.match(ui,/isActiveConnection\(account.status\)/);
+});
+
+test("refreshed connection cards retain the account id and status needed to manage them",async()=>{
+ const {readFileSync}=await import("node:fs");const api=readFileSync("app/api/integrations/route.ts","utf8"),ui=readFileSync("components/integrations/ConnectionsClient.tsx","utf8"),catalog=readFileSync("app/api/integrations/catalog/route.ts","utf8");
+ assert.match(api,/accountId: account\?\.id \?\? null/);assert.match(api,/status: account\?\.status \?\? null/);
+ assert.match(ui,/setOtherApps\(\(data.connected_accounts/);assert.match(catalog,/!accounts.configured \|\| accounts.error/);
+});
+
+
+test("provider catalog failures are errors, not a successful zero-match search", async () => {
+  process.env.COMPOSIO_API_KEY = "test-key";
+  const previous = globalThis.fetch;
+  globalThis.fetch = (async () => new Response("unavailable", {status:503})) as typeof fetch;
+  try {
+    const result = await listCatalog({search:"gmail"});
+    assert.ok(result.configured);
+    if (result.configured) assert.ok(result.error);
+  } finally {
+    globalThis.fetch = previous;
+    delete process.env.COMPOSIO_API_KEY;
+  }
+  assert.match(readFileSync("app/api/integrations/catalog/route.ts","utf8"), /if \(catalog.error\)/);
+});
+
+test("Home quick connections require active status, not just a saved authorization", () => {
+  const ui = readFileSync("components/integrations/QuickConnect.tsx","utf8");
+  assert.match(ui,/connected: t.connected && isActiveConnection\(t.status\)/);
 });

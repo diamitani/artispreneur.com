@@ -71,7 +71,7 @@ const TABS: Array<{
     label: "EPK & Outreach",
     headline: "Pitch bookers, press, and curators with verified facts.",
     summary:
-      "Build audience-tuned EPKs (web + 3-page PDF) and queue personalized Gmail outreach through Composio, always waiting for your Approve click.",
+      "Build an EPK draft for your audience, download HTML or save as PDF in your browser, then review your outreach before sending.",
     bullets: [
       "Booking, press, festival, and brand EPK variants",
       "Searchable industry directory across venues, curators, and radio",
@@ -80,28 +80,28 @@ const TABS: Array<{
     ctaLabel: "Open EPK Builder",
     ctaHref: "/services/create-an-epk",
     metrics: [
-      { label: "EPK formats", value: "Web + 3p PDF" },
-      { label: "Truth guard", value: "0 invented claims" },
+      { label: "EPK formats", value: "HTML + browser PDF" },
+      { label: "Truth guard", value: "Review your facts" },
       { label: "Outbox safety", value: "Approval gated" },
     ],
   },
   {
     id: "enterprise",
     label: "Enterprise & Labels",
-    headline: "Run multi-artist rosters without cross-contamination.",
+    headline: "Plan the next chapter for your artists.",
     summary:
-      "Every artist on your roster gets an isolated Supabase workspace, custom ROSTR skills, consolidated split governance, and Cloudflare edge execution.",
+      "Plan your artists' releases, prepare their split sheets, and keep track of the next steps. Team access is still developing.",
     bullets: [
-      "Isolated per-artist Vaults with role-based manager access",
-      "Register custom agency playbooks directly into the ROSTR runtime",
-      "Per-artist seat billing synced cleanly through Stripe",
+      "Artist development plans and release checklists",
+      "Create repeatable release and outreach plans",
+      "Explore team plan options before subscribing",
     ],
     ctaLabel: "Explore Enterprise & Labels",
     ctaHref: "/solutions#enterprise",
     metrics: [
-      { label: "Workspace isolation", value: "Postgres RLS" },
-      { label: "Edge execution", value: "Cloudflare DO" },
-      { label: "Roster pricing", value: "$25/mo/seat" },
+      { label: "Team features", value: "Developing" },
+      { label: "Your control", value: "Review before sharing" },
+      { label: "Next step", value: "Explore team plans" },
     ],
   },
 ];
@@ -234,7 +234,7 @@ export function LiveArtieAssistantPanel() {
           </div>
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-success">
             <span className="h-2 w-2 rounded-full bg-success" />
-            ROSTR Runtime
+            Artist workspace
           </span>
         </div>
 
@@ -244,7 +244,7 @@ export function LiveArtieAssistantPanel() {
           </div>
 
           <div className="rounded-2xl rounded-tl-sm border border-line bg-muted/40 p-4 text-xs leading-relaxed text-ink">
-            {loading ? "Artie is checking your ROSTR skills and catalog rules..." : answer}
+            {loading ? "Artie is checking your music business skills and catalog rules..." : answer}
           </div>
         </div>
 
@@ -272,7 +272,7 @@ export function LiveArtieAssistantPanel() {
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask anything about music business or ROSTR..."
+            placeholder="Ask anything about music business or your next release..."
             className="w-full bg-transparent text-xs text-ink placeholder:text-ink-faint focus:outline-none"
           />
           <button

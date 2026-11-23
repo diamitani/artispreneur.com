@@ -279,12 +279,12 @@ export default function TrackSpreadsheetTable({
                   {t.sync_ready ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-green-500/10 px-2 py-0.5 text-[10px] font-semibold text-green-700 dark:text-green-400">
                       <span className="h-1.5 w-1.5 rounded-full bg-green-500" />
-                      <span>Pre-Cleared</span>
+                      <span>Marked sync-ready</span>
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-400">
                       <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-                      <span>Splits Needed</span>
+                      <span>Rights review needed</span>
                     </span>
                   )}
                 </td>

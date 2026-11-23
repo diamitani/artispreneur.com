@@ -211,7 +211,7 @@ export default function TrackUploadModal({
           <div>
             <h2 className="font-display text-xl font-bold text-ink">Add Track to Catalogue</h2>
             <p className="text-xs text-ink-soft">
-              Upload audio masters to your Supabase vault or ingest directly by URL or DSP link.
+              Upload audio masters to your audio vault or ingest directly by URL or DSP link.
             </p>
           </div>
         </div>
@@ -266,10 +266,10 @@ export default function TrackUploadModal({
             </div>
             <div>
               <h3 className="font-display text-lg font-bold text-ink">
-                Track Successfully Registered & Enriched
+                Track available in your catalog
               </h3>
               <p className="mt-1 text-xs text-ink-soft">
-                &ldquo;{uploadedTrack.title}&rdquo; is now live in your Artispreneur catalogue.
+                &ldquo;{uploadedTrack.title}&rdquo; is in your private catalog. A matching upload reuses the existing record without replacing its details.
               </p>
             </div>
 
@@ -296,7 +296,7 @@ export default function TrackUploadModal({
               )}
               {uploadedTrack.sync_ready && (
                 <span className="rounded-full bg-green-500/10 px-2.5 py-1 text-xs font-semibold text-green-700 dark:text-green-400">
-                  Sync Ready
+                  Marked sync-ready
                 </span>
               )}
             </div>
@@ -441,7 +441,7 @@ export default function TrackUploadModal({
               <div className="flex items-center gap-2 rounded-ap border border-line bg-card p-3 text-xs font-semibold text-brand animate-pulse">
                 <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-brand border-t-transparent" />
                 <span>
-                  {step === "uploading_storage" && "Storing audio in Supabase vault..."}
+                  {step === "uploading_storage" && "Storing audio in your audio vault..."}
                   {step === "extracting_audio" && "Extracting audio headers & tags..."}
                   {step === "evaluating_ai" && "Running TypeSafe AI rights & sync audit..."}
                   {step === "persisting" && "Saving to Artispreneur catalogue..."}

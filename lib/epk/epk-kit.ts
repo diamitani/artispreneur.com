@@ -14,6 +14,7 @@
 import {
   PLATFORM_LINKS,
   analyzeMusicTheme,
+  articleFor,
   cityShort,
   escapeHtml,
   executeEpkBuilderPipeline,
@@ -73,7 +74,8 @@ export function buildStoryline(inputs: EpkSubmissionInputs): { beats: StorylineB
   const releases = [...(inputs.releases || [])].sort((a, b) => sortKey(b).localeCompare(sortKey(a)));
 
   if (city || inputs.yearStarted) {
-    const who = `${name} is ${city ? `a ${city}` : "an"} ${roles.length ? joinWords(roles) : "artist"}`;
+    const described = `${city ? `${city} ` : ""}${roles.length ? joinWords(roles) : "artist"}`;
+    const who = `${name} is ${articleFor(described)} ${described}`;
     beats.push({
       beat: "Origin",
       text: `${who}${inputs.yearStarted ? `, releasing music since ${inputs.yearStarted}` : ""}.`,
@@ -361,7 +363,7 @@ export async function executeEpkKitPipeline(
 
   if (template === "kit") {
     // One design system for the whole kit: every view shares the general accent.
-    const shared = { ...pkg.inputs, accentColor: pkg.designSystem.accentColor };
+    const shared = { ...pkg.inputs, creativeBrief: { ...pkg.inputs.creativeBrief, family: pkg.creativeDirection?.family }, accentColor: pkg.designSystem.accentColor };
     const viewHtml = {} as Record<EpkViewId, string>;
     for (const { id } of EPK_VIEWS) viewHtml[id] = (await executeEpkBuilderPipeline(shared, id)).htmlOutput;
     pkg.htmlOutput = composeKitHtml(viewHtml, pkg.inputs);

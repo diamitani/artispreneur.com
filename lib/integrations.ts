@@ -66,8 +66,9 @@ export const INTEGRATIONS: Integration[] = [
   },
 ];
 
-/** The nine read-only tools on the public server, in plain words. */
+/** The ten read-only tools on the public server, in plain words. */
 export const PUBLIC_MCP_TOOLS: { name: string; plain: string }[] = [
+  { name: "royalty_projection_calculator", plain: "Models four royalty streams from your own rates, eligible uses, shares and growth assumptions" },
   { name: "plan_release", plain: "A dated release checklist counted back from your release date" },
   { name: "check_release_readiness", plain: "A quick check of what’s missing before you release" },
   { name: "find_skills", plain: "Finds the right Artispreneur playbook for what you need" },

@@ -1,5 +1,7 @@
 "use client";
 
+import { connectionStatusLabel, isActiveConnection } from "@/lib/integrations/connection-status";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -27,6 +29,7 @@ interface IntegrationsApiResponse {
   configured: boolean;
   toolkits: ToolkitView[];
   error?: string;
+  connected_accounts?: {id: string; toolkit_slug: string; status: string}[];
 }
 
 interface CatalogApp {
@@ -52,6 +55,7 @@ export interface ActivityView {
   status: "pending" | "running" | "done" | "failed" | "cancelled" | "expired";
   error: string | null;
   createdAt: string;
+  arguments?: {key: string; value: string}[];
 }
 
 const STATUS_LABEL: Record<ActivityView["status"], string> = {
@@ -77,12 +81,14 @@ export function ConnectionsClient({
   otherApps: initialOther = [],
   activity: initialActivity = [],
   justConnected,
+  initialStatusError = null,
   children,
 }: {
   toolkits: ToolkitView[];
   otherApps?: OtherAppView[];
   activity?: ActivityView[];
   justConnected: string | null;
+  initialStatusError?: string | null;
   /** Extra sections (the MCP servers panel) rendered under the apps. */
   children?: React.ReactNode;
 }) {
@@ -91,7 +97,7 @@ export function ConnectionsClient({
   const [otherApps, setOtherApps] = useState<OtherAppView[]>(initialOther);
   const [activity, setActivity] = useState<ActivityView[]>(initialActivity);
   const [busySlug, setBusySlug] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialStatusError);
   const [pendingDisconnect, setPendingDisconnect] = useState<{ slug: string; accountId: string } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -99,18 +105,28 @@ export function ConnectionsClient({
     try {
       const res = await fetch("/api/integrations", { cache: "no-store" });
       const data = (await res.json()) as IntegrationsApiResponse;
-      if (res.ok && data.configured) setToolkits(data.toolkits);
+      if (!res.ok || !data.configured) {
+        setError("App connection status could not be checked. Your last shown connections have been kept.");
+        return null;
+      }
+      setToolkits(data.toolkits);
+      const featured = new Set(data.toolkits.map(toolkit => toolkit.slug.toLowerCase()));
+      setOtherApps((data.connected_accounts ?? []).filter(account => !featured.has(account.toolkit_slug.toLowerCase())).map(account => ({slug:account.toolkit_slug, accountId:account.id, status:account.status})));
+      return data;
     } catch {
-      // Refresh is best-effort; the page already rendered server state.
+      setError("App connection status could not be checked. Check your connection and try again.");
+      return null;
     }
   }, []);
 
   // After returning from the provider's sign-in, refresh status and confirm.
   useEffect(() => {
     if (!justConnected) return;
-    refresh().then(() => {
+    refresh().then((data) => {
+      const active = data?.connected_accounts?.some(account => account.toolkit_slug.toLowerCase() === justConnected.toLowerCase() && isActiveConnection(account.status));
       const match = initialToolkits.find((t) => t.slug === justConnected);
-      setNotice(`Connected to ${match ? match.name : prettySlug(justConnected)}. Your team can now work through it.`);
+      if (active) setNotice(`Connected to ${match ? match.name : prettySlug(justConnected)}. Review the available actions before using it.`);
+      else if (data) setError("Sign-in returned, but an active connection has not been confirmed. Check the app status before trying again.");
       router.replace("/app/connections");
       router.refresh();
     });
@@ -175,7 +191,7 @@ export function ConnectionsClient({
     }
   }
 
-  const connectedCount = toolkits.filter((t) => t.connected).length + otherApps.length;
+  const connectedCount = toolkits.filter((t) => t.connected && isActiveConnection(t.status)).length + otherApps.filter((a) => isActiveConnection(a.status)).length;
   const pending = activity.filter((a) => a.status === "pending");
   const history = activity.filter((a) => a.status !== "pending");
 
@@ -187,7 +203,7 @@ export function ConnectionsClient({
           Connect the apps you already use so your team can work in them: check your inbox for replies, put shows on
           your calendar, file your contracts. You sign in with the app itself, we never see your password, and nothing
           gets sent or posted without your OK.{" "}
-          <span className="font-medium text-ink">{connectedCount} connected.</span>
+          <span className="font-medium text-ink">{initialStatusError ? "Connection status unavailable." : `${connectedCount} connected.`}</span>
         </p>
       </header>
 
@@ -220,9 +236,14 @@ export function ConnectionsClient({
                     {prettySlug(a.app)} · {new Date(a.createdAt).toLocaleString()}
                   </span>
                 </span>
+                <details className="w-full rounded-ap border border-line p-3 text-xs">
+                  <summary className="cursor-pointer font-semibold">Review selected account and every input</summary>
+                  <dl className="mt-3 max-h-80 space-y-3 overflow-y-auto">{(a.arguments ?? []).map(arg => <div key={arg.key}><dt className="font-semibold">{arg.key}</dt><dd className="whitespace-pre-wrap break-words">{arg.value}</dd></div>)}</dl>
+                  {!a.arguments?.length && <p>Details unavailable. Cancel and ask for a new request.</p>}
+                </details>
                 <button
                   type="button"
-                  disabled={busySlug !== null}
+                  disabled={busySlug !== null || !a.arguments?.length}
                   onClick={() => decide(a.id, "approve")}
                   className="rounded-ap bg-brand px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-deep disabled:opacity-60"
                 >
@@ -260,7 +281,7 @@ export function ConnectionsClient({
                   <h3 className="font-display text-lg leading-tight">{t.name}</h3>
                   {t.connected && (
                     <p className="text-xs font-semibold uppercase tracking-wider text-brand">
-                      Connected{t.status ? ` · ${t.status.toLowerCase()}` : ""}
+                      {connectionStatusLabel(t.status)}
                     </p>
                   )}
                 </div>
@@ -269,7 +290,7 @@ export function ConnectionsClient({
               <div className="mt-4 border-t border-line pt-4">
                 {t.connected ? (
                   <div className="flex flex-wrap items-center gap-4">
-                    {t.status && t.status.toUpperCase() !== "ACTIVE" && (
+                    {!isActiveConnection(t.status) && (
                       <button
                         type="button"
                         disabled={busy}
@@ -315,7 +336,7 @@ export function ConnectionsClient({
             {otherApps.map((a) => (
               <li key={a.accountId} className="flex items-center gap-3 px-4 py-3 text-sm">
                 <span className="min-w-0 flex-1 font-semibold text-ink">{prettySlug(a.slug)}</span>
-                <span className="text-xs uppercase tracking-wider text-brand">{a.status.toLowerCase()}</span>
+                <span className="text-xs uppercase tracking-wider text-brand">{connectionStatusLabel(a.status)}</span>
                 <button
                   type="button"
                   disabled={busySlug === a.slug}

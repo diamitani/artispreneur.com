@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   X,
   Play,
@@ -15,7 +15,6 @@ import {
   Disc,
   Scales,
   FileText,
-  PaperPlaneTilt,
   Plus,
   FloppyDisk,
   ShieldCheck,
@@ -23,6 +22,8 @@ import {
   TrendUp,
 } from "@phosphor-icons/react";
 import { CatalogTrack } from "./types";
+import CatalogChecklist from "./CatalogChecklist";
+import {catalogEditorSplits} from "@/lib/catana/editor-splits";
 import { estimateTrackValuation } from "@/lib/catana/export-spreadsheet";
 
 interface TrackPageViewModalProps {
@@ -31,7 +32,7 @@ interface TrackPageViewModalProps {
   onClose: () => void;
   onPlayTrack?: (track: CatalogTrack) => void;
   isPlaying?: boolean;
-  onDeleteTrack?: (trackId: string) => void;
+  onDeleteTrack?: (trackId: string) => void | boolean | Promise<void | boolean>;
   onTrackUpdated?: (updatedTrack: CatalogTrack) => void;
 }
 
@@ -49,6 +50,9 @@ export default function TrackPageViewModal({
   const [isDeleting, setIsDeleting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [confirmClose, setConfirmClose] = useState(false);
 
   // Editable Song Details & Meta Data
   const metadata = (track?.metadata as Record<string, any>) || {};
@@ -74,20 +78,19 @@ export default function TrackPageViewModal({
   const [editGenre, setEditGenre] = useState(track?.primary_genre || "");
   const [editStatus, setEditStatus] = useState(track?.status || "draft");
 
-  const [pubSplits, setPubSplits] = useState<any[]>(metadata.publishing_splits || []);
-  const [masterSplits, setMasterSplits] = useState<any[]>(metadata.master_splits || []);
+  const savedSplits = catalogEditorSplits(metadata);
+  const [pubSplits, setPubSplits] = useState<any[]>(savedSplits.publishing);
+  const [masterSplits, setMasterSplits] = useState<any[]>(savedSplits.masters);
 
   // Agreements state
-  const [agreements, setAgreements] = useState<any[]>(metadata.agreements || []);
+  const [agreements, setAgreements] = useState<any[]>(savedSplits.agreements);
 
-  // Send Split Sheet Approval Modal State
-  const [isSendModalOpen, setIsSendModalOpen] = useState(false);
-  const [isSending, setIsSending] = useState(false);
-  const [sendSuccessMsg, setSendSuccessMsg] = useState<string | null>(null);
-
-  // Hydrate each newly opened record. Mount-time null must not overwrite facts.
+  // Hydrate newly opened records, not every parent refresh while editing.
+  const hydratedTrackId = useRef<string | null>(null);
   useEffect(() => {
-    if (!isOpen || !track) return;
+    if (!isOpen || !track) { hydratedTrackId.current = null; return; }
+    if (hydratedTrackId.current === track.id) return;
+    hydratedTrackId.current = track.id;
     const m = (track.metadata as Record<string, any>) || {};
     const text = (v: unknown) => Array.isArray(v) ? v.join(", ") : typeof v === "string" ? v : "";
     setEditTitle(track.title ?? ""); setEditArtist(text(m.artist));
@@ -97,8 +100,9 @@ export default function TrackPageViewModal({
     setEditUpc(text(m.upc)); setEditBpm(track.bpm ?? ""); setEditKey(track.musical_key ?? "");
     setEditFrequency(m.frequency ?? m.sample_rate ?? ""); setEditStyle(text(m.style));
     setEditGenre(track.primary_genre ?? ""); setEditStatus(track.status ?? "draft");
-    setPubSplits(m.publishing_splits || []); setMasterSplits(m.master_splits || []);
-    setAgreements(m.agreements || []); setSaveSuccess(false); setActiveTab("metadata");
+    const safe = catalogEditorSplits(m);
+    setPubSplits(safe.publishing); setMasterSplits(safe.masters);
+    setAgreements(safe.agreements); setHasUnsavedChanges(false); setConfirmClose(false); setSaveSuccess(false); setSaveError(null); setActiveTab("metadata");
   }, [track, isOpen]);
 
   if (!isOpen || !track) return null;
@@ -139,8 +143,10 @@ export default function TrackPageViewModal({
 
   // Save changes
   const handleSaveChanges = async () => {
+    if (savedSplits.needsReview) { setSaveError("Saved split details need review before this track can be changed. Your original data has been kept."); return; }
     setIsSaving(true);
     setSaveSuccess(false);
+    setSaveError(null);
 
     try {
       const payload: Record<string, any> = {
@@ -173,12 +179,18 @@ export default function TrackPageViewModal({
       if (res.ok) {
         const data = await res.json();
         setSaveSuccess(true);
+        setHasUnsavedChanges(false);
+        setConfirmClose(false);
         setTimeout(() => setSaveSuccess(false), 2500);
         if (onTrackUpdated && data.track) {
           onTrackUpdated(data.track);
         }
+      } else {
+        const failure = await res.json().catch(() => ({}));
+        setSaveError(typeof failure.userMessage === "string" ? failure.userMessage : "Your changes were not saved. Please try again.");
       }
     } catch (err) {
+      setSaveError("Your changes were not saved. Check your connection and try again.");
       console.error("Save failed:", err);
     } finally {
       setIsSaving(false);
@@ -187,6 +199,7 @@ export default function TrackPageViewModal({
 
   // Add new publishing split row
   const addPubSplit = () => {
+    setHasUnsavedChanges(true); setSaveSuccess(false);
     setPubSplits((prev) => [
       ...prev,
       {
@@ -194,10 +207,10 @@ export default function TrackPageViewModal({
         legal_name: "",
         email: "",
         role: "Songwriter",
-        writer_share_percent: 50.0,
-        publisher_share_percent: 50.0,
+        writer_share_percent: 0.0,
+        publisher_share_percent: 0.0,
         total_composition_share_percent: 0.0,
-        pro_affiliation: "None",
+        pro_affiliation: "",
         pro_cae_ipi: "",
         publisher_name: "",
         status: "draft",
@@ -207,6 +220,7 @@ export default function TrackPageViewModal({
 
   // Add new master split row
   const addMasterSplit = () => {
+    setHasUnsavedChanges(true); setSaveSuccess(false);
     setMasterSplits((prev) => [
       ...prev,
       {
@@ -217,7 +231,7 @@ export default function TrackPageViewModal({
         ownership_percent: 0.0,
         revenue_share_percent: 0.0,
         label_or_master_owner: "",
-        recoupment_terms: "Standard",
+        recoupment_terms: "",
         status: "draft",
       },
     ]);
@@ -225,80 +239,32 @@ export default function TrackPageViewModal({
 
   // Add new agreement
   const addAgreement = () => {
+    setHasUnsavedChanges(true); setSaveSuccess(false);
     setAgreements((prev) => [
       ...prev,
       {
-        id: `agr_${Date.now().toString().slice(-4)}`,
+        id: `agr_${crypto.randomUUID()}`,
         agreement_type: "production",
-        title: "Producer Royalty Agreement",
-        parties: [editArtist, "Producer"],
-        effective_date: new Date().toISOString().slice(0, 10),
-        status: "signed",
-        notes: "Fully executed written agreement",
+        title: "Agreement draft",
+        parties: editArtist.trim() ? [editArtist.trim()] : [],
+        effective_date: "",
+        status: "draft",
+        notes: "",
       },
     ]);
   };
 
-  // Send Split Sheet with approval
-  const handleSendSplitSheet = async () => {
-    setIsSending(true);
-    setSendSuccessMsg(null);
-
-    const recipients = [
-      ...pubSplits
-        .filter((p) => p.email && p.email.includes("@"))
-        .map((p) => ({ name: p.legal_name || p.contributor_name, email: p.email, role: p.role })),
-      ...masterSplits
-        .filter((m) => m.email && m.email.includes("@") && !pubSplits.some((p) => p.email === m.email))
-        .map((m) => ({ name: m.legal_name || m.contributor_name, email: m.email, role: m.role })),
-    ];
-
-    if (recipients.length === 0) {
-      alert("Please add at least one collaborator with a valid email address to send the split sheet.");
-      setIsSending(false);
-      return;
-    }
-
-    try {
-      const res = await fetch("/api/catalog/splits/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          track_id: track.id,
-          approval_confirmed: true,
-          recipients,
-          signature_provider: "in_app",
-        }),
-      });
-
-      if (res.ok) {
-        setSendSuccessMsg(`Split sheet sent to ${recipients.length} collaborator(s)!`);
-        setTimeout(() => {
-          setIsSendModalOpen(false);
-          setSendSuccessMsg(null);
-        }, 2000);
-      } else {
-        const err = await res.json();
-        alert(err.error || "Failed to send split sheet");
-      }
-    } catch (err) {
-      console.error(err);
-      alert("Error sending split sheet");
-    } finally {
-      setIsSending(false);
-    }
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-fade-in">
-      <div className="relative flex max-h-[92vh] w-full max-w-4xl flex-col rounded-ap border border-line bg-elevated shadow-2xl overflow-hidden">
+      <div role="dialog" aria-modal="true" aria-label="Edit catalog track" onChangeCapture={() => { setHasUnsavedChanges(true); setSaveSuccess(false); }} className="relative flex max-h-[92vh] w-full max-w-4xl flex-col rounded-ap border border-line bg-elevated shadow-2xl overflow-hidden">
         {/* Header Bar */}
-        <div className="flex items-center justify-between border-b border-line bg-card/60 px-6 py-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-line bg-card/60 px-6 py-4">
           <div className="flex items-center gap-3">
             <button
-              onClick={() => onPlayTrack && onPlayTrack(track)}
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white shadow-md transition hover:bg-brand-deep"
-              title={isPlaying ? "Pause Track" : "Play Track"}
+              onClick={() => track.audio_file_url && onPlayTrack && onPlayTrack(track)}
+              disabled={!track.audio_file_url}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-white shadow-md transition hover:bg-brand-deep disabled:opacity-40 disabled:cursor-not-allowed"
+              title={!track.audio_file_url ? "No audio uploaded" : isPlaying ? "Pause Track" : "Play Track"}
             >
               {isPlaying ? <Pause className="h-4 w-4" weight="fill" /> : <Play className="h-4 w-4 ml-0.5" weight="fill" />}
             </button>
@@ -320,7 +286,7 @@ export default function TrackPageViewModal({
           <div className="flex items-center gap-2">
             <button
               onClick={handleSaveChanges}
-              disabled={isSaving}
+              disabled={isSaving || savedSplits.needsReview}
               className="inline-flex items-center gap-1.5 rounded-ap bg-brand px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-deep disabled:opacity-50"
             >
               <FloppyDisk className="h-4 w-4" />
@@ -337,14 +303,23 @@ export default function TrackPageViewModal({
               <span className="hidden sm:inline">Download</span>
             </a>)}
 
-            <button aria-label="Close track editor" onClick={onClose} className="rounded p-1.5 text-ink-soft hover:bg-muted hover:text-ink transition">
+            <button aria-label="Close track editor" disabled={isSaving} onClick={() => hasUnsavedChanges ? setConfirmClose(true) : onClose()} className="rounded p-1.5 text-ink-soft hover:bg-muted hover:text-ink transition">
               <X className="h-5 w-5" />
             </button>
           </div>
         </div>
 
+        {confirmClose && <div role="alert" className="shrink-0 border-b border-amber-200 bg-amber-50 px-6 py-3 text-sm text-amber-950">
+          <p>You have unsaved changes. Keep editing or discard them?</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button onClick={() => setConfirmClose(false)} className="rounded border border-amber-300 px-3 py-1 font-semibold">Keep editing</button>
+            <button onClick={onClose} className="rounded bg-amber-900 px-3 py-1 font-semibold text-white">Discard changes</button>
+          </div>
+        </div>}
+        {saveError && <p role="alert" className="shrink-0 border-b border-red-200 bg-red-50 px-6 py-3 text-sm text-red-900">{saveError}</p>}
+        {savedSplits.needsReview && <p role="alert" className="shrink-0 border-b border-amber-200 bg-amber-50 px-6 py-3 text-sm text-amber-950">Some saved splits or agreements could not be read. Saving is paused to protect your original data. Download your catalog export and contact support for help reviewing this track.</p>}
         {/* Tab Navigation */}
-        <div className="flex border-b border-line bg-card px-6 text-xs text-ink-soft overflow-x-auto">
+        <div className="flex shrink-0 border-b border-line bg-card px-6 text-xs text-ink-soft overflow-x-auto">
           <button
             onClick={() => setActiveTab("metadata")}
             className={`flex items-center gap-1.5 border-b-2 py-3 px-3 transition shrink-0 ${
@@ -401,9 +376,10 @@ export default function TrackPageViewModal({
           {/* TAB 1: SONG DETAILS & METADATA */}
           {activeTab === "metadata" && (
             <div className="space-y-6">
+              <CatalogChecklist value={metadata.metadata_checklist} score={track.completeness_score} />
               <div className="rounded-ap border border-line bg-card p-5 space-y-4">
                 <h4 className="font-display text-xs font-bold uppercase tracking-wider text-ink">
-                  Song Details (Master Catalogue Tab 3 & 4)
+                  Song details
                 </h4>
 
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -603,7 +579,7 @@ export default function TrackPageViewModal({
             <div className="space-y-6">
               {/* PUBLISHING SPLITS (COMPOSITION) */}
               <div className="rounded-ap border border-line bg-card p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-line pb-3">
+                <div className="flex flex-col gap-3 border-b border-line pb-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h4 className="font-display text-xs font-bold uppercase tracking-wider text-ink">
                       1. Underlying Composition / Publishing Splits
@@ -612,7 +588,7 @@ export default function TrackPageViewModal({
                       Covers lyrics, melody, and songwriting. Declared totals must equal 100.00%. This does not verify ownership or signatures.
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <span
                       className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-mono font-bold ${
                         isPub100
@@ -634,7 +610,7 @@ export default function TrackPageViewModal({
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full min-w-[760px] text-left text-xs">
                     <thead>
                       <tr className="border-b border-line/60 text-ink-faint text-[10px] uppercase">
                         <th className="py-2">Contributor</th>
@@ -748,9 +724,10 @@ export default function TrackPageViewModal({
                             />
                           </td>
                           <td className="py-2 text-right">
-                            {pubSplits.length > 1 && (
+                            {pubSplits.length > 0 && (
                               <button
-                                onClick={() => setPubSplits((prev) => prev.filter((_, i) => i !== idx))}
+                                aria-label={`Remove writer row ${idx + 1}`}
+                                onClick={() => { setHasUnsavedChanges(true); setSaveSuccess(false); setPubSplits((prev) => prev.filter((_, i) => i !== idx)); }}
                                 className="text-ink-faint hover:text-red-600"
                               >
                                 <Trash className="h-3.5 w-3.5" />
@@ -766,7 +743,7 @@ export default function TrackPageViewModal({
 
               {/* MASTER SPLITS (SOUND RECORDING) */}
               <div className="rounded-ap border border-line bg-card p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-line pb-3">
+                <div className="flex flex-col gap-3 border-b border-line pb-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h4 className="font-display text-xs font-bold uppercase tracking-wider text-ink">
                       2. Sound Recording / Master Ownership Splits
@@ -775,7 +752,7 @@ export default function TrackPageViewModal({
                       Covers recorded master audio and streaming revenue. Declared totals must equal 100.00%. This does not verify ownership or signatures.
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <span
                       className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-mono font-bold ${
                         isMaster100
@@ -797,7 +774,7 @@ export default function TrackPageViewModal({
                 </div>
 
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full min-w-[760px] text-left text-xs">
                     <thead>
                       <tr className="border-b border-line/60 text-ink-faint text-[10px] uppercase">
                         <th className="py-2">Owner / Entity</th>
@@ -899,9 +876,10 @@ export default function TrackPageViewModal({
                             />
                           </td>
                           <td className="py-2 text-right">
-                            {masterSplits.length > 1 && (
+                            {masterSplits.length > 0 && (
                               <button
-                                onClick={() => setMasterSplits((prev) => prev.filter((_, i) => i !== idx))}
+                                aria-label={`Remove owner row ${idx + 1}`}
+                                onClick={() => { setHasUnsavedChanges(true); setSaveSuccess(false); setMasterSplits((prev) => prev.filter((_, i) => i !== idx)); }}
                                 className="text-ink-faint hover:text-red-600"
                               >
                                 <Trash className="h-3.5 w-3.5" />
@@ -925,7 +903,7 @@ export default function TrackPageViewModal({
                     className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3 py-2 text-xs font-semibold text-ink transition hover:border-brand"
                   >
                     <FileText className="h-4 w-4" />
-                    <span>View Official Split Sheet</span>
+                    <span>View Unsigned Split Sheet</span>
                   </a>
 
                   <a
@@ -937,13 +915,9 @@ export default function TrackPageViewModal({
                   </a>
                 </div>
 
-                <button
-                  onClick={() => setIsSendModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-ap bg-brand px-4 py-2 text-xs font-semibold text-white shadow-ap transition hover:bg-brand-deep"
-                >
-                  <PaperPlaneTilt className="h-4 w-4" />
-                  <span>Send Split Sheet for Signature</span>
-                </button>
+                <p className="max-w-sm text-xs leading-relaxed text-ink-soft">
+                  Unsigned review draft. Signature sending is not available here. Download the draft, review it with every party, and arrange signatures separately.
+                </p>
               </div>
             </div>
           )}
@@ -952,7 +926,7 @@ export default function TrackPageViewModal({
           {activeTab === "agreements" && (
             <div className="space-y-4">
               <div className="rounded-ap border border-line bg-card p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-line pb-3">
+                <div className="flex flex-col gap-3 border-b border-line pb-3 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <h4 className="font-display text-xs font-bold uppercase tracking-wider text-ink">
                       Associated Music Industry Agreements
@@ -966,14 +940,14 @@ export default function TrackPageViewModal({
                     className="inline-flex items-center gap-1 rounded border border-line bg-elevated px-2.5 py-1.5 text-xs font-semibold text-ink hover:border-brand"
                   >
                     <Plus className="h-3.5 w-3.5" />
-                    <span>Link Agreement</span>
+                    <span>Add agreement draft</span>
                   </button>
                 </div>
 
                 {agreements.length === 0 ? (
                   <div className="py-8 text-center text-xs text-ink-soft">
-                    <p className="font-medium text-ink">No written agreements linked yet.</p>
-                    <p className="mt-1">Link producer contracts or work-for-hire releases to pre-clear sync placement.</p>
+                    <p className="font-medium text-ink">No agreement drafts yet.</p>
+                    <p className="mt-1">Add a draft for review. This does not attach a contract, verify signatures, or clear sync rights.</p>
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -991,7 +965,7 @@ export default function TrackPageViewModal({
                           </p>
                         </div>
                         <button
-                          onClick={() => setAgreements((prev) => prev.filter((_, i) => i !== idx))}
+                          onClick={() => { setHasUnsavedChanges(true); setSaveSuccess(false); setAgreements((prev) => prev.filter((_, i) => i !== idx)); }}
                           className="text-ink-faint hover:text-red-600"
                         >
                           <Trash className="h-3.5 w-3.5" />
@@ -1034,7 +1008,7 @@ export default function TrackPageViewModal({
 
                 <div className="rounded-ap border border-line bg-card p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">Sync Pre-Clearance</span>
+                    <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">Licensing review</span>
                     {track.sync_ready ? (
                       <CheckCircle className="h-5 w-5 text-green-600" weight="fill" />
                     ) : (
@@ -1045,7 +1019,7 @@ export default function TrackPageViewModal({
                     {track.sync_ready ? "Marked sync-ready" : "Action Needed"}
                   </p>
                   <p className="mt-1 text-[11px] text-ink-soft">
-                    {track.sync_ready ? "Confirm rights and signed agreements before licensing" : "Publishing splits must equal 100%"}
+                    {track.sync_ready ? "Confirm rights and signed agreements before licensing" : "Confirm both rights pools, signed agreements and any sample clearances before licensing"}
                   </p>
                 </div>
               </div>
@@ -1057,7 +1031,7 @@ export default function TrackPageViewModal({
             <div className="space-y-4">
               <div className="rounded-ap border border-line bg-card p-5">
                 <h4 className="font-display text-xs font-bold uppercase tracking-wider text-ink">
-                  Supabase Vault Storage Footprint
+                  Audio vault storage
                 </h4>
                 <p className="mt-1 text-xs text-ink-soft">Stored securely in your private Artispreneur audio vault.</p>
 
@@ -1087,17 +1061,22 @@ export default function TrackPageViewModal({
                   {onDeleteTrack && (
                     <button
                       onClick={async () => {
-                        if (confirm(`Delete "${track.title}" from catalog? Storage will be reclaimed.`)) {
+                        if (confirm(`Delete "${track.title}" from catalog? This also removes its uploaded audio and cannot be undone here.`)) {
                           setIsDeleting(true);
-                          await onDeleteTrack(track.id);
-                          onClose();
+                          try {
+                            const removed = await onDeleteTrack(track.id);
+                            if (removed === false) setSaveError("Track removal was not confirmed. Refresh the catalog before trying again.");
+                            else onClose();
+                          } catch {
+                            setSaveError("Track removal was not confirmed. Check your connection and refresh before trying again.");
+                          } finally { setIsDeleting(false); }
                         }
                       }}
                       disabled={isDeleting}
                       className="inline-flex items-center gap-1.5 rounded-ap border border-red-500/30 bg-red-500/5 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-500/10 disabled:opacity-50"
                     >
                       <Trash className="h-4 w-4" />
-                      <span>{isDeleting ? "Deleting..." : "Delete Track & Free Space"}</span>
+                      <span>{isDeleting ? "Deleting..." : "Delete track and audio"}</span>
                     </button>
                   )}
                 </div>
@@ -1107,60 +1086,6 @@ export default function TrackPageViewModal({
         </div>
       </div>
 
-      {/* SEND SPLIT SHEET CONFIRMATION MODAL */}
-      {isSendModalOpen && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-md rounded-ap border border-line bg-elevated p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-base font-bold text-ink">Send Split Sheet for Signature</h3>
-              <button onClick={() => setIsSendModalOpen(false)} className="text-ink-soft hover:text-ink">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <p className="text-xs text-ink-soft">
-              This will dispatch official split-sheet review notices to your collaborators. Per Artispreneur operating principles, this requires your explicit approval.
-            </p>
-
-            <div className="rounded border border-line bg-card p-3 text-xs space-y-2">
-              <span className="font-semibold text-ink">Recipients with Email:</span>
-              <ul className="space-y-1 text-ink-soft">
-                {[...pubSplits, ...masterSplits]
-                  .filter((p) => p.email && p.email.includes("@"))
-                  .map((p, i) => (
-                    <li key={i} className="flex justify-between">
-                      <span>{p.legal_name || p.contributor_name}</span>
-                      <span className="font-mono text-ink-faint">{p.email}</span>
-                    </li>
-                  ))}
-              </ul>
-            </div>
-
-            {sendSuccessMsg ? (
-              <div className="rounded bg-green-500/10 p-3 text-center text-xs font-semibold text-green-700 dark:text-green-400">
-                {sendSuccessMsg}
-              </div>
-            ) : (
-              <div className="flex items-center justify-end gap-2 pt-2">
-                <button
-                  onClick={() => setIsSendModalOpen(false)}
-                  className="rounded px-3 py-1.5 text-xs text-ink-soft hover:text-ink"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleSendSplitSheet}
-                  disabled={isSending}
-                  className="inline-flex items-center gap-1.5 rounded-ap bg-brand px-4 py-2 text-xs font-semibold text-white shadow-ap hover:bg-brand-deep disabled:opacity-50"
-                >
-                  <PaperPlaneTilt className="h-4 w-4" />
-                  <span>{isSending ? "Dispatching..." : "Approve & Send"}</span>
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

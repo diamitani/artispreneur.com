@@ -1,6 +1,6 @@
 # Artispreneur MCP: one unified endpoint
 
-`https://www.artispreneur.com/mcp` is a stateless, JSON-only Streamable HTTP endpoint. One endpoint serves every tool: nine public read-only tools that need no sign-in, six account tools unlocked by OAuth sign-in, and two read-only render tools that show widgets. Mixed auth is per tool, not per endpoint: anonymous callers can use the public and render tools, and signing in unlocks the account tools on the same endpoint.
+`https://www.artispreneur.com/mcp` is a stateless, JSON-only Streamable HTTP endpoint. One endpoint serves every tool: ten public read-only tools that need no sign-in, six account tools unlocked by OAuth sign-in, and two read-only render tools that show widgets. Mixed auth is per tool, not per endpoint: anonymous callers can use the public and render tools, and signing in unlocks the account tools on the same endpoint.
 
 ## Tools
 
@@ -111,3 +111,7 @@ Use a deployed HTTPS endpoint, not localhost. If the preview is behind Vercel pr
 - A separate MCP contract workflow checks MCP changes without changing existing CI. Baseline CI failures must still be fixed before merge; green MCP tests alone do not mean the full app is green.
 
 Protocol references: https://modelcontextprotocol.io/specification/2025-06-18/basic/transports and https://modelcontextprotocol.io/specification/2025-06-18/server/tools
+
+## Royalty scenario calculator
+
+`royalty_projection_calculator` computes one to twelve monthly projections from four distinct rights streams (master, mechanical, performance, soundexchange). Each requires artist-supplied monthly eligible uses, USD per use, and share percent. Supply monthlyGrowthPercent (-100 to100) and months (1 to12). No benchmark rates, registry lookup, entitlement claim or persistence. Month1 is the baseline. All results carry formula and limits. The interactive version is `/royalty-calculator`. Canonical PRO playbook aliases resolve through get_skill and remain instructions-only, not filings.

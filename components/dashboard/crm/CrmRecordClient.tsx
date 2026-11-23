@@ -14,6 +14,7 @@
  */
 
 import Link from "next/link";
+import { normalizeUrl } from "@/lib/artist-listing-shared";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, CheckCircle } from "@phosphor-icons/react";
 import {
@@ -227,9 +228,9 @@ export default function CrmRecordClient({ id }: { id: string }) {
               <Field label="Source" value={listing.source ?? "—"} />
               <Field label="Added" value={formatDate(listing.created_at)} />
             </dl>
-            {listing.url ? (
+            {normalizeUrl(listing.url) ? (
               <a
-                href={listing.url}
+                href={normalizeUrl(listing.url)}
                 target="_blank"
                 rel="noreferrer"
                 className="mt-4 inline-block text-sm font-medium text-brand hover:underline"

@@ -8,9 +8,9 @@ import { BrandLockup } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 
 /**
- * Slim 58px centred homepage nav (2026-11-18 port): logo left, links
- * centre, Start free right, plus an Explore mega menu grouping the 12
- * core sections. Every link points at a real route — no dead links.
+ * Slim 58px centred nav: logo left, links centre, get-started right, plus an
+ * Explore mega menu grouping the core sections. Every link points at a real
+ * route, and the blurbs make no claims beyond what the product does today.
  */
 const PRIMARY_NAV = [
   { label: "Product", href: "/product" },
@@ -49,17 +49,17 @@ const MEGA_MENU: Array<{
       {
         label: "Catalogue",
         href: "/catalog",
-        blurb: "Masters, metadata, and rights in one ledger.",
+        blurb: "Your tracks, metadata, and rights notes in one place.",
       },
       {
         label: "Contracts",
         href: "/contracts",
-        blurb: "Split sheets and agreements from 30 templates.",
+        blurb: "Split sheets and agreement templates.",
       },
       {
         label: "Split sheets",
         href: "/split-sheets",
-        blurb: "Dual-pool split math, locked at 100.00%.",
+        blurb: "Draft a split sheet for your songs.",
       },
     ],
   },
@@ -74,7 +74,7 @@ const MEGA_MENU: Array<{
       {
         label: "Labels & rosters",
         href: "/label",
-        blurb: "Multi-artist workspaces and seats.",
+        blurb: "Label plan options for managing artists.",
       },
       {
         label: "Pricing",
@@ -174,7 +174,7 @@ export function SiteHeader() {
       )}
     >
       <div className="mx-auto flex h-[58px] max-w-[1120px] items-center justify-between gap-4 px-4 sm:px-6">
-        <BrandLockup size={32} />
+        <BrandLockup size={32} className="min-w-0 shrink-0 [&>span]:text-base min-[360px]:[&>span]:text-[1.15rem] min-[400px]:[&>span]:text-[1.35rem]" />
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           <button
@@ -213,7 +213,7 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2.5">
           <Link
             href={signedIn ? "/app/home" : "/login"}
             className="hidden whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-ink md:inline-flex"
@@ -222,13 +222,13 @@ export function SiteHeader() {
           </Link>
           <Link
             href={signedIn ? "/app/rostr" : "/intake"}
-            className="inline-flex h-10 items-center whitespace-nowrap rounded-full bg-brand px-5 text-sm font-semibold text-white shadow-ap transition-all hover:bg-brand-deep active:scale-[0.98]"
+            className="inline-flex h-10 items-center whitespace-nowrap rounded-full bg-brand px-3 text-sm font-semibold text-white shadow-ap transition-all hover:bg-brand-deep active:scale-[0.98] sm:px-5"
           >
-            {signedIn ? "Open ROSTR" : "Start free"}
+            {signedIn ? <><span className="sm:hidden">Workspace</span><span className="hidden sm:inline">Open your workspace</span></> : "Get started"}
           </Link>
           <button
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-full text-ink transition hover:bg-muted lg:hidden"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink transition hover:bg-muted lg:hidden"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-primary-navigation"

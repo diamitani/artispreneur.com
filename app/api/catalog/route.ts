@@ -1,3 +1,4 @@
+import {catalogScopeError} from "@/lib/catana/workspace-safety";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -13,13 +14,13 @@ import { getUserStorageQuota } from "@/lib/catana/storage";
  */
 
 const TrackSchema = z.object({
-  title: z.string().min(1, "title is required").max(200),
+  title: z.string().trim().min(1, "title is required").max(200),
   isrc: z.string().max(20).optional(),
   status: z.enum(["draft", "unreleased", "released"]).default("draft"),
   bpm: z.number().int().min(30).max(300).optional(),
   musical_key: z.string().max(20).optional(),
   primary_genre: z.string().max(50).optional(),
-  splits: z.record(z.string(), z.number()).optional(),
+  splits: z.record(z.string(), z.number().min(0).max(100)).optional(),
   credits: z.string().max(500).optional(),
 });
 
@@ -29,7 +30,7 @@ const COLUMNS =
 export async function GET() {
   if (!isSupabaseConfigured()) {
     return NextResponse.json(
-      { error: "Catalog is not configured yet — Supabase env vars are missing." },
+      { error: "Catalog is not available right now." },
       { status: 503 },
     );
   }
@@ -39,6 +40,8 @@ export async function GET() {
   }
   try {
     const sb = createServiceClient();
+  const scopeError = await catalogScopeError(sb,user.id);
+  if (scopeError) return NextResponse.json({error:scopeError.error,code:scopeError.code},{status:scopeError.status});
     const [tracksResult, quota] = await Promise.all([
       sb
         .from("catalog_tracks")
@@ -67,7 +70,7 @@ export async function GET() {
 export async function POST(req: Request) {
   if (!isSupabaseConfigured()) {
     return NextResponse.json(
-      { error: "Catalog is not configured yet — Supabase env vars are missing." },
+      { error: "Catalog is not available right now." },
       { status: 503 },
     );
   }
@@ -91,6 +94,8 @@ export async function POST(req: Request) {
 
   try {
     const sb = createServiceClient();
+  const scopeError = await catalogScopeError(sb,user.id);
+  if (scopeError) return NextResponse.json({error:scopeError.error,code:scopeError.code},{status:scopeError.status});
     const { data, error } = await sb
       .from("catalog_tracks")
       .insert({
@@ -100,17 +105,20 @@ export async function POST(req: Request) {
         status: parsed.data.status,
         bpm: parsed.data.bpm ?? null,
         musical_key: parsed.data.musical_key ?? null,
-        primary_genre: parsed.data.primary_genre ?? "Hip-Hop / Rap",
+        primary_genre: parsed.data.primary_genre ?? null,
+        sync_ready: false,
+        copyright_alert: null,
         metadata: {
+          rights: {status: "unverified"},
           ...(parsed.data.splits ? { splits: parsed.data.splits } : {}),
           ...(parsed.data.credits ? { credits: parsed.data.credits } : {}),
         },
       })
       .select(COLUMNS)
       .single();
-    if (error) {
+    if (error || !data) {
       return NextResponse.json(
-        { error: `Catalog write failed: ${error.message}` },
+        { error: "The catalog did not confirm the new track. Please try again." },
         { status: 502 },
       );
     }

@@ -86,10 +86,10 @@ export async function POST(req: NextRequest) {
         system: `You are Artie, the Artispreneur AI Music Operating Partner ("Art Means Business.").
 Mode: ${track === "enterprise" ? "Enterprise / Label / Management Roster" : "Independent Artist / Producer / Songwriter"}.
 Focus filter: ${focus}.
-Matched ROSTR skills available:
+Matched music business skills available:
 ${skillSummary}
 
-Give a sharp, practical 3-step action plan in plain English (under 90 words total, no em-dashes, no invented stream numbers, emails, or venue addresses). End with one concrete next step inside Artispreneur.`,
+Give a sharp, practical 3-step action plan in plain English (under 90 words total, no em-dashes, no invented stream numbers, emails, or venue addresses). End with one concrete next step inside Artispreneur. Use artist-facing language only, not internal product or vendor names. Never claim a lookup, sync, filing or send happened in this preview. Multi-artist shared workspaces are still developing.`,
         prompt,
       });
       summary = text.trim();
@@ -102,7 +102,7 @@ Give a sharp, practical 3-step action plan in plain English (under 90 words tota
   if (!summary) {
     summary =
       track === "enterprise"
-        ? `For your roster request, Artie routed ${matched.map((s) => s.name).join(", ")}. Step 1: Isolate each artist in a dedicated Supabase workspace with verified splits. Step 2: Run the matched ROSTR skills in parallel. Step 3: Approve outward Composio outreach from one queue.`
+        ? `For your roster request, consider ${matched.map((s) => s.name).join(", ")}. Step 1: Work from one artist account and its confirmed facts. Step 2: Prepare a draft with the relevant tool. Step 3: Review it before any sharing. Multi-artist shared access is still developing.`
         : `Artie matched ${matched.map((s) => s.name).join(", ")} for your goal. Step 1: Capture your artist record once so nothing is retyped. Step 2: Run your first skill to generate a press-ready deliverable. Step 3: Save it to your Artist Vault and sync your connected apps.`;
   }
 

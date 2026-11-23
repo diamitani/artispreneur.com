@@ -56,12 +56,13 @@ const vectorCache = new Map<string, number[]>();
 
 async function ensureCorpusVectors(): Promise<Map<string, number[]>> {
   const corpus = loadRagCorpus();
-  const missing = corpus.filter((c) => !vectorCache.has(c.id));
+  const keyFor = (c: (typeof corpus)[number]) => `${c.id}:${c.sourceVersion ?? c.text}`;
+  const missing = corpus.filter((c) => !vectorCache.has(keyFor(c)));
   if (missing.length === 0) return vectorCache;
   for (let i = 0; i < missing.length; i += 64) {
     const batch = missing.slice(i, i + 64);
     const vectors = await embedTexts(batch.map((c) => `${c.title}\n\n${c.text}`.slice(0, 6000)));
-    batch.forEach((c, j) => vectorCache.set(c.id, vectors[j]!));
+    batch.forEach((c, j) => vectorCache.set(keyFor(c), vectors[j]!));
   }
   return vectorCache;
 }
@@ -83,7 +84,7 @@ export async function retrieveHybrid(
 
   const scored: RagHit[] = [];
   for (const chunk of corpus) {
-    const vec = vectors.get(chunk.id);
+    const vec = vectors.get(`${chunk.id}:${chunk.sourceVersion ?? chunk.text}`);
     if (!vec) continue;
     const emb = cosine(qVec!, vec);
     const kw = (kwMap.get(chunk.id) ?? 0) / maxKw;

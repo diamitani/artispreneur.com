@@ -68,3 +68,17 @@ test("source-backed readiness is shared by Home checklist", () => {
  const home=buildHome(factsFromLibrary(item ? [item] : [],true));
  assert.equal(home.foundation.find(f=>f.key==="epk")?.done,false);
 });
+
+test("dashboard milestone count matches its roadmap and labels saved materials separately",async()=>{
+ const {readFileSync}=await import("node:fs");const source=readFileSync("app/(app)/app/home/page.tsx","utf8");
+ assert.match(source,/const doneCount = roadmap.doneCount/);assert.match(source,/roadmap.total/);assert.match(source,/roadmap milestones done/);assert.match(source,/Your saved business materials/);assert.doesNotMatch(source,/with splits, files and an export ready/);
+});
+
+test('library links select the exact saved EPK or desk output',()=>{
+ const items=buildLibrary({deskItems:[{id:'doc-one',desk_id:'desk-one',type:'doc',title:'one',status:'draft',updated_at:null}],epks:[{id:'epk-one',created_at:null,updated_at:null,package:{inputs:{artistName:'QA'}}}]});
+ assert.equal(items.find(i=>i.source==='desk')?.href,'/app/desks/desk-one?item=doc-one');assert.equal(items.find(i=>i.source==='epk')?.href,'/app/epk?epk=epk-one');
+});
+test('Outputs never silently labels generated EPKs final or promises nonexistent version history',async()=>{
+ const {readFileSync}=await import('node:fs');const source=readFileSync('app/(app)/app/library/page.tsx','utf8');assert.doesNotMatch(source,/status: "final"|versioned by date/);assert.match(source,/An update date is not version history or approval/);
+ const desk=readFileSync('components/desks/DeskWorkspace.tsx','utf8');assert.match(desk,/data.items.some\(item => item.id === initialItem\)/);assert.match(desk,/No other output was opened/);
+});

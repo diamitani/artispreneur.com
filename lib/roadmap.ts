@@ -14,6 +14,8 @@ export type RoadmapStepId = "profile" | "catalog" | "splits" | "epk" | "storefro
 export interface RoadmapFacts {
   hasProfile: boolean;
   trackCount: number;
+  /** Persisted uploaded audio, not metadata-only CSV or streaming records. Missing fails closed. */
+  audioTrackCount?: number;
   contractCount: number;
   epkCount: number;
   hasReadyEpk: boolean;
@@ -69,11 +71,11 @@ export function buildRoadmap(f: RoadmapFacts, custom: CustomStep[] = []): Roadma
     {
       id: "catalog", n: 2,
       title: "Upload your first Master Track to the Vault",
-      description: "Store your lossless audio, assign ISRCs, and lock down metadata in your private master vault.",
+      description: "Upload an audio file to your private vault, then review its metadata. CSV and streaming-link records alone do not complete this step.",
       href: "/app/catalog/upload",
-      ctaText: f.trackCount > 0 ? "Add Another Track" : "Upload Audio",
-      timeEstimate: "2 min", done: f.trackCount > 0,
-      completesWhen: "at least one track is uploaded to the catalog",
+      ctaText: (f.audioTrackCount ?? 0) > 0 ? "Add Another Track" : "Upload Audio",
+      timeEstimate: "2 min", done: (f.audioTrackCount ?? 0) > 0,
+      completesWhen: "a catalog track has a saved audio file path and a positive uploaded file size; metadata-only records do not count",
     },
     {
       id: "splits", n: 3,
