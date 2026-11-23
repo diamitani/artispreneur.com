@@ -66,7 +66,15 @@ const nextConfig = {
       { source: "/contracts", destination: "/split-sheets", permanent: true },
       { source: "/news", destination: "/daily", permanent: true },
     ];
-    return [...services, ...console, ...epk, ...campaign];
+    // Pure forwarding pages. Their page.tsx calls redirect(), but inside a
+    // streamed layout that answers 307 with no Location header, so crawlers,
+    // curl and no-JS clients never reach the target. Redirect at the edge too.
+    const forwards = [
+      { source: "/tools", destination: "/services", permanent: false },
+      { source: "/connect", destination: "/connect/dashboard", permanent: false },
+      { source: "/economy", destination: "/marketplace", permanent: false },
+    ];
+    return [...services, ...console, ...epk, ...campaign, ...forwards];
   },
   webpack: (config, { isServer, webpack }) => {
     if (!isServer) {
