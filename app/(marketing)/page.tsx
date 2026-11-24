@@ -271,7 +271,7 @@ export default function MarketingHome() {
                 {[
                   { icon: IdentificationCard, title: "Create your account", body: "Email and a password. That is the whole form." },
                   { icon: ChatCircleText, title: "Answer a few questions in chat", body: "Artist name, where you are based, what you are working on next. Artie asks, you answer, nothing is invented." },
-                  { icon: Sparkle, title: "Land in your workspace", body: "Your artist record is saved and your first skill is queued up from your answers." },
+                  { icon: Sparkle, title: "Land in your workspace", body: "Your artist record is saved and your first playbook is queued up from your answers." },
                 ].map((s, i) => (
                   <li key={s.title} className="flex gap-4">
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[color:var(--hv-cream-2)] text-brand">
