@@ -4,7 +4,6 @@ import { DM_Sans } from "next/font/google";
 import Link from "next/link";
 import {
   ArrowRight,
-  CheckCircle,
   ChatCircleText,
   Compass,
   Disc,
@@ -20,11 +19,12 @@ import {
 import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS, PRO_PRICE_CENTS } from "@/lib/products";
 import { formatPrice } from "@/components/billing/format";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
-import { getSkills } from "@/lib/skills/catalog";
+import { getSkills, getSkill } from "@/lib/skills/catalog";
 import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
 import { HeroCommandConsole } from "@/components/marketing/HeroCommandConsole";
 import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
+import { SkillIconTile } from "@/components/skills/SkillIcon";
 import { SectionIntro, HeroFan } from "@/components/marketing/home/visuals";
 import "@/components/marketing/home/home.css";
 
@@ -61,44 +61,7 @@ export default function MarketingHome() {
     deliverableCount: s.deliverables.length,
   }));
 
-  const coreProducts = [
-    {
-      name: "Free",
-      price: "$0",
-      cadence: "forever",
-      icon: IdentificationCard,
-      audience: "Start here",
-      body: "Your artist record, the guided business checklist (EIN, LLC, PRO steps), and a free preview run of every skill in the marketplace.",
-      points: ["Saved artist record & Vault", "Guided EIN ($0 federal) & LLC checklist", "1 free preview run per skill"],
-      cta: "Start free",
-      href: "/intake",
-      featured: false,
-    },
-    {
-      name: "All-Access",
-      price: allAccess,
-      cadence: "/mo",
-      icon: Robot,
-      audience: "Independent artists",
-      body: `Your full AI agent team. Every one of the ${skillCount} marketplace skills, all 7 specialist teams, and the industry directory.`,
-      points: [`All ${skillCount} skills, run by Artie with you`, `${DIRECTORY_TOTAL_LABEL} industry contacts + CSV export`, "Gmail, Drive & Calendar behind your approval"],
-      cta: "Get All-Access",
-      href: "/intake",
-      featured: true,
-    },
-    {
-      name: "Pro",
-      price: pro,
-      cadence: "/mo",
-      icon: Sparkle,
-      audience: "Full-time & catalog artists",
-      body: "Everything in All-Access with 20x capacity and priority processing for heavy catalogs, releases and outreach.",
-      points: ["Everything in All-Access", "20x token capacity", "Priority processing & expanded allowances"],
-      cta: "Go Pro",
-      href: "/intake",
-      featured: false,
-    },
-  ];
+  const coreSkills = ["create-an-epk", "register-with-pro", "get-ein"].map((slug) => getSkill(slug)!);
 
   const faqs = [
     {
@@ -136,7 +99,7 @@ export default function MarketingHome() {
           <div className="mx-auto max-w-3xl text-center">
             <Link href="/services" className="hv-chip transition-colors hover:text-[color:var(--hv-ink)]">
               <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">New</span>
-              The skills marketplace: {skillCount} music business skills
+              Artist development &amp; {skillCount} music business skills
               <ArrowRight className="h-3.5 w-3.5 text-brand" />
             </Link>
 
@@ -202,72 +165,43 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 3. Three core products */}
+      {/* 3. Three core skills */}
       <section id="pricing" className="scroll-mt-24 py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
-            chip="Three ways in"
-            title="Three products."
-            accent="One artist business."
-            body="Start free, add your AI agent team when you are ready, and scale capacity when your catalog grows. Cancel anytime."
+            chip="Start here"
+            title="Three jobs every"
+            accent="artist needs done."
+            body="Your press kit, your publishing registrations, your federal tax ID. Each one is a real deliverable Artie builds with you and saves to your Vault — free to run as a member."
           />
           <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {coreProducts.map((p) => (
-              <article
-                key={p.name}
-                className={`hv-reveal flex flex-col rounded-[24px] border p-7 ${
-                  p.featured
-                    ? "hv-glow-dark border-transparent text-white shadow-ap-xl"
-                    : "border-[color:var(--hv-line)] bg-[color:var(--hv-card)]"
-                }`}
+            {coreSkills.map((s) => (
+              <Link
+                key={s.slug}
+                href={`/services/${s.slug}`}
+                className="hv-reveal group flex flex-col rounded-[24px] border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] p-7 transition-transform hover:-translate-y-1 hover:shadow-ap-xl"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`grid h-11 w-11 place-items-center rounded-2xl ${
-                      p.featured ? "bg-white/10 text-gold" : "bg-[color:var(--hv-cream-2)] text-brand"
-                    }`}
-                  >
-                    <p.icon className="h-5 w-5" weight="duotone" />
-                  </span>
-                  {p.featured ? (
-                    <span className="rounded-full bg-brand px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
-                      Most popular
-                    </span>
-                  ) : (
-                    <span className={`text-xs font-semibold uppercase tracking-[0.14em] ${p.featured ? "text-white/60" : "text-[color:var(--hv-ink-soft)]"}`}>
-                      {p.audience}
-                    </span>
-                  )}
+                <div className="flex items-start justify-between gap-2">
+                  <SkillIconTile icon={s.icon} category={s.category} />
+                  <span className="rounded-full bg-muted px-2.5 py-1 text-sm font-bold tabular-nums text-ink">{s.price}</span>
                 </div>
-                <h3 className={`mt-6 font-display text-2xl ${p.featured ? "text-white" : "text-[color:var(--hv-ink)]"}`}>{p.name}</h3>
-                <p className="mt-2">
-                  <span className={`font-display text-5xl font-bold leading-none ${p.featured ? "text-white" : "text-[color:var(--hv-ink)]"}`}>{p.price}</span>
-                  <span className={`ml-1 text-sm ${p.featured ? "text-white/70" : "text-[color:var(--hv-ink-soft)]"}`}>{p.cadence}</span>
-                </p>
-                <p className={`mt-4 text-sm leading-relaxed ${p.featured ? "text-white/80" : "text-[color:var(--hv-ink-soft)]"}`}>{p.body}</p>
-                <ul className="mt-5 flex-1 space-y-2.5">
-                  {p.points.map((point) => (
-                    <li key={point} className={`flex items-start gap-2.5 text-sm ${p.featured ? "text-white/85" : "text-[color:var(--hv-ink)]"}`}>
-                      <CheckCircle className={`mt-0.5 h-4 w-4 shrink-0 ${p.featured ? "text-gold" : "text-success"}`} weight="fill" />
-                      <span>{point}</span>
-                    </li>
+                <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">{s.category}</p>
+                <h3 className="mt-1 font-display text-2xl text-[color:var(--hv-ink)]">{s.name}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[color:var(--hv-ink-soft)]">{s.tagline}</p>
+                <p className="mt-4 text-xs font-semibold uppercase tracking-[0.12em] text-[color:var(--hv-ink-soft)]">What you get</p>
+                <ul className="mt-1 flex-1 list-disc space-y-0.5 pl-5 text-sm text-[color:var(--hv-ink)]">
+                  {s.deliverables.slice(0, 3).map((d) => (
+                    <li key={d}>{d}</li>
                   ))}
                 </ul>
-                <Link
-                  href={p.href}
-                  className={`mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full text-sm font-semibold transition-colors ${
-                    p.featured
-                      ? "bg-white text-[color:var(--hv-ink)] hover:bg-white/90"
-                      : "border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] text-[color:var(--hv-ink)] hover:border-[color:var(--hv-ink)]"
-                  }`}
-                >
-                  {p.cta} <ArrowRight className="h-4 w-4" />
-                </Link>
-              </article>
+                <span className="mt-6 inline-flex items-center gap-2 border-t border-[color:var(--hv-line)] pt-4 text-xs font-bold text-brand">
+                  ~{s.minutes} min with the agent <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
             ))}
           </div>
           <p className="mt-6 text-center text-sm text-[color:var(--hv-ink-soft)]">
-            Running more than one artist? Label seats ({label}/mo per artist) are planned, not available to buy yet —{" "}
+            Free to start. All-Access ({allAccess}/mo) unlocks your whole agent team and Pro ({pro}/mo) adds 20x capacity. Label seats ({label}/mo per artist) are planned, not available to buy yet —{" "}
             <Link href="/solutions#enterprise" className="font-semibold text-brand hover:underline">
               join the enterprise list
             </Link>
@@ -281,9 +215,9 @@ export default function MarketingHome() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionIntro
             chip="The skills marketplace"
-            title={`${skillCount} skills,`}
-            accent="one grid."
-            body="Every skill is a real job: an EPK, a split sheet, a release plan, a booking pitch. Open a card for the full detail page — what you get, what it needs, and a portable SKILL.md download for Claude, ChatGPT, Cursor or Grok. Every skill is free for signed-in members."
+            title="Pick a skill."
+            accent="Get the job done."
+            body="An EPK, a split sheet, a release plan, a booking pitch: real deliverables Artie builds with you and saves to your Vault. Every skill is free for signed-in members, and each one comes with a portable SKILL.md you can take to Claude, ChatGPT, Cursor or Grok."
           />
           <div className="mt-12">
             <SkillShop skills={shopSkills} />
@@ -305,7 +239,7 @@ export default function MarketingHome() {
             <div>
               <SectionIntro
                 align="left"
-                chip="Simple signup"
+                chip="Getting started"
                 title="One email."
                 accent="One conversation."
                 body="No forms with forty fields. Sign up with your email and Artie onboards you in a short conversation — one question at a time, like a good first meeting."
