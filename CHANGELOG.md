@@ -2,6 +2,22 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-11-24 — Bios no longer copy sentence-initial capitals mid-sentence
+
+**What changed**
+- Source-bound artist bios lowercase the first word of a copied release
+  description when the artist's own text uses that word in lowercase
+  elsewhere. "Cedar Vale's Debut single is..." now reads "Cedar Vale's
+  debut single is...". Words the artist always capitalizes (proper nouns
+  like "Blue Hour session") keep their capital.
+
+**Why**
+The bio builder copies the artist's exact phrases to stay factual, but a
+word that was only capitalized because it started the artist's sentence
+read as a typo when the bio placed it mid-sentence.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/203
+
 ## 2026-11-23 — Errored chats keep the partial reply too
 
 **What changed**
