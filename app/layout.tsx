@@ -49,6 +49,13 @@ export default function RootLayout({
             gtag('config', 'G-GE8HM4V772');
           `}
         </Script>
+        {process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID ? (
+          <Script
+            id="hubspot-tracking"
+            strategy="afterInteractive"
+            src={`https://js.hs-scripts.com/${process.env.NEXT_PUBLIC_HUBSPOT_PORTAL_ID}.js`}
+          />
+        ) : null}
       </head>
       <body className="bg-bg font-sans text-ink antialiased">
         <a href="#main-content" className="skip-link">Skip to content</a>
