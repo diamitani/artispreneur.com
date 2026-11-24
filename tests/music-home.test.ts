@@ -20,7 +20,7 @@ test("music home keeps current pricing and catalog, rather than stale guide offe
   assert.ok(!page.includes("53,612")); // canonical directory import, not another hardcoded count
 });
 test("music home is marketing-only, keyboard accessible and motion considerate", () => {
-  assert.ok(page.includes('<TryArtie/>'));
+  assert.match(page, /<TryArtie\s*\/>/);
   assert.ok(page.includes('<details'));
   assert.ok(css.includes("prefers-reduced-motion"));
   assert.ok(css.includes(":focus-visible"));
