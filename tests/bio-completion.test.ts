@@ -15,6 +15,15 @@ test('copy-source boundary rejects invented values, accepts sparse input',()=>{
  assert.equal(buildSourceBoundBio({artistName:'Vale Circuit',releaseYear:'2026'},source).content,null);
  assert.ok(buildSourceBoundBio({artistName:'Vale Circuit'},source).content);
 });
+test('sentence-initial capitals from the source are lowercased mid-sentence',()=>{
+ const src='I am Cedar Vale. Debut single Lantern Room came out in 2024, and my debut show followed.';
+ const b=buildSourceBoundBio({artistName:'Cedar Vale',releaseTitle:'Lantern Room',releaseYear:'2024',releaseDescription:'Debut single'},src);
+ assert.ok(b.content);
+ assert.match(b.content,/Cedar Vale's debut single is "Lantern Room"/);
+ const proper=buildSourceBoundBio({artistName:'Cedar Vale',releaseTitle:'Lantern Room',releaseDescription:'Blue Hour session'},'Cedar Vale: Blue Hour session "Lantern Room" recorded live.');
+ assert.match(proper.content!,/Cedar Vale's Blue Hour session is "Lantern Room"/);
+});
+
 test('bio route uses compact tool and forces a visible conclusion',()=>{
  assert.equal(isBioCompletionRequest('Write my artist bio'),true);
  assert.equal(isBioCompletionRequest('Write my bio'),true);
