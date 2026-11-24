@@ -61,7 +61,7 @@ const PATRICK_DIAMITANI: SeedProfile = {
         title: "In The End",
         project: "12!30 — A Visual Album",
         credit: "Produced and written by Patrick Diamitani",
-        source: "Artist supplied catalog fact, sprint brief 2026-10-23",
+        source: "Supplied by the artist, October 2026",
       },
     ],
     epkSlug: "pat-dia",

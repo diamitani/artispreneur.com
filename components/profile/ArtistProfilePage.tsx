@@ -6,6 +6,7 @@ import {
   EnvelopeSimple,
   FileText,
   Globe,
+  LinkSimple,
   MapPin,
   MusicNotes,
   PencilSimple,
@@ -169,43 +170,55 @@ export default function ArtistProfilePage({
         </p>
       ) : null}
 
-      <header className="mt-6 flex flex-col items-center gap-6 border-b border-line pb-8 text-center sm:flex-row sm:items-end sm:text-left">
-        {view.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- artist supplied URL on any host, same pattern as ArtistListingProfile
-          <img src={view.imageUrl} alt={view.name} width={144} height={144} referrerPolicy="no-referrer" className="aspect-square h-36 w-36 shrink-0 rounded-full border-4 border-brand/70 object-cover shadow-ap" />
-        ) : (
-          <div className="flex aspect-square h-36 w-36 shrink-0 items-center justify-center rounded-full border-4 border-brand/70 bg-muted font-display text-5xl font-bold text-brand shadow-ap" aria-hidden="true">{initial}</div>
-        )}
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-            <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{view.name}</h1>
-            {view.status === "claimed" ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800"><CheckCircle className="h-4 w-4" weight="fill" /> Claimed</span>
+      <header className="mt-6 overflow-hidden rounded-ap border border-line bg-card shadow-ap">
+        <div className="relative h-32 bg-gradient-to-br from-brand-deep via-brand to-gold sm:h-44" aria-hidden="true">
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(255,255,255,0.35),transparent_45%),radial-gradient(circle_at_85%_80%,rgba(255,255,255,0.25),transparent_40%)]" />
+        </div>
+        <div className="px-5 pb-6 sm:px-8">
+          <div className="-mt-14 flex flex-col items-center gap-5 text-center sm:-mt-16 sm:flex-row sm:items-end sm:text-left">
+            {view.imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- artist supplied URL on any host, same pattern as ArtistListingProfile
+              <img src={view.imageUrl} alt={view.name} width={128} height={128} referrerPolicy="no-referrer" className="aspect-square h-28 w-28 shrink-0 rounded-full border-4 border-card bg-card object-cover shadow-ap sm:h-32 sm:w-32" />
             ) : (
-              <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-ink-soft">Not yet claimed</span>
+              <div className="flex aspect-square h-28 w-28 shrink-0 items-center justify-center rounded-full border-4 border-card bg-muted font-display text-5xl font-bold text-brand shadow-ap sm:h-32 sm:w-32" aria-hidden="true">{initial}</div>
             )}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start" aria-label="Artist type">
-            <span className="rounded-full border border-brand/40 bg-brand/5 px-2.5 py-1 text-xs font-semibold text-brand">{artistKindLabel(view.artistKind)}</span>
-            {view.musicSubtypes.map((subtype) => (
-              <span key={subtype} className="rounded-full border border-line bg-card px-2.5 py-1 text-xs font-semibold text-ink-soft">{musicSubtypeLabel(subtype)}</span>
-            ))}
-            {view.genre ? <span className="rounded-full border border-line bg-card px-2.5 py-1 text-xs font-semibold text-ink-soft">{view.genre}</span> : null}
-          </div>
-          {view.city ? (
-            <p className="mt-2 flex items-center justify-center gap-1 text-sm font-semibold text-ink-soft sm:justify-start"><MapPin className="h-4 w-4" /> {view.city}</p>
-          ) : null}
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
-            {view.websiteUrl ? (
-              <a href={view.websiteUrl} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-2 rounded-ap border border-line bg-card px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-brand">
-                <Globe className="h-4 w-4" /> Website
-              </a>
-            ) : null}
-            {isOwner ? (
-              <Link href="/app/workspace?tab=record#public-page" className="inline-flex items-center gap-2 rounded-ap border border-brand px-4 py-2.5 text-sm font-semibold text-brand transition hover:bg-brand/5">
-                <PencilSimple className="h-4 w-4" /> Edit profile
-              </Link>
-            ) : null}
+            <div className="min-w-0 flex-1 sm:pb-1">
+              <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+                <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{view.name}</h1>
+                {view.status === "claimed" ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800"><CheckCircle className="h-4 w-4" weight="fill" /> Claimed</span>
+                ) : (
+                  <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-ink-soft">Not yet claimed</span>
+                )}
+              </div>
+              <p className="mt-2 flex items-center justify-center gap-1.5 sm:justify-start">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/30 bg-brand/5 px-3 py-1 text-xs font-semibold text-brand">
+                  <LinkSimple className="h-3.5 w-3.5" /> artispreneur.com/@{view.slug}
+                </span>
+              </p>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start" aria-label="Artist type">
+                <span className="rounded-full border border-brand/40 bg-brand/5 px-2.5 py-1 text-xs font-semibold text-brand">{artistKindLabel(view.artistKind)}</span>
+                {view.musicSubtypes.map((subtype) => (
+                  <span key={subtype} className="rounded-full border border-line bg-card px-2.5 py-1 text-xs font-semibold text-ink-soft">{musicSubtypeLabel(subtype)}</span>
+                ))}
+                {view.genre ? <span className="rounded-full border border-line bg-card px-2.5 py-1 text-xs font-semibold text-ink-soft">{view.genre}</span> : null}
+              </div>
+              {view.city ? (
+                <p className="mt-2 flex items-center justify-center gap-1 text-sm font-semibold text-ink-soft sm:justify-start"><MapPin className="h-4 w-4" /> {view.city}</p>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-end sm:pb-1">
+              {view.websiteUrl ? (
+                <a href={view.websiteUrl} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-2 rounded-ap border border-line bg-card px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-brand">
+                  <Globe className="h-4 w-4" /> Website
+                </a>
+              ) : null}
+              {isOwner ? (
+                <Link href="/app/workspace?tab=record#public-page" className="inline-flex items-center gap-2 rounded-ap border border-brand px-4 py-2.5 text-sm font-semibold text-brand transition hover:bg-brand/5">
+                  <PencilSimple className="h-4 w-4" /> Edit profile
+                </Link>
+              ) : null}
+            </div>
           </div>
         </div>
       </header>
