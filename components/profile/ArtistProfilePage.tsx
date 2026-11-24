@@ -175,7 +175,7 @@ export default function ArtistProfilePage({
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(255,255,255,0.35),transparent_45%),radial-gradient(circle_at_85%_80%,rgba(255,255,255,0.25),transparent_40%)]" />
         </div>
         <div className="px-5 pb-6 sm:px-8">
-          <div className="-mt-14 flex flex-col items-center gap-5 text-center sm:-mt-16 sm:flex-row sm:items-end sm:text-left">
+          <div className="relative -mt-14 flex flex-col items-center gap-5 text-center sm:-mt-16 sm:flex-row sm:items-end sm:text-left">
             {view.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- artist supplied URL on any host, same pattern as ArtistListingProfile
               <img src={view.imageUrl} alt={view.name} width={128} height={128} referrerPolicy="no-referrer" className="aspect-square h-28 w-28 shrink-0 rounded-full border-4 border-card bg-card object-cover shadow-ap sm:h-32 sm:w-32" />
