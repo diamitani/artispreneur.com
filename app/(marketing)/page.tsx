@@ -61,7 +61,32 @@ export default function MarketingHome() {
     deliverableCount: s.deliverables.length,
   }));
 
-  const coreSkills = ["create-an-epk", "register-with-pro", "get-ein"].map((slug) => getSkill(slug)!);
+  const coreProducts = [
+    {
+      name: "EPK Builder",
+      pitch: "A press kit built for the person reading it — booker, press, brand or festival.",
+      includes: ["Bios in every length", "Focus track, links and photos", "One link a booker can trust"],
+      href: "/services/create-an-epk",
+      cta: "Build your EPK",
+      skill: getSkill("create-an-epk")!,
+    },
+    {
+      name: "Publishing",
+      pitch: "Register your songs and collect what they earn.",
+      includes: ["PRO registration (ASCAP, BMI, SESAC)", "Track registration", "Royalty tracker & unclaimed claims"],
+      href: "/services/register-with-pro",
+      cta: "Register your songs",
+      skill: getSkill("register-with-pro")!,
+    },
+    {
+      name: "Business Setup",
+      pitch: "Make the business official — tax ID, entity, banking.",
+      includes: ["EIN registration ($0 federal)", "LLC formation steps", "Business bank account checklist"],
+      href: "/services/get-ein",
+      cta: "Set up the business",
+      skill: getSkill("get-ein")!,
+    },
+  ];
 
   const faqs = [
     {
@@ -165,37 +190,35 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 3. Three core skills */}
+      {/* 3. Three core products */}
       <section id="pricing" className="scroll-mt-24 py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
             chip="Start here"
             title="Three jobs every"
             accent="artist needs done."
-            body="Your press kit, your publishing registrations, your federal tax ID. Each one is a real deliverable Artie builds with you and saves to your Vault — free to run as a member."
+            body="A press kit that gets you booked. Publishing that gets you paid. A business that's official. Each one is a real deliverable Artie builds with you and saves to your Vault — free to run as a member."
           />
           <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {coreSkills.map((s) => (
+            {coreProducts.map((p) => (
               <Link
-                key={s.slug}
-                href={`/services/${s.slug}`}
+                key={p.name}
+                href={p.href}
                 className="hv-reveal group flex flex-col rounded-[24px] border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] p-7 transition-transform hover:-translate-y-1 hover:shadow-ap-xl"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <SkillIconTile icon={s.icon} category={s.category} />
-                  <span className="rounded-full bg-muted px-2.5 py-1 text-sm font-bold tabular-nums text-ink">{s.price}</span>
+                  <SkillIconTile icon={p.skill.icon} category={p.skill.category} />
+                  <span className="rounded-full bg-muted px-2.5 py-1 text-sm font-bold tabular-nums text-ink">{p.skill.price}</span>
                 </div>
-                <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">{s.category}</p>
-                <h3 className="mt-1 font-display text-2xl text-[color:var(--hv-ink)]">{s.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[color:var(--hv-ink-soft)]">{s.tagline}</p>
-                <p className="mt-4 text-xs font-semibold uppercase tracking-[0.12em] text-[color:var(--hv-ink-soft)]">What you get</p>
-                <ul className="mt-1 flex-1 list-disc space-y-0.5 pl-5 text-sm text-[color:var(--hv-ink)]">
-                  {s.deliverables.slice(0, 3).map((d) => (
+                <h3 className="mt-5 font-display text-2xl text-[color:var(--hv-ink)]">{p.name}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[color:var(--hv-ink-soft)]">{p.pitch}</p>
+                <ul className="mt-4 flex-1 list-disc space-y-0.5 pl-5 text-sm text-[color:var(--hv-ink)]">
+                  {p.includes.map((d) => (
                     <li key={d}>{d}</li>
                   ))}
                 </ul>
                 <span className="mt-6 inline-flex items-center gap-2 border-t border-[color:var(--hv-line)] pt-4 text-xs font-bold text-brand">
-                  ~{s.minutes} min with the agent <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  {p.cta} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </Link>
             ))}
@@ -217,7 +240,7 @@ export default function MarketingHome() {
             chip="The skills marketplace"
             title="Pick a skill."
             accent="Get the job done."
-            body="An EPK, a split sheet, a release plan, a booking pitch: real deliverables Artie builds with you and saves to your Vault. Every skill is free for signed-in members, and each one comes with a portable SKILL.md you can take to Claude, ChatGPT, Cursor or Grok."
+            body="Contracts, catalog, business plan, outreach, booking and more. Real deliverables Artie builds with you and saves to your Vault. Every skill is free for signed-in members, and each one comes with a portable SKILL.md you can take to Claude, ChatGPT, Cursor or Grok."
           />
           <div className="mt-12">
             <SkillShop skills={shopSkills} />
