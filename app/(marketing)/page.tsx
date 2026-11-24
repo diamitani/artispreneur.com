@@ -95,7 +95,7 @@ export default function MarketingHome() {
     },
     {
       q: `Why pay ${allAccess}/mo when I already have ChatGPT?`,
-      a: `Generic chat threads forget your songs, can invent venues, and can't validate 100.00% split pools or act in your Gmail and Drive behind approval gates. Artispreneur keeps one permanent artist record and runs ${skillCount} specialized music business skills. You can also use Artispreneur inside ChatGPT and Claude for free.`,
+      a: `Generic chat threads forget your songs, can invent venues, and can't validate 100.00% split pools or act in your Gmail and Drive behind approval gates. Artispreneur keeps one permanent artist record and runs ${skillCount} specialized music business playbooks. You can also use Artispreneur inside ChatGPT and Claude for free.`,
     },
     {
       q: "Does Artie send emails or post to my accounts automatically?",
