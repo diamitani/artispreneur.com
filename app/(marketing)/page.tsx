@@ -103,7 +103,7 @@ export default function MarketingHome() {
     },
     {
       q: "Can I start for free and cancel anytime?",
-      a: `Yes. Creating your artist record, running the business registration wizard, and previewing skills costs $0. All-Access is ${allAccess}/mo and Pro is ${pro}/mo, billed through Stripe and cancelable anytime.`,
+      a: `Yes. Creating your artist record, running the business registration wizard, and previewing playbooks costs $0. All-Access is ${allAccess}/mo and Pro is ${pro}/mo, billed through Stripe and cancelable anytime.`,
     },
   ];
 
@@ -124,7 +124,7 @@ export default function MarketingHome() {
           <div className="mx-auto max-w-3xl text-center">
             <Link href="/services" className="hv-chip transition-colors hover:text-[color:var(--hv-ink)]">
               <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">New</span>
-              Artist development &amp; {skillCount} music business skills
+              Artist development &amp; {skillCount} music business playbooks
               <ArrowRight className="h-3.5 w-3.5 text-brand" />
             </Link>
 
@@ -237,10 +237,10 @@ export default function MarketingHome() {
       <section id="marketplace" className="scroll-mt-24 border-t border-[color:var(--hv-line)] bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionIntro
-            chip="The skills marketplace"
-            title="Pick a skill."
+            chip="The marketplace"
+            title="Pick a playbook."
             accent="Get the job done."
-            body="Contracts, catalog, business plan, outreach, booking and more. Real deliverables Artie builds with you and saves to your Vault. Every skill is free for signed-in members, and each one comes with a portable SKILL.md you can take to Claude, ChatGPT, Cursor or Grok."
+            body="Contracts, catalog, business plan, outreach, booking and more. Real deliverables Artie builds with you and saves to your Vault. Every playbook is free for signed-in members, and each one comes with a portable SKILL.md you can take to Claude, ChatGPT, Cursor or Grok."
           />
           <div className="mt-12">
             <SkillShop skills={shopSkills} />
@@ -376,7 +376,7 @@ export default function MarketingHome() {
               href="/services"
               className="inline-flex h-12 items-center gap-2 rounded-full bg-white/85 px-7 text-sm font-semibold text-[color:var(--hv-ink)] transition-colors hover:bg-white"
             >
-              Browse the skills marketplace
+              Browse the marketplace
             </Link>
           </div>
         </div>
