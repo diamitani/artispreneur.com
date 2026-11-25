@@ -3,7 +3,7 @@
 import type { FeedbackAdapter } from "@assistant-ui/react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CaretDown, Check, ClockCounterClockwise, FolderOpen, PencilSimple, Plus, Trash, X } from "@phosphor-icons/react";
+import { Briefcase, CaretDown, Check, ClockCounterClockwise, Compass, FolderOpen, GearSix, House, PencilSimple, Plus, Robot, Storefront, Trash, X } from "@phosphor-icons/react";
 import AgentChat from "./AgentChat";
 import SavedConversationDrafts, { type SavedConversationDraft } from "./SavedConversationDrafts";
 import UsageMeter from "./UsageMeter";
@@ -39,6 +39,16 @@ function setUrlChat(id: string | null) {
   else url.searchParams.delete("c");
   window.history.replaceState(window.history.state, "", url.pathname + url.search);
 }
+
+/** The workspace's page links, mirrored in the chat sidebar so chat is never a dead end. */
+const CHAT_PAGE_LINKS = [
+  { href: "/app/home", label: "Home", icon: House },
+  { href: "/app/vault", label: "The Artist Vault", icon: Briefcase },
+  { href: "/app/shop/directory", label: "Directory", icon: Compass },
+  { href: "/app/shop", label: "The Artist Shop", icon: Storefront },
+  { href: "/app/desks", label: "Your AI team", icon: Robot },
+  { href: "/app/settings", label: "Settings", icon: GearSix },
+] as const;
 
 /**
  * Ask Artie: the chat plus its saved history. Chats save to the artist's
@@ -282,6 +292,22 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
             <FolderOpen className="h-3.5 w-3.5" aria-hidden /> Projects workspace
           </Link>
         </div>
+        <nav aria-label="Workspace pages" className="border-b border-line px-2 py-2">
+          <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Pages</p>
+          <ul className="space-y-0.5">
+            {CHAT_PAGE_LINKS.map((page) => (
+              <li key={page.href}>
+                <Link
+                  href={page.href}
+                  className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] text-ink-soft transition hover:bg-muted hover:text-ink"
+                >
+                  <page.icon className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden />
+                  {page.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <div className="min-h-0 flex-1 overflow-y-auto p-1" role="list" aria-label="Saved chats">
           {history.status === "ready" ? (
             chats.length === 0 ? (
