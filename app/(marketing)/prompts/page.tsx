@@ -24,7 +24,7 @@ export default function PromptsPage() {
             {PROMPT_COUNT} prompts across {categories.length} categories, written for independent artists. Run one with
             Artie and it fills in your details from your artist profile, or copy it into any AI tool. Need the finished
             deliverable, saved to your workspace? Use one of our{" "}
-            <Link href="/services" className="font-semibold text-brand hover:underline">{MARKETPLACE_SKILL_COUNT} skills</Link>.
+            <Link href="/services" className="font-semibold text-brand hover:underline">{MARKETPLACE_SKILL_COUNT} playbooks</Link>.
           </p>
         </div>
         <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">

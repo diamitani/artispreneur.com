@@ -8,7 +8,7 @@ import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 
 export const metadata: Metadata = {
   title: "Create your free workspace",
-  description: `Set up your Artispreneur Workspace: 48+ music business skills, contracts, EPKs, and ${DIRECTORY_TOTAL_LABEL} industry contacts.`,
+  description: `Set up your Artispreneur Workspace: 48+ music business playbooks, contracts, EPKs, and ${DIRECTORY_TOTAL_LABEL} industry contacts.`,
 };
 
 export default function SignupPage() {
@@ -20,14 +20,14 @@ export default function SignupPage() {
             Free Artist ID · No Card Needed
           </span>
           <h1 className="mt-4 font-display text-3xl font-bold leading-tight text-ink sm:text-5xl">
-            Save your roadmap and run your first skill free.
+            Save your roadmap and run your first playbook free.
           </h1>
           <p className="mt-3 text-base leading-relaxed text-ink-soft">
             Everything you build saves privately to your Artist Vault so you never type your bio, splits, or release details twice.
           </p>
           <ul className="mt-6 space-y-3 text-sm text-ink">
             {[
-              "48+ music business skills ready in your workspace",
+              "48+ music business playbooks ready in your workspace",
               "Pre-filled split sheets, beat leases & contracts",
               "Business formation wizard (EIN, LLC, PRO)",
               `Searchable ${DIRECTORY_TOTAL_LABEL}-contact industry directory`,
