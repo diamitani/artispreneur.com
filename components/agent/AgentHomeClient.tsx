@@ -68,14 +68,14 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   const [modelId, setModelId] = useState("auto");
   const modelRef = useRef("auto");
   modelRef.current = modelId;
-  const [modelOptions, setModelOptions] = useState<{ id: string; label: string; available: boolean }[]>([{ id: "auto", label: "Auto (current route)", available: true }]);
+  const [modelOptions, setModelOptions] = useState<{ id: string; label: string; available: boolean }[]>([{ id: "auto", label: "Auto (recommended)", available: true }]);
   const [modelNote, setModelNote] = useState("Loading model options...");
   const [creditLabel, setCreditLabel] = useState("Loading credits...");
   const refreshCredits = useCallback(async () => {
     try {
       const res = await fetch("/api/credits", { cache: "no-store" });
       const data = await res.json();
-      setCreditLabel(!res.ok ? "Credit balance unavailable" : !data.enabled ? "Credit purchases not enabled" : data.wallet ? `${data.wallet.total.toLocaleString()} credits` : "Credit balance unavailable");
+      setCreditLabel(!res.ok ? "Credit balance unavailable" : !data.enabled ? "Credits not enabled yet" : data.wallet ? `${data.wallet.total.toLocaleString()} credits` : "Credit balance unavailable");
     } catch { setCreditLabel("Credit balance unavailable"); }
   }, []);
   useEffect(() => {
@@ -83,8 +83,8 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
     void fetch("/api/chat/models", { cache: "no-store" }).then(async (res) => {
       const data = await res.json();
       if (res.ok) { setModelOptions(data.models); setModelNote(data.note); }
-      else setModelNote(data.error || "Model options unavailable. Auto keeps your current route.");
-    }).catch(() => setModelNote("Model options unavailable. Auto keeps your current route."));
+      else setModelNote(data.error || "Model list unavailable right now. Auto still picks a working model for you.");
+    }).catch(() => setModelNote("Model list unavailable right now. Auto still picks a working model for you."));
   }, [refreshCredits]);
 
 
