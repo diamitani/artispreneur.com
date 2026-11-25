@@ -39,6 +39,9 @@ export function AppShell({
   const active = activeId ? getSection(activeId) : null;
   // Full-height tools (Artie chat, a desk workspace) own the whole viewport.
   const immersive = pathname === "/app" || /^\/app\/desks\/[^/]+$/.test(pathname);
+  // One sidebar rule: on Ask Artie the chat sidebar IS the rail (chats + page
+  // links), so the standard rail stays out of the way. No double nav.
+  const chatRoute = pathname === "/app";
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -60,9 +63,11 @@ export function AppShell({
   return (
     <div className="min-h-screen bg-muted text-ink">
       {/* ---------------- Desktop rail ---------------- */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-line bg-card lg:flex" aria-label="Workspace">
-        <SidebarBody pathname={pathname} activeId={activeId} tab={tab} email={email} planLabel={planLabel} onSearch={openPalette} />
-      </aside>
+      {!chatRoute ? (
+        <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-line bg-card lg:flex" aria-label="Workspace">
+          <SidebarBody pathname={pathname} activeId={activeId} tab={tab} email={email} planLabel={planLabel} onSearch={openPalette} />
+        </aside>
+      ) : null}
 
       {/* ---------------- Mobile drawer ---------------- */}
       {drawerOpen && (
@@ -82,7 +87,7 @@ export function AppShell({
         </div>
       )}
 
-      <div className="lg:pl-64">
+      <div className={chatRoute ? "" : "lg:pl-64"}>
         {/* ---------------- Top bar ---------------- */}
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-[rgba(255,255,255,0.92)] px-4 backdrop-blur sm:px-6">
           <button

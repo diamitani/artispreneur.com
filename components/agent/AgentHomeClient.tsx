@@ -4,6 +4,7 @@ import type { FeedbackAdapter } from "@assistant-ui/react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Briefcase, CaretDown, Check, ClockCounterClockwise, Compass, FolderOpen, GearSix, House, PencilSimple, Plus, Robot, Storefront, Trash, X } from "@phosphor-icons/react";
+import { BrandLockup } from "@/components/ui/primitives";
 import AgentChat from "./AgentChat";
 import SavedConversationDrafts, { type SavedConversationDraft } from "./SavedConversationDrafts";
 import UsageMeter from "./UsageMeter";
@@ -272,7 +273,10 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   return (
     <div className="flex h-full min-h-0">
       {/* Desktop thread sidebar: every saved chat one tap away, plus the projects workspace. Mobile keeps the history dropdown in the header. */}
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-card lg:flex xl:w-64">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-card lg:flex">
+        <div className="flex h-14 items-center border-b border-line px-4">
+          <BrandLockup href="/app/home" size={30} />
+        </div>
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <span className="text-sm font-semibold text-ink">Chats</span>
           {history.status === "ready" ? <span className="text-xs text-ink-faint">{chats.length} saved</span> : null}
