@@ -438,7 +438,7 @@ const ArtispreneurThread: FC<{ className?: string; options?: ThreadOptions }> = 
           <Composer placeholder={options.placeholder} />
           {options.composerNote}
           <p className="mt-2 text-center text-[11px] text-ink-faint">
-            The agent can make mistakes. Use 👍 or 👎 to improve V2. Business filings are always reviewed and submitted by you.
+            Artie can make mistakes. 👍 or 👎 teach it your taste. Business filings are always reviewed and submitted by you.
           </p>
         </div>
       </div>

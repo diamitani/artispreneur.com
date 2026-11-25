@@ -124,7 +124,7 @@ export function AppShell({
           </div>
         </header>
 
-        {active && <NavigationLinks links={sectionLinks(activeId)} pathname={pathname} tab={tab} label={`${active.label} pages`} />}
+        {active && !chatRoute && <NavigationLinks links={sectionLinks(activeId)} pathname={pathname} tab={tab} label={`${active.label} pages`} />}
         {pathname.startsWith("/app/settings") && <NavigationLinks links={SETTINGS_LINKS} pathname={pathname} tab={tab} label="Settings pages" />}
         {catalogArea && <NavigationLinks links={CATALOG_LINKS} pathname={pathname} tab={tab} label="Catalog pages" compact />}
 
