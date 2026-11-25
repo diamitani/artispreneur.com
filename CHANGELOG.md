@@ -2,6 +2,26 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-11-25 — Chat can no longer show raw tool syntax instead of an answer
+
+**What changed**
+- When a model writes a tool call as plain text instead of running it
+  (`<tool_call>{...}</tool_call>`, `<|python_tag|>`, `to=functions.*`, or a
+  bare JSON blob with tool-call keys), that syntax is now stripped from the
+  live stream and from the saved reply. The artist sees only the answer.
+- A reply that was nothing but leaked syntax counts as unanswered: the
+  message is refunded and the honest "stopped without a final answer"
+  notice is saved instead of a garbage turn.
+- Code examples and ordinary JSON in replies are untouched.
+
+**Why**
+A production EIN run (QA ledger, Nov 20) answered with raw tool-call
+syntax instead of the checklist, and the broken turn was saved to the
+conversation. Free-pool models do this occasionally; now the leak never
+reaches the artist and a fully leaked reply is refunded.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/218
+
 ## 2026-11-24 — Bios no longer copy sentence-initial capitals mid-sentence
 
 **What changed**
