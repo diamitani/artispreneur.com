@@ -227,9 +227,9 @@ export default function ThreadsClient({
   const handleNewThread = () => {
     if (!projects || projects.length === 0) {
       // No silent no-op: a chat needs a project, and projects are named
-      // by the artist on /app/projects (auto-creating an unrenamable
+      // by the artist on /app/threads/projects (auto-creating an unrenamable
       // project here would invent data). Route to the real flow.
-      router.push("/app/projects");
+      router.push("/app/threads/projects");
       return;
     }
     const target =
@@ -466,7 +466,7 @@ export default function ThreadsClient({
           </span>
           <span className="text-ink-faint">Saved to your account</span>
           <Link
-            href="/app/projects"
+            href="/app/threads/projects"
             className="font-medium text-brand hover:underline"
           >
             All projects
@@ -615,7 +615,7 @@ export default function ThreadsClient({
                 stopped.
               </p>
               <Link
-                href="/app/projects"
+                href="/app/threads/projects"
                 className="mt-5 rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep"
               >
                 Create a project

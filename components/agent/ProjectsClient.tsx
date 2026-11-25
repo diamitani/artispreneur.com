@@ -108,7 +108,7 @@ export default function ProjectsClient() {
               key={p.id}
               className="group relative flex flex-col rounded-ap border border-line bg-elevated p-5 shadow-ap transition hover:border-brand/50"
             >
-              <Link href={`/app/projects/${p.id}`} className="flex flex-1 flex-col">
+              <Link href={`/app/threads/projects/${p.id}`} className="flex flex-1 flex-col">
                 <h2 className="font-display text-xl group-hover:text-brand">{p.name}</h2>
                 {p.description && (
                   <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{p.description}</p>

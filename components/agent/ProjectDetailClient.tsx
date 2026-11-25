@@ -137,7 +137,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
         <h1 className="font-display text-3xl">Could not load this project</h1>
         <p className="mt-2 text-sm text-ink-soft">Check your connection and try again in a moment.</p>
         <Link
-          href="/app/projects"
+          href="/app/threads/projects"
           className="mt-6 inline-block rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep hover:text-white"
         >
           Back to projects
@@ -162,7 +162,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
           It may have been deleted, or it belongs to a different account.
         </p>
         <Link
-          href="/app/projects"
+          href="/app/threads/projects"
           className="mt-6 inline-block rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep hover:text-white"
         >
           Back to projects
@@ -188,7 +188,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
         )}
       >
         <div className="border-b border-line p-4">
-          <Link href="/app/projects" className="text-xs text-ink-faint transition hover:text-brand">
+          <Link href="/app/threads/projects" className="text-xs text-ink-faint transition hover:text-brand">
             ← All projects
           </Link>
           <h1 className="mt-1 truncate font-display text-xl">{project.name}</h1>
