@@ -127,7 +127,7 @@ export default function ArtistShop() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8" aria-label="All skills">
+      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8" aria-label="All playbooks">
         <SkillShop skills={shop} />
       </section>
 

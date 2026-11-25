@@ -125,11 +125,11 @@ export function InlinePricingSection({
               <span className="text-lg font-medium text-ink-soft"> / month</span>
             </p>
             <p className="mt-3 text-sm text-ink-soft">
-              Unlock all {skillCount} music business skills, 7 AI specialist teams, and industry directory contact exports.
+              Unlock all {skillCount} music business playbooks, 7 AI specialist teams, and industry directory contact exports.
             </p>
             <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
               {[
-                `All ${skillCount} music business skills + personalized workflow guidance`,
+                `All ${skillCount} music business playbooks + personalized workflow guidance`,
                 `${directoryLabel} industry contacts + CSV export`,
                 `All ${courseCount} Academy courses + 30 pre-filled contracts`,
                 "Gmail, Drive & Calendar with your approval",
@@ -218,7 +218,7 @@ export function InlinePricingSection({
             <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
               {[
                 "Artist profiles and team planning tools",
-                "Custom agency music business skills across your roster",
+                "Custom agency music business playbooks across your roster",
                 "Manager role governance & team seats",
                 "Background work with approval before sharing",
               ].map((item) => (

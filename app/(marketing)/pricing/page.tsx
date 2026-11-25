@@ -28,7 +28,7 @@ export const metadata = {
 function allAccessIncludes(courseCount: number) {
   return [
     "All 7 team agents: Home Base, Business, Press, Release, Booking, Outreach and Content",
-    "Every Artist Shop skill free for members, plus 5x token capacity",
+    "Every Artist Shop playbook free for members, plus 5x token capacity",
     `${DIRECTORY_TOTAL_LABEL}-contact industry directory with CSV export`,
     `Full Academy (${courseCount} courses), 30 contracts, PRO setup, and EPK builder`,
     "Connected apps with approval before sharing",
