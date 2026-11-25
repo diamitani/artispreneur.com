@@ -36,8 +36,7 @@ async function context() {
   return { user, sb: createServiceClient() };
 }
 
-function dbProblem(err: { code?: string; message?: string } | null): NextResponse | null {
-  if (!err) return null;
+function dbProblem(err: { code?: string; message?: string }): NextResponse {
   const msg = err.message ?? "";
   if (err.code === "42P01" || err.code === "PGRST205" || /relation .* does not exist|could not find the table/i.test(msg)) {
     return NextResponse.json({ error: "Projects aren't set up yet. Try again in a moment.", setup_required: true }, { status: 503 });
