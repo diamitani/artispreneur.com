@@ -4,10 +4,10 @@ import Link from "next/link";
 import { Plus, X } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import {
-  createProject,
-  loadProjects,
-  saveProjects,
-  seedProjects,
+  STARTER_IDEAS,
+  createProjectApi,
+  deleteProjectApi,
+  fetchProjects,
   type AgentProject,
 } from "@/lib/agent/projects";
 
@@ -25,36 +25,58 @@ function timeAgo(iso: string): string {
 
 export default function ProjectsClient() {
   const [projects, setProjects] = useState<AgentProject[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    let list = loadProjects();
-    if (list.length === 0) {
-      list = seedProjects();
-      saveProjects(list);
-    }
-    setProjects(list);
+    let cancelled = false;
+    (async () => {
+      try {
+        // fetchProjects first moves any browser-saved projects onto the
+        // account, once.
+        const list = await fetchProjects();
+        if (!cancelled) setProjects(list);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Could not load your projects.");
+          setProjects([]);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const persist = (list: AgentProject[]) => {
-    setProjects(list);
-    saveProjects(list);
+  const handleCreate = async (projectName: string, projectDescription: string) => {
+    if (!projectName.trim() || busy) return;
+    setBusy(true);
+    try {
+      const created = await createProjectApi(projectName.trim(), projectDescription.trim());
+      setProjects((prev) => [created, ...(prev ?? [])]);
+      setName("");
+      setDescription("");
+      setCreating(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create the project.");
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const handleCreate = () => {
-    if (!name.trim()) return;
-    const next = [...(projects ?? []), createProject(name.trim(), description.trim())];
-    persist(next);
-    setName("");
-    setDescription("");
-    setCreating(false);
-  };
-
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     if (!window.confirm("Delete this project and all its chats?")) return;
-    persist((projects ?? []).filter((p) => p.id !== id));
+    const prev = projects ?? [];
+    setProjects(prev.filter((p) => p.id !== id));
+    try {
+      await deleteProjectApi(id);
+    } catch (err) {
+      setProjects(prev);
+      setError(err instanceof Error ? err.message : "Could not delete the project.");
+    }
   };
 
   return (
@@ -63,9 +85,15 @@ export default function ProjectsClient() {
         <h1 className="font-display text-3xl sm:text-4xl">Projects</h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-soft">
           Group agent chats around one body of work: an EP rollout, a tour, a press campaign.
-          Projects are saved in this browser.
+          Projects are saved to your account, so they follow you between phone and laptop.
         </p>
       </header>
+
+      {error && (
+        <div className="mb-6 rounded-ap border border-brand/40 bg-brand/10 px-4 py-3 text-sm text-ink">
+          {error}
+        </div>
+      )}
 
       {projects === null ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -104,6 +132,22 @@ export default function ProjectsClient() {
             </div>
           ))}
 
+          {/* Starter ideas when the artist has no projects yet */}
+          {projects.length === 0 &&
+            STARTER_IDEAS.map((idea) => (
+              <button
+                key={idea.name}
+                type="button"
+                disabled={busy}
+                onClick={() => handleCreate(idea.name, idea.description)}
+                className="flex flex-col rounded-ap border border-dashed border-line bg-transparent p-5 text-left transition hover:border-brand/50"
+              >
+                <span className="font-display text-xl text-ink-soft">{idea.name}</span>
+                <span className="mt-1 line-clamp-2 text-sm text-ink-faint">{idea.description}</span>
+                <span className="mt-auto pt-4 text-xs font-semibold text-brand">Start this project</span>
+              </button>
+            ))}
+
           {/* New project card */}
           <div className="flex flex-col rounded-ap border border-dashed border-line bg-transparent p-5">
             {creating ? (
@@ -119,14 +163,14 @@ export default function ProjectsClient() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="What is this project about? (optional)"
-                  onKeyDown={(e) => e.key === "Enter" && handleCreate()}
+                  onKeyDown={(e) => e.key === "Enter" && handleCreate(name, description)}
                   className="rounded-ap border border-line bg-elevated px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-brand/60 focus:outline-none"
                 />
                 <div className="mt-1 flex gap-2">
                   <button
                     type="button"
-                    onClick={handleCreate}
-                    disabled={!name.trim()}
+                    onClick={() => handleCreate(name, description)}
+                    disabled={!name.trim() || busy}
                     className="rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-deep hover:text-white disabled:opacity-40"
                   >
                     Create
