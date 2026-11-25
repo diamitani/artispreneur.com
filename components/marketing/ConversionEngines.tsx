@@ -243,7 +243,7 @@ export function RoyaltyAndReadinessAudit() {
                 Fix my gaps free in Workspace <ArrowRight className="h-4 w-4" />
               </Link>
               <p className="text-center text-xs text-ink-faint">
-                Free account saves your checklist and unlocks 48+ music business skills.
+                Free account saves your checklist and unlocks 48+ music business playbooks.
               </p>
             </div>
           </div>
@@ -314,7 +314,7 @@ export function InteractiveDeliverableLab({ skills }: { skills: PreviewSkillItem
             Test the tools before you create an account.
           </h2>
           <p className="mt-4 text-base text-ink-soft sm:text-lg">
-            Verify split math, preview EPK formats, and inspect real music business skills right here.
+            Verify split math, preview EPK formats, and inspect real music business playbooks right here.
           </p>
         </div>
 
@@ -324,7 +324,7 @@ export function InteractiveDeliverableLab({ skills }: { skills: PreviewSkillItem
             [
               { id: "splits", label: "100% Split Sheet Math", icon: Disc },
               { id: "epk", label: "EPK Variant Switcher", icon: FileText },
-              { id: "skills", label: `Explore ${skills.length} Music Business Skills`, icon: Lightning },
+              { id: "skills", label: `Explore ${skills.length} Music Business Playbooks`, icon: Lightning },
             ] as const
           ).map((tab) => (
             <button
@@ -550,7 +550,7 @@ const LANDING_FAQS = [
   },
   {
     q: "Why should I pay $20/mo when I already have ChatGPT?",
-    a: "Generic chat threads forget your songs, invent fake venues, and cannot validate 100.00% dual-pool splits or connect to your Gmail and Google Drive with human approval gates. Artispreneur keeps one permanent artist record and runs 48+ specialized music skills.",
+    a: "Generic chat threads forget your songs, invent fake venues, and cannot validate 100.00% dual-pool splits or connect to your Gmail and Google Drive with human approval gates. Artispreneur keeps one permanent artist record and runs 48+ specialized music business playbooks.",
   },
   {
     q: "Does Artie send emails or post to my accounts automatically?",
@@ -562,7 +562,7 @@ const LANDING_FAQS = [
   },
   {
     q: "Can I start for free and cancel anytime?",
-    a: "Yes. Creating your artist record, running the business registration wizard, and previewing skills costs $0. Paid plans are billed via Stripe and can be canceled anytime.",
+    a: "Yes. Creating your artist record, running the business registration wizard, and previewing playbooks costs $0. Paid plans are billed via Stripe and can be canceled anytime.",
   },
 ];
 
@@ -636,7 +636,7 @@ export function StickyConversionBar() {
             <Sparkle className="h-3.5 w-3.5" weight="fill" />
           </span>
           <p className="text-xs font-semibold text-ink sm:text-sm">
-            48+ music business skills &amp; private Artist Vault
+            48+ music business playbooks &amp; private Artist Vault
           </p>
         </div>
         <div className="flex items-center gap-2">

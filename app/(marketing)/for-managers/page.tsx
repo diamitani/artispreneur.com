@@ -17,7 +17,7 @@ const POINTS = [
     body: "Each artist account holds its own profile and saved work. Multi-artist manager access is still developing; do not combine private artist records in one account.",
   },
   {
-    title: "48+ music business skills & custom playbooks",
+    title: "48+ music business playbooks, custom-fit to your roster",
     body: "Prepare press kits, split sheets, outreach pitches, registration checklists and budgets for an artist using their own account and facts.",
   },
   {

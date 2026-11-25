@@ -59,7 +59,7 @@ export default function AboutPage() {
 
           <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {[
-              { value: `${skillCount}+`, label: "music business skills" },
+              { value: `${skillCount}+`, label: "music business playbooks" },
               { value: `${courseCount}`, label: "Academy courses" },
               { value: `${CONTRACT_COUNT}`, label: "Music contract templates" },
               { value: DIRECTORY_TOTAL_LABEL, label: "Industry directory entries" },
