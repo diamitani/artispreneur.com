@@ -351,6 +351,7 @@ export async function POST(req: NextRequest) {
         },
       });
       return trialResult.toUIMessageStreamResponse({
+        sendReasoning: true,
         onError: (error) => {
           console.error("anon trial stream error", error);
           return "The free trial model hit an error. Try again in a moment.";
@@ -988,7 +989,7 @@ The requested single-document skill has a real saved item receipt. Reply briefly
           },
           streamOnce,
         );
-    return createUIMessageStreamResponse({ headers: convHeaders, stream: result.toUIMessageStream({ onError: error => {
+    return createUIMessageStreamResponse({ headers: convHeaders, stream: result.toUIMessageStream({ sendReasoning: true, onError: error => {
       streamFailed = true;
       streamBudget.cancel();
       // Best effort: settle whatever already ran. settle() is idempotent with onEnd.
