@@ -36,7 +36,7 @@ export const PLATFORM_DOORS = [
   { title: "Music catalog", body: "Keep songs, metadata and ownership details connected.", href: "/catalog", label: "Explore your catalog" },
   { title: "Contracts", body: "Understand the terms. Prepare the paperwork.", href: "/contracts", label: "Explore contracts" },
   { title: "Industry directory", body: "Find people and places for your next release.", href: "/directory", label: "Find contacts" },
-  { title: "Artist Shop", body: "Run a tool, build your team, or take a playbook with you.", href: "/services", label: "Find your next tool" },
+  { title: "Artist Shop", body: "Run a playbook, build your team, or take one with you.", href: "/services", label: "Find your next tool" },
   { title: "Academy", body: "Learn the business, then take the next step.", href: "/academy", label: "Browse courses" },
   { title: "Marketplace", body: "Find music pros for the work you want a person to handle.", href: "/marketplace", label: "Explore the marketplace" },
   { title: "Playbuild", body: "Browse Spotify playlist links, free and without a signup gate.", href: "/playbuild", label: "Explore playlists" },
