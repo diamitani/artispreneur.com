@@ -1,8 +1,9 @@
 "use client";
 
 import type { FeedbackAdapter } from "@assistant-ui/react";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CaretDown, Check, ClockCounterClockwise, PencilSimple, Plus, Trash, X } from "@phosphor-icons/react";
+import { CaretDown, Check, ClockCounterClockwise, FolderOpen, PencilSimple, Plus, Trash, X } from "@phosphor-icons/react";
 import AgentChat from "./AgentChat";
 import SavedConversationDrafts, { type SavedConversationDraft } from "./SavedConversationDrafts";
 import UsageMeter from "./UsageMeter";
@@ -207,11 +208,96 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
     },
   }), []);
 
+  /** One chat list, shared by the desktop sidebar and the mobile dropdown. */
+  const renderChatList = () =>
+    chats.map((c) => (
+      <div key={c.id} role="listitem" className="group flex items-center rounded-lg hover:bg-muted">
+        {renaming?.id === c.id ? (
+          <form
+            className="flex min-w-0 flex-1 items-center gap-1 px-2 py-1.5"
+            onSubmit={(e) => { e.preventDefault(); void rename(); }}
+          >
+            <input
+              autoFocus
+              value={renaming.title}
+              maxLength={80}
+              onChange={(e) => setRenaming({ id: c.id, title: e.target.value })}
+              onKeyDown={(e) => { if (e.key === "Escape") setRenaming(null); }}
+              aria-label="Chat name"
+              className="min-w-0 flex-1 rounded-md border border-line bg-bg px-2 py-1 text-sm text-ink outline-none focus:border-brand"
+            />
+            <button type="submit" aria-label="Save name" title="Save name" className="rounded p-1.5 text-ink-soft hover:text-ink">
+              <Check className="h-3.5 w-3.5" />
+            </button>
+            <button type="button" onClick={() => setRenaming(null)} aria-label="Cancel rename" title="Cancel" className="rounded p-1.5 text-ink-faint hover:text-ink">
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </form>
+        ) : (
+          <>
+            <button type="button" onClick={() => deskId && open(c.id, deskId)} className="min-w-0 flex-1 px-3 py-2 text-left">
+              <span className={cn("block truncate text-sm", c.id === session.conversationId ? "font-semibold text-brand" : "text-ink")}>
+                {c.title}
+              </span>
+              <span className="block text-[11px] text-ink-faint">
+                {c.message_count} messages · {timeAgo(c.updated_at)}
+              </span>
+            </button>
+            <div className="mr-1 flex shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
+              <button type="button" onClick={() => setRenaming({ id: c.id, title: c.title })} aria-label={`Rename ${c.title}`} title="Rename" className="rounded p-1.5 text-ink-faint transition hover:text-ink">
+                <PencilSimple className="h-3.5 w-3.5" />
+              </button>
+              <button type="button" onClick={() => remove(c)} aria-label={`Delete ${c.title}`} title="Delete" className="rounded p-1.5 text-ink-faint transition hover:text-red-600">
+                <Trash className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    ));
+
   const active = chats.find((c) => c.id === session.conversationId);
   const waiting = opening || (Boolean(conversationId) && history.status === "loading");
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0">
+      {/* Desktop thread sidebar: every saved chat one tap away, plus the projects workspace. Mobile keeps the history dropdown in the header. */}
+      <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-card lg:flex xl:w-64">
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
+          <span className="text-sm font-semibold text-ink">Chats</span>
+          {history.status === "ready" ? <span className="text-xs text-ink-faint">{chats.length} saved</span> : null}
+        </div>
+        <div className="space-y-2 border-b border-line p-3">
+          <button
+            type="button"
+            onClick={() => startNew()}
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden /> New chat
+          </button>
+          <Link
+            href="/app/threads"
+            className="flex w-full items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-ink-soft transition hover:bg-muted hover:text-ink"
+          >
+            <FolderOpen className="h-3.5 w-3.5" aria-hidden /> Projects workspace
+          </Link>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-1" role="list" aria-label="Saved chats">
+          {history.status === "ready" ? (
+            chats.length === 0 ? (
+              <p className="px-3 py-4 text-center text-xs text-ink-faint">No saved chats yet. Every chat saves automatically.</p>
+            ) : (
+              renderChatList()
+            )
+          ) : (
+            <p className="px-3 py-4 text-center text-xs text-ink-faint">
+              {history.status === "unsaved" ? "History isn't available right now; this chat won't be saved" : "Loading your chats…"}
+            </p>
+          )}
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
       <div className="relative flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
         <button
           type="button"
@@ -252,51 +338,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
               {chats.length === 0 ? (
                 <p className="px-3 py-4 text-center text-xs text-ink-faint">No saved chats yet. Every chat saves automatically.</p>
               ) : (
-                chats.map((c) => (
-                  <div key={c.id} role="listitem" className="group flex items-center rounded-lg hover:bg-muted">
-                    {renaming?.id === c.id ? (
-                      <form
-                        className="flex min-w-0 flex-1 items-center gap-1 px-2 py-1.5"
-                        onSubmit={(e) => { e.preventDefault(); void rename(); }}
-                      >
-                        <input
-                          autoFocus
-                          value={renaming.title}
-                          maxLength={80}
-                          onChange={(e) => setRenaming({ id: c.id, title: e.target.value })}
-                          onKeyDown={(e) => { if (e.key === "Escape") setRenaming(null); }}
-                          aria-label="Chat name"
-                          className="min-w-0 flex-1 rounded-md border border-line bg-bg px-2 py-1 text-sm text-ink outline-none focus:border-brand"
-                        />
-                        <button type="submit" aria-label="Save name" title="Save name" className="rounded p-1.5 text-ink-soft hover:text-ink">
-                          <Check className="h-3.5 w-3.5" />
-                        </button>
-                        <button type="button" onClick={() => setRenaming(null)} aria-label="Cancel rename" title="Cancel" className="rounded p-1.5 text-ink-faint hover:text-ink">
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      </form>
-                    ) : (
-                      <>
-                        <button type="button" onClick={() => deskId && open(c.id, deskId)} className="min-w-0 flex-1 px-3 py-2 text-left">
-                          <span className={cn("block truncate text-sm", c.id === session.conversationId ? "font-semibold text-brand" : "text-ink")}>
-                            {c.title}
-                          </span>
-                          <span className="block text-[11px] text-ink-faint">
-                            {c.message_count} messages · {timeAgo(c.updated_at)}
-                          </span>
-                        </button>
-                        <div className="mr-1 flex shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
-                          <button type="button" onClick={() => setRenaming({ id: c.id, title: c.title })} aria-label={`Rename ${c.title}`} title="Rename" className="rounded p-1.5 text-ink-faint transition hover:text-ink">
-                            <PencilSimple className="h-3.5 w-3.5" />
-                          </button>
-                          <button type="button" onClick={() => remove(c)} aria-label={`Delete ${c.title}`} title="Delete" className="rounded p-1.5 text-ink-faint transition hover:text-red-600">
-                            <Trash className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                ))
+                renderChatList()
               )}
             </div>
           </>
@@ -339,6 +381,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
             threadOptions={{ emptySubtitle: "Ask about your next release, booking, EPK or artist business. Start with what you know. No profile setup is required to ask a question.", composerNote: <UsageMeter usage={usage} /> }}
           />
         )}
+      </div>
       </div>
     </div>
   );
