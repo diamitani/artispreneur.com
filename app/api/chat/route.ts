@@ -18,6 +18,7 @@ import { getUserKey } from "@/lib/ai/user-key";
 import { userModel, userModelId, paidModel, providerError } from "@/lib/ai/provider";
 import { streamText, stepCountIs, createUIMessageStreamResponse, createUIMessageStream } from "ai";
 import { EMPTY_REPLY_NOTICE, withEmptyReplyNotice } from "@/lib/agent/empty-reply";
+import { stripUnexecutedToolSyntax, withToolSyntaxGuard } from "@/lib/agent/tool-syntax-guard";
 import {
   DIRECTORY_TOOL_NAME,
   DOCUMENT_TOOL_NAME,
@@ -878,7 +879,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       persistPartial: async (text) => {
         if (!desk?.conversationId || replyPersisted) return;
         replyPersisted = true;
-        await recordAssistantTurn(desk.sb, user.id, desk.conversationId, text).catch((e) =>
+        await recordAssistantTurn(desk.sb, user.id, desk.conversationId, stripUnexecutedToolSyntax(text) || EMPTY_REPLY_NOTICE).catch((e) =>
           console.error("[api/chat] save partial reply:", e instanceof Error ? e.message : e),
         );
       },
@@ -927,7 +928,10 @@ The requested single-document skill has a real saved item receipt. Reply briefly
       onEnd: async ({ usage, steps, finishReason }) => {
         streamBudget.cancel();
         const answered = (steps ?? []).some((st) => Boolean(st.text?.trim()) || (st.toolCalls?.length ?? 0) > 0);
-        const hasReplyText = (steps ?? []).some(st => Boolean(st.text?.trim()));
+        const strippedReply = stripUnexecutedToolSyntax(
+          (steps ?? []).map((st) => st.text?.trim()).filter(Boolean).join("\n\n"),
+        );
+        const hasReplyText = Boolean(strippedReply);
         if (!hasReplyText && freeRoute) invalidateFreePoolRoute(freeRoute.modelId);
         console.log(JSON.stringify({ event: "chat_output_state", answered, hasReplyText, finishReason, outputTokens: safeTokens(usage?.outputTokens) }));
         console.log(JSON.stringify({ event: "chat_finish_timing", totalMs: Date.now() - requestStarted, streamMs: Date.now() - streamStarted, calls: modelCalls, steps: steps.length }));
@@ -965,11 +969,7 @@ The requested single-document skill has a real saved item receipt. Reply briefly
         await flushLangfuse();
         if (desk?.conversationId && !replyPersisted) {
           replyPersisted = true;
-          const text = (steps ?? [])
-            .map((s) => s.text?.trim())
-            .filter(Boolean)
-            .join("\n\n");
-          await recordAssistantTurn(desk.sb, user.id, desk.conversationId, !hasReplyText && !streamFailed ? EMPTY_REPLY_NOTICE : text).catch((e) =>
+          await recordAssistantTurn(desk.sb, user.id, desk.conversationId, !hasReplyText && !streamFailed ? EMPTY_REPLY_NOTICE : strippedReply).catch((e) =>
             console.error("[api/chat] save reply:", e instanceof Error ? e.message : e),
           );
         }
@@ -999,7 +999,7 @@ The requested single-document skill has a real saved item receipt. Reply briefly
       if (!streamBudget.fired()) void refundMessage();
       // A terminal error after text streamed loses the partial reply on reload.
       // Keep it, best effort, the same way the budget watchdog does.
-      const partial = streamBudget.partialText();
+      const partial = stripUnexecutedToolSyntax(streamBudget.partialText());
       if (!streamBudget.fired() && partial && desk?.conversationId && !replyPersisted) {
         replyPersisted = true;
         void recordAssistantTurn(desk.sb, user.id, desk.conversationId, partial).catch((e) =>
@@ -1007,7 +1007,7 @@ The requested single-document skill has a real saved item receipt. Reply briefly
         );
       }
       return onOwnKey ? providerError(error).message : freeRoute ? "The free model could not answer just now. Your message was not counted, try again in a moment." : "AI request failed. Try again later.";
-    } }).pipeThrough(withEmptyReplyNotice()) });
+    } }).pipeThrough(withToolSyntaxGuard()).pipeThrough(withEmptyReplyNotice()) });
   } catch (err) {
     const safe = onOwnKey ? providerError(err) : { status: 502, message: "AI request failed. Try again later." };
     const message = safe.message;
