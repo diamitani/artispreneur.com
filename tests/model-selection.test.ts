@@ -21,7 +21,9 @@ test("Selection validates before a paid reservation and never overrides BYOK", (
   const source = readFileSync("app/api/chat/route.ts", "utf8");
   assert.ok(source.indexOf("selectedChatModel(body.modelId)") < source.indexOf("await reservePaidAi(user.id"));
   assert.match(source, /selectedModel && \(hasOwnKey \|\| !creditsEnabled\(\)/);
-  assert.match(source, /modelId = selectedModel \?\? agentModelId\(\)/);
+  // Comped accounts are pinned to the low-cost comp model; everyone else
+  // keeps the manual selection or the agent default.
+  assert.match(source, /modelId = comp \? compModelId\(\) : selectedModel \?\? agentModelId\(\)/);
   assert.match(source, /!isFreeTier && !selectedModel/);
 });
 
