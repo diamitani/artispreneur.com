@@ -88,6 +88,8 @@ import {
 import { backgroundToolSet } from "./background-tools";
 import { reservePaidAi, settlePaidAi } from "@/lib/ai/paid-budget";
 import { gatewayCostUsd, settleRunCredits } from "@/lib/credits/server";
+import { compAccountFor, compModelId } from "@/lib/comp";
+import { trackCompTurn } from "@/lib/comp-server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { noAiResponse } from "@/lib/credits/no-ai";
 import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
@@ -418,6 +420,9 @@ export async function POST(req: NextRequest) {
     credential || byokSecret || isFreeTier
       ? { allowed: true, storeError: false, needsKey: false }
       : await reservePaidAi(user.id, CHAT_RESERVE_TOKENS, {});
+  // Comped accounts (first-customer grant): paid gateway on a low-cost model,
+  // real per-turn cost tracked against the grant with automatic owner alerts.
+  const comp = credential || byokSecret || isFreeTier ? undefined : compAccountFor(user.email);
   const settle = async (actual: number) => {
     if (credential || byokSecret || isFreeTier || settled) return;
     settled = true;
@@ -428,6 +433,10 @@ export async function POST(req: NextRequest) {
       return;
     }
     await settlePaidAi(user.id, CHAT_RESERVE_TOKENS, actual, budget.reservationId).catch(() => {});
+    if (comp && generationIds.length) {
+      const cost = await gatewayCostUsd(generationIds);
+      if (cost) await trackCompTurn(createServiceClient(), user, modelIdForBilling, cost);
+    }
   };
   let modelIdForBilling = agentModelId();
   if (!budget.allowed) {
@@ -669,7 +678,7 @@ export async function POST(req: NextRequest) {
     routedModel = freeRoute.model;
     modelId = freeRoute.modelId;
   } else {
-    modelId = selectedModel ?? agentModelId();
+    modelId = comp ? compModelId() : selectedModel ?? agentModelId();
     routedModel = paidModel(modelId);
   }
   // Vision routing (paid gateway only): an image or scanned PDF on this turn
