@@ -28,6 +28,7 @@ export async function GET(req: NextRequest) {
   try {
     const rows = await compReportRows(createServiceClient());
     const date = new Date().toISOString().slice(0, 10);
+    console.log(JSON.stringify({ event: "comp_report_fired", date }));
     const text = buildCompReportText(rows, date);
     if (req.nextUrl.searchParams.get("dry") === "1") {
       return NextResponse.json({ ok: true, dry: true, report: text });
@@ -41,6 +42,7 @@ export async function GET(req: NextRequest) {
       html: `<pre style="font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:pre-wrap">${text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre>`,
       text,
     });
+    console.log(JSON.stringify({ event: "comp_report", date, rows: rows.length, notes: rows.filter((r) => r.note).length, sent: result.success }));
     return NextResponse.json({ ok: result.success, sent: result.success });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Comp report failed";

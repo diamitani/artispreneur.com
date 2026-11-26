@@ -85,6 +85,8 @@ export interface CompReportRow {
   totalUsd: number;
   yesterdayUsd: number;
   models: string[];
+  /** Set when tracking could not be read (e.g. the ledger table is missing on prod). */
+  note?: string;
 }
 
 /** The daily report body (plain text, phone-readable). */
@@ -105,6 +107,7 @@ export function buildCompReportText(rows: readonly CompReportRow[], date: string
         : `  Remaining on grant: $${remaining.toFixed(4)}`,
     );
     lines.push(`  Models: ${row.models.length ? row.models.join(", ") : "no usage yet"}`);
+    if (row.note) lines.push(`  Note: ${row.note}`);
     lines.push("");
   }
   lines.push(
