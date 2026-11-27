@@ -2,6 +2,52 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-11-26 - Daily comp spend report is scheduled, resilient, and logged
+
+**What changed**
+- Both daily jobs (the comp spend report and the free-tier digest) moved
+  from Vercel legacy `crons` to `schedules` in vercel.json. Schedules keep
+  execution history and offer a manual "Run Schedule" button; legacy crons
+  on the Hobby plan left no record of whether they fired.
+- The comp report email now always sends. If reading the customer's usage
+  or spend fails, the email still goes out with an honest "tracking
+  unavailable" note instead of a silent 500 that sends nothing.
+- Every fire is logged, so a missed or failed send is visible instead of
+  silent.
+
+**Why**
+The 9 AM comp report never arrived on Nov 26 and the Hobby plan keeps no
+legacy-cron invocation history, so the miss could not even be confirmed.
+Schedules + always-send + fire logging means a missed report can no longer
+hide.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/220
+
+## 2026-11-25 (evening) - First customer's comped model access is funded and tracked
+
+**What changed**
+- Jonathan Lopez (itswho401@gmail.com), the first paying customer, has $20
+  of comped model access in his account, as promised in the welcome email.
+  The grant is recorded in the credit ledger (reference
+  comp-first-customer-2026-11-25).
+- His chats route to a pinned low-cost model (google/gemini-3.8-flash,
+  overridable via ARTISPRENEUR_COMP_MODEL). Qwen/Kimi were deliberately not
+  pinned because their gateway model IDs are unverified.
+- Every turn records the real gateway cost as a bookkeeping row in the
+  credit ledger, with email alerts at 80% and 100% of the $20 and every
+  $10 over it.
+- A daily job emails a comp spend report each morning (see the Nov 26
+  entry for the scheduling fix).
+
+**Why**
+The welcome email promised unlimited model access, and the ask was to
+invest $20 into the account, use low-cost models, alert automatically when
+it runs out, and report daily. This builds that process. Charging a card
+after the $20 runs out is not built in: no spend without Patrick's
+approval.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/219
+
 ## 2026-11-25 — Chat can no longer show raw tool syntax instead of an answer
 
 **What changed**
