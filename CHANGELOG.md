@@ -2,6 +2,27 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-11-27 - Licensing guidance no longer quotes unverified dollar figures
+
+**What changed**
+- The license-music playbook already banned invented fee ranges, but a
+  production rerun showed the agent still quoting a "$500-$5,000+"
+  master-side range from general practice: hedged and disclaimed, yet
+  still an unverified number. The rule now says that when no verified
+  figure exists, fees are "quoted case-by-case" and the agent gives no
+  dollar amounts, not even as rough examples.
+- Synced across the live skill catalog, the RAG corpus, and both plugin
+  copies, and locked with a new test regex.
+
+**Why**
+The QA ledger's license-music row flagged invented licensing facts
+($0-500 fees, cue-sheet requirements, treating an audio-only podcast as
+sync). Today's production rerun confirmed the other three are fixed; the
+fee range was the residual. An artist budgeting real money deserves
+"we don't know" over a plausible-looking number.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/221
+
 ## 2026-11-26 - Daily comp spend report is scheduled, resilient, and logged
 
 **What changed**
