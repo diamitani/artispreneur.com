@@ -2,6 +2,164 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-11-28 (3) - Leftover branch work ported in: chat reply style, dead-MCP-server shield, profile trust line
+
+**What changed**
+- Pat asked what the remaining unmerged branches were supposed to do, and for
+  their useful intent to be incorporated instead of breaking the site. All 55
+  branches were triaged; three had unique intent worth porting, the rest were
+  already on main or strictly older than it (merging would have reverted this
+  week's shipped work).
+- Chat replies read like a manager texting an artist, not a formatted report
+  (from claude/ecstatic-euler-ttw3rj): new lib/agent/reply-style.ts turns
+  Markdown headings into bold lines on the live stream and on saved replies -
+  free-pool models often ignore the no-headings rule. The system prompt now
+  states the chat style rules explicitly: answer first sentence, no filler
+  opener, no restating the artist's message, one clear next step. Evals gain
+  "talks like a person" cases, a --style filter and free-pool model support.
+- A dead or slow connected MCP server no longer holds up a chat reply: servers
+  load in parallel and one that takes over 5s contributes no tools that turn.
+- Public artist profile EPK section gains the trust line "Nothing is invented
+  and nothing is padded." and the brand-rule footer (from
+  feat/profile-directory-stage3).
+- Committed Claude plugin files regenerated (MCP version 1.3.0); the
+  committed-files-match-the-generator test was failing on main and passes
+  again (intent of fix/plugin-surfaces-sync-20261123).
+
+**PR**: #224
+
+## 2026-11-28 (2) - Comped accounts can pick any chat model within their grant
+
+**What changed**
+- The first-customer grant (Jonathan) promised model choice within his
+  $20 comp, but comped accounts were pinned to one low-cost model and the
+  model picker stayed off while credit chat is disabled platform-wide.
+- New resolveCompModelId(): a comped user's picker selection now wins;
+  Auto still falls back to the pinned comp model.
+- /api/chat lets comped accounts past the paid-model gate; the pick runs
+  on the paid gateway and settles against the grant, with the existing
+  80%/100%/overage owner alerts and daily 9 AM CT report unchanged.
+- /api/chat/models turns the picker on for comped accounts even with
+  credit chat off.
+- Credit chat stays OFF for everyone else: the free 20/day tier, BYOK and
+  the all_access budget gate are unchanged, and no credit packs are on
+  sale.
+
+**Why**
+Pat approved giving Jonathan real model choice within his $20 (2026-11-28).
+The narrow comp-only change delivers that without flipping the site-wide
+credits flag, which would also open credit-pack sales and break the free
+tier (free users would be denied chat without wallet credits).
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/223
+
+## 2026-11-28 - Health check can't hide a free-model regression, sidebar says "saved chats"
+
+**What changed**
+- /api/health hardcoded `geminiFree: false` while the real source of truth
+  is the GEMINI_FREE_MODELS list (currently empty, so the value stays
+  false). A future free-model regression or config change would have been
+  invisible. The check is now derived from the list itself.
+- The chat sidebar badge "{N} saved" counts saved CHATS, not documents.
+  A chat can end with nothing saved to the Vault, so the badge now reads
+  "{N} saved chats" and can't be mistaken for saved deliverables.
+- Both locked with a new test (tests/health-sidebar-copy.test.ts).
+
+**Why**
+Pat asked for a real-user audit of what might stop someone from using the
+site (backend, agents, skills, latency, saving). The core loop passed
+(signup to chat to saved document in the Vault); these were the two
+code-fixable findings.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/222
+
+## 2026-11-27 - Licensing guidance no longer quotes unverified dollar figures
+
+**What changed**
+- The license-music playbook already banned invented fee ranges, but a
+  production rerun showed the agent still quoting a "$500-$5,000+"
+  master-side range from general practice: hedged and disclaimed, yet
+  still an unverified number. The rule now says that when no verified
+  figure exists, fees are "quoted case-by-case" and the agent gives no
+  dollar amounts, not even as rough examples.
+- Synced across the live skill catalog, the RAG corpus, and both plugin
+  copies, and locked with a new test regex.
+
+**Why**
+The QA ledger's license-music row flagged invented licensing facts
+($0-500 fees, cue-sheet requirements, treating an audio-only podcast as
+sync). Today's production rerun confirmed the other three are fixed; the
+fee range was the residual. An artist budgeting real money deserves
+"we don't know" over a plausible-looking number.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/221
+
+## 2026-11-26 - Daily comp spend report is scheduled, resilient, and logged
+
+**What changed**
+- Both daily jobs (the comp spend report and the free-tier digest) moved
+  from Vercel legacy `crons` to `schedules` in vercel.json. Schedules keep
+  execution history and offer a manual "Run Schedule" button; legacy crons
+  on the Hobby plan left no record of whether they fired.
+- The comp report email now always sends. If reading the customer's usage
+  or spend fails, the email still goes out with an honest "tracking
+  unavailable" note instead of a silent 500 that sends nothing.
+- Every fire is logged, so a missed or failed send is visible instead of
+  silent.
+
+**Why**
+The 9 AM comp report never arrived on Nov 26 and the Hobby plan keeps no
+legacy-cron invocation history, so the miss could not even be confirmed.
+Schedules + always-send + fire logging means a missed report can no longer
+hide.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/220
+
+## 2026-11-25 (evening) - First customer's comped model access is funded and tracked
+
+**What changed**
+- Jonathan Lopez (itswho401@gmail.com), the first paying customer, has $20
+  of comped model access in his account, as promised in the welcome email.
+  The grant is recorded in the credit ledger (reference
+  comp-first-customer-2026-11-25).
+- His chats route to a pinned low-cost model (google/gemini-3.8-flash,
+  overridable via ARTISPRENEUR_COMP_MODEL). Qwen/Kimi were deliberately not
+  pinned because their gateway model IDs are unverified.
+- Every turn records the real gateway cost as a bookkeeping row in the
+  credit ledger, with email alerts at 80% and 100% of the $20 and every
+  $10 over it.
+- A daily job emails a comp spend report each morning (see the Nov 26
+  entry for the scheduling fix).
+
+**Why**
+The welcome email promised unlimited model access, and the ask was to
+invest $20 into the account, use low-cost models, alert automatically when
+it runs out, and report daily. This builds that process. Charging a card
+after the $20 runs out is not built in: no spend without Patrick's
+approval.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/219
+
+## 2026-11-25 — Chat can no longer show raw tool syntax instead of an answer
+
+**What changed**
+- When a model writes a tool call as plain text instead of running it
+  (`<tool_call>{...}</tool_call>`, `<|python_tag|>`, `to=functions.*`, or a
+  bare JSON blob with tool-call keys), that syntax is now stripped from the
+  live stream and from the saved reply. The artist sees only the answer.
+- A reply that was nothing but leaked syntax counts as unanswered: the
+  message is refunded and the honest "stopped without a final answer"
+  notice is saved instead of a garbage turn.
+- Code examples and ordinary JSON in replies are untouched.
+
+**Why**
+A production EIN run (QA ledger, Nov 20) answered with raw tool-call
+syntax instead of the checklist, and the broken turn was saved to the
+conversation. Free-pool models do this occasionally; now the leak never
+reaches the artist and a fully leaked reply is refunded.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/218
+
 ## 2026-11-24 — Bios no longer copy sentence-initial capitals mid-sentence
 
 **What changed**

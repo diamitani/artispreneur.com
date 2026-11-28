@@ -230,6 +230,30 @@ export async function POST(req: NextRequest) {
               error.message,
             );
           }
+          // Record the subscription's initial checkout in purchases, the
+          // same way one-time payments are recorded above and RevenueCat
+          // records INITIAL_PURCHASE. Until this was added, a live
+          // All-Access checkout set the tier but left no purchase row.
+          // Renewals are Stripe invoice events, not checkout sessions, so
+          // this fires exactly once per subscription signup.
+          const { error: purchaseError } = await sb.from("purchases").upsert(
+            {
+              user_id: userId,
+              product_slug: productSlug,
+              stripe_session_id: session.id,
+              stripe_payment_intent_id: asStringId(session.payment_intent),
+              amount_cents: session.amount_total ?? 0,
+              currency: (session.currency ?? "usd").toLowerCase(),
+              status: "completed",
+            },
+            { onConflict: "stripe_session_id" },
+          );
+          if (purchaseError) {
+            console.error(
+              `[billing/webhook] purchases upsert failed for subscription session ${session.id}:`,
+              purchaseError.message,
+            );
+          }
         }
         // --- WS4b: points redemption + referral earning ---
         // Points are consumed only now, when the discounted checkout

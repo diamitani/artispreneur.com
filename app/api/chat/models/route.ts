@@ -4,6 +4,7 @@ import { creditsEnabled } from "@/lib/credits/server";
 import { CHAT_MODELS, configuredChatModels } from "@/lib/agent/model-selection";
 import { getUserKey } from "@/lib/ai/user-key";
 import { getPreferredByokKey } from "@/lib/byok";
+import { compAccountFor } from "@/lib/comp";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,10 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
   try {
     const ownKey = Boolean((await getUserKey(user.id)) || (await getPreferredByokKey(user.id)));
-    const enabled = !ownKey && creditsEnabled() && Boolean(process.env.AI_GATEWAY_API_KEY);
+    // Comped accounts get the picker even with credit chat off platform-wide:
+    // their picks run on the paid gateway and settle against their grant.
+    const comp = compAccountFor(user.email);
+    const enabled = !ownKey && (creditsEnabled() || Boolean(comp)) && Boolean(process.env.AI_GATEWAY_API_KEY);
     const allowed = new Set(enabled ? configuredChatModels().map((m) => m.id) : []);
     return NextResponse.json({
       ownKey,
