@@ -2,6 +2,32 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-11-28 (3) - Leftover branch work ported in: chat reply style, dead-MCP-server shield, profile trust line
+
+**What changed**
+- Pat asked what the remaining unmerged branches were supposed to do, and for
+  their useful intent to be incorporated instead of breaking the site. All 55
+  branches were triaged; three had unique intent worth porting, the rest were
+  already on main or strictly older than it (merging would have reverted this
+  week's shipped work).
+- Chat replies read like a manager texting an artist, not a formatted report
+  (from claude/ecstatic-euler-ttw3rj): new lib/agent/reply-style.ts turns
+  Markdown headings into bold lines on the live stream and on saved replies -
+  free-pool models often ignore the no-headings rule. The system prompt now
+  states the chat style rules explicitly: answer first sentence, no filler
+  opener, no restating the artist's message, one clear next step. Evals gain
+  "talks like a person" cases, a --style filter and free-pool model support.
+- A dead or slow connected MCP server no longer holds up a chat reply: servers
+  load in parallel and one that takes over 5s contributes no tools that turn.
+- Public artist profile EPK section gains the trust line "Nothing is invented
+  and nothing is padded." and the brand-rule footer (from
+  feat/profile-directory-stage3).
+- Committed Claude plugin files regenerated (MCP version 1.3.0); the
+  committed-files-match-the-generator test was failing on main and passes
+  again (intent of fix/plugin-surfaces-sync-20261123).
+
+**PR**: #224
+
 ## 2026-11-28 (2) - Comped accounts can pick any chat model within their grant
 
 **What changed**
