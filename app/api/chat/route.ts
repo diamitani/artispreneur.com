@@ -88,7 +88,7 @@ import {
 import { backgroundToolSet } from "./background-tools";
 import { reservePaidAi, settlePaidAi } from "@/lib/ai/paid-budget";
 import { gatewayCostUsd, settleRunCredits } from "@/lib/credits/server";
-import { compAccountFor, compModelId } from "@/lib/comp";
+import { compAccountFor, compModelId, resolveCompModelId } from "@/lib/comp";
 import { trackCompTurn } from "@/lib/comp-server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { noAiResponse } from "@/lib/credits/no-ai";
@@ -385,7 +385,10 @@ export async function POST(req: NextRequest) {
   let selectedModel: string | null;
   try { selectedModel = selectedChatModel(body.modelId); }
   catch { return NextResponse.json({ error: "Unknown model. Choose a model from the picker." }, { status: 400 }); }
-  if (selectedModel && (hasOwnKey || !creditsEnabled() || !process.env.AI_GATEWAY_API_KEY || !configuredChatModels().some((model) => model.id === selectedModel))) {
+  // Comped accounts (first-customer grant) may pick any configured model even
+  // while credit chat is off platform-wide; the pick settles against the grant.
+  const compAccount = compAccountFor(user.email);
+  if (selectedModel && (hasOwnKey || (!creditsEnabled() && !compAccount) || !process.env.AI_GATEWAY_API_KEY || !configuredChatModels().some((model) => model.id === selectedModel))) {
     return NextResponse.json({ error: hasOwnKey ? "Your own AI key is active. Use Auto to keep using it; no credit model was called." : "This model is not enabled for credit chat yet. Use Auto; no paid model was called.", code: "MODEL_UNAVAILABLE" }, { status: 409 });
   }
 
@@ -422,7 +425,7 @@ export async function POST(req: NextRequest) {
       : await reservePaidAi(user.id, CHAT_RESERVE_TOKENS, {});
   // Comped accounts (first-customer grant): paid gateway on a low-cost model,
   // real per-turn cost tracked against the grant with automatic owner alerts.
-  const comp = credential || byokSecret || isFreeTier ? undefined : compAccountFor(user.email);
+  const comp = credential || byokSecret || isFreeTier ? undefined : compAccount;
   const settle = async (actual: number) => {
     if (credential || byokSecret || isFreeTier || settled) return;
     settled = true;
@@ -678,7 +681,7 @@ export async function POST(req: NextRequest) {
     routedModel = freeRoute.model;
     modelId = freeRoute.modelId;
   } else {
-    modelId = comp ? compModelId() : selectedModel ?? agentModelId();
+    modelId = comp ? (resolveCompModelId(comp, selectedModel) ?? compModelId()) : (selectedModel ?? agentModelId());
     routedModel = paidModel(modelId);
   }
   // Vision routing (paid gateway only): an image or scanned PDF on this turn

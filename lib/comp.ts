@@ -46,6 +46,22 @@ export function compModelId(env: Record<string, string | undefined> = process.en
   return env.ARTISPRENEUR_COMP_MODEL?.trim() || "google/gemini-3.8-flash";
 }
 
+/**
+ * The model a comped account's turn runs on. The pin is only the Auto
+ * default: a comped user who picks a model in the picker gets that model,
+ * and the turn's real gateway cost is still tracked against their grant
+ * (Patrick, 2026-11-28: "let his account pick any model within his $20").
+ * Returns null for non-comped accounts so callers keep their own logic.
+ */
+export function resolveCompModelId(
+  comp: CompAccount | undefined,
+  selectedModel: string | null,
+  env: Record<string, string | undefined> = process.env,
+): string | null {
+  if (!comp) return null;
+  return selectedModel ?? compModelId(env);
+}
+
 export type CompAlertKind = "warning" | "exhausted" | "overage";
 
 export interface CompAlert {
