@@ -2,6 +2,21 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-11-28 (4) - Saved projects: chats follow the artist between phone and laptop
+
+**What changed**
+- Agent projects (a group of chats around one body of work - an EP rollout, a
+  tour, a press campaign) used to live only in the artist's browser
+  localStorage, so they did not follow them between devices.
+- Migration 050 applied to production: new agent_projects table (id, user_id,
+  name, description, threads jsonb, timestamps), RLS on with no policies -
+  only server routes with the service key read and write it.
+- New /api/projects routes and /app/threads/projects pages: projects and
+  their chats are saved account-side. Mounted under Threads; home and
+  command palette link in.
+
+**PR**: #216
+
 ## 2026-11-28 (3) - Leftover branch work ported in: chat reply style, dead-MCP-server shield, profile trust line
 
 **What changed**
