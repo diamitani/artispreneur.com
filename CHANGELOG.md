@@ -2,6 +2,31 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-11-28 (2) - Comped accounts can pick any chat model within their grant
+
+**What changed**
+- The first-customer grant (Jonathan) promised model choice within his
+  $20 comp, but comped accounts were pinned to one low-cost model and the
+  model picker stayed off while credit chat is disabled platform-wide.
+- New resolveCompModelId(): a comped user's picker selection now wins;
+  Auto still falls back to the pinned comp model.
+- /api/chat lets comped accounts past the paid-model gate; the pick runs
+  on the paid gateway and settles against the grant, with the existing
+  80%/100%/overage owner alerts and daily 9 AM CT report unchanged.
+- /api/chat/models turns the picker on for comped accounts even with
+  credit chat off.
+- Credit chat stays OFF for everyone else: the free 20/day tier, BYOK and
+  the all_access budget gate are unchanged, and no credit packs are on
+  sale.
+
+**Why**
+Pat approved giving Jonathan real model choice within his $20 (2026-11-28).
+The narrow comp-only change delivers that without flipping the site-wide
+credits flag, which would also open credit-pack sales and break the free
+tier (free users would be denied chat without wallet credits).
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/223
+
 ## 2026-11-28 - Health check can't hide a free-model regression, sidebar says "saved chats"
 
 **What changed**
