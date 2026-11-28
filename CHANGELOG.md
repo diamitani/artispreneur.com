@@ -2,6 +2,26 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-11-28 - Health check can't hide a free-model regression, sidebar says "saved chats"
+
+**What changed**
+- /api/health hardcoded `geminiFree: false` while the real source of truth
+  is the GEMINI_FREE_MODELS list (currently empty, so the value stays
+  false). A future free-model regression or config change would have been
+  invisible. The check is now derived from the list itself.
+- The chat sidebar badge "{N} saved" counts saved CHATS, not documents.
+  A chat can end with nothing saved to the Vault, so the badge now reads
+  "{N} saved chats" and can't be mistaken for saved deliverables.
+- Both locked with a new test (tests/health-sidebar-copy.test.ts).
+
+**Why**
+Pat asked for a real-user audit of what might stop someone from using the
+site (backend, agents, skills, latency, saving). The core loop passed
+(signup to chat to saved document in the Vault); these were the two
+code-fixable findings.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/222
+
 ## 2026-11-27 - Licensing guidance no longer quotes unverified dollar figures
 
 **What changed**
