@@ -28,6 +28,8 @@ import {
 } from "./profile-model";
 import { modulesForSubtypes } from "./profile-phases";
 
+const BRAND_RULE = "We share in their wealth and growth — not just another taker.";
+
 
 /**
  * WS11 P1 public artist profile. Server rendered from the view model in
@@ -92,7 +94,7 @@ export default function ArtistProfilePage({
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">Revenue anchor</p>
             <h2 id="epk-heading" className="mt-1 font-display text-xl font-bold text-ink">{moduleTitle(view, key)}</h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-soft">
-              An EPK built from this artist&apos;s own catalog: songs, credits, and links, verified against what the artist supplied.
+              An EPK built from this artist&apos;s own catalog: songs, credits, and links, verified against what the artist supplied. Nothing is invented and nothing is padded.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               {view.epkSlug ? (
@@ -107,6 +109,7 @@ export default function ArtistProfilePage({
                 <span className="text-sm text-ink-soft">No public EPK yet. Ask the artist for their press kit.</span>
               )}
             </div>
+            <p className="mt-4 border-t border-brand/20 pt-3 text-xs text-ink-soft">{BRAND_RULE}</p>
           </section>
         );
       case "credits":
