@@ -7,7 +7,7 @@ import { restrictedGemini, RESTRICTED_GEMINI_SYSTEM } from "@/lib/ai/byok-consen
 import { createArtistMemoryTools } from "./memory-tools";
 import { loadArtistMemory, formatArtistMemory } from "@/lib/agent/artist-memory";
 import { createResearchTools } from "./research-tools";
-import { finalAnswerStep, completedSingleDocumentSkill } from "@/lib/agent/final-step";
+import { finalAnswerStep, completedSingleDocumentSkill, pendingSingleDocumentSkill } from "@/lib/agent/final-step";
 import { buildUserMcpTools, userMcpToolsEnabled } from "@/lib/mcp-client/tools";
 import { createRoyaltiesPlanTool, ROYALTIES_PLAN_TOOL_NAME } from "./royalties-tool";
 import { randomUUID } from "node:crypto";
@@ -920,6 +920,10 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
 The requested single-document skill has a real saved item receipt. Reply briefly using that result. State actual limitations; do not claim facts or actions the saved output does not support. Do not repeat the document.`}
         : finalAnswerStep(stepNumber, runLimits.maxSteps)
         ? { toolChoice: "none" as const, system: `${system}\nThis is the final step. Answer the artist using the tool results already available. State any missing results honestly. Do not claim an action succeeded without a successful tool result.` }
+        // A selected single-document skill must reach its create_document call;
+        // free models can otherwise stop after use_skill with no visible output.
+        : isFreeTier && pendingSingleDocumentSkill(steps, modelTurns.messages.some((m) => m.role === "assistant"))
+        ? { toolChoice: { type: "tool" as const, toolName: DOCUMENT_TOOL_NAME }, system: `${system}\nThe artist has answered your questions. Call create_document now with the complete, compact, text-only draft for the selected skill. Preserve supplied facts exactly; mark missing facts unknown and optional choices proposed. Never write the document out as chat text.` }
         : {},
       onLanguageModelCallEnd: ({ providerMetadata }) => {
         modelCalls++;
