@@ -247,3 +247,25 @@ partial reply or refund the message before the kill. Artists now either keep
 the reply they got or get the message back.
 
 **PR:** https://github.com/diamitani/artispreneur.com/pull/188
+
+## 2026-11-29 — Single-document skills always save their document
+
+**What changed**
+- After an artist answers the clarifying questions for a single-document
+  skill (brand guidelines, brand logo, licensing brief, split sheet,
+  content calendar, social packs, engagement analysis), the chat now
+  forces the create_document save step instead of letting a free model
+  stop silently. First contact can still ask questions, a failed save is
+  never forced twice, and the final step still guarantees a conclusion.
+
+**Why**
+A production QA rerun (ledger row 3, write-brand-guidelines) reproduced
+the bug: after "Using tool: Brand Guidelines" the free model ended the
+turn with reasoning but no visible output, no saved document, and the
+"The model stopped without a final answer" notice. With this fix the
+same rerun saves "QA Test Artist - Brand Guidelines" as a draft with the
+document card in chat. Known leftover: the closing sentence after the
+save can still fall back to the generic notice on the free pool; making
+that line receipt-aware is the next polish item.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/225
