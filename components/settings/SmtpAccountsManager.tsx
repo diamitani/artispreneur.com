@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 /**
@@ -213,6 +214,9 @@ export function SmtpAccountsManager() {
 
       <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
         <h2 className="font-display text-lg">Recently sent</h2>
+        <p className="mt-2 text-sm">
+          <Link href="/app/outreach" className="text-brand underline">Write an email from your own address</Link>
+        </p>
         {sends.length === 0 ? (
           <p className="mt-2 text-sm text-ink-soft">Nothing sent yet. Emails you send from your mailbox appear here.</p>
         ) : (
