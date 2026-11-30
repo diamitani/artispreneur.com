@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
   );
 
   const { data: row } = await sb
-    .from("email_sends")
+    .from("smtp_send_log")
     .insert({
       user_id: user.id,
       smtp_account_id: account.id,
@@ -99,7 +99,7 @@ export async function GET(req: NextRequest) {
   if (!user) return NextResponse.json({ error: "Sign in to see your sent email." }, { status: 401, headers });
   try {
     const { data, error } = await createServiceClient()
-      .from("email_sends")
+      .from("smtp_send_log")
       .select("id,to_address,subject,status,error,provider_message_id,sent_at,created_at,smtp_account_id")
       .eq("user_id", user.id)
       .order("created_at", { ascending: false })
