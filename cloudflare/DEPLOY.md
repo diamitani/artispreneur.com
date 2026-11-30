@@ -5,7 +5,7 @@ CI only bundles (`deploy:dry-run`) and smoke-tests locally; it never deploys.
 
 ## One-time Cloudflare setup (dashboard, about 10 minutes)
 
-1. **Account ID**: Workers & Pages overview, copy the Account ID into `vars.CF_ACCOUNT_ID` in `wrangler.jsonc`. It is not a secret.
+1. **Account ID**: done. `vars.CF_ACCOUNT_ID` in `wrangler.jsonc` is set to the account id (not a secret).
 2. **AI Gateway**: AI → AI Gateway → Create gateway named `artispreneur-agents` (or change `vars.AI_GATEWAY_ID`). Turn on **Authenticated Gateway** and create a token.
 3. **Provider key**: in the gateway, store your Anthropic key (BYOK) so the Worker never holds it. Confirm `DEFAULT_MODEL` (`anthropic/claude-sonnet-5-5`) is a model that key can use.
 4. **Analytics Engine**: nothing to create; the dataset `artispreneur_agent_events` is created on first write. Workers Logs and traces are already enabled in `wrangler.jsonc` (`observability`).
@@ -29,12 +29,27 @@ curl https://artispreneur-agents.<your-subdomain>.workers.dev/healthz   # {"ok":
 npm run evals:live -- --agent artist-bio                                # one real-model check
 ```
 
-## Cutover from the Next app (not done yet)
+## Cutover from the Next app (code shipped, off by default)
 
-1. In the app's server code, after the existing entitlement check, mint a ticket with `signTicket` from `cloudflare/src/core/ticket.ts` (scope `run`, subject = skill id, ttl ≤ 300 s, fresh nonce per request) and call `POST /v1/agents/<slug>/runs` with header `x-artispreneur-ticket`.
-2. Body: `{ "skill": "<skill id>", "goal": "<optional>", "facts": "<text the artist supplied>" }`. Response: `{ run_id, status, draft, receipt, trace_id }`.
-3. Approval: `POST /v1/agents/<slug>/runs/<run_id>/approve` with a ticket of scope `approve`, subject = run id. Read: `GET .../runs/<run_id>` with scope `read`.
-4. Put it behind a flag, start with one Rostr agent (`artist-bio`), compare against the existing harness, then widen.
+The app side is `lib/agents/cf-agents-worker.ts`, used by the Rostr execute route
+(`app/api/harness/runs/[runId]/execute/route.ts`):
+
+1. After the route's existing entitlement check and run claim, a non-BYOK run whose skill maps to an enabled agent mints a one-time ticket (scope `run`, subject = skill id, ttl 120 s, fresh nonce) and calls `POST /v1/agents/<slug>/runs` with `x-artispreneur-ticket`. Body: `{ skill, facts }` where `facts` is the artist's own request text.
+2. The draft comes back and goes through the same deterministic checks, settlement and usage ledger as before. The response gains `backend: "cloudflare_agents"` and `worker_run_id`. The Worker does not report token usage yet, so the run settles its full token reservation.
+3. **Any Worker failure falls back to the in-app draft** (logged as `cf_agents_worker_fallback` with the status and safe error code), so turning the flag on cannot break a run. BYOK runs never leave the app.
+4. `readWorkerRun` / `approveWorkerRun` (scopes `read` / `approve`, subject = run id) are in the client for the review step; no UI calls them yet.
+5. `/api/health` reports `checks.cfAgentsWorker` (presence only).
+
+Turn it on (Vercel → artispreneur-com → Production env vars, then redeploy):
+
+| Name | Value |
+| --- | --- |
+| `AGENTS_TICKET_SECRET` | same value as the Worker secret (32+ chars, sensitive) |
+| `CF_AGENTS_WORKER_URL` | `https://artispreneur-agents.patrick-diamitani.workers.dev` |
+| `CF_AGENTS_WORKER_ENABLED` | `true` |
+| `CF_AGENTS_WORKER_AGENTS` | optional, default `artist-bio`; later `artist-bio,social-content,video-treatment` |
+
+Start with `artist-bio`, compare against the in-app drafts, then widen. To turn it off: remove `CF_AGENTS_WORKER_ENABLED` (or set it to anything but `true`) and redeploy.
 
 ## Watching it
 
@@ -45,4 +60,4 @@ npm run evals:live -- --agent artist-bio                                # one re
 
 ## Rollback
 
-Nothing depends on this Worker until the app is wired to it. To stop it: remove the flag in the app, or `npx wrangler delete`. Run history lives in the per-artist Durable Objects and expires after 30 days (state-index retention).
+Nothing depends on this Worker while `CF_AGENTS_WORKER_ENABLED` is off, and with it on a Worker failure falls back to the in-app path. To stop it: remove the flag in the app, or `npx wrangler delete`. Run history lives in the per-artist Durable Objects and expires after 30 days (state-index retention).

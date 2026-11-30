@@ -11,6 +11,7 @@ import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { getUserKey } from "@/lib/ai/user-key";
 import { aiAllowance } from "@/lib/ai/entitlement";
 import { providerError } from "@/lib/ai/provider";
+import { cfAgentsWorkerConfig, runWorkerAgent, workerAgentForSkill, WorkerAgentError } from "@/lib/agents/cf-agents-worker";
 
 export const dynamic = "force-dynamic";
 // Synchronous by design: one no-tool model call inside the 60-second
@@ -93,9 +94,34 @@ export async function POST(_req: NextRequest, { params }: { params: { runId: str
   const criteria = task.manifest.completionCriteria;
   try {
     await mark("model_started");
-    const result = await generateReviewDraft(run.goal, task.manifest, credential);
+    // Cloudflare agents Worker (cloudflare/), behind CF_AGENTS_WORKER_ENABLED:
+    // entitlement is already checked and the run claimed above, so the Worker
+    // gets a one-time ticket for exactly this agent, artist and skill. BYOK
+    // runs never leave the app. Any Worker failure falls back to the in-app
+    // draft below, so turning the flag on can't break a run.
+    const workerCfg = credential ? null : cfAgentsWorkerConfig();
+    const workerAgent = workerAgentForSkill(skill.id, workerCfg);
+    let result: Awaited<ReturnType<typeof generateReviewDraft>> | null = null;
+    let backend: "cloudflare_agents" | "inline" = "inline";
+    let workerRunId: string | undefined;
+    if (workerCfg && workerAgent) {
+      try {
+        const w = await runWorkerAgent(workerCfg, { agent: workerAgent, skill: skill.id, artistId: user.id, facts: run.goal });
+        const text = w.draft.trim().slice(0, 12000);
+        if (!text) throw new WorkerAgentError(200, "empty_draft");
+        // The Worker does not report token usage yet: record 0 and settle the full reservation below.
+        result = { text, model: `cloudflare/${w.model || workerAgent}`, inputTokens: 0, outputTokens: 0 };
+        backend = "cloudflare_agents";
+        workerRunId = w.runId;
+      } catch (err) {
+        const code = err instanceof WorkerAgentError ? `${err.status} ${err.code}` : "client_error";
+        console.warn(JSON.stringify({ event: "cf_agents_worker_fallback", agent: workerAgent, skill: skill.id, code }));
+      }
+    }
+    if (!result) result = await generateReviewDraft(run.goal, task.manifest, credential);
     const tokens = result.inputTokens + result.outputTokens;
-    await mark("model_finished", { model: result.model, tokensIn: result.inputTokens, tokensOut: result.outputTokens });
+    const settleTokens = backend === "cloudflare_agents" ? RUN_TOKEN_RESERVATION : Math.min(tokens, RUN_TOKEN_RESERVATION);
+    await mark("model_finished", { model: result.model, tokensIn: result.inputTokens, tokensOut: result.outputTokens, backend, ...(workerRunId ? { workerRunId } : {}) });
     // Model output is real execution, not proof of facts or of a Library
     // artifact. Deterministic checks run against the exact stored output;
     // human review stays unverified, so the receipt is never complete.
@@ -103,7 +129,7 @@ export async function POST(_req: NextRequest, { params }: { params: { runId: str
     const receipt = verifyCompletion(run.goal, criteria, checks);
     await mark("verified", { complete: receipt.complete, rejected: receipt.rejected, unverified: receipt.unverified });
     const settled = credential ? await hub.settleRunByok(PROJECT, runId, task.id, "done", result.text, receipt) : await hub.settleRun(PROJECT, runId, task.id, "done", result.text, receipt,
-      Math.min(tokens, RUN_TOKEN_RESERVATION));
+      settleTokens);
     if (!settled) return NextResponse.json({ error: "settlement_conflict" }, { status: 409 });
     const persisted = await hub.getRun(PROJECT, runId);
     if (persisted?.status !== "done" || persisted.tasks[0]?.output !== result.text ||
@@ -117,7 +143,8 @@ export async function POST(_req: NextRequest, { params }: { params: { runId: str
       userId: user.id, model: result.model, tokensIn: result.inputTokens,
       tokensOut: result.outputTokens, status: "complete", inputSummary: { runId, entitlement } });
     return NextResponse.json({ run_id: runId, status: persisted.status,
-      execution: "model_review_draft", verified_complete: persisted.receipt.complete,
+      execution: "model_review_draft", backend, ...(workerRunId ? { worker_run_id: workerRunId } : {}),
+      verified_complete: persisted.receipt.complete,
       entitlement, output: result.text, receipt: persisted.receipt });
   } catch (error) {
     const receipt = verifyCompletion(run.goal, criteria, []);
