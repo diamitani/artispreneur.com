@@ -20,9 +20,9 @@
   },
   "analytics_engine_datasets": [{ "binding": "AGENT_EVENTS", "dataset": "artispreneur_agent_events" }],
 
-  // Non-secret config. CF_ACCOUNT_ID must be set before deploy (see DEPLOY.md).
+  // Non-secret config. CF_ACCOUNT_ID is the Cloudflare account id (not a secret).
   "vars": {
-    "CF_ACCOUNT_ID": "",
+    "CF_ACCOUNT_ID": "516839e28e1779a49ceafe5d62baf36b",
     "AI_GATEWAY_ID": "artispreneur-agents",
     "DEFAULT_MODEL": "anthropic/claude-sonnet-5-5"
   }
