@@ -183,7 +183,7 @@ export function SmtpAccountsManager() {
               onChange={(e) => setHost(e.target.value)} disabled={busy} placeholder="mail.yourdomain.co.uk" />
           </label>
           <label className="block text-sm">
-            Port
+            Port (465 or 587)
             <input type="text" inputMode="numeric" autoComplete="off" className={inputCls} value={port}
               onChange={(e) => setPort(e.target.value)} disabled={busy} placeholder="465" />
           </label>
