@@ -248,6 +248,33 @@ the reply they got or get the message back.
 
 **PR:** https://github.com/diamitani/artispreneur.com/pull/188
 
+## 2026-11-29 (2) - Artists can send outreach from their own email address
+
+**What changed**
+- New backend so an artist can register their own mailbox (for example a
+  custom-domain webmail login like name@theirname.co.uk, not Gmail) and
+  send radio and press outreach through it, from their own address.
+- /api/settings/smtp: add, list and remove saved mailboxes. A new mailbox
+  is only saved after the app successfully logs into the artist's mail
+  server, so a typo in the password fails right there instead of on the
+  first real send. Mailbox passwords are stored encrypted and are never
+  returned by the API.
+- /api/outreach/send: sends an email through one of the artist's saved
+  mailboxes and records every attempt (sent or failed, with the reason)
+  in a per-artist send log, so follow-ups can be tracked.
+- Migration 051 adds the two tables behind these routes; it is NOT yet
+  applied to production, so the routes answer "feature unavailable" until
+  the database update runs. No settings page UI yet - this pass is the
+  API the UI will sit on.
+
+**Why**
+Pat promised Creepzz he could email radio and press from his own custom
+domain address instead of an artispreneur.com address, and see what went
+out. Artists' own addresses also land better with press than a platform
+address.
+
+**PR**: #226
+
 ## 2026-11-29 — Single-document skills always save their document
 
 **What changed**
