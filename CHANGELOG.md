@@ -248,6 +248,27 @@ the reply they got or get the message back.
 
 **PR:** https://github.com/diamitani/artispreneur.com/pull/188
 
+## 2026-11-29 (3) - Settings page to add your own mailbox, and the feature is on
+
+**What changed**
+- Migration 051 applied to production (Patrick approved): the send-from-
+  your-own-email feature is now on, not just deployed.
+- New Settings > Your email address page (/app/settings/email): an artist
+  adds their own mailbox (custom-domain webmail SMTP, e.g. a .co.uk
+  address) with host, port, username and password; the app signs in to
+  the mail server to check before saving. Mailboxes can be removed, and
+  a Recently sent list shows each send, sent or failed, with the reason.
+- Settings home gains a card linking to the new page.
+- Fix: the send log table is named smtp_send_log - production already had
+  an email_sends table from migration 032 (campaign sends), which made
+  the first migration attempt fail on a column mismatch.
+
+**Why**
+Creepzz (and any artist) can now add his own mailbox himself, no help
+needed, and see what went out to radio and press.
+
+**PR**: #228 (plus #227 for the table rename)
+
 ## 2026-11-29 (2) - Artists can send outreach from their own email address
 
 **What changed**
