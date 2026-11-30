@@ -156,8 +156,8 @@ export function SmtpAccountsManager() {
       <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
         <h2 className="font-display text-lg">Add your mailbox</h2>
         <p className="mt-2 text-sm text-ink-soft">
-          These are the SMTP settings from your email provider (check your webmail's help pages for "SMTP" or
-          "mail client settings"). We sign in once to check everything works before saving; your password is
+          These are the SMTP settings from your email provider (check your webmail&apos;s help pages for &quot;SMTP&quot; or
+          &quot;mail client settings&quot;). We sign in once to check everything works before saving; your password is
           stored encrypted and never shown again.
         </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
