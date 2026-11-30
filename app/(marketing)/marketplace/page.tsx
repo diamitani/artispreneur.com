@@ -4,7 +4,7 @@ import { MarketplacePage } from "@/components/marketplace/MarketplacePage";
 
 export const metadata: Metadata = {
   title: "Marketplace: hire music pros, download AI agents | Artispreneur",
-  description: "Book producers, vocalists, engineers and studios through Stripe, or download Artispreneur's music business agents and skills for Claude, ChatGPT, Cursor and Grok.",
+  description: "Book producers, vocalists, engineers and studios through Stripe, or download Artispreneur's music business playbooks for Claude, ChatGPT, Cursor and Grok.",
 };
 
 export default function Page() {

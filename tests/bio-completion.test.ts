@@ -35,7 +35,7 @@ test('bio route uses compact tool and forces a visible conclusion',()=>{
 });
 
 
-import {completedSingleDocumentSkill} from '../lib/agent/final-step';
+import {completedSingleDocumentSkill, pendingSingleDocumentSkill} from '../lib/agent/final-step';
 test('single-document free skills conclude only after an actual persisted receipt',()=>{
  const skill={toolName:'use_skill',output:{skill:'create-content-calendar'}};
  assert.equal(completedSingleDocumentSkill([{toolResults:[skill,{toolName:'create_document',output:{item_id:'saved-item'}}]}]),true);
@@ -46,6 +46,25 @@ test('single-document free skills conclude only after an actual persisted receip
  const route=readFileSync('app/api/chat/route.ts','utf8');
  assert.match(route,/totalMs:120_000,stepMs:60_000,chunkMs:20_000/);
  assert.match(route,/isFreeTier && completedSingleDocumentSkill\(steps\)/);
+});
+
+test('pending single-document skill forces the document call only after the artist answered',()=>{
+ const useSkill={toolName:'use_skill',output:{skill:'write-brand-guidelines'}};
+ // Selected, artist already answered (prior assistant text), no document attempt: force create_document.
+ assert.equal(pendingSingleDocumentSkill([{toolResults:[useSkill]}],true),true);
+ // First contact with no assistant exchange yet: the model must be free to ask questions first.
+ assert.equal(pendingSingleDocumentSkill([{toolResults:[useSkill]}],false),false);
+ // A saved receipt already exists: nothing to force.
+ assert.equal(pendingSingleDocumentSkill([{toolResults:[useSkill,{toolName:'create_document',output:{item_id:'x'}}]}],true),false);
+ // A failed attempt already ran: let the model react to the error, no forced loop.
+ assert.equal(pendingSingleDocumentSkill([{toolResults:[useSkill,{toolName:'create_document',output:{saved:false,error:'failed'}}]}],true),false);
+ // Locked or errored skill selection never forces.
+ assert.equal(pendingSingleDocumentSkill([{toolResults:[{toolName:'use_skill',output:{skill:'write-brand-guidelines',locked:true}}]}],true),false);
+ // Skills outside the single-document set never force.
+ assert.equal(pendingSingleDocumentSkill([{toolResults:[{toolName:'use_skill',output:{skill:'create-an-epk'}}]}],true),false);
+ const route=readFileSync('app/api/chat/route.ts','utf8');
+ assert.match(route,/isFreeTier && pendingSingleDocumentSkill\(steps/);
+ assert.match(route,/toolName: DOCUMENT_TOOL_NAME/);
 });
 
 

@@ -18,7 +18,7 @@ interface Entry {
   label: string;
   hint: string;
   href: string;
-  group: "Go to" | "Run a tool";
+  group: "Go to" | "Run a playbook";
 }
 
 /**
@@ -57,14 +57,14 @@ export function CommandPalette({
       label: s.name,
       hint: s.tagline,
       href: s.runHref,
-      group: "Run a tool" as const,
+      group: "Run a playbook" as const,
     }));
     return [...pages, ...runs];
   }, [skills]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return entries.filter((e) => e.group === "Go to").concat(entries.filter((e) => e.group === "Run a tool").slice(0, 6));
+    if (!q) return entries.filter((e) => e.group === "Go to").concat(entries.filter((e) => e.group === "Run a playbook").slice(0, 6));
     return entries.filter((e) => `${e.label} ${e.hint}`.toLowerCase().includes(q)).slice(0, 14);
   }, [entries, query]);
 
@@ -142,8 +142,8 @@ export function CommandPalette({
                     i === index ? "bg-muted" : "hover:bg-muted",
                   )}
                 >
-                  <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-card", entry.group === "Run a tool" ? "text-brand" : "text-ink-soft")}>
-                    {entry.group === "Run a tool" ? <Lightning className="h-4 w-4" weight="fill" /> : <ArrowRight className="h-4 w-4" />}
+                  <span className={cn("grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-line bg-card", entry.group === "Run a playbook" ? "text-brand" : "text-ink-soft")}>
+                    {entry.group === "Run a playbook" ? <Lightning className="h-4 w-4" weight="fill" /> : <ArrowRight className="h-4 w-4" />}
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-semibold text-ink">{entry.label}</span>

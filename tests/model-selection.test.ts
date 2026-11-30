@@ -20,9 +20,17 @@ test("Manual paid choices need an explicit server allowlist", () => {
 test("Selection validates before a paid reservation and never overrides BYOK", () => {
   const source = readFileSync("app/api/chat/route.ts", "utf8");
   assert.ok(source.indexOf("selectedChatModel(body.modelId)") < source.indexOf("await reservePaidAi(user.id"));
-  assert.match(source, /selectedModel && \(hasOwnKey \|\| !creditsEnabled\(\)/);
-  assert.match(source, /modelId = selectedModel \?\? agentModelId\(\)/);
+  assert.match(source, /selectedModel && \(hasOwnKey \|\| \(!creditsEnabled\(\) && !compAccount\)/);
+  // Comped accounts may pick any configured model (the comp model is only
+  // their Auto default); everyone else keeps the manual selection or the
+  // agent default. (Patrick, 2026-11-28.)
+  assert.match(source, /modelId = comp \? \(resolveCompModelId\(comp, selectedModel\) \?\? compModelId\(\)\) : \(selectedModel \?\? agentModelId\(\)\)/);
   assert.match(source, /!isFreeTier && !selectedModel/);
+
+  // The picker itself turns on for comped accounts even with credit chat off
+  // platform-wide.
+  const modelsSource = readFileSync("app/api/chat/models/route.ts", "utf8");
+  assert.match(modelsSource, /creditsEnabled\(\) \|\| Boolean\(comp\)/);
 });
 
 test("Disabled credits display unavailable, not a fabricated zero balance", () => {

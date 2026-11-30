@@ -1,8 +1,10 @@
 "use client";
 
 import type { FeedbackAdapter } from "@assistant-ui/react";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CaretDown, Check, ClockCounterClockwise, PencilSimple, Plus, Trash, X } from "@phosphor-icons/react";
+import { Briefcase, CaretDown, Check, ClockCounterClockwise, Compass, FolderOpen, GearSix, House, PencilSimple, Plus, Robot, Storefront, Trash, X } from "@phosphor-icons/react";
+import { BrandLockup } from "@/components/ui/primitives";
 import AgentChat from "./AgentChat";
 import SavedConversationDrafts, { type SavedConversationDraft } from "./SavedConversationDrafts";
 import UsageMeter from "./UsageMeter";
@@ -39,6 +41,16 @@ function setUrlChat(id: string | null) {
   window.history.replaceState(window.history.state, "", url.pathname + url.search);
 }
 
+/** The workspace's page links, mirrored in the chat sidebar so chat is never a dead end. */
+const CHAT_PAGE_LINKS = [
+  { href: "/app/home", label: "Home", icon: House },
+  { href: "/app/vault", label: "The Artist Vault", icon: Briefcase },
+  { href: "/app/shop/directory", label: "Directory", icon: Compass },
+  { href: "/app/shop", label: "The Artist Shop", icon: Storefront },
+  { href: "/app/desks", label: "Your AI team", icon: Robot },
+  { href: "/app/settings", label: "Settings", icon: GearSix },
+] as const;
+
 /**
  * Ask Artie: the chat plus its saved history. Chats save to the artist's
  * Manager desk (desk_conversations), titled from the first message.
@@ -56,14 +68,14 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   const [modelId, setModelId] = useState("auto");
   const modelRef = useRef("auto");
   modelRef.current = modelId;
-  const [modelOptions, setModelOptions] = useState<{ id: string; label: string; available: boolean }[]>([{ id: "auto", label: "Auto (current route)", available: true }]);
+  const [modelOptions, setModelOptions] = useState<{ id: string; label: string; available: boolean }[]>([{ id: "auto", label: "Auto (recommended)", available: true }]);
   const [modelNote, setModelNote] = useState("Loading model options...");
   const [creditLabel, setCreditLabel] = useState("Loading credits...");
   const refreshCredits = useCallback(async () => {
     try {
       const res = await fetch("/api/credits", { cache: "no-store" });
       const data = await res.json();
-      setCreditLabel(!res.ok ? "Credit balance unavailable" : !data.enabled ? "Credit purchases not enabled" : data.wallet ? `${data.wallet.total.toLocaleString()} credits` : "Credit balance unavailable");
+      setCreditLabel(!res.ok ? "Credit balance unavailable" : !data.enabled ? "Credits not enabled yet" : data.wallet ? `${data.wallet.total.toLocaleString()} credits` : "Credit balance unavailable");
     } catch { setCreditLabel("Credit balance unavailable"); }
   }, []);
   useEffect(() => {
@@ -71,8 +83,8 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
     void fetch("/api/chat/models", { cache: "no-store" }).then(async (res) => {
       const data = await res.json();
       if (res.ok) { setModelOptions(data.models); setModelNote(data.note); }
-      else setModelNote(data.error || "Model options unavailable. Auto keeps your current route.");
-    }).catch(() => setModelNote("Model options unavailable. Auto keeps your current route."));
+      else setModelNote(data.error || "Model list unavailable right now. Auto still picks a working model for you.");
+    }).catch(() => setModelNote("Model list unavailable right now. Auto still picks a working model for you."));
   }, [refreshCredits]);
 
 
@@ -207,11 +219,115 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
     },
   }), []);
 
+  /** One chat list, shared by the desktop sidebar and the mobile dropdown. */
+  const renderChatList = () =>
+    chats.map((c) => (
+      <div key={c.id} role="listitem" className="group flex items-center rounded-lg hover:bg-muted">
+        {renaming?.id === c.id ? (
+          <form
+            className="flex min-w-0 flex-1 items-center gap-1 px-2 py-1.5"
+            onSubmit={(e) => { e.preventDefault(); void rename(); }}
+          >
+            <input
+              autoFocus
+              value={renaming.title}
+              maxLength={80}
+              onChange={(e) => setRenaming({ id: c.id, title: e.target.value })}
+              onKeyDown={(e) => { if (e.key === "Escape") setRenaming(null); }}
+              aria-label="Chat name"
+              className="min-w-0 flex-1 rounded-md border border-line bg-bg px-2 py-1 text-sm text-ink outline-none focus:border-brand"
+            />
+            <button type="submit" aria-label="Save name" title="Save name" className="rounded p-1.5 text-ink-soft hover:text-ink">
+              <Check className="h-3.5 w-3.5" />
+            </button>
+            <button type="button" onClick={() => setRenaming(null)} aria-label="Cancel rename" title="Cancel" className="rounded p-1.5 text-ink-faint hover:text-ink">
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </form>
+        ) : (
+          <>
+            <button type="button" onClick={() => deskId && open(c.id, deskId)} className="min-w-0 flex-1 px-3 py-2 text-left">
+              <span className={cn("block truncate text-sm", c.id === session.conversationId ? "font-semibold text-brand" : "text-ink")}>
+                {c.title}
+              </span>
+              <span className="block text-[11px] text-ink-faint">
+                {c.message_count} messages · {timeAgo(c.updated_at)}
+              </span>
+            </button>
+            <div className="mr-1 flex shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
+              <button type="button" onClick={() => setRenaming({ id: c.id, title: c.title })} aria-label={`Rename ${c.title}`} title="Rename" className="rounded p-1.5 text-ink-faint transition hover:text-ink">
+                <PencilSimple className="h-3.5 w-3.5" />
+              </button>
+              <button type="button" onClick={() => remove(c)} aria-label={`Delete ${c.title}`} title="Delete" className="rounded p-1.5 text-ink-faint transition hover:text-red-600">
+                <Trash className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    ));
+
   const active = chats.find((c) => c.id === session.conversationId);
   const waiting = opening || (Boolean(conversationId) && history.status === "loading");
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0">
+      {/* Desktop thread sidebar: every saved chat one tap away, plus the projects workspace. Mobile keeps the history dropdown in the header. */}
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-card lg:flex">
+        <div className="flex h-14 items-center border-b border-line px-4">
+          <BrandLockup href="/app/home" size={30} />
+        </div>
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
+          <span className="text-sm font-semibold text-ink">Chats</span>
+          {history.status === "ready" ? <span className="text-xs text-ink-faint">{chats.length} saved chats</span> : null}
+        </div>
+        <div className="space-y-2 border-b border-line p-3">
+          <button
+            type="button"
+            onClick={() => startNew()}
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden /> New chat
+          </button>
+          <Link
+            href="/app/threads"
+            className="flex w-full items-center gap-1.5 rounded-lg border border-line px-3 py-2 text-xs font-semibold text-ink-soft transition hover:bg-muted hover:text-ink"
+          >
+            <FolderOpen className="h-3.5 w-3.5" aria-hidden /> Projects workspace
+          </Link>
+        </div>
+        <nav aria-label="Workspace pages" className="border-b border-line px-2 py-2">
+          <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Pages</p>
+          <ul className="space-y-0.5">
+            {CHAT_PAGE_LINKS.map((page) => (
+              <li key={page.href}>
+                <Link
+                  href={page.href}
+                  className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[13px] text-ink-soft transition hover:bg-muted hover:text-ink"
+                >
+                  <page.icon className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden />
+                  {page.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="min-h-0 flex-1 overflow-y-auto p-1" role="list" aria-label="Saved chats">
+          {history.status === "ready" ? (
+            chats.length === 0 ? (
+              <p className="px-3 py-4 text-center text-xs text-ink-faint">No saved chats yet. Every chat saves automatically.</p>
+            ) : (
+              renderChatList()
+            )
+          ) : (
+            <p className="px-3 py-4 text-center text-xs text-ink-faint">
+              {history.status === "unsaved" ? "History isn't available right now; this chat won't be saved" : "Loading your chats…"}
+            </p>
+          )}
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
       <div className="relative flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
         <button
           type="button"
@@ -228,7 +344,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
           </span>
           {history.status === "ready" ? (
             <>
-              <span className="shrink-0 text-xs text-ink-faint">{chats.length} saved</span>
+              <span className="shrink-0 text-xs text-ink-faint">{chats.length} saved chats</span>
               <CaretDown className={cn("h-3.5 w-3.5 shrink-0 text-ink-faint transition", menuOpen && "rotate-180")} aria-hidden />
             </>
           ) : history.status === "unsaved" ? (
@@ -252,51 +368,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
               {chats.length === 0 ? (
                 <p className="px-3 py-4 text-center text-xs text-ink-faint">No saved chats yet. Every chat saves automatically.</p>
               ) : (
-                chats.map((c) => (
-                  <div key={c.id} role="listitem" className="group flex items-center rounded-lg hover:bg-muted">
-                    {renaming?.id === c.id ? (
-                      <form
-                        className="flex min-w-0 flex-1 items-center gap-1 px-2 py-1.5"
-                        onSubmit={(e) => { e.preventDefault(); void rename(); }}
-                      >
-                        <input
-                          autoFocus
-                          value={renaming.title}
-                          maxLength={80}
-                          onChange={(e) => setRenaming({ id: c.id, title: e.target.value })}
-                          onKeyDown={(e) => { if (e.key === "Escape") setRenaming(null); }}
-                          aria-label="Chat name"
-                          className="min-w-0 flex-1 rounded-md border border-line bg-bg px-2 py-1 text-sm text-ink outline-none focus:border-brand"
-                        />
-                        <button type="submit" aria-label="Save name" title="Save name" className="rounded p-1.5 text-ink-soft hover:text-ink">
-                          <Check className="h-3.5 w-3.5" />
-                        </button>
-                        <button type="button" onClick={() => setRenaming(null)} aria-label="Cancel rename" title="Cancel" className="rounded p-1.5 text-ink-faint hover:text-ink">
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      </form>
-                    ) : (
-                      <>
-                        <button type="button" onClick={() => deskId && open(c.id, deskId)} className="min-w-0 flex-1 px-3 py-2 text-left">
-                          <span className={cn("block truncate text-sm", c.id === session.conversationId ? "font-semibold text-brand" : "text-ink")}>
-                            {c.title}
-                          </span>
-                          <span className="block text-[11px] text-ink-faint">
-                            {c.message_count} messages · {timeAgo(c.updated_at)}
-                          </span>
-                        </button>
-                        <div className="mr-1 flex shrink-0 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
-                          <button type="button" onClick={() => setRenaming({ id: c.id, title: c.title })} aria-label={`Rename ${c.title}`} title="Rename" className="rounded p-1.5 text-ink-faint transition hover:text-ink">
-                            <PencilSimple className="h-3.5 w-3.5" />
-                          </button>
-                          <button type="button" onClick={() => remove(c)} aria-label={`Delete ${c.title}`} title="Delete" className="rounded p-1.5 text-ink-faint transition hover:text-red-600">
-                            <Trash className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                ))
+                renderChatList()
               )}
             </div>
           </>
@@ -339,6 +411,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
             threadOptions={{ emptySubtitle: "Ask about your next release, booking, EPK or artist business. Start with what you know. No profile setup is required to ask a question.", composerNote: <UsageMeter usage={usage} /> }}
           />
         )}
+      </div>
       </div>
     </div>
   );
