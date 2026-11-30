@@ -248,6 +248,23 @@ the reply they got or get the message back.
 
 **PR:** https://github.com/diamitani/artispreneur.com/pull/188
 
+## 2026-11-29 (5) - Security: mailbox servers locked to public hosts, encrypted ports
+
+**What changed**
+- Hardening for the send-from-your-own-email feature: the site now only
+  connects to mail servers that resolve to public internet addresses, on
+  port 465 or 587, always over TLS (no plaintext logins, ever).
+- Blocks tricks like pointing the feature at internal or cloud-metadata
+  addresses, and the connection is pinned to the verified address so it
+  cannot be retargeted mid-flight.
+
+**Why**
+A review of the live code caught that any signed-in account could have
+made the server connect to arbitrary hosts and ports. Fixed the same
+evening, before the feature was announced as ready.
+
+**PR**: #231
+
 ## 2026-11-29 (4) - Compose screen: write and send from your own address
 
 **What changed**
