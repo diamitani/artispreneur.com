@@ -111,7 +111,7 @@ export async function assertPublicMailHost(host: string, port: number): Promise<
   }
   try {
     const all = await dns.lookup(host, { all: true, verbatim: true });
-    const addresses = [...new Set(all.map((a) => a.address))];
+    const addresses = Array.from(new Set(all.map((a) => a.address)));
     if (addresses.length === 0 || !addresses.every(isPublicIp)) return { error: BLOCKED_HOST_ERROR };
     return { addresses };
   } catch {
