@@ -11,6 +11,7 @@ import {
 } from "@assistant-ui/react";
 import Image from "next/image";
 import type { FC, ReactNode } from "react";
+import { useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -19,6 +20,9 @@ import {
   FileText,
   ImageSquare,
   Paperclip,
+  CaretDown,
+  CaretUp,
+  Sparkle,
   Square,
   X,
   ThumbsDown,
@@ -312,11 +316,39 @@ const FeedbackButtons: FC = () => (
   </>
 );
 
+/** Collapsible "Thinking" wrapper around the model's reasoning stream. */
+const ThinkingGroup: FC<{ children?: ReactNode }> = ({ children }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mb-2">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-ink-faint transition hover:bg-muted hover:text-ink"
+      >
+        <Sparkle className="h-3.5 w-3.5" aria-hidden />
+        Thinking
+        {open ? <CaretUp className="h-3 w-3" aria-hidden /> : <CaretDown className="h-3 w-3" aria-hidden />}
+      </button>
+      {open ? (
+        <div className="ml-2 mt-1 border-l-2 border-line pl-3">{children}</div>
+      ) : null}
+    </div>
+  );
+};
+
+const ThinkingPart: FC<{ text: string }> = ({ text }) => (
+  <p className="whitespace-pre-wrap py-0.5 text-[13px] leading-relaxed text-ink-faint">{text}</p>
+);
+
 const AssistantMessageBase: FC<{ showFeedback?: boolean }> = ({ showFeedback }) => (
   <MessagePrimitive.Root className="animate-message-in group w-full py-4">
     <MessagePrimitive.Content
       components={{
         Text: AssistantText,
+        ReasoningGroup: ThinkingGroup,
+        Reasoning: ThinkingPart,
       }}
     />
     <ActionBarPrimitive.Root
@@ -344,6 +376,28 @@ const AssistantMessageBase: FC<{ showFeedback?: boolean }> = ({ showFeedback }) 
 const AssistantMessage: FC = () => <AssistantMessageBase />;
 const AssistantMessageWithFeedback: FC = () => <AssistantMessageBase showFeedback />;
 
+/** "Artie is thinking" row while a run is active with no reply content yet. */
+const ThinkingRow: FC = () => {
+  const show = useAuiState((s) => {
+    if (!s.thread.isRunning) return false;
+    const msgs = s.thread.messages;
+    const last = msgs[msgs.length - 1];
+    if (!last) return true;
+    if (last.role !== "assistant") return true;
+    return !last.content.some(
+      (p) => (p.type === "text" && p.text.trim().length > 0) || p.type === "tool-call",
+    );
+  });
+  if (!show) return null;
+  return (
+    <div className="animate-message-in flex items-center gap-2 py-4 text-sm text-ink-faint" role="status">
+      <Sparkle className="h-4 w-4 animate-pulse text-brand" aria-hidden />
+      Artie is thinking
+      <span className="animate-pulse">...</span>
+    </div>
+  );
+};
+
 /* ------------------------------------------------------------------ */
 /*  Thread                                                             */
 /* ------------------------------------------------------------------ */
@@ -368,6 +422,7 @@ const ArtispreneurThread: FC<{ className?: string; options?: ThreadOptions }> = 
               AssistantMessage: options.showFeedback ? AssistantMessageWithFeedback : AssistantMessage,
             }}
           />
+          <ThinkingRow />
         </div>
         <ThreadPrimitive.ViewportFooter className="pointer-events-none sticky bottom-0 flex justify-center pb-2">
           <ThreadPrimitive.ScrollToBottom
@@ -383,7 +438,7 @@ const ArtispreneurThread: FC<{ className?: string; options?: ThreadOptions }> = 
           <Composer placeholder={options.placeholder} />
           {options.composerNote}
           <p className="mt-2 text-center text-[11px] text-ink-faint">
-            The agent can make mistakes. Use 👍 or 👎 to improve V2. Business filings are always reviewed and submitted by you.
+            Artie can make mistakes. 👍 or 👎 teach it your taste. Business filings are always reviewed and submitted by you.
           </p>
         </div>
       </div>
