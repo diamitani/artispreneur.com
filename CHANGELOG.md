@@ -355,3 +355,28 @@ save can still fall back to the generic notice on the free pool; making
 that line receipt-aware is the next polish item.
 
 **PR:** https://github.com/diamitani/artispreneur.com/pull/225
+
+## 2026-11-30 - Save receipt replaces the empty-reply error notice
+
+**What changed:** When a document generation ends with the forced save
+step and no assistant text, the chat used to close with the generic
+"The model stopped without a final answer" notice - an error message on
+a clean save. The closing line is now receipt-aware: after a confirmed
+save, the reply ends with "Saved \"<title>\" as a draft." instead, with
+the title taken from the tool result. A failed save still shows the
+honest notice, receipts reset at each new step, and replies that already
+have text are untouched.
+
+**Why:** The known leftover from PR 225. Every successful document
+generation ended with something that read like a failure, training the
+artist to doubt the save. The document card was the only receipt; now
+the words match it.
+
+**Verified:** 18/18 tests pass in the empty-reply and bio-completion
+suites, including 6 new cases: receipt with and without a title, failed
+save keeps the honest notice, a receipt from an earlier step does not
+excuse an empty final step, and visible text alongside a save stays
+untouched. Preview built clean on the exact head; production deployment
+is READY and aliased to www.artispreneur.com.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/251
