@@ -248,6 +248,27 @@ the reply they got or get the message back.
 
 **PR:** https://github.com/diamitani/artispreneur.com/pull/188
 
+## 2026-11-29 (4) - Compose screen: write and send from your own address
+
+**What changed**
+- New Outreach page (/app/outreach): pick a saved mailbox, write the
+  to/subject/message and hit "Send from my address". The email goes
+  straight from the artist's own mailbox; sent and failed attempts show
+  in the tracked log on the same screen, so "did that go out?" answers
+  itself.
+- Contact record pages (the directory) gain "Email this contact from
+  your own address" - one tap from a radio or press contact to a
+  pre-addressed email.
+- Settings > Your email address links to the composer; with no mailbox
+  saved, the composer points to Settings instead of dead-ending.
+
+**Why**
+Pat: "add a button, make it work and make sense." The mailbox backend
+and settings page shipped earlier today; this closes the loop so an
+artist never touches an API.
+
+**PR**: #230
+
 ## 2026-11-29 (3) - Settings page to add your own mailbox, and the feature is on
 
 **What changed**
