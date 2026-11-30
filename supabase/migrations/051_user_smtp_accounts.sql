@@ -7,7 +7,7 @@
 --
 -- user_smtp_accounts holds one SMTP login per row; the password is
 -- AES-256-GCM ciphertext only (lib/ai/key-crypto.ts, provider "smtp");
--- plaintext never touches the DB. email_sends is the per-artist send log
+-- plaintext never touches the DB. smtp_send_log is the per-artist send log
 -- (the tracking surface: status, error, provider message id, when).
 --
 -- All tables: RLS enabled, service-role only (same pattern as 025/031/032).
@@ -34,7 +34,7 @@ alter table public.user_smtp_accounts enable row level security;
 revoke all on public.user_smtp_accounts from public, anon, authenticated;
 grant select, insert, update, delete on public.user_smtp_accounts to service_role;
 
-create table if not exists public.email_sends (
+create table if not exists public.smtp_send_log (
   id               uuid        not null default gen_random_uuid(),
   user_id          uuid        not null references auth.users(id) on delete cascade,
   smtp_account_id  uuid        references public.user_smtp_accounts(id) on delete set null,
@@ -50,7 +50,7 @@ create table if not exists public.email_sends (
   sent_at          timestamptz,
   primary key (id)
 );
-create index if not exists email_sends_user_created on public.email_sends (user_id, created_at desc);
-alter table public.email_sends enable row level security;
-revoke all on public.email_sends from public, anon, authenticated;
-grant select, insert, update on public.email_sends to service_role;
+create index if not exists smtp_send_log_user_created on public.smtp_send_log (user_id, created_at desc);
+alter table public.smtp_send_log enable row level security;
+revoke all on public.smtp_send_log from public, anon, authenticated;
+grant select, insert, update on public.smtp_send_log to service_role;

@@ -6,7 +6,7 @@
  * provider "smtp"); plaintext exists in memory for the duration of one
  * verify or send call and is never logged.
  *
- * Every send is recorded in public.email_sends (the tracking surface) with
+ * Every send is recorded in public.smtp_send_log (the tracking surface) with
  * status sent/failed, the provider message id on success, and a short
  * sanitized error on failure. Platform email (Resend) stays transactional.
  */
