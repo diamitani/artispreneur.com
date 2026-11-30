@@ -24,10 +24,10 @@ export function InstalledToolsPanel({ installs }: { installs: InstalledSkill[] }
   const now = new Date();
   return (
     <Panel
-      title="Your tools"
+      title="Your playbooks"
       action={
         <Link href="/app/shop" className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">
-          <Plus className="h-3.5 w-3.5" weight="bold" aria-hidden /> Add tools
+          <Plus className="h-3.5 w-3.5" weight="bold" aria-hidden /> Add playbooks
         </Link>
       }
     >

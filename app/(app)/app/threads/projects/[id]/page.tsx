@@ -10,6 +10,6 @@ interface PageProps {
   params: { id: string };
 }
 
-export default function ProjectDetailPage({ params }: PageProps) {
+export default function AgentProjectDetailPage({ params }: PageProps) {
   return <ProjectDetailClient projectId={params.id} />;
 }

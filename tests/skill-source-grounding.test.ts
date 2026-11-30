@@ -9,7 +9,7 @@ const cases: [string, RegExp[]][] = [
   ["budget-planning", [/planned unpaid costs are not money already spent/, /including the final reply/]],
   ["upload-track-to-catalogue", [/Unknown/i, /dedup/i]],
   ["create-split-sheet-agreement", [/master agreement is not a prerequisite/i, /Never promise ten-minute/]],
-  ["license-music", [/audio-only podcast is not automatically/i, /Do not invent fee ranges/, /ownership is not independent clearance/]],
+  ["license-music", [/audio-only podcast is not automatically/i, /Do not invent fee ranges/, /give no dollar amounts/, /ownership is not independent clearance/]],
   ["contract-intake", [/Absent terms remain NOT PROVIDED/, /not automatically audiovisual sync/, /current source and relevant jurisdiction/]],
   ["weekly-win-plan", [/rolling7-day span/, /at most3core actions/, /Do not invent a Songwriting Partner/, /daily cap remains a cap/, /remaining sessions/, /reference files/, /never the server UTC day/]],
   ["distribution-readiness", [/Unknown identifiers.*not absent/, /not universal upload prerequisites/, /selected distributor/]],
