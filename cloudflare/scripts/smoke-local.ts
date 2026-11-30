@@ -68,7 +68,7 @@ try {
   if (!log.includes("Ready on")) throw new Error(`wrangler dev did not start:\n${log.slice(-1500)}`);
 
   const health = await call("GET", "/healthz", null);
-  check("healthz reports 57 agents and configured", health.json.agents === 57 && health.json.configured === true, JSON.stringify(health.json));
+  check("healthz reports 58 agents and configured", health.json.agents === 58 && health.json.configured === true, JSON.stringify(health.json));
 
   const slug = "booking-manager";
   const noTicket = await call("POST", `/v1/agents/${slug}/runs`, null, { skill: "booking-outreach", facts: FACTS });

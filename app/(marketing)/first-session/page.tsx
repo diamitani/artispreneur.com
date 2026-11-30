@@ -15,7 +15,7 @@ export default function FirstSessionPage() {
       <SectionHeading
         eyebrow="First Session"
         title="Pick one job. Leave with a Library artifact."
-        sub="No fake progress meters — you open the right team, run a flagship skill with the agent, and create_document saves the deliverable to that team's Library. Path C is Workspace-first: teams + Library/Canvas in the browser."
+        sub="No fake progress meters — you open the right team, run a flagship playbook with the agent, and create_document saves the deliverable to that team's Library. Path C is Workspace-first: teams + Library/Canvas in the browser."
         className="mb-8"
       />
 

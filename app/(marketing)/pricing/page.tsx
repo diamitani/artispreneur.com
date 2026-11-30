@@ -28,7 +28,7 @@ export const metadata = {
 function allAccessIncludes(courseCount: number) {
   return [
     "All 7 team agents: Home Base, Business, Press, Release, Booking, Outreach and Content",
-    "Every Artist Shop skill free for members, plus 5x token capacity",
+    "Every Artist Shop playbook free for members, plus 5x token capacity",
     `${DIRECTORY_TOTAL_LABEL}-contact industry directory with CSV export`,
     `Full Academy (${courseCount} courses), 30 contracts, PRO setup, and EPK builder`,
     "Connected apps with approval before sharing",
@@ -39,7 +39,7 @@ function allAccessIncludes(courseCount: number) {
 const LABEL_INCLUDES = [
   "Everything in All-Access for every artist on your roster",
   "Planned separate artist access for teams",
-  "Custom music business skill registration across your roster",
+  "Custom music business playbooks written for your roster",
   "Team seats, manager roles, and consolidated royalty governance",
   "$25/mo per artist seat (planned), add or remove artists anytime",
 ];
@@ -56,7 +56,7 @@ const COMPARE_ROWS: Array<{
 }> = [
   { feature: "Artist record & private workspace", free: true, pro: true, proTier: true, enterprise: "Multi-artist" },
   { feature: "Business registration wizard (EIN, LLC, PRO)", free: true, pro: true, proTier: true, enterprise: true },
-  { feature: "Music business skills & activation", free: "1 preview / skill", pro: "Unlimited", proTier: "Unlimited", enterprise: "Unlimited + Custom" },
+  { feature: "Music business playbooks & activation", free: "1 preview / playbook", pro: "Unlimited", proTier: "Unlimited", enterprise: "Unlimited + Custom" },
   { feature: "7 Specialist AI Teams & Artie", free: "Limited", pro: "Full 5x budget", proTier: "Full 20x budget", enterprise: "Planned team access" },
   { feature: "Daily token budget", free: "100,000", pro: "500,000 (5x)", proTier: "2,000,000 (20x)", enterprise: "1,000,000 (10x)" },
   { feature: "Industry directory CSV export", free: false, pro: true, proTier: true, enterprise: true },
@@ -75,7 +75,7 @@ const FAQS = [
   },
   {
     q: "Can I get a refund?",
-    a: "Artist Shop skills are free for members. The one-time directory download is refundable within 7 days of purchase before export. Subscriptions can be canceled anytime.",
+    a: "Artist Shop playbooks are free for members. The one-time directory download is refundable within 7 days of purchase before export. Subscriptions can be canceled anytime.",
   },
   {
     q: "How does Label & Enterprise per-artist billing work?",
@@ -182,7 +182,7 @@ export default function PricingPage() {
               <span className="text-lg font-medium text-ink-soft"> / month</span>
             </p>
             <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-              The full AI music business operating system: all 7 teams, every skill, and directory CSV access.
+              The full AI music business operating system: all 7 teams, every playbook, and directory CSV access.
             </p>
             <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
               {allAccessIncludesList.map((item) => (
@@ -349,10 +349,10 @@ export default function PricingPage() {
         <section className="mt-20">
           <div className="mx-auto mb-10 max-w-2xl text-center">
             <h2 className="font-display text-3xl font-bold text-ink sm:text-4xl">
-              {MARKETPLACE_SKILL_COUNT} Artist Shop skills, free for members.
+              {MARKETPLACE_SKILL_COUNT} Artist Shop playbooks, free for members.
             </h2>
             <p className="mt-3 text-base text-ink-soft">
-              Sign in and run any skill directly in your workspace or Artist tools.
+              Sign in and run any playbook directly in your workspace or Artist tools.
             </p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -374,7 +374,7 @@ export default function PricingPage() {
                     href={`/services/${p.slug}`}
                     className="rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand"
                   >
-                    Run skill
+                    Run playbook
                   </Link>
                 </div>
               </article>
@@ -382,7 +382,7 @@ export default function PricingPage() {
           </div>
           <div className="mt-6 text-center">
             <Link href="/services" className="text-sm font-bold text-brand hover:underline">
-              View all {MARKETPLACE_SKILL_COUNT} skills
+              View all {MARKETPLACE_SKILL_COUNT} playbooks
             </Link>
           </div>
         </section>

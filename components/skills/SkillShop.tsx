@@ -73,7 +73,7 @@ export default function SkillShop({
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder={`Search ${skills.length} skills — EIN, EPK, PRO, release, booking…`}
+            placeholder={`Search ${skills.length} playbooks — EIN, EPK, PRO, release, booking…`}
             aria-label="Search tools"
             className="w-full rounded-2xl border border-line bg-card py-3.5 pl-12 pr-11 text-base text-ink shadow-sm outline-none transition placeholder:text-ink-faint focus:border-brand/50 focus:shadow-ap"
           />
@@ -98,12 +98,12 @@ export default function SkillShop({
 
       <p className="mt-6 text-sm text-ink-faint" aria-live="polite">
         {shown.length === skills.length
-          ? `${skills.length} tools — every one runs in your Workspace`
-          : `${shown.length} of ${skills.length} skills`}
+          ? `${skills.length} playbooks — every one runs in your Workspace`
+          : `${shown.length} of ${skills.length} playbooks`}
       </p>
       {shown.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-line p-12 text-center">
-          <p className="font-display text-lg font-bold text-ink">No tools match “{q}”.</p>
+          <p className="font-display text-lg font-bold text-ink">No playbooks match “{q}”.</p>
           <p className="mt-1 text-sm text-ink-soft">
             Try “EIN”, “EPK”, or “PRO” — or search the{" "}
             <Link href="/prompts" className="font-semibold text-brand hover:underline">prompt library</Link>.

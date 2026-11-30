@@ -378,7 +378,7 @@ export function proofFacts(view: ArtistProfileView): ProofFact[] {
     facts.push({
       label: "Press kit",
       value: "Public EPK published",
-      source: "Artispreneur EPK registry, lib/epk/public-epks.ts",
+      source: "Published in the Artispreneur EPK registry",
     });
   }
   for (const metric of view.metrics) {
