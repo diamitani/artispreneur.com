@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {validateSmtpInput, validateSendInput, sanitizeSmtpError, encryptSmtpPassword, decryptSmtpPassword} from '../lib/email/smtp';
+import {validateSmtpInput, validateSendInput, sanitizeSmtpError, encryptSmtpPassword, decryptSmtpPassword, isPublicIp, assertPublicMailHost} from '../lib/email/smtp';
 
 // key-crypto reads this at call time, so setting it before the crypto test runs is enough.
 process.env.BYOK_ENCRYPTION_KEY = process.env.BYOK_ENCRYPTION_KEY || 'a'.repeat(64);
@@ -49,4 +49,32 @@ test('smtp errors are sanitized of addresses and capped',()=>{
  const e=sanitizeSmtpError(new Error('Invalid login: 535 user contact@creepzartist.co.uk rejected'));
  assert.ok(!e.includes('contact@creepzartist.co.uk'));
  assert.ok(e.length<=200);
+});
+
+test('only submission ports 465/587 pass validation',()=>{
+ const base={label:'x',host:'mail.example.co.uk',username:'u',password:'p',fromAddress:'u@example.co.uk'};
+ assert.ok(!('error' in validateSmtpInput({...base,port:465})));
+ assert.ok(!('error' in validateSmtpInput({...base,port:587})));
+ for (const p of [25,2525,26,110,143,993]) assert.ok('error' in validateSmtpInput({...base,port:p}), `port ${p} must be rejected`);
+});
+
+test('isPublicIp blocks private, loopback, link-local, metadata, CGNAT and doc ranges',()=>{
+ const blocked=['127.0.0.1','10.0.0.5','10.255.255.1','192.168.1.1','172.16.0.1','172.31.255.1','169.254.169.254','169.254.1.1','100.64.0.1','0.0.0.0','224.0.0.1','255.255.255.255','192.0.2.1','198.51.100.1','203.0.113.1','::1','::','fd00::1','fc12::1','fe80::1','ff02::1','2001:db8::1','64:ff9b::808:808','::ffff:127.0.0.1','::ffff:10.1.1.1','::ffff:169.254.169.254'];
+ for (const ip of blocked) assert.equal(isPublicIp(ip),false,`${ip} must be blocked`);
+ const allowed=['8.8.8.8','1.1.1.1','172.32.0.1','100.63.255.1','11.0.0.1','::ffff:8.8.8.8','2606:4700:4700::1111','2a00:1450:4001:830::2004'];
+ for (const ip of allowed) assert.equal(isPublicIp(ip),true,`${ip} must be allowed`);
+});
+
+test('assertPublicMailHost: blocks non-submission ports and non-public destinations',async()=>{
+ // ports
+ assert.ok('error' in await assertPublicMailHost('8.8.8.8',25));
+ assert.ok('error' in await assertPublicMailHost('8.8.8.8',2525));
+ assert.deepEqual(await assertPublicMailHost('8.8.8.8',465),{addresses:['8.8.8.8']});
+ // literal private/metadata IPs never touch DNS and are blocked
+ assert.ok('error' in await assertPublicMailHost('127.0.0.1',465));
+ assert.ok('error' in await assertPublicMailHost('169.254.169.254',465));
+ assert.ok('error' in await assertPublicMailHost('10.0.0.1',587));
+ assert.ok('error' in await assertPublicMailHost('::1',465));
+ // hostname resolving to a loopback (via /etc/hosts, no network needed)
+ assert.ok('error' in await assertPublicMailHost('localhost',465));
 });
