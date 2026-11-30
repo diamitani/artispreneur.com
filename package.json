@@ -69,6 +69,7 @@
     "mammoth": "^1.13.0",
     "music-metadata": "^12.5.0",
     "next": "^14.2.35",
+    "nodemailer": "^10.6.1",
     "parse5": "^7.3.0",
     "pdf-lib": "^1.17.1",
     "playwright-core": "^1.63.0",
@@ -88,6 +89,7 @@
   "devDependencies": {
     "@playwright/test": "^1.49.1",
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "eslint": "^8",
