@@ -19,6 +19,16 @@
     "traces": { "enabled": true, "head_sampling_rate": 1 }
   },
 
+  // Run the Worker next to the database. Artispreneur's Supabase project
+  // (nzkhlyqikntykqnlerkj, the URL the live site ships) resolves to AWS
+  // us-east-2, Ohio (checked 2026-11-30: db host IPv6 is in AWS's published
+  // 2600:1f16::/34 us-east-2 range). Each data request does a rate-limit
+  // check then a Supabase query, in sequence, so both round-trips get short.
+  // Placement applies to fetch handlers only; Durable Objects place
+  // themselves. After deploy, compare request duration in Workers
+  // Observability and remove this if it doesn't help.
+  "placement": { "region": "aws:us-east-2" },
+
   // The Studio app. API paths always reach the Worker first.
   "assets": {
     "directory": "./public",
