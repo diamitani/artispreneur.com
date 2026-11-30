@@ -6,8 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import AgentChat from "./AgentChat";
 import {
   createThread,
-  loadProjects,
-  saveProjects,
+  fetchProject,
+  saveProjectApi,
   threadTitleFromMessages,
   type AgentProject,
   type AgentThread,
@@ -27,10 +27,11 @@ function timeAgo(iso: string): string {
 
 export default function ProjectDetailClient({ projectId }: { projectId: string }) {
   const [project, setProject] = useState<AgentProject | null | undefined>(undefined);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [railOpen, setRailOpen] = useState(false);
 
-  // Debounced localStorage writes: state updates every token, disk writes trail.
+  // Debounced server writes: state updates every token, network writes trail.
   const pendingSave = useRef<AgentProject | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flushSave = () => {
@@ -41,7 +42,9 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
     if (pendingSave.current) {
       const next = pendingSave.current;
       pendingSave.current = null;
-      saveProjects(loadProjects().map((p) => (p.id === next.id ? next : p)));
+      void saveProjectApi({ id: next.id, threads: next.threads }).catch(() => {
+        /* next debounce retries with the newest state */
+      });
     }
   };
   const scheduleSave = (next: AgentProject) => {
@@ -53,18 +56,32 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
   useEffect(() => () => flushSave(), []);
 
   useEffect(() => {
-    const found = loadProjects().find((p) => p.id === projectId) ?? null;
-    setProject(found);
-    if (found && found.threads.length > 0) {
-      setActiveId(found.threads[0].id);
-    }
+    let cancelled = false;
+    setProject(undefined);
+    setLoadFailed(false);
+    (async () => {
+      try {
+        const found = await fetchProject(projectId);
+        if (cancelled) return;
+        setProject(found);
+        if (found && found.threads.length > 0) {
+          setActiveId(found.threads[0].id);
+        }
+      } catch {
+        if (!cancelled) setLoadFailed(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [projectId]);
 
   const persist = (next: AgentProject) => {
     flushSave();
-    const all = loadProjects().map((p) => (p.id === next.id ? next : p));
-    saveProjects(all);
     setProject(next);
+    void saveProjectApi({ id: next.id, threads: next.threads }).catch(() => {
+      /* the project list page will show the last saved copy */
+    });
   };
 
   const activeThread: AgentThread | null = useMemo(
@@ -114,6 +131,21 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
     if (activeId === threadId) setActiveId(next.threads[0]?.id ?? null);
   };
 
+  if (loadFailed) {
+    return (
+      <div className="mx-auto max-w-2xl px-6 py-20 text-center">
+        <h1 className="font-display text-3xl">Could not load this project</h1>
+        <p className="mt-2 text-sm text-ink-soft">Check your connection and try again in a moment.</p>
+        <Link
+          href="/app/threads/projects"
+          className="mt-6 inline-block rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep hover:text-white"
+        >
+          Back to projects
+        </Link>
+      </div>
+    );
+  }
+
   if (project === undefined) {
     return (
       <div className="flex h-full items-center justify-center">
@@ -127,10 +159,10 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
       <div className="mx-auto max-w-2xl px-6 py-20 text-center">
         <h1 className="font-display text-3xl">Project not found</h1>
         <p className="mt-2 text-sm text-ink-soft">
-          It may have been deleted, or it lives in a different browser.
+          It may have been deleted, or it belongs to a different account.
         </p>
         <Link
-          href="/app/projects"
+          href="/app/threads/projects"
           className="mt-6 inline-block rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep hover:text-white"
         >
           Back to projects
@@ -156,7 +188,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
         )}
       >
         <div className="border-b border-line p-4">
-          <Link href="/app/projects" className="text-xs text-ink-faint transition hover:text-brand">
+          <Link href="/app/threads/projects" className="text-xs text-ink-faint transition hover:text-brand">
             ← All projects
           </Link>
           <h1 className="mt-1 truncate font-display text-xl">{project.name}</h1>
@@ -243,7 +275,7 @@ export default function ProjectDetailClient({ projectId }: { projectId: string }
             </div>
             <h2 className="mt-4 font-display text-2xl">Start the first chat</h2>
             <p className="mt-1 max-w-sm text-sm text-ink-soft">
-              Chats in “{project.name}” stay grouped here, saved in this browser.
+              Chats in “{project.name}” stay grouped here, saved to your account.
             </p>
             <button
               type="button"
