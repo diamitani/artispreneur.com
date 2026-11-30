@@ -22,13 +22,19 @@ import { Think, skills, type ThinkSession } from "@cloudflare/think";
 import { callable, getAgentByName } from "agents";
 import { tool, type ToolSet } from "ai";
 import { z } from "zod";
-import type { Env } from "../env";
 import { PostgrestStore } from "../store";
 import { findContacts, findEvents, findOpportunities, findVenues, schemas, searchAll } from "../tools";
 import { getStudioAgent, STUDIO_AGENTS, type StudioAgentDef } from "./catalog";
 import { buildSystemPrompt, skillEntries, WELCOME_FILES, type Capabilities } from "./prompt";
 import { approvedPath, artistSources, createReview, decideReview, isDeliverablePath, MAX_DELIVERABLE_CHARS, type ReviewItem } from "./review";
 import { agentInstanceName, parseInstanceName } from "./session";
+
+/** The agents' code runner (Dynamic Workers, Workers Paid). On the free
+ * plan the `worker_loaders` block is removed from wrangler.jsonc, so the
+ * binding may not exist: read it as optional. */
+export function codeRunner(env: Env): WorkerLoader | undefined {
+  return (env as { LOADER?: WorkerLoader }).LOADER;
+}
 
 export interface InboxItem {
   id: string;
@@ -66,7 +72,7 @@ export class StudioAgent extends Think<Env, StudioState> {
   /** The agent's computer. Files always; a JS runner when LOADER is bound. */
   override workspace = new Workspace({
     storage: this.ctx.storage,
-    backends: this.env.LOADER ? [new WorkerJavaScriptBackend({ id: "js", loader: this.env.LOADER })] : [],
+    backends: codeRunner(this.env) ? [new WorkerJavaScriptBackend({ id: "js", loader: codeRunner(this.env)! })] : [],
   });
 
   // ---------------------------------------------------------------- identity
@@ -81,7 +87,7 @@ export class StudioAgent extends Think<Env, StudioState> {
   private get capabilities(): Capabilities {
     return {
       files: true,
-      shell: Boolean(this.env.LOADER),
+      shell: Boolean(codeRunner(this.env)),
       data: Boolean(this.env.SUPABASE_URL && this.env.SUPABASE_ANON_KEY),
       handoffs: true,
     };
@@ -210,8 +216,7 @@ export class StudioAgent extends Think<Env, StudioState> {
     const target = getStudioAgent(to);
     if (!target) return { error: `No agent "${to}". Teammates: ${def.handoffs.map((h) => h.to).join(", ")}` };
     if (to === def.slug) return { error: "You cannot hand off to yourself." };
-    const ns = this.env.StudioAgent as unknown as DurableObjectNamespace<StudioAgent>;
-    const stub = await getAgentByName<Env, StudioAgent>(ns, agentInstanceName(sub, to));
+    const stub = await getAgentByName(this.env.StudioAgent, agentInstanceName(sub, to));
     const item = await stub.receiveHandoff(def.slug, brief);
     return { handed_off: true, to: target.name, inbox_item: item.id, note: `Tell the artist the brief is in ${target.name}'s inbox.` };
   }

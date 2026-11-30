@@ -158,7 +158,7 @@ and `POST /v1/runs/{id}/approve` with `{"reviewer":"artist-id"}`.
 ## Checks
 
 ```bash
-npm run typecheck     # TypeScript
+npm run typecheck     # regenerates binding types from wrangler.jsonc (`wrangler types`), then TypeScript
 npm test              # 38 tests: privacy, rate limits, auth, durable runs, LangChain fallback, eval scorer,
                       #   the 54-agent rebuild, Studio tokens, access gate, review queue
 npm run studio:build  # rebuild all agents after editing agents/ (studio:check verifies)
@@ -167,6 +167,16 @@ npm run evals         # real model calls (costs a few cents): golden + red-team 
 ```
 
 The repo root must have `npm install` run too: the Worker reuses `lib/`.
+
+**Types and runtime date.** `Env` is generated from `wrangler.jsonc` by
+`wrangler types` (never hand-written); only the optional secrets are typed
+by hand in `src/env.d.ts`. Don't add a `secrets` block to `wrangler.jsonc`:
+with one, `wrangler dev` loads only the listed names from `.dev.vars`.
+`compatibility_date` is 2026-11-30 (new module registry, `Request.signal`,
+Node 24 reporting); it was verified locally on workerd 2026-11-27 across
+REST, MCP, durable runs, Studio agents and the app. Review
+[compatibility flags](https://developers.cloudflare.com/workers/configuration/compatibility-flags/)
+before moving it again.
 
 ## Deploy (Patrick only)
 
