@@ -1,8 +1,9 @@
 import type { EpkDesignFamily } from "../creative/direction";
+import { goldEditorialCss } from "./gold-editorial/styles";
 import { paperGalleryCss } from "./paper-gallery/styles";
 import { signalPosterCss } from "./signal-poster/styles";
 export function familyStyles(family: EpkDesignFamily): string {
-  return family === "paper-gallery" ? paperGalleryCss : family === "signal-poster" ? signalPosterCss : "";
+  return family === "gold-editorial" ? goldEditorialCss : family === "paper-gallery" ? paperGalleryCss : family === "signal-poster" ? signalPosterCss : "";
 }
 /** Every slot is already escaped/URL-validated by the shared facts renderer. */
 export function familyHero(family: EpkDesignFamily, slots: { original: string; image: string; name: string; eyebrow: string; tagline: string; actions: string; meta: string }): string {

@@ -9,7 +9,7 @@ import type { Page } from "playwright-core";
 
 test("brief selection honors explicit direction and uses mood/focus, not invented genre stereotypes", () => {
   const base = normalizeEpkInputs(FULL_ARTIST);
-  assert.equal(selectArtDirection(base).family, "midnight-editorial");
+  assert.equal(selectArtDirection(base).family, "gold-editorial");
   for (const family of DESIGN_FAMILIES) assert.equal(selectArtDirection({ ...base, creativeBrief: { family, mood: "electric" } }).family, family);
   assert.equal(selectArtDirection({ ...base, creativeBrief: { family: "auto", mood: "intimate" } }).family, "paper-gallery");
   assert.equal(selectArtDirection({ ...base, creativeBrief: { focus: "live" } }).family, "signal-poster");
@@ -36,6 +36,16 @@ test("all three families preserve facts, scores, contacts and four audience view
     if (family === "paper-gallery") assert.ok(pkg.htmlOutput.includes('class="gallery-portrait"'));
     if (family === "signal-poster") assert.ok(pkg.htmlOutput.includes('class="poster-stage"'));
     if (family === "midnight-editorial") assert.ok(pkg.htmlOutput.includes('class="hero__mark"'));
+    if (family === "gold-editorial") {
+      assert.match(pkg.htmlOutput, /#C9A24B/i);
+      // Every supplied photo lands in the gallery grid, not just the hero and bio slots.
+      assert.ok(pkg.htmlOutput.includes(">Gallery</h2>"));
+      assert.ok(pkg.htmlOutput.includes("gallery__img--lead"));
+      assert.ok(pkg.htmlOutput.includes("nova-hero.jpg"));
+      assert.ok(pkg.htmlOutput.includes("nova-bio.jpg"));
+      // Discography rows carry full release dates, not just years.
+      assert.ok(pkg.htmlOutput.includes("Dec 25, 2020"));
+    }
     assert.equal(pkg.htmlOutput, pkg.pdfPrintableHtml);
   }
 });

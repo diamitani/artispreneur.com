@@ -252,7 +252,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       template: z.enum(["kit", "one_sheeter", "general", "booking", "media", "brand"]).default("kit")
         .describe("kit=default (one file with General, Booking, Media and Brand views), or a single view: general, booking=venues/promoters, media=press, brand=sponsors, one_sheeter=quick send"),
       creativeBrief: z.object({
-        family: z.enum(["auto", "midnight-editorial", "paper-gallery", "signal-poster"]).optional(),
+        family: z.enum(["auto", "gold-editorial", "midnight-editorial", "paper-gallery", "signal-poster"]).optional(),
         mood: z.enum(["cinematic", "intimate", "electric"]).optional(),
         focus: z.enum(["story", "catalog", "live"]).optional(),
         notes: z.string().max(700).optional(),
