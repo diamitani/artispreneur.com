@@ -85,7 +85,14 @@ export function createApp(deps: AppDeps) {
     }
     if (err instanceof RunInputError) return c.json({ error: "invalid_run", message: err.message }, 400);
     if (err instanceof StoreNotConfiguredError) return c.json({ error: "not_configured", message: err.message }, 503);
-    console.error("data-api error", err);
+    // Structured JSON so Workers Logs can filter by field. Never log request
+    // bodies: they can carry artist facts or contact details.
+    console.error(JSON.stringify({
+      message: "unhandled data-api error",
+      method: c.req.method,
+      path: c.req.path,
+      error: err instanceof Error ? err.message : String(err),
+    }));
     return c.json({ error: "internal_error" }, 500);
   });
 

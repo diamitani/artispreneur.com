@@ -2,12 +2,14 @@ import Link from "next/link";
 import PromptLibrary from "@/components/prompts/PromptLibrary";
 import { PROMPTS, PROMPT_COUNT, getPromptCategories } from "@/lib/prompts";
 import { MARKETPLACE_SKILL_COUNT } from "@/lib/products";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: `Prompt Library — ${PROMPT_COUNT} prompts for independent artists`,
   description:
     "Ready-to-use AI prompts for every part of an independent music career: brand, songwriting, release, distribution, PR, booking, fan growth, royalties, finance, sync and more. Run them with Artie or copy them anywhere.",
-};
+  path: "/prompts",
+});
 
 export default function PromptsPage() {
   const categories = getPromptCategories();

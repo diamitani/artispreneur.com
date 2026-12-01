@@ -5,10 +5,10 @@
  *
  * The chat pane reuses AgentChat (assistant-ui runtime +
  * artispreneurAdapter → POST /api/chat) exactly as /app and
- * /app/projects/[id] do. Persistence reuses the existing store
- * (lib/agent/projects.ts) with the same debounced-save pattern as
- * ProjectDetailClient. This route is ADDITIVE: /app and project pages
- * keep their existing behavior untouched.
+ * /app/projects/[id] do. Persistence is account-side through
+ * /api/projects (lib/agent/projects.ts) with the same debounced-save
+ * pattern as ProjectDetailClient. This route is ADDITIVE: /app and
+ * project pages keep their existing behavior untouched.
  *
  * Trust: the pane header shows what the agent can see, in plain
  * language, and transcripts export as .md. Nothing is sent or
@@ -23,8 +23,9 @@ import { ChatsCircle, DownloadSimple } from "@phosphor-icons/react";
 import AgentChat from "@/components/agent/AgentChat";
 import {
   createThread,
-  loadProjects,
-  saveProjects,
+  diffProjects,
+  fetchProjects,
+  saveProjectApi,
   threadTitleFromMessages,
   type AgentProject,
   type AgentThread,
@@ -63,8 +64,9 @@ export default function ThreadsClient({
   const [collapsed, setCollapsed] = useState(false);
   const [railOpen, setRailOpen] = useState(false);
   const [deletedStack, setDeletedStack] = useState<DeletedThread[]>([]);
-  // Shown when a ?thread= deep link names no chat in this browser (F12).
+  // Shown when a ?thread= deep link names no chat on this account (F12).
   const [linkNotice, setLinkNotice] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   // Last ?thread= value already applied. Lets the selection effect react
   // to prop changes (palette / Continue links while already on this
   // page) without re-selecting on every projects update, and lets
@@ -72,22 +74,31 @@ export default function ThreadsClient({
   // effect does not fight them. `undefined` = nothing applied yet.
   const appliedThreadParam = useRef<string | null | undefined>(undefined);
 
-  // Debounced writes across all projects (same pattern as ProjectDetailClient).
-  const pendingSave = useRef<AgentProject[] | null>(null);
+  // Debounced server writes across all projects (same pattern as
+  // ProjectDetailClient). Each save persists only the projects whose
+  // updatedAt changed.
+  const pendingSave = useRef<{ prev: AgentProject[]; next: AgentProject[] } | null>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const persistDiff = (prev: AgentProject[], next: AgentProject[]) => {
+    for (const p of diffProjects(prev, next)) {
+      void saveProjectApi({ id: p.id, threads: p.threads }).catch(() => {
+        /* next debounce retries with the newest state */
+      });
+    }
+  };
   const flushSave = () => {
     if (saveTimer.current) {
       clearTimeout(saveTimer.current);
       saveTimer.current = null;
     }
     if (pendingSave.current) {
-      const next = pendingSave.current;
+      const { prev, next } = pendingSave.current;
       pendingSave.current = null;
-      saveProjects(next);
+      persistDiff(prev, next);
     }
   };
-  const scheduleSave = (next: AgentProject[]) => {
-    pendingSave.current = next;
+  const scheduleSave = (prev: AgentProject[], next: AgentProject[]) => {
+    pendingSave.current = { prev, next };
     if (!saveTimer.current) {
       saveTimer.current = setTimeout(flushSave, 800);
     }
@@ -95,13 +106,27 @@ export default function ThreadsClient({
   useEffect(() => () => flushSave(), []);
 
   useEffect(() => {
-    setProjects(loadProjects());
+    let cancelled = false;
+    (async () => {
+      try {
+        const list = await fetchProjects();
+        if (!cancelled) setProjects(list);
+      } catch (err) {
+        if (!cancelled) {
+          setProjects([]);
+          setLoadError(err instanceof Error ? err.message : "Could not load your projects.");
+        }
+      }
+    })();
     setPins(loadPins());
     try {
       setCollapsed(window.localStorage.getItem(RAIL_KEY) === "1");
     } catch {
       /* ignore */
     }
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -130,15 +155,15 @@ export default function ThreadsClient({
         // most recent chat (rows are newest-first).
         if (activeId !== null) {
           setLinkNotice(
-            "That chat link did not match a chat saved in this browser, so your current chat is still shown.",
+            "That chat link did not match a chat on your account, so your current chat is still shown.",
           );
         } else if (rows.length > 0) {
           setLinkNotice(
-            "That chat link did not match a chat saved in this browser, so the most recent chat is shown instead.",
+            "That chat link did not match a chat on your account, so the most recent chat is shown instead.",
           );
         } else {
           setLinkNotice(
-            "That chat link did not match a chat saved in this browser, and no chats are saved in this browser yet.",
+            "That chat link did not match a chat on your account, and no chats are saved yet.",
           );
         }
         setActiveId((prev) => prev ?? rows[0]?.thread.id ?? null);
@@ -195,16 +220,16 @@ export default function ThreadsClient({
 
   const persist = (next: AgentProject[]) => {
     flushSave();
-    saveProjects(next);
+    if (projects) persistDiff(projects, next);
     setProjects(next);
   };
 
   const handleNewThread = () => {
     if (!projects || projects.length === 0) {
       // No silent no-op: a chat needs a project, and projects are named
-      // by the artist on /app/projects (auto-creating an unrenamable
+      // by the artist on /app/threads/projects (auto-creating an unrenamable
       // project here would invent data). Route to the real flow.
-      router.push("/app/projects");
+      router.push("/app/threads/projects");
       return;
     }
     const target =
@@ -251,7 +276,7 @@ export default function ThreadsClient({
               }
             : p,
         );
-        scheduleSave(next);
+        scheduleSave(prev, next);
         return next;
       });
     };
@@ -439,9 +464,9 @@ export default function ThreadsClient({
             {projects.length} {projects.length === 1 ? "project" : "projects"} ·{" "}
             {rows.length} {rows.length === 1 ? "thread" : "threads"}
           </span>
-          <span className="text-ink-faint">Saved in this browser</span>
+          <span className="text-ink-faint">Saved to your account</span>
           <Link
-            href="/app/projects"
+            href="/app/threads/projects"
             className="font-medium text-brand hover:underline"
           >
             All projects
@@ -474,8 +499,8 @@ export default function ThreadsClient({
             </li>
             <li>
               The chat below is the same agent chat as the home page:
-              same runtime, same limits, same &ldquo;Saved in this
-              browser&rdquo; storage. Nothing here is a second agent.
+              same runtime, same limits, same account-side storage.
+              Nothing here is a second agent.
             </li>
             <li>
               Workspace rules: drafts stay drafts until you approve
@@ -505,7 +530,7 @@ export default function ThreadsClient({
             What the agent can see
           </summary>
           <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-ink-soft">
-            <li>Your messages in this thread, saved in this browser.</li>
+            <li>Your messages in this thread, saved to your account.</li>
             <li>
               Live directory search — 41,810 real listings — when you ask
               it to find venues, bookers, press, or curators.
@@ -523,6 +548,22 @@ export default function ThreadsClient({
             decide what gets used, sent, or published.
           </p>
         </details>
+
+        {loadError && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-3 border-b border-line/60 bg-muted px-4 py-2.5 text-sm sm:px-8"
+          >
+            <p className="text-ink">{loadError}</p>
+            <button
+              type="button"
+              onClick={() => setLoadError(null)}
+              className="font-semibold text-brand hover:underline"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
 
         {linkNotice && (
           <div
@@ -574,7 +615,7 @@ export default function ThreadsClient({
                 stopped.
               </p>
               <Link
-                href="/app/projects"
+                href="/app/threads/projects"
                 className="mt-5 rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-deep"
               >
                 Create a project

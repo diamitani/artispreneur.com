@@ -3,11 +3,32 @@ import ArtistsDirectoryClient from "@/components/artists/ArtistsDirectoryClient"
 import { SEED_PROFILES } from "@/components/profile/showcase-seed";
 import { listPublicArtists } from "@/lib/artist-listings";
 import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
+import { DEFAULT_OG_IMAGE, SITE_NAME, absoluteUrl } from "@/lib/seo/site";
+
+const TITLE = "Independent Artist Directory";
+const DESCRIPTION =
+  "Discover independent artists on Artispreneur. View their pages, listen, and get in touch — or claim your own.";
+const CANONICAL = absoluteUrl("/artists");
 
 export const metadata: Metadata = {
-  title: "Independent Artist Directory",
-  description: "Discover independent artists on Artispreneur. View their pages, listen, and get in touch — or claim your own.",
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: CANONICAL },
   robots: ARTIST_DIRECTORY_LISTED ? undefined : { index: false, follow: false },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: TITLE,
+    description: DESCRIPTION,
+    url: CANONICAL,
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE.url],
+  },
 };
 
 // New artists must show up the moment they save, so never serve a cached copy.

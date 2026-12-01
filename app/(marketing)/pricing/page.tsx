@@ -18,12 +18,14 @@ import {
 import { getCourses } from "@/lib/content";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Pricing · Free, All-Access & Enterprise Label",
   description:
     "Simple pricing: start free, go All-Access at $20/month or Pro at $200/month (cancel anytime), or run your roster on Label & Enterprise at $25/mo per artist seat (planned).",
-};
+  path: "/pricing",
+});
 
 function allAccessIncludes(courseCount: number) {
   return [

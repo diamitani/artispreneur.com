@@ -1,8 +1,24 @@
+import { existsSync } from "node:fs";
 import { fitEpkLayout } from "./creative/layout-qa";
 import { PDF_SERIF_CSS } from "./fonts/pdf-serif";
 import chromium from "@sparticuz/chromium";
 import { chromium as playwright } from "playwright-core";
 import { safeRemoteFetch } from "@/lib/catana/safe-remote-fetch";
+
+const MAC_CHROME_PATH = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+
+async function launchPdfBrowser() {
+  if (process.env.CHROMIUM_PATH) {
+    return playwright.launch({ executablePath: process.env.CHROMIUM_PATH, headless: true });
+  }
+  if (process.platform === "linux") {
+    return playwright.launch({ args: chromium.args, executablePath: await chromium.executablePath(), headless: true });
+  }
+  if (process.platform === "darwin" && existsSync(MAC_CHROME_PATH)) {
+    return playwright.launch({ executablePath: MAC_CHROME_PATH, headless: true });
+  }
+  return playwright.launch({ headless: true });
+}
 
 export const EPK_PDF_VIEWS = ["general", "booking", "media", "brand"] as const;
 export type EpkPdfView = typeof EPK_PDF_VIEWS[number];
@@ -20,7 +36,7 @@ async function publicImage(raw: string): Promise<{ body: Buffer; contentType: st
 /** Original designed HTML, not its markdown transcript. No page scripts or unrestricted network. */
 export async function renderEpkPdf(html: string, view: EpkPdfView = "general"): Promise<Buffer> {
   if (!html || html.length > 500_000) throw new Error("Invalid EPK HTML");
-  const browser = await playwright.launch({ args: chromium.args, executablePath: await chromium.executablePath(), headless: true });
+  const browser = await launchPdfBrowser();
   try {
     const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
     let imageCount = 0;

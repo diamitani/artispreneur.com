@@ -4,6 +4,7 @@ import type { FeedbackAdapter } from "@assistant-ui/react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Briefcase, CaretDown, Check, ClockCounterClockwise, Compass, FolderOpen, GearSix, House, PencilSimple, Plus, Robot, Storefront, Trash, X } from "@phosphor-icons/react";
+import { BrandLockup } from "@/components/ui/primitives";
 import AgentChat from "./AgentChat";
 import SavedConversationDrafts, { type SavedConversationDraft } from "./SavedConversationDrafts";
 import UsageMeter from "./UsageMeter";
@@ -67,14 +68,14 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   const [modelId, setModelId] = useState("auto");
   const modelRef = useRef("auto");
   modelRef.current = modelId;
-  const [modelOptions, setModelOptions] = useState<{ id: string; label: string; available: boolean }[]>([{ id: "auto", label: "Auto (current route)", available: true }]);
+  const [modelOptions, setModelOptions] = useState<{ id: string; label: string; available: boolean }[]>([{ id: "auto", label: "Auto (recommended)", available: true }]);
   const [modelNote, setModelNote] = useState("Loading model options...");
   const [creditLabel, setCreditLabel] = useState("Loading credits...");
   const refreshCredits = useCallback(async () => {
     try {
       const res = await fetch("/api/credits", { cache: "no-store" });
       const data = await res.json();
-      setCreditLabel(!res.ok ? "Credit balance unavailable" : !data.enabled ? "Credit purchases not enabled" : data.wallet ? `${data.wallet.total.toLocaleString()} credits` : "Credit balance unavailable");
+      setCreditLabel(!res.ok ? "Credit balance unavailable" : !data.enabled ? "Credits not enabled yet" : data.wallet ? `${data.wallet.total.toLocaleString()} credits` : "Credit balance unavailable");
     } catch { setCreditLabel("Credit balance unavailable"); }
   }, []);
   useEffect(() => {
@@ -82,8 +83,8 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
     void fetch("/api/chat/models", { cache: "no-store" }).then(async (res) => {
       const data = await res.json();
       if (res.ok) { setModelOptions(data.models); setModelNote(data.note); }
-      else setModelNote(data.error || "Model options unavailable. Auto keeps your current route.");
-    }).catch(() => setModelNote("Model options unavailable. Auto keeps your current route."));
+      else setModelNote(data.error || "Model list unavailable right now. Auto still picks a working model for you.");
+    }).catch(() => setModelNote("Model list unavailable right now. Auto still picks a working model for you."));
   }, [refreshCredits]);
 
 
@@ -272,10 +273,13 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   return (
     <div className="flex h-full min-h-0">
       {/* Desktop thread sidebar: every saved chat one tap away, plus the projects workspace. Mobile keeps the history dropdown in the header. */}
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-card lg:flex xl:w-64">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-line bg-card lg:flex">
+        <div className="flex h-14 items-center border-b border-line px-4">
+          <BrandLockup href="/app/home" size={30} />
+        </div>
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <span className="text-sm font-semibold text-ink">Chats</span>
-          {history.status === "ready" ? <span className="text-xs text-ink-faint">{chats.length} saved</span> : null}
+          {history.status === "ready" ? <span className="text-xs text-ink-faint">{chats.length} saved chats</span> : null}
         </div>
         <div className="space-y-2 border-b border-line p-3">
           <button
@@ -340,7 +344,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
           </span>
           {history.status === "ready" ? (
             <>
-              <span className="shrink-0 text-xs text-ink-faint">{chats.length} saved</span>
+              <span className="shrink-0 text-xs text-ink-faint">{chats.length} saved chats</span>
               <CaretDown className={cn("h-3.5 w-3.5 shrink-0 text-ink-faint transition", menuOpen && "rotate-180")} aria-hidden />
             </>
           ) : history.status === "unsaved" ? (

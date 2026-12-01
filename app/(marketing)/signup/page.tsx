@@ -5,11 +5,13 @@ import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
 import { AuthSwitchLink } from "@/components/auth/AuthSwitchLink";
 import { LoginForm } from "../login/LoginForm";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Create your free workspace",
   description: `Set up your Artispreneur Workspace: 48+ music business playbooks, contracts, EPKs, and ${DIRECTORY_TOTAL_LABEL} industry contacts.`,
-};
+  path: "/signup",
+});
 
 export default function SignupPage() {
   return (

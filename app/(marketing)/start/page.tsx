@@ -3,12 +3,14 @@ import { START_PATH_LINE_ITEMS } from "@/lib/content";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { formatPriceCents, ALL_ACCESS_PRICE_CENTS } from "@/lib/products";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Start a music business for $100 or less",
   description:
     "Honest checklist: EIN $0, state LLC fee called out separately, All-Access $20 per month, billed monthly. Software + federal EIN stays at or under $100. Start in Workspace.",
-};
+  path: "/start",
+});
 
 export default function StartHundredPathPage() {
   const allAccess = formatPriceCents(ALL_ACCESS_PRICE_CENTS);
@@ -18,6 +20,7 @@ export default function StartHundredPathPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
       <SectionHeading
+        as="h1"
         eyebrow="The $100 path"
         title="Start your music business for $100 or less."
         sub="Software + federal EIN stays under $100. State LLC filing is separate — you pay the state — so we never over-promise. Same numbers as Pricing."

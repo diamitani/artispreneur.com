@@ -12,12 +12,14 @@ import { getSkills } from "@/lib/skills/catalog";
 import { getCourses } from "@/lib/content";
 import { CONTRACT_COUNT } from "@/lib/contracts/library";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About · Art Means Business",
   description:
     "Artispreneur's mission, brand values, and security architecture for independent music entrepreneurs and labels.",
-};
+  path: "/about",
+});
 
 const SECURITY_PILLARS = [
   {

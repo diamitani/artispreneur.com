@@ -15,7 +15,24 @@
         "one_sheeter"
       ],
       "look": "Dark, black-and-white photography, one loud accent color, huge uppercase name, scrolling ticker",
-      "engine_template": "lib/epk/epk-builder-engine.ts \u2192 generateEpkHtml"
+      "engine_template": "lib/epk/epk-builder-engine.ts → generateEpkHtml"
+    },
+    {
+      "id": "pat-dia-bar",
+      "name": "Pat Dia reference EPKs (A: Built with Artispreneur, B: EPK Agent)",
+      "status": "in-engine",
+      "path": "pat-dia-bar/notes.md",
+      "notes": "pat-dia-bar/notes.md",
+      "best_for": [
+        "general",
+        "booking",
+        "media",
+        "brand"
+      ],
+      "look": "Signal family: dark editorial poster, yellow accent, ticker, 4-stat row, real cover-art cards, fact sheet with monogram, booking band with what-to-include row",
+      "engine_template": "lib/epk/epk-builder-engine.ts → generateEpkHtml (facts section + booking asks)",
+      "quality_floor": true,
+      "intake": "content/epk/pat-dia/intake.json"
     }
   ]
 }
