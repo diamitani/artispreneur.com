@@ -315,7 +315,7 @@ test("Pat Dia quality floor: catalog tie-back bio, fact sheet strip and booking 
   };
   const epk = await executeEpkBuilderPipeline(normalizeEpkInputs(raw), "general");
   const html = epk.htmlOutput;
-  assert.match(epk.bios.longBio, /Since 2017 the catalog has grown to 3 releases, available on Spotify, Apple Music and SoundCloud\. The approach holds across all of it: moody instrumentals that grow into full songs\./);
+  assert.match(epk.bios.longBio ?? "", /Since 2017 the catalog has grown to 3 releases, available on Spotify, Apple Music and SoundCloud\. The approach holds across all of it: moody instrumentals that grow into full songs\./);
   assert.match(html, /id="facts"/);
   assert.match(html, /class="facts__mono" aria-hidden="true">PD</);
   assert.match(html, /<dt>Legal name<\/dt><dd>Patrick Diamitani<\/dd>/);
@@ -327,7 +327,7 @@ test("Pat Dia quality floor: catalog tie-back bio, fact sheet strip and booking 
   assert.equal(epk.qa?.passed, true, JSON.stringify(epk.qa?.errors));
   // tie-back never repeats a theme already in the draft, and never invents numbers
   const again = await executeEpkBuilderPipeline(normalizeEpkInputs({ ...raw, draftBio: "Moody instrumentals that grow into full songs, across 3 releases." }), "general");
-  assert.doesNotMatch(again.bios.longBio, /catalog has grown|approach holds/);
+  assert.doesNotMatch(again.bios.longBio ?? "", /catalog has grown|approach holds/);
 });
 
 test("heavy kits (press, shows, rider) skip the fact sheet strip so the PDF stays within 3 pages", async () => {

@@ -29,6 +29,7 @@ import {
   ThumbsUp,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { EMPTY_REPLY_NOTICE } from "@/lib/agent/empty-reply";
 import Markdown from "./Markdown";
 import AssistantText from "./AssistantText";
 
@@ -342,18 +343,21 @@ const ThinkingPart: FC<{ text: string }> = ({ text }) => (
   <p className="whitespace-pre-wrap py-0.5 text-[13px] leading-relaxed text-ink-faint">{text}</p>
 );
 
-const AssistantMessageBase: FC<{ showFeedback?: boolean }> = ({ showFeedback }) => (
-  <MessagePrimitive.Root className="animate-message-in group w-full py-4">
-    <MessagePrimitive.Content
-      components={{
-        Text: AssistantText,
-        ReasoningGroup: ThinkingGroup,
-        Reasoning: ThinkingPart,
-      }}
-    />
+const AssistantActionBar: FC<{ showFeedback?: boolean }> = ({ showFeedback }) => {
+  const isRetryableError = useAuiState((s) =>
+    s.message.content.some(
+      (part) =>
+        part.type === "text" &&
+        (part.text.includes("The agent hit an error:") || part.text.includes(EMPTY_REPLY_NOTICE)),
+    ),
+  );
+  return (
     <ActionBarPrimitive.Root
       hideWhenRunning
-      className="mt-1 flex gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 hover:opacity-100 group-hover:opacity-100"
+      className={cn(
+        "mt-1 flex items-center gap-0.5 transition-opacity focus-within:opacity-100 hover:opacity-100 group-hover:opacity-100",
+        isRetryableError ? "opacity-100" : "opacity-0",
+      )}
     >
       <ActionBarPrimitive.Copy
         copiedDuration={2000}
@@ -363,13 +367,30 @@ const AssistantMessageBase: FC<{ showFeedback?: boolean }> = ({ showFeedback }) 
         <CopyIcon className="h-4 w-4" />
       </ActionBarPrimitive.Copy>
       <ActionBarPrimitive.Reload
-        className="rounded-lg p-1.5 text-ink-faint transition hover:bg-muted hover:text-ink"
-        title="Regenerate"
+        className={cn(
+          "flex items-center gap-1 rounded-lg p-1.5 text-ink-faint transition hover:bg-muted hover:text-ink",
+          isRetryableError && "border border-line bg-elevated px-2.5 text-xs font-semibold text-ink hover:border-brand hover:text-brand",
+        )}
+        title={isRetryableError ? "Retry" : "Regenerate"}
       >
         <ReloadIcon className="h-4 w-4" />
+        {isRetryableError ? <span>Retry</span> : null}
       </ActionBarPrimitive.Reload>
       {showFeedback ? <FeedbackButtons /> : null}
     </ActionBarPrimitive.Root>
+  );
+};
+
+const AssistantMessageBase: FC<{ showFeedback?: boolean }> = ({ showFeedback }) => (
+  <MessagePrimitive.Root className="animate-message-in group w-full py-4">
+    <MessagePrimitive.Content
+      components={{
+        Text: AssistantText,
+        ReasoningGroup: ThinkingGroup,
+        Reasoning: ThinkingPart,
+      }}
+    />
+    <AssistantActionBar showFeedback={showFeedback} />
   </MessagePrimitive.Root>
 );
 

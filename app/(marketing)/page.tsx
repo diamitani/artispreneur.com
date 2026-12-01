@@ -26,7 +26,16 @@ import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
 import { SkillIconTile } from "@/components/skills/SkillIcon";
 import { SectionIntro, HeroFan } from "@/components/marketing/home/visuals";
+import { pageMetadata } from "@/lib/seo/site";
 import "@/components/marketing/home/home.css";
+
+export const metadata = pageMetadata({
+  title: "Artispreneur · AI Operating System for Music Businesses",
+  absoluteTitle: true,
+  description:
+    "Run your independent music career or label roster from one AI operating system. Contracts, EPKs, catalog splits, PRO registration, and 48+ music business skills. Free to start.",
+  path: "/",
+});
 
 /** DM Sans body copy for the centred white/red/gold homepage. */
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });

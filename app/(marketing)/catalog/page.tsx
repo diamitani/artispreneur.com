@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { ProductMarketingFrame } from "@/components/marketing/ProductMarketingFrame";
-export const metadata = { title:"Music catalog: songs, metadata and splits", description:"Keep your music catalog organized in Artispreneur. Songs, metadata, ownership details and next steps in one workspace.", alternates:{canonical:"/catalog"} };
+import { pageMetadata } from "@/lib/seo/site";
+
+export const metadata = pageMetadata({
+  title: "Music catalog: songs, metadata and splits",
+  description: "Keep your music catalog organized in Artispreneur. Songs, metadata, ownership details and next steps in one workspace.",
+  path: "/catalog",
+});
 export default function CatalogMarketingPage(){
  return <ProductMarketingFrame eyebrow="YOUR MUSIC CATALOG / CATANA" title="Your songs. All the details." description="Bring the business side of each track together: audio, titles, song codes, metadata and ownership details. Start with what you know, then work through what is missing." action="Open your catalog" href="/app/catalog">
  <section className="mh-section"><div className="mh-section-head"><div><p className="mh-kicker">BEHIND EVERY RELEASE</p><h2>Give every song a home.</h2><p>A catalog is more than a folder of masters. Keep the information you need for your next release close to the music.</p></div></div><div className="mh-platform-grid">{[["Songs and audio","Keep track records and their audio in your signed-in catalog."],["Metadata","Organize titles, genres, ISRCs and the details around each track."],["Ownership","Prepare splits and keep ownership details alongside your music."],["Next steps","Use the related tools to review distribution and registration work."]].map(([t,b])=><article key={t} className="mh-platform-door"><h3>{t}</h3><p>{b}</p></article>)}</div></section>
