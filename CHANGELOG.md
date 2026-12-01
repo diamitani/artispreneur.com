@@ -2,6 +2,39 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-12-01 - Basic chat fixed: free model pool refreshed
+
+**What changed**
+- Basic chat was down with "The free assistant is paused because no free
+  model is configured." Cause: OpenRouter retired liquid/lfm-2.5-2.6b:free
+  (no provider serves it), and with a second model rate-limited at the same
+  time every availability probe failed.
+- Swapped in the successor liquid/lfm-3-1.7b:free and added
+  nvidia/nemotron-3.5-lightning:free as a fast fallback, both probed live.
+- Refreshed the OpenRouter key in the project environment with the verified
+  working one.
+
+**PR**: #268 (2ff9bb96).
+
+## 2026-12-01 - /epks page for the example press kits
+
+**What changed**
+- New /epks page: the three example press kits (Meriwether, Luh Kel,
+  Pat Dia) in the popup PDF reader, with a "Build your EPK" call to action.
+
+**PR**: #267 (01adde03). Asked for by Pat ("have a /epks page").
+
+## 2026-12-01 - Example EPKs on the homepage
+
+**What changed**
+- New "Real artists. Real press kits." section under the three core
+  products: Meriwether, Luh Kel and Pat Dia cards. Tapping a card opens
+  the full EPK PDF in a popup, with an open-in-new-tab fallback.
+- Copy stays factual: Luh Kel's kit is his official EPK; the section does
+  not claim Artispreneur made it.
+
+**PR**: #265 (6b286424). Approved by Pat after preview ("Perfect").
+
 ## 2026-12-01 - EPKs default to the gold editorial look, with a photo gallery grid
 
 **What changed**
