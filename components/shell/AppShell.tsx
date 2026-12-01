@@ -3,23 +3,27 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ChatCircleDots, List, MagnifyingGlass, X } from "@phosphor-icons/react";
-import { IA_SECTIONS, SETTINGS_LINK, getSection } from "@/lib/ia";
+import { ChatCircleDots, DotsThreeOutline, List, MagnifyingGlass, X } from "@phosphor-icons/react";
+import { IA_SECTIONS, getSection, type SectionId } from "@/lib/ia";
 import { NavigationLinks } from "./SectionNavigation";
-import { CATALOG_LINKS, SETTINGS_LINKS, navigationSection, activeNavigationHref, sectionLinks } from "@/lib/section-navigation";
+import { navigationSection, activeNavigationHref, sectionLinks } from "@/lib/section-navigation";
 import { cn } from "@/lib/utils";
 import { BrandLockup } from "@/components/ui/primitives";
 import { SignOutButton } from "@/components/auth/SignOutButton";
-import { SECTION_ICONS, SettingsIcon } from "./nav-icons";
+import { SECTION_ICONS } from "./nav-icons";
 import { CommandPalette, type PaletteSkill } from "./CommandPalette";
 
+/** Sections on the phone tab bar; every other section lives behind "More". */
+const MOBILE_TABS: SectionId[] = ["home", "agents", "catalog", "vault"];
+
 /**
- * App Shell v2 — the frame around every signed-in page.
+ * App Shell v3 — the frame around every signed-in page.
  *
- * Desktop: left rail with the IA sections; the active section expands
- * to show its pages. Top bar: section name, ⌘K search, "Ask Artie".
- * Mobile: compact top bar + a bottom tab bar with the same five sections
- * (thumb-reachable, 390px-safe).
+ * Desktop: left rail with all nine core sections as top-level doors; the
+ * active section expands to show its pages, and the same pages run as tabs
+ * under the top bar. Top bar: section name, ⌘K search, "Ask Artie".
+ * Mobile: compact top bar + a bottom tab bar (four sections + "More",
+ * which opens the full menu). Thumb-reachable, 390px-safe.
  */
 export function AppShell({
   email,
@@ -35,7 +39,6 @@ export function AppShell({
   const pathname = usePathname() ?? "/app";
   const tab = useSearchParams()?.get("tab") ?? null;
   const activeId = navigationSection(pathname, tab);
-  const catalogArea = pathname.startsWith("/app/catalog") || pathname === "/app/onboarding/website";
   const active = activeId ? getSection(activeId) : null;
   // Full-height tools (Artie chat, a desk workspace) own the whole viewport.
   const immersive = pathname === "/app" || /^\/app\/desks\/[^/]+$/.test(pathname);
@@ -125,8 +128,6 @@ export function AppShell({
         </header>
 
         {active && !chatRoute && !active.flatNav && <NavigationLinks links={sectionLinks(activeId)} pathname={pathname} tab={tab} label={`${active.label} pages`} />}
-        {pathname.startsWith("/app/settings") && <NavigationLinks links={SETTINGS_LINKS} pathname={pathname} tab={tab} label="Settings pages" />}
-        {catalogArea && <NavigationLinks links={CATALOG_LINKS} pathname={pathname} tab={tab} label="Catalog pages" compact />}
 
         <main id="main-content" className={cn("min-h-[calc(100dvh-7rem)] lg:pb-0", !immersive && "pb-24")}>
           {children}
@@ -139,12 +140,13 @@ export function AppShell({
         aria-label="Primary"
         className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        {IA_SECTIONS.map((s) => {
-          const Icon = SECTION_ICONS[s.id];
-          const on = s.id === activeId;
+        {MOBILE_TABS.map((id) => {
+          const s = getSection(id);
+          const Icon = SECTION_ICONS[id];
+          const on = id === activeId;
           return (
             <Link
-              key={s.id}
+              key={id}
               href={s.href}
               aria-current={on ? "page" : undefined}
               className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold", on ? "text-brand" : "text-ink-faint")}
@@ -154,6 +156,22 @@ export function AppShell({
             </Link>
           );
         })}
+        {(() => {
+          const on = !!activeId && !MOBILE_TABS.includes(activeId);
+          const Icon = on && activeId ? SECTION_ICONS[activeId] : DotsThreeOutline;
+          return (
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="All sections"
+              aria-expanded={drawerOpen}
+              className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold", on ? "text-brand" : "text-ink-faint")}
+            >
+              <Icon className="h-6 w-6" weight={on ? "fill" : "regular"} />
+              {on && active ? active.shortLabel : "More"}
+            </button>
+          );
+        })()}
       </nav>
       )}
 
@@ -245,17 +263,7 @@ function SidebarBody({
       </nav>
 
       <div className="border-t border-line p-3">
-        <Link
-          href={SETTINGS_LINK.href}
-          className={cn(
-            "flex h-10 items-center gap-3 rounded-[10px] px-3 text-sm font-semibold transition-colors",
-            pathname.startsWith(SETTINGS_LINK.href) ? "bg-muted text-ink" : "text-ink-soft hover:bg-muted hover:text-ink",
-          )}
-        >
-          <SettingsIcon className="h-5 w-5" />
-          {SETTINGS_LINK.label}
-        </Link>
-        <div className="mt-2 flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
+        <div className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gold-soft font-display text-sm font-bold text-gold-ink">
             {(email ?? "A").charAt(0).toUpperCase()}
           </span>
