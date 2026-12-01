@@ -81,6 +81,11 @@ const EnvSchema = z.object({
   LONG_RUN_BACKEND: z.string().optional(),
   CF_AGENTS_URL: z.string().url().optional(),
   CF_AGENTS_SECRET: z.string().min(32).optional(),
+  // The 58 migrated agents on Cloudflare (cloudflare/, Worker "artispreneur-agents").
+  CF_AGENTS_WORKER_ENABLED: z.string().optional(),
+  CF_AGENTS_WORKER_URL: z.string().url().optional(),
+  CF_AGENTS_WORKER_AGENTS: z.string().optional(),
+  AGENTS_TICKET_SECRET: z.string().min(32).optional(),
 });
 
 export type AppEnv = z.infer<typeof EnvSchema>;
@@ -100,6 +105,7 @@ const FEATURE_MAP: Array<{ feature: string; vars: Array<keyof AppEnv> }> = [
   { feature: "byok", vars: ["BYOK_ENCRYPTION_KEY"] },
   { feature: "harness", vars: ["ARTISPRENEUR_HARNESS_ENABLED"] },
   { feature: "background_jobs", vars: ["LONG_RUN_BACKEND", "CF_AGENTS_URL", "CF_AGENTS_SECRET"] },
+  { feature: "cf_agents_worker", vars: ["CF_AGENTS_WORKER_ENABLED", "CF_AGENTS_WORKER_URL", "AGENTS_TICKET_SECRET"] },
   { feature: "email", vars: ["RESEND_API_KEY"] },
   { feature: "integrations", vars: ["COMPOSIO_API_KEY"] },
   { feature: "video_render", vars: ["HEYGEN_API_KEY"] },

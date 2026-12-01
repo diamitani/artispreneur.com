@@ -50,3 +50,36 @@ test("tool-only completion keeps its receipt and adds an honest missing-final-an
  assert.equal(output[0],tool);
  assert.ok(output.some(c => c.type === "text-delta" && c.delta === EMPTY_REPLY_NOTICE));
 });
+
+test("a saved document in the final step turns the notice into a receipt", async () => {
+ const saved = {type:"tool-output-available",toolCallId:"t",output:{saved:true,item_id:"i1",title:"QA Test Artist - Brand Guidelines"}} as UIMessageChunk;
+ const output = await transform([saved, {type:"finish"}]);
+ assert.ok(output.some(c => c.type === "text-delta" && c.delta === 'Saved "QA Test Artist - Brand Guidelines" as a draft.'));
+ assert.ok(!output.some(c => c.type === "text-delta" && c.delta === EMPTY_REPLY_NOTICE));
+});
+
+test("a save without a title still gets a receipt, not the error notice", async () => {
+ const saved = {type:"tool-output-available",toolCallId:"t",output:{saved:true,item_id:"i1"}} as UIMessageChunk;
+ const output = await transform([saved, {type:"finish"}]);
+ assert.ok(output.some(c => c.type === "text-delta" && c.delta === "Saved as a draft."));
+});
+
+test("a failed save is not a receipt: the honest notice stands", async () => {
+ const failed = {type:"tool-output-available",toolCallId:"t",output:{saved:false,error:"no Library save confirmed"}} as UIMessageChunk;
+ const output = await transform([failed, {type:"finish"}]);
+ assert.ok(output.some(c => c.type === "text-delta" && c.delta === EMPTY_REPLY_NOTICE));
+});
+
+test("a receipt from an earlier step does not excuse an empty final step", async () => {
+ const saved = {type:"tool-output-available",toolCallId:"t",output:{saved:true,item_id:"i1",title:"Old Doc"}} as UIMessageChunk;
+ const nextStep = {type:"start-step"} as UIMessageChunk;
+ const output = await transform([saved, nextStep, {type:"finish"}]);
+ assert.ok(output.some(c => c.type === "text-delta" && c.delta === EMPTY_REPLY_NOTICE));
+});
+
+test("visible text alongside a save stays untouched", async () => {
+ const saved = {type:"tool-output-available",toolCallId:"t",output:{saved:true,item_id:"i1",title:"Doc"}} as UIMessageChunk;
+ const text = {type:"text-delta",id:"a",delta:"Here it is."} as UIMessageChunk;
+ const output = await transform([saved, text, {type:"finish"}]);
+ assert.equal(output.length,3);
+});

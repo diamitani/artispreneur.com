@@ -37,7 +37,7 @@ import {
   VinylRecord,
   type Icon,
 } from "@phosphor-icons/react";
-import { loadProjects } from "@/lib/agent/projects";
+import { fetchProjects } from "@/lib/agent/projects";
 import { cn } from "@/lib/utils";
 
 interface PaletteItem {
@@ -86,36 +86,42 @@ export function CommandPalette({
   const [chatTotal, setChatTotal] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Load threads only while open, so the palette never reads storage on
-  // pages that never use it. Focus returns to whatever had it before
-  // the palette opened (F21) when the palette closes.
+  // Load threads only while open, so the palette never hits the
+  // network on pages that never use it. Focus returns to whatever had
+  // it before the palette opened (F21) when the palette closes.
   useEffect(() => {
     if (!open) return;
     const previouslyFocused = document.activeElement as HTMLElement | null;
     setQuery("");
     setSelected(0);
-    try {
-      const items: PaletteItem[] = [];
-      for (const project of loadProjects()) {
-        for (const thread of project.threads) {
-          items.push({
-            id: `chat-${thread.id}`,
-            group: "Chats",
-            label: thread.title,
-            hint: project.name,
-            icon: ChatsCircle,
-            href: `/app/threads?thread=${thread.id}`,
-          });
+    let cancelled = false;
+    fetchProjects()
+      .then((projects) => {
+        if (cancelled) return;
+        const items: PaletteItem[] = [];
+        for (const project of projects) {
+          for (const thread of project.threads) {
+            items.push({
+              id: `chat-${thread.id}`,
+              group: "Chats",
+              label: thread.title,
+              hint: project.name,
+              icon: ChatsCircle,
+              href: `/app/threads?thread=${thread.id}`,
+            });
+          }
         }
-      }
-      setChatTotal(items.length);
-      setChatItems(items.slice(0, 20));
-    } catch {
-      setChatTotal(0);
-      setChatItems([]);
-    }
+        setChatTotal(items.length);
+        setChatItems(items.slice(0, 20));
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setChatTotal(0);
+        setChatItems([]);
+      });
     const t = setTimeout(() => inputRef.current?.focus(), 0);
     return () => {
+      cancelled = true;
       clearTimeout(t);
       if (previouslyFocused && document.contains(previouslyFocused)) {
         previouslyFocused.focus();

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowClockwise,
@@ -110,6 +110,10 @@ export function MasterRostrDashboard({
   const [input, setInput] = useState(initialGoal || "");
   const [loading, setLoading] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  // The chat panel sits below the skills list, so a click on "Run with Artie"
+  // must bring the chat into view or it looks like nothing happened.
+  const chatPanelRef = useRef<HTMLElement | null>(null);
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
 
   // Workspaces state
   const [workspaces, setWorkspaces] = useState<WorkspaceProfile[]>([]);
@@ -331,6 +335,12 @@ export function MasterRostrDashboard({
     }
   };
 
+  // Keep the newest message (and the "executing" line) visible in the chat box.
+  useEffect(() => {
+    const box = chatScrollRef.current;
+    if (box) box.scrollTop = box.scrollHeight;
+  }, [messages, loading]);
+
   const handleSendMessage = async (e: React.FormEvent, overrideText?: string) => {
     e.preventDefault();
     const textToSend = (overrideText ?? input).trim();
@@ -341,6 +351,7 @@ export function MasterRostrDashboard({
     setMessages(nextHistory);
     if (!overrideText) setInput("");
     setLoading(true);
+    chatPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
 
     try {
       const res = await fetch("/api/rostr/chat", {
@@ -730,13 +741,14 @@ export function MasterRostrDashboard({
                   </span>
                   <button
                     type="button"
+                    disabled={loading}
                     onClick={(e) => {
                       setSelectedSkillSlug(sk.slug);
                       void handleSendMessage(e, `Run the "${sk.name}" (${sk.slug}) skill for my workspace now.`);
                     }}
-                    className="text-xs font-bold text-brand hover:underline"
+                    className="text-xs font-bold text-brand hover:underline disabled:cursor-wait disabled:opacity-60 disabled:no-underline"
                   >
-                    Run with Artie
+                    {loading && selectedSkillSlug === sk.slug ? "Running… see chat below" : "Run with Artie"}
                   </button>
                 </div>
               </div>
@@ -992,7 +1004,7 @@ export function MasterRostrDashboard({
       )}
 
       {/* Interactive Streaming Master Agent Chat */}
-      <section className="flex h-[540px] flex-col overflow-hidden rounded-[22px] border border-line bg-white shadow-ap-lg">
+      <section ref={chatPanelRef} className="flex h-[540px] flex-col overflow-hidden rounded-[22px] border border-line bg-white shadow-ap-lg">
         <div className="flex items-center justify-between border-b border-line bg-muted/40 px-6 py-3.5">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-success" />
@@ -1006,7 +1018,7 @@ export function MasterRostrDashboard({
           </div>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto p-6">
+        <div ref={chatScrollRef} className="flex-1 space-y-4 overflow-y-auto p-6">
           {messages.map((m, i) => (
             <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
               <div

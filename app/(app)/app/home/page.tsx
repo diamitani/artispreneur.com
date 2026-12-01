@@ -20,6 +20,11 @@ import { buildHq, type HqAction } from "@/lib/label/hq";
 import { submissionFromRow, type ArtistSubmission } from "@/lib/submissions";
 import { LabelHq } from "@/components/label/LabelHq";
 import { OnboardingChecklist } from "@/components/home/OnboardingChecklist";
+import { AgentTeamRow } from "@/components/home/AgentTeamRow";
+import { JumpBackIn } from "@/components/home/JumpBackIn";
+import { ProjectsPeek } from "@/components/home/ProjectsPeek";
+import { ensureDefaultDesks } from "@/lib/desks/server";
+import { loadHomeAgents, loadHomeChats, type HomeAgent, type HomeChat } from "@/lib/home-agents";
 import { FreeMessagesPanel } from "@/components/home/FreeMessagesPanel";
 import { ActivationPanel } from "@/components/release/ActivationPanel";
 import { getTier } from "@/lib/entitlements";
@@ -43,6 +48,8 @@ export default async function HomePage() {
   let actions: HqAction[] = [];
   let submissions: ArtistSubmission[] = [];
   let installs: InstalledSkill[] = []; // workspace tool installs; empty until migration 037 lands
+  let homeAgents: HomeAgent[] = []; // the artist's AI team; empty until desks provision
+  let homeChats: HomeChat[] = []; // recent agent chats across the team
   // Same roadmap Ask Artie reads (lib/roadmap.ts). Empty starter view until loaded.
   let roadmap: Roadmap = buildRoadmap({ hasProfile: false, trackCount: 0, contractCount: 0, epkCount: 0, hasReadyEpk: false, hasStripeConnect: false });
 
@@ -84,6 +91,16 @@ export default async function HomePage() {
         } catch {
           installs = [];
         }
+        // The agent team + recent chats. ensureDefaultDesks provisions the
+        // seven roles on first visit; a missing table just means an empty team.
+        try {
+          await ensureDefaultDesks(sb, user.id);
+          homeAgents = await loadHomeAgents(sb, user.id);
+          homeChats = await loadHomeChats(sb, user.id, homeAgents);
+        } catch {
+          homeAgents = [];
+          homeChats = [];
+        }
       }
     } catch {
       /* show the starter view rather than an error page */
@@ -104,6 +121,14 @@ export default async function HomePage() {
             ? "Your foundation is complete. Now add what multiplies it: outreach, press and bookings."
             : "Finish your foundation first. Everything you add later multiplies it, so it comes first."
         }
+        action={
+          <Link
+            href="/app"
+            className="inline-flex items-center gap-1.5 rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+          >
+            Open Ask Artie <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        }
       />
 
       {/* 5-Step Foundation Checklist */}
@@ -111,6 +136,14 @@ export default async function HomePage() {
 
       {/* Visible free-message counter (20/day) + BYOK escape hatch */}
       <FreeMessagesPanel />
+
+      {/* Agent-first home: the team, recent chats, projects, playbooks */}
+      <AgentTeamRow agents={homeAgents} />
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <JumpBackIn chats={homeChats} />
+        <ProjectsPeek />
+      </div>
 
       {/* WS3: release countdown + royalty audit gate + activation steps.
           /app/overview redirects here, so this is the activation checklist surface. */}

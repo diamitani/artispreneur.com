@@ -1,9 +1,13 @@
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Checkout canceled — Artispreneur",
+  absoluteTitle: true,
   description: "Your checkout was canceled. No charge was made.",
-};
+  path: "/billing/cancel",
+  noindex: true,
+});
 
 /**
  * /billing/cancel — Stripe Checkout landing page after the buyer backs out.

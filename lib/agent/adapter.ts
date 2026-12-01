@@ -45,11 +45,14 @@ type ToolBlock = {
   result?: unknown;
 };
 
-type Block = { kind: "text"; id: string } | ToolBlock;
+type Block = { kind: "text"; id: string } | { kind: "reasoning"; id: string } | ToolBlock;
 
 function blockToPart(block: Block, textById: Map<string, string>): ThreadAssistantMessagePart {
   if (block.kind === "text") {
     return { type: "text", text: textById.get(block.id) ?? "" };
+  }
+  if (block.kind === "reasoning") {
+    return { type: "reasoning", text: textById.get(block.id) ?? "" } as unknown as ThreadAssistantMessagePart;
   }
   return {
     type: "tool-call",
@@ -218,6 +221,19 @@ async function* runChat(
         break;
       }
       case "text-delta": {
+        const id = String(chunk.id);
+        textById.set(id, (textById.get(id) ?? "") + String(chunk.delta ?? ""));
+        break;
+      }
+      case "reasoning-start": {
+        const id = String(chunk.id);
+        if (!textById.has(id)) {
+          textById.set(id, "");
+          blocks.push({ kind: "reasoning", id });
+        }
+        break;
+      }
+      case "reasoning-delta": {
         const id = String(chunk.id);
         textById.set(id, (textById.get(id) ?? "") + String(chunk.delta ?? ""));
         break;

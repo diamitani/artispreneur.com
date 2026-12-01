@@ -1,12 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Developers: MCP server, API and plugins",
   description:
     "Connect Artispreneur to Claude, ChatGPT, Grok, Cursor or any agent harness with one MCP endpoint: public tools with no sign-in and account tools unlocked by OAuth sign-in, or download our agents and skills as plugins.",
-};
+  path: "/developers",
+});
 
 const SITE = "https://www.artispreneur.com";
 

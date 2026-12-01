@@ -9,7 +9,7 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
     heading: "Platform",
     links: [
       { label: "Product overview", href: "/product" },
-      { label: "Skills & services", href: "/services" },
+      { label: "Playbooks", href: "/services" },
       { label: "Contract templates", href: "/contracts" },
       { label: "Get Official setup", href: "/official" },
       { label: "Pricing", href: "/pricing" },

@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { GEMINI_FREE_MODELS } from "@/lib/model-router";
+import { cfAgentsWorkerConfig } from "@/lib/agents/cf-agents-worker";
 
 /**
  * GET /api/health
@@ -32,7 +34,7 @@ export async function GET() {
       freePool: Boolean(
         process.env.OPENROUTER_API_KEY,
       ),
-      geminiFree: false,
+      geminiFree: GEMINI_FREE_MODELS.length > 0,
       openRouterFree: Boolean(process.env.OPENROUTER_API_KEY),
       byok: /^[a-f0-9]{64}$/i.test(process.env.BYOK_ENCRYPTION_KEY ?? ""),
       resend: Boolean(process.env.RESEND_API_KEY),
@@ -45,6 +47,7 @@ export async function GET() {
       stripeMode: stripeMode(),
       stripeLadderPrices: Boolean(process.env.STRIPE_PRICE_ALL_ACCESS_MONTHLY && process.env.STRIPE_PRICE_PRO_MONTHLY),
       durableRuntime: process.env.LONG_RUN_BACKEND?.trim() === "cloudflare" && Boolean(process.env.CF_AGENTS_URL && process.env.CF_AGENTS_SECRET),
+      cfAgentsWorker: cfAgentsWorkerConfig() !== null,
       mlcLookup: Boolean(process.env.MLC_API_BASE_URL && (process.env.MLC_API_KEY || process.env.MLC_API_TOKEN)),
       publicRegistryLookup: true,
     },

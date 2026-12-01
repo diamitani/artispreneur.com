@@ -36,7 +36,7 @@ const TABS: Array<{
       "Tell Artispreneur about your sound once. Your artist record powers every bio, contract, EPK, and rollout checklist automatically.",
     bullets: [
       "Guided EIN, LLC, business bank, and PRO setup",
-      "48+ specialized music business skills ready on demand",
+      "48+ specialized music business playbooks ready on demand",
       "Private Artist Vault saves every doc, contract, and audio file",
     ],
     ctaLabel: "Start your free plan",
@@ -187,7 +187,7 @@ export function ProductTabsShowcase() {
 const AI_PRESETS = [
   "Why should I separate master and publishing splits?",
   "How do I register with ASCAP and claim unmatched royalties?",
-  "Can my agency run 10 artist workspaces with custom skills?",
+  "Can my agency run 10 artist workspaces with custom playbooks?",
 ];
 
 export function LiveArtieAssistantPanel() {
@@ -244,7 +244,7 @@ export function LiveArtieAssistantPanel() {
           </div>
 
           <div className="rounded-2xl rounded-tl-sm border border-line bg-muted/40 p-4 text-xs leading-relaxed text-ink">
-            {loading ? "Artie is checking your music business skills and catalog rules..." : answer}
+            {loading ? "Artie is checking your music business playbooks and catalog rules..." : answer}
           </div>
         </div>
 

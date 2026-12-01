@@ -26,6 +26,7 @@ export function TryArtie() {
   const [left, setLeft] = useState<number | null>(null);
   const [capped, setCapped] = useState(false);
   const [notice, setNotice] = useState("");
+  const [retryText, setRetryText] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   async function send(text: string) {
@@ -33,6 +34,7 @@ export function TryArtie() {
     if (!content || busy || capped) return;
     setBusy(true);
     setNotice("");
+    setRetryText(null);
     const next: Msg[] = [...messages, { role: "user", content }];
     setMessages([...next, { role: "assistant", content: "" }]);
     setInput("");
@@ -53,6 +55,7 @@ export function TryArtie() {
           setMessages(next);
           return;
         }
+        setRetryText(content);
         setMessages([...next, { role: "assistant", content: data?.error ?? "The trial could not answer just now. Try again in a moment." }]);
         return;
       }
@@ -95,6 +98,7 @@ export function TryArtie() {
       if (streamError || !acc.trim()) {
         // The server refunds failed trial messages, so do not spend the
         // client-side counter either; say so honestly with the next step.
+        setRetryText(content);
         setMessages([
           ...next,
           {
@@ -114,6 +118,7 @@ export function TryArtie() {
       }).catch(() => {});
     } catch (err) {
       if ((err as Error).name !== "AbortError") {
+        setRetryText(content);
         setMessages([...next, { role: "assistant", content: "The trial hit a connection problem. Try again in a moment." }]);
       }
     } finally {
@@ -203,6 +208,18 @@ export function TryArtie() {
               {busy ? "Asking..." : "Ask"}
             </button>
           </form>
+          {retryText && !busy && (
+            <div className="mt-3 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => void send(retryText)}
+                className="rounded-ap border border-brand px-3.5 py-1.5 text-xs font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
+              >
+                Try again
+              </button>
+              <span className="text-xs text-ink-soft">Your last message was not counted.</span>
+            </div>
+          )}
           {notice && <p className="mt-2 text-sm">{notice}</p>}
         </>
       )}

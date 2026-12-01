@@ -16,16 +16,17 @@ Take Artispreneur from "HubSpot not connected" to "visits, signups and outreach 
 First connection, reconnecting after a token rotation, or verifying the connection after a deploy.
 
 ## Inputs
-- `portal_id`: HubSpot portal ID (from HubSpot Settings > Account Setup > Account Defaults)
-- `token_saved`: whether the private-app token is in the vault (yes/no; never the token itself)
+- `hub_id`: HubSpot Hub ID / portal ID (in the HubSpot URL and in Settings > Account Setup > Account Defaults; non-secret, no token needed)
+- `token_saved`: whether the CRM access token is in the vault (yes/no; never the token itself)
 - `site_url`: default https://www.artispreneur.com
 
 ## Playbook
-1. Confirm the private app exists in HubSpot (Settings > Integrations > Private Apps) with scopes: crm.objects.contacts read+write, crm.objects.companies read+write, crm.objects.deals read+write. Token is stored in the vault only.
-2. Confirm `NEXT_PUBLIC_HUBSPOT_PORTAL_ID` is set on the Vercel project so the tracking snippet loader in `app/layout.tsx` renders `https://js.hs-scripts.com/<portal_id>.js`.
-3. Confirm `HUBSPOT_ACCESS_TOKEN` is set as a server-only env var (never `NEXT_PUBLIC_`).
-4. Load the site and confirm the HubSpot script tag is present in the page source.
-5. Open HubSpot > Reports > Analytics > Traffic Analytics and confirm the first pageview arrives. No pageview within 15 minutes means the snippet is not firing; say so.
+Traffic first (needs only the Hub ID), CRM second (needs the token).
+1. Confirm `NEXT_PUBLIC_HUBSPOT_PORTAL_ID` is set to the Hub ID on the Vercel project so the tracking snippet loader in `app/layout.tsx` renders `https://js.hs-scripts.com/<hub_id>.js`.
+2. Load the site and confirm the HubSpot script tag is present in the page source.
+3. In HubSpot, confirm the domain is tracked and check its cookie-consent banner setting (Settings > Privacy & Consent), then open Reports > Analytics > Traffic Analytics and confirm the first pageview arrives. No pageview within 15 minutes means the snippet is not firing; say so.
+4. CRM token: legacy private-app creation was removed from the HubSpot account UI in late 2026. The current route is a Developer Platform project (v2026.09+) with a Service Key (static auth) at least-privilege scopes. Token is stored in the vault only, as a server-only env var (never `NEXT_PUBLIC_`).
+5. Verify the token's capability with a read-only CRM call first and record exactly what it can do. Never claim CRM configuration from a find/upsert/note alone.
 6. Record the result: what is connected, what is pending, and the exact evidence (step, time, what was observed).
 
 ## Output

@@ -297,3 +297,43 @@ test("booking hero has one audience CTA, not a duplicated button row", async () 
  const epk=await executeEpkBuilderPipeline(SPARSE_ARTIST,"booking");
  assert.equal((epk.htmlOutput.split('<header class="hero')[1].split("</header>")[0].match(/href="#book"/g)||[]).length,1);
 });
+
+test("Pat Dia quality floor: catalog tie-back bio, fact sheet strip and booking asks, all from intake", async () => {
+  const raw = {
+    artistName: "Pat Dia", legalName: "Patrick Diamitani", genreMain: "Hip-Hop / Lo-Fi", genreAdditional: "Alternative",
+    artistType: ["Producer", "Songwriter"], currentCity: "Chicago", yearStarted: "2017", labelName: "Delaly Records",
+    musicTheme: "Moody instrumentals that grow into full songs.", emailAddress: "booking@example.com",
+    artistIdentity: "An artist who builds the record from the beat up.",
+    draftBio: "Pat Dia is the stage name of Patrick Diamitani, a Chicago producer and songwriter.",
+    spotifyLink: "https://open.spotify.com/artist/x", appleMusicLink: "https://music.apple.com/us/artist/x/1", soundcloudLink: "https://soundcloud.com/x",
+    heroImageUrl: "https://img.example.com/hero.jpg", bioImageUrl: "https://img.example.com/bio.jpg",
+    releases: [
+      { title: "Go West Young Man", type: "Single", date: "2024-03-30", url: "https://www.youtube.com/watch?v=x", coverUrl: "https://img.example.com/gw.jpg" },
+      { title: "Too Original", type: "Album", year: "2020", trackCount: 10 },
+      { title: "Into the Night", type: "Single", year: "2023" },
+    ],
+  };
+  const epk = await executeEpkBuilderPipeline(normalizeEpkInputs(raw), "general");
+  const html = epk.htmlOutput;
+  assert.match(epk.bios.longBio ?? "", /Since 2017 the catalog has grown to 3 releases, available on Spotify, Apple Music and SoundCloud\. The approach holds across all of it: moody instrumentals that grow into full songs\./);
+  assert.match(html, /id="facts"/);
+  assert.match(html, /class="facts__mono" aria-hidden="true">PD</);
+  assert.match(html, /<dt>Legal name<\/dt><dd>Patrick Diamitani<\/dd>/);
+  assert.match(html, /<dt>Latest release<\/dt><dd>Go West Young Man \(2024\)<\/dd>/);
+  assert.match(html, /class="booking__asks"[\s\S]*Live shows[\s\S]*Production[\s\S]*Features[\s\S]*Press &amp; brands/);
+  // stats come from the catalog
+  assert.match(html, /<b class="stat__value">3<\/b><span class="stat__label">Releases<\/span>/);
+  assert.match(html, /Tracks on &quot;Too Original&quot;|Tracks on "Too Original"/);
+  assert.equal(epk.qa?.passed, true, JSON.stringify(epk.qa?.errors));
+  // tie-back never repeats a theme already in the draft, and never invents numbers
+  const again = await executeEpkBuilderPipeline(normalizeEpkInputs({ ...raw, draftBio: "Moody instrumentals that grow into full songs, across 3 releases." }), "general");
+  assert.doesNotMatch(again.bios.longBio ?? "", /catalog has grown|approach holds/);
+});
+
+test("heavy kits (press, shows, rider) skip the fact sheet strip so the PDF stays within 3 pages", async () => {
+  const epk = await executeEpkBuilderPipeline(FULL_ARTIST, "general");
+  assert.doesNotMatch(epk.htmlOutput, /id="facts"/);
+  assert.match(epk.htmlOutput, /class="booking__asks"/);
+  const booking = await executeEpkBuilderPipeline(FULL_ARTIST, "booking");
+  assert.doesNotMatch(booking.htmlOutput, /class="booking__asks"/);
+});

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Support",
   description:
     "Get help with Artispreneur: account, billing, product, and ChatGPT plugin support.",
-};
+  path: "/support",
+});
 
 const SECTIONS: Array<{ heading: string; body: string[] }> = [
   {

@@ -15,6 +15,17 @@ export const bioFactsSchema=z.object({
 });
 export type BioFacts=z.infer<typeof bioFactsSchema>;
 const norm=(s:string)=>s.toLocaleLowerCase().replace(/\s+/g,' ').trim();
+const escapeRegExp=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+/** Sentence-initial capitals copied from the artist's text read as errors when the
+ * phrase lands mid-sentence ("X's Debut single is..."). Lowercase the first word
+ * when its lowercase form also occurs in the source, keeping capitals only for
+ * words the artist always capitalizes (proper nouns). */
+const midSentenceCase=(phrase:string,src:string)=>{
+ const first=phrase.split(' ')[0];
+ if(!/^[A-Z]/.test(first))return phrase;
+ const lower=first.toLocaleLowerCase();
+ return new RegExp(`\\b${escapeRegExp(lower)}\\b`).test(src)?lower+phrase.slice(first.length):phrase;
+};
 
 /** Reject fields that cannot be traced literally to an authenticated user turn.
  * This is a copy-source boundary, not external verification of artist claims. */
@@ -26,7 +37,8 @@ export function buildSourceBoundBio(facts:BioFacts, userSource:string){
  const article=role&&/^[aeiou]/i.test(role)?'an':'a';
  const intro=`${name}${role?` is ${article} ${role}`:''}${facts.city?` based in ${facts.city}`:''}${facts.genre&&!norm(role??'').includes(norm(facts.genre))?`, making ${facts.genre}`:''}.`;
  const origin=facts.startedYear?`${name} began composing in ${facts.startedYear}.`:'';
- const release=facts.releaseTitle?`${name}'s ${facts.releaseDescription||'release'} is "${facts.releaseTitle}"${facts.releaseYear?`, released in ${facts.releaseYear}`:''}.`:'';
+ const releaseDesc=facts.releaseDescription?midSentenceCase(facts.releaseDescription,userSource):undefined;
+ const release=facts.releaseTitle?`${name}'s ${releaseDesc||'release'} is "${facts.releaseTitle}"${facts.releaseYear?`, released in ${facts.releaseYear}`:''}.`:'';
  const details=facts.releaseDetails?`Release detail: ${facts.releaseDetails}.`:'';
  const story=facts.story?`The artist describes the through-line as "${facts.story}".`:'';
  const taglineCandidate=[name,facts.genre?`makes ${facts.genre}`:'',facts.city?`in ${facts.city}`:''].filter(Boolean).join(' ')+'.';

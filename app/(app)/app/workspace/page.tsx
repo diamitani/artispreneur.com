@@ -104,7 +104,7 @@ async function LibraryTab({ kind }: { kind: string }) {
       {shown.length === 0 ? (
         <EmptyState
           title={items.length === 0 ? "Nothing saved yet" : "Nothing of this type yet"}
-          body="Run a tool from the Artist Shop and the finished work is saved here automatically."
+          body="Run a playbook from the Artist Shop and the finished work is saved here automatically."
           href="/app/shop"
           cta="Browse skills"
         />

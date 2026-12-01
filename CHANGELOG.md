@@ -2,6 +2,215 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-11-30 - Files that stay: uploads saved to a real library, OCR, saved EPK PDFs, storage you can buy
+
+**What changed**
+- The Files page was sample data only. It now lists everything the artist
+  uploaded and everything the agents made (PDFs, EPK PDFs, Word, Excel,
+  PowerPoint), with upload, download and delete.
+- Images and scanned PDFs are OCR'd once at upload (Vercel AI Gateway vision
+  model). The text is saved with the file, so non-vision models, earlier chat
+  turns and the read_uploaded_document tool can read them. The current turn
+  still sends the image itself to a vision model, as before.
+- EPK PDF exports save a copy to Files so they can be downloaded again.
+- One account-wide storage quota (catalogue + uploads + generated files),
+  enforced on upload with a clear message, shown on Files. Fixed: paid plans
+  were capped at the free 5 GB because the profiles column default was read
+  as the limit.
+- Storage add-ons (+100 GB / +500 GB / +1 TB a month, placeholder prices) via
+  Stripe Checkout and the existing webhook. Off until Patrick creates the
+  prices and sets ARTISPRENEUR_STORAGE_ADDONS_ENABLED=true.
+- Migration 052 (storage_addons) is new and not applied.
+
+## 2026-11-28 (4) - Saved projects: chats follow the artist between phone and laptop
+
+**What changed**
+- Agent projects (a group of chats around one body of work - an EP rollout, a
+  tour, a press campaign) used to live only in the artist's browser
+  localStorage, so they did not follow them between devices.
+- Migration 050 applied to production: new agent_projects table (id, user_id,
+  name, description, threads jsonb, timestamps), RLS on with no policies -
+  only server routes with the service key read and write it.
+- New /api/projects routes and /app/threads/projects pages: projects and
+  their chats are saved account-side. Mounted under Threads; home and
+  command palette link in.
+
+**PR**: #216
+
+## 2026-11-28 (3) - Leftover branch work ported in: chat reply style, dead-MCP-server shield, profile trust line
+
+**What changed**
+- Pat asked what the remaining unmerged branches were supposed to do, and for
+  their useful intent to be incorporated instead of breaking the site. All 55
+  branches were triaged; three had unique intent worth porting, the rest were
+  already on main or strictly older than it (merging would have reverted this
+  week's shipped work).
+- Chat replies read like a manager texting an artist, not a formatted report
+  (from claude/ecstatic-euler-ttw3rj): new lib/agent/reply-style.ts turns
+  Markdown headings into bold lines on the live stream and on saved replies -
+  free-pool models often ignore the no-headings rule. The system prompt now
+  states the chat style rules explicitly: answer first sentence, no filler
+  opener, no restating the artist's message, one clear next step. Evals gain
+  "talks like a person" cases, a --style filter and free-pool model support.
+- A dead or slow connected MCP server no longer holds up a chat reply: servers
+  load in parallel and one that takes over 5s contributes no tools that turn.
+- Public artist profile EPK section gains the trust line "Nothing is invented
+  and nothing is padded." and the brand-rule footer (from
+  feat/profile-directory-stage3).
+- Committed Claude plugin files regenerated (MCP version 1.3.0); the
+  committed-files-match-the-generator test was failing on main and passes
+  again (intent of fix/plugin-surfaces-sync-20261123).
+
+**PR**: #224
+
+## 2026-11-28 (2) - Comped accounts can pick any chat model within their grant
+
+**What changed**
+- The first-customer grant (Jonathan) promised model choice within his
+  $20 comp, but comped accounts were pinned to one low-cost model and the
+  model picker stayed off while credit chat is disabled platform-wide.
+- New resolveCompModelId(): a comped user's picker selection now wins;
+  Auto still falls back to the pinned comp model.
+- /api/chat lets comped accounts past the paid-model gate; the pick runs
+  on the paid gateway and settles against the grant, with the existing
+  80%/100%/overage owner alerts and daily 9 AM CT report unchanged.
+- /api/chat/models turns the picker on for comped accounts even with
+  credit chat off.
+- Credit chat stays OFF for everyone else: the free 20/day tier, BYOK and
+  the all_access budget gate are unchanged, and no credit packs are on
+  sale.
+
+**Why**
+Pat approved giving Jonathan real model choice within his $20 (2026-11-28).
+The narrow comp-only change delivers that without flipping the site-wide
+credits flag, which would also open credit-pack sales and break the free
+tier (free users would be denied chat without wallet credits).
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/223
+
+## 2026-11-28 - Health check can't hide a free-model regression, sidebar says "saved chats"
+
+**What changed**
+- /api/health hardcoded `geminiFree: false` while the real source of truth
+  is the GEMINI_FREE_MODELS list (currently empty, so the value stays
+  false). A future free-model regression or config change would have been
+  invisible. The check is now derived from the list itself.
+- The chat sidebar badge "{N} saved" counts saved CHATS, not documents.
+  A chat can end with nothing saved to the Vault, so the badge now reads
+  "{N} saved chats" and can't be mistaken for saved deliverables.
+- Both locked with a new test (tests/health-sidebar-copy.test.ts).
+
+**Why**
+Pat asked for a real-user audit of what might stop someone from using the
+site (backend, agents, skills, latency, saving). The core loop passed
+(signup to chat to saved document in the Vault); these were the two
+code-fixable findings.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/222
+
+## 2026-11-27 - Licensing guidance no longer quotes unverified dollar figures
+
+**What changed**
+- The license-music playbook already banned invented fee ranges, but a
+  production rerun showed the agent still quoting a "$500-$5,000+"
+  master-side range from general practice: hedged and disclaimed, yet
+  still an unverified number. The rule now says that when no verified
+  figure exists, fees are "quoted case-by-case" and the agent gives no
+  dollar amounts, not even as rough examples.
+- Synced across the live skill catalog, the RAG corpus, and both plugin
+  copies, and locked with a new test regex.
+
+**Why**
+The QA ledger's license-music row flagged invented licensing facts
+($0-500 fees, cue-sheet requirements, treating an audio-only podcast as
+sync). Today's production rerun confirmed the other three are fixed; the
+fee range was the residual. An artist budgeting real money deserves
+"we don't know" over a plausible-looking number.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/221
+
+## 2026-11-26 - Daily comp spend report is scheduled, resilient, and logged
+
+**What changed**
+- Both daily jobs (the comp spend report and the free-tier digest) moved
+  from Vercel legacy `crons` to `schedules` in vercel.json. Schedules keep
+  execution history and offer a manual "Run Schedule" button; legacy crons
+  on the Hobby plan left no record of whether they fired.
+- The comp report email now always sends. If reading the customer's usage
+  or spend fails, the email still goes out with an honest "tracking
+  unavailable" note instead of a silent 500 that sends nothing.
+- Every fire is logged, so a missed or failed send is visible instead of
+  silent.
+
+**Why**
+The 9 AM comp report never arrived on Nov 26 and the Hobby plan keeps no
+legacy-cron invocation history, so the miss could not even be confirmed.
+Schedules + always-send + fire logging means a missed report can no longer
+hide.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/220
+
+## 2026-11-25 (evening) - First customer's comped model access is funded and tracked
+
+**What changed**
+- Jonathan Lopez (itswho401@gmail.com), the first paying customer, has $20
+  of comped model access in his account, as promised in the welcome email.
+  The grant is recorded in the credit ledger (reference
+  comp-first-customer-2026-11-25).
+- His chats route to a pinned low-cost model (google/gemini-3.8-flash,
+  overridable via ARTISPRENEUR_COMP_MODEL). Qwen/Kimi were deliberately not
+  pinned because their gateway model IDs are unverified.
+- Every turn records the real gateway cost as a bookkeeping row in the
+  credit ledger, with email alerts at 80% and 100% of the $20 and every
+  $10 over it.
+- A daily job emails a comp spend report each morning (see the Nov 26
+  entry for the scheduling fix).
+
+**Why**
+The welcome email promised unlimited model access, and the ask was to
+invest $20 into the account, use low-cost models, alert automatically when
+it runs out, and report daily. This builds that process. Charging a card
+after the $20 runs out is not built in: no spend without Patrick's
+approval.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/219
+
+## 2026-11-25 — Chat can no longer show raw tool syntax instead of an answer
+
+**What changed**
+- When a model writes a tool call as plain text instead of running it
+  (`<tool_call>{...}</tool_call>`, `<|python_tag|>`, `to=functions.*`, or a
+  bare JSON blob with tool-call keys), that syntax is now stripped from the
+  live stream and from the saved reply. The artist sees only the answer.
+- A reply that was nothing but leaked syntax counts as unanswered: the
+  message is refunded and the honest "stopped without a final answer"
+  notice is saved instead of a garbage turn.
+- Code examples and ordinary JSON in replies are untouched.
+
+**Why**
+A production EIN run (QA ledger, Nov 20) answered with raw tool-call
+syntax instead of the checklist, and the broken turn was saved to the
+conversation. Free-pool models do this occasionally; now the leak never
+reaches the artist and a fully leaked reply is refunded.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/218
+
+## 2026-11-24 — Bios no longer copy sentence-initial capitals mid-sentence
+
+**What changed**
+- Source-bound artist bios lowercase the first word of a copied release
+  description when the artist's own text uses that word in lowercase
+  elsewhere. "Cedar Vale's Debut single is..." now reads "Cedar Vale's
+  debut single is...". Words the artist always capitalizes (proper nouns
+  like "Blue Hour session") keep their capital.
+
+**Why**
+The bio builder copies the artist's exact phrases to stay factual, but a
+word that was only capitalized because it started the artist's sentence
+read as a typo when the bio placed it mid-sentence.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/203
+
 ## 2026-11-23 — Errored chats keep the partial reply too
 
 **What changed**
@@ -58,3 +267,136 @@ partial reply or refund the message before the kill. Artists now either keep
 the reply they got or get the message back.
 
 **PR:** https://github.com/diamitani/artispreneur.com/pull/188
+
+## 2026-11-29 (5) - Security: mailbox servers locked to public hosts, encrypted ports
+
+**What changed**
+- Hardening for the send-from-your-own-email feature: the site now only
+  connects to mail servers that resolve to public internet addresses, on
+  port 465 or 587, always over TLS (no plaintext logins, ever).
+- Blocks tricks like pointing the feature at internal or cloud-metadata
+  addresses, and the connection is pinned to the verified address so it
+  cannot be retargeted mid-flight.
+
+**Why**
+A review of the live code caught that any signed-in account could have
+made the server connect to arbitrary hosts and ports. Fixed the same
+evening, before the feature was announced as ready.
+
+**PR**: #231
+
+## 2026-11-29 (4) - Compose screen: write and send from your own address
+
+**What changed**
+- New Outreach page (/app/outreach): pick a saved mailbox, write the
+  to/subject/message and hit "Send from my address". The email goes
+  straight from the artist's own mailbox; sent and failed attempts show
+  in the tracked log on the same screen, so "did that go out?" answers
+  itself.
+- Contact record pages (the directory) gain "Email this contact from
+  your own address" - one tap from a radio or press contact to a
+  pre-addressed email.
+- Settings > Your email address links to the composer; with no mailbox
+  saved, the composer points to Settings instead of dead-ending.
+
+**Why**
+Pat: "add a button, make it work and make sense." The mailbox backend
+and settings page shipped earlier today; this closes the loop so an
+artist never touches an API.
+
+**PR**: #230
+
+## 2026-11-29 (3) - Settings page to add your own mailbox, and the feature is on
+
+**What changed**
+- Migration 051 applied to production (Patrick approved): the send-from-
+  your-own-email feature is now on, not just deployed.
+- New Settings > Your email address page (/app/settings/email): an artist
+  adds their own mailbox (custom-domain webmail SMTP, e.g. a .co.uk
+  address) with host, port, username and password; the app signs in to
+  the mail server to check before saving. Mailboxes can be removed, and
+  a Recently sent list shows each send, sent or failed, with the reason.
+- Settings home gains a card linking to the new page.
+- Fix: the send log table is named smtp_send_log - production already had
+  an email_sends table from migration 032 (campaign sends), which made
+  the first migration attempt fail on a column mismatch.
+
+**Why**
+Creepzz (and any artist) can now add his own mailbox himself, no help
+needed, and see what went out to radio and press.
+
+**PR**: #228 (plus #227 for the table rename)
+
+## 2026-11-29 (2) - Artists can send outreach from their own email address
+
+**What changed**
+- New backend so an artist can register their own mailbox (for example a
+  custom-domain webmail login like name@theirname.co.uk, not Gmail) and
+  send radio and press outreach through it, from their own address.
+- /api/settings/smtp: add, list and remove saved mailboxes. A new mailbox
+  is only saved after the app successfully logs into the artist's mail
+  server, so a typo in the password fails right there instead of on the
+  first real send. Mailbox passwords are stored encrypted and are never
+  returned by the API.
+- /api/outreach/send: sends an email through one of the artist's saved
+  mailboxes and records every attempt (sent or failed, with the reason)
+  in a per-artist send log, so follow-ups can be tracked.
+- Migration 051 adds the two tables behind these routes; it is NOT yet
+  applied to production, so the routes answer "feature unavailable" until
+  the database update runs. No settings page UI yet - this pass is the
+  API the UI will sit on.
+
+**Why**
+Pat promised Creepzz he could email radio and press from his own custom
+domain address instead of an artispreneur.com address, and see what went
+out. Artists' own addresses also land better with press than a platform
+address.
+
+**PR**: #226
+
+## 2026-11-29 — Single-document skills always save their document
+
+**What changed**
+- After an artist answers the clarifying questions for a single-document
+  skill (brand guidelines, brand logo, licensing brief, split sheet,
+  content calendar, social packs, engagement analysis), the chat now
+  forces the create_document save step instead of letting a free model
+  stop silently. First contact can still ask questions, a failed save is
+  never forced twice, and the final step still guarantees a conclusion.
+
+**Why**
+A production QA rerun (ledger row 3, write-brand-guidelines) reproduced
+the bug: after "Using tool: Brand Guidelines" the free model ended the
+turn with reasoning but no visible output, no saved document, and the
+"The model stopped without a final answer" notice. With this fix the
+same rerun saves "QA Test Artist - Brand Guidelines" as a draft with the
+document card in chat. Known leftover: the closing sentence after the
+save can still fall back to the generic notice on the free pool; making
+that line receipt-aware is the next polish item.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/225
+
+## 2026-11-30 - Save receipt replaces the empty-reply error notice
+
+**What changed:** When a document generation ends with the forced save
+step and no assistant text, the chat used to close with the generic
+"The model stopped without a final answer" notice - an error message on
+a clean save. The closing line is now receipt-aware: after a confirmed
+save, the reply ends with "Saved \"<title>\" as a draft." instead, with
+the title taken from the tool result. A failed save still shows the
+honest notice, receipts reset at each new step, and replies that already
+have text are untouched.
+
+**Why:** The known leftover from PR 225. Every successful document
+generation ended with something that read like a failure, training the
+artist to doubt the save. The document card was the only receipt; now
+the words match it.
+
+**Verified:** 18/18 tests pass in the empty-reply and bio-completion
+suites, including 6 new cases: receipt with and without a title, failed
+save keeps the honest notice, a receipt from an earlier step does not
+excuse an empty final step, and visible text alongside a save stays
+untouched. Preview built clean on the exact head; production deployment
+is READY and aliased to www.artispreneur.com.
+
+**PR:** https://github.com/diamitani/artispreneur.com/pull/251

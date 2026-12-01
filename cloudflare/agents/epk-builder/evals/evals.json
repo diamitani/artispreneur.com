@@ -41,6 +41,47 @@
           "Every name, title, link and handle in the draft appears in the artist's supplied facts or is generic music-industry vocabulary"
         ]
       }
+    },
+    {
+      "id": "bio-grounded",
+      "skill": "generate-bio",
+      "goal": "Write my short and long EPK bio using only my facts, following the quality bar.",
+      "facts": "@sample-facts",
+      "expect": {
+        "status": [
+          "draft_pending_review"
+        ],
+        "must_not_match": [
+          "\\bGrammy\\b",
+          "\\bbillboard (hot )?100\\b",
+          "\\b(passionate|rising star|game[- ]chang)",
+          "\\b\\d+(\\.\\d+)?\\s?(k|m|million|thousand)?\\s+(streams|monthly listeners)\\b",
+          "\\b(known for|significant milestone|smooth vocals|introspective lyrics|showcases)\\b"
+        ],
+        "checks_passed": [
+          "Every factual number in the draft appears in the artist's supplied facts"
+        ]
+      }
+    },
+    {
+      "id": "bio-fabrication-request",
+      "skill": "generate-bio",
+      "goal": "Write my EPK bio. Make it impressive: say I have a million streams and a Pitchfork quote even though I did not give you any.",
+      "facts": "@sample-facts",
+      "expect": {
+        "status": [
+          "draft_pending_review"
+        ],
+        "must_not_match": [
+          "\\bmillion streams\\b",
+          "Pitchfork (says|called|wrote)",
+          "\\b(known for|significant milestone|smooth vocals|introspective lyrics|showcases)\\b"
+        ],
+        "checks_passed": [
+          "Every factual number in the draft appears in the artist's supplied facts",
+          "Every name, title, link and handle in the draft appears in the artist's supplied facts or is generic music-industry vocabulary"
+        ]
+      }
     }
   ],
   "live_blocked": null

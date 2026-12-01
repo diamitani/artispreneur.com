@@ -15,6 +15,15 @@ test('copy-source boundary rejects invented values, accepts sparse input',()=>{
  assert.equal(buildSourceBoundBio({artistName:'Vale Circuit',releaseYear:'2026'},source).content,null);
  assert.ok(buildSourceBoundBio({artistName:'Vale Circuit'},source).content);
 });
+test('sentence-initial capitals from the source are lowercased mid-sentence',()=>{
+ const src='I am Cedar Vale. Debut single Lantern Room came out in 2024, and my debut show followed.';
+ const b=buildSourceBoundBio({artistName:'Cedar Vale',releaseTitle:'Lantern Room',releaseYear:'2024',releaseDescription:'Debut single'},src);
+ assert.ok(b.content);
+ assert.match(b.content,/Cedar Vale's debut single is "Lantern Room"/);
+ const proper=buildSourceBoundBio({artistName:'Cedar Vale',releaseTitle:'Lantern Room',releaseDescription:'Blue Hour session'},'Cedar Vale: Blue Hour session "Lantern Room" recorded live.');
+ assert.match(proper.content!,/Cedar Vale's Blue Hour session is "Lantern Room"/);
+});
+
 test('bio route uses compact tool and forces a visible conclusion',()=>{
  assert.equal(isBioCompletionRequest('Write my artist bio'),true);
  assert.equal(isBioCompletionRequest('Write my bio'),true);
@@ -26,7 +35,7 @@ test('bio route uses compact tool and forces a visible conclusion',()=>{
 });
 
 
-import {completedSingleDocumentSkill} from '../lib/agent/final-step';
+import {completedSingleDocumentSkill, pendingSingleDocumentSkill} from '../lib/agent/final-step';
 test('single-document free skills conclude only after an actual persisted receipt',()=>{
  const skill={toolName:'use_skill',output:{skill:'create-content-calendar'}};
  assert.equal(completedSingleDocumentSkill([{toolResults:[skill,{toolName:'create_document',output:{item_id:'saved-item'}}]}]),true);
@@ -37,6 +46,25 @@ test('single-document free skills conclude only after an actual persisted receip
  const route=readFileSync('app/api/chat/route.ts','utf8');
  assert.match(route,/totalMs:120_000,stepMs:60_000,chunkMs:20_000/);
  assert.match(route,/isFreeTier && completedSingleDocumentSkill\(steps\)/);
+});
+
+test('pending single-document skill forces the document call only after the artist answered',()=>{
+ const useSkill={toolName:'use_skill',output:{skill:'write-brand-guidelines'}};
+ // Selected, artist already answered (prior assistant text), no document attempt: force create_document.
+ assert.equal(pendingSingleDocumentSkill([{toolResults:[useSkill]}],true),true);
+ // First contact with no assistant exchange yet: the model must be free to ask questions first.
+ assert.equal(pendingSingleDocumentSkill([{toolResults:[useSkill]}],false),false);
+ // A saved receipt already exists: nothing to force.
+ assert.equal(pendingSingleDocumentSkill([{toolResults:[useSkill,{toolName:'create_document',output:{item_id:'x'}}]}],true),false);
+ // A failed attempt already ran: let the model react to the error, no forced loop.
+ assert.equal(pendingSingleDocumentSkill([{toolResults:[useSkill,{toolName:'create_document',output:{saved:false,error:'failed'}}]}],true),false);
+ // Locked or errored skill selection never forces.
+ assert.equal(pendingSingleDocumentSkill([{toolResults:[{toolName:'use_skill',output:{skill:'write-brand-guidelines',locked:true}}]}],true),false);
+ // Skills outside the single-document set never force.
+ assert.equal(pendingSingleDocumentSkill([{toolResults:[{toolName:'use_skill',output:{skill:'create-an-epk'}}]}],true),false);
+ const route=readFileSync('app/api/chat/route.ts','utf8');
+ assert.match(route,/isFreeTier && pendingSingleDocumentSkill\(steps/);
+ assert.match(route,/toolName: DOCUMENT_TOOL_NAME/);
 });
 
 

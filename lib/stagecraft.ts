@@ -98,9 +98,14 @@ function toVenue(row: VenueRow): Venue {
   };
 }
 
-/** Published venues for the /venues directory. Empty list if the database isn't configured. */
-export async function listPublicVenues(limit = 500): Promise<Venue[]> {
-  if (!isSupabaseConfigured()) return [];
+export interface PublicVenuesResult {
+  venues: Venue[];
+  unavailable: boolean;
+}
+
+/** Published venues for the /venues directory, plus whether the query failed. */
+export async function listPublicVenuesResult(limit = 500): Promise<PublicVenuesResult> {
+  if (!isSupabaseConfigured()) return { venues: [], unavailable: true };
   const { data, error } = await createServiceClient()
     .from("venues")
     .select(PUBLIC_COLUMNS)
@@ -109,9 +114,14 @@ export async function listPublicVenues(limit = 500): Promise<Venue[]> {
     .limit(limit);
   if (error) {
     console.error("[stagecraft] venue list failed", error.message);
-    return [];
+    return { venues: [], unavailable: true };
   }
-  return (data as VenueRow[]).map(toVenue);
+  return { venues: (data as VenueRow[]).map(toVenue), unavailable: false };
+}
+
+/** Published venues for the /venues directory. Empty list if the database isn't configured. */
+export async function listPublicVenues(limit = 500): Promise<Venue[]> {
+  return (await listPublicVenuesResult(limit)).venues;
 }
 
 /** One venue by slug. Unpublished pages are only returned to their owner. */
