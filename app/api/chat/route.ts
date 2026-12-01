@@ -96,8 +96,8 @@ import { noAiResponse } from "@/lib/credits/no-ai";
 import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
 import { agentModelId } from "@/lib/agent/model";
 import { configuredChatModels, selectedChatModel } from "@/lib/agent/model-selection";
-import { buildDeskBrief } from "@/lib/desks/soul";
-import { agentDisplayName } from "@/lib/desks/config";
+import { buildDeskBrief, buildInlineSpecialistBrief } from "@/lib/desks/soul";
+import { agentDisplayName, DESK_KINDS } from "@/lib/desks/config";
 import { getSkillAccessMap } from "@/lib/skills/access";
 import { buildActiveSkillFocus, buildDeskSkillFocus, buildSkillIndex } from "@/lib/skills/prompt";
 import { formatArtistContextForSystem, getArtistContext } from "@/lib/artist-context";
@@ -251,7 +251,7 @@ export async function POST(req: NextRequest) {
   let streamStarted = requestStarted;
   let modelCalls = 0;
   // Body first: the anonymous trial branch needs the messages before auth.
-  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; skillSlugs?: unknown; anonTrial?: unknown; modelId?: unknown; timeZone?: unknown };
+  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; skillSlugs?: unknown; deskKind?: unknown; anonTrial?: unknown; modelId?: unknown; timeZone?: unknown };
   try {
     body = (await req.json()) as typeof body;
   } catch {
@@ -540,6 +540,12 @@ export async function POST(req: NextRequest) {
       // Saving must never block the answer; the chat still runs unsaved.
       console.error("[api/chat] desk persistence:", err instanceof Error ? err.message : err);
     }
+  }
+  // --- Attached team specialist: the + menu's "Your AI team" section sends
+  // deskKind so the one chat answers as that agent (soul layered on top).
+  const attachedDeskKind = typeof body.deskKind === "string" ? body.deskKind.trim().slice(0, 40) : "";
+  if (!desk && attachedDeskKind && (DESK_KINDS as readonly string[]).includes(attachedDeskKind)) {
+    system += buildInlineSpecialistBrief(attachedDeskKind);
   }
   if (separateArtistCase) {
     system += buildAccountContext({ today: new Date(), timeZone: body.timeZone, planName: "account entitlements only", profile: null, roadmap: null, unavailable: ["case-specific profile", "case-specific roadmap"] });

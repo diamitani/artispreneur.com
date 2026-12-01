@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Plus, X, MagnifyingGlass } from "@phosphor-icons/react";
+import { Plus, X, MagnifyingGlass, UserCircle } from "@phosphor-icons/react";
 
 export interface PickerSkill {
   slug: string;
@@ -12,19 +12,30 @@ export interface PickerSkill {
   minutes: number;
 }
 
+export interface PickerSpecialist {
+  kind: string;
+  name: string;
+  tagline: string;
+}
+
 interface SkillPickerProps {
   /** Currently attached skill slugs; the adapter reads this on send. */
   selected: string[];
   onChange: (slugs: string[]) => void;
+  /** Currently attached team specialist (desk kind), if any. */
+  specialist: string | null;
+  onSpecialistChange: (kind: string | null) => void;
 }
 
 /**
- * The + menu: attach catalog skills to the next chat message. Selected
- * skills show as removable chips inline in the composer, Claude-style.
+ * The + menu: attach a team specialist or catalog skills to the next chat
+ * message. Selections show as removable chips inline in the composer,
+ * Claude-style.
  */
-export default function SkillPicker({ selected, onChange }: SkillPickerProps) {
+export default function SkillPicker({ selected, onChange, specialist, onSpecialistChange }: SkillPickerProps) {
   const [open, setOpen] = useState(false);
   const [skills, setSkills] = useState<PickerSkill[] | null>(null);
+  const [specialists, setSpecialists] = useState<PickerSpecialist[] | null>(null);
   const [query, setQuery] = useState("");
   const rootRef = useRef<HTMLSpanElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
@@ -55,7 +66,9 @@ export default function SkillPicker({ selected, onChange }: SkillPickerProps) {
     fetch("/api/skills/list")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (live && data?.skills) setSkills(data.skills as PickerSkill[]);
+        if (!live) return;
+        if (data?.skills) setSkills(data.skills as PickerSkill[]);
+        if (data?.specialists) setSpecialists(data.specialists as PickerSpecialist[]);
       })
       .catch(() => {});
     return () => {
@@ -79,13 +92,31 @@ export default function SkillPicker({ selected, onChange }: SkillPickerProps) {
   };
 
   const bySlug = new Map((skills ?? []).map((s) => [s.slug, s]));
+  const specialistName = (specialists ?? []).find((sp) => sp.kind === specialist)?.name ?? specialist;
   const q = query.trim().toLowerCase();
+  const visibleSpecialists = (specialists ?? []).filter(
+    (sp) => !q || sp.name.toLowerCase().includes(q) || sp.tagline.toLowerCase().includes(q),
+  );
   const visible = (skills ?? []).filter(
     (s) => !q || s.name.toLowerCase().includes(q) || s.tagline.toLowerCase().includes(q) || s.category.toLowerCase().includes(q),
   );
 
   return (
     <span ref={rootRef} className="relative flex shrink-0 items-center gap-1.5">
+      {specialist ? (
+        <span className="flex items-center gap-1 rounded-full border border-ink/30 bg-ink/5 px-2.5 py-1 text-xs font-medium text-ink">
+          <UserCircle className="h-3.5 w-3.5" aria-hidden />
+          {specialistName}
+          <button
+            type="button"
+            aria-label={`Remove ${specialistName}`}
+            className="rounded-full p-0.5 hover:text-brand-deep"
+            onClick={() => onSpecialistChange(null)}
+          >
+            <X className="h-3 w-3" />
+          </button>
+        </span>
+      ) : null}
       {selected.map((slug) => (
         <span
           key={slug}
@@ -104,8 +135,8 @@ export default function SkillPicker({ selected, onChange }: SkillPickerProps) {
       ))}
       <button
         type="button"
-        aria-label="Add a skill to your message"
-        title="Add a skill"
+        aria-label="Add a specialist or skill to your message"
+        title="Add a specialist or skill"
         onClick={() => setOpen((v) => !v)}
         className="flex h-10 w-8 items-center justify-center rounded-full text-ink-faint transition hover:text-brand focus:ring-2 focus:ring-brand"
       >
@@ -123,35 +154,66 @@ export default function SkillPicker({ selected, onChange }: SkillPickerProps) {
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search skills…"
+              placeholder="Search your team and playbooks…"
               className="w-full bg-transparent text-sm text-ink placeholder:text-ink-faint focus:outline-none"
             />
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
-            {!skills && <p className="px-3 py-4 text-sm text-ink-faint">Loading skills…</p>}
-            {skills && visible.length === 0 && <p className="px-3 py-4 text-sm text-ink-faint">No skill matches that.</p>}
-            {visible.map((s) => {
-              const active = selected.includes(s.slug);
-              return (
-                <button
-                  key={s.slug}
-                  type="button"
-                  onClick={() => toggle(s.slug)}
-                  className={`flex w-full items-start gap-2 rounded-xl px-3 py-2 text-left transition hover:bg-muted ${active ? "bg-brand/10" : ""}`}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-semibold text-ink">{s.name}</span>
-                    <span className="block text-xs text-ink-soft">{s.tagline}</span>
-                  </span>
-                  <span className={`mt-0.5 text-xs font-semibold ${active ? "text-brand" : "text-ink-faint"}`}>
-                    {active ? "Added" : `${s.minutes}m`}
-                  </span>
-                </button>
-              );
-            })}
+            {!skills && <p className="px-3 py-4 text-sm text-ink-faint">Loading…</p>}
+            {skills && visibleSpecialists.length === 0 && visible.length === 0 && (
+              <p className="px-3 py-4 text-sm text-ink-faint">Nothing matches that.</p>
+            )}
+            {visibleSpecialists.length > 0 && (
+              <>
+                <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Your AI team</p>
+                {visibleSpecialists.map((sp) => {
+                  const active = specialist === sp.kind;
+                  return (
+                    <button
+                      key={sp.kind}
+                      type="button"
+                      onClick={() => { onSpecialistChange(active ? null : sp.kind); setOpen(false); }}
+                      className={`flex w-full items-start gap-2 rounded-xl px-3 py-2 text-left transition hover:bg-muted ${active ? "bg-ink/5" : ""}`}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-ink">{sp.name}</span>
+                        <span className="block text-xs text-ink-soft">{sp.tagline}</span>
+                      </span>
+                      <span className={`mt-0.5 text-xs font-semibold ${active ? "text-brand" : "text-ink-faint"}`}>
+                        {active ? "Chatting" : ""}
+                      </span>
+                    </button>
+                  );
+                })}
+              </>
+            )}
+            {visible.length > 0 && (
+              <>
+                <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Playbooks</p>
+                {visible.map((s) => {
+                  const active = selected.includes(s.slug);
+                  return (
+                    <button
+                      key={s.slug}
+                      type="button"
+                      onClick={() => toggle(s.slug)}
+                      className={`flex w-full items-start gap-2 rounded-xl px-3 py-2 text-left transition hover:bg-muted ${active ? "bg-brand/10" : ""}`}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-ink">{s.name}</span>
+                        <span className="block text-xs text-ink-soft">{s.tagline}</span>
+                      </span>
+                      <span className={`mt-0.5 text-xs font-semibold ${active ? "text-brand" : "text-ink-faint"}`}>
+                        {active ? "Added" : `${s.minutes}m`}
+                      </span>
+                    </button>
+                  );
+                })}
+              </>
+            )}
           </div>
           <p className="border-t border-line px-3 py-2 text-[11px] text-ink-faint">
-            Attach up to 3. The agent runs them on your next message.
+            Chat as one of your team, or attach up to 3 playbooks to your next message.
           </p>
         </div>,
         document.body,
