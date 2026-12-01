@@ -1,416 +1,359 @@
 "use client";
 
 /**
- * Files shell — masters, stems, artwork, EPK assets, and split sheets.
+ * Files: everything the artist uploaded and everything the agents made for
+ * them (PDFs, EPK PDFs, Word, Excel, PowerPoint), with download, delete,
+ * upload, and the account storage meter + add-on purchase.
  *
- * SAMPLE-ONLY (see lib/dashboard/files-adapter.ts): no storage bucket,
- * no files API, no bytes. Every record carries a Sample badge, the
- * preview pane shows structure instead of fake content, and upload is
- * disabled with an honest TODO. Grid/list, search, and kind/project
- * filters all work over the sample set so the shell can be reviewed.
+ * Real data only: GET /api/files. Empty, loading and error states are real.
  */
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  FileAudio,
+  DownloadSimple,
   FileImage,
+  FilePdf,
   FileText,
-  FileZip,
-  Files,
-  FolderSimple,
-  ListBullets,
+  HardDrives,
   MagnifyingGlass,
-  SquaresFour,
+  Sparkle,
+  Trash,
   UploadSimple,
 } from "@phosphor-icons/react";
 import {
-  SAMPLE_FILES,
+  READABLE_LABELS,
   fileKindLabel,
-  fileProjects,
   filterFiles,
-  type FileKind,
-  type FileRecord,
-  type FileView,
+  formatPrice,
+  formatSize,
+  type LibraryItem,
+  type LibraryKind,
+  type LibraryOrigin,
 } from "@/lib/dashboard/files-adapter";
+import { ATTACHMENT_ACCEPT } from "@/lib/chat/attachments";
+import { uploadToLibrary } from "@/lib/files/client-upload";
 import {
   DashboardEmptyState,
+  DashboardErrorState,
   DashboardPageHeader,
   DashboardSectionLabel,
-  SampleBadge,
   dashboardInputClass,
 } from "@/components/dashboard/DashboardBits";
-import { ShowYourWorkNote } from "@/components/dashboard/TrustPatterns";
 import { cn } from "@/lib/utils";
 
-const VIEW_KEY = "ap-files-view";
-
-function kindIcon(kind: FileKind) {
-  switch (kind) {
-    case "audio":
-      return FileAudio;
-    case "stems":
-      return FileZip;
-    case "image":
-      return FileImage;
-    case "sheet":
-      return FileText;
-    default:
-      return FileText;
-  }
+interface Quota {
+  tier: string;
+  usedBytes: number;
+  limitBytes: number;
+  remainingBytes: number;
+  percentUsed: number;
+  formattedUsed: string;
+  formattedLimit: string;
+  formattedRemaining: string;
+  isOverLimit: boolean;
+  addonBytes?: number;
+  breakdown?: { catalogBytes: number; uploadBytes: number; generatedBytes: number };
 }
 
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString();
+interface FilesResponse {
+  items: LibraryItem[];
+  partial: boolean;
+  quota: Quota;
+  addons: { addon_id: string; bytes: number; status: string; current_period_end: string | null }[];
+  store: { enabled: boolean; offers: { id: string; name: string; bytes: number; priceCents: number }[] };
 }
 
-function PreviewPlaceholder({ file }: { file: FileRecord }) {
-  const Icon = kindIcon(file.kind);
+type UploadState = { name: string; pct: number; error?: string; done?: string };
+
+function kindIcon(kind: LibraryKind) {
+  if (kind === "image") return FileImage;
+  if (kind === "pdf") return FilePdf;
+  return FileText;
+}
+
+const SOURCE_LABELS: Record<string, string> = {
+  create_file: "Made by an agent",
+  epk_pdf: "EPK PDF export",
+  compile_deliverable: "Compiled deliverable",
+};
+
+function StorageMeter({ data, onBuy, buying, buyError }: {
+  data: FilesResponse;
+  onBuy: (id: string) => void;
+  buying: string | null;
+  buyError: string | null;
+}) {
+  const q = data.quota;
+  const near = q.percentUsed >= 80;
+  const bar = q.isOverLimit ? "bg-red-500" : near ? "bg-amber-500" : "bg-brand";
+  const b = q.breakdown;
+  const active = data.addons.filter((a) => ["active", "trialing", "past_due"].includes(a.status));
   return (
-    <div className="flex flex-col items-center justify-center rounded-ap border border-dashed border-line bg-muted px-4 py-10 text-center">
-      <Icon className="h-10 w-10 text-ink-faint" aria-hidden weight="duotone" />
-      <p className="mt-3 font-display text-base font-bold text-ink">
-        Preview is a placeholder
-      </p>
-      <p className="mt-1 max-w-xs text-sm text-ink-soft">
-        This is a sample record — no file is stored, so there is nothing to
-        play or open. Real previews stream from file storage once it is
-        wired (TODO).
-      </p>
-    </div>
+    <section id="storage" className="mb-6 rounded-ap border border-line bg-card p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand/10 text-brand">
+            <HardDrives className="h-5 w-5" weight="duotone" aria-hidden />
+          </div>
+          <div>
+            <p className="font-display text-sm font-bold text-ink">Storage</p>
+            <p className="text-xs text-ink-soft">
+              {q.formattedUsed} used of {q.formattedLimit} · {q.formattedRemaining} left
+              {q.addonBytes ? ` · includes ${formatSize(q.addonBytes)} of add-ons` : ""}
+            </p>
+          </div>
+        </div>
+      </div>
+      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={q.percentUsed} aria-valuemin={0} aria-valuemax={100} aria-label="Storage used">
+        <div className={cn("h-full rounded-full", bar)} style={{ width: `${Math.max(2, Math.min(100, q.percentUsed))}%` }} />
+      </div>
+      {b ? (
+        <p className="mt-2 text-[11px] text-ink-faint">
+          Catalogue {formatSize(b.catalogBytes)} · Uploads {formatSize(b.uploadBytes)} · Made by agents {formatSize(b.generatedBytes)}
+        </p>
+      ) : null}
+      {q.isOverLimit ? (
+        <p className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">
+          Your storage is full. New uploads are paused until you delete files or add storage. Files the agents make are still saved.
+        </p>
+      ) : near ? (
+        <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">You&apos;ve used {q.percentUsed}% of your storage.</p>
+      ) : null}
+
+      {active.length ? (
+        <p className="mt-2 text-xs text-ink-soft">
+          Your add-ons: {active.map((a) => `${formatSize(a.bytes)}${a.status === "past_due" ? " (payment due)" : ""}`).join(", ")}. Manage or cancel in{" "}
+          <Link className="underline" href="/app/settings">Settings → Billing</Link>.
+        </p>
+      ) : null}
+
+      <div className="mt-4">
+        <DashboardSectionLabel>Need more room?</DashboardSectionLabel>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {data.store.offers.map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              disabled={!data.store.enabled || buying !== null}
+              onClick={() => onBuy(o.id)}
+              className="inline-flex items-center gap-1.5 rounded-ap border border-brand/30 bg-brand/5 px-3 py-1.5 text-xs font-medium text-brand transition hover:bg-brand/10 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Sparkle className="h-3.5 w-3.5" aria-hidden />
+              {buying === o.id ? "Opening checkout…" : `${o.name} · ${formatPrice(o.priceCents)}/mo`}
+            </button>
+          ))}
+          <Link href="/pricing" className="inline-flex items-center rounded-ap border border-line px-3 py-1.5 text-xs font-medium text-ink-soft hover:text-ink">
+            Compare plans
+          </Link>
+        </div>
+        {!data.store.enabled ? (
+          <p className="mt-2 text-[11px] text-ink-faint">Storage add-ons aren&apos;t on sale yet. Upgrading your plan raises your storage today.</p>
+        ) : null}
+        {buyError ? <p className="mt-2 text-xs text-red-600 dark:text-red-400" role="alert">{buyError}</p> : null}
+      </div>
+    </section>
   );
 }
 
 export default function FilesClient() {
-  const [view, setView] = useState<FileView>("grid");
+  const [data, setData] = useState<FilesResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
-  const [kind, setKind] = useState<FileKind | "all">("all");
-  const [project, setProject] = useState<string | "all">("all");
-  const [selectedId, setSelectedId] = useState<string | null>(
-    SAMPLE_FILES[0]?.id ?? null,
-  );
+  const [kind, setKind] = useState<LibraryKind | "all">("all");
+  const [origin, setOrigin] = useState<LibraryOrigin | "all">("all");
+  const [uploads, setUploads] = useState<UploadState[]>([]);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const [buying, setBuying] = useState<string | null>(null);
+  const [buyError, setBuyError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  const load = useCallback(async () => {
+    setError(null);
     try {
-      const saved = window.localStorage.getItem(VIEW_KEY);
-      if (saved === "grid" || saved === "list") setView(saved);
-    } catch {
-      /* ignore */
+      const res = await fetch("/api/files", { cache: "no-store" });
+      const body = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(body?.error ?? "Your files couldn't be loaded.");
+      setData(body as FilesResponse);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Your files couldn't be loaded.");
+    } finally {
+      setLoading(false);
     }
   }, []);
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(VIEW_KEY, view);
-    } catch {
-      /* ignore */
+  useEffect(() => { void load(); }, [load]);
+
+  const visible = useMemo(() => (data ? filterFiles(data.items, { query, kind, origin }) : []), [data, query, kind, origin]);
+
+  async function onFiles(list: FileList | null) {
+    if (!list?.length) return;
+    const files = Array.from(list).slice(0, 10);
+    setUploads(files.map((f) => ({ name: f.name, pct: 0 })));
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      try {
+        const r = await uploadToLibrary(f, (pct) => setUploads((u) => u.map((x, j) => (j === i ? { ...x, pct } : x))));
+        const how = r.ocr ? "saved, text read by OCR" : r.readAs === "text" ? "saved, text read" : r.readAs === "vision" ? "saved" : "saved, no readable text";
+        setUploads((u) => u.map((x, j) => (j === i ? { ...x, pct: 100, done: how } : x)));
+      } catch (e) {
+        setUploads((u) => u.map((x, j) => (j === i ? { ...x, error: e instanceof Error ? e.message : "Upload failed." } : x)));
+      }
     }
-  }, [view]);
+    if (inputRef.current) inputRef.current.value = "";
+    await load();
+  }
 
-  const projects = useMemo(() => fileProjects(SAMPLE_FILES), []);
-  const visible = useMemo(
-    () => filterFiles(SAMPLE_FILES, { query, kind, project }),
-    [query, kind, project],
-  );
-  const selected =
-    visible.find((f) => f.id === selectedId) ?? visible[0] ?? null;
+  async function onDelete(item: LibraryItem) {
+    if (!window.confirm(`Delete ${item.name}? This can't be undone.`)) return;
+    setDeleting(item.id);
+    try {
+      const res = await fetch(item.deleteUrl, { method: "DELETE" });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        window.alert(body?.error ?? "Could not delete the file.");
+      }
+      await load();
+    } finally {
+      setDeleting(null);
+    }
+  }
 
-  const seed = selected
-    ? `Help me with my file "${selected.name}" (${fileKindLabel(selected.kind)}). Ask me what I need — a description, a pitch, or next steps — and work from what I tell you.`
-    : "";
+  async function onBuy(addonId: string) {
+    setBuying(addonId);
+    setBuyError(null);
+    try {
+      const res = await fetch("/api/storage/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ addonId }) });
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body?.url) throw new Error(body?.error ?? "Could not start checkout.");
+      window.location.assign(body.url);
+    } catch (e) {
+      setBuyError(e instanceof Error ? e.message : "Could not start checkout.");
+      setBuying(null);
+    }
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <DashboardPageHeader
         title="Files"
-        description="Masters, stems, artwork, EPK assets, and split sheets — everything a release needs, in one place."
-        badge={<SampleBadge />}
+        description="Everything you uploaded and everything your agents made for you: PDFs, EPKs, documents, spreadsheets and images. Audio masters live in the Catalogue."
         actions={
-          <button
-            type="button"
-            disabled
-            title="Uploads need file storage (TODO) — no file backend exists yet."
-            className="inline-flex cursor-not-allowed items-center gap-2 rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white opacity-40"
-          >
-            <UploadSimple className="h-4 w-4" aria-hidden />
-            Upload
-          </button>
+          <>
+            <input
+              ref={inputRef}
+              type="file"
+              multiple
+              accept={ATTACHMENT_ACCEPT}
+              className="sr-only"
+              aria-label="Choose files to upload"
+              onChange={(e) => void onFiles(e.target.files)}
+            />
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              disabled={data?.quota.isOverLimit}
+              title={data?.quota.isOverLimit ? "Your storage is full." : undefined}
+              className="inline-flex items-center gap-2 rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <UploadSimple className="h-4 w-4" aria-hidden />
+              Upload
+            </button>
+          </>
         }
       />
 
-      <ShowYourWorkNote
-        lines={[
-          "Every file below is a SAMPLE record from lib/dashboard/files-adapter.ts — shape only, no bytes, no storage.",
-          "Names, sizes, and dates are illustrative so the shell reads realistically.",
-        ]}
-        todo="Supabase Storage + a files table + an authenticated /api/files route. Upload, preview, and download stay disabled until then."
-      />
-
-      {/* Controls */}
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <label className="relative flex-1 basis-56">
-          <span className="sr-only">Search files</span>
-          <MagnifyingGlass
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint"
-            aria-hidden
-          />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search masters, stems, artwork…"
-            className={cn(dashboardInputClass, "w-full pl-9")}
-          />
-        </label>
-        <select
-          aria-label="File type"
-          value={kind}
-          onChange={(e) => setKind(e.target.value as FileKind | "all")}
-          className={dashboardInputClass}
-        >
-          <option value="all">All types</option>
-          <option value="audio">Masters / audio</option>
-          <option value="stems">Stems</option>
-          <option value="image">Artwork / photos</option>
-          <option value="document">EPK assets / documents</option>
-          <option value="sheet">Split sheets</option>
-        </select>
-        <select
-          aria-label="Project"
-          value={project}
-          onChange={(e) => setProject(e.target.value)}
-          className={dashboardInputClass}
-        >
-          <option value="all">All projects</option>
-          {projects.map((p) => (
-            <option key={p} value={p}>
-              {p}
-            </option>
+      {uploads.length ? (
+        <ul className="mb-4 space-y-1 rounded-ap border border-line bg-card p-3 text-xs" aria-live="polite">
+          {uploads.map((u, i) => (
+            <li key={`${u.name}-${i}`} className={cn("flex justify-between gap-3", u.error ? "text-red-600 dark:text-red-400" : "text-ink-soft")}>
+              <span className="truncate">{u.error ?? u.name}</span>
+              {!u.error ? <span className="shrink-0">{u.done ?? `${u.pct}%`}</span> : null}
+            </li>
           ))}
-        </select>
-        <div
-          className="ml-auto flex rounded-ap border border-line bg-elevated p-0.5"
-          role="group"
-          aria-label="View"
-        >
-          <button
-            type="button"
-            onClick={() => setView("grid")}
-            aria-pressed={view === "grid"}
-            title="Grid view"
-            className={cn(
-              "flex items-center gap-1.5 rounded-[var(--ap-radius-md)] px-3 py-1.5 text-sm font-medium transition",
-              view === "grid"
-                ? "bg-brand/10 text-brand"
-                : "text-ink-soft hover:text-ink",
-            )}
-          >
-            <SquaresFour className="h-4 w-4" aria-hidden />
-            Grid
-          </button>
-          <button
-            type="button"
-            onClick={() => setView("list")}
-            aria-pressed={view === "list"}
-            title="List view"
-            className={cn(
-              "flex items-center gap-1.5 rounded-[var(--ap-radius-md)] px-3 py-1.5 text-sm font-medium transition",
-              view === "list"
-                ? "bg-brand/10 text-brand"
-                : "text-ink-soft hover:text-ink",
-            )}
-          >
-            <ListBullets className="h-4 w-4" aria-hidden />
-            List
-          </button>
-        </div>
-      </div>
+        </ul>
+      ) : null}
 
-      {visible.length === 0 ? (
-        <div className="mt-4">
-          <DashboardEmptyState
-            title="No files match"
-            body="Files keep every master, stem, and EPK asset with the release it belongs to — start from a chat and the agent can draft the document for you."
-            action={
-              <Link
-                href="/app?seed=Help%20me%20create%20a%20document%20for%20my%20next%20release.%20Ask%20me%20what%20it%20is%20first."
-                className="rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-deep"
-              >
-                Create a document in chat
-              </Link>
-            }
-          />
-        </div>
-      ) : (
-        <div className="mt-4 grid gap-6 lg:grid-cols-5">
-          {/* List / grid */}
-          <div className="lg:col-span-3">
-            {view === "grid" ? (
-              <ul className="grid gap-4 sm:grid-cols-2">
-                {visible.map((f) => {
-                  const Icon = kindIcon(f.kind);
-                  const active = selected?.id === f.id;
-                  return (
-                    <li key={f.id}>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedId(f.id)}
-                        aria-pressed={active}
-                        className={cn(
-                          "w-full rounded-ap border bg-elevated p-4 text-left transition",
-                          active
-                            ? "border-brand/60 shadow-ap"
-                            : "border-line hover:border-brand/40",
-                        )}
-                      >
-                        <span className="flex items-center gap-3">
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-ap bg-brand/10 text-brand">
-                            <Icon className="h-5 w-5" aria-hidden />
-                          </span>
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm font-semibold text-ink">
-                              {f.name}
-                            </span>
-                            <span className="block text-xs text-ink-soft">
-                              {fileKindLabel(f.kind)} · {f.sizeLabel}
-                            </span>
-                          </span>
-                        </span>
-                        <span className="mt-3 flex items-center gap-2 text-xs text-ink-faint">
-                          <FolderSimple className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                          <span className="min-w-0 flex-1 truncate">
-                            {f.project ?? "Unfiled"} · {formatDate(f.updatedAt)}
-                          </span>
-                          <SampleBadge label="Sample" />
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <div className="overflow-x-auto rounded-ap border border-line bg-elevated">
-                <table className="w-full min-w-[520px] text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-line bg-muted text-xs uppercase tracking-wider text-ink-faint">
-                      <th className="px-4 py-3 font-semibold">Name</th>
-                      <th className="px-4 py-3 font-semibold">Type</th>
-                      <th className="px-4 py-3 font-semibold">Size</th>
-                      <th className="px-4 py-3 font-semibold">Updated</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {visible.map((f) => {
-                      const active = selected?.id === f.id;
-                      return (
-                        <tr
-                          key={f.id}
-                          onClick={() => setSelectedId(f.id)}
-                          className={cn(
-                            "cursor-pointer border-b border-line/60 transition last:border-0",
-                            active ? "bg-brand/5" : "hover:bg-muted/50",
-                          )}
-                        >
-                          <td className="px-4 py-3 font-medium text-ink">
-                            {/* Native button: the keyboard path to select
-                                a row (the <tr onClick> is mouse-only).
-                                Click behavior is unchanged — the row
-                                still selects on any click. */}
-                            <button
-                              type="button"
-                              onClick={() => setSelectedId(f.id)}
-                              aria-pressed={active}
-                              aria-label={`Select ${f.name}`}
-                              className="flex max-w-full items-center gap-2 text-left font-medium text-ink hover:text-brand hover:underline"
-                            >
-                              <span className="min-w-0 truncate">{f.name}</span>
-                              <SampleBadge label="Sample" />
-                            </button>
-                            <span className="block text-xs font-normal text-ink-faint">
-                              {f.project ?? "Unfiled"}
-                            </span>
-                          </td>
-                          <td className="px-4 py-3 text-ink-soft">
-                            {fileKindLabel(f.kind)}
-                          </td>
-                          <td className="px-4 py-3 text-ink-soft">
-                            {f.sizeLabel}
-                          </td>
-                          <td className="px-4 py-3 text-ink-soft">
-                            {formatDate(f.updatedAt)}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
+      {loading ? (
+        <p className="text-sm text-ink-soft">Loading your files…</p>
+      ) : error ? (
+        <DashboardErrorState body={error} onRetry={() => { setLoading(true); void load(); }} />
+      ) : data ? (
+        <>
+          <StorageMeter data={data} onBuy={onBuy} buying={buying} buyError={buyError} />
+
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <label className="relative flex-1 basis-56">
+              <span className="sr-only">Search files</span>
+              <MagnifyingGlass className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" aria-hidden />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search your files…" className={cn(dashboardInputClass, "w-full pl-9")} />
+            </label>
+            <select aria-label="Where it came from" value={origin} onChange={(e) => setOrigin(e.target.value as LibraryOrigin | "all")} className={dashboardInputClass}>
+              <option value="all">Uploads and agent files</option>
+              <option value="upload">My uploads</option>
+              <option value="generated">Made by agents</option>
+            </select>
+            <select aria-label="File type" value={kind} onChange={(e) => setKind(e.target.value as LibraryKind | "all")} className={dashboardInputClass}>
+              <option value="all">All types</option>
+              <option value="pdf">PDFs</option>
+              <option value="image">Images</option>
+              <option value="document">Word documents</option>
+              <option value="sheet">Spreadsheets / CSV</option>
+              <option value="slides">Slides</option>
+              <option value="text">Text</option>
+            </select>
           </div>
 
-          {/* Detail / preview shell */}
-          <div className="lg:col-span-2">
-            {selected ? (
-              <section
-                aria-label="File details"
-                className="rounded-ap border border-line bg-elevated p-5 lg:sticky lg:top-20"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <h2 className="font-display text-lg font-bold leading-snug text-ink">
-                    {selected.name}
-                  </h2>
-                  <SampleBadge />
-                </div>
-                <dl className="mt-3 space-y-2 text-sm">
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-ink-soft">Type</dt>
-                    <dd className="font-medium text-ink">
-                      {fileKindLabel(selected.kind)}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-ink-soft">Size</dt>
-                    <dd className="font-medium text-ink">
-                      {selected.sizeLabel}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-ink-soft">Project</dt>
-                    <dd className="font-medium text-ink">
-                      {selected.project ?? "Unfiled"}
-                    </dd>
-                  </div>
-                  <div className="flex justify-between gap-4">
-                    <dt className="text-ink-soft">Updated</dt>
-                    <dd className="font-medium text-ink">
-                      {formatDate(selected.updatedAt)}
-                    </dd>
-                  </div>
-                </dl>
+          {data.partial ? (
+            <p className="mb-3 text-xs text-amber-600 dark:text-amber-400">Some of your files couldn&apos;t be loaded just now. Refresh to try again.</p>
+          ) : null}
 
-                <div className="mt-4">
-                  <DashboardSectionLabel>Preview</DashboardSectionLabel>
-                  <div className="mt-2">
-                    <PreviewPlaceholder file={selected} />
-                  </div>
-                </div>
-
-                <p className="mt-4 text-sm text-ink-soft">
-                  Sample record — no file is stored, so download is not
-                  offered. Real files will preview and download from storage
-                  once it is wired.
-                </p>
-                <Link
-                  href={`/app?seed=${encodeURIComponent(seed)}`}
-                  className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-brand hover:underline"
-                >
-                  <Files className="h-4 w-4" aria-hidden />
-                  Ask the agent for help with this file
-                </Link>
-              </section>
-            ) : null}
-          </div>
-        </div>
-      )}
+          {data.items.length === 0 ? (
+            <DashboardEmptyState
+              title="No files yet"
+              body="Upload a press photo, an old one-sheet or a contract, or ask an agent to make you a PDF or an EPK. Every file lands here so you can download it again."
+              action={
+                <button type="button" onClick={() => inputRef.current?.click()} className="rounded-ap bg-brand px-4 py-2 text-sm font-semibold text-white">
+                  Upload a file
+                </button>
+              }
+            />
+          ) : visible.length === 0 ? (
+            <DashboardEmptyState title="No files match" body="Try another search or filter." />
+          ) : (
+            <ul className="divide-y divide-line overflow-hidden rounded-ap border border-line bg-card">
+              {visible.map((f) => {
+                const Icon = kindIcon(f.kind);
+                return (
+                  <li key={`${f.origin}-${f.id}`} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                    <Icon className="h-6 w-6 shrink-0 text-ink-faint" weight="duotone" aria-hidden />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-ink">{f.name}</p>
+                      <p className="text-xs text-ink-faint">
+                        {fileKindLabel(f.kind)} · {formatSize(f.bytes)} · {new Date(f.createdAt).toLocaleDateString()} ·{" "}
+                        {f.origin === "generated" ? SOURCE_LABELS[f.source ?? ""] ?? "Made by an agent" : `Uploaded${f.readable ? ` · ${READABLE_LABELS[f.readable]}` : ""}`}
+                      </p>
+                    </div>
+                    <a href={f.downloadUrl} className="inline-flex items-center gap-1.5 rounded-ap border border-line px-3 py-1.5 text-xs font-medium text-ink hover:border-brand/40">
+                      <DownloadSimple className="h-4 w-4" aria-hidden /> Download
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => void onDelete(f)}
+                      disabled={deleting === f.id}
+                      className="inline-flex items-center gap-1.5 rounded-ap border border-line px-3 py-1.5 text-xs font-medium text-ink-soft hover:text-red-600 disabled:opacity-50"
+                      aria-label={`Delete ${f.name}`}
+                    >
+                      <Trash className="h-4 w-4" aria-hidden /> {deleting === f.id ? "Deleting…" : "Delete"}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
+      ) : null}
     </div>
   );
 }

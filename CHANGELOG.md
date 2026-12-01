@@ -2,6 +2,26 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-11-30 - Files that stay: uploads saved to a real library, OCR, saved EPK PDFs, storage you can buy
+
+**What changed**
+- The Files page was sample data only. It now lists everything the artist
+  uploaded and everything the agents made (PDFs, EPK PDFs, Word, Excel,
+  PowerPoint), with upload, download and delete.
+- Images and scanned PDFs are OCR'd once at upload (Vercel AI Gateway vision
+  model). The text is saved with the file, so non-vision models, earlier chat
+  turns and the read_uploaded_document tool can read them. The current turn
+  still sends the image itself to a vision model, as before.
+- EPK PDF exports save a copy to Files so they can be downloaded again.
+- One account-wide storage quota (catalogue + uploads + generated files),
+  enforced on upload with a clear message, shown on Files. Fixed: paid plans
+  were capped at the free 5 GB because the profiles column default was read
+  as the limit.
+- Storage add-ons (+100 GB / +500 GB / +1 TB a month, placeholder prices) via
+  Stripe Checkout and the existing webhook. Off until Patrick creates the
+  prices and sets ARTISPRENEUR_STORAGE_ADDONS_ENABLED=true.
+- Migration 052 (storage_addons) is new and not applied.
+
 ## 2026-11-28 (4) - Saved projects: chats follow the artist between phone and laptop
 
 **What changed**

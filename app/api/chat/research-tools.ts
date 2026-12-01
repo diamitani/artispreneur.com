@@ -5,6 +5,7 @@ import { z } from "zod";
 import { safeRemoteFetch } from "@/lib/catana/safe-remote-fetch";
 import { parseSearchRss, relevantSearchResults, readableHtml, validateSourceFiles, validateVector } from "@/lib/agent/source-artifacts";
 import { loadReadyAttachments } from "@/lib/chat/attachments-server";
+import { isOcrText } from "@/lib/chat/ocr";
 import { saveAgentItem } from "@/lib/desks/server";
 import type { DeskSaveContext } from "./tools";
 
@@ -69,13 +70,13 @@ export function createResearchTools(ctx: { desk: DeskSaveContext | null; userId:
       },
     }),
     read_uploaded_document: tool({
-      description: "Read or extract text from an uploaded document in this artist's own account, by attachment id shown in this chat. PDF text, DOCX, CSV and text use server extraction; scanned PDFs and images may need vision and are never claimed read when no text exists.",
+      description: "Read or extract text from an uploaded document in this artist's own account, by attachment id shown in this chat. PDF text, DOCX, CSV and text use server extraction; images and scanned PDFs return their OCR text when it was read at upload, and are never claimed read when no text exists.",
       inputSchema: z.object({ attachment_id: z.string().uuid() }),
       execute: async ({ attachment_id }) => {
         if (!ctx.sb) return { ok: false, error: "Document storage unavailable." };
         const row = (await loadReadyAttachments(ctx.sb, ctx.userId, [attachment_id])).get(attachment_id);
         if (!row) return { ok: false, error: "No ready document with this id belongs to this account." };
-        return { ok: Boolean(row.extractedText), name: row.name, text: row.extractedText, pages: row.pages, source_notice: SOURCE_NOTICE, ...(!row.extractedText ? { note: "No extracted text. This image or scanned document needs a supported vision model; do not claim to have read it." } : {}) };
+        return { ok: Boolean(row.extractedText), name: row.name, text: row.extractedText, pages: row.pages, ...(isOcrText(row.extractedText) ? { read_by: "ocr", note: "This text was read from an image or scan by OCR; confirm names and numbers with the artist before using them." } : {}), source_notice: SOURCE_NOTICE, ...(!row.extractedText ? { note: "No extracted text. This image or scanned document needs a supported vision model; do not claim to have read it." } : {}) };
       },
     }),
     create_visual_artwork: tool({

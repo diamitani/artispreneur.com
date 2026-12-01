@@ -49,3 +49,34 @@ export async function storeAgentFile(
   }
   return { file_id: id, file_name: fileName, format: args.format, bytes: args.bytes.length, download_url: `/api/files/${id}` };
 }
+
+/**
+ * Save a copy of an exported EPK PDF to the artist's Files, replacing the
+ * previous copy of the same EPK view so re-exports don't pile up storage.
+ * Never throws: the download itself must not depend on this.
+ */
+export async function saveEpkPdfCopy(
+  sb: SupabaseClient,
+  args: { userId: string; title: string; bytes: Uint8Array },
+): Promise<StoredFile | null> {
+  try {
+    const fileName = fileNameFor(args.title, "pdf");
+    const { data: old } = await sb
+      .from("agent_files")
+      .select("id, storage_path")
+      .eq("user_id", args.userId)
+      .eq("source", "epk_pdf")
+      .eq("file_name", fileName)
+      .limit(20);
+    const stored = await storeAgentFile(sb, { userId: args.userId, title: args.title, format: "pdf", bytes: args.bytes, source: "epk_pdf" });
+    const previous = ((old ?? []) as { id: string; storage_path: string }[]).filter((r) => r.id !== stored.file_id);
+    if (previous.length) {
+      await sb.storage.from(AGENT_FILES_BUCKET).remove(previous.map((r) => r.storage_path)).catch(() => {});
+      await sb.from("agent_files").delete().eq("user_id", args.userId).in("id", previous.map((r) => r.id));
+    }
+    return stored;
+  } catch (err) {
+    console.warn("[files/store] EPK PDF copy not saved:", err instanceof Error ? err.message : "unknown");
+    return null;
+  }
+}
