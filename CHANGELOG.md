@@ -2,6 +2,32 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-12-01 - EPKs default to the gold editorial look, with a photo gallery grid
+
+**What changed**
+- New EPKs now default to the gold editorial design (the Meriwether-style
+  look): dark panels, gold accents, serif display type. Cinematic briefs
+  still get the midnight editorial look.
+- A new Gallery section shows the artist's own photos in a grid right after
+  the bio: the lead photo spans two rows, up to eight photos, only when at
+  least two real photos exist.
+- The EPK playbook now leads with research: it looks the artist up online
+  for bio facts, release dates, photos and social counts, labels each with
+  its source and the date checked, and never invents numbers. Intake asks
+  the artist to confirm the research and supply 4+ photos.
+- Discography rows show full release dates (for example "Dec 25, 2020").
+- Artist-picked accent colors still work when they stay legible on the dark
+  background; otherwise the kit falls back to gold and says why.
+
+**Why**: Pat's Dec 1 note: the Meriwether-style EPK (own photos in a
+gallery grid, researched bio, discography with release dates, social stats
+and engagement, all links, booking email, premium look) is how EPKs should
+always run.
+
+**PR**: #266 (4f6428af). Verified: 50/50 EPK tests; rendered the fixture
+kit to PDF and visually checked hero, gallery grid, releases, press,
+socials.
+
 ## 2026-11-30 - Files that stay: uploads saved to a real library, OCR, saved EPK PDFs, storage you can buy
 
 **What changed**
