@@ -83,10 +83,17 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
     specialistRef.current = kind;
     setAttachedSpecialist(kind);
   }, []);
-  // Deep link: /app?specialist=<kind> opens the one chat as that specialist.
+  // Deep links: /app?specialist=<kind> opens the one chat as that specialist;
+  // /app?skill=<slug>[,<slug>] attaches skills (e.g. from a Run it button).
   useEffect(() => {
-    const sp = new URLSearchParams(window.location.search).get("specialist");
+    const params = new URLSearchParams(window.location.search);
+    const sp = params.get("specialist");
     if (sp) updateAttachedSpecialist(sp.slice(0, 40));
+    const sk = params.get("skill");
+    if (sk) {
+      const slugs = sk.split(",").map((s) => s.trim()).filter((s) => /^[a-z0-9-]{2,60}$/.test(s)).slice(0, 3);
+      if (slugs.length) updateAttachedSkills(slugs);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [modelOptions, setModelOptions] = useState<{ id: string; label: string; available: boolean }[]>([{ id: "auto", label: "Auto (recommended)", available: true }]);

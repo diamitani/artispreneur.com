@@ -1,15 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
-import { ensureDefaultDesks } from "@/lib/desks/server";
+import { getRequestUser, isSupabaseConfigured, createServiceClient } from "@/lib/supabase/server";
 import { getSkill } from "@/lib/skills/catalog";
 import { markToolUsed } from "@/lib/skills/installations-server";
 import { DESK_KINDS, type DeskKind } from "@/lib/desks/config";
 
 /**
- * GET /app/desks/go?skill=<slug> — open the desk (sub-agent) that runs a
- * skill, with the skill's starter prompt queued in its chat.
- * GET /app/desks/go?kind=<desk kind> — open the artist's built-in team of
- * that kind (e.g. kind=outreach), for links that don't start a skill.
+ * GET /app/desks/go?skill=<slug> — run a skill in the ONE chat: the skill is
+ * attached as a chip and its starter prompt is pre-filled, ready to send.
+ * GET /app/desks/go?kind=<desk kind> — open the one chat as that specialist
+ * (e.g. kind=outreach), for links that don't start a skill.
+ *
+ * These used to land on the legacy per-desk console; everything now opens in
+ * the single chat at /app so there's one place to talk to the team.
  */
 export async function GET(req: NextRequest) {
   const slug = req.nextUrl.searchParams.get("skill") ?? "";
@@ -22,20 +24,24 @@ export async function GET(req: NextRequest) {
     const next = `/app/desks/go${query}`;
     return NextResponse.redirect(new URL(`/login?next=${encodeURIComponent(next)}`, req.url));
   }
-  // Every catalog skill opens its desk (flagship is only a featured list).
-  if (!skill && !kind) return NextResponse.redirect(new URL(slug ? "/services" : "/app/desks", req.url));
-  if (!isSupabaseConfigured()) return NextResponse.redirect(new URL("/app/desks", req.url));
+  if (!skill && !kind) return NextResponse.redirect(new URL(slug ? "/services" : "/app", req.url));
 
-  const sb = createServiceClient();
-  await ensureDefaultDesks(sb, user.id);
-  const { data } = await sb
-    .from("desks")
-    .select("id")
-    .eq("user_id", user.id)
-    .eq("kind", skill ? skill.desk : kind!)
-    .maybeSingle();
-  if (!data) return NextResponse.redirect(new URL("/app/desks", req.url));
-  if (skill) await markToolUsed(sb, user.id, skill.slug);
-  const target = skill ? `/app/desks/${data.id}?skill=${skill.slug}` : `/app/desks/${data.id}`;
-  return NextResponse.redirect(new URL(target, req.url));
+  if (skill) {
+    if (isSupabaseConfigured()) {
+      try {
+        const sb = createServiceClient();
+        await markToolUsed(sb, user.id, skill.slug);
+      } catch {
+        // Usage tracking is best-effort; never block the run on it.
+      }
+    }
+    const target = new URL("/app", req.url);
+    target.searchParams.set("skill", skill.slug);
+    target.searchParams.set("seed", skill.starter);
+    return NextResponse.redirect(target);
+  }
+
+  const target = new URL("/app", req.url);
+  target.searchParams.set("specialist", kind!);
+  return NextResponse.redirect(target);
 }
