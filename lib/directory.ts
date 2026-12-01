@@ -1,3 +1,4 @@
+import {directoryIdentitySafe} from "./directory-identity";
 /**
  * Directory data layer — real Supabase queries (Patrick's access tiers).
  *
@@ -210,7 +211,7 @@ export async function searchDirectory(
 
   const { data, error, count } = await qb.range(offset, offset + limit - 1);
   if (error) throw new Error(`Directory search failed: ${error.message}`);
-  return { results: (data ?? []) as (DirectoryListing | DirectoryListingPublic)[], total: count ?? 0 };
+  return { results: ((data ?? []) as (DirectoryListing | DirectoryListingPublic)[]).map(directoryIdentitySafe), total: count ?? 0 };
 }
 
 /**
@@ -234,12 +235,13 @@ async function searchRegionFirst(
       query,
     );
 
-  const { count: usCount, error: usErr } = await countBase().in("state", codes);
+  const [
+    { count: usCount, error: usErr },
+    { count: total, error: totalErr },
+  ] = await Promise.all([countBase().in("state", codes), countBase()]);
   if (usErr) throw new Error(`Directory search failed: ${usErr.message}`);
-  const usTotal = usCount ?? 0;
-
-  const { count: total, error: totalErr } = await countBase();
   if (totalErr) throw new Error(`Directory search failed: ${totalErr.message}`);
+  const usTotal = usCount ?? 0;
 
   const { limit, offset, ascending } = opts;
   const end = offset + limit;
@@ -255,26 +257,26 @@ async function searchRegionFirst(
       to: end - usTotal,
     });
 
-  const results: (DirectoryListing | DirectoryListingPublic)[] = [];
-  for (const w of windows) {
-    const qb: any = w.us
-      ? applyDirectoryFilters(sb.from(table).select("*"), query).in(
-          "state",
-          codes,
-        )
-      : applyDirectoryFilters(sb.from(table).select("*"), query).or(
-          `state.is.null,state.not.in.(${codesList})`,
-        );
-    const { data, error } = await qb
-      .order("name", { ascending })
-      .range(w.from, w.to - 1);
-    if (error) throw new Error(`Directory search failed: ${error.message}`);
-    results.push(
-      ...((data ?? []) as (DirectoryListing | DirectoryListingPublic)[]),
-    );
-  }
+  const windowRows = await Promise.all(
+    windows.map(async (w) => {
+      const qb: any = w.us
+        ? applyDirectoryFilters(sb.from(table).select("*"), query).in(
+            "state",
+            codes,
+          )
+        : applyDirectoryFilters(sb.from(table).select("*"), query).or(
+            `state.is.null,state.not.in.(${codesList})`,
+          );
+      const { data, error } = await qb
+        .order("name", { ascending })
+        .range(w.from, w.to - 1);
+      if (error) throw new Error(`Directory search failed: ${error.message}`);
+      return (data ?? []) as (DirectoryListing | DirectoryListingPublic)[];
+    }),
+  );
+  const results = windowRows.flat();
 
-  return { results, total: total ?? 0 };
+  return { results: results.map(directoryIdentitySafe), total: total ?? 0 };
 }
 
 export interface FacetValue {
@@ -330,4 +332,95 @@ export async function getDirectoryFacets(
       .map(([value, count]) => ({ value, count }))
       .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
   return { categories: toList(cats), states: toList(states), genres: toList(genres) };
+}
+
+const FACETS_TTL_MS = 10 * 60 * 1000;
+const PUBLIC_PAGE_TTL_MS = 5 * 60 * 1000;
+
+let facetsCache: { value: DirectoryFacets; expiresAt: number } | null = null;
+let facetsInFlight: Promise<DirectoryFacets> | null = null;
+
+const publicPageCache = new Map<
+  string,
+  { value: DirectoryPage<DirectoryListingPublic>; expiresAt: number }
+>();
+const publicPageInFlight = new Map<
+  string,
+  Promise<DirectoryPage<DirectoryListingPublic>>
+>();
+
+export function resetDirectoryCachesForTests(): void {
+  facetsCache = null;
+  facetsInFlight = null;
+  publicPageCache.clear();
+  publicPageInFlight.clear();
+}
+
+/**
+ * Cached aggregate facets from `directory_listings_public` (zero contact PII).
+ * Deduplicates concurrent cold scans and caches in-process with a 10-minute TTL.
+ */
+export async function getCachedDirectoryFacets(
+  sb: SupabaseClient,
+): Promise<DirectoryFacets> {
+  if (facetsCache && facetsCache.expiresAt > Date.now()) {
+    return facetsCache.value;
+  }
+  if (facetsInFlight) {
+    return facetsInFlight;
+  }
+  const pending = getDirectoryFacets(sb)
+    .then((value) => {
+      facetsCache = { value, expiresAt: Date.now() + FACETS_TTL_MS };
+      return value;
+    })
+    .finally(() => {
+      facetsInFlight = null;
+    });
+  facetsInFlight = pending;
+  return pending;
+}
+
+/**
+ * Cached initial browse page strictly from `directory_listings_public` (`authed: false`).
+ * Never caches or returns signed-in `directory_listings` contact fields.
+ */
+export async function getCachedPublicDirectoryPage(
+  category: string | undefined,
+  sb: SupabaseClient,
+): Promise<DirectoryPage<DirectoryListingPublic>> {
+  const normalized =
+    typeof category === "string" && category.trim() ? category.trim() : "";
+  const hit = publicPageCache.get(normalized);
+  if (hit && hit.expiresAt > Date.now()) {
+    return hit.value;
+  }
+  const existing = publicPageInFlight.get(normalized);
+  if (existing) {
+    return existing;
+  }
+  const pending = (
+    searchDirectory(
+      sb,
+      {
+        limit: 24,
+        sort: "region",
+        dir: "asc",
+        ...(normalized ? { category: normalized } : {}),
+      },
+      { authed: false },
+    ) as Promise<DirectoryPage<DirectoryListingPublic>>
+  )
+    .then((value) => {
+      publicPageCache.set(normalized, {
+        value,
+        expiresAt: Date.now() + PUBLIC_PAGE_TTL_MS,
+      });
+      return value;
+    })
+    .finally(() => {
+      publicPageInFlight.delete(normalized);
+    });
+  publicPageInFlight.set(normalized, pending);
+  return pending;
 }

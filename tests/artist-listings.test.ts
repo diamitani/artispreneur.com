@@ -59,3 +59,10 @@ test("parseImportCsv requires a name column", () => {
   assert.equal(rows.length, 0);
   assert.match(errors[0], /name/);
 });
+
+
+test("imported scheme-less directory websites become external http(s) URLs", () => {
+  assert.equal(normalizeUrl("www.hideoutchicago.com"), "https://www.hideoutchicago.com/");
+  assert.equal(normalizeUrl("data:text/html,test"), "");
+  assert.equal(normalizeUrl("/app/settings"), "");
+});

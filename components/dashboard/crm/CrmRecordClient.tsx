@@ -14,6 +14,7 @@
  */
 
 import Link from "next/link";
+import { normalizeUrl } from "@/lib/artist-listing-shared";
 import { useCallback, useEffect, useState } from "react";
 import { ArrowLeft, CheckCircle } from "@phosphor-icons/react";
 import {
@@ -227,9 +228,9 @@ export default function CrmRecordClient({ id }: { id: string }) {
               <Field label="Source" value={listing.source ?? "—"} />
               <Field label="Added" value={formatDate(listing.created_at)} />
             </dl>
-            {listing.url ? (
+            {normalizeUrl(listing.url) ? (
               <a
-                href={listing.url}
+                href={normalizeUrl(listing.url)}
                 target="_blank"
                 rel="noreferrer"
                 className="mt-4 inline-block text-sm font-medium text-brand hover:underline"
@@ -276,10 +277,20 @@ export default function CrmRecordClient({ id }: { id: string }) {
           <section className="rounded-ap border border-line bg-elevated p-5">
             <DashboardSectionLabel>Contact</DashboardSectionLabel>
             {tier === "authed" ? (
+              <>
               <dl className="mt-3 space-y-3">
                 <Field label="Email" value={listing.contact_email ?? "Not on file"} />
                 <Field label="Phone" value={listing.contact_phone ?? "Not on file"} />
               </dl>
+              {listing.contact_email ? (
+                <Link
+                  href={`/app/outreach?to=${encodeURIComponent(listing.contact_email)}`}
+                  className="mt-4 inline-block rounded-ap border border-brand px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
+                >
+                  Email this contact from your own address
+                </Link>
+              ) : null}
+              </>
             ) : (
               <p className="mt-3 text-sm text-ink-soft">
                 Contact details are hidden on the public tier. Sign in to

@@ -157,7 +157,7 @@ export function RoyaltyJourney() {
           chip="Find missing royalties"
           title="From first click to"
           accent="your claim plan."
-          body="Understand the main royalty streams, review what you have registered, and prepare your next steps. This checklist uses your answers; it does not scan registries or confirm money owed."
+          body="Understand the main royalty streams, review what you have registered, and prepare your next steps. This checklist uses your answers plus a live ISRC lookup in the public MusicBrainz database. PRO, MLC and SoundExchange records are checked by hand, and it never confirms money owed."
         />
 
         {/* Desktop: the journey as one timeline. */}
@@ -215,7 +215,7 @@ export function RoyaltyJourney() {
               <ul className="mt-4 grid gap-2 text-sm text-[color:var(--hv-ink)] sm:grid-cols-2">
                 {[
                   "Built from the songs you tell us about",
-                  "Checked against public registries",
+                  "ISRCs verified live on MusicBrainz",
                   "Estimates are always labeled",
                   "Nothing is filed without your OK",
                 ].map((p) => (

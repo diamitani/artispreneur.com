@@ -39,3 +39,15 @@ test("artist text cannot inject markup; draft has no executable delivery path", 
   assert.doesNotMatch(source, /import .*from ["'](?:resend|\.\/service)["']/);
   assert.doesNotMatch(source, /\.send\(|fetch\(|process\.env/);
 });
+test("wizard Next cancels the original click default and is not reused as the submit node", () => {
+  const source = readFileSync(new URL("../components/epk/EpkManagerDashboard.tsx", import.meta.url), "utf8");
+  assert.match(source, /key="next-step"\s+onClick=\{\(event\) => \{ event\.preventDefault\(\); setWizardStep/);
+  assert.match(source, /key="generate-epk"\s+type="submit"/);
+  assert.doesNotMatch(source, /outputs a standalone HTML page and a 3-page/);
+});
+
+test("new EPK intake starts with no unconfirmed genre or artist roles", () => {
+ const source=readFileSync(new URL("../components/epk/EpkManagerDashboard.tsx",import.meta.url),"utf8");
+ assert.match(source,/genreMain: "",/);assert.match(source,/artistType: \[\],/);assert.doesNotMatch(source,/artistType: \["Vocalist\/Singer", "Songwriter"\]/);
+ const catalog=readFileSync(new URL("../components/catalog/CatalogClient.tsx",import.meta.url),"utf8");assert.match(catalog,/prev\.filter\(\(track\) => track\.id !== newTrack\.id\)/);
+});

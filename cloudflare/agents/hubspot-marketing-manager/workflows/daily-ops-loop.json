@@ -1,0 +1,24 @@
+{
+  "schema": "artispreneur.workflow/v1",
+  "id": "daily-ops-loop",
+  "execution": "specified-not-executed",
+  "description": "The future automated loop, kept as a specification until HubSpot tools and scheduling ship: every morning pull traffic analytics and new contacts, sync the previous day's approved outreach batches, run the weekly brief on Mondays, and post the brief for the owner. Today each step runs by hand through the skills above.",
+  "stages": [
+    {
+      "id": "pull-analytics",
+      "description": "HubSpot Traffic Analytics + new contacts for yesterday (daily-traffic-brief)."
+    },
+    {
+      "id": "sync-outreach",
+      "description": "Log yesterday's approved outreach batches to the CRM (outreach-activity-sync)."
+    },
+    {
+      "id": "brief",
+      "description": "Daily brief every day; weekly-marketing-brief on Mondays."
+    },
+    {
+      "id": "deliver",
+      "description": "Post the brief to the owner's channel. Delivery integration not built."
+    }
+  ]
+}

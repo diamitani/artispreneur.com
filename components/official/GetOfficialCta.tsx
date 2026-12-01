@@ -11,10 +11,10 @@ import { cn } from "@/lib/utils";
  */
 
 const ITEMS = [
-  { icon: IdentificationBadge, title: "Free EIN", body: "Straight from IRS.gov, about 15 minutes" },
+  { icon: IdentificationBadge, title: "Free EIN", body: "Straight from IRS.gov, check eligibility" },
   { icon: Buildings, title: "LLC (optional)", body: "Your state's site or a filing service" },
   { icon: Bank, title: "Business bank", body: "Music money in its own account" },
-  { icon: MusicNotes, title: "Join a PRO", body: "BMI or ASCAP, free for writers" },
+  { icon: MusicNotes, title: "Join a PRO", body: "Compare eligibility, fees and terms" },
   { icon: VinylRecord, title: "Claim your tracks", body: "The MLC, SoundExchange, Spotify and more" },
 ];
 
@@ -30,7 +30,7 @@ export function GetOfficialCta({ from, variant = "band", className }: { from: st
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-soft">
           Get your free EIN, open a business bank account, join a PRO and claim your tracks. We link you straight to the official sites and
-          keep your checklist. Takes one sitting.
+          keep a checklist for review. Completion time and requirements vary.
         </p>
         <ul className="mt-4 flex flex-wrap gap-2">
           {ITEMS.map((i) => (

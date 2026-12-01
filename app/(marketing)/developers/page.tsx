@@ -1,23 +1,25 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Developers: MCP server, API and plugins",
   description:
     "Connect Artispreneur to Claude, ChatGPT, Grok, Cursor or any agent harness with one MCP endpoint: public tools with no sign-in and account tools unlocked by OAuth sign-in, or download our agents and skills as plugins.",
-};
+  path: "/developers",
+});
 
 const SITE = "https://www.artispreneur.com";
 
 const ENDPOINTS = [
-  { name: "Unified MCP (no sign-in for public tools)", url: `${SITE}/mcp`, body: "One endpoint, mixed auth. Public tools are read-only with no sign-in: release planning, release readiness check, skill finder and catalog, EPK outlines, pricing and starter prompts. Sign in with an Artispreneur account on the same endpoint to unlock directory searches, CRM contacts, catalog and saved deliverables. No AI spend. Also listed in Claude's connector directory." },
+  { name: "Unified MCP (no sign-in for public tools)", url: `${SITE}/mcp`, body: "One endpoint, mixed auth. Public tools are read-only with no sign-in: release planning, release readiness check, skill finder and catalog, EPK outlines, pricing and starter prompts. Also public: live ISRC verification (MusicBrainz, Apple Music) and distributor-readiness checks. Sign in with an Artispreneur account on the same endpoint to unlock directory searches, CRM contacts, catalog and saved deliverables, plus approval-gated writes: save to your Library, update your catalog, build your EPK, plan royalties registrations and queue outreach emails that wait for your Approve. No AI spend. Also listed in Claude's connector directory." },
   { name: "Account MCP (separate OAuth endpoint)", url: `${SITE}/mcp/account`, body: "The account tools on a separate OAuth-only endpoint, kept for Claude, Grok, Cursor and other connectors that connect with OAuth. OAuth 2.1 sign-in with an Artispreneur account; new users sign up on the consent screen." },
   { name: "OpenAPI for GPT Actions", url: `${SITE}/api/gpt/openapi`, body: "For Custom GPTs and other action-based tools. Uses a personal connection key from Settings." },
 ];
 
 const CLIENTS = [
-  { name: "Claude, Claude Cowork and Claude Code", steps: `Settings → Connectors → Add custom connector → paste ${SITE}/mcp → Connect. No Artispreneur account or sign-in is required. In Claude Code: claude mcp add --transport http artispreneur ${SITE}/mcp. For the artist's own directory, CRM, catalog and saved work, add ${SITE}/mcp/account instead and sign in with OAuth.` },
+  { name: "Claude, Claude Cowork and Claude Code", steps: `Settings → Connectors → Add custom connector → paste ${SITE}/mcp → Connect. No Artispreneur account or sign-in is required. In Claude Code: claude mcp add --transport http artispreneur ${SITE}/mcp. For all 48 skills and 7 desks, run /plugin marketplace add diamitani/artispreneur-claude-plugins, then /plugin install artispreneur@artispreneur. For the artist's own directory, CRM, catalog and saved work, add ${SITE}/mcp/account instead and sign in with OAuth.` },
   { name: "ChatGPT", steps: `Settings → Apps → Developer mode → Create app → MCP server URL ${SITE}/mcp, mixed authentication: public tools need no sign-in, and OAuth sign-in unlocks account tools.` },
   { name: "Grok", steps: `grok.com/connectors → Add custom connector → ${SITE}/mcp/account. For the xAI API, add it as a remote MCP tool.` },
   { name: "Cursor, Windsurf, Codex", steps: `Add a remote MCP server named "artispreneur" with URL ${SITE}/mcp/account. Your editor opens the sign-in page on first use.` },

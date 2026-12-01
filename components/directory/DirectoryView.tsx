@@ -1,3 +1,5 @@
+import { unstable_cache } from "next/cache";
+import { cookies } from "next/headers";
 import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 import Link from "next/link";
 import { DirectoryHero } from "@/components/directory/DirectoryHero";
@@ -10,7 +12,11 @@ import {
   createServiceClient,
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
-import { getDirectoryFacets, searchDirectory } from "@/lib/directory";
+import {
+  getCachedDirectoryFacets,
+  getCachedPublicDirectoryPage,
+  searchDirectory,
+} from "@/lib/directory";
 import { DIRECTORY_CATEGORY_CARDS, DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import { FREE_RESOURCES } from "@/lib/artist-resources";
 
@@ -18,6 +24,19 @@ export type DirectoryAccessTier = "public" | "paid";
 
 export const PUBLIC_DIRECTORY_PATH = "/directory";
 export const APP_DIRECTORY_PATH = "/app/shop/directory";
+
+const loadCachedFacets = unstable_cache(
+  async () => getCachedDirectoryFacets(createServiceClient()),
+  ["directory-facets-v1"],
+  { revalidate: 3600, tags: ["directory-facets"] },
+);
+
+const loadCachedPublicPage = unstable_cache(
+  async (category: string) =>
+    getCachedPublicDirectoryPage(category || undefined, createServiceClient()),
+  ["directory-public-initial-v1"],
+  { revalidate: 300, tags: ["directory-public"] },
+);
 
 /**
  * Industry directory — shared server component.
@@ -44,26 +63,31 @@ export async function DirectoryView({ category, inApp = false }: { category?: st
 
   if (isSupabaseConfigured()) {
     try {
-      const auth = createServerAuthClient();
-      const {
-        data: { user },
-      } = await auth.auth.getUser();
-      const sb = createServiceClient();
-      const signedIn = Boolean(user);
+      const hasAuthCookie = cookies().getAll().some((c) => c.name.startsWith("sb-"));
+      let signedIn = false;
+      if (hasAuthCookie) {
+        const auth = createServerAuthClient();
+        const {
+          data: { user },
+        } = await auth.auth.getUser();
+        signedIn = Boolean(user);
+      }
       tier = signedIn ? "paid" : "public";
 
       const [page, f] = await Promise.all([
-        searchDirectory(
-          sb,
-          {
-            limit: 24,
-            sort: "region",
-            dir: "asc",
-            ...(initialCategory ? { category: initialCategory } : {}),
-          },
-          { authed: signedIn },
-        ),
-        getDirectoryFacets(sb),
+        signedIn
+          ? searchDirectory(
+              createServiceClient(),
+              {
+                limit: 24,
+                sort: "region",
+                dir: "asc",
+                ...(initialCategory ? { category: initialCategory } : {}),
+              },
+              { authed: true },
+            )
+          : loadCachedPublicPage(initialCategory ?? ""),
+        loadCachedFacets(),
       ]);
       initialResults = page.results;
       initialTotal = page.total;

@@ -1,3 +1,4 @@
+import {catalogScopeError} from "@/lib/catana/workspace-safety";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import {publishingSplitInput,masterSplitInput,trackAgreementInput} from "@/lib/catana/split-input";
@@ -40,6 +41,8 @@ export async function GET(req: NextRequest) {
   }
 
   const sb = createServiceClient();
+  const scopeError = await catalogScopeError(sb,user.id);
+  if (scopeError) return NextResponse.json({error:scopeError.error,code:scopeError.code},{status:scopeError.status});
   const { data: track, error } = await sb
     .from("catalog_tracks")
     .select("id, title, isrc, user_id, metadata, created_at")
@@ -105,6 +108,8 @@ export async function POST(req: NextRequest) {
   }
 
   const sb = createServiceClient();
+  const scopeError = await catalogScopeError(sb,user.id);
+  if (scopeError) return NextResponse.json({error:scopeError.error,code:scopeError.code},{status:scopeError.status});
   const { data: track, error: fetchErr } = await sb
     .from("catalog_tracks")
     .select("*")

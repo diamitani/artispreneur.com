@@ -2,7 +2,7 @@
 
 All 48 Artispreneur music business skills and all 7 Artispreneur desks as agents, plus the read-only Artispreneur MCP server, for independent musicians and artist managers: EPKs and bios, LLC, EIN and taxes, split sheets and contracts, PRO and royalty registration, release planning and distribution, content, merch, playlist, press and booking outreach. Drafts only; nothing is filed, sent, published or paid.
 
-Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.0.0.
+Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.1.
 
 ## What's inside
 
@@ -63,7 +63,7 @@ Skills:
 
 ## What it connects to and sends
 
-The plugin declares one remote MCP server, `https://www.artispreneur.com/mcp` (Artispreneur public MCP, version 1.2.1), over HTTPS with no sign-in. Its tools are read-only: they return public playbooks, desk starters, pricing, an EPK outline and computed release checklists. When Claude calls a tool it sends only that tool's arguments, such as a skill slug, an EPK audience or a release date. The plugin has no hooks, scripts or executables, reads no files or credentials, and stores nothing. Skills work without the server; they then run from the instructions in this folder.
+The plugin declares one remote MCP server, `https://www.artispreneur.com/mcp` (Artispreneur public MCP, version 1.3.0), over HTTPS with no sign-in. Its tools are read-only: they return public playbooks, desk starters, pricing, an EPK outline and computed release checklists. When Claude calls a tool it sends only that tool's arguments, such as a skill slug, an EPK audience or a release date. The plugin has no hooks, scripts or executables, reads no files or credentials, and stores nothing. Skills work without the server; they then run from the instructions in this folder.
 
 Legal, tax and financial content is general information, not professional advice. Have a lawyer, accountant or other professional review anything binding before you rely on it.
 
@@ -72,7 +72,7 @@ Legal, tax and financial content is general information, not professional advice
 In Claude Code:
 
 ```
-/plugin marketplace add diamitani/artispreneur.com
+/plugin marketplace add diamitani/artispreneur-claude-plugins
 /plugin install artispreneur@artispreneur
 ```
 

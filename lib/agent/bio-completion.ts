@@ -15,6 +15,17 @@ export const bioFactsSchema=z.object({
 });
 export type BioFacts=z.infer<typeof bioFactsSchema>;
 const norm=(s:string)=>s.toLocaleLowerCase().replace(/\s+/g,' ').trim();
+const escapeRegExp=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+/** Sentence-initial capitals copied from the artist's text read as errors when the
+ * phrase lands mid-sentence ("X's Debut single is..."). Lowercase the first word
+ * when its lowercase form also occurs in the source, keeping capitals only for
+ * words the artist always capitalizes (proper nouns). */
+const midSentenceCase=(phrase:string,src:string)=>{
+ const first=phrase.split(' ')[0];
+ if(!/^[A-Z]/.test(first))return phrase;
+ const lower=first.toLocaleLowerCase();
+ return new RegExp(`\\b${escapeRegExp(lower)}\\b`).test(src)?lower+phrase.slice(first.length):phrase;
+};
 
 /** Reject fields that cannot be traced literally to an authenticated user turn.
  * This is a copy-source boundary, not external verification of artist claims. */
@@ -22,9 +33,12 @@ export function buildSourceBoundBio(facts:BioFacts, userSource:string){
  const missing=Object.entries(facts).filter(([,v])=>v&&!norm(userSource).includes(norm(v))).map(([k])=>k);
  if(missing.length)return {error:`These fields are not present in the artist's supplied text: ${missing.join(', ')}. Omit unsupported fields or ask for confirmation.`,content:null};
  const name=facts.artistName;
- const intro=`${name}${facts.roles?` is a ${facts.roles}`:''}${facts.city?` based in ${facts.city}`:''}${facts.genre?`, making ${facts.genre}`:''}.`;
+ const role=facts.roles;
+ const article=role&&/^[aeiou]/i.test(role)?'an':'a';
+ const intro=`${name}${role?` is ${article} ${role}`:''}${facts.city?` based in ${facts.city}`:''}${facts.genre&&!norm(role??'').includes(norm(facts.genre))?`, making ${facts.genre}`:''}.`;
  const origin=facts.startedYear?`${name} began composing in ${facts.startedYear}.`:'';
- const release=facts.releaseTitle?`${facts.releaseDescription?`The ${facts.releaseDescription}`:'The release'} "${facts.releaseTitle}"${facts.releaseYear?` was released in ${facts.releaseYear}`:''}.`:'';
+ const releaseDesc=facts.releaseDescription?midSentenceCase(facts.releaseDescription,userSource):undefined;
+ const release=facts.releaseTitle?`${name}'s ${releaseDesc||'release'} is "${facts.releaseTitle}"${facts.releaseYear?`, released in ${facts.releaseYear}`:''}.`:'';
  const details=facts.releaseDetails?`Release detail: ${facts.releaseDetails}.`:'';
  const story=facts.story?`The artist describes the through-line as "${facts.story}".`:'';
  const taglineCandidate=[name,facts.genre?`makes ${facts.genre}`:'',facts.city?`in ${facts.city}`:''].filter(Boolean).join(' ')+'.';
@@ -37,4 +51,13 @@ export function buildSourceBoundBio(facts:BioFacts, userSource:string){
  return {error:null,content,title:`${name} | Artist bios`};
 }
 
-export function isBioCompletionRequest(text:string){return (/\b(create-an-artist-bio|artist bio|artist bios|bio writer)\b/i.test(text)||/\b(write|create|draft|make|build)\b.{0,40}\bbios?\b/i.test(text))&&!(/\b(epk|press kit)\b/i.test(text));}
+export function isBioCompletionRequest(text: string) {
+ const explicitSkills = text.match(/\b(?:run|use)\s+([a-z]+(?:-[a-z]+)+)\b/gi) ?? [];
+ if (explicitSkills.some(skill => !/\bcreate-an-artist-bio$/i.test(skill))) return false;
+ if (/\b(epk|press kit)\b/i.test(text)) return false;
+ // Mentioning a missing bio while requesting profile setup is not a bio request.
+ return /\b(?:run|use)\s+create-an-artist-bio\b/i.test(text)
+  || /\buse\s+(?:(?:your|the|an?)\s+)?artist\s+bio\s+(?:writer\s+)?skill\b/i.test(text)
+  || /\bsave\s+(?:all\s+)?(?:four|4)\s+(?:artist\s+)?bio\s+drafts?\b/i.test(text)
+  || /\b(?:write|create|draft|make|build|rewrite|finish)\s+(?:(?:me|my|an?|the|our|some|four|4)\s+)*(?:(?:short|long|artist|spotify|press)\s+)*bios?\b/i.test(text);
+}

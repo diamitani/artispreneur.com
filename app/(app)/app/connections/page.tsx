@@ -1,3 +1,4 @@
+import { previewArgs, approvalBinding } from "@/lib/integrations/actions";
 import { preferredAccountsByToolkit } from "@/lib/integrations/connection-status";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -97,6 +98,7 @@ export default async function ConnectionsPage({
       status: r.status,
       error: r.error,
       createdAt: r.created_at,
+      arguments: [{ key: "selected account", value: approvalBinding(r.arguments)?.accountId ?? "Unbound older request. Cancel and recreate." }, ...previewArgs(r.arguments)],
     }));
   }
 

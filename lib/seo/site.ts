@@ -12,6 +12,40 @@ export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.artispreneur.com";
 export const SITE_NAME = "Artispreneur";
 
+export const DEFAULT_OG_IMAGE = {
+  url: "/og-default.png",
+  width: 1200,
+  height: 630,
+  alt: "Artispreneur — AI Operating System for Music Businesses",
+} as const;
+
+export const DEFAULT_SITE_TITLE = "Artispreneur · AI Operating System for Music Businesses";
+export const DEFAULT_SITE_DESCRIPTION =
+  "Run your independent music career or label roster from one AI operating system. Contracts, EPKs, catalog splits, PRO registration, and 48+ music business skills. Free to start.";
+
+export const ROOT_METADATA: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: DEFAULT_SITE_TITLE,
+    template: "%s | Artispreneur",
+  },
+  description: DEFAULT_SITE_DESCRIPTION,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    url: SITE_URL,
+    title: DEFAULT_SITE_TITLE,
+    description: DEFAULT_SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_SITE_TITLE,
+    description: DEFAULT_SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE.url],
+  },
+};
+
 /** Patrick Diamitani's canonical positioning wording (2026-10-02). */
 export const ENTITY_WHAT_IT_IS =
   "agent harness and skill plugins that manage music-industry work, plus a workspace where artists organize their files";
@@ -25,6 +59,10 @@ export interface PageSeoInput {
   title: string;
   description: string;
   path: string;
+  /** Override canonical path when this route intentionally aliases another page. */
+  canonicalPath?: string;
+  /** Bypass the layout "%s | Artispreneur" template when title already carries brand framing. */
+  absoluteTitle?: boolean;
   type?: "website" | "article";
   publishedTime?: string;
   modifiedTime?: string;
@@ -35,10 +73,11 @@ export interface PageSeoInput {
 /** Unique title/description + canonical + OG/Twitter for a content page. */
 export function pageMetadata(input: PageSeoInput): Metadata {
   const url = absoluteUrl(input.path);
+  const canonical = absoluteUrl(input.canonicalPath ?? input.path);
   return {
-    title: input.title,
+    title: input.absoluteTitle ? { absolute: input.title } : input.title,
     description: input.description,
-    alternates: { canonical: url },
+    alternates: { canonical },
     robots: input.noindex
       ? { index: false, follow: true }
       : { index: true, follow: true },
@@ -48,6 +87,7 @@ export function pageMetadata(input: PageSeoInput): Metadata {
       title: input.title,
       description: input.description,
       url,
+      images: [DEFAULT_OG_IMAGE],
       ...(input.publishedTime
         ? { publishedTime: input.publishedTime }
         : {}),
@@ -57,6 +97,7 @@ export function pageMetadata(input: PageSeoInput): Metadata {
       card: "summary_large_image",
       title: input.title,
       description: input.description,
+      images: [DEFAULT_OG_IMAGE.url],
     },
   };
 }

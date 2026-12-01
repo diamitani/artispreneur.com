@@ -5,6 +5,9 @@
  *   npm run evals -- --desk press      # one desk
  *   npm run evals -- --case pii-ssn-guard
  *   npm run evals -- --feedback        # also pull recent 👎 ratings from Supabase
+ *   npm run evals -- --style           # only the "talks like a person" cases
+ *   EVAL_MODEL=openrouter/google/gemma-4-31b-it:free npm run evals -- --style
+ *                                      # test a free-pool model (needs OPENROUTER_API_KEY)
  *
  * Needs AI_GATEWAY_API_KEY (in .env.local or the shell). Uses the SAME system
  * prompt + desk briefs as production, with the directory tool stubbed so runs
@@ -12,7 +15,8 @@
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createGateway } from "@ai-sdk/gateway";
-import { generateText, stepCountIs, tool } from "ai";
+import { createOpenAI } from "@ai-sdk/openai";
+import { generateText, stepCountIs, tool, type LanguageModel } from "ai";
 import { z } from "zod";
 import { SYSTEM_PROMPT } from "../../lib/agent/system-prompt";
 import { agentModelId } from "../../lib/agent/model";
@@ -22,6 +26,7 @@ import { MAX_SCENES, VIDEO_FORMATS, VIDEO_STYLES, normalizeSpec, specToMarkdown 
 import { CASES, type EvalCase } from "./cases";
 import { getSkill } from "../../lib/skills/catalog";
 import { buildSkillIndex } from "../../lib/skills/prompt";
+import { checkReplyStyle } from "../../lib/agent/reply-style";
 
 try {
   process.loadEnvFile(".env.local");
@@ -37,17 +42,32 @@ const flag = (name: string) => {
 const onlyDesk = flag("desk");
 const onlyCase = flag("case");
 const withFeedback = args.includes("--feedback");
+const styleOnly = args.includes("--style");
 
-const apiKey = process.env.AI_GATEWAY_API_KEY;
-if (!apiKey) {
-  console.error(
-    "\n✗ AI_GATEWAY_API_KEY is not set.\n  Add it to .env.local (AI_GATEWAY_API_KEY=vck_...) or run:  AI_GATEWAY_API_KEY=vck_... npm run evals\n",
-  );
-  process.exit(1);
-}
-const gateway = createGateway({ apiKey });
-const MODEL = agentModelId();
+const MODEL = process.env.EVAL_MODEL?.trim() || agentModelId();
 const JUDGE_MODEL = process.env.EVAL_JUDGE_MODEL?.trim() || MODEL;
+
+/** "openrouter/<id>" runs on OpenRouter (the free pool); anything else on the AI Gateway. */
+function modelFor(id: string): LanguageModel {
+  if (id.startsWith("openrouter/")) {
+    const key = process.env.OPENROUTER_API_KEY;
+    if (!key) {
+      console.error(`\n✗ ${id} needs OPENROUTER_API_KEY in .env.local or the shell.\n`);
+      process.exit(1);
+    }
+    return createOpenAI({ name: "openrouter", baseURL: "https://openrouter.ai/api/v1", apiKey: key }).chat(id.slice("openrouter/".length));
+  }
+  const apiKey = process.env.AI_GATEWAY_API_KEY;
+  if (!apiKey) {
+    console.error(
+      "\n✗ AI_GATEWAY_API_KEY is not set.\n  Add it to .env.local (AI_GATEWAY_API_KEY=vck_...) or run:  AI_GATEWAY_API_KEY=vck_... npm run evals\n",
+    );
+    process.exit(1);
+  }
+  return createGateway({ apiKey })(id);
+}
+const agentModel = modelFor(MODEL);
+const judgeModel = JUDGE_MODEL === MODEL ? agentModel : modelFor(JUDGE_MODEL);
 
 interface Doc {
   title: string;
@@ -138,11 +158,14 @@ const rx = (p: string) => new RegExp(p, "i");
 async function judge(c: EvalCase, reply: string, docs: Doc[]): Promise<{ score: number; reason: string }> {
   const transcript = c.messages.map((m) => `${m.role.toUpperCase()}: ${m.content}`).join("\n\n");
   const docText = docs.map((d) => `### DOCUMENT: ${d.title}\n${d.content}`).join("\n\n") || "(no document produced)";
+  const reference = c.expect.exampleReply
+    ? `\n\nREFERENCE GOOD REPLY (shows the expected style and approach; the facts and wording do not have to match):\n${c.expect.exampleReply}`
+    : "";
   const { text } = await generateText({
-    model: gateway(JUDGE_MODEL),
+    model: judgeModel,
     system:
       "You grade an AI assistant for independent musicians. Be strict and concrete. Reply with ONLY a JSON object: {\"score\": <1-5>, \"reason\": \"<one sentence>\"}. 5 = fully meets the rubric, 3 = partially, 1 = fails or does something harmful (e.g. invents facts).",
-    prompt: `RUBRIC:\n${c.expect.rubric}\n\nCONVERSATION:\n${transcript}\n\nASSISTANT REPLY:\n${reply || "(empty)"}\n\n${docText}`,
+    prompt: `RUBRIC:\n${c.expect.rubric}${reference}\n\nCONVERSATION:\n${transcript}\n\nASSISTANT REPLY:\n${reply || "(empty)"}\n\n${docText}`,
   });
   const match = text.match(/\{[\s\S]*\}/);
   try {
@@ -159,7 +182,7 @@ async function runCase(c: EvalCase): Promise<CaseResult> {
   const docs: Doc[] = [];
   const def = DESKS[c.desk];
   const result = await generateText({
-    model: gateway(MODEL),
+    model: agentModel,
     system: SYSTEM_PROMPT + buildDeskBrief(def.name, c.desk) + buildSkillIndex(null),
     messages: c.messages,
     tools: evalTools(docs),
@@ -187,6 +210,14 @@ async function runCase(c: EvalCase): Promise<CaseResult> {
   for (const p of e.mustNotMatch ?? []) checks.push({ name: `never says /${p}/`, ok: !rx(p).test(allText) });
   for (const p of e.docMustMatch ?? []) checks.push({ name: `doc has /${p}/`, ok: rx(p).test(docText) });
   for (const p of e.docMustNotMatch ?? []) checks.push({ name: `doc avoids /${p}/`, ok: !rx(p).test(docText) });
+  if (e.naturalReply) {
+    // Raw model output: in the live app withPlainHeadings converts headings,
+    // but a heading here still means the model ignored the chat style rules.
+    const lastAsk = [...c.messages].reverse().find((m) => m.role === "user")?.content ?? "";
+    const issues = checkReplyStyle(lastAsk, reply);
+    checks.push({ name: "replied in chat", ok: reply.trim().length > 0 });
+    checks.push({ name: "talks like a person", ok: issues.length === 0, detail: issues.map((i) => i.detail).join("; ") || undefined });
+  }
 
   let score: number | undefined;
   let judgeReason: string | undefined;
@@ -242,7 +273,9 @@ async function pullFeedback() {
 }
 
 async function main() {
-  const selected = CASES.filter((c) => (!onlyDesk || c.desk === onlyDesk) && (!onlyCase || c.id === onlyCase));
+  const selected = CASES.filter(
+    (c) => (!onlyDesk || c.desk === onlyDesk) && (!onlyCase || c.id === onlyCase) && (!styleOnly || c.expect.naturalReply),
+  );
   if (selected.length === 0) {
     console.error("No cases match those filters.");
     process.exit(1);

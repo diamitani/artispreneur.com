@@ -111,7 +111,7 @@ function slugify(title: string): string {
   return (slug || "document") + ".md";
 }
 
-function DocumentCard({
+export function DocumentCard({
   title,
   content,
   charCount,

@@ -11,7 +11,7 @@ export default function DeskPage({
   searchParams,
 }: {
   params: { id: string };
-  searchParams: { skill?: string };
+  searchParams: { skill?: string; item?: string };
 }) {
-  return <DeskWorkspace deskId={params.id} initialSkill={searchParams.skill ?? null} />;
+  return <DeskWorkspace deskId={params.id} initialSkill={searchParams.skill ?? null} initialItem={searchParams.item ?? null} />;
 }

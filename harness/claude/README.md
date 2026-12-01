@@ -10,10 +10,13 @@ To add it by URL instead: Settings > Connectors > Add custom connector, name
 
     https://www.artispreneur.com/mcp
 
-No sign-in. Nine read-only tools: `get_pricing`, `check_release_readiness`,
-`list_desks`, `list_skills`, `get_skill`, `get_desk_prompt`, `plan_release`,
-`find_skills`, `get_epk_outline`, plus the desk starter prompts. The server
-holds no account data and never saves, sends, publishes, files or pays.
+No sign-in needed for the 12 public tools (pricing, release readiness and
+planning, skills, desk prompts, EPK outlines, royalty projections, live ISRC
+verification and distributor readiness checks). Signing in with OAuth on the
+same URL unlocks the artist's directory, CRM, catalog and Library, plus
+approval-gated writes (save to Library, catalog updates, EPK builds,
+royalties plans, outreach emails queued for the artist's Approve). Nothing is
+sent, published, filed or paid by a tool. Full contract: `harness/README.md`.
 
 ## Option 2: Claude Code
 

@@ -7,7 +7,7 @@ description: "Budget & Runway for independent musicians and artist managers. A p
 
 A plain-language budget and runway for your release, tour, or year.
 
-Artispreneur skill `budget-planning` · Finance · Business Team · about 15 minutes with the artist.
+Artispreneur skill `budget-planning` · Finance · Business Manager · about 15 minutes with the artist.
 
 ## What the artist gets
 
@@ -39,12 +39,12 @@ Artispreneur skill `budget-planning` · Finance · Business Team · about 15 min
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
 Goal: a budget a non-accountant can use to decide.
-1. Ask the project/period, available funds, expected income, and known or planned expenses. Rough numbers are fine; label estimates.
-2. Categorize: recording/mixing/mastering, artwork/video, marketing/ads, PR, distribution fees, travel, gear, other.
-3. Compute totals, the gap, and runway = available funds ÷ average monthly spend.
-4. Answer the specific question ("can I afford a $2,000 video?") with the trade-off.
-5. Recommend one money move (cut, delay, fund, or proceed). Defer tax questions to a professional.
-6. Call create_document (type "budget") with a table.
+1. Use the supplied project/period, available cash, expected income, and planned expenses. A budget ceiling is not proof of available cash. Separate confirmed numbers, estimates, and unknowns. No projected income supplied means unknown, not a factual $0; a zero-income scenario must be explicitly labeled as an assumption.
+2. Categorize recording/mixing/mastering, artwork/video, marketing/ads, PR, distribution, travel, gear, and other. Do not add fees, vendor quotes, taxes, or income not supplied.
+3. Compute allocation totals, percentages and budget variance. Runway = confirmed available funds ÷ confirmed average monthly spend only when both are supplied and the period is recurring; otherwise mark N/A or unknown.
+4. Answer only what the numbers establish. Allocations fitting a ceiling does NOT prove affordability or recoupment. Never say the artist can afford it without available cash and obligations. If asked for a budget only, do not invent an affordability question.
+5. A cashflow checklist is a proposed plan, not a ledger: leave paid/spent status and due dates unconfirmed unless supplied. Keep every scenario tense explicit, including the final reply: planned unpaid costs are not money already spent. Label any suggested timing, reserve period or allocation change as optional and unapproved. Do not assume zero spent, pending invoices or actual payments. Recommend caution, never spending for its own sake. Defer tax questions to a professional.
+6. Call create_document (type "budget", skill "budget-planning") with the numbers and a clearly marked assumptions/unknowns section. No money, bookings or settings are changed.
 
 ## Running it inside Claude
 

@@ -9,9 +9,10 @@
  */
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { executeTool } from "@/lib/composio";
+import { executeTool, listConnectedAccounts } from "@/lib/composio";
 import {
   compactResult,
+  approvalBinding, actionArguments, actionWords,
   followUpDate,
   nextStatus,
   type ActionStatus,
@@ -50,10 +51,12 @@ export async function createPendingAction(
     toolkitSlug: string;
     summary: string;
     args: Record<string, unknown>;
+    connectedAccountId: string;
     contactId?: string | null;
     deskId?: string | null;
   },
 ): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  if (!input.connectedAccountId || "__approval" in input.args || JSON.stringify(input.args).length > 20_000) return { ok: false, error: "Action needs one selected account and complete inputs under 20,000 characters." };
   const { data, error } = await sb
     .from(TABLE)
     .insert({
@@ -61,7 +64,7 @@ export async function createPendingAction(
       tool_slug: input.toolSlug,
       toolkit_slug: input.toolkitSlug,
       summary: input.summary.slice(0, 300),
-      arguments: input.args,
+      arguments: { ...input.args, __approval: { version: 1, accountId: input.connectedAccountId } },
       contact_id: input.contactId ?? null,
       desk_id: input.deskId ?? null,
     })
@@ -124,6 +127,14 @@ export async function decideAction(
     return { ok: false, status: 409, error: `This action was already ${row.status}.` };
   }
 
+  const binding = approvalBinding(row.arguments ?? {});
+  if (decision === "approve") {
+    if (!binding) return { ok: false, status: 409, error: "This older request has no selected account. Cancel it and ask for a new review." };
+    const accounts = await listConnectedAccounts(userId);
+    if (!accounts.configured || accounts.error) return { ok: false, status: 503, error: "Could not verify the selected app account. Nothing was run." };
+    if (!accounts.accounts.some(a => a.id === binding.accountId && a.toolkit_slug === row.toolkit_slug && a.status.toUpperCase() === "ACTIVE")) return { ok: false, status: 409, error: "The selected app account is no longer active. Create a new request." };
+  }
+
   // Compare-and-set: only the request that flips it from pending wins.
   const { data: claimed, error: claimError } = await sb
     .from(TABLE)
@@ -137,7 +148,7 @@ export async function decideAction(
   if (!claimed) return { ok: false, status: 409, error: "This action was already handled." };
   if (move.status === "cancelled") return { ok: true, row: claimed as AgentActionRow };
 
-  const run = await executeTool(userId, row.tool_slug, { args: row.arguments ?? {} });
+  const run = await executeTool(userId, row.tool_slug, { args: actionArguments(row.arguments ?? {}), connectedAccountId: binding!.accountId });
   const finishedAt = new Date().toISOString();
   const update = !run.configured
     ? { status: "failed", error: "App connections aren't switched on for this site.", completed_at: finishedAt }
@@ -153,7 +164,7 @@ export async function decideAction(
     .maybeSingle();
 
   // CRM: a pitch that went out moves the contact to "pitched" with a follow-up.
-  if (update.status === "done" && row.contact_id) {
+  if (update.status === "done" && row.contact_id && row.toolkit_slug === "gmail" && ["SEND", "REPLY", "FORWARD"].includes(actionWords(row.tool_slug, row.toolkit_slug)[0])) {
     await markContactPitched(sb, userId, row.contact_id, new Date()).catch((e) =>
       console.error("[agent_actions] contact update:", e instanceof Error ? e.message : e),
     );

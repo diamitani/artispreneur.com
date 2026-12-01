@@ -22,6 +22,22 @@ function id3v23(frames: Record<string, string>): Buffer {
   return Buffer.concat([header, body, Buffer.alloc(256)]);
 }
 
+test("steady tones and silence do not establish a pulse or harmonic key", () => {
+  for (const sampleRate of [22050, 44100, 48000]) {
+    for (const seconds of [3, 12]) {
+      const a = analyseWav(makeWav(t => Math.sin(2 * Math.PI * 440 * t) * 0.122, { sampleRate, seconds }));
+      assert.equal(a?.detectedBpm, null, `${sampleRate}/${seconds}: no beat in constant tone`);
+      assert.equal(a?.feltBpm, null);
+      assert.equal(a?.key, null, "a pitch does not establish major/minor");
+      assert.equal(a?.mode, null);
+      assert.equal(a?.keyConfidence, null);
+    }
+  }
+  const silent = analyseWav(makeWav(() => 0, { seconds: 4 }));
+  assert.equal(silent?.detectedBpm, null);
+  assert.equal(silent?.key, null);
+});
+
 test("tempo estimate is within 2 BPM on click tracks", () => {
   for (const bpm of [75, 90, 120]) {
     const a = analyseWav(clickTrack(bpm, { tones: A_MINOR }));

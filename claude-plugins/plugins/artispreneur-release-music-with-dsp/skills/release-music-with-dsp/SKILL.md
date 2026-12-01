@@ -7,7 +7,7 @@ description: "Release Engine for independent musicians and artist managers. A re
 
 A release plan that works backward from drop day.
 
-Artispreneur skill `release-music-with-dsp` · Release & DSP · Release Team · about 25 minutes with the artist.
+Artispreneur skill `release-music-with-dsp` · Release & DSP · Release Manager · about 25 minutes with the artist.
 
 ## What the artist gets
 
@@ -37,12 +37,12 @@ Artispreneur skill `release-music-with-dsp` · Release & DSP · Release Team · 
 
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
-Goal: a dated rollout that ships on time.
-1. Ask title, single/EP/album, release date, distributor, budget, assets.
-2. Timeline counted back: final masters + artwork, distributor upload (allow 2–4 weeks), pre-save, Spotify editorial pitch at least 7 days before release, content schedule, press/playlist outreach.
-3. Metadata checklist: credits, ISRCs, UPC, explicit flag, lyrics, splits documented.
-4. Drop-week checklist by day. Post-release: first 30 days.
-5. Call create_document (type "rollout").
+Goal: a source-bound release-readiness plan, not a date commitment.
+1. Preserve supplied title, format, proposed date, distributor, budget and asset status. A proposed date is not approved. A budget ceiling is not cash available. Unknown assets, rights documents, profiles or identifiers are unknown, not absent or confirmed blockers. Never infer genre from a title or import another artist's catalog.
+2. Keep confirmed facts, unknowns, source-verified requirements and optional ideas separate. Without a selected distributor/platform and current official sources, do not assert mandatory audio/artwork specs, identifiers, dual100% split sheets, upload lead times or editorial deadlines. No generic2–4week or7day rule as a confirmed requirement.
+3. Calculate dates from the supplied target and local timezone, but label any proposed work windows as optional estimates, not service gates. Pre-save, Canvas, ads, outreach and daily content are optional, not mandatory readiness blockers. Actual platform feature specs and eligibility require sources.
+4. Do not invent price ranges or allocations as if grounded by a ceiling. Show unknown costs and cash, and decisions needed before committing. No uploads, submissions, pitches, spending or release-date commitments for a draft-only request.
+5. Call create_document (type "rollout", skill "release-music-with-dsp"). Final reply must describe actual limitations accurately, never claim no costs or rules were invented when the saved draft contains them.
 
 ## Running it inside Claude
 

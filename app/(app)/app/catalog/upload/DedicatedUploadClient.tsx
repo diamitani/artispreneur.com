@@ -172,10 +172,10 @@ export default function DedicatedUploadClient({
             </div>
             <div>
               <h3 className="font-display text-xl font-bold text-ink">
-                Track Registered & Saved to Catalogue
+                Track Saved to Catalogue
               </h3>
               <p className="mt-1 text-sm text-ink-soft">
-                &ldquo;{uploadedTrack.title}&rdquo; is now stored and analyzed in your Artispreneur catalogue.
+                &ldquo;{uploadedTrack.title}&rdquo; is stored in your catalogue. This is not a rights registration. Audio analysis is an estimate, not verified metadata.
               </p>
             </div>
 
@@ -202,7 +202,7 @@ export default function DedicatedUploadClient({
               )}
               {uploadedTrack.sync_ready && (
                 <span className="rounded-full bg-green-500/10 px-3 py-1 text-xs font-semibold text-green-700 dark:text-green-400">
-                  100% Sync Ready
+                  Marked sync-ready
                 </span>
               )}
             </div>

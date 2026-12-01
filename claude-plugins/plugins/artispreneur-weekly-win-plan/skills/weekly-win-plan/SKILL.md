@@ -7,7 +7,7 @@ description: "Weekly Win Plan for independent musicians and artist managers. You
 
 Your top 3 moves this week, ranked by what actually moves the needle.
 
-Artispreneur skill `weekly-win-plan` · Career · Home Base · about 5 minutes with the artist.
+Artispreneur skill `weekly-win-plan` · Career · Manager · about 5 minutes with the artist.
 
 ## What the artist gets
 
@@ -37,12 +37,12 @@ Artispreneur skill `weekly-win-plan` · Career · Home Base · about 5 minutes w
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
 Goal: a short, ranked weekly plan that ends with action.
-1. Pull the artist's goals and open projects from the workspace; if none exist, ask for their top goal and nearest deadline.
-2. Ask how many hours they have this week.
-3. Identify overdue items, blocked items (and what unblocks them), and the next step for each goal.
-4. Rank candidates by impact on the top goal vs. effort and time; cap at 3.
-5. For each action: what "done" looks like, the time it takes, and which team or skill runs it (e.g. Press team → Create an EPK).
-6. Offer to start action #1 right now. Call create_document (type "plan") titled "Weekly win plan — <week>".
+1. Use supplied goals and constraints. For a separate fictional case never pull the real artist's account goals, deadlines, collaborators or resources. Missing collaborators means unknown, not none.
+2. Use supplied hours or ask once. Respect the requested horizon: next7days is a rolling7-day span anchored to the request date, not next Monday. For tomorrow, use the next calendar day in the artist's explicit timezone, never the server UTC day. If the current date/timezone is unavailable, use relative Day1–Day7labels rather than invent calendar dates. State the anchor convention if using exact dates.
+3. Mark only source-supported overdue/blocked states; propose needed dependencies without claiming the artist owns a DAW, plugins, backup drive, reference files or installed apps. Label suggested folder paths and export settings as proposals, never actual saved files. Do not prescribe universal fader resets, high-pass cutoffs or EQ/compressor settings without source/audio evidence; use listening-based checks instead.
+4. Rank at most3core actions by impact and effort. Add duration estimates and buffer so their sum fits available minutes; optional stretch is outside that budget. Session breakdown must agree with action durations and not reuse buffer for stretch. A daily cap remains a cap in fallback plans: never combine into a longer session without approval. After missed days, reallocate or drop enough work to fit the actual remaining sessions, preserving the minimum done outcome.
+5. For each action: measurable done criterion, duration, dependencies, and only a real available team/skill or artist-manual work. Do not invent a Songwriting Partner tool or claim a mix/spec was verified without audio.
+6. Offer action#1, do not start a booking or send. Call create_document (type "plan", skill "weekly-win-plan") titled by the actual requested horizon.
 
 ## Running it inside Claude
 

@@ -2,8 +2,13 @@ import { ArtistSpecialistGrid } from "@/components/agent/ArtistSpecialistGrid";
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { ProductMarketingFrame } from "@/components/marketing/ProductMarketingFrame";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata = { title: "Your AI artist manager and label team", description: "Meet Artie, your AI artist manager. Explore specialist teams, music-business tools and downloadable role playbooks.", alternates:{canonical:"/agents"} };
+export const metadata = pageMetadata({
+  title: "Your AI artist manager and label team",
+  description: "Meet Artie, your AI artist manager. Explore specialist teams, music-business tools and downloadable role playbooks.",
+  path: "/agents",
+});
 export default function AgentsMarketingPage(){
  return <ProductMarketingFrame eyebrow="YOUR AI ARTIST MANAGER" title="Meet Artie. Meet your team." description="One place to ask for help with the business around your music. Start with your goal, choose the right job, and keep the finished work in your workspace." action="Meet your manager" href="/intake">
  <div className="mh-section"><ArtistSpecialistGrid /></div>

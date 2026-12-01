@@ -5,18 +5,20 @@ import { getSkillCategories } from "@/lib/skills/catalog";
 import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
 import { PROMPT_COUNT } from "@/lib/prompts";
 import { DESKS, DESK_KINDS } from "@/lib/desks/config";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata = {
-  title: "Artist Shop · Every skill for your music business",
+export const metadata = pageMetadata({
+  title: "Artist Shop · Every playbook for your music business",
   description:
-    "48+ specialized music business skills for your music business: EIN, LLC, PRO registration, EPKs, bios, release plans, PR, booking, and budgets. Free for signed-in members.",
-};
+    "48+ specialized music business playbooks: EIN, LLC, PRO registration, EPKs, bios, release plans, PR, booking, and budgets. Free for signed-in members.",
+  path: "/services",
+});
 
 const WAYS = [
   {
     icon: Lightning,
     title: "Run it free",
-    body: "Every skill is free for signed-in members. Artie runs it with you and saves the finished deliverable to your Artist Vault.",
+    body: "Every playbook is free for signed-in members. Artie runs it with you and saves the finished deliverable to your Artist Vault.",
     foot: "Free · for members",
   },
   {
@@ -28,7 +30,7 @@ const WAYS = [
   {
     icon: DownloadSimple,
     title: "Take it with you",
-    body: "Own a skill in Workspace, then export its portable SKILL.md for Claude Code, Cursor, or Antigravity.",
+    body: "Own a playbook in Workspace, then take a download you can use with whatever AI you already have.",
     foot: "Portable SKILL.md",
   },
 ];
@@ -69,7 +71,7 @@ export default function ArtistShop() {
             Start the business. Ship the music.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-ink-soft sm:text-lg">
-            {all.length} music business skills for every part of your music business. Each one opens in the right Workspace team and saves finished work to your Artist Vault. Plus{" "}
+            {all.length} music business playbooks for every part of your music business. Each one opens in the right Workspace team and saves finished work to your Artist Vault. Plus{" "}
             <Link href="/prompts" className="font-semibold text-brand hover:underline">
               {PROMPT_COUNT} ready-to-use prompts
             </Link>
@@ -80,7 +82,7 @@ export default function ArtistShop() {
               href="/signup?next=/app/rostr"
               className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-6 text-sm font-semibold text-white shadow-ap hover:bg-brand-deep"
             >
-              Run skills free <ArrowRight className="h-4 w-4" />
+              Run playbooks free <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/#pricing"
@@ -92,7 +94,7 @@ export default function ArtistShop() {
 
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
             {[
-              [String(all.length), "skills"],
+              [String(all.length), "playbooks"],
               [String(getSkillCategories().length), "categories"],
               [String(PROMPT_COUNT), "prompts"],
               ["Free", "for members"],
@@ -127,7 +129,7 @@ export default function ArtistShop() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8" aria-label="All skills">
+      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8" aria-label="All playbooks">
         <SkillShop skills={shop} />
       </section>
 

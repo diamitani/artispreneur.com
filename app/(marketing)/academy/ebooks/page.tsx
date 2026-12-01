@@ -105,6 +105,7 @@ export default function AcademyEbooksPage() {
         }}
       />
       <SectionHeading
+        as="h1"
         eyebrow="Academy eBooks"
         title="Take the Academy with you."
         sub="The Artispreneur Roadmap guide plus every Academy course, compiled into downloadable eBooks — free to download, yours to keep. A new edition of the Roadmap ships when the industry changes."

@@ -7,7 +7,7 @@ description: "Artist Profile for independent musicians and artist managers. Buil
 
 Build one complete artist record (identity, genre, stage, city, links) with a career-stage assessment and a list of gaps.
 
-Artispreneur skill `artist-profile` · Career · Home Base · about 10 minutes with the artist.
+Artispreneur skill `artist-profile` · Career · Manager · about 10 minutes with the artist.
 
 ## What the artist gets
 
@@ -37,12 +37,12 @@ Artispreneur skill `artist-profile` · Career · Home Base · about 10 minutes w
 
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
-Goal: one complete, accurate artist record that no other skill has to re-ask.
-1. Review what the workspace already knows about the artist (profile, earlier conversations). List it back briefly.
-2. Ask ONLY for missing fields, one short group at a time: stage name / legal name, genres (main + secondary), city and hometown, roles (singer, rapper, producer, songwriter, DJ, instrumentalist), year started, releases so far, live shows so far, streaming links, social links, booking email.
-3. Classify career stage — new, developing, established, professional — from release count, show count and audience numbers the artist supplied. Explain the reason in one sentence.
-4. Note gaps that weaken their materials (no press photo, no booking email, no latest release link).
-5. Call create_document (type "doc") titled "Artist profile — <name>" with the record as a clean table, the stage assessment, and a short "add next" list.
+Goal: an accurate profile draft, not a complete invented record.
+1. Use supplied facts only. A separate fictional/client case must not inherit account profile, earlier unrelated conversations, catalog or memory. For an actual account profile request, review existing owned sources without overwriting unknowns or resolving conflicts by guessing.
+2. Missing release/show/audience/income data means unknown, never zero, no public releases or pre-release/new status. Do not assign Instrumentalist/Producer/Composer roles from instrumental project alone. Stage assessment remains unknown unless supplied evidence supports it.
+3. Preserve the requested private goal and weekly capacity; a private demo is not an upcoming public release. Relative dates use the artist's local request date, not server UTC. Do not add genre, branding, achievements, collaborators or links.
+4. Missing facts to ask later are optional enrichment, not legal-identity or platform prerequisites. No account profile, memory or roadmap change for a draft-only request, and no permission grant can be inferred from a profile field.
+5. Call create_document (type "doc", skill "artist-profile") titled "Artist profile — <name>" with confirmed facts, unknowns and any explicitly requested assessment. Do not claim a mutation or no mutations solely from generated prose.
 
 ## Running it inside Claude
 

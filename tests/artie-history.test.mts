@@ -118,3 +118,24 @@ test("wiring: /app restores ?c=, saves to Home Base, chat route caps history", (
   const route = readFileSync(new URL("../app/api/chat/route.ts", import.meta.url), "utf8");
   assert.match(route, /const messages = recentHistory\(/);
 });
+
+test("reopening restores only this owner's conversation drafts without tool replay", async () => {
+  const { deskId } = await (await listChats()).json();
+  const id = await recordUserTurn(db.client, USER, deskId, null, "Create a draft");
+  await recordAssistantTurn(db.client, USER, id, "Saved a draft");
+  db.tables.desk_items ??= [];
+  db.tables.desk_items.push(
+    { id: "draft-mine", user_id: USER, desk_id: deskId, conversation_id: id, title: "My draft", body: "Source-bound content", type: "plan", status: "draft", created_at: "2026-11-19T00:00:00Z" },
+    { id: "draft-other-owner", user_id: "someone-else", desk_id: deskId, conversation_id: id, title: "Private", body: "Must not load", created_at: "2026-11-19T00:00:00Z" },
+    { id: "draft-other-chat", user_id: USER, desk_id: deskId, conversation_id: "other-chat", title: "Different chat", body: "Must not load", created_at: "2026-11-19T00:00:00Z" },
+    { id: "draft-other-desk", user_id: USER, desk_id: "other-desk", conversation_id: id, title: "Different team", body: "Must not load", created_at: "2026-11-19T00:00:00Z" },
+  );
+  const result = await (await convRoute.GET(new Request("http://x") as never, { params: { id: deskId, conversationId: id } })).json();
+  assert.deepEqual(result.items.map((item: {id:string}) => item.id), ["draft-mine"]);
+  assert.equal(result.items[0].body, "Source-bound content");
+  assert.deepEqual(result.messages.map((m: {role:string}) => m.role), ["user", "assistant"]);
+  const ui = readFileSync(new URL("../components/agent/SavedConversationDrafts.tsx", import.meta.url), "utf8");
+  assert.match(ui, /Saved drafts/);
+  assert.match(ui, /DocumentCard/);
+  assert.doesNotMatch(ui, /run_app_action|plan_royalty_registration/);
+});

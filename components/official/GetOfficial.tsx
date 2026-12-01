@@ -245,7 +245,7 @@ export function GetOfficial() {
           {(
             [
               { p: "sole-prop", title: "Just me, keep it simple", body: "Sole proprietor. Get your EIN today. You can form an LLC later." },
-              { p: "company", title: "Form an LLC or corporation", body: "Protects your personal savings. Form it with your state first, then get the EIN." },
+              { p: "company", title: "Form an LLC or corporation", body: "Compare liability protection and its limits. Form with your state first if choosing this route, then check EIN requirements." },
             ] as const
           ).map((o) => (
             <button
@@ -457,7 +457,7 @@ function PartnerGrid({ partners, journeyId, onClick }: { partners: Partner[]; jo
               <ArrowSquareOut className="h-4 w-4 shrink-0 text-ink-faint group-hover:text-brand" aria-hidden />
             </span>
             <span className="mt-1 text-sm text-ink-soft">{p.blurb}</span>
-            {p.kind === "free" && <span className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Free · official</span>}
+            {p.kind === "free" && <span className="mt-2 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Official site · check terms</span>}
           </a>
         </li>
       ))}
@@ -499,7 +499,7 @@ function StepBody({
           IRS online application: {irs.message}
         </p>
         <div>
-          <p className="text-sm font-semibold text-ink">Have these answers ready (the IRS form can&apos;t be saved and times out after 15 minutes idle):</p>
+          <p className="text-sm font-semibold text-ink">Have the non-sensitive answers you can confirm ready. Enter tax IDs only on the applicable official IRS form:</p>
           <ol className="mt-3 space-y-2.5">
             {EIN_PREP.map((item, i) => (
               <li key={item.q} className="flex gap-3 text-sm">
@@ -537,7 +537,7 @@ function StepBody({
           </a>
         </div>
         <p className="text-xs text-ink-faint">
-          Hours: {IRS_HOURS_TEXT}. When you finish, download your confirmation letter (CP 575) as a PDF and keep it safe: your bank will ask for it.
+          Hours: {IRS_HOURS_TEXT}. Check the IRS site for current availability. If issued an EIN, save your confirmation letter securely. Your bank may request it.
         </p>
       </div>
     );
@@ -588,7 +588,7 @@ function StepBody({
           </div>
         </div>
         <p className="text-sm text-ink-soft">
-          Next, your bank will ask for an operating agreement (LLC) or bylaws (corp).{" "}
+          Check your bank&apos;s document list. It may request an operating agreement (LLC) or bylaws (corporation).{" "}
           <Link href="/label/entity" className="font-semibold text-brand hover:underline">
             Draft yours free in your browser
           </Link>

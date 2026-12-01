@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FREE_PACKAGE_STEPS, getCourse } from "@/lib/content";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
+import { pageMetadata } from "@/lib/seo/site";
 
 /** What the artist walks away with per step (shown on every card). */
 const STEP_OUTCOMES: Record<number, string> = {
@@ -11,16 +12,18 @@ const STEP_OUTCOMES: Record<number, string> = {
   5: "Your tracks registered and claimed, so streams turn into statements you can read.",
 };
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Free Package — Business Registration Setup",
   description:
     "The free wedge: EIN registration, LLC setup, business bank account, P.R.O. setup, and track registration — guided and agent-assisted, free.",
-};
+  path: "/free",
+});
 
 export default function FreePackagePage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
       <SectionHeading
+        as="h1"
         eyebrow="Free package · the wedge"
         title="Business Registration Setup"
         sub="The highest-intent moment in an artist's career: becoming a real business. We do it with you — guided and agent-assisted, free. The account you create here is what your Workspace, services, and directory all attach to."

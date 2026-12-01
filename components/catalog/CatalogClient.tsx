@@ -57,7 +57,7 @@ export default function CatalogClient({
   };
 
   const handleUploadSuccess = (newTrack: CatalogTrack, updatedQuota: StorageQuota) => {
-    setTracks((prev) => [newTrack, ...prev]);
+    setTracks((prev) => [newTrack, ...prev.filter((track) => track.id !== newTrack.id)]);
     setQuota(updatedQuota);
   };
 
