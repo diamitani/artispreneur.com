@@ -35,7 +35,7 @@ test('bio instructions agree on all four lengths and factuality takes priority',
  assert.doesNotMatch(prompt,/150-word \+ 300-word bios/);
  const bio=getSkill('create-an-artist-bio')!;
  assert.match(bio.playbook,/Accuracy wins over length/);
- assert.match(bio.playbook,/fictional QA identity does not authorize invented biography/);
+ assert.match(bio.playbook,/fictional example does not authorize invented biography/);
  assert.match(bio.playbook,/Never invent track titles, gear/);
 });
 

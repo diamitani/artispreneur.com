@@ -13,6 +13,22 @@ import {
   type StreamResult,
 } from "@/lib/royalty-check/check";
 
+interface LiveIsrc {
+  source: string;
+  skipped: number;
+  songs: { title: string; isrc: string; verdict: string; summary: string; musicbrainz_url: string | null }[];
+  manual: readonly { name: string; url: string; reason: string }[];
+}
+
+const LIVE_LABEL: Record<string, string> = {
+  verified_live: "Verified live",
+  mismatch: "ISRC mismatch",
+  not_found_live: "Not found yet",
+  store_listing_only: "Store listing only",
+  invalid_isrc: "Invalid ISRC",
+  lookup_error: "Lookup failed",
+};
+
 const inputClass =
   "h-11 w-full rounded-[10px] border border-line bg-elevated px-3 text-sm text-ink focus:border-brand focus:outline-none";
 const labelClass = "block text-sm font-semibold text-ink";
@@ -87,6 +103,7 @@ export function RoyaltyHealthCheck() {
   const [error, setError] = useState("");
   const [results, setResults] = useState<StreamResult[] | null>(null);
   const [stored, setStored] = useState(false);
+  const [liveIsrc, setLiveIsrc] = useState<LiveIsrc | null>(null);
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }));
   const songCount = parseSongs(form.songs).length;
@@ -106,6 +123,7 @@ export function RoyaltyHealthCheck() {
       if (!res.ok) throw new Error(data.error ?? "Something went wrong. Try again.");
       setResults(data.selfCheck ?? []);
       setStored(Boolean(data.stored));
+      setLiveIsrc(data.liveIsrc && Array.isArray(data.liveIsrc.songs) ? (data.liveIsrc as LiveIsrc) : null);
       setState("done");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
@@ -152,6 +170,42 @@ export function RoyaltyHealthCheck() {
             </li>
           ))}
         </ul>
+
+        {liveIsrc && liveIsrc.songs.length > 0 ? (
+          <section className="rounded-ap border border-line bg-card p-5 sm:p-7" aria-label="Live ISRC check">
+            <h2 className="font-display text-xl font-bold text-ink">Live ISRC check</h2>
+            <p className="mt-1 text-sm text-ink-soft">
+              Checked just now against {liveIsrc.source}. A match means the ISRC is publicly linked to that recording; it does not confirm royalty registrations.
+            </p>
+            <ul className="mt-3 space-y-2 text-sm">
+              {liveIsrc.songs.map((s) => (
+                <li key={`${s.title}-${s.isrc}`} className="rounded-[10px] border border-line p-3">
+                  <p className="font-semibold text-ink">
+                    {s.title} <span className="font-mono text-xs text-ink-soft">{s.isrc}</span>{" "}
+                    <span className="ml-1 rounded-full border border-line px-2 py-0.5 text-xs">{LIVE_LABEL[s.verdict] ?? s.verdict}</span>
+                  </p>
+                  <p className="mt-1 text-ink-soft">{s.summary}</p>
+                  {s.musicbrainz_url ? (
+                    <a href={s.musicbrainz_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 font-semibold text-brand hover:underline">
+                      View on MusicBrainz <ArrowSquareOut className="h-4 w-4" aria-hidden />
+                    </a>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            {liveIsrc.skipped > 0 ? <p className="mt-2 text-xs text-ink-faint">{liveIsrc.skipped} more ISRC{liveIsrc.skipped === 1 ? "" : "s"} will be checked in your emailed report.</p> : null}
+            <p className="mt-3 text-xs text-ink-faint">
+              Not checked live (no public API yet):{" "}
+              {liveIsrc.manual.map((m, i) => (
+                <span key={m.url}>
+                  {i > 0 ? ", " : ""}
+                  <a href={m.url} target="_blank" rel="noopener noreferrer" className="underline">{m.name}</a>
+                </span>
+              ))}
+              .
+            </p>
+          </section>
+        ) : null}
 
         <section className="rounded-ap border border-line bg-card p-5 sm:p-7">
           <h2 className="font-display text-xl font-bold text-ink">While you wait</h2>

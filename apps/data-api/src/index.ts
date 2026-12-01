@@ -10,13 +10,12 @@ import { createMcpHandler } from "agents/mcp/server";
 import { createApp, type RunsGateway } from "./app";
 import { RunInputError } from "./agents/run-engine";
 import { SkillRunAgent, type RunError } from "./agents/skill-run-agent";
-import type { Env } from "./env";
 import { createMcpServer } from "./mcp";
 import { durableLimiter, RateLimiter } from "./rate-limit";
 import { PostgrestStore } from "./store";
 import { createStudioApi } from "./studio/api";
 import { authorizeAgentRoute } from "./studio/gate";
-import { StudioAgent } from "./studio/studio-agent";
+import { codeRunner, StudioAgent } from "./studio/studio-agent";
 
 export { SkillRunAgent, RateLimiter, StudioAgent };
 
@@ -28,8 +27,7 @@ function unwrap<T>(result: T | RunError): T {
 }
 
 function runsGateway(env: Env): RunsGateway {
-  const ns = env.SkillRunAgent as unknown as DurableObjectNamespace<SkillRunAgent>;
-  const agent = (id: string) => getAgentByName<Env, SkillRunAgent>(ns, id);
+  const agent = (id: string) => getAgentByName(env.SkillRunAgent, id);
   return {
     start: async (id, input) => unwrap(await (await agent(id)).start({ id, ...input })),
     get: async (id) => (await agent(id)).getRun(),
@@ -67,7 +65,7 @@ export default {
         secret: env.STUDIO_SESSION_SECRET,
         devMode: env.STUDIO_DEV_MODE === "true",
         modelReady: Boolean(env.AI_GATEWAY_API_KEY),
-        shell: Boolean(env.LOADER),
+        shell: Boolean(codeRunner(env)),
         data: Boolean(env.SUPABASE_URL && env.SUPABASE_ANON_KEY),
         model: env.STUDIO_MODEL,
       });
@@ -83,7 +81,7 @@ export default {
     });
     const app = createApp({
       store,
-      limiter: durableLimiter(env.RateLimiter as unknown as DurableObjectNamespace<RateLimiter>, limit),
+      limiter: durableLimiter(env.RateLimiter, limit),
       mcp: (req) => mcpHandler(req, env, ctx),
       runs: runsGateway(env),
       config: { runsToken: env.RUNS_INTERNAL_TOKEN, modelConfigured: Boolean(env.AI_GATEWAY_API_KEY) },

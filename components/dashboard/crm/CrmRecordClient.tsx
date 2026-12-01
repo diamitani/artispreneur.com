@@ -277,10 +277,20 @@ export default function CrmRecordClient({ id }: { id: string }) {
           <section className="rounded-ap border border-line bg-elevated p-5">
             <DashboardSectionLabel>Contact</DashboardSectionLabel>
             {tier === "authed" ? (
+              <>
               <dl className="mt-3 space-y-3">
                 <Field label="Email" value={listing.contact_email ?? "Not on file"} />
                 <Field label="Phone" value={listing.contact_phone ?? "Not on file"} />
               </dl>
+              {listing.contact_email ? (
+                <Link
+                  href={`/app/outreach?to=${encodeURIComponent(listing.contact_email)}`}
+                  className="mt-4 inline-block rounded-ap border border-brand px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
+                >
+                  Email this contact from your own address
+                </Link>
+              ) : null}
+              </>
             ) : (
               <p className="mt-3 text-sm text-ink-soft">
                 Contact details are hidden on the public tier. Sign in to

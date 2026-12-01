@@ -24,6 +24,7 @@
 import Stripe from "stripe";
 import { CREDIT_PACKS } from "../../lib/credits/pricing";
 import { DOWNLOADS } from "../../lib/downloads/catalog";
+import { STORAGE_ADDONS } from "../../lib/storage/plans";
 import { ALL_ACCESS_PRICE_CENTS, ALL_ACCESS_SLUG, LABEL_PRICE_CENTS, LABEL_SLUG, PRO_PRICE_CENTS, PRO_SLUG } from "../../lib/products";
 
 interface Item {
@@ -40,6 +41,8 @@ const ITEMS: Item[] = [
   { lookupKey: "pro_monthly", name: "Pro", description: "Pro tier. Billed monthly.", amountCents: PRO_PRICE_CENTS, recurring: "month", metadata: { slug: PRO_SLUG, kind: "subscription" } },
   { lookupKey: "label_seat_monthly", name: "Label (per artist seat)", description: "Roster workspace, team seats, 3,000 AI credits a month per seat. Waitlist only until launched.", amountCents: LABEL_PRICE_CENTS, recurring: "month", metadata: { slug: LABEL_SLUG, kind: "subscription" } },
   ...CREDIT_PACKS.map((p) => ({ lookupKey: p.lookupKey, name: `AI credits: ${p.name}`, description: "Prepaid Artispreneur AI credits. 1 credit = $0.01. Never expire.", amountCents: p.priceCents, metadata: { kind: "credit_pack", pack_id: p.id } })),
+  // Storage add-ons: PLACEHOLDER prices in lib/storage/plans.ts, Patrick approves before --apply.
+  ...STORAGE_ADDONS.map((a) => ({ lookupKey: a.lookupKey, name: `Storage: ${a.name}`, description: "Extra Artispreneur storage for uploads, generated files, EPKs and catalogue masters. Billed monthly, cancel anytime.", amountCents: a.priceCents, recurring: "month" as const, metadata: { kind: "storage_addon", addon_id: a.id } })),
   ...DOWNLOADS.map((d) => ({ lookupKey: d.lookupKey, name: `Download: ${d.name}`, description: d.blurb.slice(0, 300), amountCents: d.priceCents, metadata: { kind: "download", sku: d.sku } })),
 ];
 

@@ -1,10 +1,14 @@
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Payment successful — Artispreneur",
+  absoluteTitle: true,
   description:
     "Your payment went through. Your entitlements are being activated.",
-};
+  path: "/billing/success",
+  noindex: true,
+});
 
 /**
  * /billing/success — Stripe Checkout landing page after a completed payment.

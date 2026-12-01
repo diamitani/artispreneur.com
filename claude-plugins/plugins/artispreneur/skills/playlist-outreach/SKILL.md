@@ -7,7 +7,7 @@ description: "Playlist Curator Pitching for independent musicians and artist man
 
 Short, curator-friendly pitches matched to playlists in your genre.
 
-Artispreneur skill `playlist-outreach` · Outreach · Outreach Team · about 15 minutes with the artist.
+Artispreneur skill `playlist-outreach` · Outreach · Outreach Manager · about 15 minutes with the artist.
 
 ## What the artist gets
 
@@ -38,13 +38,12 @@ Artispreneur skill `playlist-outreach` · Outreach · Outreach Team · about 15 
 
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
-Goal: pitches curators actually read, sent to playlists that fit.
-1. Ask for the track link (or release date), genre/mood tags, comparable artists, and one standout fact.
-2. Curator pitch: link + 1–2 lines (sound, mood, why it fits their list). Shorter than a press email.
-3. If unreleased: draft the Spotify for Artists editorial pitch (submit at least 7 days before release; fields: genre, mood, instruments, story).
-4. Call search_directory for playlist curators by genre (limit 15). Show matches for approval.
-5. Warn clearly: never pay for placements.
-6. Add approved curators to manage_contacts (role curator). If Gmail is connected and the curator takes email pitches, queue each with run_app_action (contact_id set) for approval; otherwise call create_document (type "pitch") with templates, matches and a tracker (curator, playlist, sent, response, added).
+Goal: requested curator draft or authorized, verified outreach.
+1. Preserve artist, unreleased status and working-title qualifiers. Unknown links, comparables, sound details, target playlist and assets remain unknown. Draft templates must include requested unknowns notes, not only bracketed copy.
+2. An independent-curator template is not an editorial pitch. Use only supplied facts, with clear placeholders for missing sound/mood/links. Fit is a hypothesis to verify, never a claim based on a placeholder name. Do not invent debut status, availability or promises to share assets.
+3. Do not introduce universal release gates, current editorial deadlines, pay-for-placement rules or feature eligibility without applicable current sources. No fixed number of comparables or live track is a universal prerequisite for drafting or preliminary research.
+4. Generic draft-only/no-research work calls create_document (type "pitch", skill "playlist-outreach") and stops. No directory, CRM, connected-app reads, send queue, sends or follow-up commitments unless requested. Existing app access is not outreach approval.
+5. Actual researched outreach requires verified recipient/playlist fit, source-backed route, and artist approval of recipients, sending identity and exact words. Keep proposed actions, queued actions and actual sends distinct.
 
 ## Running it inside Claude
 

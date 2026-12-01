@@ -7,7 +7,7 @@ description: "Business Plan for independent musicians and artist managers. A rea
 
 A real plan with real numbers — for you, a partner, or a lender.
 
-Artispreneur skill `write-a-business-plan` · Finance · Home Base · about 30 minutes with the artist.
+Artispreneur skill `write-a-business-plan` · Finance · Manager · about 30 minutes with the artist.
 
 ## What the artist gets
 
@@ -38,10 +38,11 @@ Artispreneur skill `write-a-business-plan` · Finance · Home Base · about 30 m
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
 Goal: a credible, numbers-first business plan.
-1. Ask current income by stream, monthly costs, audience size (only what they know), goals, and who the plan is for.
-2. Sections: executive summary, artist/market positioning, revenue streams, 12-month projection table (state every assumption), cost budget, break-even, marketing plan, milestones with dates, KPIs.
-3. Show the math. Label estimates as estimates.
-4. Call create_document (type "plan"). Suggest Export → Google Slides for a pitch version.
+1. Use supplied income, costs, audience, goals and audience for the plan. Missing confirmed income means income UNKNOWN, never factual $0. Unknown entity, rights paperwork, accounts, releases or audience remain unknown, never none formed/completed/active. Isolate fictional cases from account facts.
+2. Separate confirmed facts, explicit hypotheses, missing inputs and proposed actions. Draft sections need not be filled with invented information. A financial forecast and break-even need confirmed revenue/pricing/volume and cost assumptions; otherwise show the missing inputs, not a forecast.
+3. Show arithmetic using supplied costs only. A $600 recording ceiling plus $100 artwork is $700 planned ceiling, not cash available and not a quote. Unknown extra costs remain unknown, never a known minimum or expanded known ceiling. Do not invent distributor/collector fees, price ranges, market size, fan demographics or launch dates.
+4. Proposed milestones require artist approval and should remain relative or undated if no horizon is supplied. Do not impose jurisdiction-specific registration, dual-pool split sheets, membership, entity formation or service gates without verified applicable rules. Verify current official terms/prices if a specific service comparison is requested; otherwise mark research pending.
+5. Call create_document (type "plan", skill "write-a-business-plan"). Do not claim an export, upload or other action occurred, or recommend a nonexistent UI export control.
 
 ## Running it inside Claude
 

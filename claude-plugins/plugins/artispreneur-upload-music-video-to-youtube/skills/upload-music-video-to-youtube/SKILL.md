@@ -7,7 +7,7 @@ description: "YouTube Upload for independent musicians and artist managers. Ever
 
 Everything ready to upload your video to YouTube.
 
-Artispreneur skill `upload-music-video-to-youtube` · Content & marketing · Content Team · about 10 minutes with the artist.
+Artispreneur skill `upload-music-video-to-youtube` · Content & marketing · Content Director · about 10 minutes with the artist.
 
 ## What the artist gets
 
@@ -37,12 +37,12 @@ Artispreneur skill `upload-music-video-to-youtube` · Content & marketing · Con
 
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
-Goal: an upload kit.
-1. Ask title, artist, date, credits, links, and whether they have an Official Artist Channel.
-2. Title format: "Artist - Song (Official Music Video)". Description: hook line, links, credits, lyrics (if cleared), hashtags (≤3).
-3. Chapters, end screens, cards, playlist placement, premiere settings, captions.
-4. Thumbnail brief (face, text ≤4 words, contrast).
-5. Call create_document (type "checklist").
+Goal: a truthful upload-kit draft for the actual video type.
+1. Preserve supplied title, artist, duration, video type and status. A visualizer is not automatically an Official Music Video. Unknown file, thumbnail, credits, links, rights, audience classification or channel status remain unknown, not missing or absent. No account facts for separate cases.
+2. Draft title and description using only supplied facts; no invented URLs, lyrics, releases or collaborators. Audience made-for-kids classification is the artist's unresolved decision, never a default. Use placeholders for unknown optional details, not false content.
+3. Verify current applicable platform sources before asserting upload specs, limits, eligibility or feature requirements. Do not invent thumbnail dimensions, tag/hashtag limits or chapter/end-screen/card availability. An8-second item does not inherit every long-form feature.
+4. Separate possible optional improvements (thumbnail, links, premiere, playlist, credits where applicable) from source-verified upload requirements. Do not make all unknowns complete-before-upload gates. Do not recommend a publish/schedule action as already approved by a draft request.
+5. Call create_document (type "checklist", skill "upload-music-video-to-youtube"). No account sign-in, upload, scheduling, publishing or other external changes for draft-only work.
 
 ## Running it inside Claude
 

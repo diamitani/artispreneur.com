@@ -7,7 +7,7 @@ description: "Industry Contact Finder for independent musicians and artist manag
 
 Plan a high-fit industry contact list (blogs, playlists, radio, podcasts, press, venues) and organize contacts you supply into an outreach table.
 
-Artispreneur skill `directory-search` · Outreach · Booking Team · about 5 minutes with the artist.
+Artispreneur skill `directory-search` · Outreach · Booking Agent · about 5 minutes with the artist.
 
 ## What the artist gets
 

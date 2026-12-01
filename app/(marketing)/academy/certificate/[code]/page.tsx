@@ -2,9 +2,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { getCourse } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo/site";
 
 export async function generateMetadata({ params }: { params: { code: string } }) {
-  return { title: `Certificate ${decodeURIComponent(params.code).toUpperCase()}` };
+  const code = decodeURIComponent(params.code).toUpperCase();
+  return pageMetadata({
+    title: `Certificate ${code}`,
+    description: `Verify Artispreneur Academy certificate ${code}.`,
+    path: `/academy/certificate/${encodeURIComponent(params.code)}`,
+  });
 }
 
 /**

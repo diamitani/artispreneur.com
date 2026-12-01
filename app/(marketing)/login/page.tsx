@@ -3,12 +3,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthSwitchLink } from "@/components/auth/AuthSwitchLink";
 import { LoginForm } from "./LoginForm";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Sign in",
   description:
-    "Sign in to your Artispreneur Workspace: teams, music business skills, Artist Vault, and the industry directory.",
-};
+    "Sign in to your Artispreneur Workspace: teams, music business playbooks, Artist Vault, and the industry directory.",
+  path: "/login",
+});
 
 export default function LoginPage() {
   return (
@@ -20,7 +22,7 @@ export default function LoginPage() {
             Sign in to your Workspace.
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-            Pick up your saved roadmap, open your Artist Vault, and run your activated music business skills.
+            Pick up your saved roadmap, open your Artist Vault, and run your activated music business playbooks.
           </p>
         </div>
 

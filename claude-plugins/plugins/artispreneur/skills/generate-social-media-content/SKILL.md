@@ -7,7 +7,7 @@ description: "Social Content Pack for independent musicians and artist managers.
 
 Platform-native posts in your voice, ready to publish.
 
-Artispreneur skill `generate-social-media-content` · Content & marketing · Content Team · about 10 minutes with the artist.
+Artispreneur skill `generate-social-media-content` · Content & marketing · Content Director · about 10 minutes with the artist.
 
 ## What the artist gets
 
@@ -38,9 +38,10 @@ This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
 Goal: ready-to-post, platform-native content.
 1. Ask what's being promoted, date, platforms, and voice examples.
-2. Per platform: hook in the first line, correct length, format notes (on-screen text for TikTok/Reels), CTA.
-3. 3–5 hashtags where the platform uses them.
-4. Call create_document (type "captions"). Offer create-lyric-video or a promo video next.
+2. Deliver the exact requested count per platform. Hook in the first line, correct length, format notes (on-screen text for TikTok/Reels), optional CTA. Keep production instructions separate from publishable caption text.
+3. Use confirmed assets only. Unless audio was actually provided and inspected, never invent a pad, motif, melody entrance, instrument, beat drop, harmonic swell or resolution at timestamps. Script neutral timing such as play supplied preview seconds0–10; label edits and visual motion as proposed editing directions, not existing features. Do not assume extra audio segments exist.
+4. Never say out everywhere, now streaming, link in bio, pre-save, sold out or similar distribution/availability claims unless supplied or verified. A release date is not proof of distribution destinations. Label missing link placeholders and tell the artist to replace or omit them. Do not present unsupplied account links as real.
+5. Suggest3–5relevant hashtags if appropriate. Call create_document (type "captions", skill "generate-social-media-content"). Draft only, never claim publication or scheduling. Offer the Lyric Video skill or a promo video next.
 
 ## Running it inside Claude
 

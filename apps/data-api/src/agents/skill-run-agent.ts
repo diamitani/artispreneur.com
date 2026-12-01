@@ -13,7 +13,6 @@
  * post, save to the Library, or pay. The artist approves or rejects.
  */
 import { Agent } from "agents";
-import type { Env } from "../env";
 import { createDrafter, createJudge } from "../llm";
 import {
   PAUSED,

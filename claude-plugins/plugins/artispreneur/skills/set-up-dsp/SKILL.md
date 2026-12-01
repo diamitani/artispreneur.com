@@ -7,7 +7,7 @@ description: "DSP Setup for independent musicians and artist managers. Claim and
 
 Claim and polish your artist profiles on every streaming service.
 
-Artispreneur skill `set-up-dsp` · Release & DSP · Release Team · about 15 minutes with the artist.
+Artispreneur skill `set-up-dsp` · Release & DSP · Release Manager · about 15 minutes with the artist.
 
 ## What the artist gets
 

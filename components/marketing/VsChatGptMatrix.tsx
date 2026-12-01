@@ -35,7 +35,7 @@ const COMPARISON_ROWS: ComparisonRow[] = [
     feature: "Single Source of Truth (Artist Vault)",
     chatGpt: {
       status: false,
-      text: "Thread amnesia. You must re-prompt your bio, ISRC codes, PRO affiliations, and goals every single time.",
+      text: "Thread amnesia. You must re-prompt your bio, ISRC codes, PRO affiliations, and release plans every single time.",
     },
     artispreneur: {
       status: true,

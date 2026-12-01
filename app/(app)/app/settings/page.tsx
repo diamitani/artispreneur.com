@@ -103,6 +103,17 @@ export default async function SettingsPage({ searchParams }: { searchParams?: { 
           </Link>
         </section>
 
+        <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
+          <h2 className="font-display text-lg">Your email address</h2>
+          <p className="mt-2 text-sm text-ink-soft">
+            Send radio and press outreach from your own address (like you@yourdomain.co.uk) instead of an
+            Artispreneur address. Replies land in your own inbox and every send is tracked.
+          </p>
+          <Link href="/app/settings/email" className="mt-4 inline-block rounded-ap border border-brand px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white">
+            Manage your email
+          </Link>
+        </section>
+
         {user ? <PointsReferralCard userId={user.id} /> : null}
         <CreditsCard justPurchased={searchParams?.purchase === "success"} />
         {process.env.ARTISPRENEUR_AI_PLANS_ENABLED === "true" && process.env.ARTISPRENEUR_CREDITS_ENABLED !== "true" && <AiPlansCard />}

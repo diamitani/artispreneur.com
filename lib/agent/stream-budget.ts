@@ -26,6 +26,8 @@ export interface StreamBudget {
   fired: () => boolean;
   /** Accumulate streamed reply text for the partial-persist path. */
   noteText: (delta: string) => void;
+  /** Trimmed reply text accumulated so far (may be empty). */
+  partialText: () => string;
   /** Stop the clock on normal completion or an early terminal error. */
   cancel: () => void;
 }
@@ -57,6 +59,7 @@ export function startStreamBudget(budgetMs: number, cleanup: StreamBudgetCleanup
     noteText: (delta) => {
       text += delta;
     },
+    partialText: () => text.trim(),
     cancel: () => clearTimeout(timer),
   };
 }

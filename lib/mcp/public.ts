@@ -9,7 +9,7 @@ import { z } from "zod";
 export const PROTOCOL_VERSIONS = ["2025-03-26", "2025-06-18", "2025-11-25"] as const;
 const MAX_BODY_BYTES = 16_384;
 export const DRAFT_NOTE = "Return a draft in the conversation using supplied facts only. Mark missing facts [CONFIRM]. Do not call app-only tools, access accounts, save, send, publish, file, sign or pay. Catalog tools retrieve instructions only; planning tools (release readiness, release plan, EPK outline) compute checklists from what the artist supplies, not approvals. No tool executes a skill or builds an artifact. Legal and tax content is general information for professional review.";
-export const SERVER_VERSION = "1.2.1";
+export const SERVER_VERSION = "1.3.0";
 /**
  * Pricing ladder (Patrick, 2026-10-28). Static on purpose: this public
  * server has no DB, Stripe, or product-catalog imports, so it cannot read

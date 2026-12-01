@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-royalty-readiness",
   "displayName": "Artispreneur Royalty Readiness",
-  "version": "1.0.0",
+  "version": "1.1.1",
   "description": "Royalty Readiness for independent musicians: Make sure every royalty stream you're owed has somewhere to land. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -9,7 +9,7 @@
     "url": "https://www.artispreneur.com"
   },
   "homepage": "https://www.artispreneur.com",
-  "repository": "https://github.com/diamitani/artispreneur.com",
+  "repository": "https://github.com/diamitani/artispreneur-claude-plugins",
   "license": "UNLICENSED",
   "keywords": [
     "royalties",
@@ -17,7 +17,7 @@
     "SoundExchange",
     "royalty readiness",
     "publishing & pro",
-    "business team",
+    "business manager",
     "music business",
     "independent artists",
     "musicians",

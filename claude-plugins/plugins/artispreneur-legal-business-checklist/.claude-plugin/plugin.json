@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-legal-business-checklist",
   "displayName": "Artispreneur Business Setup Checklist",
-  "version": "1.0.0",
+  "version": "1.1.1",
   "description": "Business Setup Checklist for independent musicians: The business basics — entity, copyright, licensing, PRO — in the right order. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -9,7 +9,7 @@
     "url": "https://www.artispreneur.com"
   },
   "homepage": "https://www.artispreneur.com",
-  "repository": "https://github.com/diamitani/artispreneur.com",
+  "repository": "https://github.com/diamitani/artispreneur-claude-plugins",
   "license": "UNLICENSED",
   "keywords": [
     "legal checklist",
@@ -17,7 +17,7 @@
     "trademark",
     "business setup checklist",
     "legal entity",
-    "business team",
+    "business manager",
     "music business",
     "independent artists",
     "musicians",

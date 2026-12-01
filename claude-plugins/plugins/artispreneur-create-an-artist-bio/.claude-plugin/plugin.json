@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-create-an-artist-bio",
   "displayName": "Artispreneur Artist Bio Writer",
-  "version": "1.0.0",
+  "version": "1.1.1",
   "description": "Artist Bio Writer for independent musicians: One story, told at every length you'll ever need. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -9,7 +9,7 @@
     "url": "https://www.artispreneur.com"
   },
   "homepage": "https://www.artispreneur.com",
-  "repository": "https://github.com/diamitani/artispreneur.com",
+  "repository": "https://github.com/diamitani/artispreneur-claude-plugins",
   "license": "UNLICENSED",
   "keywords": [
     "artist bio",
@@ -17,7 +17,7 @@
     "press bio",
     "artist bio writer",
     "studio",
-    "press team",
+    "publicist",
     "music business",
     "independent artists",
     "musicians",

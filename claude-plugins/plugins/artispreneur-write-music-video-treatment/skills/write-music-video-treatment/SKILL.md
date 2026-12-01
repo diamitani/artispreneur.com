@@ -7,7 +7,7 @@ description: "Video Treatment for independent musicians and artist managers. A s
 
 A shoot-ready treatment a director or friend-with-a-camera can run with.
 
-Artispreneur skill `write-music-video-treatment` · Content & marketing · Content Team · about 20 minutes with the artist.
+Artispreneur skill `write-music-video-treatment` · Content & marketing · Content Director · about 20 minutes with the artist.
 
 ## What the artist gets
 
@@ -42,7 +42,7 @@ Goal: a treatment someone can shoot.
 2. Concept + one-line logline + visual style.
 3. Scene breakdown mapped to song sections: shots, action, lighting, performance vs. narrative.
 4. Production: locations, props, wardrobe, cast/extras, shot list, schedule, budget tier.
-5. Call create_document (type "video_concept"). Offer a teaser via create-lyric-video.
+5. Call create_document (type "video_concept"). Offer a teaser via the Lyric Video skill.
 
 ## Running it inside Claude
 

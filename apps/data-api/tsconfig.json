@@ -4,7 +4,7 @@
     "lib": ["es2023"],
     "module": "esnext",
     "moduleResolution": "bundler",
-    "types": ["@cloudflare/workers-types", "@types/node"],
+    "types": ["@types/node"],
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
@@ -14,5 +14,5 @@
     "baseUrl": ".",
     "paths": { "@/*": ["../../*"] }
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "evals/**/*.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "evals/**/*.ts", "scripts/**/*.ts", "worker-configuration.d.ts"]
 }

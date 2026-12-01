@@ -4,12 +4,14 @@ import { ArrowRight, Buildings, CheckCircle } from "@phosphor-icons/react/dist/s
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { LABEL_PRICE_CENTS } from "@/lib/products";
 import { formatPrice } from "@/components/billing/format";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "For managers & labels",
   description:
     "Run the business side for every artist you manage. Explore artist-development tools and planned team features. Keep private artist records in separate accounts.",
-};
+  path: "/for-managers",
+});
 
 const POINTS = [
   {
@@ -17,7 +19,7 @@ const POINTS = [
     body: "Each artist account holds its own profile and saved work. Multi-artist manager access is still developing; do not combine private artist records in one account.",
   },
   {
-    title: "48+ music business skills & custom playbooks",
+    title: "48+ music business playbooks, custom-fit to your roster",
     body: "Prepare press kits, split sheets, outreach pitches, registration checklists and budgets for an artist using their own account and facts.",
   },
   {

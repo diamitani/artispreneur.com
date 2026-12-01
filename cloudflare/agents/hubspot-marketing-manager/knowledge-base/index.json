@@ -1,0 +1,26 @@
+{
+  "schema": "artispreneur.knowledge-base/v1",
+  "agent": "hubspot-marketing-manager",
+  "retrieval": "none",
+  "note": "No retrieval index is deployed in v1, so these documents are catalogued but not injected into prompts.",
+  "documents": [
+    {
+      "id": "repo-product-bar",
+      "path": "AGENTS.md",
+      "scope": "shared",
+      "title": "Repo working agreement: no mock data, everything must work, drafts until approved"
+    },
+    {
+      "id": "master-plan",
+      "path": "docs/00-game-plan-one-must-act.md",
+      "scope": "shared",
+      "title": "Artispreneur master plan"
+    },
+    {
+      "id": "hubspot-connection-doc",
+      "path": "docs/hubspot-connection.md",
+      "scope": "shared",
+      "title": "HubSpot connection setup and state"
+    }
+  ]
+}

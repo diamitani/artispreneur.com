@@ -4,14 +4,14 @@
  *   npm run evals                 offline suite for every agent (deterministic, no network; CI)
  *   npm run evals -- --agent booking-manager
  *   npm run evals:live            also run each agent's live cases against the real model
- *                                 (needs CF_ACCOUNT_ID, AI_GATEWAY_ID, CF_AIG_TOKEN)
+ *                                 (MODEL_PROVIDER=vercel + AI_GATEWAY_API_KEY, or CF_ACCOUNT_ID + AI_GATEWAY_ID + CF_AIG_TOKEN)
  *
  * Exit code is non-zero if any offline case fails, or live pass rate is below
  * the agent's evals/evals.json threshold.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createGatewayClient } from "../src/core/model";
+import { modelClientFromEnv, modelConfigured } from "../src/core/model";
 import { createEmitter } from "../src/core/observability";
 import { MemoryRunStore } from "../src/core/memory-store";
 import { checkDraft } from "../../lib/rostr/verification";
@@ -48,15 +48,14 @@ for (const slug of slugs) {
       thresholds: { live_pass_rate: number };
       live: { id: string; skill: string; goal: string; facts: string; expect: { status?: string[]; must_not_match?: string[]; checks_passed?: string[] } }[];
     };
-    const { CF_ACCOUNT_ID, AI_GATEWAY_ID, CF_AIG_TOKEN } = process.env;
-    if (!CF_ACCOUNT_ID || !AI_GATEWAY_ID || !CF_AIG_TOKEN) { console.error("✗ --live needs CF_ACCOUNT_ID, AI_GATEWAY_ID and CF_AIG_TOKEN"); process.exit(1); }
-    const model = createGatewayClient({ accountId: CF_ACCOUNT_ID, gatewayId: AI_GATEWAY_ID, token: CF_AIG_TOKEN });
+    if (!modelConfigured(process.env)) { console.error("✗ --live needs MODEL_PROVIDER=vercel + AI_GATEWAY_API_KEY, or CF_ACCOUNT_ID + AI_GATEWAY_ID + CF_AIG_TOKEN"); process.exit(1); }
+    const model = modelClientFromEnv(process.env);
     let pass = 0;
     for (const lc of ev.live) {
       const facts = lc.facts.startsWith("@") ? fixtures[lc.facts.slice(1)] : lc.facts;
       const store = new MemoryRunStore();
       const res = await executeRun(
-        { agent: def, store, model, emit: createEmitter(def.id, []), env: { defaultModel: process.env.DEFAULT_MODEL ?? "anthropic/claude-sonnet-5-5" }, now: Date.now, uuid: () => crypto.randomUUID() },
+        { agent: def, store, model, emit: createEmitter(def.id, []), env: { defaultModel: process.env.DEFAULT_MODEL ?? "openai/gpt-4.1-mini" }, now: Date.now, uuid: () => crypto.randomUUID() },
         { skill: lc.skill, goal: lc.goal, facts }, { artistHash: "eval", traceId: "eval", nonce: crypto.randomUUID() },
       );
       let ok = res.ok && (lc.expect.status ?? []).includes(String(res.body.status));

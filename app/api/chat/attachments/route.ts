@@ -12,6 +12,8 @@ import {
   safeAttachmentName,
 } from "@/lib/chat/attachments";
 import { AttachmentStoreUnavailableError, uploadsToday } from "@/lib/chat/attachments-server";
+import { getUserStorageQuota } from "@/lib/catana/storage";
+import { STORAGE_UPGRADE_URL, checkStorageFits } from "@/lib/storage/plans";
 
 export const runtime = "nodejs";
 
@@ -73,6 +75,16 @@ export async function POST(req: NextRequest) {
   if (fileSize > limits.maxBytes) {
     return NextResponse.json(
       { error: `That file is over the ${Math.round(limits.maxBytes / 1048576)} MB limit for ${plan}.`, code: "attachment_size", upgradeUrl: "/pricing" },
+      { status: 413 },
+    );
+  }
+
+  // Account storage (lib/storage/plans.ts): one quota across catalogue, uploads and generated files.
+  const quota = await getUserStorageQuota(sb, user.id);
+  const fit = checkStorageFits(quota, fileSize, fileName);
+  if (!fit.ok) {
+    return NextResponse.json(
+      { error: fit.message, code: "storage_full", upgradeUrl: STORAGE_UPGRADE_URL, quota: { usedBytes: quota.usedBytes, limitBytes: quota.limitBytes } },
       { status: 413 },
     );
   }

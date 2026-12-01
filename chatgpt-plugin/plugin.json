@@ -5,7 +5,7 @@
     "name": "Artispreneur",
     "url": "https://www.artispreneur.com"
   },
-  "description": "Artispreneur in ChatGPT: the whole artist business toolkit on one MCP endpoint. Nine public read-only tools need no sign-in: release timelines, release-readiness checks, skill and desk catalogs, EPK outlines, and pricing. Signing in with an Artispreneur account unlocks account tools on the same endpoint: profile, industry directory search, CRM contacts, catalog, and saved deliverables. Two read-only widgets show the release checklist and the EPK outline as review cards. Everything is facts-only: drafts use only facts the artist supplies, and nothing sends, publishes, charges, or registers without the artist. Legal and tax content is general information, not professional advice.",
+  "description": "Artispreneur in ChatGPT: the whole artist business toolkit on one MCP endpoint. Ten public read-only tools need no sign-in: release timelines, release-readiness checks, skill and desk catalogs, EPK outlines, royalty projections, and pricing. Signing in with an Artispreneur account unlocks account tools on the same endpoint: profile, industry directory search, CRM contacts, catalog, and saved deliverables. Two read-only widgets show the release checklist and the EPK outline as review cards. Everything is facts-only: drafts use only facts the artist supplies, and nothing sends, publishes, charges, or registers without the artist. Legal and tax content is general information, not professional advice.",
   "extensions": {
     "com.openai": {
       "interface": {
@@ -16,6 +16,7 @@
           "Check music release readiness across six checkpoints",
           "Find artist playbooks by need",
           "Outline an EPK for a specific audience",
+          "Project royalties across four rights streams",
           "Browse the seven Artispreneur artist desks",
           "Get current Artispreneur pricing",
           "Search the music industry directory (sign-in)",
@@ -36,7 +37,7 @@
         "displayName": "Artispreneur",
         "logo": "./assets/logo.svg",
         "logoDark": "./assets/logo-dark.svg",
-        "longDescription": "Artispreneur helps independent artists run the business side of their music, now with the whole application in one place. Without signing in, plan a release by date: get a dated checklist counted back from release day (asset lock, metadata and splits, distributor upload, Spotify editorial pitch, content, outreach, royalties registration and the first 30 days), with warnings when a date misses the usual 2 to 4 week distributor lead time or the 7-day editorial pitch window. Check whether a release is ready across six checkpoints (master, artwork, metadata, rights, distribution, promotion). Describe what you need, such as registering songs for royalties or pitching playlists, and find the matching step-by-step playbook. Get the right EPK structure for bookers, press, brands or festivals as a fill-in outline, and see current Artispreneur pricing. Sign in with your Artispreneur account on the same endpoint to search the industry directory, see your CRM contacts, catalog and saved deliverables, and add a contact after you confirm it. Two read-only widgets show your release checklist and your EPK outline as cards you can review. All drafts use only facts you supply: the plugin never invents streams, shows, press or contacts, and it never sends messages, publishes, charges cards, registers works or releases music. Legal and tax content is general information, not professional advice.",
+        "longDescription": "Artispreneur helps independent artists run the business side of their music, now with the whole application in one place. Without signing in, plan a release by date: get a dated checklist counted back from release day (asset lock, metadata and splits, distributor upload, Spotify editorial pitch, content, outreach, royalties registration and the first 30 days), with warnings when a date misses the usual 2 to 4 week distributor lead time or the 7-day editorial pitch window. Check whether a release is ready across six checkpoints (master, artwork, metadata, rights, distribution, promotion). Describe what you need, such as registering songs for royalties or pitching playlists, and find the matching step-by-step playbook. Get the right EPK structure for bookers, press, brands or festivals as a fill-in outline, project royalties across master, mechanical, performance and SoundExchange streams from your own numbers, and see current Artispreneur pricing. Sign in with your Artispreneur account on the same endpoint to search the industry directory, see your CRM contacts, catalog and saved deliverables, and add a contact after you confirm it. Two read-only widgets show your release checklist and your EPK outline as cards you can review. All drafts use only facts you supply: the plugin never invents streams, shows, press or contacts, and it never sends messages, publishes, charges cards, registers works or releases music. Legal and tax content is general information, not professional advice.",
         "privacyPolicyURL": "https://www.artispreneur.com/legal/privacy",
         "shortDescription": "Artist business toolkit",
         "supportURL": "https://www.artispreneur.com/support",
@@ -44,7 +45,7 @@
         "websiteURL": "https://www.artispreneur.com"
       },
       "publication": {
-        "release_notes": "2.0.0: one unified MCP endpoint (https://www.artispreneur.com/mcp) with mixed auth. The nine public read-only tools still need no sign-in, and signing in unlocks six account tools (profile, directory search, contacts, catalog, deliverables) on the same endpoint. Two new read-only render tools show the release checklist and EPK outline as widgets. The profile tool follows the standard profile contract, and two workflow skills (release checklist, EPK outline) ship in the package. No send, publish, or payment tools were added."
+        "release_notes": "2.1.0: the public tool list now includes the royalty projection calculator (ten public read-only tools, six sign-in account tools, two read-only widgets), matching the live endpoint. No behavior changes: still facts-only, still no send, publish, or payment tools. Previous: 2.0.0: one unified MCP endpoint (https://www.artispreneur.com/mcp) with mixed auth. The nine public read-only tools still need no sign-in, and signing in unlocks six account tools (profile, directory search, contacts, catalog, deliverables) on the same endpoint. Two new read-only render tools show the release checklist and EPK outline as widgets. The profile tool follows the standard profile contract, and two workflow skills (release checklist, EPK outline) ship in the package. No send, publish, or payment tools were added."
       },
       "review": {
         "commerce": false,
@@ -112,6 +113,6 @@
     "artist tools"
   ],
   "name": "artispreneur",
-  "repository": "https://github.com/diamitani/artispreneur.com",
-  "version": "2.0.0"
+  "repository": "https://github.com/diamitani/artispreneur-claude-plugins",
+  "version": "2.1.0"
 }

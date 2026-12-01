@@ -34,7 +34,7 @@ export function InlinePricingSection({
         dark ? "hv-dark rounded-[32px] bg-[#24140c] mx-2 sm:mx-4" : "border-t border-line bg-white",
       )}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className={cn("font-display text-3xl font-bold leading-tight sm:text-5xl", dark ? "text-white" : "text-ink")}>
             Start free. Scale when your catalog grows.
@@ -125,11 +125,11 @@ export function InlinePricingSection({
               <span className="text-lg font-medium text-ink-soft"> / month</span>
             </p>
             <p className="mt-3 text-sm text-ink-soft">
-              Unlock all {skillCount} music business skills, 7 AI specialist teams, and industry directory contact exports.
+              Unlock all {skillCount} music business playbooks, 7 AI specialist teams, and industry directory contact exports.
             </p>
             <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
               {[
-                `All ${skillCount} music business skills + personalized workflow guidance`,
+                `All ${skillCount} music business playbooks + personalized workflow guidance`,
                 `${directoryLabel} industry contacts + CSV export`,
                 `All ${courseCount} Academy courses + 30 pre-filled contracts`,
                 "Gmail, Drive & Calendar with your approval",
@@ -218,7 +218,7 @@ export function InlinePricingSection({
             <ul className="mt-6 flex-1 space-y-3 text-sm text-ink-soft">
               {[
                 "Artist profiles and team planning tools",
-                "Custom agency music business skills across your roster",
+                "Custom agency music business playbooks across your roster",
                 "Manager role governance & team seats",
                 "Background work with approval before sharing",
               ].map((item) => (
