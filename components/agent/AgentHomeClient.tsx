@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Briefcase, CaretDown, Check, ClockCounterClockwise, Compass, FolderOpen, GearSix, House, PencilSimple, Plus, Robot, Storefront, Trash, X } from "@phosphor-icons/react";
 import { BrandLockup } from "@/components/ui/primitives";
 import AgentChat from "./AgentChat";
+import SkillPicker from "./SkillPicker";
 import SavedConversationDrafts, { type SavedConversationDraft } from "./SavedConversationDrafts";
 import UsageMeter from "./UsageMeter";
 import { ArtieQuickStart } from "./ArtieQuickStart";
@@ -68,6 +69,13 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   const [modelId, setModelId] = useState("auto");
   const modelRef = useRef("auto");
   modelRef.current = modelId;
+  // Skills attached from the composer's + menu; sent as skillSlugs on the next message.
+  const [attachedSkills, setAttachedSkills] = useState<string[]>([]);
+  const skillRef = useRef<string[]>([]);
+  const updateAttachedSkills = useCallback((slugs: string[]) => {
+    skillRef.current = slugs;
+    setAttachedSkills(slugs);
+  }, []);
   const [modelOptions, setModelOptions] = useState<{ id: string; label: string; available: boolean }[]>([{ id: "auto", label: "Auto (recommended)", available: true }]);
   const [modelNote, setModelNote] = useState("Loading model options...");
   const [creditLabel, setCreditLabel] = useState("Loading credits...");
@@ -184,8 +192,10 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   const adapter = useMemo(
     () =>
       createArtispreneurAdapter({
-        extraBody: () => ({ modelId: modelRef.current, ...(deskRef.current ? { deskId: deskRef.current, conversationId: convRef.current } : {}) }),
+        extraBody: () => ({ modelId: modelRef.current, ...(skillRef.current.length ? { skillSlugs: skillRef.current } : {}), ...(deskRef.current ? { deskId: deskRef.current, conversationId: convRef.current } : {}) }),
         onResponse: (res) => {
+          // The message was accepted: attached skills belong to it now, so clear the composer chips.
+          if (res.ok) updateAttachedSkills([]);
           const id = res.headers.get("x-conversation-id");
           if (id && id !== convRef.current) {
             convRef.current = id;
@@ -408,7 +418,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
             initialMessages={session.initialMessages}
             seed={session.seed}
             className="h-full"
-            threadOptions={{ emptySubtitle: "Ask about your next release, booking, EPK or artist business. Start with what you know. No profile setup is required to ask a question.", composerNote: <UsageMeter usage={usage} /> }}
+            threadOptions={{ emptySubtitle: "Ask about your next release, booking, EPK or artist business. Start with what you know. No profile setup is required to ask a question.", composerNote: <UsageMeter usage={usage} />, composerAddons: <SkillPicker selected={attachedSkills} onChange={updateAttachedSkills} /> }}
           />
         )}
       </div>

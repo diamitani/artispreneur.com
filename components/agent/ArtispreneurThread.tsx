@@ -80,6 +80,8 @@ export interface ThreadOptions {
   showFeedback?: boolean;
   /** Shown under the composer (e.g. the daily message allowance). */
   composerNote?: ReactNode;
+  /** Rendered in the composer row between the paperclip and the input (e.g. the + skill picker). */
+  composerAddons?: ReactNode;
 }
 
 const STARTERS: ThreadStarter[] = [
@@ -177,7 +179,7 @@ const PersistentAttachmentInput: FC = () => {
   </label>;
 };
 
-const Composer: FC<{ hero?: boolean; placeholder?: string }> = ({ hero, placeholder }) => (
+const Composer: FC<{ hero?: boolean; placeholder?: string; addons?: ReactNode }> = ({ hero, placeholder, addons }) => (
   <ComposerPrimitive.AttachmentDropzone className="rounded-[28px] data-[dragging=true]:ring-2 data-[dragging=true]:ring-brand/50">
   <ComposerPrimitive.Root
     className={cn(
@@ -192,6 +194,7 @@ const Composer: FC<{ hero?: boolean; placeholder?: string }> = ({ hero, placehol
       <ComposerPrimitive.Attachments components={{ Attachment: ComposerAttachmentChip }} />
     </div>
     <PersistentAttachmentInput />
+    {addons}
     <ComposerPrimitive.Input
       addAttachmentOnPaste
       autoFocus
@@ -258,7 +261,7 @@ const ThreadEmpty: FC<{ opts: ThreadOptions }> = ({ opts }) => (
         "One agent for your whole artist business — EPKs, releases, booking, press, sync, and the business behind it all. Complete Artist profile to make every answer specific to you."}
     </p>
     <div className={cn("w-full", opts.compact ? "mt-5" : "mt-8")}>
-      <Composer hero={!opts.compact} placeholder={opts.placeholder} />
+      <Composer hero={!opts.compact} placeholder={opts.placeholder} addons={opts.composerAddons} />
       {opts.composerNote}
     </div>
     <div
@@ -456,7 +459,7 @@ const ArtispreneurThread: FC<{ className?: string; options?: ThreadOptions }> = 
       </ThreadPrimitive.Viewport>
       <div className={cn("pb-4", options.compact ? "px-3" : "px-4 sm:px-8")}>
         <div className={cn("mx-auto w-full", options.compact ? "max-w-full" : "max-w-3xl")}>
-          <Composer placeholder={options.placeholder} />
+          <Composer placeholder={options.placeholder} addons={options.composerAddons} />
           {options.composerNote}
           <p className="mt-2 text-center text-[11px] text-ink-faint">
             Artie can make mistakes. 👍 or 👎 teach it your taste. Business filings are always reviewed and submitted by you.
