@@ -77,7 +77,7 @@ export function LabelHq({ view }: { view: HqView }) {
         ))}
       </ol>
       <p className="mt-2 text-xs text-ink-faint">
-        {view.totalContacts} contact{view.totalContacts === 1 ? "" : "s"} · {view.sentLast30Days} sent by your team in the last 30 days ·{" "}
+        {view.totalContacts} contact{view.totalContacts === 1 ? "" : "s"} · {view.completedActionsLast30Days} completed actions dated in the last 30 days within {view.actionLogRows} loaded action rows (up to 50). This is not a sent-message count ·{" "}
         {view.openSubmissions} submission{view.openSubmissions === 1 ? "" : "s"} to apply for
       </p>
 

@@ -124,6 +124,7 @@ type CardStatus = "pending" | "running" | "done" | "failed" | "cancelled" | "exp
 interface ActionView {
   status: CardStatus;
   error: string | null;
+  arguments?: ArgPreview[];
 }
 
 function ApprovalCard({ result }: { result: RunResult }) {
@@ -137,7 +138,7 @@ function ApprovalCard({ result }: { result: RunResult }) {
     try {
       const res = await fetch(`/api/agent/actions/${encodeURIComponent(id)}`, { cache: "no-store" });
       const data = await res.json();
-      if (res.ok && data?.action) setView({ status: data.action.status, error: data.action.error ?? null });
+      if (res.ok && data?.action) setView({ status: data.action.status, error: data.action.error ?? null, arguments: data.action.arguments });
     } catch {
       /* keep the optimistic pending state; the buttons still work */
     }
@@ -158,7 +159,7 @@ function ApprovalCard({ result }: { result: RunResult }) {
       });
       const data = await res.json();
       if (res.ok && data?.action) {
-        setView({ status: data.action.status, error: data.action.error ?? null });
+        setView({ status: data.action.status, error: data.action.error ?? null, arguments: data.action.arguments });
       } else {
         setProblem(typeof data?.error === "string" ? data.error : "That didn't go through. Try again.");
         await load();
@@ -171,6 +172,7 @@ function ApprovalCard({ result }: { result: RunResult }) {
     }
   }
 
+  const reviewedArgs = view.arguments ?? [];
   const name = appName(result.app, result.app_name);
   const done = view.status === "done";
   const closed = view.status === "cancelled" || view.status === "expired";
@@ -201,9 +203,9 @@ function ApprovalCard({ result }: { result: RunResult }) {
         </div>
       </div>
 
-      {Array.isArray(result.arguments) && result.arguments.length > 0 && (
+      {reviewedArgs.length > 0 && (
         <dl className="max-h-64 space-y-2 overflow-y-auto border-t border-line bg-muted/50 px-4 py-3 text-xs">
-          {result.arguments.map((a) => (
+          {reviewedArgs.map((a) => (
             <div key={a.key}>
               <dt className="font-semibold capitalize text-ink-soft">{a.key}</dt>
               <dd className="whitespace-pre-wrap break-words text-ink">{a.value}</dd>
@@ -223,7 +225,7 @@ function ApprovalCard({ result }: { result: RunResult }) {
           <button
             type="button"
             onClick={() => decide("approve")}
-            disabled={busy !== null}
+            disabled={busy !== null || reviewedArgs.length === 0}
             className="inline-flex items-center gap-1.5 rounded-ap bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-deep disabled:opacity-60"
           >
             {busy === "approve" ? <SpinnerGap className="size-3.5 animate-spin" /> : <CheckCircle className="size-3.5" weight="bold" />}

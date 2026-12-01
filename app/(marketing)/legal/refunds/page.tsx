@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Refund Policy",
   description:
     "Artispreneur refund policy: all Artist Shop skills are free for members; subscriptions cancel anytime with no prorated refunds; how to request a refund.",
-};
+  path: "/legal/refunds",
+});
 
 const SECTIONS: Array<{ heading: string; body: string[] }> = [
   {

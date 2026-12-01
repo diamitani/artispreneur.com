@@ -46,8 +46,9 @@ test("immediate trial and key setup are reachable from the first-use screens", (
   const chat=readFileSync("components/agent/AgentHomeClient.tsx","utf8");
   const keys=readFileSync("components/settings/ByokKeysManager.tsx","utf8");
   const guide=readFileSync("app/(marketing)/free-ai-key/page.tsx","utf8");
-  assert.match(home, /<TryArtie \/>/);
-  assert.match(home, /id="try-artie"/);
+  assert.ok(!home.includes("TryArtie"));
+  assert.match(home, /<HeroCommandConsole /);
+  assert.match(home, /href="\/#hero-artie-input"/);
   assert.match(chat, /<ArtieQuickStart usage=\{usage\}/);
   assert.match(chat, /Boolean\(conversationId\) && history.status === "loading"/);
   assert.match(keys, /id="add-key"/);

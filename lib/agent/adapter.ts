@@ -3,6 +3,7 @@ import type {
   TextMessagePart,
   ThreadAssistantMessagePart,
 } from "@assistant-ui/react";
+import { EMPTY_REPLY_NOTICE } from "./empty-reply";
 import { formatReset } from "./usage";
 import { attachmentIdsOf } from "./attachment-adapter";
 
@@ -44,11 +45,14 @@ type ToolBlock = {
   result?: unknown;
 };
 
-type Block = { kind: "text"; id: string } | ToolBlock;
+type Block = { kind: "text"; id: string } | { kind: "reasoning"; id: string } | ToolBlock;
 
 function blockToPart(block: Block, textById: Map<string, string>): ThreadAssistantMessagePart {
   if (block.kind === "text") {
     return { type: "text", text: textById.get(block.id) ?? "" };
+  }
+  if (block.kind === "reasoning") {
+    return { type: "reasoning", text: textById.get(block.id) ?? "" } as unknown as ThreadAssistantMessagePart;
   }
   return {
     type: "tool-call",
@@ -221,6 +225,19 @@ async function* runChat(
         textById.set(id, (textById.get(id) ?? "") + String(chunk.delta ?? ""));
         break;
       }
+      case "reasoning-start": {
+        const id = String(chunk.id);
+        if (!textById.has(id)) {
+          textById.set(id, "");
+          blocks.push({ kind: "reasoning", id });
+        }
+        break;
+      }
+      case "reasoning-delta": {
+        const id = String(chunk.id);
+        textById.set(id, (textById.get(id) ?? "") + String(chunk.delta ?? ""));
+        break;
+      }
       case "tool-input-available": {
         const toolCallId = String(chunk.toolCallId);
         const block: ToolBlock = {
@@ -291,6 +308,8 @@ async function* runChat(
           } satisfies TextMessagePart,
         ],
       };
+    } else if (!Array.from(textById.values()).some(text => text.trim())) {
+      yield { content: [...snapshot().content, { type: "text", text: EMPTY_REPLY_NOTICE } satisfies TextMessagePart] };
     } else {
       yield snapshot();
     }

@@ -1,13 +1,14 @@
 /**
  * Per-turn run limits for /api/chat (Agent Standard §5 cost controls).
  *
- * The chat function may run for up to 300 s (vercel.json; Fluid compute on
- * Hobby and Pro). Step and output-token caps are configurable with env vars
+ * The chat function may run for up to 300 s (vercel.json; Fluid compute plan
+ * cap). Step and output-token caps are configurable with env vars
  * so long skills can take more tool steps without a redeploy:
  *   AGENT_MAX_STEPS            paid gateway turns (default 25, 1–50)
  *   AGENT_MAX_STEPS_FREE       free pool / BYOK turns (default 10, 1–25)
  *   AGENT_MAX_OUTPUT_TOKENS    per model step, paid (default 4096, 256–16000)
- * Free and BYOK turns keep 1800 output tokens per step.
+ * Free-pool turns get 4096 output tokens for complete document tool arguments.
+ * BYOK keeps its existing 1800-token cost bound.
  */
 export interface RunLimits {
   maxSteps: number;
@@ -16,6 +17,17 @@ export interface RunLimits {
 
 /** Keep in step with vercel.json → functions["app/api/chat/route.ts"].maxDuration. */
 export const CHAT_MAX_DURATION_SECONDS = 300;
+
+/**
+ * Wall-clock budget for one live chat stream, below the platform hard kill
+ * above. Vercel terminates the function at maxDuration without running stream
+ * handlers, and free-pool stream retries (120s totalMs per attempt x 3 =
+ * 360s worst case) pushed turns past the 300s kill, losing both the reply
+ * and the message refund. The watchdog in lib/agent/stream-budget.ts aborts
+ * the stream at this budget so cleanup always runs: persist a partial reply,
+ * or refund the held message when nothing was answered.
+ */
+export const CHAT_STREAM_BUDGET_MS = 280_000;
 
 function intEnv(name: string, fallback: number, min: number, max: number): number {
   const raw = process.env[name]?.trim();
@@ -30,7 +42,7 @@ export function chatRunLimits(route: "paid" | "free" | "byok"): RunLimits {
       maxOutputTokens: intEnv("AGENT_MAX_OUTPUT_TOKENS", 4096, 256, 16000),
     };
   }
-  return { maxSteps: intEnv("AGENT_MAX_STEPS_FREE", 10, 1, 25), maxOutputTokens: 1800 };
+  return { maxSteps: intEnv("AGENT_MAX_STEPS_FREE", 10, 1, 25), maxOutputTokens: route === "free" ? 4096 : 1800 };
 }
 
 /**

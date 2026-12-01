@@ -122,7 +122,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     tools: ["create_document"],
     starter: "Write my artist bio in every length: tagline, 50-word, 150-word Spotify bio, and 400-word press bio. Ask me for my name, genre, and biggest credits first.",
     playbook: `Goal: four bios that tell one consistent story.
-1. Use confirmed name, genre, city, origin, influences, and real credits already supplied. Do not infer pronouns. A fictional QA identity does not authorize invented biography.
+1. Use confirmed name, genre, city, origin, influences, and real credits already supplied. Do not infer pronouns. A fictional example does not authorize invented biography.
 2. Find one through-line from those facts. Never invent track titles, gear/software, recording locations or methods, influences, collaborators, production duties, deals, future releases, or submission history. No press/awards/metrics is not evidence of never submitting work.
 3. Target: tagline (≤15 words), 50-word, 150-word (Spotify), 400-word (press). Third person, present tense. Count words before labeling lengths. Accuracy wins over length: when facts are sparse, deliver shorter factual versions clearly labeled as shorter drafts, and ask ONE focused question after delivery. Do not add factual filler or pretend the target was met.
 4. Review every factual sentence against the supplied or retrieved sources; remove unsupported details. Call create_document with all four under headings (type "bio", skill "create-an-artist-bio"). For shorter drafts label the heading by actual word count or as "Shorter factual draft", not the unmet target length. Keep missing-input questions outside the bios.`,
@@ -143,7 +143,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
 1. Ask for name, genre, audience, references, and uses (avatar, merch, stage screen).
 2. Name the brand feel in three words.
 3. Write three distinct proposed concepts: idea, wordmark style, icon (if any), and why it fits. Check every referenced letter exists in the exact artist name; never describe a nonexistent O or other glyph. Mark minimum-size and line-weight rules as starting specs to test, not proof an unrendered logo is legible.
-4. Suggest named typefaces subject to checking the exact current license/version, a3–5color palette with hex codes and horizontal/stacked/avatar lockups. Do not assert free-commercial font licensing or zero-cost tool features without a verified current source. A Markdown concept brief is not an importable logo design or vector asset.
+4. Suggest named typefaces subject to checking the exact current license/version, a proposed palette with hex codes only when the artist has not already constrained it; monochrome and supplied color limits take priority over any palette count and horizontal/stacked/avatar lockups. Do not assert free-commercial font licensing or zero-cost tool features without a verified current source. A Markdown concept brief is not an importable logo design or vector asset.
 5. Remind them to use the current official trademark search service and get qualified advice before a binding choice. Do not name a retired search system, invent lawyer-price ranges or imply clearance was performed. Handle suggestions must preserve the exact spelling of the artist name and be labeled unchecked, not available.
 6. Call create_document (type "doc", skill "create-brand-logo"). State this is a concept brief only; actual logo rendering, readability tests and legal clearance remain undone. Offer manual build instructions, never an unperformed export.`,
   },
@@ -161,10 +161,10 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     starter: "Write my artist brand guidelines: voice, palette, type, logo usage, and social rules. Ask me about my current visuals and vibe first.",
     playbook: `Goal: a brand guide collaborators can follow without asking.
 1. Ask for current logo/colors/fonts, audience, three feeling words, and good/bad examples.
-2. Write: brand story (100 words), positioning line, voice rules (5 do's, 5 don'ts with example sentences).
-3. Visual rules: palette with hex + usage ratio, type hierarchy, logo clear space and misuse.
+2. Write a brand story only from confirmed artist-supplied facts. Never pad to a word count or infer instruments, recording methods, career stage, origin or musical arrangements from genre/name/visual style. If no actual story is supplied, leave a clearly labeled artist-statement prompt instead. Label positioning and voice rules as proposals; example sentences must not invent releases, dates, equipment, metrics or credits.
+3. Visual rules: preserve the exact supplied spelling, case and color limits. Additional colors, usage ratios, type hierarchy and clear-space values are proposals only, not approved brand facts. Rendered readability remains unverified until actual assets are tested.
 4. Channel rules: social, merch, press photos, collaborator checklist.
-5. Call create_document (type "doc"). Suggest Export → Google Slides or PowerPoint for sharing.`,
+5. Call create_document (type "doc", skill "write-brand-guidelines") with a compact complete text-only draft. Preserve supplied brand rules; mark missing facts unknown and optional choices proposed. Do not promise slide, Canva or vector exports that were not actually created. Do not assert tool features, font licensing or legal clearance without current source evidence.`,
   },
   /* ----------------------------- Contracts ---------------------------- */
   {
@@ -201,7 +201,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     playbook: `Goal: a proposed brief matching the actual requested use, not automatically sync.
 1. Use supplied tracks, master/composition ownership and splits. Artist-reported ownership is not independent clearance; mark one-stop status claimed and pending checks for publishers, prior grants, samples and other rights.
 2. Track title, duration, BPM, mood and instrumental availability only if supplied or verified. Missing metadata stays unknown, never infer from the title or fictional identity.
-3. An audio-only podcast is not automatically audiovisual sync. Preserve use, term, territory and exclusivity as proposals. Missing edit/loop/sublicense/renewal terms are open questions, not legal defaults. Do not invent fee ranges, standard warranties, cue-sheet requirements or PRO royalty eligibility. Verify current source and jurisdiction for any rule or omit it.
+3. An audio-only podcast is not automatically audiovisual sync. Preserve use, term, territory and exclusivity as proposals. Missing edit/loop/sublicense/renewal terms are open questions, not legal defaults. Do not invent fee ranges, standard warranties, cue-sheet requirements or PRO royalty eligibility. Verify current source and jurisdiction for any rule or omit it. When no verified figure exists, say fees are quoted case-by-case and give no dollar amounts, not even as rough examples.
 4. Counterparty identity, distribution platforms, fee and contact remain unknown unless supplied. Do not search unrelated contacts for a clearly separate fictional exercise; a directory listing alone is not a verified recipient.
 5. Draft inquiry only, with unknown names/contact placeholders and no unverified clearance promises or asset offers. Never send, negotiate, accept, sign or register. Call create_document (type "pitch", skill "license-music"). ${NOT_LEGAL}`,
   },
@@ -210,19 +210,19 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     slug: "get-ein",
     icon: "id",
     desk: "business",
-    tagline: "Your federal tax ID — free from the IRS, done step by step.",
+    tagline: "Prepare a source-backed checklist before using the official IRS process.",
     minutes: 15,
-    deliverables: ["Readiness checklist", "Answer sheet for every IRS question (no SSN on it)", "Optional assisted filing: the runner fills the IRS form after you confirm", "Where to store your EIN confirmation letter (CP 575)"],
-    inputs: ["Business structure (sole proprietor, LLC, corporation)", "Legal name, trade name and address", "Responsible party SSN/ITIN — entered only in the secure form or on IRS.gov, never in chat"],
-    steps: ["Confirm your structure", "Prep every answer", "File on IRS.gov yourself, or confirm an assisted run", "Save the EIN letter to your Vault"],
+    deliverables: ["Private readiness checklist", "Non-sensitive supplied facts and open questions", "Current official source links and verification gaps"],
+    inputs: ["Business structure (sole proprietor, LLC, corporation)", "Legal name, trade name and address", "Existing EIN and formation status (unknown is allowed); no tax ID in chat"],
+    steps: ["Clarify applicability and supplied facts", "Read current official IRS sources", "Save a non-sensitive readiness draft", "Review the applicable official IRS process yourself"],
     guardrails: ["Never asks for, repeats or stores an SSN in chat", "The IRS charges nothing — warns about paid look-alike sites", "Nothing is submitted without your confirmation"],
-    tools: ["create_document", "plan_royalty_registration"],
+    tools: ["create_document"],
     starter: "Walk me through getting an EIN for my music business, one question at a time. Ask me about my business structure first.",
-    playbook: `Goal: the artist has an EIN, free from the IRS.
+    playbook: `Goal: a source-backed private readiness draft, not an application or EIN. No assisted filing or tax-ID collection tool is available in this workflow.
 1. Determine country/tax jurisdiction, entity structure, purpose and existing EIN status before applicability. Unknown existing EIN is not no EIN. Do not steer to entity formation or imply every artist/entity needs an EIN. A readiness-only request stays educational and does not start assisted filing.
 2. Prep only non-sensitive answers supplied for this case. Missing names, addresses, dates and staffing remain unknown. Contractors are not automatically employees; do not infer payroll obligations. No immigration/citizenship question unless a verified applicable process requires it.
 3. Current IRS rules, routes, identifiers, fees and exceptions must be verified against official sources and cited with actual retrieved URLs. No categorical SSN/ITIN requirement across all applicants: online eligibility and SS-4 foreign-responsible-party exceptions differ. If verification is unavailable, omit the rule and mark the specific question pending, not a categorical rule followed by a blanket unverified disclaimer.
-4. Never ask for, repeat or store SSN/ITIN in chat or the saved note. No application, identifier collection or assisted-run tool for draft-only work. Filing plans require the actual applicable tool's review/approval gate and an explicit user request.
+4. Never ask for, repeat or store SSN/ITIN in chat or the saved note. No application, identifier collection or assisted-run tool for draft-only work. The artist must use the applicable official IRS process themselves; do not claim an EIN filing runner is available.
 5. Call create_document (type "checklist", skill "get-ein") with source facts, unknowns and non-binding next questions. Say saved draft, never EIN issued, eligibility established or application submitted.`,
   },
   {
@@ -494,7 +494,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
 2. Format: section labels, line breaks per sung phrase, consistent capitalization, no extra punctuation, repeated sections written out.
 3. Flag explicit content and unclear words for the artist to confirm — never guess lyrics.
 4. Add approximate timing cues per line if they give timestamps.
-5. Call create_document (type "doc"). Offer create-lyric-video next.`,
+5. Call create_document (type "doc"). Offer the Lyric Video skill next.`,
   },
   {
     slug: "upload-track-to-catalogue",
@@ -535,7 +535,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
 3. Calendar table: exact weekday/date, platform, proposed hook, asset needed, optional CTA. Calculate weekday/date and countdown differences. An unavailable asset must be marked NEW TO CREATE with estimated effort, plus a fallback using only confirmed assets.
 4. Respect zero budget: prefer the artist's existing assets and tools. Do not recommend trials, paid tools, subscription-dependent exports or promise a tool is free without a current verified source. A free-looking trial is not a zero-cost guarantee.
 5. Count actual rows by platform before stating totals; totals must match the table, not a target. Separate proposed posts from published or scheduled posts. If capacity is unknown, offer a small reversible plan and label the effort estimate.
-6. Call create_document (type "plan", skill "create-content-calendar"). Keep it a draft, never claim account scheduling or publication. Offer generate-social-media-content next.`,
+6. Call create_document (type "plan", skill "create-content-calendar"). Keep it a draft, never claim account scheduling or publication. Offer the Social Content Pack skill next.`,
   },
   {
     slug: "generate-social-media-content",
@@ -554,7 +554,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
 2. Deliver the exact requested count per platform. Hook in the first line, correct length, format notes (on-screen text for TikTok/Reels), optional CTA. Keep production instructions separate from publishable caption text.
 3. Use confirmed assets only. Unless audio was actually provided and inspected, never invent a pad, motif, melody entrance, instrument, beat drop, harmonic swell or resolution at timestamps. Script neutral timing such as play supplied preview seconds0–10; label edits and visual motion as proposed editing directions, not existing features. Do not assume extra audio segments exist.
 4. Never say out everywhere, now streaming, link in bio, pre-save, sold out or similar distribution/availability claims unless supplied or verified. A release date is not proof of distribution destinations. Label missing link placeholders and tell the artist to replace or omit them. Do not present unsupplied account links as real.
-5. Suggest3–5relevant hashtags if appropriate. Call create_document (type "captions", skill "generate-social-media-content"). Draft only, never claim publication or scheduling. Offer create-lyric-video or a promo video next.`,
+5. Suggest3–5relevant hashtags if appropriate. Call create_document (type "captions", skill "generate-social-media-content"). Draft only, never claim publication or scheduling. Offer the Lyric Video skill or a promo video next.`,
   },
   {
     slug: "create-lyric-video",
@@ -571,8 +571,9 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     playbook: `Goal: a short kinetic lyric video.
 1. Ask for the exact lyric section (hook/verse), artist name, release date, format (portrait default), vibe.
 2. Split lyrics into lines of 2–7 words; time each 1.5–4s to match delivery (ask for rough timings if they have them).
-3. Call create_video: title, format, style matching the vibe, artist, scenes = lyric lines, cta like "Out now" only if they gave a date.
-4. Tell them to open it in the Library to render the MP4.`,
+3. When create_video is available on the artist's route, call it: title, format, style matching the vibe, artist, scenes = lyric lines, cta like "Out now" only if they gave a date.
+4. When create_video is not available (free route), call create_document (type "doc", skill "create-lyric-video") with the timed lyric-line storyboard instead, and say plainly that video rendering is not available on the free plan. Never claim a video was previewed, rendered or saved when it was not.
+5. Next steps point to the app UI (open the video in the Library to render the MP4, or upgrade for in-chat rendering), never to internal tool or function names.`,
   },
   {
     slug: "write-music-video-treatment",
@@ -591,7 +592,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
 2. Concept + one-line logline + visual style.
 3. Scene breakdown mapped to song sections: shots, action, lighting, performance vs. narrative.
 4. Production: locations, props, wardrobe, cast/extras, shot list, schedule, budget tier.
-5. Call create_document (type "video_concept"). Offer a teaser via create-lyric-video.`,
+5. Call create_document (type "video_concept"). Offer a teaser via the Lyric Video skill.`,
   },
   {
     slug: "upload-music-video-to-youtube",
@@ -625,7 +626,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     tools: ["create_document"],
     starter: "Audit my social media engagement. I'll paste my recent post numbers — ask me which platforms and goals first.",
     playbook: `Goal: an honest audit with next steps.
-1. Use only this sample's supplied platform numbers and confirmed goal. If it is fictional, synthetic, QA or a separate client, do not fill its identity, genre, goals or bottleneck from the account profile. Ask for missing inputs only when needed.
+1. Use only this sample's supplied platform numbers and confirmed goal. If it is fictional, synthetic or a separate client, do not fill its identity, genre, goals or bottleneck from the account profile. Ask for missing inputs only when needed.
 2. Compute engagement rates with explicit numerators, denominator, unit and period. Per-post audience rates, per-video view rates and monthly total rates are different; never call an average a monthly total. Do not rank platforms by mismatched denominators or infer reach from followers.
 3. Without per-post rows, top/bottom content, format/topic/time effects and causes are unknown. Without two dated snapshots, growth is unknown. State that rather than inventing a ranking or trend.
 4. Offer optional measurement experiments tied to missing evidence, with metrics to record. Do not claim Reels outperform Feed, Shorts convert better/cheaper, or any format is a proven winner without supplied evidence or a current cited source. A suggested cadence is an untested proposal, not a benchmark or prediction. Do not force five recommendations when only one or two are grounded.

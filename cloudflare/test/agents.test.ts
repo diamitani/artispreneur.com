@@ -17,7 +17,7 @@ test("all three copies of the human-review criterion match lib/rostr/pal.ts (AGE
 
 test("every migrated agent is a valid package", () => {
   const slugs = listAgentSlugs();
-  assert.equal(slugs.length, 57);
+  assert.equal(slugs.length, 58);
   for (const slug of slugs) {
     const { problems } = loadAgent(slug);
     assert.deepEqual(problems, [], slug);

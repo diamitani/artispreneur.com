@@ -499,7 +499,7 @@ function StepBody({
           IRS online application: {irs.message}
         </p>
         <div>
-          <p className="text-sm font-semibold text-ink">Have these answers ready (the IRS form can&apos;t be saved and times out after 15 minutes idle):</p>
+          <p className="text-sm font-semibold text-ink">Have the non-sensitive answers you can confirm ready. Enter tax IDs only on the applicable official IRS form:</p>
           <ol className="mt-3 space-y-2.5">
             {EIN_PREP.map((item, i) => (
               <li key={item.q} className="flex gap-3 text-sm">

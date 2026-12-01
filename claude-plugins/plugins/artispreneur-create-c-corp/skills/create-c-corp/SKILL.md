@@ -7,7 +7,7 @@ description: "C-Corp Formation for independent musicians and artist managers. In
 
 Incorporate for investors, a label, or scale — with eyes open.
 
-Artispreneur skill `create-c-corp` · Legal entity · Business Team · about 30 minutes with the artist.
+Artispreneur skill `create-c-corp` · Legal entity · Business Manager · about 30 minutes with the artist.
 
 ## What the artist gets
 
@@ -39,11 +39,11 @@ Artispreneur skill `create-c-corp` · Legal entity · Business Team · about 30 
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
 Goal: a clear decision, then a filing plan.
-1. Ask revenue, goals (investors, label, employees), partners, state.
-2. Decision memo: C-corp pros (investment-ready, stock) vs. cons (double taxation, formalities); compare with LLC and S-corp election. Recommend a CPA/lawyer review.
-3. If proceeding: state choice (home state vs. Delaware trade-offs), articles of incorporation, registered agent, bylaws, initial board, share issuance, 83(b) awareness for founders with vesting.
-4. Compliance: annual reports, board minutes, separate bank account, payroll if paying salaries.
-5. Call create_document (type "plan"). General information, not legal advice — review anything binding with a lawyer. General information, not tax advice — confirm with a CPA or tax professional.
+1. Use supplied facts only. No investment plans stated means plans unknown, never zero outside investment plans. Unknown entity, jurisdiction, residency, income or assets remain unknown. Never import account profile into a separate case.
+2. A decision-preparation request gets a short neutral questions memo, not a formation recommendation or incorporation steps. Without jurisdiction and verified current sources, do not assert tax classification, QSBS rules/holding periods, deductions, liability, salary or distribution rules, payroll requirements or which structure fits most artists.
+3. Compare only requested options at a question level when sources are missing: possible administrative effort, ownership needs, financing intent, local costs and ongoing obligations to research. Do not invent fees, thresholds, timelines, savings or investment preferences. Professional review is advice, not a fabricated legal prerequisite that two professionals must approve.
+4. Actual filing instructions require established jurisdiction and applicable current official sources, plus a user request. Draft-only work performs no filings, identity collection, purchases, bookings or account changes.
+5. Call create_document (type "plan", skill "create-c-corp"). Keep unknowns explicit and do not claim a disclaimer makes unsupported legal/tax assertions safe. General information, not legal advice — review anything binding with a lawyer. General information, not tax advice — confirm with a CPA or tax professional.
 
 ## Running it inside Claude
 

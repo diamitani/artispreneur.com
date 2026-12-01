@@ -1,18 +1,18 @@
 {
   "name": "artispreneur-outreach-team",
-  "displayName": "Artispreneur Outreach Team",
-  "version": "1.0.0",
-  "description": "Artispreneur Outreach Team for independent musicians: Pitch emails for bookings, press and partnerships, plus submission kits and follow-up plans. Use when an artist wants the outreach team to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.",
+  "displayName": "Artispreneur Outreach Manager",
+  "version": "1.1.1",
+  "description": "Artispreneur Outreach Manager for independent musicians: Pitch emails for bookings, press and partnerships, plus submission kits and follow-up plans. Use when an artist wants the outreach manager to plan, draft or prioritize this kind of work. Drafts in the conversation only; it does not send, publish, file or pay for anything. Includes the desk as a Claude subagent and as a skill.",
   "author": {
     "name": "Artispreneur Inc.",
     "email": "pat@artispreneur.com",
     "url": "https://www.artispreneur.com"
   },
   "homepage": "https://www.artispreneur.com",
-  "repository": "https://github.com/diamitani/artispreneur.com",
+  "repository": "https://github.com/diamitani/artispreneur-claude-plugins",
   "license": "UNLICENSED",
   "keywords": [
-    "outreach team",
+    "outreach manager",
     "music agent",
     "media pitching",
     "playlist curator pitching",

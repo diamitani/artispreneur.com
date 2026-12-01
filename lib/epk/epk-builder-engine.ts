@@ -1,3 +1,4 @@
+import {ONE_SHEET_PRINT_CSS} from "./one-sheet-print";
 /**
  * EPK Builder Engine — Artispreneur (generation v3)
  *
@@ -462,6 +463,11 @@ function roleChip(r: string): string {
   return r.split("/")[0].trim();
 }
 
+/** English indefinite article for a noun phrase: "an Austin singer", "a Nashville artist". */
+export function articleFor(phrase: string): string {
+  return /^[aeiou]/i.test(phrase.trim()) ? "an" : "a";
+}
+
 export function cityShort(city: string | undefined): string | undefined {
   return city?.split(",")[0].trim() || undefined;
 }
@@ -899,7 +905,8 @@ export function generateBios(inputs: EpkSubmissionInputs, theme: { styleSummary:
   const latest = releases[0];
   const legal = inputs.legalName && inputs.legalName !== name ? inputs.legalName : undefined;
 
-  const who = `${name}${legal ? ` is the stage name of ${legal},` : " is"} ${city ? `a ${city}` : "an"} ${roles.length ? joinWords(roles) : "artist"}${genres.length ? ` working across ${joinWords(genres)}` : ""}.`;
+  const described = `${city ? `${city} ` : ""}${roles.length ? joinWords(roles) : "artist"}`;
+  const who = `${name}${legal ? ` is the stage name of ${legal},` : " is"} ${articleFor(described)} ${described}${genres.length ? ` working across ${joinWords(genres)}` : ""}.`;
   const since = inputs.yearStarted ? `${name} has been releasing music since ${inputs.yearStarted}.` : "";
   const latestLine = latest
     ? `The latest release is ${latest.type ? `the ${latest.type.toLowerCase()} ` : ""}"${latest.title}"${releaseYear(latest) ? ` (${releaseYear(latest)})` : ""}${latest.label ? ` on ${latest.label}` : ""}.`
@@ -926,8 +933,9 @@ export function generateBios(inputs: EpkSubmissionInputs, theme: { styleSummary:
     [latestLine, identityLine].filter(Boolean).join(" "),
   ].filter(Boolean).join("\n\n");
 
+  const tieBack = catalogTieBack(inputs, releases, draft || "");
   const longBio = draft
-    ? [draft, influenceLine].filter(Boolean).join("\n\n")
+    ? [draft, [tieBack, influenceLine].filter(Boolean).join(" ")].filter(Boolean).join("\n\n")
     : [standardBio, influenceLine].filter(Boolean).join("\n\n");
 
   const pressPitch = [`${name} — ${heroTagline(inputs).replace(/\.$/, "")}.`, latestLine, `Booking and press: ${inputs.emailAddress}.`].filter(Boolean).join(" ");
@@ -941,6 +949,26 @@ export function generateBios(inputs: EpkSubmissionInputs, theme: { styleSummary:
     pressBio: longBio || theme.styleSummary,
     pressPitch,
   };
+}
+
+/**
+ * Closing paragraph for the long bio, built only from catalog facts the artist supplied
+ * (release count, start year, music platforms, stated sound). It gives the bio the
+ * "thematic tie-back" ending of the reference Pat Dia EPKs without inventing anything.
+ * Returns "" when the draft already carries these facts or there is too little to say.
+ */
+export function catalogTieBack(inputs: EpkSubmissionInputs, releases: EpkRelease[], draft: string): string {
+  const platforms = PLATFORM_LINKS.filter(([key, , kind]) => kind === "music" && safeHttpsHref(inputs[key] as string | undefined)).map(([, n]) => n);
+  const year = /^\d{4}$/.test(inputs.yearStarted || "") ? inputs.yearStarted : undefined;
+  const parts: string[] = [];
+  if (releases.length >= 2 && !/\b\d+ releases\b/i.test(draft)) {
+    parts.push(`${year ? `Since ${year} the` : "The"} catalog has grown to ${releases.length} releases${platforms.length >= 2 ? `, available on ${joinWords(platforms)}` : ""}.`);
+  }
+  const theme = inputs.musicTheme?.trim().replace(/([^.!?])$/, "$1.");
+  if (theme && parts.length && !draft.toLowerCase().includes(theme.toLowerCase().replace(/\.$/, ""))) {
+    parts.push(`The approach holds across all of it: ${theme.charAt(0).toLowerCase()}${theme.slice(1)}`);
+  }
+  return parts.join(" ");
 }
 
 /* ------------------------------------------------------------------ */
@@ -1107,6 +1135,15 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
 .facts dl{display:grid;gap:18px;margin-top:18px}
 .facts dt{font-size:var(--fs-nano);letter-spacing:.2em;text-transform:uppercase;color:var(--c-muted);font-weight:600}
 .facts dd{font-size:16px;color:var(--c-paper);margin-top:2px;overflow-wrap:anywhere}
+.facts dd a{color:inherit;text-decoration-color:var(--c-accent)}
+.facts__head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.facts__mono{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--c-accent);color:var(--c-on-accent);font-weight:800;letter-spacing:.04em;font-size:15px}
+.facts--strip dl{grid-template-columns:repeat(4,minmax(0,1fr))}
+.booking__asks{list-style:none;padding:0;margin:22px auto 26px;max-width:980px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;text-align:left}
+.booking__asks li{border-top:2px solid currentColor;padding-top:8px;display:grid;gap:4px}
+.booking__asks b{font-size:var(--fs-nano);letter-spacing:.2em;text-transform:uppercase}
+.booking__asks span{font-size:13px;line-height:1.45;opacity:.85}
+@media (max-width:760px){.facts--strip dl{grid-template-columns:1fr 1fr}.booking__asks{grid-template-columns:1fr 1fr}}
 .bio .bio__pull{color:var(--c-paper);font-size:var(--fs-pull);font-weight:var(--fw-heavy);line-height:1.2;letter-spacing:-.01em;margin:var(--s4) 0 26px}
 .bio p{color:var(--c-body);margin-bottom:var(--s4);font-size:var(--fs-body)}
 .bio .kicker + p{margin-top:var(--s4)}
@@ -1163,10 +1200,10 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
  .ticker__track{animation:none;padding-left:0}
  .hero{min-height:auto;height:4.4in;padding-top:0}.hero__mark{font-size:300px}.hero .wrap{padding-bottom:36px}.hero__name{font-size:92px}.hero__name--long{font-size:64px}.hero__tag{font-size:16px}.btn-row{margin-top:var(--s4)}.btn{padding:11px 18px}
  .section{padding:26px 0}.section--tight{padding-top:4px}.stats{gap:10px;margin-top:-6px}.stat{padding:var(--s4)}.stat__label{font-size:9px;margin-top:6px}
- .facts{padding:16px}.facts dl{gap:10px;margin-top:10px}.facts dd{font-size:12.5px}
+ .facts{padding:16px}.facts dl{gap:10px;margin-top:10px}.facts dd{font-size:12.5px}.booking__asks{margin:12px auto 16px;gap:10px}.booking__asks span{font-size:10.5px}#facts{page-break-inside:avoid;break-inside:avoid}
  .bio{gap:28px}.bio p{margin-bottom:9px;line-height:1.5}.bio__img{max-width:2.6in}.bio .bio__pull{margin-bottom:var(--s3)}.chips--bio{display:none}.section__title{margin-bottom:var(--s4)}
  .page-1{page-break-after:always}.page-break{page-break-before:always;padding-top:.45in}
- .bio p,.card,.bio .bio__pull,.quote,.rider__item,.disco__row{page-break-inside:avoid}
+ .bio p,.card,.bio .bio__pull,.quote,.rider__item,.disco__row,.credits,.credit{page-break-inside:avoid;break-inside:avoid}
  .card__art{aspect-ratio:1.25}.card__art--empty{font-size:40px}.card__body{padding:var(--s3)}.disco__row{padding:var(--s2) 0;font-size:12px}
  .chip--solid{padding:5px 11px;font-size:10px}.chips{margin-top:var(--s3)}.credits{margin-top:var(--s4)}.sub{margin-top:var(--s5)}
  .tile{padding:14px}#listen,#shows,#press,#rider,#audience,#glance,#bios,#fit{page-break-inside:avoid}.booking{padding:30px 0;page-break-inside:avoid}.footer{padding:14px 0}
@@ -1174,14 +1211,14 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
 }`;
 }
 
-type SectionId = "stats" | "about" | "glance" | "bios" | "fit" | "music" | "press" | "shows" | "rider" | "social" | "listen";
+type SectionId = "stats" | "about" | "facts" | "glance" | "bios" | "fit" | "music" | "press" | "shows" | "rider" | "social" | "listen";
 
 const TEMPLATE_ORDER: Record<EpkTemplateType, SectionId[]> = {
-  kit: ["stats", "about", "music", "press", "shows", "rider", "listen"],
-  general: ["stats", "about", "music", "press", "shows", "rider", "listen"],
+  kit: ["stats", "about", "music", "press", "shows", "rider", "listen", "facts"],
+  general: ["stats", "about", "music", "press", "shows", "rider", "listen", "facts"],
   booking: ["stats", "about", "glance", "shows", "rider", "music", "press", "listen"],
   media: ["stats", "about", "bios", "press", "music", "shows", "listen"],
-  brand: ["stats", "about", "fit", "social", "music", "press", "listen"],
+  brand: ["stats", "about", "fit", "social", "music", "press", "listen", "facts"],
   one_sheeter: ["stats", "about", "music", "listen"],
 };
 
@@ -1308,7 +1345,7 @@ ${stats.map((s) => `<div class="stat"><b class="stat__value">${e(s.value)}</b><s
 </div></div></section>`;
   }
 
-  const bioText = template === "one_sheeter" ? bios.standardBio || bios.shortBio : template === "media" ? bios.standardBio || bios.longBio || bios.pressBio : bios.longBio || bios.pressBio;
+  const bioText = template === "one_sheeter" ? bios.shortBio || bios.standardBio || "" : template === "media" ? bios.longBio || bios.standardBio || bios.pressBio : bios.longBio || bios.pressBio;
   const bioParas = bioText.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   const chips = [cityShort(inputs.currentCity), ...inputs.artistType.map(roleChip), ...genres].filter((c): c is string => !!c);
   const facts: [string, string][] = [
@@ -1320,6 +1357,7 @@ ${stats.map((s) => `<div class="stat"><b class="stat__value">${e(s.value)}</b><s
     ["Label", inputs.labelName || ""],
     ["Booking", inputs.emailAddress || ""],
   ].filter((f): f is [string, string] => !!f[1]);
+  const hasFactsSection = !!bioImg && (TEMPLATE_ORDER[template] || []).includes("facts");
   const factsHtml = !bioImg && facts.length >= 3
     ? `<aside class="facts" aria-label="Fact sheet"><h2 class="kicker">Fact sheet</h2><dl>${facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join("")}</dl></aside>`
     : "";
@@ -1332,6 +1370,23 @@ ${bioParas.map((p) => `<p>${e(p)}</p>`).join("\n")}
 ${chips.length ? `<div class="chips chips--bio">${chips.map((c) => `<span class="chip">${e(c)}</span>`).join("")}</div>` : ""}
 </div>${factsHtml}</div></section>`;
   navItems.push(["about", "About"]);
+
+  // Fact sheet strip (reference EPK A): every value comes from the intake. Rendered on
+  // its own only when the kit is light enough to stay within 3 PDF pages (no press
+  // quotes, shows or rider); otherwise the booking band still carries the essentials.
+  const heavyKit = press.some((p) => p.quote) || !!inputs.shows?.length || !!(inputs.technicalRider?.trim() || inputs.performanceRider?.trim() || inputs.hospitalityRider?.trim());
+  if (hasFactsSection && !heavyKit && facts.length >= 3) {
+    const sheet: [string, string][] = [...facts.filter(([k]) => k !== "Booking")];
+    if (legal) sheet.splice(1, 0, ["Legal name", legal]);
+    if (pro) sheet.push(["P.R.O.", pro]);
+    if (inputs.managerName) sheet.push(["Management", inputs.managerName]);
+    const latestRel = releases[0];
+    if (latestRel && sheet.length < 7) sheet.push(["Latest release", `${latestRel.title}${releaseYear(latestRel) ? ` (${releaseYear(latestRel)})` : ""}`]);
+    const mono = initials(nameText).length > 1 ? initials(nameText) : nameText.slice(0, 2).toUpperCase();
+    sections.facts = `<section class="section section--tight" id="facts"><div class="wrap">
+<aside class="facts facts--strip" aria-label="Fact sheet"><div class="facts__head"><h2 class="kicker">Fact sheet</h2><span class="facts__mono" aria-hidden="true">${e(mono)}</span></div><dl>${sheet.slice(0, 7).map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join("")}${inputs.emailAddress ? `<div><dt>Booking</dt><dd>${mailto ? `<a href="${mailto}">${e(inputs.emailAddress)}</a>` : e(inputs.emailAddress)}</dd></div>` : ""}</dl></aside>
+</div></section>`;
+  }
 
   // Audience sections: built only from facts the artist supplied.
   const factGrid = (rows: EpkHighlight[]) => `<div class="credits">${rows.map((c) => `<div class="credit"><span class="credit__label">${e(c.label)}</span>${e(c.value)}</div>`).join("")}</div>`;
@@ -1394,7 +1449,7 @@ ${factGrid(rows.slice(0, 6))}
   // Music: featured cards + remaining discography + popular tracks + credits
   // Featured: the newest release, then the strongest projects (albums/EPs, then ones with cover art).
   const weight = (r: EpkRelease) => (/album|ep|mixtape/i.test(r.type || "") ? 2 : 0) + (safeHttpsHref(r.coverUrl) ? 1 : 0);
-  const featured = releases.length ? [releases[0], ...releases.slice(1)
+  const featured = template === "one_sheeter" ? releases.slice(0,1) : releases.length ? [releases[0], ...releases.slice(1)
     .map((r, i) => ({ r, i })).sort((a, b) => weight(b.r) - weight(a.r) || a.i - b.i).slice(0, 2).map((x) => x.r)] : [];
   const rest = template === "one_sheeter" ? [] : releases.filter((r) => !featured.includes(r));
   const credits: EpkHighlight[] = [{ label: "Artist", value: nameText }];
@@ -1429,7 +1484,7 @@ ${rest.map((r) => {
     }).join("\n")}
 </ul>`);
   }
-  if (inputs.popularTracks?.length) {
+  if (template !== "one_sheeter" && inputs.popularTracks?.length) {
     musicParts.push(`<h3 class="kicker sub">Popular tracks</h3>
 <div class="chips" style="margin-top:0">${inputs.popularTracks.map((t) => `<span class="chip chip--solid">${e(t)}</span>`).join("")}</div>`);
   }
@@ -1534,6 +1589,13 @@ ${tiles.join("\n")}
     ["Latest", releases[0] ? `${releases[0].title}${releaseYear(releases[0]) ? ` (${releaseYear(releases[0])})` : ""}` : ""],
   ].filter((m): m is [string, string] => !!m[1]);
   const roles = inputs.artistType.map(roleProse);
+  // How to book (reference EPK A's booking instructions), tailored to the artist's roles.
+  const bookingAsks: [string, string][] = template === "one_sheeter" || (template === "booking" && heavyKit) ? [] : [
+    ["Live shows", "Date, city, venue and capacity, set length, and the offer."],
+    ...(roles.includes("producer") ? [["Production", "The project, number of tracks, deadline and budget."] as [string, string]] : []),
+    ["Features", "The record, your timeline, and how the credit will read."],
+    ["Press & brands", "Outlet or brand, the angle, and your deadline."],
+  ];
   const bookingWork = joinWords(["shows", "features", ...(roles.includes("producer") ? ["production work"] : [])]);
 
   const order = TEMPLATE_ORDER[template] || TEMPLATE_ORDER.general;
@@ -1555,7 +1617,7 @@ ${tiles.join("\n")}
 <meta property="og:title" content="${name} — ${e(label)}">
 <meta property="og:description" content="${e(bios.tagline)}">
 <meta property="og:type" content="website">${ogImage}
-<style>${buildCss(ds.accentColor, ds.onAccentColor || "#111111")}${familyStyles(direction.family)}</style></head><body data-epk-family="${direction.family}">
+<style>${buildCss(ds.accentColor, ds.onAccentColor || "#111111")}${familyStyles(direction.family)}${template === "one_sheeter" ? ONE_SHEET_PRINT_CSS : ""}</style></head><body data-epk-template="${template}" data-epk-family="${direction.family}">
 <a class="skip" href="#main">Skip to content</a>
 <nav class="nav" id="nav" aria-label="Primary"><div class="wrap"><div class="nav__logo">${nameMarkup(nameText, "b")}</div><ul class="nav__links">${navOrder.map(([id, text]) => `<li><a href="#${id}">${text}</a></li>`).join("")}</ul></div></nav>
 
@@ -1582,6 +1644,7 @@ ${after.map((id) => sections[id] || "").join("\n")}
 <h2 class="kicker">${audience ? e(audience.kicker) : "Booking &amp; contact"}</h2>
 <p class="booking__title">${audience ? e(audience.title(nameText)) : `Book ${name}`}</p>
 <p class="booking__text">${audience ? e(audience.text(bookingWork)) : `For ${e(bookingWork)}, email with the date, city and budget.`}</p>
+${bookingAsks.length ? `<ul class="booking__asks" aria-label="What to include">${bookingAsks.map(([k, v]) => `<li><b>${e(k)}</b><span>${e(v)}</span></li>`).join("")}</ul>` : ""}
 ${mailto ? `<a class="btn btn--dark" href="${mailto}">Email ${e(inputs.emailAddress)}</a>` : ""}
 ${inputs.managerName || inputs.managerContact ? `<p class="booking__meta">Management: ${e([inputs.managerName, inputs.managerContact].filter(Boolean).join(" · "))}</p>` : ""}
 ${inputs.labelContact ? `<p class="booking__meta">Label: ${e([inputs.labelName, inputs.labelContact].filter(Boolean).join(" · "))}</p>` : ""}

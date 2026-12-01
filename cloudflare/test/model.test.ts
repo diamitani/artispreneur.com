@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ModelError, createGatewayClient } from "../src/core/model";
+import { ModelError, createGatewayClient, createVercelGatewayClient, modelClientFromEnv, modelConfigured, modelProvider } from "../src/core/model";
 
-const req = { model: "anthropic/claude-sonnet-5-5", system: "SYS", user: "USER", metadata: { agent: "a", skill: "s", run_id: "r" } };
+const req = { model: "openai/gpt-4.1-mini", system: "SYS", user: "USER", metadata: { agent: "a", skill: "s", run_id: "r" } };
 const cfg = { accountId: "acct", gatewayId: "gw", token: "tok" };
 
 test("posts to the gateway's OpenAI-compatible endpoint with auth, metadata and no caching", async () => {
@@ -42,4 +42,36 @@ test("a hung gateway times out instead of holding the request", async () => {
     })) as unknown as typeof fetch,
   });
   await assert.rejects(client(req), (e: ModelError) => e.code === "model_timeout");
+});
+
+test("Vercel AI Gateway: OpenAI-compatible endpoint with bearer auth and no Cloudflare headers", async () => {
+  let seen: { url: string; init: RequestInit } | null = null;
+  const client = createVercelGatewayClient({
+    apiKey: "vk",
+    fetchImpl: (async (url: string, init: RequestInit) => {
+      seen = { url, init };
+      return new Response(JSON.stringify({ choices: [{ message: { content: "hi" } }], usage: { prompt_tokens: 1, completion_tokens: 2 } }));
+    }) as unknown as typeof fetch,
+  });
+  assert.deepEqual(await client(req), { text: "hi", promptTokens: 1, completionTokens: 2 });
+  assert.equal(seen!.url, "https://ai-gateway.vercel.sh/v1/chat/completions");
+  const h = seen!.init.headers as Record<string, string>;
+  assert.equal(h.authorization, "Bearer vk");
+  assert.equal(h["cf-aig-authorization"], undefined);
+  assert.equal(h["cf-aig-metadata"], undefined, "no metadata leaves for a third-party gateway");
+  assert.equal(JSON.parse(String(seen!.init.body)).model, req.model);
+});
+
+test("provider selection from env: vercel needs its key, cloudflare stays the default", async () => {
+  assert.equal(modelProvider({}), "cloudflare");
+  assert.equal(modelProvider({ MODEL_PROVIDER: "Vercel" }), "vercel");
+  assert.equal(modelConfigured({ MODEL_PROVIDER: "vercel" }), false);
+  assert.equal(modelConfigured({ MODEL_PROVIDER: "vercel", AI_GATEWAY_API_KEY: "k" }), true);
+  assert.equal(modelConfigured({ MODEL_PROVIDER: "vercel", CF_AIG_TOKEN: "t", CF_ACCOUNT_ID: "a", AI_GATEWAY_ID: "g" }), false);
+  assert.equal(modelConfigured({ CF_AIG_TOKEN: "t", CF_ACCOUNT_ID: "a", AI_GATEWAY_ID: "g" }), true);
+  const urls: string[] = [];
+  const f = (async (url: string) => { urls.push(url); return new Response(JSON.stringify({ choices: [{ message: { content: "x" } }] })); }) as unknown as typeof fetch;
+  await modelClientFromEnv({ MODEL_PROVIDER: "vercel", AI_GATEWAY_API_KEY: "k", MODEL_BASE_URL: "https://gw.example/v1/" }, { fetchImpl: f })(req);
+  await modelClientFromEnv({ CF_AIG_TOKEN: "t", CF_ACCOUNT_ID: "a", AI_GATEWAY_ID: "g" }, { fetchImpl: f })(req);
+  assert.deepEqual(urls, ["https://gw.example/v1/chat/completions", "https://gateway.ai.cloudflare.com/v1/a/g/compat/chat/completions"]);
 });

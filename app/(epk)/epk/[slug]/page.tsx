@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EPK_META, EPK_SLUGS, isEpkSlug } from "@/lib/epk/public-epks";
+import { pageMetadata } from "@/lib/seo/site";
 import EpkFrame from "@/components/epk/EpkFrame";
 
 /**
@@ -17,11 +18,12 @@ export function generateStaticParams() {
 export function generateMetadata({ params }: Props): Metadata {
   if (!isEpkSlug(params.slug)) return { title: "EPK not found" };
   const meta = EPK_META[params.slug];
-  return {
+  return pageMetadata({
     title: meta.title,
     description: meta.description,
-    robots: { index: false, follow: true },
-  };
+    path: `/epk/${params.slug}`,
+    noindex: true,
+  });
 }
 
 export default function EpkPage({ params }: Props) {

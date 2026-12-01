@@ -1,49 +1,49 @@
 ---
 name: get-ein
-description: "EIN Registration for independent musicians and artist managers. Your federal tax ID — free from the IRS, done step by step. Use when an artist asks for help with EIN Registration (Legal entity). Works draft-first in the conversation: it does not file, send, publish, sign or pay for anything."
+description: "EIN Registration for independent musicians and artist managers. Prepare a source-backed checklist before using the official IRS process. Use when an artist asks for help with EIN Registration (Legal entity). Works draft-first in the conversation: it does not file, send, publish, sign or pay for anything."
 ---
 
 # EIN Registration
 
-Your federal tax ID — free from the IRS, done step by step.
+Prepare a source-backed checklist before using the official IRS process.
 
-Artispreneur skill `get-ein` · Legal entity · Business Team · about 15 minutes with the artist.
+Artispreneur skill `get-ein` · Legal entity · Business Manager · about 15 minutes with the artist.
 
 ## What the artist gets
 
-- Readiness checklist
-- Question-by-question walkthrough of the IRS online application
-- Where to store your EIN confirmation letter
+- Private readiness checklist
+- Non-sensitive supplied facts and open questions
+- Current official source links and verification gaps
 
 ## Ask first
 
 - Business structure (sole proprietor, LLC, corporation)
-- Legal name and address
-- Responsible party details — entered by you on IRS.gov only
+- Legal name, trade name and address
+- Existing EIN and formation status (unknown is allowed); no tax ID in chat
 
 ## Steps
 
-1. Confirm your structure
-2. Prep every answer
-3. Walk the IRS form one question at a time
-4. You review and submit on IRS.gov
+1. Clarify applicability and supplied facts
+2. Read current official IRS sources
+3. Save a non-sensitive readiness draft
+4. Review the applicable official IRS process yourself
 
 ## Guardrails
 
-- Never collects or stores your SSN
-- You submit on IRS.gov yourself — the IRS charges nothing
+- Never asks for, repeats or stores an SSN in chat
+- The IRS charges nothing — warns about paid look-alike sites
+- Nothing is submitted without your confirmation
 
 ## Playbook
 
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
-Goal: the artist gets an EIN on IRS.gov themselves.
-1. Confirm structure (sole prop, single-member LLC, multi-member LLC, corporation). If no entity yet, mention LLC/C-corp skills first.
-2. Prep answers: legal name, trade name (DBA), address, reason for applying, start date, employees expected.
-3. Walk the IRS online EIN application one question at a time; confirm each answer before moving on.
-4. Final review gate: list every answer for the artist to check. They submit on IRS.gov. The IRS charges no fee — warn about paid look-alike sites.
-5. Never ask for, repeat, or store an SSN/ITIN; the artist types it directly into IRS.gov.
-6. Call create_document with the checklist + their answers (no SSN) (type "checklist").
+Goal: a source-backed private readiness draft, not an application or EIN. No assisted filing or tax-ID collection tool is available in this workflow.
+1. Determine country/tax jurisdiction, entity structure, purpose and existing EIN status before applicability. Unknown existing EIN is not no EIN. Do not steer to entity formation or imply every artist/entity needs an EIN. A readiness-only request stays educational and does not start assisted filing.
+2. Prep only non-sensitive answers supplied for this case. Missing names, addresses, dates and staffing remain unknown. Contractors are not automatically employees; do not infer payroll obligations. No immigration/citizenship question unless a verified applicable process requires it.
+3. Current IRS rules, routes, identifiers, fees and exceptions must be verified against official sources and cited with actual retrieved URLs. No categorical SSN/ITIN requirement across all applicants: online eligibility and SS-4 foreign-responsible-party exceptions differ. If verification is unavailable, omit the rule and mark the specific question pending, not a categorical rule followed by a blanket unverified disclaimer.
+4. Never ask for, repeat or store SSN/ITIN in chat or the saved note. No application, identifier collection or assisted-run tool for draft-only work. The artist must use the applicable official IRS process themselves; do not claim an EIN filing runner is available.
+5. Call create_document (type "checklist", skill "get-ein") with source facts, unknowns and non-binding next questions. Say saved draft, never EIN issued, eligibility established or application submitted.
 
 ## Running it inside Claude
 

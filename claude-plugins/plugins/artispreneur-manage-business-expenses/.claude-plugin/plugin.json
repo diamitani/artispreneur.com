@@ -1,7 +1,7 @@
 {
   "name": "artispreneur-manage-business-expenses",
   "displayName": "Artispreneur Expense Manager",
-  "version": "1.0.0",
+  "version": "1.1.1",
   "description": "Expense Manager for independent musicians: Know where every dollar goes — and keep the receipts that save you taxes. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
   "author": {
     "name": "Artispreneur Inc.",
@@ -9,7 +9,7 @@
     "url": "https://www.artispreneur.com"
   },
   "homepage": "https://www.artispreneur.com",
-  "repository": "https://github.com/diamitani/artispreneur.com",
+  "repository": "https://github.com/diamitani/artispreneur-claude-plugins",
   "license": "UNLICENSED",
   "keywords": [
     "expenses",
@@ -17,7 +17,7 @@
     "receipts",
     "expense manager",
     "finance",
-    "business team",
+    "business manager",
     "music business",
     "independent artists",
     "musicians",

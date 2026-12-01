@@ -92,9 +92,10 @@ export const IA_SECTIONS: IaSection[] = [
     href: "/app/shop/directory",
     purpose: "Industry contacts to pitch, plus free resources every artist can use.",
     // Longest prefix wins, so this beats "/app/shop" for directory pages.
-    owns: ["/app/shop/directory"],
+    owns: ["/app/shop/directory", "/app/stagecraft"],
     links: [
       { href: "/app/shop/directory", label: "Industry contacts", description: "Venues, press, radio, curators and more" },
+      { href: "/app/stagecraft", label: "Stagecraft", description: "Book venues, or list your own and take bookings" },
       { href: "/app/shop/directory/resources", label: "Free resources", description: "Verified free tools and services for artists" },
       { href: "/app/workspace?tab=contacts", label: "My contacts (CRM)", description: "Everyone you're pitching, with stages and follow-ups" },
       { href: "/app/workspace?tab=submissions", label: "Submissions", description: "Where you've pitched and what came back" },
@@ -108,7 +109,7 @@ export const IA_SECTIONS: IaSection[] = [
     purpose: PRODUCT_AREAS.shop.tagline,
     owns: ["/app/shop", "/app/marketplace", "/app/agent-services", "/learn"],
     links: [
-      { href: "/app/shop", label: "Tools", description: "Run a tool, get a finished deliverable" },
+      { href: "/app/shop", label: "Playbooks", description: "Run a playbook, get a finished deliverable" },
       { href: "/app/shop/services", label: "Services", description: "Book human experts" },
     ],
   },
@@ -121,8 +122,9 @@ export const IA_SECTIONS: IaSection[] = [
     owns: ["/app/agents", "/app/desks", "/app/rostr"],
     links: [
       { href: "/app/agents", label: "All agents", description: "Artie and your seven-agent team" },
-      { href: "/app/rostr", label: "Artist tools", description: "Autonomous Agent OS & POP 11-Artifact Engine" },
+      { href: "/app/rostr", label: "Artist tools", description: "Run playbooks with your agent team" },
       { href: "/app", label: "Ask Artie", description: "Chat with your main agent" },
+      { href: "/app/threads", label: "Threads", description: "Every saved agent chat, one tap back in" },
       { href: "/app/desks", label: "Your AI team", description: "Manager, Publicist, Booking Agent and more" },
     ],
   },

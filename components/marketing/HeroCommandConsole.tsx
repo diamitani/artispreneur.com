@@ -164,7 +164,7 @@ export function HeroCommandConsole({
                 onChange={(e) => setFocus(e.target.value)}
                 className="h-8 shrink-0 rounded-full border border-line bg-white px-3 text-xs font-medium text-ink-soft focus:border-brand focus:outline-none"
               >
-                <option value="all">All {skillCount} skills</option>
+                <option value="all">All {skillCount} playbooks</option>
                 <option value="epk">EPK &amp; Booking</option>
                 <option value="catalog">Splits &amp; Catalog</option>
                 <option value="legal">Formation &amp; PRO</option>
@@ -329,7 +329,7 @@ export function HeroCommandConsole({
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div className="rounded-xl border border-line bg-muted/40 p-4">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-faint">
-                      Available skills
+                      Available playbooks
                     </p>
                     <p className="mt-1.5 font-display text-3xl font-bold text-ink">{skillCount}</p>
                     <p className="mt-1 text-xs text-success font-medium">Tools for your workspace</p>

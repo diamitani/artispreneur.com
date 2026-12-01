@@ -41,8 +41,12 @@ const ORIGIN = "https://www.artispreneur.com";
 const SANDBOX_DOMAIN = "https://web-sandbox.oaiusercontent.com";
 const PUBLIC_NAMES = ["get_pricing", "check_release_readiness", "list_desks", "list_skills", "get_skill", "get_desk_prompt", "plan_release", "find_skills", "get_epk_outline", "royalty_projection_calculator"];
 const ACCOUNT_NAMES = ["whoami", "search_directory", "list_contacts", "add_contact", "list_catalog", "list_deliverables"];
+const VERIFY_NAMES = ["verify_isrc_release", "validate_release_pack"];
+const EXECUTOR_NAMES = ["save_deliverable", "upsert_catalog_track", "build_epk", "queue_action_draft", "list_royalty_destinations", "plan_royalty_registration", "list_royalty_runs"];
 const RENDER_NAMES = ["render_release_checklist", "render_epk_outline"];
-const ALL_18 = [...PUBLIC_NAMES, ...ACCOUNT_NAMES, ...RENDER_NAMES];
+const ALL_TOOLS = [...PUBLIC_NAMES, ...VERIFY_NAMES, ...ACCOUNT_NAMES, ...EXECUTOR_NAMES, ...RENDER_NAMES];
+const WRITE_NAMES = new Set(["add_contact", "save_deliverable", "upsert_catalog_track", "build_epk", "queue_action_draft", "plan_royalty_registration"]);
+const ROYALTY_NAMES = new Set(["list_royalty_destinations", "plan_royalty_registration", "list_royalty_runs"]);
 
 let nextId = 1;
 let callCount = 0;
@@ -58,12 +62,13 @@ async function call(method: string, params?: unknown, headers: Record<string, st
   return { status: res.status, headers: res.headers, body: (await res.json()) as any };
 }
 
-test("unified tools/list returns exactly 18 tools with per-tool auth, explicit annotations and output schemas", async () => {
+test("unified tools/list returns exactly 27 tools with per-tool auth, explicit annotations and output schemas", async () => {
   const { status, body } = await call("tools/list");
   assert.equal(status, 200);
   const listed = body.result.tools as ToolDef[];
-  assert.deepEqual(listed.map((t) => t.name), ALL_18);
-  assert.deepEqual((UNIFIED_TOOLS as unknown as ToolDef[]).map((t) => t.name), ALL_18);
+  assert.equal(ALL_TOOLS.length, 27);
+  assert.deepEqual(listed.map((t) => t.name), ALL_TOOLS);
+  assert.deepEqual((UNIFIED_TOOLS as unknown as ToolDef[]).map((t) => t.name), ALL_TOOLS);
   assert.deepEqual(listed, UNIFIED_TOOLS as unknown as ToolDef[]);
   const byName = new Map(listed.map((t) => [t.name, t]));
   for (const t of listed) {
@@ -73,14 +78,15 @@ test("unified tools/list returns exactly 18 tools with per-tool auth, explicit a
     assert.equal(t.annotations?.title, t.title, `${t.name}: annotations.title`);
     assert.ok(t.outputSchema, `${t.name}: outputSchema`);
     assert.equal(t.inputSchema?.additionalProperties, false, `${t.name}: strict input`);
-    assert.equal(t.annotations?.readOnlyHint, t.name !== "add_contact", `${t.name}: only add_contact is a write`);
+    assert.equal(t.annotations?.readOnlyHint, !WRITE_NAMES.has(t.name), `${t.name}: only the signed-in account writes are writes`);
+    if (WRITE_NAMES.has(t.name)) assert.equal(t.annotations?.destructiveHint, false, `${t.name}: no write is destructive`);
   }
-  for (const name of [...PUBLIC_NAMES, ...RENDER_NAMES]) {
+  for (const name of [...PUBLIC_NAMES, ...VERIFY_NAMES, ...RENDER_NAMES]) {
     const tool = byName.get(name);
     assert.ok(tool, name);
     assert.deepEqual(tool.securitySchemes, [{ type: "noauth" }], name);
   }
-  for (const name of ACCOUNT_NAMES) {
+  for (const name of [...ACCOUNT_NAMES, ...EXECUTOR_NAMES]) {
     const tool = byName.get(name);
     assert.ok(tool, name);
     assert.deepEqual(tool.securitySchemes, [{ type: "oauth2", scopes: ["openid", "email", "profile"] }], name);
@@ -102,6 +108,13 @@ test("unauthenticated and invalid-bearer account calls return the OAuth challeng
     ["add_contact", { name: "Probe Person" }],
     ["list_catalog", {}],
     ["list_deliverables", {}],
+    ["save_deliverable", { type: "doc", title: "Probe", body: "Probe" }],
+    ["upsert_catalog_track", { title: "Probe" }],
+    ["build_epk", { artistName: "Probe", genreMain: "Pop", emailAddress: "probe@example.com" }],
+    ["queue_action_draft", { to: "probe@example.com", subject: "s", body: "b", summary: "probe" }],
+    ["list_royalty_destinations", {}],
+    ["plan_royalty_registration", { destination: "bmi", purpose: "writer_registration" }],
+    ["list_royalty_runs", {}],
   ];
   const states: [string, Record<string, string>][] = [
     ["anonymous", {}],
@@ -333,6 +346,10 @@ test("no tool promises sends, charges, publishes, PRO/MLC/SoundExchange submissi
   for (const t of UNIFIED_TOOLS as unknown as ToolDef[]) {
     assert.doesNotMatch(t.name, /^(send|publish|charge|submit|sign|register)_/, t.name);
     for (const pattern of promisePatterns) assert.doesNotMatch(t.description, pattern, `${t.name}: ${pattern}`);
+    // Registry names appear only in the royalties tools, which exist to
+    // explain where to register; they still make no submission promise
+    // (the promise patterns above apply to every tool).
+    if (ROYALTY_NAMES.has(t.name)) continue;
     assert.ok(!t.description.includes("SoundExchange"), t.name);
     assert.doesNotMatch(t.description, /\b(PRO|MLC)\b/, t.name);
   }
@@ -354,4 +371,15 @@ test("prompts and unknown-tool errors still work through the unified handler", a
   assert.equal(missing.body.error.code, -32602);
   const unknown = await call("tools/call", { name: "nope_nope", arguments: {} });
   assert.equal(unknown.body.error.code, -32602);
+});
+
+test("anonymous validate_release_pack runs through the unified handler; executor calls never reach the database anonymously", async () => {
+  const pack = { release: { title: "Single", primary_artist: "Pat Dia", primary_genre: "Hip-Hop", release_date: "2027-03-05" }, tracks: [{ title: "One", isrc: "USRC17607839", writers: ["Pat"], publishing_splits: [{ name: "Pat", share: 90 }] }], as_of: "2027-01-01" };
+  const { status, body } = await call("tools/call", { name: "validate_release_pack", arguments: pack });
+  assert.equal(status, 200);
+  assert.equal(body.result.isError, false);
+  assert.equal(body.result.structuredContent.status, "needs_fixes");
+  assert.ok(body.result.structuredContent.checklist.some((l: string) => l.includes("90%")));
+  const bad = await call("tools/call", { name: "verify_isrc_release", arguments: { isrc: "x", unexpected: true } });
+  assert.equal(bad.body.result.isError, true, "strict arguments, no network call");
 });

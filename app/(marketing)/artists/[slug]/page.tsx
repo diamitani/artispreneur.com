@@ -4,7 +4,7 @@ import { getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { getArtistBySlug, userOwnsSlug } from "@/lib/artist-listings";
 import { isEpkSlug } from "@/lib/epk/public-epks";
 import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
-import { absoluteUrl, SITE_URL } from "@/lib/seo/site";
+import { DEFAULT_OG_IMAGE, absoluteUrl, SITE_URL } from "@/lib/seo/site";
 import ArtistProfilePage from "@/components/profile/ArtistProfilePage";
 import {
   buildProfileView,
@@ -58,13 +58,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url,
-      ...(view.imageUrl ? { images: [{ url: view.imageUrl, alt: view.name }] } : {}),
+      images: view.imageUrl ? [{ url: view.imageUrl, alt: view.name }] : [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      ...(view.imageUrl ? { images: [view.imageUrl] } : {}),
+      images: [view.imageUrl || DEFAULT_OG_IMAGE.url],
     },
   };
 }

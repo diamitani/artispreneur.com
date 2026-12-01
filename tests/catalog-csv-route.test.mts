@@ -6,6 +6,9 @@ mock.module('../lib/rostr/workspaces.ts',{namedExports:{loadUserWorkspaces:async
 const {POST}=await import('../app/api/catalog/import-csv/route.ts');
 const req=(b:any)=>new Request('https://example.com/api/catalog/import-csv',{method:'POST',body:JSON.stringify(b)});
 const csv='title,isrc,duration,artist,status\nQA actual source,USAAA2600001,180,QA Artist,unreleased';
+// Model a successful owner-scoped legacy workspace read, not a guard bypass.
+const originalFrom=sb.from.bind(sb);
+sb.from=((table:string)=>table==="project_workspaces"?{select:()=>({eq:()=>({maybeSingle:async()=>({data:null,error:null})})})}:originalFrom(table)) as typeof sb.from;
 test('preview no writes, reviewed commit real rows, subsequent preview matched no duplicate, owner scoped',async()=>{
  const p=await(await POST(req({csv}))).json();assert.equal(p.counts.create,1);assert.equal(saved.size,0);
  assert.equal((await POST(req({csv,mode:'commit',digest:p.digest,reviewed:false}))).status,409);

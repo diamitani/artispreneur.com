@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import StatCard from "@/components/dashboard/StatCard";
-import { loadProjects } from "@/lib/agent/projects";
+import { fetchProjects } from "@/lib/agent/projects";
 import { flattenThreads } from "@/lib/dashboard/thread-groups";
 import {
   MusicNotes,
@@ -32,26 +32,33 @@ export default function OverviewClient({ catalogCount }: OverviewClientProps) {
   const [projectCount, setProjectCount] = useState<number | null>(null);
 
   useEffect(() => {
-    try {
-      const projects = loadProjects();
-      const chats = projects.reduce((n, p) => n + p.threads.length, 0);
-      setChatCount(chats);
-      setProjectCount(projects.length);
-      const mostRecent = flattenThreads(projects)[0];
-      setLastThread(
-        mostRecent
-          ? {
-              threadId: mostRecent.thread.id,
-              title: mostRecent.thread.title,
-              projectName: mostRecent.project.name,
-            }
-          : null,
-      );
-    } catch {
-      setChatCount(0);
-      setProjectCount(0);
-      setLastThread(null);
-    }
+    let cancelled = false;
+    fetchProjects()
+      .then((projects) => {
+        if (cancelled) return;
+        const chats = projects.reduce((n, p) => n + p.threads.length, 0);
+        setChatCount(chats);
+        setProjectCount(projects.length);
+        const mostRecent = flattenThreads(projects)[0];
+        setLastThread(
+          mostRecent
+            ? {
+                threadId: mostRecent.thread.id,
+                title: mostRecent.thread.title,
+                projectName: mostRecent.project.name,
+              }
+            : null,
+        );
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setChatCount(0);
+        setProjectCount(0);
+        setLastThread(null);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (

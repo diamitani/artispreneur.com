@@ -3,7 +3,7 @@ import { z } from "zod";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { decideAction, getOwnedAction, isMissingTable, type AgentActionRow } from "@/lib/integrations/server";
-import { previewArgs } from "@/lib/integrations/actions";
+import { previewArgs, approvalBinding } from "@/lib/integrations/actions";
 
 /**
  * /api/agent/actions/[id] — one outward action the agent proposed.
@@ -28,7 +28,7 @@ function publicView(row: AgentActionRow) {
     summary: row.summary,
     app: row.toolkit_slug,
     action: row.tool_slug,
-    arguments: previewArgs(row.arguments),
+    arguments: [{ key: "selected account", value: approvalBinding(row.arguments)?.accountId ?? "Unbound older request. Cancel and recreate." }, ...previewArgs(row.arguments)],
     error: row.error,
     result_preview:
       row.status === "done" && row.result != null

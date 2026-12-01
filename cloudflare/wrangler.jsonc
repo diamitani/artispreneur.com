@@ -20,13 +20,19 @@
   },
   "analytics_engine_datasets": [{ "binding": "AGENT_EVENTS", "dataset": "artispreneur_agent_events" }],
 
-  // Non-secret config. CF_ACCOUNT_ID must be set before deploy (see DEPLOY.md).
+  // Non-secret config. CF_ACCOUNT_ID is the Cloudflare account id (not a secret).
   "vars": {
-    "CF_ACCOUNT_ID": "",
+    "CF_ACCOUNT_ID": "516839e28e1779a49ceafe5d62baf36b",
     "AI_GATEWAY_ID": "artispreneur-agents",
-    "DEFAULT_MODEL": "anthropic/claude-sonnet-5-5"
+    // Model gateway: "vercel" (Vercel AI Gateway, secret AI_GATEWAY_API_KEY) or
+    // "cloudflare" (Cloudflare AI Gateway AI_GATEWAY_ID, secret CF_AIG_TOKEN).
+    "MODEL_PROVIDER": "vercel",
+    "MODEL_BASE_URL": "https://ai-gateway.vercel.sh/v1",
+    // Vercel AI Gateway free tier: OpenAI/Google models work; Anthropic needs credits or an Anthropic BYOK key on the team.
+    "DEFAULT_MODEL": "openai/gpt-4.1-mini"
   }
   // Secrets, set with `wrangler secret put` (never committed):
-  //   CF_AIG_TOKEN          AI Gateway auth token
+  //   AI_GATEWAY_API_KEY    Vercel AI Gateway API key (MODEL_PROVIDER=vercel)
+  //   CF_AIG_TOKEN          Cloudflare AI Gateway auth token (MODEL_PROVIDER=cloudflare)
   //   AGENTS_TICKET_SECRET  HMAC secret shared with the Artispreneur app
 }

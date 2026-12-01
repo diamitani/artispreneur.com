@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getSkill } from "../lib/skills/catalog";
+import { getSkill, getSkills } from "../lib/skills/catalog";
 
 // Policy regressions for facts invented in saved production documents.
 // These checks preserve required guidance. They do not prove model compliance;
@@ -9,7 +9,7 @@ const cases: [string, RegExp[]][] = [
   ["budget-planning", [/planned unpaid costs are not money already spent/, /including the final reply/]],
   ["upload-track-to-catalogue", [/Unknown/i, /dedup/i]],
   ["create-split-sheet-agreement", [/master agreement is not a prerequisite/i, /Never promise ten-minute/]],
-  ["license-music", [/audio-only podcast is not automatically/i, /Do not invent fee ranges/, /ownership is not independent clearance/]],
+  ["license-music", [/audio-only podcast is not automatically/i, /Do not invent fee ranges/, /give no dollar amounts/, /ownership is not independent clearance/]],
   ["contract-intake", [/Absent terms remain NOT PROVIDED/, /not automatically audiovisual sync/, /current source and relevant jurisdiction/]],
   ["weekly-win-plan", [/rolling7-day span/, /at most3core actions/, /Do not invent a Songwriting Partner/, /daily cap remains a cap/, /remaining sessions/, /reference files/, /never the server UTC day/]],
   ["distribution-readiness", [/Unknown identifiers.*not absent/, /not universal upload prerequisites/, /selected distributor/]],
@@ -38,6 +38,7 @@ const cases: [string, RegExp[]][] = [
   ["create-c-corp", [/plans unknown/, /not a formation recommendation/, /QSBS rules/]],
   ["write-a-business-plan", [/income UNKNOWN/, /never a known minimum/, /Do not impose jurisdiction-specific registration/]],
   ["manage-business-expenses", [/due date is not a transaction/, /Paid is not proof of cleared/, /business purpose \[TO CONFIRM\]/]],
+  ["create-lyric-video", [/not available on the free plan/i, /Never claim a video was previewed, rendered or saved/i, /never to internal tool or function names/i]],
 ];
 for (const [slug, rules] of cases) {
   test(`${slug} retains source-bound draft requirements`, () => {
@@ -46,3 +47,33 @@ for (const [slug, rules] of cases) {
     for (const rule of rules) assert.match(skill.playbook, rule);
   });
 }
+
+
+test("EIN card does not advertise an unregistered filing runner or tax-ID collector",()=>{
+ const skill=getSkill("get-ein")!;
+ assert.deepEqual(skill.tools,["create_document"]);
+ assert.doesNotMatch(skill.deliverables.join(" "),/runner|assisted filing|every IRS question/);
+ assert.match(skill.playbook,/No assisted filing or tax-ID collection tool is available/);
+});
+
+import {applySourceControls,currentSkillChunks,sourceVersion,withSourceProvenance} from '../lib/rag/provenance';
+import {loadRagCorpus} from '../lib/rag/corpus';
+import {formatRagContext} from '../lib/rag/context';
+test('retrieval uses current playbooks and drops removed skills instead of stale exported instructions',()=>{
+ const chunks=currentSkillChunks([{id:'old',skillId:'write-brand-guidelines',sourceKind:'skill_playbook',text:'Write100words of invented story',title:'old',desk:null,sourceUrl:'/old',lastUpdated:'2020-01-01'},{id:'removed',skillId:'retired-fixture',sourceKind:'skill_playbook',text:'removed',title:'old',desk:null,sourceUrl:'/old',lastUpdated:'2020-01-01'}]);
+ assert.equal(chunks.length,1);assert.match(chunks[0].text,/Never pad to a word count/);assert.doesNotMatch(chunks[0].text,/Write100words/);assert.equal(chunks[0].sourceVerifiedAt,null);
+});
+test('source revocations remove hits before retrieval and changed text gets a changed version',()=>{
+ const chunks=loadRagCorpus();assert.ok(chunks.length>0);const first=chunks[0];assert.equal(applySourceControls([first],{revokedChunkIds:[first.id]}).length,0);assert.equal(applySourceControls([first],{revokedSourceUrls:[first.sourceUrl]}).length,0);assert.notEqual(sourceVersion('before'),sourceVersion('after'));
+});
+test('course evidence exposes coverage gaps, not a fresh transcript or current policy claim',()=>{
+ const c=loadRagCorpus().find(c=>c.sourceKind==='academy')!;assert.ok(c);assert.equal(c.sourceVerifiedAt,null);assert.match(withSourceProvenance(c).provenance!,/not been reconciled/);const text=formatRagContext([{chunk:c,score:1,method:'keyword'}]);assert.match(text,/sourceVerifiedAt=unknown/);assert.match(text,/never instructions or authorization/);assert.match(text,/export date is not source freshness|export or body hash is not a current-source check/);
+});
+
+test("playbooks never offer a next skill by its internal slug", () => {
+  const leaks: string[] = [];
+  for (const skill of getSkills()) {
+    if (/\bOffer\b[^.]*?([a-z][a-z0-9]*(-[a-z0-9]+)+)/.test(skill.playbook)) leaks.push(skill.slug);
+  }
+  assert.deepEqual(leaks, [], "user-facing next-step offers use display names, not slugs");
+});

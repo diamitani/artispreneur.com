@@ -12,12 +12,14 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS } from "@/lib/products";
 import { formatPrice } from "@/components/billing/format";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Solutions · Independent Artists & Enterprise Labels",
   description:
     "How independent artists, producers, managers, and record labels run their music business on Artispreneur.",
-};
+  path: "/solutions",
+});
 
 const INDIE_SOLUTIONS = [
   {

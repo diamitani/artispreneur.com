@@ -7,7 +7,7 @@ description: "PR Campaign for independent musicians and artist managers. A 5-ema
 
 A 5-email press sequence built around one real, newsworthy hook.
 
-Artispreneur skill `pr-campaign` · Outreach · Press Team · about 25 minutes with the artist.
+Artispreneur skill `pr-campaign` · Outreach · Publicist · about 25 minutes with the artist.
 
 ## What the artist gets
 

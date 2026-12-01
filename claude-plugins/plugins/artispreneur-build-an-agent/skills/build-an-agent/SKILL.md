@@ -7,7 +7,7 @@ description: "Build an Agent for independent musicians and artist managers. Desi
 
 Design a project sub-agent: mission, scope, skills, guardrails and starter prompts.
 
-Artispreneur skill `build-an-agent` · Meta · Home Base · about 10 minutes with the artist.
+Artispreneur skill `build-an-agent` · Meta · Manager · about 10 minutes with the artist.
 
 ## What the artist gets
 

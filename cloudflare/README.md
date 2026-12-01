@@ -1,11 +1,11 @@
 # Artispreneur agents on Cloudflare
 
-All 57 Artispreneur agents, restructured into one format and served by one Cloudflare Worker.
-Nothing here is live yet: no traffic has been moved, nothing is deployed (see `DEPLOY.md`).
+All 58 Artispreneur agents, restructured into one format and served by one Cloudflare Worker.
+Not deployed yet; the app-side switch-over is in place behind a flag that is off by default (see `DEPLOY.md`).
 
 | What | Where |
 |---|---|
-| The 57 agents | `agents/<slug>/` (index: [AGENT_INDEX.md](AGENT_INDEX.md)) |
+| The 58 agents | `agents/<slug>/` (index: [AGENT_INDEX.md](AGENT_INDEX.md)) |
 | Package format, every field | [FORMAT.md](FORMAT.md) |
 | Copyable skeleton | `agent-template/` (`npm run agent:new`) |
 | Worker runtime | `src/` (`src/core` is pure TypeScript, tested in Node; `src/agent.ts` is the thin Durable Object shell) |
@@ -38,7 +38,7 @@ Not built (so labeled, not faked):
 - **Sub-agents are checklists inside one prompt**, not parallel model calls. The old multi-stage pipelines and label-team handoffs are kept as `specified-not-executed` specs.
 - **No knowledge-base retrieval** (`retrieval: none`). Catalogued only.
 - **No agent-to-agent routing.** A person carries handoffs.
-- The Next.js app is **not** wired to this Worker yet.
+- The Next.js app calls this Worker only behind `CF_AGENTS_WORKER_ENABLED` (Rostr execute route, `artist-bio` first; see DEPLOY.md). Off by default.
 
 Known limits to expect in real use: the fact checker is strict, so a draft that states a *computed* number (a budget total, a split) will be flagged `verification_failed` even when the arithmetic is right. That is the intended fail-closed behavior; relaxing it means extending `lib/rostr/verification.ts`, not routing around it.
 
@@ -46,10 +46,10 @@ Known limits to expect in real use: the fact checker is strict, so a draft that 
 
 ```bash
 npm install
-npm run verify          # registry fresh + all 57 agents valid + typecheck + tests + offline evals
+npm run verify          # registry fresh + all 58 agents valid + typecheck + tests + offline evals
 npm run smoke           # end-to-end on the real Workers runtime (workerd) with a mock AI Gateway
 npm run deploy:dry-run  # bundle check; deploys nothing
-npm run evals:live      # real model; needs CF_ACCOUNT_ID, AI_GATEWAY_ID, CF_AIG_TOKEN
+npm run evals:live      # real model; needs MODEL_PROVIDER=vercel + AI_GATEWAY_API_KEY (or the Cloudflare gateway vars)
 npm run agents:build    # after editing any agents/<slug>/ folder: regenerates src/registry.generated.ts and AGENT_INDEX.md
 npm run agent:new -- my-agent "My Agent"
 ```
