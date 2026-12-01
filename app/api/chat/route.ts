@@ -590,7 +590,7 @@ export async function POST(req: NextRequest) {
   const skillSlugs: string[] = Array.isArray(body.skillSlugs)
     ? body.skillSlugs.filter((s): s is string => typeof s === "string").map((s) => s.trim().slice(0, 80)).filter(Boolean).slice(0, 3)
     : [];
-  for (const slug of [...new Set([...skillSlugs, ...(skillSlug ? [skillSlug] : [])])]) {
+  for (const slug of Array.from(new Set([...skillSlugs, ...(skillSlug ? [skillSlug] : [])]))) {
     system += buildActiveSkillFocus(slug);
   }
 
