@@ -60,8 +60,10 @@ export default function SkillPicker({ selected, onChange, specialist, onSpeciali
     return () => window.removeEventListener("resize", place);
   }, [open]);
 
+  // Load on first open, and also when a specialist arrives via deep link so
+  // the chip shows the name ("Publicist"), not the kind ("press").
   useEffect(() => {
-    if (!open || skills) return;
+    if ((!open && !specialist) || skills) return;
     let live = true;
     fetch("/api/skills/list")
       .then((r) => (r.ok ? r.json() : null))
@@ -74,7 +76,7 @@ export default function SkillPicker({ selected, onChange, specialist, onSpeciali
     return () => {
       live = false;
     };
-  }, [open, skills]);
+  }, [open, skills, specialist]);
 
   useEffect(() => {
     if (!open) return;
