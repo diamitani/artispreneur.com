@@ -30,7 +30,7 @@ export default function EpksPage() {
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             Yours could be next.
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-[color:var(--hv-muted)] sm:text-base">
+          <p className="mx-auto mt-3 max-w-xl text-sm text-[color:var(--hv-ink-soft)] sm:text-base">
             The agent researches you online, drafts the bio and discography,
             lays out your photos and press, and hands you a press kit like
             these.
