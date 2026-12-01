@@ -25,6 +25,7 @@ import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
 import { SkillIconTile } from "@/components/skills/SkillIcon";
 import { SectionIntro, HeroFan } from "@/components/marketing/home/visuals";
+import EpkExamples from "@/components/marketing/EpkExamples";
 import { pageMetadata } from "@/lib/seo/site";
 import "@/components/marketing/home/home.css";
 
@@ -234,6 +235,19 @@ export default function MarketingHome() {
             </Link>
             .
           </p>
+        </div>
+      </section>
+
+      {/* 3b. Example EPKs */}
+      <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <SectionIntro
+            chip="Examples"
+            title="Real artists."
+            accent="Real press kits."
+            body="Meriwether, Luh Kel and Pat Dia. Photo galleries, discography with release dates, social stats and booking contact. Tap any card to read the full EPK."
+          />
+          <EpkExamples />
         </div>
       </section>
 
