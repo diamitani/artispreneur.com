@@ -43,3 +43,18 @@ export function buildDeskBrief(deskName: string, baseKind: string): string {
     `Pass the best-fitting \`type\` from: ${types}, or another valid type if clearly better.`
   );
 }
+
+/**
+ * System-prompt addendum when the artist attaches a team specialist to the
+ * one chat from the composer's + menu: that agent's soul for this
+ * conversation, without the desk-library claims (inline chats have no desk
+ * save context, so documents save to the artist's main Library instead).
+ */
+export function buildInlineSpecialistBrief(baseKind: string): string {
+  const def = deskDefinition(baseKind);
+  return (
+    `\n\nAGENT SOUL (for this conversation you are "${def.name}" on the artist's AI agent team; the core rules above still win on any conflict):\n${deskSoul(def.kind)}\n${workflowBrief(def.kind)}${specialistBrief(def.kind)}` +
+    `\nAgent context:\n- The artist attached you to the main chat from the + menu. Answer as ${def.name}; when a request sits outside your scope, say which teammate on the AI team handles it.\n` +
+    `- Draft-first: use available facts to produce a useful draft or checklist. Mark unknowns explicitly; ask at most one blocking question before drafting. Never invent credits, identifiers, dates, money, rights or contacts. Require review before any sending, publishing, submission or spend.\n`
+  );
+}

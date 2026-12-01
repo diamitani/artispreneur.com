@@ -141,11 +141,15 @@ function Stat({ label, value }: { label: string; value: number }) {
 function DeskCard({ desk, index }: { desk: DeskSummary; index: number }) {
   const accent = deskAccent(desk.base_kind);
   const pct = desk.item_count ? Math.round((desk.final_count / desk.item_count) * 100) : 0;
+  const name = agentDisplayName(desk.name, desk.kind);
   return (
+    <div
+      style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}
+      className="animate-message-in group relative flex min-h-[188px] flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-ap transition hover:-translate-y-0.5 hover:border-transparent hover:shadow-[0_18px_40px_-18px_rgb(13_13_18/0.35)]"
+    >
     <Link
       href={`/app/desks/${desk.id}`}
-      style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}
-      className="animate-message-in group relative flex min-h-[188px] flex-col overflow-hidden rounded-2xl border border-line bg-card p-5 shadow-ap transition hover:-translate-y-0.5 hover:border-transparent hover:shadow-[0_18px_40px_-18px_rgb(13_13_18/0.35)]"
+      className="flex flex-1 flex-col p-5 pb-1"
     >
       <span
         className="absolute inset-x-0 top-0 h-1 opacity-0 transition group-hover:opacity-100"
@@ -156,7 +160,7 @@ function DeskCard({ desk, index }: { desk: DeskSummary; index: number }) {
         <DeskTile kind={desk.kind} baseKind={desk.base_kind} />
         <span className="text-[11px] text-ink-faint">{timeAgo(desk.updated_at)}</span>
       </div>
-      <h3 className="mt-4 font-display text-lg font-bold text-ink">{agentDisplayName(desk.name, desk.kind)}</h3>
+      <h3 className="mt-4 font-display text-lg font-bold text-ink">{name}</h3>
       <p className="mt-1 line-clamp-2 text-sm text-ink-soft">
         {desk.tagline ?? DESKS[desk.base_kind as DeskKind]?.tagline}
       </p>
@@ -177,6 +181,13 @@ function DeskCard({ desk, index }: { desk: DeskSummary; index: number }) {
         </div>
       </div>
     </Link>
+    <Link
+      href={`/app?specialist=${encodeURIComponent(desk.base_kind)}`}
+      className="mx-5 mb-4 mt-2 inline-flex items-center gap-1.5 self-start rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-ink-soft transition hover:border-brand hover:text-brand"
+    >
+      <ChatsCircle className="h-3.5 w-3.5" aria-hidden /> Chat as {name}
+    </Link>
+    </div>
   );
 }
 

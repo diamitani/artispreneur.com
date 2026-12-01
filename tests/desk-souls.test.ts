@@ -81,3 +81,13 @@ test("chat has one stable host across mobile and desktop instead of remounting i
  assert.match(workspace,/aria-label="Agent chat"/);
  assert.match(workspace,/wide \? "w-\[440px\] shrink-0 border-l border-line" : "flex-1"/);
 });
+
+test("inline specialist brief frames any agent's soul for the one chat", async () => {
+  const { buildInlineSpecialistBrief } = await import("../lib/desks/soul");
+  for (const kind of DESK_KINDS) {
+    const brief = buildInlineSpecialistBrief(kind);
+    assert.ok(brief.includes("AGENT SOUL"), `${kind} brief layers the soul`);
+    assert.ok(brief.includes(DESKS[kind].name), `${kind} brief names ${DESKS[kind].name}`);
+    assert.ok(brief.includes("the + menu"), `${kind} brief notes the inline attach`);
+  }
+});

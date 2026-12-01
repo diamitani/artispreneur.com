@@ -76,6 +76,19 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
     skillRef.current = slugs;
     setAttachedSkills(slugs);
   }, []);
+  // Team specialist attached from the + menu (or ?specialist=<kind>); sent as deskKind.
+  const [attachedSpecialist, setAttachedSpecialist] = useState<string | null>(null);
+  const specialistRef = useRef<string | null>(null);
+  const updateAttachedSpecialist = useCallback((kind: string | null) => {
+    specialistRef.current = kind;
+    setAttachedSpecialist(kind);
+  }, []);
+  // Deep link: /app?specialist=<kind> opens the one chat as that specialist.
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search).get("specialist");
+    if (sp) updateAttachedSpecialist(sp.slice(0, 40));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [modelOptions, setModelOptions] = useState<{ id: string; label: string; available: boolean }[]>([{ id: "auto", label: "Auto (recommended)", available: true }]);
   const [modelNote, setModelNote] = useState("Loading model options...");
   const [creditLabel, setCreditLabel] = useState("Loading credits...");
@@ -192,7 +205,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   const adapter = useMemo(
     () =>
       createArtispreneurAdapter({
-        extraBody: () => ({ modelId: modelRef.current, ...(skillRef.current.length ? { skillSlugs: skillRef.current } : {}), ...(deskRef.current ? { deskId: deskRef.current, conversationId: convRef.current } : {}) }),
+        extraBody: () => ({ modelId: modelRef.current, ...(skillRef.current.length ? { skillSlugs: skillRef.current } : {}), ...(specialistRef.current ? { deskKind: specialistRef.current } : {}), ...(deskRef.current ? { deskId: deskRef.current, conversationId: convRef.current } : {}) }),
         onResponse: (res) => {
           // The message was accepted: attached skills belong to it now, so clear the composer chips.
           if (res.ok) updateAttachedSkills([]);
@@ -418,7 +431,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
             initialMessages={session.initialMessages}
             seed={session.seed}
             className="h-full"
-            threadOptions={{ emptySubtitle: "Ask about your next release, booking, EPK or artist business. Start with what you know. No profile setup is required to ask a question.", composerNote: <UsageMeter usage={usage} />, composerAddons: <SkillPicker selected={attachedSkills} onChange={updateAttachedSkills} /> }}
+            threadOptions={{ emptySubtitle: "Ask about your next release, booking, EPK or artist business. Start with what you know. No profile setup is required to ask a question.", composerNote: <UsageMeter usage={usage} />, composerAddons: <SkillPicker selected={attachedSkills} onChange={updateAttachedSkills} specialist={attachedSpecialist} onSpecialistChange={updateAttachedSpecialist} /> }}
           />
         )}
       </div>
