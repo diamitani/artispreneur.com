@@ -3,8 +3,10 @@
 import type { FeedbackAdapter } from "@assistant-ui/react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Briefcase, CaretDown, Check, ClockCounterClockwise, Compass, FolderOpen, GearSix, House, PencilSimple, Plus, Robot, Storefront, Trash, X } from "@phosphor-icons/react";
+import { CaretDown, Check, ClockCounterClockwise, FolderOpen, PencilSimple, Plus, Trash, X } from "@phosphor-icons/react";
 import { BrandLockup } from "@/components/ui/primitives";
+import { IA_SECTIONS } from "@/lib/ia";
+import { SECTION_ICONS } from "@/components/shell/nav-icons";
 import AgentChat from "./AgentChat";
 import SavedConversationDrafts, { type SavedConversationDraft } from "./SavedConversationDrafts";
 import UsageMeter from "./UsageMeter";
@@ -42,14 +44,7 @@ function setUrlChat(id: string | null) {
 }
 
 /** The workspace's page links, mirrored in the chat sidebar so chat is never a dead end. */
-const CHAT_PAGE_LINKS = [
-  { href: "/app/home", label: "Home", icon: House },
-  { href: "/app/vault", label: "The Artist Vault", icon: Briefcase },
-  { href: "/app/shop/directory", label: "Directory", icon: Compass },
-  { href: "/app/shop", label: "The Artist Shop", icon: Storefront },
-  { href: "/app/desks", label: "Your AI team", icon: Robot },
-  { href: "/app/settings", label: "Settings", icon: GearSix },
-] as const;
+const CHAT_PAGE_LINKS = IA_SECTIONS.map((s) => ({ href: s.href, label: s.label, icon: SECTION_ICONS[s.id] }));
 
 /**
  * Ask Artie: the chat plus its saved history. Chats save to the artist's

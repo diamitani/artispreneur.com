@@ -1,27 +1,40 @@
 /**
- * Information Architecture v3 — "Vault + Shop" model (2026-10-06).
+ * Information Architecture v4 — nine core sections (2026-12-01).
  *
  * Single source of truth for signed-in navigation. The app shell, the
- * command palette, and docs all read this file, so the menu, search, and
- * site map can never drift apart.
+ * command palette, the Ask Artie chat sidebar and docs all read this file,
+ * so the menu, search, and site map can never drift apart.
  *
- *   Home              what to do next, career progress, recent outputs
- *   The Artist Vault  everything the artist OWNS: record, catalog, contracts,
- *                     files, outputs, EPKs, projects (was Record + Library)
- *   Directory         the industry contact graph (venues, press, radio, curators)
- *                     plus free artist resources. Its own door since 2026-10-07.
- *   The Artist Shop   everything the artist can GET DONE: skills, services
- *                     (was Marketplace)
- *   Agents            Artie (the main agent) and the specialist teams
+ * Patrick's rule: the core areas are top-level doors, never tucked inside
+ * another section. Each one opens its own pages (sub-links / tabs).
  *
- * Old routes are NOT removed. Each section claims the legacy routes it now
- * owns (`owns`), so deep links keep working and the right tab lights up.
+ *   Home         what to do next, projects in flight
+ *   Agent        Artie (the main agent) and the specialist team
+ *   Profile      who the artist is: profile facts and EPKs
+ *   Catalog      songs, audio, imports and snapshots
+ *   Vault        everything the artist OWNS: contracts, files, outputs
+ *   Directory    the industry contact graph plus free artist resources
+ *   Artist Shop  everything the artist can GET DONE: playbooks, services
+ *   Academy      courses and learning progress
+ *   Settings     account, keys, memory and connected tools
+ *
+ * Old routes are NOT removed. Each section claims the routes it owns
+ * (`owns`), so deep links keep working and the right item lights up.
  * /app/record and /app/marketplace redirect (next.config.mjs).
  * Client-safe: no server imports.
  */
 import { PRODUCT_AREAS } from "./brand";
 
-export type SectionId = "home" | "vault" | "directory" | "shop" | "agents";
+export type SectionId =
+  | "home"
+  | "agents"
+  | "profile"
+  | "catalog"
+  | "vault"
+  | "directory"
+  | "shop"
+  | "academy"
+  | "settings";
 
 export interface IaLink {
   href: string;
@@ -49,40 +62,68 @@ export const IA_SECTIONS: IaSection[] = [
     label: "Home",
     shortLabel: "Home",
     href: "/app/home",
-    purpose: "Your next moves, career progress and latest work.",
-    owns: ["/app/home", "/app/overview"],
+    purpose: "Your next moves, career progress and projects in flight.",
+    owns: ["/app/home", "/app/overview", "/app/projects"],
     links: [
       { href: "/app/home", label: "Today", description: "Next actions and progress" },
-      { href: "/academy/dashboard", label: "Learning", description: "Academy progress and lessons" },
+      { href: "/app/projects", label: "Projects", description: "Plans, tasks and roadmaps" },
+    ],
+  },
+  {
+    id: "agents",
+    label: "Agent",
+    shortLabel: "Agent",
+    href: "/app/agents",
+    purpose: "Artie and your AI agent team: the specialists that do the work.",
+    owns: ["/app/agents", "/app/desks", "/app/rostr", "/app/threads"],
+    links: [
+      { href: "/app/agents", label: "All agents", description: "Artie and your seven-agent team" },
+      { href: "/app", label: "Ask Artie", description: "Chat with your main agent" },
+      { href: "/app/desks", label: "Your AI team", description: "Manager, Publicist, Booking Agent and more" },
+      { href: "/app/rostr", label: "Artist tools", description: "Run playbooks with your agent team" },
+      { href: "/app/threads", label: "Threads", description: "Every saved agent chat, one tap back in" },
+    ],
+  },
+  {
+    id: "profile",
+    label: "Profile",
+    shortLabel: "Profile",
+    href: "/app/profile",
+    purpose: "Who you are as an artist: the facts agents use, and your press kits.",
+    owns: ["/app/profile", "/app/record", "/intake", "/app/epk"],
+    links: [
+      { href: "/app/profile", label: "Artist profile", description: "The facts and source files your agents use" },
+      { href: "/app/epk", label: "EPKs", description: "Press kits with readiness scores" },
+    ],
+  },
+  {
+    id: "catalog",
+    label: "Catalog",
+    shortLabel: "Catalog",
+    href: "/app/catalog",
+    purpose: "Your songs: masters, ISRCs, splits, audio and imports.",
+    owns: ["/app/catalog", "/app/onboarding"],
+    links: [
+      { href: "/app/catalog", label: "Catalog", description: "Your saved recording records" },
+      { href: "/app/catalog/upload", label: "Audio upload", description: "Add a master audio file" },
+      { href: "/app/catalog/links", label: "Streaming link", description: "Preview and review public track metadata" },
+      { href: "/app/catalog/import", label: "CSV import", description: "Match a distributor export before saving" },
+      { href: "/app/onboarding/website", label: "Website & social", description: "Review public source candidates" },
+      { href: "/app/catalog/snapshots", label: "Saved snapshots", description: "Dated documents, not a second catalog" },
     ],
   },
   {
     id: "vault",
-    label: PRODUCT_AREAS.vault.name,
+    label: PRODUCT_AREAS.vault.short,
     shortLabel: PRODUCT_AREAS.vault.short,
     href: "/app/vault",
     purpose: PRODUCT_AREAS.vault.tagline,
-    owns: [
-      "/app/vault",
-      "/app/record",
-      "/app/profile",
-      "/app/workspace",
-      "/app/catalog",
-      "/app/connections",
-      "/intake",
-      "/app/library",
-      "/app/epk",
-      "/app/projects",
-    ],
+    owns: ["/app/vault", "/app/workspace", "/app/library", "/app/files", "/app/contracts"],
     links: [
       { href: "/app/vault", label: "Overview", description: "Your Vault at a glance" },
       { href: "/app/vault/contracts", label: "Contracts", description: "Private agreements, pre-filled from your record" },
-      { href: "/app/catalog", label: "Catalog", description: "Masters, ISRCs, splits and audio" },
-      { href: "/app/workspace?tab=record", label: "Files & profile", description: "Private files and facts agents use" },
+      { href: "/app/files", label: "Files", description: "Masters, stems, artwork, EPK assets and split sheets" },
       { href: "/app/library", label: "Outputs", description: "Docs, bios, pitches, plans and more" },
-      { href: "/app/epk", label: "EPKs", description: "Press kits with readiness scores" },
-      { href: "/app/projects", label: "Projects", description: "Plans, tasks and roadmaps" },
-      { href: "/app/connections", label: "Add your tools", description: "Apps and MCP servers your team can use" },
     ],
   },
   {
@@ -103,38 +144,43 @@ export const IA_SECTIONS: IaSection[] = [
   },
   {
     id: "shop",
-    label: PRODUCT_AREAS.shop.name,
+    label: "Artist Shop",
     shortLabel: PRODUCT_AREAS.shop.short,
     href: "/app/shop",
     purpose: PRODUCT_AREAS.shop.tagline,
-    owns: ["/app/shop", "/app/marketplace", "/app/agent-services", "/learn"],
+    owns: ["/app/shop", "/app/marketplace", "/app/agent-services"],
     links: [
       { href: "/app/shop", label: "Playbooks", description: "Run a playbook, get a finished deliverable" },
       { href: "/app/shop/services", label: "Services", description: "Book human experts" },
     ],
   },
   {
-    id: "agents",
-    label: "Agents",
-    shortLabel: "Agents",
-    href: "/app/agents",
-    purpose: "Artie and your AI agent team: the specialists that do the work.",
-    owns: ["/app/agents", "/app/desks", "/app/rostr"],
+    id: "academy",
+    label: "Academy",
+    shortLabel: "Academy",
+    href: "/academy/dashboard",
+    purpose: "Courses and lessons that explain how the industry actually works.",
+    owns: ["/academy", "/learn"],
     links: [
-      { href: "/app/agents", label: "All agents", description: "Artie and your seven-agent team" },
-      { href: "/app/rostr", label: "Artist tools", description: "Run playbooks with your agent team" },
-      { href: "/app", label: "Ask Artie", description: "Chat with your main agent" },
-      { href: "/app/threads", label: "Threads", description: "Every saved agent chat, one tap back in" },
-      { href: "/app/desks", label: "Your AI team", description: "Manager, Publicist, Booking Agent and more" },
+      { href: "/academy/dashboard", label: "My learning", description: "Your progress, streak and certificates" },
+      { href: "/academy", label: "Courses", description: "Browse every course and lesson" },
+    ],
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    shortLabel: "Settings",
+    href: "/app/settings",
+    purpose: "Account, plan, billing, AI keys and connected tools.",
+    owns: ["/app/settings", "/app/connections"],
+    links: [
+      { href: "/app/settings", label: "Account & preferences", description: "Account, plan and billing" },
+      { href: "/app/settings/keys", label: "AI keys", description: "Manage your own AI keys" },
+      { href: "/app/settings/memory", label: "Artist memory", description: "Review facts Artie remembers" },
+      { href: "/app/connections", label: "Connected tools", description: "Apps and MCP servers your team can use" },
     ],
   },
 ];
-
-export const SETTINGS_LINK: IaLink = {
-  href: "/app/settings",
-  label: "Settings",
-  description: "Account, plan and billing",
-};
 
 /** Which primary section owns a path. `/app` itself is the Artie chat → Agents. */
 export function sectionForPath(path: string): SectionId | null {
