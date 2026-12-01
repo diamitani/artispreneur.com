@@ -2,6 +2,15 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-12-01 - Fix: skill picker menu no longer hidden under the page header
+
+**What changed**
+- The + menu in chat painted its top skills under the page's model bar, so
+  they could not be clicked. The menu now opens on top of the page and
+  sizes itself to the space above the composer.
+
+**PR**: #273 (a2291f4f).
+
 ## 2026-12-01 - Chat + menu: attach skills to a message
 
 **What changed**
