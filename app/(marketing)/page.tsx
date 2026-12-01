@@ -1,4 +1,3 @@
-import { TryArtie } from "@/components/marketing/TryArtie";
 import type { CSSProperties } from "react";
 import { DM_Sans } from "next/font/google";
 import Link from "next/link";
@@ -145,7 +144,7 @@ export default function MarketingHome() {
                 Start your artist journey <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/#try-artie"
+                href="/#hero-artie-input"
                 className="inline-flex h-12 items-center gap-2 rounded-full border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] px-7 text-sm font-semibold text-[color:var(--hv-ink)] transition-colors hover:border-[color:var(--hv-ink)]"
               >
                 Chat with Artie now
@@ -161,10 +160,6 @@ export default function MarketingHome() {
             <HeroCommandConsole skillCount={skillCount} directoryLabel={DIRECTORY_TOTAL_LABEL} />
           </div>
         </div>
-      </section>
-
-      <section id="try-artie" aria-label="Try Artie now" className="scroll-mt-28 px-4 pb-16 sm:px-6">
-        <div className="mx-auto max-w-3xl"><TryArtie /></div>
       </section>
 
       {/* 2. Trust strip / marquee */}
