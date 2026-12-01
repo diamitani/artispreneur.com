@@ -88,7 +88,14 @@ photo or accent gradient, name, genre kicker, one-sentence tagline, "Listen to t
 music" + "Book [Artist]") → stats (2–4 verifiable facts or omit) → bio (photo + headline
 + paragraphs + chips) → featured releases (newest + strongest projects, 3-up) →
 discography → popular tracks → credits → press (real quotes) → shows → rider →
-listen & follow tiles → booking band (what to include: date, city, budget) → footer.
+listen & follow tiles → fact sheet with monogram (light kits; inline beside the bio
+when there is no artist photo) → booking band ("Book [Artist]", one-line instruction,
+what-to-include row: live shows / production / features / press & brands, email) → footer.
+
+Quality floor: the Pat Dia reference EPKs (`agents/references/epk/examples/pat-dia-bar/`).
+Match or beat them: real cover art on featured cards, stats derived from the catalog,
+a 3–4 paragraph factual bio ending in a catalog tie-back, 3 Letter pages with no
+half-empty last page.
 
 Missing sections are omitted, never padded. Leave HTML comments:
 `<!-- PRESS QUOTES: add when available -->`, `<!-- SHOWS: add when available -->`.

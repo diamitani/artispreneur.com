@@ -33,7 +33,7 @@ const gateway = createServer((req, res) => {
 });
 
 const devVars = join(CF_ROOT, ".dev.vars");
-writeFileSync(devVars, `CF_AIG_TOKEN=mock-token\nAGENTS_TICKET_SECRET=${SECRET}\nCF_ACCOUNT_ID=acct123\nAI_GATEWAY_BASE_URL=http://127.0.0.1:${GATEWAY_PORT}\n`);
+writeFileSync(devVars, `MODEL_PROVIDER=cloudflare\nCF_AIG_TOKEN=mock-token\nAGENTS_TICKET_SECRET=${SECRET}\nCF_ACCOUNT_ID=acct123\nAI_GATEWAY_BASE_URL=http://127.0.0.1:${GATEWAY_PORT}\n`);
 
 let failures = 0;
 const check = (name: string, ok: boolean, detail = "") => { console.log(`${ok ? "✓" : "✗"} ${name}${ok ? "" : ` ${detail}`}`); if (!ok) failures++; };

@@ -279,7 +279,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
         </div>
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <span className="text-sm font-semibold text-ink">Chats</span>
-          {history.status === "ready" ? <span className="text-xs text-ink-faint">{chats.length} saved</span> : null}
+          {history.status === "ready" ? <span className="text-xs text-ink-faint">{chats.length} saved chats</span> : null}
         </div>
         <div className="space-y-2 border-b border-line p-3">
           <button
@@ -344,7 +344,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
           </span>
           {history.status === "ready" ? (
             <>
-              <span className="shrink-0 text-xs text-ink-faint">{chats.length} saved</span>
+              <span className="shrink-0 text-xs text-ink-faint">{chats.length} saved chats</span>
               <CaretDown className={cn("h-3.5 w-3.5 shrink-0 text-ink-faint transition", menuOpen && "rotate-180")} aria-hidden />
             </>
           ) : history.status === "unsaved" ? (

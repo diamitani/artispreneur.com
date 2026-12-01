@@ -14,6 +14,7 @@ import { createEmitter, consoleSink } from "./core/observability";
 import { hashArtistId, verifyTicket, type TicketScope } from "./core/ticket";
 import type { EngineResult, RunRequest } from "./core/types";
 import { getAgent, listAgents } from "./registry";
+import { modelConfigured, modelProvider } from "./core/model";
 
 export { ArtispreneurAgent };
 
@@ -40,7 +41,7 @@ export default {
     const path = url.pathname.replace(/\/+$/, "") || "/";
 
     if (request.method === "GET" && path === "/healthz") {
-      return json({ ok: true, agents: listAgents().length, configured: Boolean(env.AGENTS_TICKET_SECRET && env.CF_AIG_TOKEN) });
+      return json({ ok: true, agents: listAgents().length, configured: Boolean(env.AGENTS_TICKET_SECRET) && modelConfigured(env), model_provider: modelProvider(env) });
     }
     if (request.method === "GET" && path === "/v1/agents") {
       return json({
@@ -61,7 +62,7 @@ export default {
       return fail(status, reason, message, traceId);
     };
     if (!agent) return rejected(404, "unknown_agent", `Unknown agent "${slug}".`);
-    if (!env.AGENTS_TICKET_SECRET || !env.CF_AIG_TOKEN || !env.CF_ACCOUNT_ID) {
+    if (!env.AGENTS_TICKET_SECRET || !modelConfigured(env)) {
       return rejected(503, "service_unconfigured", "Agent backend is not configured.");
     }
 

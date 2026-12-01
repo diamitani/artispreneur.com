@@ -8,13 +8,14 @@
     "dev": "npm run studio:web && wrangler dev",
     "deploy:preview": "npm run studio:web && wrangler versions upload",
     "build:check": "npm run studio:check && npm run studio:web && wrangler deploy --dry-run --outdir .wrangler/dist",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p web/tsconfig.json",
+    "typecheck": "npm run types && tsc --noEmit && tsc --noEmit -p web/tsconfig.json",
     "test": "tsx --test test/*.test.ts",
     "evals": "tsx evals/run.ts",
     "studio:build": "tsx scripts/build-studio-agents.ts",
     "studio:check": "tsx scripts/build-studio-agents.ts --check",
     "studio:web": "vite build --config web/vite.config.ts",
-    "studio:web:dev": "vite --config web/vite.config.ts"
+    "studio:web:dev": "vite --config web/vite.config.ts",
+    "types": "wrangler types --strict-vars false --env-file wrangler-types.env"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.108",
@@ -44,6 +45,6 @@
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "vite": "^8.3.6",
-    "wrangler": "^4.158.0"
+    "wrangler": "^4.169.1"
   }
 }

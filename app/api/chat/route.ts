@@ -7,7 +7,7 @@ import { restrictedGemini, RESTRICTED_GEMINI_SYSTEM } from "@/lib/ai/byok-consen
 import { createArtistMemoryTools } from "./memory-tools";
 import { loadArtistMemory, formatArtistMemory } from "@/lib/agent/artist-memory";
 import { createResearchTools } from "./research-tools";
-import { finalAnswerStep, completedSingleDocumentSkill } from "@/lib/agent/final-step";
+import { finalAnswerStep, completedSingleDocumentSkill, pendingSingleDocumentSkill } from "@/lib/agent/final-step";
 import { buildUserMcpTools, userMcpToolsEnabled } from "@/lib/mcp-client/tools";
 import { createRoyaltiesPlanTool, ROYALTIES_PLAN_TOOL_NAME } from "./royalties-tool";
 import { randomUUID } from "node:crypto";
@@ -19,6 +19,7 @@ import { userModel, userModelId, paidModel, providerError } from "@/lib/ai/provi
 import { streamText, stepCountIs, createUIMessageStreamResponse, createUIMessageStream } from "ai";
 import { EMPTY_REPLY_NOTICE, withEmptyReplyNotice } from "@/lib/agent/empty-reply";
 import { stripUnexecutedToolSyntax, withToolSyntaxGuard } from "@/lib/agent/tool-syntax-guard";
+import { plainHeadings, withPlainHeadings } from "@/lib/agent/reply-style";
 import {
   DIRECTORY_TOOL_NAME,
   DOCUMENT_TOOL_NAME,
@@ -88,6 +89,8 @@ import {
 import { backgroundToolSet } from "./background-tools";
 import { reservePaidAi, settlePaidAi } from "@/lib/ai/paid-budget";
 import { gatewayCostUsd, settleRunCredits } from "@/lib/credits/server";
+import { compAccountFor, compModelId, resolveCompModelId } from "@/lib/comp";
+import { trackCompTurn } from "@/lib/comp-server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { noAiResponse } from "@/lib/credits/no-ai";
 import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
@@ -351,12 +354,14 @@ export async function POST(req: NextRequest) {
           await refundAnonTrial(anonId);
         },
       });
-      return trialResult.toUIMessageStreamResponse({
-        sendReasoning: true,
-        onError: (error) => {
-          console.error("anon trial stream error", error);
-          return "The free trial model hit an error. Try again in a moment.";
-        },
+      return createUIMessageStreamResponse({
+        stream: trialResult.toUIMessageStream({
+          sendReasoning: true,
+          onError: (error) => {
+            console.error("anon trial stream error", error);
+            return "The free trial model hit an error. Try again in a moment.";
+          },
+        }).pipeThrough(withPlainHeadings()),
       });
     } catch {
       await refundAnonTrial(anonId);
@@ -383,7 +388,10 @@ export async function POST(req: NextRequest) {
   let selectedModel: string | null;
   try { selectedModel = selectedChatModel(body.modelId); }
   catch { return NextResponse.json({ error: "Unknown model. Choose a model from the picker." }, { status: 400 }); }
-  if (selectedModel && (hasOwnKey || !creditsEnabled() || !process.env.AI_GATEWAY_API_KEY || !configuredChatModels().some((model) => model.id === selectedModel))) {
+  // Comped accounts (first-customer grant) may pick any configured model even
+  // while credit chat is off platform-wide; the pick settles against the grant.
+  const compAccount = compAccountFor(user.email);
+  if (selectedModel && (hasOwnKey || (!creditsEnabled() && !compAccount) || !process.env.AI_GATEWAY_API_KEY || !configuredChatModels().some((model) => model.id === selectedModel))) {
     return NextResponse.json({ error: hasOwnKey ? "Your own AI key is active. Use Auto to keep using it; no credit model was called." : "This model is not enabled for credit chat yet. Use Auto; no paid model was called.", code: "MODEL_UNAVAILABLE" }, { status: 409 });
   }
 
@@ -418,6 +426,9 @@ export async function POST(req: NextRequest) {
     credential || byokSecret || isFreeTier
       ? { allowed: true, storeError: false, needsKey: false }
       : await reservePaidAi(user.id, CHAT_RESERVE_TOKENS, {});
+  // Comped accounts (first-customer grant): paid gateway on a low-cost model,
+  // real per-turn cost tracked against the grant with automatic owner alerts.
+  const comp = credential || byokSecret || isFreeTier ? undefined : compAccount;
   const settle = async (actual: number) => {
     if (credential || byokSecret || isFreeTier || settled) return;
     settled = true;
@@ -428,6 +439,10 @@ export async function POST(req: NextRequest) {
       return;
     }
     await settlePaidAi(user.id, CHAT_RESERVE_TOKENS, actual, budget.reservationId).catch(() => {});
+    if (comp && generationIds.length) {
+      const cost = await gatewayCostUsd(generationIds);
+      if (cost) await trackCompTurn(createServiceClient(), user, modelIdForBilling, cost);
+    }
   };
   let modelIdForBilling = agentModelId();
   if (!budget.allowed) {
@@ -669,7 +684,7 @@ export async function POST(req: NextRequest) {
     routedModel = freeRoute.model;
     modelId = freeRoute.modelId;
   } else {
-    modelId = selectedModel ?? agentModelId();
+    modelId = comp ? (resolveCompModelId(comp, selectedModel) ?? compModelId()) : (selectedModel ?? agentModelId());
     routedModel = paidModel(modelId);
   }
   // Vision routing (paid gateway only): an image or scanned PDF on this turn
@@ -879,7 +894,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       persistPartial: async (text) => {
         if (!desk?.conversationId || replyPersisted) return;
         replyPersisted = true;
-        await recordAssistantTurn(desk.sb, user.id, desk.conversationId, stripUnexecutedToolSyntax(text) || EMPTY_REPLY_NOTICE).catch((e) =>
+        await recordAssistantTurn(desk.sb, user.id, desk.conversationId, plainHeadings(stripUnexecutedToolSyntax(text)) || EMPTY_REPLY_NOTICE).catch((e) =>
           console.error("[api/chat] save partial reply:", e instanceof Error ? e.message : e),
         );
       },
@@ -905,6 +920,10 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
 The requested single-document skill has a real saved item receipt. Reply briefly using that result. State actual limitations; do not claim facts or actions the saved output does not support. Do not repeat the document.`}
         : finalAnswerStep(stepNumber, runLimits.maxSteps)
         ? { toolChoice: "none" as const, system: `${system}\nThis is the final step. Answer the artist using the tool results already available. State any missing results honestly. Do not claim an action succeeded without a successful tool result.` }
+        // A selected single-document skill must reach its create_document call;
+        // free models can otherwise stop after use_skill with no visible output.
+        : isFreeTier && pendingSingleDocumentSkill(steps, modelTurns.messages.some((m) => m.role === "assistant"))
+        ? { toolChoice: { type: "tool" as const, toolName: DOCUMENT_TOOL_NAME }, system: `${system}\nThe artist has answered your questions. Call create_document now with the complete, compact, text-only draft for the selected skill. Preserve supplied facts exactly; mark missing facts unknown and optional choices proposed. Never write the document out as chat text.` }
         : {},
       onLanguageModelCallEnd: ({ providerMetadata }) => {
         modelCalls++;
@@ -928,9 +947,9 @@ The requested single-document skill has a real saved item receipt. Reply briefly
       onEnd: async ({ usage, steps, finishReason }) => {
         streamBudget.cancel();
         const answered = (steps ?? []).some((st) => Boolean(st.text?.trim()) || (st.toolCalls?.length ?? 0) > 0);
-        const strippedReply = stripUnexecutedToolSyntax(
+        const strippedReply = plainHeadings(stripUnexecutedToolSyntax(
           (steps ?? []).map((st) => st.text?.trim()).filter(Boolean).join("\n\n"),
-        );
+        ));
         const hasReplyText = Boolean(strippedReply);
         if (!hasReplyText && freeRoute) invalidateFreePoolRoute(freeRoute.modelId);
         console.log(JSON.stringify({ event: "chat_output_state", answered, hasReplyText, finishReason, outputTokens: safeTokens(usage?.outputTokens) }));
@@ -999,7 +1018,7 @@ The requested single-document skill has a real saved item receipt. Reply briefly
       if (!streamBudget.fired()) void refundMessage();
       // A terminal error after text streamed loses the partial reply on reload.
       // Keep it, best effort, the same way the budget watchdog does.
-      const partial = stripUnexecutedToolSyntax(streamBudget.partialText());
+      const partial = plainHeadings(stripUnexecutedToolSyntax(streamBudget.partialText()));
       if (!streamBudget.fired() && partial && desk?.conversationId && !replyPersisted) {
         replyPersisted = true;
         void recordAssistantTurn(desk.sb, user.id, desk.conversationId, partial).catch((e) =>
@@ -1007,7 +1026,7 @@ The requested single-document skill has a real saved item receipt. Reply briefly
         );
       }
       return onOwnKey ? providerError(error).message : freeRoute ? "The free model could not answer just now. Your message was not counted, try again in a moment." : "AI request failed. Try again later.";
-    } }).pipeThrough(withToolSyntaxGuard()).pipeThrough(withEmptyReplyNotice()) });
+    } }).pipeThrough(withToolSyntaxGuard()).pipeThrough(withPlainHeadings()).pipeThrough(withEmptyReplyNotice()) });
   } catch (err) {
     const safe = onOwnKey ? providerError(err) : { status: 502, message: "AI request failed. Try again later." };
     const message = safe.message;
