@@ -1,21 +1,23 @@
 # Deploying the agents Worker
 
-Production deploys wait for Patrick's explicit word (AGENTS.md). Nothing below has been run.
+Deployed 2026-11-30 with Patrick's approval: Worker `artispreneur-agents` at https://artispreneur-agents.patrick-diamitani.workers.dev (58 agents, Vercel AI Gateway). Redeploys still wait for Patrick's word (AGENTS.md).
 CI only bundles (`deploy:dry-run`) and smoke-tests locally; it never deploys.
 
 ## One-time Cloudflare setup (dashboard, about 10 minutes)
 
 1. **Account ID**: done. `vars.CF_ACCOUNT_ID` in `wrangler.jsonc` is set to the account id (not a secret).
-2. **AI Gateway**: AI → AI Gateway → Create gateway named `artispreneur-agents` (or change `vars.AI_GATEWAY_ID`). Turn on **Authenticated Gateway** and create a token.
-3. **Provider key**: in the gateway, store your Anthropic key (BYOK) so the Worker never holds it. Confirm `DEFAULT_MODEL` (`anthropic/claude-sonnet-5-5`) is a model that key can use.
-4. **Analytics Engine**: nothing to create; the dataset `artispreneur_agent_events` is created on first write. Workers Logs and traces are already enabled in `wrangler.jsonc` (`observability`).
+2. **Model gateway**: the Worker calls models through **Vercel AI Gateway** (`MODEL_PROVIDER=vercel`, `MODEL_BASE_URL=https://ai-gateway.vercel.sh/v1`), the same gateway and BYOK credentials the site uses. Done: a dedicated Vercel AI Gateway key ("artispreneur-agents Cloudflare Worker", expires 2027-11-30) is the Worker secret `AI_GATEWAY_API_KEY`.
+   - `DEFAULT_MODEL` is `openai/gpt-4.1-mini`. On Vercel's free tier, OpenAI and Google models work; Anthropic models (`anthropic/claude-sonnet-5.5`, `-4.5`, `haiku-4.5`) answer 403 "Free tier users do not have access to this model" until the team adds AI Gateway credits or an Anthropic BYOK credential in Vercel. Model ids are Vercel's (`https://ai-gateway.vercel.sh/v1/models`).
+   - Fallback: `MODEL_PROVIDER=cloudflare` uses Cloudflare AI Gateway `artispreneur-agents` (created, authentication on) with the secret `CF_AIG_TOKEN` (set). It needs a provider key stored in that gateway or Cloudflare credits.
+3. **Analytics Engine**: enabled on the account; the dataset `artispreneur_agent_events` is created on first write. Workers Logs and traces are already enabled in `wrangler.jsonc` (`observability`).
 
 ## Secrets (never committed)
 
 ```bash
 cd cloudflare
-npx wrangler secret put CF_AIG_TOKEN            # the AI Gateway token from step 2
+npx wrangler secret put AI_GATEWAY_API_KEY      # Vercel AI Gateway API key (MODEL_PROVIDER=vercel)
 npx wrangler secret put AGENTS_TICKET_SECRET    # generate: openssl rand -base64 48
+npx wrangler secret put CF_AIG_TOKEN            # optional: only for MODEL_PROVIDER=cloudflare
 ```
 
 Put the same `AGENTS_TICKET_SECRET` in the Next app's environment (Vercel) so it can mint tickets.
@@ -25,7 +27,7 @@ Put the same `AGENTS_TICKET_SECRET` in the Next app's environment (Vercel) so it
 ```bash
 npm run verify && npm run smoke
 npx wrangler deploy
-curl https://artispreneur-agents.<your-subdomain>.workers.dev/healthz   # {"ok":true,"agents":57,"configured":true}
+curl https://artispreneur-agents.patrick-diamitani.workers.dev/healthz   # {"ok":true,"agents":58,"configured":true,"model_provider":"vercel"}
 npm run evals:live -- --agent artist-bio                                # one real-model check
 ```
 

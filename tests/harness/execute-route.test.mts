@@ -295,7 +295,7 @@ const workerOk = async (_url: string, init: RequestInit) => {
   assert.equal(body.skill, "create-an-artist-bio"); assert.equal(body.facts, BIO_GOAL);
   assert.match((init.headers as Record<string, string>)["x-artispreneur-ticket"], /^v1\./);
   return new Response(JSON.stringify({ run_id: "0b6f3a52-3c1e-4f6f-9d55-7a2a8e8f1c11", agent: "artist-bio", skill: body.skill,
-    status: "draft_pending_review", draft: GOOD_BIO, receipt: { complete: false, checks: [], unverified: [], rejected: [] }, trace_id: "t", model: "anthropic/claude-sonnet-5-5" }), { status: 201 });
+    status: "draft_pending_review", draft: GOOD_BIO, receipt: { complete: false, checks: [], unverified: [], rejected: [] }, trace_id: "t", model: "openai/gpt-4.1-mini" }), { status: 201 });
 };
 
 test("worker flag on: entitled artist-bio runs on the Cloudflare agents Worker, checked and settled the same way", async () => {
@@ -308,7 +308,7 @@ test("worker flag on: entitled artist-bio runs on the Cloudflare agents Worker, 
     assert.deepEqual(body.receipt.rejected, []);
     assert.deepEqual(calls, ["https://artispreneur-agents.test.workers.dev/v1/agents/artist-bio/runs"]);
     assert.equal(db.modelCalls.length, 0, "no in-app model call");
-    assert.equal(db.ledger.at(-1)!.model, "cloudflare/anthropic/claude-sonnet-5-5");
+    assert.equal(db.ledger.at(-1)!.model, "cloudflare/openai/gpt-4.1-mini");
   });
 });
 
