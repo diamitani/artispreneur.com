@@ -2,6 +2,18 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-12-01 - The Artist Vault is one flat page now
+
+**What changed**
+- The sidebar no longer expands The Artist Vault into 8 sub-items - it's a single entry, like every other section.
+- The extra tab bar that repeated the same 8 links across the top of every Vault page is gone.
+- The Vault page itself is the hub: its cards take you to Contracts, Catalog, Files & profile, Outputs, EPKs, Projects and Contacts.
+- "Add your tools" now also lives under Settings, where configuration belongs.
+- Every link and page still works exactly as before; Catalog keeps its own tabs.
+
+**Why**
+- Pat's Dec 1 feedback: the Vault "breaks down" into too many layers. The same destinations appeared three times (sidebar, tab bar, cards). Now there's one place to know - the Vault page.
+
 ## 2026-12-01 - Run it buttons now open the one chat, not the old desk pages
 
 **What changed**
