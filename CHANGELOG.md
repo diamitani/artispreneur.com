@@ -2,6 +2,36 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-12-01 - Chat + menu: attach skills to a message
+
+**What changed**
+- The chat composer has a + button. Tap it to search the skill library and
+  attach up to 3 skills to your next message as chips; the chat runs with
+  that skill's playbook focused on your request.
+- The chat API accepts skillSlugs (max 3) and grounds the reply in each
+  attached skill's steps and deliverables.
+
+**PR**: #271 (d13cd8aa).
+
+## 2026-12-01 - Artist Shop: every skill gets its own library page
+
+**What changed**
+- Each skill in the Artist Shop now links to a full page
+  (/app/shop/skills/<slug>) that breaks down how it works: what it needs
+  from you, the steps it takes, what you get back, and its guardrails, with
+  a Run it button.
+
+**PR**: #270 (aeaa1825).
+
+## 2026-12-01 - Fix: free-pool test unblocks CI on main
+
+**What changed**
+- tests/free-pool-latency hard-coded the probe count and went red after the
+  chat fix added a fallback model. It now derives the count from the
+  candidate list.
+
+**PR**: #272 (0bc273fc).
+
 ## 2026-12-01 - Basic chat fixed: free model pool refreshed
 
 **What changed**
