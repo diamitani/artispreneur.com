@@ -2,6 +2,18 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-12-01 - One chat: talk to any of your AI team from the + menu
+
+**What changed**
+- The + menu now starts with "Your AI team": attach the Manager, Business
+  Manager, Publicist, Release Manager, Booking Agent, Content Director or
+  Outreach Manager and the chat answers as that specialist for the
+  conversation. Playbooks attach the same way as before.
+- Each agent in Your AI team links straight into the chat ("Chat as
+  <name>"), so the team page is a roster, not seven separate chats.
+
+**PR**: #274 (773d1f51).
+
 ## 2026-12-01 - Fix: skill picker menu no longer hidden under the page header
 
 **What changed**
