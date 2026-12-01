@@ -39,8 +39,15 @@ export interface IaSection {
   purpose: string;
   /** Path prefixes this section owns (new + legacy routes). */
   owns: string[];
-  /** Pages inside the section (shown as the sidebar sub-menu). */
+  /** Pages inside the section (destinations for search and deep links). */
   links: IaLink[];
+  /**
+   * When true, the section's links are NOT rendered as nested navigation
+   * (no sidebar sub-menu, no page tab bar) - the section is one page that
+   * links out to its areas. Destinations stay reachable via the section
+   * page, the command palette, and their own routes.
+   */
+  flatNav?: boolean;
 }
 
 export const IA_SECTIONS: IaSection[] = [
@@ -58,6 +65,7 @@ export const IA_SECTIONS: IaSection[] = [
   },
   {
     id: "vault",
+    flatNav: true,
     label: PRODUCT_AREAS.vault.name,
     shortLabel: PRODUCT_AREAS.vault.short,
     href: "/app/vault",

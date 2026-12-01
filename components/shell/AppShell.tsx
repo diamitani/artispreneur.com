@@ -124,7 +124,7 @@ export function AppShell({
           </div>
         </header>
 
-        {active && !chatRoute && <NavigationLinks links={sectionLinks(activeId)} pathname={pathname} tab={tab} label={`${active.label} pages`} />}
+        {active && !chatRoute && !active.flatNav && <NavigationLinks links={sectionLinks(activeId)} pathname={pathname} tab={tab} label={`${active.label} pages`} />}
         {pathname.startsWith("/app/settings") && <NavigationLinks links={SETTINGS_LINKS} pathname={pathname} tab={tab} label="Settings pages" />}
         {catalogArea && <NavigationLinks links={CATALOG_LINKS} pathname={pathname} tab={tab} label="Catalog pages" compact />}
 
@@ -217,7 +217,7 @@ function SidebarBody({
                   <Icon className={cn("h-5 w-5", on ? "text-brand" : "")} weight={on ? "fill" : "regular"} />
                   {s.label}
                 </Link>
-                {on && s.links.length > 1 && (
+                {on && !s.flatNav && s.links.length > 1 && (
                   <ul className="mb-2 ml-[1.35rem] mt-1 space-y-0.5 border-l border-line pl-3">
                     {s.links.map((l) => {
                       const cur = activeNavigationHref(s.links, pathname, tab) === l.href;
