@@ -998,6 +998,14 @@ export function contrastRatio(a: string, b: string): number {
 }
 
 export function generateDesignSystem(template: EpkTemplateType, _genre: string, accentOverride?: string, family: EpkDesignFamily = "midnight-editorial") {
+  if (family === "gold-editorial") {
+    let accent = "#C9A24B";
+    // A custom brand accent is used only if it stays legible on the dark page (>= 3:1 for large UI).
+    if (accentOverride && /^#[0-9a-fA-F]{6}$/.test(accentOverride) && contrastRatio(accentOverride, "#121212") >= 3) {
+      accent = accentOverride.toUpperCase();
+    }
+    return { primaryColor: accent, secondaryColor: "#121212", accentColor: accent, onAccentColor: "#121212", bgStyle: "dark", fontDisplay: "Georgia,'Times New Roman',serif", fontBody: "'Helvetica Neue',Helvetica,Arial,sans-serif" };
+  }
   if (family !== "midnight-editorial") {
     const paper = family === "paper-gallery";
     return { primaryColor: paper ? "#355840" : "#151515", secondaryColor: paper ? "#F4F0E7" : "#F5F534", accentColor: paper ? "#355840" : "#151515", onAccentColor: paper ? "#FFFFFF" : "#F5F534", bgStyle: "light", fontDisplay: paper ? "Georgia, serif" : "Impact, Arial Narrow, Arial, sans-serif", fontBody: paper ? "Georgia, serif" : "Arial, sans-serif" };
@@ -1167,6 +1175,11 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
 .disco__row{display:flex;justify-content:space-between;gap:var(--s4);padding:15px 0;border-bottom:var(--bw) solid var(--c-line);font-size:15px}
 .disco__row span:last-child{color:var(--c-muted);white-space:nowrap}
 .disco__row a:hover{color:var(--c-accent)}
+.gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.gallery__img{aspect-ratio:1;background-size:cover;background-position:center 25%;border:1px solid var(--c-line);border-radius:var(--r-md)}
+.gallery__img--lead{grid-column:span 2;grid-row:span 2}
+@media screen and (max-width:820px){.gallery{grid-template-columns:repeat(2,1fr)}}
+@media print{.gallery{grid-template-columns:repeat(4,1fr);gap:8px}}
 .credits{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
 .credit{border-left:var(--bw-accent) solid var(--c-accent);padding-left:var(--s4)}
 .credit__label{display:block;font-size:var(--fs-nano);letter-spacing:.2em;text-transform:uppercase;color:var(--c-muted);font-weight:600}
@@ -1211,14 +1224,14 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
 }`;
 }
 
-type SectionId = "stats" | "about" | "facts" | "glance" | "bios" | "fit" | "music" | "press" | "shows" | "rider" | "social" | "listen";
+type SectionId = "stats" | "about" | "gallery" | "facts" | "glance" | "bios" | "fit" | "music" | "press" | "shows" | "rider" | "social" | "listen";
 
 const TEMPLATE_ORDER: Record<EpkTemplateType, SectionId[]> = {
-  kit: ["stats", "about", "music", "press", "shows", "rider", "listen", "facts"],
-  general: ["stats", "about", "music", "press", "shows", "rider", "listen", "facts"],
-  booking: ["stats", "about", "glance", "shows", "rider", "music", "press", "listen"],
-  media: ["stats", "about", "bios", "press", "music", "shows", "listen"],
-  brand: ["stats", "about", "fit", "social", "music", "press", "listen", "facts"],
+  kit: ["stats", "about", "gallery", "music", "press", "shows", "rider", "listen", "facts"],
+  general: ["stats", "about", "gallery", "music", "press", "shows", "rider", "listen", "facts"],
+  booking: ["stats", "about", "gallery", "glance", "shows", "rider", "music", "press", "listen"],
+  media: ["stats", "about", "gallery", "bios", "press", "music", "shows", "listen"],
+  brand: ["stats", "about", "gallery", "fit", "social", "music", "press", "listen", "facts"],
   one_sheeter: ["stats", "about", "music", "listen"],
 };
 
@@ -1371,6 +1384,22 @@ ${chips.length ? `<div class="chips chips--bio">${chips.map((c) => `<span class=
 </div>${factsHtml}</div></section>`;
   navItems.push(["about", "About"]);
 
+  // Photo gallery: every supplied photo as a visual grid, lead photo large.
+  // Standing direction (Dec 2026): a press kit leads with the artist's own
+  // photos, not one hero and a list of links.
+  const galleryPhotos: string[] = [];
+  for (const u of [heroImg, ...(inputs.photoUrls || []), bioImg]) {
+    const img = u ? pickImage(u) : null;
+    if (img && !galleryPhotos.includes(img)) galleryPhotos.push(img);
+  }
+  if (galleryPhotos.length >= 2) {
+    sections.gallery = `<section class="section section--tight" id="gallery"><div class="wrap">
+<h2 class="kicker section__title">Gallery</h2>
+<div class="gallery">${galleryPhotos.slice(0, 8).map((src, i) => `<div class="gallery__img${i === 0 ? " gallery__img--lead" : ""}" role="img" aria-label="${e(nameText)}, press photo ${i + 1}" style="background-image:url('${cssUrl(src)}')"></div>`).join("")}</div>
+</div></section>`;
+    navItems.push(["gallery", "Gallery"]);
+  }
+
   // Fact sheet strip (reference EPK A): every value comes from the intake. Rendered on
   // its own only when the kit is light enough to stay within 3 PDF pages (no press
   // quotes, shows or rider); otherwise the booking band still carries the essentials.
@@ -1480,7 +1509,7 @@ ${featured.map((r, i) => {
 ${rest.map((r) => {
       const href = safeHttpsHref(r.url);
       const title = href ? `<a href="${href}">${e(r.title)}</a>` : e(r.title);
-      return `<li class="disco__row"><span>${title}</span><span>${e([r.type, releaseYear(r)].filter(Boolean).join(" · "))}</span></li>`;
+      return `<li class="disco__row"><span>${title}</span><span>${e([r.type, formatDate(r.date) || releaseYear(r)].filter(Boolean).join(" · "))}</span></li>`;
     }).join("\n")}
 </ul>`);
   }
@@ -1739,7 +1768,7 @@ export function runQualityGates(
   if (inputs.phoneNumber && !inputs.showPhone) assumptions.push("Phone number kept private (not printed). Set showPhone to include it.");
   if (inputs.dateOfBirth) assumptions.push("Date of birth is stored in master.md only and is never printed.");
   if (ctx.ds.accentColor !== (inputs.accentColor || "").toUpperCase() && inputs.accentColor) {
-    warnings.push(selectArtDirection(inputs).family === "midnight-editorial" ? `Custom accent ${inputs.accentColor} was too dark to read on the page; the template accent was used.` : `Custom accent ${inputs.accentColor} was not applied; this family uses its contrast-checked palette.`);
+    warnings.push(selectArtDirection(inputs).family === "midnight-editorial" || selectArtDirection(inputs).family === "gold-editorial" ? `Custom accent ${inputs.accentColor} was too dark to read on the page; the template accent was used.` : `Custom accent ${inputs.accentColor} was not applied; this family uses its contrast-checked palette.`);
   }
 
   const readiness = assessReadiness(inputs, ctx.template, ctx.engagement, ctx.bios);
