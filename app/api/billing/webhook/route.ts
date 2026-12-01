@@ -9,6 +9,7 @@ import { getCreditPack } from "@/lib/credits/pricing";
 import { grantCreditPack } from "@/lib/credits/server";
 import { getDownload } from "@/lib/downloads/catalog";
 import { fulfillDownload } from "@/lib/downloads/server";
+import { grantStorageAddonFromCheckout, isStorageAddonMetadata, syncStorageAddonSubscription } from "@/lib/storage/addons-server";
 
 /**
  * POST /api/billing/webhook — Stripe event receiver.
@@ -93,6 +94,35 @@ export async function POST(req: NextRequest) {
       }
     }
   } catch { return NextResponse.json({ error: "subscription_sync_unavailable" }, { status: 500 }); }
+
+  // Storage add-ons (lib/storage/plans.ts) are their own subscriptions and
+  // never touch profiles.tier. Handled before the stripe_events dedupe like
+  // credit packs: the upsert is idempotent per subscription id, and a failed
+  // write returns 500 so Stripe retries.
+  if (event.type === "checkout.session.completed" && isStorageAddonMetadata((event.data.object as Stripe.Checkout.Session).metadata)) {
+    const result = await grantStorageAddonFromCheckout(createServiceClient(), event.data.object as Stripe.Checkout.Session);
+    if (!result.ok) {
+      console.error("[billing/webhook] storage add-on grant failed:", result.error);
+      return NextResponse.json({ error: "storage_addon_grant_failed" }, { status: 500 });
+    }
+    return NextResponse.json({ received: true, ...(result.skipped ? { skipped: result.skipped } : {}) });
+  }
+  if (event.type.startsWith("customer.subscription.") && isStorageAddonMetadata((event.data.object as Stripe.Subscription).metadata)) {
+    const eventSub = event.data.object as Stripe.Subscription;
+    const deleted = event.type === "customer.subscription.deleted";
+    let sub = eventSub;
+    if (!deleted) {
+      // Re-read Stripe so an out-of-order event can't resurrect a canceled add-on.
+      try { sub = await stripe.subscriptions.retrieve(eventSub.id); }
+      catch { return NextResponse.json({ error: "storage_addon_sync_unavailable" }, { status: 500 }); }
+    }
+    const result = await syncStorageAddonSubscription(createServiceClient(), sub, deleted || sub.status === "canceled");
+    if (!result.ok) {
+      console.error("[billing/webhook] storage add-on sync failed:", result.error);
+      return NextResponse.json({ error: "storage_addon_sync_failed" }, { status: 500 });
+    }
+    return NextResponse.json({ received: true });
+  }
 
   // Credit packs are granted before the stripe_events dedupe: the grant is
   // idempotent per checkout session in SQL, and a failed grant returns 500 so

@@ -39,7 +39,7 @@ export default function StorageQuotaGauge({ quota, className = "" }: StorageQuot
           <div>
             <div className="flex items-center gap-2">
               <span className="font-display text-sm font-bold text-ink">
-                {isFree ? "Free Tier Storage Vault" : `${quota.tier.toUpperCase()} Storage Vault`}
+                Account storage
               </span>
               <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-brand uppercase">
                 {quota.formattedLimit} Max
@@ -51,13 +51,13 @@ export default function StorageQuotaGauge({ quota, className = "" }: StorageQuot
           </div>
         </div>
 
-        {isFree && (
+        {(isFree || isNearLimit) && (
           <Link
-            href="/services"
+            href="/app/files#storage"
             className="inline-flex items-center gap-1.5 rounded-ap border border-brand/30 bg-brand/5 px-3 py-1.5 text-xs font-medium text-brand transition hover:bg-brand/10"
           >
             <Sparkle className="h-3.5 w-3.5" />
-            <span>Unlock 50 GB Vault</span>
+            <span>{isFree ? "Get more storage" : "Add storage"}</span>
           </Link>
         )}
       </div>
@@ -79,14 +79,14 @@ export default function StorageQuotaGauge({ quota, className = "" }: StorageQuot
       {isNearLimit && !isFull && (
         <div className="mt-3 flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
           <WarningCircle className="h-4 w-4 shrink-0" weight="fill" />
-          <span>You have used {quota.percentUsed}% of your free tier space. Consider archiving or upgrading to All-Access.</span>
+          <span>You have used {quota.percentUsed}% of your storage. Delete files you no longer need, or add storage on the Files page.</span>
         </div>
       )}
 
       {isFull && (
         <div className="mt-3 flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400">
           <WarningCircle className="h-4 w-4 shrink-0" weight="fill" />
-          <span>Storage quota full ({quota.formattedLimit}). Free up space or upgrade to upload more master audio.</span>
+          <span>Storage full ({quota.formattedLimit}). Free up space or add storage on the Files page to upload more.</span>
         </div>
       )}
     </div>
