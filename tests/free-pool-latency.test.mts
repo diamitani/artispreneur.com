@@ -15,7 +15,10 @@ test('reuses provider-health result, not artist content, and shares concurrent p
 test('key rotation forces a fresh probe; failures never lead to paid model', async () => {
   process.env.OPENROUTER_API_KEY = 'rotated'; await resolveFreePoolRoute('standard'); assert.equal(probes, 3);
   fail = true;
-  const noRoute = await resolveFreePoolRoute('complex'); assert.equal(noRoute, null); assert.equal(probes, 7);
+  const { openRouterFreeCandidatesFor } = await import('../lib/model-router.ts');
+  const noRoute = await resolveFreePoolRoute('complex'); assert.equal(noRoute, null);
+  // Every allowlisted complex candidate gets exactly one failed probe.
+  assert.equal(probes, 3 + openRouterFreeCandidatesFor('complex').length);
 });
 test('personal Google env key never makes a shared Gemini route', async () => {
   const { geminiFreeKey, getFreePoolRoute, freePoolConfigured } = await import('../lib/ai/free-pool.ts');
