@@ -2,6 +2,14 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-12-01 - Fix: deep-linked specialist shows its name, not its code
+
+**What changed**
+- When you open the chat from a "Chat as <name>" link (e.g. /app?specialist=press), the attached chip now shows the specialist's real name right away instead of the internal code. The + menu quietly loads names in the background for this case.
+
+**Why**
+- Pat's Dec 1 chat restructure (PR 3 polish): the chip should always read like a person, not a system value.
+
 ## 2026-12-01 - One chat: talk to any of your AI team from the + menu
 
 **What changed**
