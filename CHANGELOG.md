@@ -2,6 +2,16 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-12-01 - Run it buttons now open the one chat, not the old desk pages
+
+**What changed**
+- Every "Run it" button (skill pages, home quick actions, anywhere a playbook starts) now opens the one chat with that skill already attached and its first instruction sent - you land in a conversation that has already started, not a form.
+- Links that used to open a specific agent's page now open the one chat as that specialist.
+- The old agent pages still open from the Agents roster for their saved canvases and libraries.
+
+**Why**
+- Pat's Dec 1 feedback: the app had two parallel chat experiences. Playbooks now run in the same chat as everything else.
+
 ## 2026-12-01 - Fix: deep-linked specialist shows its name, not its code
 
 **What changed**
