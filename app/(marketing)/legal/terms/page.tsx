@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms of Sale",
   description:
     "Artispreneur Terms of Sale from Diamitani Industries: plans and pricing (Free, All-Access $20/mo, Pro $200/mo, Label $25/seat/mo on waitlist), MCP and API key rules, acceptable use, and liability limits.",
-};
+  path: "/legal/terms",
+});
 
 const SECTIONS: Array<{ heading: string; body: string[] }> = [
   {

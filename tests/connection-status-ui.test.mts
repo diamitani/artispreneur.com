@@ -32,7 +32,8 @@ test('first chat offers immediate usage, BYOK and instructions without a profile
 test('exhausted users see a real limit rather than an unlimited-free promise', () => {
   const html = renderToStaticMarkup(React.createElement(ArtieQuickStart,{usage:{limited:true,remaining:0,used:20,limit:20,resetsAt:'2026-11-20T00:00:00Z'}}));
   assert.match(html,/free messages are used/);
-  assert.match(html,/provider quota/);
+  assert.match(html,/Add your own AI key to keep chatting/);
+  assert.match(html,/daily reset/);
   assert.doesNotMatch(html,/No AI key or card needed/);
 });
 test('pending approvals show every input including long body and selected account',()=>{

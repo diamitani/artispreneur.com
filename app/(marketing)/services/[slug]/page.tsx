@@ -19,6 +19,7 @@ import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { CourseCard } from "@/components/marketing/CourseCard";
 import { ServicePurchaseActions } from "@/components/marketing/ServicePurchaseActions";
 import { SkillIconTile, categoryAccent } from "@/components/skills/SkillIcon";
+import { pageMetadata } from "@/lib/seo/site";
 
 export function generateStaticParams() {
   const slugs = new Set([...getSkills().map((s) => s.slug), ...getServiceSlugs()]);
@@ -26,11 +27,22 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
+  const canonicalSlug = MARKETING_SLUG_MAP[params.slug] ?? params.slug;
   const skill = getSkill(params.slug);
-  if (skill) return { title: `${skill.name} — Artist Shop`, description: skill.tagline };
+  if (skill) {
+    return pageMetadata({
+      title: `${skill.name} — Artist Shop`,
+      description: skill.tagline,
+      path: `/services/${canonicalSlug}`,
+    });
+  }
   const service = getService(params.slug);
   if (!service) return { title: "Service not found" };
-  return { title: service.name, description: service.blurb };
+  return pageMetadata({
+    title: service.name,
+    description: service.blurb,
+    path: `/services/${canonicalSlug}`,
+  });
 }
 
 export default function ServiceDetailPage({

@@ -26,6 +26,9 @@ npx vercel --prod
 ### Database Migrations
 
 ```bash
+# Check which migrations are present in production (read-only):
+psql "$SUPABASE_DB_URL" -f scripts/db/verify-schema.sql
+
 # Connect to production Supabase
 supabase db push --db-url "$SUPABASE_DB_URL"
 
@@ -37,6 +40,7 @@ psql "$SUPABASE_DB_URL" -f supabase/migrations/NNN_name.sql
 1. Migrations are additive and rerunnable (`CREATE TABLE IF NOT EXISTS`, `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`)
 2. Never drop columns or tables without a deprecation migration first
 3. Test every migration on a branch database before production
+4. Several historical migration pairs share a numeric prefix (for example `044_agent_files.sql` + `044_computer_paid_meter.sql`, and `052_lock_down_anon_exposure.sql` + `052_storage_addons.sql`). Do **not** rename applied migrations; verify and apply every file explicitly when checking by prefix.
 
 ---
 

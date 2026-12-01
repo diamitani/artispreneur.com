@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import VenuesDirectoryClient from "../components/stagecraft/VenuesDirectoryClient";
 import {
   addDays,
   addMonths,
@@ -16,6 +19,8 @@ import {
   venueMatchesSearch,
   type Venue,
 } from "../lib/stagecraft-shared";
+
+(globalThis as unknown as { React: typeof React }).React = React;
 
 const TODAY = "2027-03-10";
 
@@ -152,4 +157,19 @@ test("cleanWaitlistInput needs a valid email and role", () => {
   assert.equal(cleanWaitlistInput({ email: "a@b.co", role: "promoter" }).ok, false);
   const good = cleanWaitlistInput({ email: "A@B.co", role: "sponsor", name: " Acme " });
   assert.ok(good.ok && good.value.email === "a@b.co" && good.value.name === "Acme");
+});
+
+test("VenuesDirectoryClient shows an honest error when unavailable instead of an empty marketplace", () => {
+  const unavailableHtml = renderToStaticMarkup(
+    React.createElement(VenuesDirectoryClient, { venues: [], unavailable: true }),
+  );
+  assert.match(unavailableHtml, /Venue listings are unavailable right now/);
+  assert.doesNotMatch(unavailableHtml, /No venues listed yet/);
+  assert.doesNotMatch(unavailableHtml, /Stagecraft is brand new/);
+
+  const emptyHtml = renderToStaticMarkup(
+    React.createElement(VenuesDirectoryClient, { venues: [], unavailable: false }),
+  );
+  assert.match(emptyHtml, /No venues listed yet/);
+  assert.doesNotMatch(emptyHtml, /Venue listings are unavailable right now/);
 });

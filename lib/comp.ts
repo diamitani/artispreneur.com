@@ -55,7 +55,7 @@ export function compModelId(env: Record<string, string | undefined> = process.en
  */
 export function resolveCompModelId(
   comp: CompAccount | undefined,
-  selectedModel: string | null,
+  selectedModel: string | null | undefined,
   env: Record<string, string | undefined> = process.env,
 ): string | null {
   if (!comp) return null;

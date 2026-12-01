@@ -20,7 +20,13 @@ function priceLine(venue: Venue): string {
   return `From ${formatMoney(venue.rentalFeeCents)}`;
 }
 
-export default function VenuesDirectoryClient({ venues }: { venues: Venue[] }) {
+export default function VenuesDirectoryClient({
+  venues,
+  unavailable = false,
+}: {
+  venues: Venue[];
+  unavailable?: boolean;
+}) {
   const [search, setSearch] = useState("");
   const [type, setType] = useState("all");
   const [size, setSize] = useState<(typeof CAPACITY_BANDS)[number]["id"]>("any");
@@ -50,7 +56,17 @@ export default function VenuesDirectoryClient({ venues }: { venues: Venue[] }) {
         <ButtonLink href="/app/stagecraft?tab=venue" variant="secondary">List my venue</ButtonLink>
       </div>
 
-      {venues.length > 0 ? (
+      {unavailable ? (
+        <div role="status" className="mt-10 rounded-ap border border-line bg-card p-10 text-center">
+          <h2 className="font-display text-2xl font-bold text-ink">Venue listings are unavailable right now</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-ink-soft">
+            We couldn&apos;t load the venue directory right now. Refresh the page in a few minutes to try again.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <ButtonLink href="/stagecraft" variant="secondary">How Stagecraft works</ButtonLink>
+          </div>
+        </div>
+      ) : venues.length > 0 ? (
         <>
           <div className="mt-8 grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_12rem]">
             <div className="relative">
