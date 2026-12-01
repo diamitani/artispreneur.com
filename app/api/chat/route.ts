@@ -251,7 +251,7 @@ export async function POST(req: NextRequest) {
   let streamStarted = requestStarted;
   let modelCalls = 0;
   // Body first: the anonymous trial branch needs the messages before auth.
-  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; anonTrial?: unknown; modelId?: unknown; timeZone?: unknown };
+  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; skillSlugs?: unknown; anonTrial?: unknown; modelId?: unknown; timeZone?: unknown };
   try {
     body = (await req.json()) as typeof body;
   } catch {
@@ -583,11 +583,15 @@ export async function POST(req: NextRequest) {
   }
   system += buildSkillIndex(skillGate?.access ?? null);
 
-  // --- Active skill from /app/desks/go?skill= (inject playbook instruction) ---
+  // --- Active skills: attached from the composer's + menu (skillSlugs) or
+  // deep-linked from /app/desks/go?skill= (skillSlug) ---
   const skillSlug =
     typeof body.skillSlug === "string" ? body.skillSlug.trim().slice(0, 80) : "";
-  if (skillSlug) {
-    system += buildActiveSkillFocus(skillSlug);
+  const skillSlugs: string[] = Array.isArray(body.skillSlugs)
+    ? body.skillSlugs.filter((s): s is string => typeof s === "string").map((s) => s.trim().slice(0, 80)).filter(Boolean).slice(0, 3)
+    : [];
+  for (const slug of Array.from(new Set([...skillSlugs, ...(skillSlug ? [skillSlug] : [])]))) {
+    system += buildActiveSkillFocus(slug);
   }
 
   // --- Private uploaded source material (the profile itself is in ACCOUNT CONTEXT above) ---
