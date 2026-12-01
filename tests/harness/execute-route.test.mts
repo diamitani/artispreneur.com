@@ -278,3 +278,64 @@ test("BYOK quota errors return a safe retry message and do not fall back", async
  const {status,body}=await execute(queueRun("create-an-artist-bio",BIO_GOAL));
  assert.equal(status,429);assert.match(body.error,/quota or rate limit/);assert.doesNotMatch(body.error,/never-expose/);assert.equal(db.modelCalls.length,1);assert.equal(db.previewsUsed,0);
 });
+
+// ---------------------------------------------------------------- Cloudflare agents Worker (CF_AGENTS_WORKER_ENABLED)
+const WORKER_ENV = { CF_AGENTS_WORKER_ENABLED: "true", CF_AGENTS_WORKER_URL: "https://artispreneur-agents.test.workers.dev", AGENTS_TICKET_SECRET: "s".repeat(48) };
+async function withWorker(respond: (url: string, init: RequestInit) => Promise<Response>, fn: (calls: string[]) => Promise<void>) {
+  const saved = { ...process.env }; const realFetch = globalThis.fetch; const calls: string[] = [];
+  Object.assign(process.env, WORKER_ENV);
+  globalThis.fetch = (async (url: string, init: RequestInit) => { calls.push(String(url)); return respond(String(url), init); }) as typeof fetch;
+  try { await fn(calls); } finally {
+    globalThis.fetch = realFetch;
+    for (const k of Object.keys(WORKER_ENV)) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; }
+  }
+}
+const workerOk = async (_url: string, init: RequestInit) => {
+  const body = JSON.parse(String(init.body));
+  assert.equal(body.skill, "create-an-artist-bio"); assert.equal(body.facts, BIO_GOAL);
+  assert.match((init.headers as Record<string, string>)["x-artispreneur-ticket"], /^v1\./);
+  return new Response(JSON.stringify({ run_id: "0b6f3a52-3c1e-4f6f-9d55-7a2a8e8f1c11", agent: "artist-bio", skill: body.skill,
+    status: "draft_pending_review", draft: GOOD_BIO, receipt: { complete: false, checks: [], unverified: [], rejected: [] }, trace_id: "t", model: "openai/gpt-4.1-mini" }), { status: 201 });
+};
+
+test("worker flag on: entitled artist-bio runs on the Cloudflare agents Worker, checked and settled the same way", async () => {
+  await withWorker(workerOk, async (calls) => {
+    const { status, body } = await execute(queueRun("create-an-artist-bio", BIO_GOAL));
+    assert.equal(status, 200, JSON.stringify(body));
+    assert.equal(body.backend, "cloudflare_agents");
+    assert.equal(body.worker_run_id, "0b6f3a52-3c1e-4f6f-9d55-7a2a8e8f1c11");
+    assert.equal(body.output, GOOD_BIO);
+    assert.deepEqual(body.receipt.rejected, []);
+    assert.deepEqual(calls, ["https://artispreneur-agents.test.workers.dev/v1/agents/artist-bio/runs"]);
+    assert.equal(db.modelCalls.length, 0, "no in-app model call");
+    assert.equal(db.ledger.at(-1)!.model, "cloudflare/openai/gpt-4.1-mini");
+  });
+});
+
+test("worker flag on: a Worker failure falls back to the in-app draft", async () => {
+  await withWorker(async () => new Response(JSON.stringify({ error: "service_unconfigured" }), { status: 503 }), async (calls) => {
+    db.modelText = GOOD_BIO;
+    const { status, body } = await execute(queueRun("create-an-artist-bio", BIO_GOAL));
+    assert.equal(status, 200);
+    assert.equal(body.backend, "inline");
+    assert.equal(body.output, GOOD_BIO);
+    assert.equal(calls.length, 1);
+    assert.equal(db.modelCalls.length, 1);
+  });
+});
+
+test("worker flag on: skills not enabled, unpaid users and BYOK never reach the Worker", async () => {
+  await withWorker(workerOk, async (calls) => {
+    db.modelText = GOOD_BIO;
+    assert.equal((await execute(queueRun("generate-social-media-content", BIO_GOAL))).body.backend, "inline");
+    db.byok = true;
+    assert.equal((await execute(queueRun("create-an-artist-bio", BIO_GOAL))).body.backend, "inline");
+    db.byok = false;
+    const products = await import("../../lib/products");
+    const product = products.getProduct("create-an-artist-bio")!; const original = product.amountCents;
+    product.amountCents = 1200; db.previewsUsed = products.DEFAULT_PREVIEW_QUOTA;
+    try { assert.equal((await execute(queueRun("create-an-artist-bio", BIO_GOAL))).status, 402); }
+    finally { product.amountCents = original; }
+    assert.equal(calls.length, 0);
+  });
+});

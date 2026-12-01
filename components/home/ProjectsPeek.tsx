@@ -4,17 +4,27 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, FolderOpen } from "@phosphor-icons/react";
 import { EmptyState, Panel } from "@/components/console/kit";
-import { loadProjects, type AgentProject } from "@/lib/agent/projects";
+import { fetchProjects, type AgentProject } from "@/lib/agent/projects";
 
 /**
  * "Your projects" — a home-page peek at the Agent Workspace projects
- * (v1: saved in this browser). The full workspace lives at /app/threads.
+ * (saved to the account). The full workspace lives at /app/threads.
  */
 export function ProjectsPeek() {
   const [projects, setProjects] = useState<AgentProject[] | null>(null);
 
   useEffect(() => {
-    setProjects(loadProjects());
+    let cancelled = false;
+    fetchProjects()
+      .then((list) => {
+        if (!cancelled) setProjects(list);
+      })
+      .catch(() => {
+        if (!cancelled) setProjects([]);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // First client render matches the server shell; fill in after mount.

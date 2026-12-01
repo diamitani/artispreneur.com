@@ -2,17 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import FirstSessionChooser from "@/components/first-session/FirstSessionChooser";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "First Session — pick one job",
   description:
     "After Intake: pick EIN guide, EPK, or Release plan. Run it on the right team — the deliverable lands in Library. Workspace = teams + Library/Canvas.",
-};
+  path: "/first-session",
+});
 
 export default function FirstSessionPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
       <SectionHeading
+        as="h1"
         eyebrow="First Session"
         title="Pick one job. Leave with a Library artifact."
         sub="No fake progress meters — you open the right team, run a flagship playbook with the agent, and create_document saves the deliverable to that team's Library. Path C is Workspace-first: teams + Library/Canvas in the browser."

@@ -5,7 +5,7 @@
  */
 import { Agent } from "agents";
 import type { Env } from "./env";
-import { createGatewayClient } from "./core/model";
+import { modelClientFromEnv } from "./core/model";
 import { analyticsSink, consoleSink, createEmitter } from "./core/observability";
 import { approveRun, executeRun, readRun, type RunContext } from "./core/run";
 import { STATE_NAMESPACES, createTableSql } from "./core/state-schema";
@@ -71,10 +71,7 @@ export class ArtispreneurAgent extends Agent<Env> {
     return {
       agent,
       store: this.store(),
-      model: createGatewayClient({
-        accountId: this.env.CF_ACCOUNT_ID, gatewayId: this.env.AI_GATEWAY_ID, token: this.env.CF_AIG_TOKEN,
-        baseUrl: this.env.AI_GATEWAY_BASE_URL,
-      }),
+      model: modelClientFromEnv(this.env),
       emit: createEmitter(agent.id, [consoleSink, analyticsSink(this.env.AGENT_EVENTS, { population: agent.population, model })]),
       env: { defaultModel: this.env.DEFAULT_MODEL },
       now: () => Date.now(),

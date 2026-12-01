@@ -6,7 +6,7 @@ mock.module('ai', { namedExports: { generateText: async (opts: { maxRetries: num
 mock.module('@ai-sdk/google', { namedExports: { createGoogleGenerativeAI: () => (id: string) => ({ id }) } });
 mock.module('@ai-sdk/openai', { namedExports: { createOpenAI: () => ({ chat: (id: string) => ({ id }) }) } });
 process.env.OPENROUTER_API_KEY = 'test'; delete process.env.GOOGLE_GENERATIVE_AI_API_KEY; delete process.env.GEMINI_API_KEY;
-const { resolveFreePoolRoute, invalidateFreePoolRoute } = await import('../lib/ai/free-pool.ts');
+const { resolveFreePoolRoute, resolveFreePoolCandidates, invalidateFreePoolRoute } = await import('../lib/ai/free-pool.ts');
 test('reuses provider-health result, not artist content, and shares concurrent probes', async () => {
   const [a, b] = await Promise.all([resolveFreePoolRoute('standard'), resolveFreePoolRoute('standard')]); assert.ok(a); assert.equal(a, b); assert.equal(probes, 1);
   assert.equal(await resolveFreePoolRoute('standard'), a); assert.equal(probes, 1);
@@ -26,4 +26,17 @@ test('personal Google env key never makes a shared Gemini route', async () => {
   assert.equal(freePoolConfigured(), false);
   assert.equal(getFreePoolRoute('standard'), null);
   assert.equal(await resolveFreePoolRoute('standard'), null);
+  assert.deepEqual(await resolveFreePoolCandidates('standard'), []);
+});
+
+test('resolveFreePoolCandidates returns primary plus distinct allowlisted :free fallback only', async () => {
+  fail = false;
+  process.env.OPENROUTER_API_KEY = 'fallback-key';
+  const routes = await resolveFreePoolCandidates('standard', 2);
+  assert.equal(routes.length, 2);
+  assert.notEqual(routes[0].modelId, routes[1].modelId);
+  for (const r of routes) {
+    assert.equal(r.provider, 'openrouter-free');
+    assert.ok(r.modelId.endsWith(':free'), r.modelId);
+  }
 });

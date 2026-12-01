@@ -5,7 +5,7 @@ import { ArrowLeft, CheckCircle, Globe, MapPin, UsersThree } from "@phosphor-ico
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { getAvailability, getVenueBySlug, userOwnsVenue } from "@/lib/stagecraft";
 import { AMENITY_LABELS, VENUE_TYPE_LABELS, formatMoney, todayDay } from "@/lib/stagecraft-shared";
-import { absoluteUrl } from "@/lib/seo/site";
+import { DEFAULT_OG_IMAGE, absoluteUrl } from "@/lib/seo/site";
 import { Notice } from "@/components/ui/primitives";
 import VenueBookingPanel from "@/components/stagecraft/VenueBookingPanel";
 
@@ -27,7 +27,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { type: "website", siteName: "Artispreneur", title, description, url, ...(venue.imageUrl ? { images: [{ url: venue.imageUrl, alt: venue.name }] } : {}) },
+    openGraph: {
+      type: "website",
+      siteName: "Artispreneur",
+      title,
+      description,
+      url,
+      images: venue.imageUrl ? [{ url: venue.imageUrl, alt: venue.name }] : [DEFAULT_OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [venue.imageUrl || DEFAULT_OG_IMAGE.url],
+    },
   };
 }
 

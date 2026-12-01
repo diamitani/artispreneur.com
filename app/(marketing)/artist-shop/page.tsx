@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import ArtistShopGrid from "@/components/shop/ArtistShopGrid";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "The Artist Shop · Artispreneur",
-  description: "Add agents to your AI agent team: free PRO setup, EIN and catalog agents, plus your full team with All-Access. Register with a PRO, register your tracks and claim your royalties.",
-  alternates: { canonical: "/artist-shop" },
-};
+  absoluteTitle: true,
+  description:
+    "Add agents to your AI agent team: free PRO setup, EIN and catalog agents, plus your full team with All-Access. Register with a PRO, register your tracks and claim your royalties.",
+  path: "/artist-shop",
+});
 
 export default function ArtistShopPublicPage() {
   return (

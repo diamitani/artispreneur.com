@@ -87,6 +87,32 @@ export async function resolveFreePoolRoute(complexity: Complexity): Promise<Free
   return pending;
 }
 
+/**
+ * Ordered free-pool routes for one turn: the probed primary route first,
+ * followed by up to `maxCandidates - 1` distinct allowlisted `:free` fallbacks
+ * so a mid-request provider failure can fail over immediately.
+ * Never returns any model outside `OPENROUTER_FREE_MODELS`.
+ */
+export async function resolveFreePoolCandidates(
+  complexity: Complexity,
+  maxCandidates = 2,
+): Promise<FreePoolRoute[]> {
+  if (maxCandidates <= 0) return [];
+  const primary = await resolveFreePoolRoute(complexity);
+  if (!primary) return [];
+  const routes: FreePoolRoute[] = [primary];
+  const orKey = openRouterKey();
+  if (!orKey || maxCandidates === 1) return routes;
+  for (const modelId of openRouterFreeCandidatesFor(complexity)) {
+    if (routes.length >= maxCandidates) break;
+    if (!isFreeModel(modelId)) continue;
+    const fullId = `openrouter/${modelId}`;
+    if (routes.some((r) => r.modelId === fullId)) continue;
+    routes.push(openRouterRoute(orKey, modelId));
+  }
+  return routes;
+}
+
 /** Bounded availability probes, never a paid fallback. */
 async function probeFreePoolRoute(complexity: Complexity): Promise<FreePoolRoute | null> {
   const orKey = openRouterKey();

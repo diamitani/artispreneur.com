@@ -223,16 +223,24 @@ export function planAttachmentParts(
   for (const a of attachments) {
     if (needsBinary(a)) {
       const supported = a.kind === "image" ? opts.canSee : opts.canReadPdf;
+      // Text read by OCR at upload time (lib/chat/ocr.ts): used whenever the
+      // file itself can't go to the model, instead of dropping it.
+      const ocrText = a.extractedText?.trim();
+      const ocrOrNote = (note: string) => {
+        if (ocrText) parts.push({ type: "text", text: wrapExtractedText(a, ocrText, opts.current ? MAX_TEXT_PER_ATTACHMENT_IN_PROMPT : MAX_TEXT_PER_OLDER_ATTACHMENT) });
+        else notes.push(note);
+      };
       if (!opts.current) {
-        notes.push(`[Earlier attachment: ${a.name} (${a.kind}). Ask the artist to re-attach it if you need to look at it again.]`);
+        ocrOrNote(`[Earlier attachment: ${a.name} (${a.kind}). Ask the artist to re-attach it if you need to look at it again.]`);
         continue;
       }
       if (!supported) {
-        notes.push(`[${a.name} is attached, but the model on this plan or key can't read ${a.kind === "image" ? "images" : "scanned PDFs"}. Say so and ask for the key facts as text.]`);
+        ocrOrNote(`[${a.name} is attached, but the model on this plan or key can't read ${a.kind === "image" ? "images" : "scanned PDFs"}. Say so and ask for the key facts as text.]`);
         continue;
       }
       if (binaryBytes + a.bytes > opts.binaryBudget) {
-        notes.push(`[${a.name} was not sent: this turn's attachments are over the ${Math.round(opts.binaryBudget / MB)} MB the model accepts at once. Ask the artist to send it in a separate message.]`);
+        if (ocrText) ocrOrNote("");
+        notes.push(`[${a.name} was not sent: this turn's attachments are over the ${Math.round(opts.binaryBudget / MB)} MB the model accepts at once.${ocrText ? " Its OCR text is included above." : ""} Ask the artist to send it in a separate message if you need to see it.]`);
         continue;
       }
       binaryBytes += a.bytes;

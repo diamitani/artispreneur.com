@@ -8,10 +8,26 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "artispreneur-data-api",
   "main": "src/index.ts",
-  "compatibility_date": "2026-11-01",
+  "compatibility_date": "2026-11-30",
   "compatibility_flags": ["nodejs_compat"],
   "upload_source_maps": true,
-  "observability": { "enabled": true, "traces": { "enabled": true } },
+  // Workers Logs + Traces. Logs are sampled at 100% (low volume, needed to
+  // debug agent runs); lower traces' head_sampling_rate if volume grows.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true },
+    "traces": { "enabled": true, "head_sampling_rate": 1 }
+  },
+
+  // Run the Worker next to the database. Artispreneur's Supabase project
+  // (nzkhlyqikntykqnlerkj, the URL the live site ships) resolves to AWS
+  // us-east-2, Ohio (checked 2026-11-30: db host IPv6 is in AWS's published
+  // 2600:1f16::/34 us-east-2 range). Each data request does a rate-limit
+  // check then a Supabase query, in sequence, so both round-trips get short.
+  // Placement applies to fetch handlers only; Durable Objects place
+  // themselves. After deploy, compare request duration in Workers
+  // Observability and remove this if it doesn't help.
+  "placement": { "region": "aws:us-east-2" },
 
   // The Studio app. API paths always reach the Worker first.
   "assets": {
@@ -41,6 +57,14 @@
   // ($5/month). On the free plan, delete this block: agents still get their
   // persistent files, just no `exec`.
   "worker_loaders": [{ "binding": "LOADER" }],
+
+  // Secrets (`npx wrangler secret put NAME`, never committed) are all
+  // optional: each feature that needs one refuses until it is set (fail
+  // closed). Do NOT add a `secrets` block here: with one, `wrangler dev`
+  // loads only the listed names from .dev.vars and deploy demands them.
+  //   SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, AI_GATEWAY_API_KEY,
+  //   RUNS_INTERNAL_TOKEN, STUDIO_SESSION_SECRET, STUDIO_DEV_MODE (local only)
+  // They are typed in src/env.d.ts (`npm run types` ignores .dev.vars).
 
   // Non-secret settings. Secrets are set with `npx wrangler secret put NAME`.
   "vars": {

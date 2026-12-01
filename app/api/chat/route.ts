@@ -7,7 +7,7 @@ import { restrictedGemini, RESTRICTED_GEMINI_SYSTEM } from "@/lib/ai/byok-consen
 import { createArtistMemoryTools } from "./memory-tools";
 import { loadArtistMemory, formatArtistMemory } from "@/lib/agent/artist-memory";
 import { createResearchTools } from "./research-tools";
-import { finalAnswerStep, completedSingleDocumentSkill } from "@/lib/agent/final-step";
+import { finalAnswerStep, completedSingleDocumentSkill, pendingSingleDocumentSkill } from "@/lib/agent/final-step";
 import { buildUserMcpTools, userMcpToolsEnabled } from "@/lib/mcp-client/tools";
 import { createRoyaltiesPlanTool, ROYALTIES_PLAN_TOOL_NAME } from "./royalties-tool";
 import { randomUUID } from "node:crypto";
@@ -19,6 +19,7 @@ import { userModel, userModelId, paidModel, providerError } from "@/lib/ai/provi
 import { streamText, stepCountIs, createUIMessageStreamResponse, createUIMessageStream } from "ai";
 import { EMPTY_REPLY_NOTICE, withEmptyReplyNotice } from "@/lib/agent/empty-reply";
 import { stripUnexecutedToolSyntax, withToolSyntaxGuard } from "@/lib/agent/tool-syntax-guard";
+import { plainHeadings, withPlainHeadings } from "@/lib/agent/reply-style";
 import {
   DIRECTORY_TOOL_NAME,
   DOCUMENT_TOOL_NAME,
@@ -88,7 +89,7 @@ import {
 import { backgroundToolSet } from "./background-tools";
 import { reservePaidAi, settlePaidAi } from "@/lib/ai/paid-budget";
 import { gatewayCostUsd, settleRunCredits } from "@/lib/credits/server";
-import { compAccountFor, compModelId } from "@/lib/comp";
+import { compAccountFor, compModelId, resolveCompModelId } from "@/lib/comp";
 import { trackCompTurn } from "@/lib/comp-server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { noAiResponse } from "@/lib/credits/no-ai";
@@ -114,7 +115,8 @@ import { recentHistory } from "@/lib/agent/history";
 import { messageLimitFor, nextUtcMidnight } from "@/lib/agent/usage";
 import { refundChatMessage, reserveChatMessage } from "@/lib/agent/usage-server";
 import { scoreRequest } from "@/lib/model-router";
-import { getFreePoolRoute, resolveFreePoolRoute, invalidateFreePoolRoute } from "@/lib/ai/free-pool";
+import { getFreePoolRoute, resolveFreePoolCandidates, invalidateFreePoolRoute } from "@/lib/ai/free-pool";
+import { createFallbackUIMessageStream } from "@/lib/ai/free-stream-fallback";
 import { buildByokModel, getPreferredByokKey } from "@/lib/byok";
 import { anonIdFor, refundAnonTrial, reserveAnonTrial } from "@/lib/chat-quota";
 import { takeToken } from "@/lib/rate-limit";
@@ -318,7 +320,8 @@ export async function POST(req: NextRequest) {
       lastUserText: [...trialMessages].reverse().find((m) => m.role === "user")?.content ?? "",
       messageCount: trialMessages.length,
     });
-    const trialRoute = await resolveFreePoolRoute(trialScore.complexity);
+    const trialCandidates = await resolveFreePoolCandidates(trialScore.complexity, 2);
+    const trialRoute = trialCandidates[0] ?? null;
     if (!trialRoute) {
       await refundAnonTrial(anonId);
       return NextResponse.json(
@@ -332,33 +335,61 @@ export async function POST(req: NextRequest) {
       );
     }
     try {
-      const trialResult = streamText({
-        model: trialRoute.model,
-        system: TRIAL_SYSTEM,
-        messages: trialMessages.slice(-6),
-        maxOutputTokens: 800,
-        onEnd: async ({ usage }) => {
-          await logRun({
-            endpoint: "/api/chat",
-            service: "chat-anon-trial",
-            model: trialRoute.modelId,
-            userId: null,
-            tokensIn: safeTokens(usage?.inputTokens),
-            tokensOut: safeTokens(usage?.outputTokens),
-            status: "complete",
-            inputSummary: { route: trialRoute.provider, costUsd: 0, complexity: trialScore.complexity },
+      const trialRetryCap = trialCandidates.length > 1 ? 1 : 2;
+      let trialSettled = false;
+      const refundTrialOnce = async () => {
+        if (trialSettled) return;
+        trialSettled = true;
+        await refundAnonTrial(anonId);
+      };
+      const trialStream = createFallbackUIMessageStream({
+        candidates: trialCandidates,
+        startStream: (candidate, _idx, isLast) => {
+          const trialResult = streamText({
+            model: candidate.model,
+            system: TRIAL_SYSTEM,
+            messages: trialMessages.slice(-6),
+            maxOutputTokens: 800,
+            maxRetries: trialRetryCap,
+            onEnd: async ({ usage, steps }) => {
+              const answered = (steps ?? []).some((st) => Boolean(st.text?.trim()));
+              if (!answered && !isLast) return;
+              if (!answered && isLast) await refundTrialOnce();
+              await logRun({
+                endpoint: "/api/chat",
+                service: "chat-anon-trial",
+                model: candidate.modelId,
+                userId: null,
+                tokensIn: safeTokens(usage?.inputTokens),
+                tokensOut: safeTokens(usage?.outputTokens),
+                status: answered ? "complete" : "failed",
+                inputSummary: { route: candidate.provider, costUsd: 0, complexity: trialScore.complexity },
+              });
+            },
+            onError: ({ error }) => {
+              invalidateFreePoolRoute(candidate.modelId);
+              console.error("anon trial stream error", candidate.modelId, error);
+            },
+          });
+          return trialResult.toUIMessageStream({
+            sendReasoning: true,
+            onError: (error) => {
+              console.error("anon trial ui stream error", candidate.modelId, error);
+              return error instanceof Error ? error.message : "The free trial model hit an error.";
+            },
           });
         },
-        onError: async () => {
-          await refundAnonTrial(anonId);
+        onCandidateFailed: (candidate, errorText) => {
+          invalidateFreePoolRoute(candidate.modelId);
+          console.warn("[api/chat] anon trial candidate failed:", candidate.modelId, errorText);
+        },
+        onTerminalError: async () => {
+          await refundTrialOnce();
+          return "The free trial models are busy right now. Try again in a moment.";
         },
       });
-      return trialResult.toUIMessageStreamResponse({
-        sendReasoning: true,
-        onError: (error) => {
-          console.error("anon trial stream error", error);
-          return "The free trial model hit an error. Try again in a moment.";
-        },
+      return createUIMessageStreamResponse({
+        stream: trialStream.pipeThrough(withPlainHeadings()),
       });
     } catch {
       await refundAnonTrial(anonId);
@@ -385,7 +416,10 @@ export async function POST(req: NextRequest) {
   let selectedModel: string | null;
   try { selectedModel = selectedChatModel(body.modelId); }
   catch { return NextResponse.json({ error: "Unknown model. Choose a model from the picker." }, { status: 400 }); }
-  if (selectedModel && (hasOwnKey || !creditsEnabled() || !process.env.AI_GATEWAY_API_KEY || !configuredChatModels().some((model) => model.id === selectedModel))) {
+  // Comped accounts (first-customer grant) may pick any configured model even
+  // while credit chat is off platform-wide; the pick settles against the grant.
+  const compAccount = compAccountFor(user.email);
+  if (selectedModel && (hasOwnKey || (!creditsEnabled() && !compAccount) || !process.env.AI_GATEWAY_API_KEY || !configuredChatModels().some((model) => model.id === selectedModel))) {
     return NextResponse.json({ error: hasOwnKey ? "Your own AI key is active. Use Auto to keep using it; no credit model was called." : "This model is not enabled for credit chat yet. Use Auto; no paid model was called.", code: "MODEL_UNAVAILABLE" }, { status: 409 });
   }
 
@@ -422,7 +456,7 @@ export async function POST(req: NextRequest) {
       : await reservePaidAi(user.id, CHAT_RESERVE_TOKENS, {});
   // Comped accounts (first-customer grant): paid gateway on a low-cost model,
   // real per-turn cost tracked against the grant with automatic owner alerts.
-  const comp = credential || byokSecret || isFreeTier ? undefined : compAccountFor(user.email);
+  const comp = credential || byokSecret || isFreeTier ? undefined : compAccount;
   const settle = async (actual: number) => {
     if (credential || byokSecret || isFreeTier || settled) return;
     settled = true;
@@ -660,6 +694,7 @@ export async function POST(req: NextRequest) {
     historyChars: messages.reduce((n, m) => n + m.content.length, 0),
   });
   let freeRoute: ReturnType<typeof getFreePoolRoute> = null;
+  let freeCandidates: NonNullable<ReturnType<typeof getFreePoolRoute>>[] = [];
   let modelId: string;
   let routedModel: import("ai").LanguageModel;
   if (byokSecret) {
@@ -670,7 +705,8 @@ export async function POST(req: NextRequest) {
     modelId = `${credential.provider}/${userModelId(credential)}`;
     routedModel = userModel(credential);
   } else if (isFreeTier) {
-    freeRoute = await resolveFreePoolRoute(routeScore.complexity);
+    freeCandidates = await resolveFreePoolCandidates(routeScore.complexity, 2);
+    freeRoute = freeCandidates[0] ?? null;
     if (!freeRoute) {
       await refundMessage();
       return freePoolUnavailableResponse();
@@ -678,7 +714,7 @@ export async function POST(req: NextRequest) {
     routedModel = freeRoute.model;
     modelId = freeRoute.modelId;
   } else {
-    modelId = comp ? compModelId() : selectedModel ?? agentModelId();
+    modelId = comp ? (resolveCompModelId(comp, selectedModel) ?? compModelId()) : (selectedModel ?? agentModelId());
     routedModel = paidModel(modelId);
   }
   // Vision routing (paid gateway only): an image or scanned PDF on this turn
@@ -888,102 +924,199 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       persistPartial: async (text) => {
         if (!desk?.conversationId || replyPersisted) return;
         replyPersisted = true;
-        await recordAssistantTurn(desk.sb, user.id, desk.conversationId, stripUnexecutedToolSyntax(text) || EMPTY_REPLY_NOTICE).catch((e) =>
+        await recordAssistantTurn(desk.sb, user.id, desk.conversationId, plainHeadings(stripUnexecutedToolSyntax(text)) || EMPTY_REPLY_NOTICE).catch((e) =>
           console.error("[api/chat] save partial reply:", e instanceof Error ? e.message : e),
         );
       },
       refund: () => refundMessage(),
     });
-    const streamOnce = () => streamText({
-      model,
-      abortSignal: streamBudget.signal,
-      onChunk: ({ chunk }) => { if (chunk.type === "text-delta") streamBudget.noteText(chunk.text); },
-      system: onOwnKey ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : isFreeTier ? `${system}\nFree plan: you are running on a free model. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
-      messages: modelTurns.messages,
-      tools: bioCompletion ? bioTools : onOwnKey || isFreeTier ? byokTools : tools,
-      stopWhen: stepCountIs(runLimits.maxSteps),
-      // Keep completed tools intact when a free provider drops its stream.
-      ...(isFreeTier ? { streamRetries: 2 } : {}),
-      // A tool loop must leave one step for a user-visible conclusion.
-      prepareStep: ({ stepNumber, steps }) => bioCompletion
-        ? stepNumber === 0
-          ? {toolChoice: {type:"tool" as const,toolName:DOCUMENT_TOOL_NAME}, system:"Extract only literal artist facts from the user messages into create_document now. Omit missing fields. The server builds and saves all four honest factual drafts. Do not generate prose or fill missing details."}
-          : {toolChoice:"none" as const,system:"Reply in two sentences using the actual save result. State if a save failed. Explain that sparse facts produce shorter factual drafts, not padded biographies. Do not repeat the document."}
-        : isFreeTier && completedSingleDocumentSkill(steps)
-        ? {toolChoice:"none" as const,system:`${system}
+    const runChatStream = (
+      targetModel: import("ai").LanguageModel,
+      targetModelId: string,
+      targetFreeRoute: ReturnType<typeof getFreePoolRoute>,
+      isLastAttempt: boolean,
+    ) => {
+      let candidateSawOutput = false;
+      return streamText({
+        model: targetModel,
+        abortSignal: streamBudget.signal,
+        onChunk: ({ chunk }) => {
+          if (chunk.type === "text-delta") {
+            if (chunk.text.length > 0) candidateSawOutput = true;
+            streamBudget.noteText(chunk.text);
+          } else if (chunk.type === "tool-call" || chunk.type === "tool-result") {
+            candidateSawOutput = true;
+          }
+        },
+        system: onOwnKey ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : isFreeTier ? `${system}\nFree plan: you are running on a free model. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
+        messages: modelTurns.messages,
+        tools: bioCompletion ? bioTools : onOwnKey || isFreeTier ? byokTools : tools,
+        stopWhen: stepCountIs(runLimits.maxSteps),
+        // Keep completed tools intact when a free provider drops its stream.
+        ...(isFreeTier ? { streamRetries: 2 } : {}),
+        // A tool loop must leave one step for a user-visible conclusion.
+        prepareStep: ({ stepNumber, steps }) => bioCompletion
+          ? stepNumber === 0
+            ? {toolChoice: {type:"tool" as const,toolName:DOCUMENT_TOOL_NAME}, system:"Extract only literal artist facts from the user messages into create_document now. Omit missing fields. The server builds and saves all four honest factual drafts. Do not generate prose or fill missing details."}
+            : {toolChoice:"none" as const,system:"Reply in two sentences using the actual save result. State if a save failed. Explain that sparse facts produce shorter factual drafts, not padded biographies. Do not repeat the document."}
+          : isFreeTier && completedSingleDocumentSkill(steps)
+          ? {toolChoice:"none" as const,system:`${system}
 The requested single-document skill has a real saved item receipt. Reply briefly using that result. State actual limitations; do not claim facts or actions the saved output does not support. Do not repeat the document.`}
-        : finalAnswerStep(stepNumber, runLimits.maxSteps)
-        ? { toolChoice: "none" as const, system: `${system}\nThis is the final step. Answer the artist using the tool results already available. State any missing results honestly. Do not claim an action succeeded without a successful tool result.` }
-        : {},
-      onLanguageModelCallEnd: ({ providerMetadata }) => {
-        modelCalls++;
-        console.log(JSON.stringify({ event: "chat_model_timing", call: modelCalls, elapsedMs: Date.now() - streamStarted, route: freeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: modelId }));
-        const id = (providerMetadata?.gateway as { generationId?: unknown } | undefined)?.generationId;
-        if (typeof id === "string") generationIds.push(id);
-      },
-      ...(bioCompletion ? {timeout:{totalMs:90_000,stepMs:45_000,chunkMs:20_000}} : isFreeTier ? {timeout:{totalMs:120_000,stepMs:60_000,chunkMs:20_000}} : {}),
-      maxOutputTokens: runLimits.maxOutputTokens,
-      // Do not export BYOK prompts, headers or credentials via telemetry.
-      telemetry: { functionId: deskKind, isEnabled: !onOwnKey && !isFreeTier },
-      onError: async ({ error }) => {
-        if (freeRoute) invalidateFreePoolRoute(freeRoute.modelId);
-        console.error("[api/chat] stream error:", JSON.stringify({ route: freeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: modelId, message: (error instanceof Error ? error.message : String(error)).slice(0, 400), cause: String((error as { cause?: unknown } | null)?.cause ?? "").slice(0, 200) }));
-        // A free-provider retry can still recover. Only the terminal UI
-        // stream error marks this run failed and refunds the message.
-        if (!isFreeTier) { streamFailed = true; if (!streamBudget.fired()) await refundMessage(); }
-      },
-      // Fired when the stream finishes; the AI SDK awaits this before closing
-      // the response, so the rows land reliably.
-      onEnd: async ({ usage, steps, finishReason }) => {
-        streamBudget.cancel();
-        const answered = (steps ?? []).some((st) => Boolean(st.text?.trim()) || (st.toolCalls?.length ?? 0) > 0);
-        const strippedReply = stripUnexecutedToolSyntax(
-          (steps ?? []).map((st) => st.text?.trim()).filter(Boolean).join("\n\n"),
+          : finalAnswerStep(stepNumber, runLimits.maxSteps)
+          ? { toolChoice: "none" as const, system: `${system}\nThis is the final step. Answer the artist using the tool results already available. State any missing results honestly. Do not claim an action succeeded without a successful tool result.` }
+          // A selected single-document skill must reach its create_document call;
+          // free models can otherwise stop after use_skill with no visible output.
+          : isFreeTier && pendingSingleDocumentSkill(steps, modelTurns.messages.some((m) => m.role === "assistant"))
+          ? { toolChoice: { type: "tool" as const, toolName: DOCUMENT_TOOL_NAME }, system: `${system}\nThe artist has answered your questions. Call create_document now with the complete, compact, text-only draft for the selected skill. Preserve supplied facts exactly; mark missing facts unknown and optional choices proposed. Never write the document out as chat text.` }
+          : {},
+        onLanguageModelCallEnd: ({ providerMetadata }) => {
+          modelCalls++;
+          console.log(JSON.stringify({ event: "chat_model_timing", call: modelCalls, elapsedMs: Date.now() - streamStarted, route: targetFreeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: targetModelId }));
+          const id = (providerMetadata?.gateway as { generationId?: unknown } | undefined)?.generationId;
+          if (typeof id === "string") generationIds.push(id);
+        },
+        ...(bioCompletion ? {timeout:{totalMs:90_000,stepMs:45_000,chunkMs:20_000}} : isFreeTier ? {timeout:{totalMs:120_000,stepMs:60_000,chunkMs:20_000}} : {}),
+        maxOutputTokens: runLimits.maxOutputTokens,
+        // Do not export BYOK prompts, headers or credentials via telemetry.
+        telemetry: { functionId: deskKind, isEnabled: !onOwnKey && !isFreeTier },
+        onError: async ({ error }) => {
+          if (targetFreeRoute) invalidateFreePoolRoute(targetFreeRoute.modelId);
+          console.error("[api/chat] stream error:", JSON.stringify({ route: targetFreeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: targetModelId, message: (error instanceof Error ? error.message : String(error)).slice(0, 400), cause: String((error as { cause?: unknown } | null)?.cause ?? "").slice(0, 200) }));
+          // A free-provider retry can still recover. Only the terminal UI
+          // stream error marks this run failed and refunds the message.
+          if (!isFreeTier) { streamFailed = true; if (!streamBudget.fired()) await refundMessage(); }
+        },
+        // Fired when the stream finishes; the AI SDK awaits this before closing
+        // the response, so the rows land reliably.
+        onEnd: async ({ usage, steps, finishReason }) => {
+          const answered = (steps ?? []).some((st) => Boolean(st.text?.trim()) || (st.toolCalls?.length ?? 0) > 0);
+          const strippedReply = plainHeadings(stripUnexecutedToolSyntax(
+            (steps ?? []).map((st) => st.text?.trim()).filter(Boolean).join("\n\n"),
+          ));
+          const hasReplyText = Boolean(strippedReply);
+          if (!hasReplyText && targetFreeRoute) invalidateFreePoolRoute(targetFreeRoute.modelId);
+          if (!isLastAttempt && !candidateSawOutput && !answered && !hasReplyText) {
+            await logRun({
+              endpoint: "/api/chat",
+              service: deskKind,
+              model: targetModelId,
+              userId: user.id,
+              tokensIn: safeTokens(usage?.inputTokens),
+              tokensOut: safeTokens(usage?.outputTokens),
+              status: "failed",
+              inputSummary: {
+                messageCount: messages.length,
+                stepCount: Array.isArray(steps) ? steps.length : 0,
+                route: targetFreeRoute?.provider ?? "openrouter-free",
+                provider: targetModelId.split("/")[0],
+                costUsd: 0,
+                complexity: routeScore.complexity,
+                fallbackPending: true,
+              },
+            });
+            return;
+          }
+          streamBudget.cancel();
+          console.log(JSON.stringify({ event: "chat_output_state", answered, hasReplyText, finishReason, outputTokens: safeTokens(usage?.outputTokens) }));
+          console.log(JSON.stringify({ event: "chat_finish_timing", totalMs: Date.now() - requestStarted, streamMs: Date.now() - streamStarted, calls: modelCalls, steps: steps.length }));
+          const tokensIn = safeTokens(usage?.inputTokens);
+          const tokensOut = safeTokens(usage?.outputTokens);
+          await logRun({
+            endpoint: "/api/chat",
+            service: deskKind,
+            model: targetModelId,
+            userId: user.id,
+            tokensIn,
+            tokensOut,
+            status: streamFailed || !hasReplyText ? "failed" : "complete",
+            inputSummary: {
+              messageCount: messages.length,
+              stepCount: Array.isArray(steps) ? steps.length : 0,
+              ragCitations,
+              ...(modelTurns.attachmentIds.length
+                ? { attachments: modelTurns.attachmentIds.length, attachmentsSentAsFiles: modelTurns.sentBinaryIds.length }
+                : {}),
+              route: byokSecret ? "byok-multi" : credential ? "byok-legacy" : targetFreeRoute ? targetFreeRoute.provider : "paid-gateway",
+              provider: targetModelId.split("/")[0],
+              costUsd: onOwnKey || targetFreeRoute ? 0 : undefined,
+              complexity: routeScore.complexity,
+              toolsDegraded: onOwnKey || isFreeTier ? "cost-free-tools-only" : undefined,
+            },
+          });
+          const actual = knownUsageTotal(streamFailed, usage);
+          if (actual !== undefined) await settle(actual);
+          // Only answered messages count toward the free allowance.
+          if (streamFailed || !hasReplyText) await refundMessage();
+          // Flush Langfuse spans here: the AI SDK awaits onEnd before closing
+          // the response, so traces land reliably on serverless (Next 14 has no
+          // after()). No-op when Langfuse is not configured.
+          await flushLangfuse();
+          if (desk?.conversationId && !replyPersisted) {
+            replyPersisted = true;
+            await recordAssistantTurn(desk.sb, user.id, desk.conversationId, !hasReplyText && !streamFailed ? EMPTY_REPLY_NOTICE : strippedReply).catch((e) =>
+              console.error("[api/chat] save reply:", e instanceof Error ? e.message : e),
+            );
+          }
+        },
+      });
+    };
+
+    const handleTerminalStreamError = (error: unknown) => {
+      streamFailed = true;
+      streamBudget.cancel();
+      // Best effort: settle whatever already ran. settle() is idempotent with onEnd.
+      void settle(generationIds.length ? 1 : 0);
+      // When the stream budget aborted this run, its watchdog already persisted
+      // any partial reply or refunded the empty run.
+      if (!streamBudget.fired()) void refundMessage();
+      // A terminal error after text streamed loses the partial reply on reload.
+      // Keep it, best effort, the same way the budget watchdog does.
+      const partial = plainHeadings(stripUnexecutedToolSyntax(streamBudget.partialText()));
+      if (!streamBudget.fired() && partial && desk?.conversationId && !replyPersisted) {
+        replyPersisted = true;
+        void recordAssistantTurn(desk.sb, user.id, desk.conversationId, partial).catch((e) =>
+          console.error("[api/chat] save errored partial reply:", e instanceof Error ? e.message : e),
         );
-        const hasReplyText = Boolean(strippedReply);
-        if (!hasReplyText && freeRoute) invalidateFreePoolRoute(freeRoute.modelId);
-        console.log(JSON.stringify({ event: "chat_output_state", answered, hasReplyText, finishReason, outputTokens: safeTokens(usage?.outputTokens) }));
-        console.log(JSON.stringify({ event: "chat_finish_timing", totalMs: Date.now() - requestStarted, streamMs: Date.now() - streamStarted, calls: modelCalls, steps: steps.length }));
-        const tokensIn = safeTokens(usage?.inputTokens);
-        const tokensOut = safeTokens(usage?.outputTokens);
-        await logRun({
-          endpoint: "/api/chat",
-          service: deskKind,
-          model: modelId,
-          userId: user.id,
-          tokensIn,
-          tokensOut,
-          status: streamFailed || !hasReplyText ? "failed" : "complete",
-          inputSummary: {
-            messageCount: messages.length,
-            stepCount: Array.isArray(steps) ? steps.length : 0,
-            ragCitations,
-            ...(modelTurns.attachmentIds.length
-              ? { attachments: modelTurns.attachmentIds.length, attachmentsSentAsFiles: modelTurns.sentBinaryIds.length }
-              : {}),
-            route: byokSecret ? "byok-multi" : credential ? "byok-legacy" : freeRoute ? freeRoute.provider : "paid-gateway",
-            provider: modelId.split("/")[0],
-            costUsd: onOwnKey || freeRoute ? 0 : undefined,
-            complexity: routeScore.complexity,
-            toolsDegraded: onOwnKey || isFreeTier ? "cost-free-tools-only" : undefined,
-          },
-        });
-        const actual = knownUsageTotal(streamFailed, usage);
-        if (actual !== undefined) await settle(actual);
-        // Only answered messages count toward the free allowance.
-        if (streamFailed || !hasReplyText) await refundMessage();
-        // Flush Langfuse spans here: the AI SDK awaits onEnd before closing
-        // the response, so traces land reliably on serverless (Next 14 has no
-        // after()). No-op when Langfuse is not configured.
-        await flushLangfuse();
-        if (desk?.conversationId && !replyPersisted) {
-          replyPersisted = true;
-          await recordAssistantTurn(desk.sb, user.id, desk.conversationId, !hasReplyText && !streamFailed ? EMPTY_REPLY_NOTICE : strippedReply).catch((e) =>
-            console.error("[api/chat] save reply:", e instanceof Error ? e.message : e),
-          );
-        }
-      },
-    });
+      }
+      return onOwnKey
+        ? providerError(error).message
+        : freeRoute
+        ? "The free model could not answer just now. Your message was not counted — click Retry or try again in a moment."
+        : "AI request failed. Try again later.";
+    };
+
+    if (isFreeTier && freeCandidates.length > 1) {
+      const fallbackStream = createFallbackUIMessageStream({
+        candidates: freeCandidates,
+        signal: streamBudget.signal,
+        startStream: async (candidate, _idx, isLast) => {
+          modelId = candidate.modelId;
+          freeRoute = candidate;
+          const result = await runChatStream(candidate.model, candidate.modelId, candidate, isLast);
+          return result.toUIMessageStream({
+            sendReasoning: true,
+            onError: (error) => {
+              invalidateFreePoolRoute(candidate.modelId);
+              return error instanceof Error ? error.message : "The free model could not answer just now.";
+            },
+          });
+        },
+        onCandidateFailed: (candidate, errorText) => {
+          invalidateFreePoolRoute(candidate.modelId);
+          console.warn("[api/chat] free candidate failed, switching model:", candidate.modelId, errorText);
+        },
+        onTerminalError: (errorText) => handleTerminalStreamError(new Error(errorText)),
+      });
+      return createUIMessageStreamResponse({
+        headers: convHeaders,
+        stream: fallbackStream
+          .pipeThrough(withToolSyntaxGuard())
+          .pipeThrough(withPlainHeadings())
+          .pipeThrough(withEmptyReplyNotice()),
+      });
+    }
+
+    const streamOnce = () => runChatStream(model, modelId, freeRoute, true);
     // Langfuse v4 trace attributes: user/session land on every observation in
     // this trace. Paid path only — BYOK calls are never traced (their
     // telemetry stays off above), so wrapping is skipped for credentials.
@@ -998,25 +1131,7 @@ The requested single-document skill has a real saved item receipt. Reply briefly
           },
           streamOnce,
         );
-    return createUIMessageStreamResponse({ headers: convHeaders, stream: result.toUIMessageStream({ sendReasoning: true, onError: error => {
-      streamFailed = true;
-      streamBudget.cancel();
-      // Best effort: settle whatever already ran. settle() is idempotent with onEnd.
-      void settle(generationIds.length ? 1 : 0);
-      // When the stream budget aborted this run, its watchdog already persisted
-      // any partial reply or refunded the empty run.
-      if (!streamBudget.fired()) void refundMessage();
-      // A terminal error after text streamed loses the partial reply on reload.
-      // Keep it, best effort, the same way the budget watchdog does.
-      const partial = stripUnexecutedToolSyntax(streamBudget.partialText());
-      if (!streamBudget.fired() && partial && desk?.conversationId && !replyPersisted) {
-        replyPersisted = true;
-        void recordAssistantTurn(desk.sb, user.id, desk.conversationId, partial).catch((e) =>
-          console.error("[api/chat] save errored partial reply:", e instanceof Error ? e.message : e),
-        );
-      }
-      return onOwnKey ? providerError(error).message : freeRoute ? "The free model could not answer just now. Your message was not counted, try again in a moment." : "AI request failed. Try again later.";
-    } }).pipeThrough(withToolSyntaxGuard()).pipeThrough(withEmptyReplyNotice()) });
+    return createUIMessageStreamResponse({ headers: convHeaders, stream: result.toUIMessageStream({ sendReasoning: true, onError: handleTerminalStreamError }).pipeThrough(withToolSyntaxGuard()).pipeThrough(withPlainHeadings()).pipeThrough(withEmptyReplyNotice()) });
   } catch (err) {
     const safe = onOwnKey ? providerError(err) : { status: 502, message: "AI request failed. Try again later." };
     const message = safe.message;

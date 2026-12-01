@@ -16,30 +16,22 @@ export interface GatewayConfig {
   fetchImpl?: typeof fetch;
 }
 
-/**
- * Calls a model through Cloudflare AI Gateway's OpenAI-compatible endpoint.
- * Model ids use "{provider}/{model}" (e.g. "anthropic/claude-sonnet-5-5").
- * Only non-identifying metadata is attached to the request (agent, skill,
- * run id): the gateway dashboard can group cost by agent without ever seeing
- * artist data. Responses are never cached (artist-specific).
- */
-export function createGatewayClient(cfg: GatewayConfig): ModelClient {
-  const doFetch = cfg.fetchImpl ?? fetch;
-  const base = (cfg.baseUrl ?? "https://gateway.ai.cloudflare.com").replace(/\/$/, "");
-  const url = `${base}/v1/${cfg.accountId}/${cfg.gatewayId}/compat/chat/completions`;
+/** Shared OpenAI-compatible chat call: one system + one user message, safe error codes only. */
+function createOpenAICompatClient(opts: {
+  url: string;
+  headers: (req: ModelRequest) => Record<string, string>;
+  timeoutMs?: number;
+  fetchImpl?: typeof fetch;
+}): ModelClient {
+  const doFetch = opts.fetchImpl ?? fetch;
   return async (req: ModelRequest): Promise<ModelResult> => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), cfg.timeoutMs ?? 55_000);
+    const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 55_000);
     try {
-      const res = await doFetch(url, {
+      const res = await doFetch(opts.url, {
         method: "POST",
         signal: controller.signal,
-        headers: {
-          "content-type": "application/json",
-          "cf-aig-authorization": `Bearer ${cfg.token}`,
-          "cf-aig-metadata": JSON.stringify(req.metadata),
-          "cf-aig-skip-cache": "true",
-        },
+        headers: { "content-type": "application/json", ...opts.headers(req) },
         body: JSON.stringify({
           model: req.model,
           max_tokens: 4096,
@@ -65,4 +57,87 @@ export function createGatewayClient(cfg: GatewayConfig): ModelClient {
       clearTimeout(timer);
     }
   };
+}
+
+/**
+ * Calls a model through Cloudflare AI Gateway's OpenAI-compatible endpoint.
+ * Model ids use "{provider}/{model}" (e.g. "openai/gpt-4.1-mini").
+ * Only non-identifying metadata is attached to the request (agent, skill,
+ * run id): the gateway dashboard can group cost by agent without ever seeing
+ * artist data. Responses are never cached (artist-specific).
+ */
+export function createGatewayClient(cfg: GatewayConfig): ModelClient {
+  const base = (cfg.baseUrl ?? "https://gateway.ai.cloudflare.com").replace(/\/$/, "");
+  return createOpenAICompatClient({
+    url: `${base}/v1/${cfg.accountId}/${cfg.gatewayId}/compat/chat/completions`,
+    timeoutMs: cfg.timeoutMs,
+    fetchImpl: cfg.fetchImpl,
+    headers: (req) => ({
+      "cf-aig-authorization": `Bearer ${cfg.token}`,
+      "cf-aig-metadata": JSON.stringify(req.metadata),
+      "cf-aig-skip-cache": "true",
+    }),
+  });
+}
+
+export const VERCEL_AI_GATEWAY_URL = "https://ai-gateway.vercel.sh/v1";
+
+export interface VercelGatewayConfig {
+  apiKey: string;
+  /** OpenAI-compatible base, default https://ai-gateway.vercel.sh/v1. */
+  baseUrl?: string;
+  timeoutMs?: number;
+  fetchImpl?: typeof fetch;
+}
+
+/**
+ * Calls a model through Vercel AI Gateway's OpenAI-compatible endpoint (the
+ * same gateway, model ids and BYOK credentials the Artispreneur site uses).
+ * No artist data or metadata headers are sent beyond the prompt itself.
+ */
+export function createVercelGatewayClient(cfg: VercelGatewayConfig): ModelClient {
+  const base = (cfg.baseUrl || VERCEL_AI_GATEWAY_URL).replace(/\/+$/, "");
+  return createOpenAICompatClient({
+    url: `${base}/chat/completions`,
+    timeoutMs: cfg.timeoutMs,
+    fetchImpl: cfg.fetchImpl,
+    headers: () => ({ authorization: `Bearer ${cfg.apiKey}` }),
+  });
+}
+
+export type ModelProvider = "vercel" | "cloudflare";
+
+export interface ModelEnv {
+  MODEL_PROVIDER?: string;
+  MODEL_BASE_URL?: string;
+  AI_GATEWAY_API_KEY?: string;
+  CF_ACCOUNT_ID?: string;
+  AI_GATEWAY_ID?: string;
+  CF_AIG_TOKEN?: string;
+  AI_GATEWAY_BASE_URL?: string;
+}
+
+/**
+ * Which gateway the Worker uses. MODEL_PROVIDER="vercel" → Vercel AI Gateway
+ * (secret AI_GATEWAY_API_KEY, optional MODEL_BASE_URL). Anything else, or
+ * unset → Cloudflare AI Gateway (CF_ACCOUNT_ID + AI_GATEWAY_ID + secret CF_AIG_TOKEN).
+ */
+export function modelProvider(env: ModelEnv): ModelProvider {
+  return env.MODEL_PROVIDER?.trim().toLowerCase() === "vercel" ? "vercel" : "cloudflare";
+}
+
+export function modelConfigured(env: ModelEnv): boolean {
+  return modelProvider(env) === "vercel"
+    ? Boolean(env.AI_GATEWAY_API_KEY)
+    : Boolean(env.CF_AIG_TOKEN && env.CF_ACCOUNT_ID && env.AI_GATEWAY_ID);
+}
+
+export function modelClientFromEnv(env: ModelEnv, opts: { fetchImpl?: typeof fetch; timeoutMs?: number } = {}): ModelClient {
+  if (modelProvider(env) === "vercel") {
+    return createVercelGatewayClient({ apiKey: env.AI_GATEWAY_API_KEY ?? "", baseUrl: env.MODEL_BASE_URL, ...opts });
+  }
+  return createGatewayClient({
+    accountId: env.CF_ACCOUNT_ID ?? "", gatewayId: env.AI_GATEWAY_ID ?? "", token: env.CF_AIG_TOKEN ?? "",
+    baseUrl: env.AI_GATEWAY_BASE_URL, ...opts,
+  });
 }

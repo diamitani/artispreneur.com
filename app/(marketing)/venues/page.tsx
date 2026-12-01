@@ -1,5 +1,5 @@
 import VenuesDirectoryClient from "@/components/stagecraft/VenuesDirectoryClient";
-import { listPublicVenues } from "@/lib/stagecraft";
+import { listPublicVenuesResult } from "@/lib/stagecraft";
 import { pageMetadata } from "@/lib/seo/site";
 
 export const metadata = pageMetadata({
@@ -12,6 +12,6 @@ export const metadata = pageMetadata({
 export const dynamic = "force-dynamic";
 
 export default async function VenuesPage() {
-  const venues = await listPublicVenues();
-  return <VenuesDirectoryClient venues={venues} />;
+  const { venues, unavailable } = await listPublicVenuesResult();
+  return <VenuesDirectoryClient venues={venues} unavailable={unavailable} />;
 }

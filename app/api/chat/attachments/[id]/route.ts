@@ -5,10 +5,14 @@ import { getTier } from "@/lib/entitlements";
 import { CHAT_UPLOADS_BUCKET, attachmentLimitsFor, sniffMatches, type AttachmentKind } from "@/lib/chat/attachments";
 import { downloadAttachment } from "@/lib/chat/attachments-server";
 import { extractAttachmentText } from "@/lib/chat/extract";
+import { ocrAttachment, ocrEnabled, wantsOcr } from "@/lib/chat/ocr";
+import { getUserStorageQuota } from "@/lib/catana/storage";
+import { checkStorageFits } from "@/lib/storage/plans";
+import { listByokKeys } from "@/lib/byok";
 
 export const runtime = "nodejs";
-// Extracting a long PDF can take a while; well under the Pro/Fluid ceiling.
-export const maxDuration = 60;
+// Extracting a long PDF plus OCR of a scan can take a while; within the Fluid ceiling.
+export const maxDuration = 90;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -60,12 +64,28 @@ export async function POST(_req: NextRequest, { params }: { params: { id: string
     return reject(415, `${row.file_name} doesn't look like a real ${row.kind.toUpperCase()} file, so it wasn't attached.`);
   }
 
+  // Re-check the account quota on the real size (the sign step trusted the browser's number).
+  const quota = await getUserStorageQuota(sb, user.id);
+  const fit = checkStorageFits(quota, bytes.length, row.file_name);
+  if (!fit.ok) return reject(413, fit.message ?? "Your storage is full.");
+
   let extraction;
   try {
     extraction = await extractAttachmentText(row.kind, bytes);
   } catch (err) {
     console.error("[api/chat/attachments] extract:", err instanceof Error ? err.message : err);
     return reject(422, `${row.file_name} couldn't be read. If it's password-protected or damaged, export a fresh copy and try again.`);
+  }
+
+  // OCR images and scanned PDFs once, so the text is saved with the file.
+  let ocr = false;
+  if (ocrEnabled() && wantsOcr(row.kind, extraction.ocrStatus, bytes.length) && !(await usesOwnKey(sb, user.id))) {
+    const text = await ocrAttachment({ kind: row.kind, mediaType: row.media_type, bytes, fileName: row.file_name });
+    if (text) {
+      // Scanned PDF keeps needs_vision so the current turn still gets the file itself.
+      extraction = { ...extraction, text };
+      ocr = true;
+    }
   }
   const { error } = await sb.from("chat_attachments").update({
     status: "ready",
@@ -83,7 +103,38 @@ export async function POST(_req: NextRequest, { params }: { params: { id: string
     kind: row.kind,
     pages: extraction.pages,
     readAs: extraction.ocrStatus === "text" ? "text" : extraction.ocrStatus === "needs_vision" ? "vision" : "none",
+    ocr,
   });
+}
+
+/**
+ * Artists on their own AI key: their files don't go to our model provider.
+ * Metadata only (no key is decrypted). A failed read counts as "own key", so
+ * OCR is skipped rather than sending a file somewhere the artist didn't choose.
+ */
+async function usesOwnKey(sb: ReturnType<typeof createServiceClient>, userId: string): Promise<boolean> {
+  try {
+    if (process.env.ARTISPRENEUR_BYOK_ENABLED === "true") {
+      const { data, error } = await sb.from("user_ai_keys").select("user_id").eq("user_id", userId).maybeSingle();
+      if (error) return true;
+      if (data) return true;
+    }
+    return (await listByokKeys(userId)).length > 0;
+  } catch {
+    return true;
+  }
+}
+
+/** GET /api/chat/attachments/[id]: download an uploaded file (owner check, 60-second signed URL). */
+export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
+  const a = await auth(params.id);
+  if ("error" in a) return a.error;
+  if (a.row.status !== "ready") return NextResponse.json({ error: "This file isn't ready." }, { status: 409 });
+  const { data, error } = await a.sb.storage
+    .from(CHAT_UPLOADS_BUCKET)
+    .createSignedUrl(a.row.storage_path, 60, { download: a.row.file_name });
+  if (error || !data) return NextResponse.json({ error: "Could not open the file. Try again." }, { status: 502 });
+  return NextResponse.redirect(data.signedUrl, { headers: { "Cache-Control": "no-store" } });
 }
 
 /** DELETE /api/chat/attachments/[id]: the artist removed it from the composer. */

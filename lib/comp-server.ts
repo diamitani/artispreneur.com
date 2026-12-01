@@ -97,7 +97,7 @@ export async function compReportRows(sb: SupabaseClient, now = new Date()): Prom
       userId = undefined;
     }
     if (!userId) {
-      rows.push({ email: comp.email, label: comp.label, grantUsd: comp.grantUsd, totalUsd: 0, yesterdayUsd: 0, models: [] });
+      rows.push({ email: comp.email, label: comp.label, grantUsd: comp.grantUsd, totalUsd: 0, yesterdayUsd: 0, models: [], note: "No sign-in found for this email yet." });
       continue;
     }
     const { data, error } = await sb
@@ -106,7 +106,19 @@ export async function compReportRows(sb: SupabaseClient, now = new Date()): Prom
       .eq("user_id", userId)
       .eq("reason", "usage")
       .eq("ref", comp.ref);
-    if (error) throw new Error(`comp report read failed: ${error.message}`);
+    if (error) {
+      // The daily email must still send: report the tracking gap instead of 500ing.
+      rows.push({
+        email: comp.email,
+        label: comp.label,
+        grantUsd: comp.grantUsd,
+        totalUsd: 0,
+        yesterdayUsd: 0,
+        models: [],
+        note: `Cost tracking could not be read (${error.message.slice(0, 120)}). If this says the credit_ledger table is missing, migration 028 needs to be applied to production.`,
+      });
+      continue;
+    }
     const rowsFor = data ?? [];
     const totalUsd = rowsFor.reduce((sum, r) => sum + Number(r.cost_usd ?? 0), 0);
     const yesterdayUsd = rowsFor

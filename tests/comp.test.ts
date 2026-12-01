@@ -4,6 +4,7 @@ import {
   COMP_ACCOUNTS,
   compAccountFor,
   compModelId,
+  resolveCompModelId,
   crossedCompAlert,
   buildCompReportText,
 } from "../lib/comp";
@@ -68,4 +69,21 @@ test("daily report text covers spend, remaining, overage and the process", () =>
   );
   assert.match(clean, /Remaining on grant: \$17\.0000/);
   assert.match(clean, /no usage yet/);
+});
+
+test("resolveCompModelId: comp accounts keep their own pick, fall back to the comp model", () => {
+  const comp = compAccountFor("itswho401@gmail.com");
+  assert.ok(comp);
+  // An explicit picker selection wins for comp accounts.
+  assert.equal(resolveCompModelId(comp, "anthropic/claude-sonnet-4.5", {}), "anthropic/claude-sonnet-4.5");
+  // Auto / no selection falls back to the pinned comp model.
+  assert.equal(resolveCompModelId(comp, undefined, {}), "google/gemini-3.8-flash");
+  assert.equal(resolveCompModelId(comp, null, {}), "google/gemini-3.8-flash");
+  // Fallback honors ARTISPRENEUR_COMP_MODEL.
+  assert.equal(resolveCompModelId(comp, undefined, { ARTISPRENEUR_COMP_MODEL: "qwen/qwen3-32b" }), "qwen/qwen3-32b");
+});
+
+test("resolveCompModelId: non-comp accounts get no override", () => {
+  assert.equal(resolveCompModelId(undefined, "anthropic/claude-sonnet-4.5", {}), null);
+  assert.equal(resolveCompModelId(undefined, undefined, {}), null);
 });

@@ -15,19 +15,12 @@
 
 import { SupabaseClient } from "@supabase/supabase-js";
 import { Tier } from "@/lib/tiers";
+import { STORAGE_TIER_LIMITS, accountStorageLimit, addonStatusIsActive, formatBytes as formatStorageBytes } from "@/lib/storage/plans";
 
 export const CATALOG_AUDIO_BUCKET = "catalog-audio";
 
-export const DEFAULT_STORAGE_LIMITS: Record<Tier, number> = {
-  free: 5 * 1024 * 1024 * 1024, // 5 GB default
-  all_access: 50 * 1024 * 1024 * 1024, // 50 GB
-  // Pro: 50 GB x (20x / 5x) = 200 GB. Same 4x derivation as the Pro monthly
-  // credit grant in lib/credits/pricing.ts. Deliberately below Label's
-  // 250 GB: scaling by price (10x) would put Pro above Label and break
-  // the tier order, so the token-capacity ratio is the derivation used.
-  pro: 200 * 1024 * 1024 * 1024, // 200 GB
-  label: 250 * 1024 * 1024 * 1024, // 250 GB
-};
+/** Included storage per plan. Lives in lib/storage/plans.ts (one config for every surface). */
+export const DEFAULT_STORAGE_LIMITS: Record<Tier, number> = STORAGE_TIER_LIMITS;
 
 export const ALLOWED_AUDIO_MIMES = [
   "audio/mpeg",
@@ -55,43 +48,88 @@ export interface StorageQuotaInfo {
   formattedLimit: string;
   formattedRemaining: string;
   isOverLimit: boolean;
+  /** Storage bought as add-ons, already included in limitBytes. */
+  addonBytes?: number;
+  /** Where the used bytes are, when the rows could be read. */
+  breakdown?: StorageBreakdown;
+}
+
+export interface StorageBreakdown {
+  catalogBytes: number;
+  uploadBytes: number;
+  generatedBytes: number;
 }
 
 export function formatBytes(bytes: number): string {
-  if (bytes === 0) return "0 MB";
-  const k = 1024;
-  const sizes = ["Bytes", "KB", "MB", "GB", "TB"];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  const num = parseFloat((bytes / Math.pow(k, i)).toFixed(2));
-  return `${num} ${sizes[i]}`;
+  return formatStorageBytes(bytes);
+}
+
+/** Sum the bytes column of a table, treating a missing table (migration not applied) as 0. */
+async function sumOptional(
+  sb: SupabaseClient,
+  table: string,
+  userId: string,
+  columns: string,
+  keep: (row: Record<string, unknown>) => boolean = () => true,
+): Promise<number> {
+  try {
+    const { data, error } = await sb.from(table).select(columns).eq("user_id", userId).limit(10000);
+    if (error || !data) return 0;
+    return (data as unknown as Record<string, unknown>[]).filter(keep).reduce((n, r) => n + (Number(r.bytes) || 0), 0);
+  } catch {
+    return 0;
+  }
 }
 
 /**
- * Bytes the user really stores: every track's master plus extra assets (contracts,
- * artwork, stems). Assets that point at a track's master file are the same bytes, so
- * they are not counted twice. Returns null if the rows could not be read.
+ * Where the user's bytes are: catalogue masters + assets, files uploaded in
+ * chat or on the Files page, and files the agents generated. Assets that
+ * point at a track's master file are the same bytes, so they are not counted
+ * twice. Returns null if the catalogue rows could not be read.
  */
-export async function computeStorageUsedBytes(sb: SupabaseClient, userId: string): Promise<number | null> {
+export async function computeStorageBreakdown(sb: SupabaseClient, userId: string): Promise<StorageBreakdown | null> {
   try {
-    const [tracks, assets] = await Promise.all([
+    const [tracks, assets, uploadBytes, generatedBytes] = await Promise.all([
       sb.from("catalog_tracks").select("audio_file_url, audio_file_size").eq("user_id", userId).limit(10000),
       sb.from("catalog_assets").select("file_url, file_size_bytes").eq("user_id", userId).limit(10000),
+      // Rejected uploads were deleted from storage; pending ones aren't verified yet.
+      sumOptional(sb, "chat_attachments", userId, "bytes, status", (r) => r.status === "ready"),
+      sumOptional(sb, "agent_files", userId, "bytes"),
     ]);
     if (tracks.error || assets.error) return null;
 
     const masterPaths = new Set<string>();
-    let total = 0;
+    let catalogBytes = 0;
     for (const t of tracks.data ?? []) {
-      total += Number(t.audio_file_size) || 0;
+      catalogBytes += Number(t.audio_file_size) || 0;
       if (t.audio_file_url) masterPaths.add(String(t.audio_file_url));
     }
     for (const a of assets.data ?? []) {
       if (a.file_url && masterPaths.has(String(a.file_url))) continue;
-      total += Number(a.file_size_bytes) || 0;
+      catalogBytes += Number(a.file_size_bytes) || 0;
     }
-    return total;
+    return { catalogBytes, uploadBytes, generatedBytes };
   } catch {
     return null;
+  }
+}
+
+/** Total bytes the user really stores (see computeStorageBreakdown). Null if unreadable. */
+export async function computeStorageUsedBytes(sb: SupabaseClient, userId: string): Promise<number | null> {
+  const b = await computeStorageBreakdown(sb, userId);
+  return b ? b.catalogBytes + b.uploadBytes + b.generatedBytes : null;
+}
+
+/** Bytes from active storage add-ons (storage_addons, migration 052). Fail closed: 0. */
+export async function activeAddonBytes(sb: SupabaseClient, userId: string): Promise<number> {
+  try {
+    const { data, error } = await sb.from("storage_addons").select("bytes, status").eq("user_id", userId).limit(100);
+    if (error || !data) return 0;
+    return (data as { bytes: unknown; status: string | null }[])
+      .filter((r) => addonStatusIsActive(r.status))
+      .reduce((n, r) => n + (Number(r.bytes) || 0), 0);
+  } catch {
+    return 0;
   }
 }
 
@@ -104,7 +142,7 @@ export async function getUserStorageQuota(
 ): Promise<StorageQuotaInfo> {
   let tier: Tier = "free";
   let usedBytes = 0;
-  let limitBytes = DEFAULT_STORAGE_LIMITS.free;
+  let overrideBytes: number | null = null;
 
   try {
     const { data: profile } = await sb
@@ -117,7 +155,7 @@ export async function getUserStorageQuota(
       if (profile.tier === "all_access" || profile.tier === "pro" || profile.tier === "label") {
         tier = profile.tier as Tier;
       }
-      limitBytes = Number(profile.storage_limit_bytes) || DEFAULT_STORAGE_LIMITS[tier];
+      overrideBytes = Number(profile.storage_limit_bytes) || null;
       usedBytes = Number(profile.storage_used_bytes) || 0;
     }
   } catch {
@@ -126,9 +164,13 @@ export async function getUserStorageQuota(
 
   // The stored counter is only a cache. The real rows are the source of truth, so a
   // counter that drifted (double count, failed delete, manual edit) heals itself here.
-  const actual = await computeStorageUsedBytes(sb, userId);
-  if (actual !== null) usedBytes = actual;
+  const [breakdown, addonBytes] = await Promise.all([computeStorageBreakdown(sb, userId), activeAddonBytes(sb, userId)]);
+  if (breakdown) usedBytes = breakdown.catalogBytes + breakdown.uploadBytes + breakdown.generatedBytes;
 
+  // profiles.storage_limit_bytes defaults to 5 GB on every row, so it only
+  // counts when it's larger than the plan (an admin comp). Before this, every
+  // paid plan was capped at the free 5 GB.
+  const limitBytes = accountStorageLimit({ tier, overrideBytes, addonBytes });
   const remainingBytes = Math.max(0, limitBytes - usedBytes);
   const percentUsed = Math.min(100, Math.round((usedBytes / limitBytes) * 100));
 
@@ -142,6 +184,8 @@ export async function getUserStorageQuota(
     formattedLimit: formatBytes(limitBytes),
     formattedRemaining: formatBytes(remainingBytes),
     isOverLimit: usedBytes >= limitBytes,
+    addonBytes,
+    ...(breakdown ? { breakdown } : {}),
   };
 }
 

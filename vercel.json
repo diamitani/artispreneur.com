@@ -17,16 +17,6 @@
       "maxDuration": 60
     }
   },
-  "crons": [
-    {
-      "path": "/api/cron/resend-nudges",
-      "schedule": "0 14 * * *"
-    },
-    {
-      "path": "/api/cron/comp-report",
-      "schedule": "0 15 * * *"
-    }
-  ],
   "headers": [
     {
       "headers": [
@@ -40,7 +30,7 @@
         },
         {
           "key": "X-Frame-Options",
-          "value": "DENY"
+          "value": "SAMEORIGIN"
         },
         {
           "key": "Referrer-Policy",
@@ -53,5 +43,17 @@
       ],
       "source": "/(.*)"
     }
-  ]
+  ],
+  "schedules": {
+    "resend-nudges": {
+      "schedule": "0 14 * * *",
+      "path": "/api/cron/resend-nudges",
+      "requestMethod": "GET"
+    },
+    "comp-report": {
+      "schedule": "0 15 * * *",
+      "path": "/api/cron/comp-report",
+      "requestMethod": "GET"
+    }
+  }
 }

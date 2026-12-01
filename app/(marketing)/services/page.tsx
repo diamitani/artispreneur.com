@@ -5,12 +5,14 @@ import { getSkillCategories } from "@/lib/skills/catalog";
 import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
 import { PROMPT_COUNT } from "@/lib/prompts";
 import { DESKS, DESK_KINDS } from "@/lib/desks/config";
+import { pageMetadata } from "@/lib/seo/site";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Artist Shop · Every playbook for your music business",
   description:
     "48+ specialized music business playbooks: EIN, LLC, PRO registration, EPKs, bios, release plans, PR, booking, and budgets. Free for signed-in members.",
-};
+  path: "/services",
+});
 
 const WAYS = [
   {
