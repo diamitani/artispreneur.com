@@ -49,7 +49,7 @@ npm install
 npm run verify          # registry fresh + all 58 agents valid + typecheck + tests + offline evals
 npm run smoke           # end-to-end on the real Workers runtime (workerd) with a mock AI Gateway
 npm run deploy:dry-run  # bundle check; deploys nothing
-npm run evals:live      # real model; needs CF_ACCOUNT_ID, AI_GATEWAY_ID, CF_AIG_TOKEN
+npm run evals:live      # real model; needs MODEL_PROVIDER=vercel + AI_GATEWAY_API_KEY (or the Cloudflare gateway vars)
 npm run agents:build    # after editing any agents/<slug>/ folder: regenerates src/registry.generated.ts and AGENT_INDEX.md
 npm run agent:new -- my-agent "My Agent"
 ```
