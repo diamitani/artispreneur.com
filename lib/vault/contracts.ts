@@ -1,5 +1,5 @@
 /**
- * The Artist Vault — contracts data access (server only).
+ * Contracts — data access (server only).
  *
  * Every function takes the service-role client AND the signed-in user's id,
  * and every query filters on that id. The tables have RLS on with no
@@ -12,6 +12,17 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { asBusinessIdentity, type BusinessIdentity, type SplitRow } from "@/lib/contracts/prefill";
 
 export const CONTRACTS_BUCKET = "artist-contracts";
+
+/** The template id for a document the artist uploaded (an agreement made outside Artispreneur). */
+export const UPLOADED_TEMPLATE_ID = "uploaded";
+
+/** Signed copies and uploaded documents: PDF, JPG or PNG up to 15 MB. */
+export const SIGNED_MAX_BYTES = 15 * 1024 * 1024;
+export const SIGNED_ALLOWED: Record<string, string> = { "application/pdf": ".pdf", "image/jpeg": ".jpg", "image/png": ".png" };
+
+export function safeFileName(name: string): string {
+  return name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 120) || "signed-contract";
+}
 
 export type ContractStatus = "draft" | "final" | "sent" | "signed" | "archived";
 export const CONTRACT_STATUSES: ContractStatus[] = ["draft", "final", "sent", "signed", "archived"];
@@ -43,6 +54,8 @@ export interface ContractListRow {
   hasSignedCopy: boolean;
   effectiveDate: string | null;
   updatedAt: string;
+  /** The section it sits in, or null for Unfiled. */
+  folderId: string | null;
 }
 
 export interface ContractRow extends ContractListRow {
@@ -68,6 +81,18 @@ export interface TrackOption {
 
 const LIST_COLUMNS = "id,template_id,title,status,counterparty_name,track_id,signed_file_path,effective_date,updated_at";
 
+type QueryResult = { data: unknown; error: unknown };
+
+/**
+ * Run a contracts query asking for the section column (migration 053). If the
+ * column isn't there yet, run it again without, so contracts always load.
+ */
+async function withFolderColumn<R extends QueryResult>(run: (folderColumn: string) => PromiseLike<R>): Promise<R> {
+  const first = await run(",folder_id");
+  if (!first.error) return first;
+  return run("");
+}
+
 function listRow(r: Record<string, unknown>): ContractListRow {
   return {
     id: r.id as string,
@@ -79,6 +104,7 @@ function listRow(r: Record<string, unknown>): ContractListRow {
     hasSignedCopy: Boolean(r.signed_file_path),
     effectiveDate: (r.effective_date as string) ?? null,
     updatedAt: r.updated_at as string,
+    folderId: (r.folder_id as string) ?? null,
   };
 }
 
@@ -112,14 +138,16 @@ export async function listArtistContracts(
   userId: string,
 ): Promise<{ contracts: ContractListRow[]; ready: boolean }> {
   try {
-    const { data, error } = await sb
-      .from("artist_contracts")
-      .select(LIST_COLUMNS)
-      .eq("user_id", userId)
-      .order("updated_at", { ascending: false })
-      .limit(200);
+    const { data, error } = await withFolderColumn((folderColumn) =>
+      sb
+        .from("artist_contracts")
+        .select(`${LIST_COLUMNS}${folderColumn}`)
+        .eq("user_id", userId)
+        .order("updated_at", { ascending: false })
+        .limit(200),
+    );
     if (error) return { contracts: [], ready: false };
-    return { contracts: (data ?? []).map((r) => listRow(r as Record<string, unknown>)), ready: true };
+    return { contracts: ((data ?? []) as unknown as Record<string, unknown>[]).map(listRow), ready: true };
   } catch {
     return { contracts: [], ready: false };
   }
@@ -136,14 +164,16 @@ export async function countArtistContracts(sb: SupabaseClient, userId: string): 
 
 export async function getArtistContract(sb: SupabaseClient, userId: string, id: string): Promise<ContractRow | null> {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const { data, error } = await sb
-    .from("artist_contracts")
-    .select(`${LIST_COLUMNS},body,inputs,signed_file_name,signed_at,created_at`)
-    .eq("user_id", userId)
-    .eq("id", id)
-    .maybeSingle();
+  const { data, error } = await withFolderColumn((folderColumn) =>
+    sb
+      .from("artist_contracts")
+      .select(`${LIST_COLUMNS}${folderColumn},body,inputs,signed_file_name,signed_at,created_at`)
+      .eq("user_id", userId)
+      .eq("id", id)
+      .maybeSingle(),
+  );
   if (error || !data) return null;
-  const r = data as Record<string, unknown>;
+  const r = data as unknown as Record<string, unknown>;
   return {
     ...listRow(r),
     body: (r.body as string) ?? "",

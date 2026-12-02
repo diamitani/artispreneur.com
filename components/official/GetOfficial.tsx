@@ -274,8 +274,8 @@ export function GetOfficial() {
             find them when a label, venue or brand asks.
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link href="/signup?next=/app/vault" className="rounded-xl bg-gold px-5 py-3 font-semibold text-ink hover:brightness-95">
-              Save my documents in the Artist Vault (free)
+            <Link href="/signup?next=/app/files" className="rounded-xl bg-gold px-5 py-3 font-semibold text-ink hover:brightness-95">
+              Save my documents in my Files (free)
             </Link>
             <Link href="/intake" className="rounded-xl border border-white/30 px-5 py-3 font-semibold text-white hover:bg-white/10">
               Get my career plan

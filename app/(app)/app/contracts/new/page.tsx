@@ -14,34 +14,51 @@ import {
 } from "@/lib/contracts/library";
 import { defaultSide, defaultTerms, emptyIdentity, identityFilled, identityWithRecordDefaults, TRACK_LINKED_CONTRACTS } from "@/lib/contracts/prefill";
 import { listTrackOptions, loadBusinessIdentity } from "@/lib/vault/contracts";
+import { listFolders } from "@/lib/folders/store";
+import { UUID_RE } from "@/lib/folders/shared";
 import { Notice, PageHeader } from "@/components/ui/primitives";
 import TemplatePicker from "@/components/vault/TemplatePicker";
 import ContractBuilder from "@/components/vault/ContractBuilder";
 
 export const metadata: Metadata = {
-  title: "New contract · The Artist Vault",
+  title: "New contract",
   description: "Pick a music contract template and Artispreneur fills it in from your artist record and catalog.",
 };
 
 export const dynamic = "force-dynamic";
 
-export default async function NewContractPage({ searchParams }: { searchParams: { template?: string } }) {
+export default async function NewContractPage({
+  searchParams,
+}: {
+  searchParams: { template?: string; folder?: string; counterparty?: string };
+}) {
   const template = searchParams.template ? getLibraryContract(searchParams.template) : null;
+  // Optional: file the new contract in one of the artist's sections, and carry
+  // a counterparty over from a contact record. Both are re-checked on the server.
+  const { userId: viewerId } = await loadRecordForPage();
+  const requestedFolder = searchParams.folder && UUID_RE.test(searchParams.folder) ? searchParams.folder.toLowerCase() : null;
+  const folder =
+    viewerId && requestedFolder
+      ? (await listFolders(createServiceClient(), viewerId, "contracts")).folders.find((f) => f.id === requestedFolder) ?? null
+      : null;
+  const counterparty = (searchParams.counterparty ?? "").trim().slice(0, 200);
+  const carry = [folder ? `folder=${folder.id}` : "", counterparty ? `counterparty=${encodeURIComponent(counterparty)}` : ""].filter(Boolean).join("&");
 
   if (!template) {
     return (
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
         <BackLink />
         <PageHeader
-          eyebrow="The Artist Vault · New contract"
+          eyebrow="Contracts · New contract"
           title="What are you agreeing to?"
-          description={`Pick one of ${CONTRACT_COUNT} templates. We fill in your details from your Vault, then you review, edit and download.`}
+          description={`Pick one of ${CONTRACT_COUNT} templates. We fill in your details from your record, then you review, edit and download.`}
         />
+        {folder && <Notice>This contract will be filed in your “{folder.name}” section.</Notice>}
         {searchParams.template && <Notice tone="warn">That template doesn’t exist. Pick one below.</Notice>}
         <TemplatePicker
           cards={listContracts()}
           categories={CATEGORY_ORDER.map((id) => ({ id, label: CATEGORY_LABELS[id] }))}
-          hrefFor="/app/vault/contracts/new?template={id}"
+          hrefFor={`/app/contracts/new?template={id}${carry ? `&${carry}` : ""}`}
         />
       </div>
     );
@@ -58,11 +75,13 @@ export default async function NewContractPage({ searchParams }: { searchParams: 
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
-      <BackLink href="/app/vault/contracts/new" label="All templates" />
-      <PageHeader eyebrow="The Artist Vault · New contract" title={template.title} description={CONTRACT_SUMMARIES[template.id] ?? template.whenToUse} />
+      <BackLink href={`/app/contracts/new${carry ? `?${carry}` : ""}`} label="All templates" />
+      <PageHeader eyebrow="Contracts · New contract" title={template.title} description={CONTRACT_SUMMARIES[template.id] ?? template.whenToUse} />
       {!userId && <Notice tone="warn">Sign in to create a contract.</Notice>}
       {loaded && !loaded.ready && <Notice tone="warn">Contract storage isn’t set up yet. Apply migration 024 in Supabase before creating contracts.</Notice>}
       <ContractBuilder
+        folder={folder ? { id: folder.id, name: folder.name } : null}
+        defaultCounterparty={counterparty}
         template={{
           id: template.id,
           title: template.title,
@@ -85,7 +104,7 @@ export default async function NewContractPage({ searchParams }: { searchParams: 
   );
 }
 
-function BackLink({ href = "/app/vault/contracts", label = "Contracts" }: { href?: string; label?: string }) {
+function BackLink({ href = "/app/contracts", label = "Contracts" }: { href?: string; label?: string }) {
   return (
     <Link href={href} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink">
       <ArrowLeft className="h-4 w-4" /> {label}

@@ -15,12 +15,12 @@ import { sectionAccent } from "@/lib/section-themes";
 import { CommandPalette, type PaletteSkill } from "./CommandPalette";
 
 /** Sections on the phone tab bar; every other section lives behind "More". */
-const MOBILE_TABS: SectionId[] = ["home", "agents", "catalog", "vault"];
+const MOBILE_TABS: SectionId[] = ["home", "agents", "catalog", "files"];
 
 /**
  * App Shell v3 — the frame around every signed-in page.
  *
- * Desktop: left rail with all nine core sections as top-level doors; the
+ * Desktop: left rail with all ten core sections as top-level doors; the
  * active section expands to show its pages, and the same pages run as tabs
  * under the top bar. Top bar: section name, ⌘K search, "Ask Artie".
  * Mobile: compact top bar + a bottom tab bar (four sections + "More",

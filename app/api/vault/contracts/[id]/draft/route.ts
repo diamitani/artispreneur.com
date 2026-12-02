@@ -5,7 +5,7 @@ import { agentModelId } from "@/lib/agent/model";
 import { getLibraryContract } from "@/lib/contracts/library";
 import { CONTRACT_DISCLAIMER } from "@/lib/contracts/prefill";
 import { requireVaultUser } from "@/lib/vault/api";
-import { getArtistContract, logContractEvent } from "@/lib/vault/contracts";
+import { getArtistContract, logContractEvent, UPLOADED_TEMPLATE_ID } from "@/lib/vault/contracts";
 
 export const runtime = "nodejs";
 export const maxDuration = 120;
@@ -15,7 +15,7 @@ export const maxDuration = 120;
  * negotiate, rewrite clauses, or invent facts. Ported from the Contract
  * Agent's safety layer (backend/app/agent/safety.py).
  */
-const RULES = `You are the Artispreneur contract drafting assistant inside The Artist Vault.
+const RULES = `You are the Artispreneur contract drafting assistant inside Artispreneur Contracts.
 Your only job: return the SAME agreement with its blanks filled in.
 Rules:
 1. Fill a blank ("____", "[TOKEN]", empty party lines, empty table rows) ONLY with a fact from the Cover Sheet or Schedules already in the document. Party names, addresses, dates, titles, fees, terms and percentages must come from there.
@@ -32,6 +32,10 @@ export async function POST(_req: NextRequest, { params }: { params: { id: string
   }
   const contract = await getArtistContract(auth.sb, auth.user.id, params.id);
   if (!contract) return NextResponse.json({ error: "Contract not found." }, { status: 404 });
+  // An uploaded document has no text for the model to work on, and its file is never read.
+  if (contract.templateId === UPLOADED_TEMPLATE_ID) {
+    return NextResponse.json({ error: "Uploaded documents can't be drafted. Make a contract from a template to use Artie." }, { status: 422 });
+  }
   if (contract.body.length > 120_000) {
     return NextResponse.json({ error: "This contract is too long for an AI pass. Edit it by hand." }, { status: 413 });
   }

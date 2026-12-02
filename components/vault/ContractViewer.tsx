@@ -44,11 +44,14 @@ export default function ContractViewer({
   status: initialStatus,
   body: initialBody,
   signedFileName: initialSigned,
+  uploaded = false,
 }: {
   id: string;
   status: Status;
   body: string;
   signedFileName: string | null;
+  /** A document the artist uploaded: the file is the contract, so there is no text to edit or draft. */
+  uploaded?: boolean;
 }) {
   const router = useRouter();
   const [status, setStatus] = useState<Status>(initialStatus);
@@ -136,8 +139,9 @@ export default function ContractViewer({
     }
     const data = (await res.json()) as { fileName: string };
     setSigned(data.fileName);
-    setStatus("signed");
-    setMessage({ tone: "ok", text: "Signed copy stored securely. Status set to Signed." });
+    // An uploaded document keeps the status the artist gave it; a contract made here becomes Signed.
+    if (!uploaded) setStatus("signed");
+    setMessage({ tone: "ok", text: uploaded ? "File replaced and stored securely." : "Signed copy stored securely. Status set to Signed." });
     router.refresh();
   }
 
@@ -160,7 +164,7 @@ export default function ContractViewer({
   }
 
   async function removeSigned() {
-    if (!window.confirm("Remove the signed copy from your Vault? The contract text stays.")) return;
+    if (!window.confirm("Remove the signed copy? The contract text stays.")) return;
     setBusy("remove");
     const res = await fetch(`/api/vault/contracts/${id}/signed`, { method: "DELETE" }).catch(() => null);
     setBusy(null);
@@ -192,6 +196,11 @@ export default function ContractViewer({
           </select>
         </label>
         <div className="flex flex-wrap gap-2 sm:ml-auto">
+          {uploaded ? (
+            <Button variant="secondary" size="sm" onClick={openSigned} disabled={busy !== null || !signed}>
+              <Eye className="h-4 w-4" /> {busy === "open" ? "Opening…" : "View document"}
+            </Button>
+          ) : (<>
           {!editing && (
             <Button variant="secondary" size="sm" onClick={() => { setDraftText(body); setEditing(true); setAiDraft(null); }}>
               <PencilSimple className="h-4 w-4" /> Edit text
@@ -206,6 +215,7 @@ export default function ContractViewer({
           <Button variant="secondary" size="sm" onClick={() => window.print()}>
             <Printer className="h-4 w-4" /> Print / PDF
           </Button>
+          </>)}
         </div>
       </div>
 
@@ -241,7 +251,15 @@ export default function ContractViewer({
       )}
 
       {/* Document */}
-      {editing ? (
+      {uploaded ? (
+        <article className="ap-no-print rounded-ap border border-line bg-card p-6 text-center shadow-ap sm:p-10">
+          <FileArrowUp className="mx-auto h-10 w-10 text-brand" />
+          <p className="mt-3 font-display text-lg font-bold text-ink">{signed ?? "Uploaded document"}</p>
+          <p className="mx-auto mt-1 max-w-md text-sm text-ink-soft">
+            This is a document you uploaded. It’s stored privately and opens through a link that expires in 60 seconds. Artispreneur doesn’t read or change it.
+          </p>
+        </article>
+      ) : editing ? (
         <div className="ap-no-print space-y-3">
           <p className="text-sm text-ink-soft">Markdown: <code># Heading</code>, <code>**bold**</code>, and <code>| tables |</code> all work.</p>
           <textarea
@@ -264,7 +282,7 @@ export default function ContractViewer({
 
       {/* Signed copy */}
       <section className="ap-no-print rounded-ap border border-line bg-card p-4">
-        <p className="font-semibold text-ink">Signed copy</p>
+        <p className="font-semibold text-ink">{uploaded ? "Document file" : "Signed copy"}</p>
         {signed ? (
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <span className="inline-flex min-w-0 items-center gap-1.5 text-sm text-ink">
@@ -275,9 +293,11 @@ export default function ContractViewer({
                 <Eye className="h-4 w-4" /> View
               </Button>
               <Button size="sm" variant="secondary" onClick={() => fileRef.current?.click()} disabled={busy !== null}>Replace</Button>
-              <Button size="sm" variant="ghost" onClick={removeSigned} disabled={busy !== null} aria-label="Remove signed copy">
-                <Trash className="h-4 w-4" />
-              </Button>
+              {!uploaded && (
+                <Button size="sm" variant="ghost" onClick={removeSigned} disabled={busy !== null} aria-label="Remove signed copy">
+                  <Trash className="h-4 w-4" />
+                </Button>
+              )}
             </div>
           </div>
         ) : (

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { createServerAuthClient, createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { ITEM_TYPES } from "@/lib/desks/config";
-import { getSection } from "@/lib/ia";
-import { PageHeader, SubNav } from "@/components/ui/primitives";
+import { PageHeader } from "@/components/ui/primitives";
 import { ButtonLink } from "@/components/ui/button";
 import LibraryClient, { type LibraryEntry } from "@/components/library/LibraryClient";
 
@@ -85,11 +84,10 @@ async function loadLibrary(): Promise<{ entries: LibraryEntry[]; error: string |
 
 export default async function LibraryPage() {
   const { entries, error } = await loadLibrary();
-  const section = getSection("vault");
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
       <PageHeader
-        eyebrow="The Artist Vault · Outputs"
+        eyebrow="Files · Agent outputs"
         title="Everything you’ve made"
         description="Saved outputs are listed by their latest update. Open one to review or export it. An update date is not version history or approval."
         actions={<ButtonLink href="/app/shop">Make something new</ButtonLink>}

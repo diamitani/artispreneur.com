@@ -3,6 +3,7 @@ import { getLibraryContract } from "@/lib/contracts/library";
 import { buildContractDocument, SPLIT_CONTRACTS, type SplitRow } from "@/lib/contracts/prefill";
 import { CreateContractSchema, MIGRATION_NOTICE, requireVaultUser } from "@/lib/vault/api";
 import { listArtistContracts, listTrackOptions, logContractEvent, saveBusinessIdentity } from "@/lib/vault/contracts";
+import { folderBelongsTo } from "@/lib/folders/store";
 
 export const runtime = "nodejs";
 
@@ -49,6 +50,12 @@ export async function POST(req: NextRequest) {
     splits,
   });
 
+  // Filing it in a section is optional, but the section must be this artist's own.
+  const folderId = input.folderId ?? null;
+  if (folderId && !(await folderBelongsTo(auth.sb, auth.user.id, "contracts", folderId))) {
+    return NextResponse.json({ error: "That section doesn't exist." }, { status: 404 });
+  }
+
   const counterpartyName = input.counterparty.company || input.counterparty.name || null;
   const { data, error } = await auth.sb
     .from("artist_contracts")
@@ -62,6 +69,7 @@ export async function POST(req: NextRequest) {
       inputs: { yourSide: input.yourSide, you: input.you, counterparty: input.counterparty, terms, answers: input.answers, splitCount: splits.length },
       body: draft.markdown,
       effective_date: terms.effectiveDate || null,
+      ...(folderId ? { folder_id: folderId } : {}),
     })
     .select("id")
     .single();

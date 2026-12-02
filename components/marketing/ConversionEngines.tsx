@@ -418,7 +418,7 @@ export function InteractiveDeliverableLab({ skills }: { skills: PreviewSkillItem
                   </div>
                 </div>
                 <Link
-                  href={`/signup?next=${encodeURIComponent("/app/vault/contracts/new?template=split-sheet")}`}
+                  href={`/signup?next=${encodeURIComponent("/app/contracts/new?template=split-sheet")}`}
                   className="mt-5 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-deep"
                 >
                   Save &amp; export split sheet PDF <ArrowRight className="h-4 w-4" />

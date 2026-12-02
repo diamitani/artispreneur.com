@@ -175,6 +175,8 @@ const ENDPOINT_LIMITS: Record<string, { minute: number; hour: number }> = {
   // AI "Draft with Artie" pass (a model call per request, so much tighter).
   "vault-contracts": { minute: 20, hour: 200 },
   "vault-contracts-ai": { minute: 3, hour: 20 },
+  // Sections (folders) and moving items between them. Cheap writes, generous limit.
+  folders: { minute: 30, hour: 300 },
   // Get Official (/official): anonymous, keyed by IP. Saving by email sends one
   // progress email, so it gets a much tighter window to stop it being used for spam.
   official: { minute: 30, hour: 300 },

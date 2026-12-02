@@ -47,7 +47,12 @@ const nextConfig = {
       { source: "/app/profile", destination: "/app/workspace?tab=record" },
       // IA v3 (2026-10-06): Record + Library became The Artist Vault;
       // Marketplace became The Artist Shop. Old links keep working.
-      { source: "/app/record", destination: "/app/vault" },
+      { source: "/app/record", destination: "/app/files" },
+      // IA v5 (2026-12-02): Contracts left the Vault and became their own
+      // section; what is left of the Vault is just Files. Old links keep working.
+      { source: "/app/vault/contracts/:path*", destination: "/app/contracts/:path*" },
+      { source: "/app/vault/identity", destination: "/app/contracts/identity" },
+      { source: "/app/vault", destination: "/app/files" },
       { source: "/app/marketplace", destination: "/app/shop" },
       { source: "/app/marketplace/:path*", destination: "/app/shop/:path*" },
     ].map((r) => ({ ...r, permanent: false }));
