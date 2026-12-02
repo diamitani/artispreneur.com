@@ -8,8 +8,12 @@ export const CATALOG_LINKS: IaLink[] = [
  {href:'/app/catalog/snapshots',label:'Saved snapshots',description:'Dated documents, not a second catalog'},
 ];
 export function navigationSection(path:string,tab:string|null):SectionId|null {
- if(path==='/app/workspace' && ['contacts','submissions'].includes(tab??''))return 'directory';
- if(path.startsWith('/app/onboarding'))return 'vault';
+ if(path==='/app/workspace'){
+  if(['contacts','submissions'].includes(tab??''))return 'directory';
+  if(tab==='record')return 'profile';
+  if(tab==='projects')return 'home';
+  if(tab==='catalog')return 'catalog';
+ }
  return sectionForPath(path);
 }
 export function activeNavigationHref(links:IaLink[],path:string,tab:string|null):string|null {

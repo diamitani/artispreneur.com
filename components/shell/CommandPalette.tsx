@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Lightning, MagnifyingGlass } from "@phosphor-icons/react";
-import { IA_SECTIONS, SETTINGS_LINK } from "@/lib/ia";
+import { IA_SECTIONS } from "@/lib/ia";
 import { cn } from "@/lib/utils";
 
 export interface PaletteSkill {
@@ -43,15 +43,13 @@ export function CommandPalette({
     const pages: Entry[] = IA_SECTIONS.flatMap((s) =>
       s.links.map((l) => ({
         key: `p-${s.id}-${l.href}`,
-        label: l.label === "Overview" || l.label === "Today" || l.label === "All outputs" || l.label === "Skills" || l.label === "All agents"
-          ? s.label
-          : `${s.label} · ${l.label}`,
+        // A section's own landing page searches as the section name.
+        label: l.href === s.href ? s.label : `${s.label} · ${l.label}`,
         hint: l.description,
         href: l.href,
         group: "Go to" as const,
       })),
     );
-    pages.push({ key: "p-settings", label: SETTINGS_LINK.label, hint: SETTINGS_LINK.description, href: SETTINGS_LINK.href, group: "Go to" });
     const runs: Entry[] = skills.map((s) => ({
       key: `s-${s.slug}`,
       label: s.name,
