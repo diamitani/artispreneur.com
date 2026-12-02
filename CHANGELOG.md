@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-02 - Nine core areas as top-level sidebar doors (#280)
+
+**What changed**
+- The signed-in sidebar now shows nine top-level doors instead of five grouped sections: Home, Agent, Profile, Catalog, Vault, Directory, Shop, Academy, Settings.
+- The Vault stays flat (Pat's earlier flattening kept): one page linking out, no nested sub-menu.
+- Section navigation map updated: contacts/submissions light up Directory, record/profile light up Profile, projects light up Home, catalog owns its routes plus onboarding.
+- Removed the two leftover special-case tab bars (settings/catalog) that pre-dated the IA file, so nothing double-renders.
+
+**Why**
+- Pat: "Make it work" on the nine-core-areas sidebar branch - one clear door per area, no duplicated nav.
+
 Daily product improvements. Each entry: what changed, why, and the PR.
 
 ## 2026-12-01 - Homepage marketplace paginates (12 per page)
