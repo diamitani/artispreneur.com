@@ -2,6 +2,11 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-12-01 — EPK Builder pricing: $19.99 one-shot, $5.99 updates
+
+- `create-an-epk` repriced $0 → **$19.99 one-time**; new **EPK Update** product at **$5.99** (per Patrick's Dec 1 instruction). The $19.99 includes the first saved kit; each further kit consumes one $5.99 EPK Update purchase, enforced at deliverable-save time by counting saved kits against update purchases. Subscribers keep unlimited kits.
+- Buy flow: /services/create-an-epk → "Buy $19.99" → Stripe Checkout (inline one-time price from the catalog) → webhook grants the purchase → "Run it" builds the included first kit. Owners see "Buy an update — $5.99" on the same page; the in-app shop skill page links paid skills to the buy page.
+- Paid skills no longer show "Free for signed-in members" on the service page; update pricing noted there.
 ## 2026-12-01 - The Artist Vault is one flat page now
 
 **What changed**
