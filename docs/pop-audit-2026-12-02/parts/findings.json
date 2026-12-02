@@ -1,0 +1,13 @@
+{
+  "slice": "05-backend-qa",
+  "date": "2026-12-02",
+  "adjudication": "NOT RUN - Jev/PAL bridge/key unavailable; every item is a deterministic candidate",
+  "status": "partial (checkpoint 1: check a + install only)",
+  "checks": {
+    "a_secrets": {"result": "PASS", "files_scanned": 12893, "real_secrets": 0,
+      "notes": "Tracked-file regex scan (stripe sk_/rk_/whsec_, JWT, AIza, gh*_, github_pat_, PEM, AKIA, xox*, sb_secret_, sk-, sk-ant-, sk-lf-, xai-, gsk_, generic key=value). 447 raw hits, all in paperclip-master/ vendored test fixtures/redaction code or tests/ fixtures (tests/paid-project-and-byok.test.ts:22,35; tests/studio-session.test.ts:6; apps/data-api/test/studio.test.ts:16; scripts/build-standard-agent-ecosystem.ts:839 is a policy label). No tracked .env other than *.env.example."}
+  },
+  "findings": [
+    {"id":"A1","severity":"minor","check":"a","file":"paperclip-master/","detail":"7766 tracked files of a vendored third-party tree (paperclip-master) inside the repo; produces ~440 secret-pattern false positives and widens every scan. Candidate: confirm intent / exclude from CI scans.","candidate":true}
+  ]
+}
