@@ -256,7 +256,8 @@ const DIRECTORY_DOWNLOAD: Product = {
 export const PRODUCTS: Product[] = [
   ...Object.entries(process.env.ARTISPRENEUR_AI_PLANS_ENABLED === "true" ? AI_PLANS : {}).map(([slug, plan]) => ({ slug, name: plan.name, group: "Subscriptions", department: "Subscriptions", blurb: slug === "ai-unlimited" ? "Unlimited AI for personal interactive use, subject to disclosed fair-use safeguards." : "Regular AI with Artispreneur credits.", billingModel: "subscription" as const, amountCents: plan.amountCents, currency: "usd", stripePriceId: null })),
   // Studio
-  { slug: "create-an-epk", name: "EPK Builder", group: "Studio", department: "Studio", blurb: "Full media kit: bio, focus track + links, photos, tech rider stub, one-sheet.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
+  { slug: "create-an-epk", name: "EPK Builder", group: "Studio", department: "Studio", blurb: "Full media kit: bio, focus track + links, photos, tech rider stub, one-sheet.", billingModel: "one-time", amountCents: 1999, currency: "usd", stripePriceId: null },
+  { slug: "epk-update", name: "EPK Update", group: "Studio", department: "Studio", blurb: "Refresh an EPK you already built — new photos, stats, dates, links. The $19.99 builder includes your first kit; each update after that is $5.99.", billingModel: "one-time", amountCents: 599, currency: "usd", stripePriceId: null },
   { slug: "create-an-artist-bio", name: "Artist Bio Writer", group: "Studio", department: "Studio", blurb: "50, 150, and 400-word bios — one story, every format.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
   { slug: "create-brand-logo", name: "Brand Logo", group: "Studio", department: "Studio", blurb: "Wordmark and lockup brief for your artist brand.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
   { slug: "write-brand-guidelines", name: "Brand Guidelines", group: "Studio", department: "Studio", blurb: "Voice, palette, type, and merch rules — your brand bible.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
@@ -502,7 +503,7 @@ export function resolveCheckoutPrice(
  * / skillRefs overlap). Unmapped marketing slugs resolve to themselves.
  */
 export const MARKETING_SLUG_MAP: Record<string, string> = {
-  // EPK Builder (marketing $29 one-time) === the $29 marketplace skill.
+  // EPK Builder (marketing page) === the create-an-epk skill ($19.99 one-time).
   "epk-builder": "create-an-epk",
   // Release Engine === "Release Engine" ($29 marketplace skill).
   "release-engine": "release-music-with-dsp",

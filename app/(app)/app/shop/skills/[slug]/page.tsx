@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock, User } from "@phosphor-icons/react/dist/ssr";
 import { getSkill, getSkills } from "@/lib/skills/catalog";
+import { getProduct, isFreeSkillProduct } from "@/lib/products";
 import { startHref } from "@/lib/shop/agents";
 import { SkillIconTile } from "@/components/skills/SkillIcon";
 import { PageHeader } from "@/components/ui/primitives";
@@ -52,9 +53,19 @@ export default async function SkillDetailPage({ params }: { params: Promise<{ sl
         title={skill.name}
         description={skill.tagline}
         actions={
-          <ButtonLink href={startHref(skill.slug)} data-testid={`run-${skill.slug}`}>
-            Run it
-          </ButtonLink>
+          <span className="flex flex-wrap items-center gap-2">
+            <ButtonLink href={startHref(skill.slug)} data-testid={`run-${skill.slug}`}>
+              Run it
+            </ButtonLink>
+            {(() => {
+              const product = getProduct(skill.slug);
+              return product && !isFreeSkillProduct(product) ? (
+                <ButtonLink href={`/services/${skill.slug}`} variant="secondary">
+                  Buy — {skill.price}
+                </ButtonLink>
+              ) : null;
+            })()}
+          </span>
         }
       />
 
