@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { DM_Sans } from "next/font/google";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -125,24 +126,37 @@ export default function MarketingHome() {
         } as CSSProperties
       }
     >
-      {/* 1. Hero */}
-      <section className="relative overflow-hidden pb-16 pt-[102px] sm:pt-[118px]">
-        <div className="hv-streaks pointer-events-none absolute inset-x-0 top-0 -z-0 h-[720px]" aria-hidden="true" />
+      {/* 1. Hero: cinematic music-heritage montage behind the headline */}
+      <section className="relative overflow-hidden">
+        <div className="absolute inset-0" aria-hidden="true">
+          <Image
+            src="/hero-montage.webp"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#14110b]/90 via-[#14110b]/55 to-[#14110b]/85" />
+        </div>
 
-        <div className="relative mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+        <div className="relative mx-auto max-w-[1120px] px-4 pb-16 pt-[102px] sm:px-6 sm:pt-[118px] lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <Link href="/services" className="hv-chip transition-colors hover:text-[color:var(--hv-ink)]">
+            <Link
+              href="/services"
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white/90 backdrop-blur-sm transition-colors hover:bg-white/20"
+            >
               <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">New</span>
               Artist development &amp; {skillCount} music business playbooks
-              <ArrowRight className="h-3.5 w-3.5 text-brand" />
+              <ArrowRight className="h-3.5 w-3.5 text-gold" />
             </Link>
 
-            <h1 className="mt-6 font-display text-[2.75rem] font-medium leading-[1.04] tracking-[-0.02em] text-[color:var(--hv-ink)] sm:text-6xl lg:text-[5rem]">
+            <h1 className="mt-6 font-display text-[2.75rem] font-medium leading-[1.04] tracking-[-0.02em] text-white sm:text-6xl lg:text-[5rem]">
               Art means business.{" "}
-              <em className="font-display italic text-brand">Build yours.</em>
+              <em className="font-display italic text-gold">Build yours.</em>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[color:var(--hv-ink-soft)] sm:text-lg">
+            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
               Your one-stop shop for artist development. Organize your music, prepare your splits, build your press kit, and plan your next release. Artie helps you turn creative work into a business, one reviewed step at a time.
             </p>
 
@@ -155,7 +169,7 @@ export default function MarketingHome() {
               </Link>
               <Link
                 href="/#hero-artie-input"
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] px-7 text-sm font-semibold text-[color:var(--hv-ink)] transition-colors hover:border-[color:var(--hv-ink)]"
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-7 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
               >
                 Chat with Artie now
               </Link>
