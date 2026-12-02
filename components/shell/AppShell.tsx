@@ -117,13 +117,15 @@ export function AppShell({
               <span className="hidden sm:inline">Search or run a playbook…</span>
               <kbd className="ml-auto hidden rounded border border-line px-1.5 text-[11px] sm:inline">⌘K</kbd>
             </button>
-            <Link
-              href="/app"
-              className="hidden h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-black sm:inline-flex"
-            >
-              <ChatCircleDots className="h-4 w-4" weight="fill" />
-              Ask Artie
-            </Link>
+            {!chatRoute ? (
+              <Link
+                href="/app"
+                className="hidden h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-black sm:inline-flex"
+              >
+                <ChatCircleDots className="h-4 w-4" weight="fill" />
+                Ask Artie
+              </Link>
+            ) : null}
           </div>
         </header>
 
