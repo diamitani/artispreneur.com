@@ -261,7 +261,7 @@ export default function MarketingHome() {
             body="Contracts, catalog, business plan, outreach, booking and more. Real deliverables Artie builds with you and saves to your Vault. Every playbook is free for signed-in members, and each one comes with a download you can take to whatever AI you already use."
           />
           <div className="mt-12">
-            <SkillShop skills={shopSkills} />
+            <SkillShop skills={shopSkills} pageSize={12} />
           </div>
           <p className="mt-8 text-center text-sm text-[color:var(--hv-ink-soft)]">
             Directory contacts and CSV are free for signed-in artists. Hiring a human instead?{" "}
