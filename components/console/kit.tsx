@@ -13,9 +13,10 @@ export function PageHeader({ eyebrow, title, subtitle, action }: {
   eyebrow?: string; title: string; subtitle?: string; action?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <header className="relative flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <span aria-hidden="true" className="absolute -bottom-px left-0 h-0.5 w-14 rounded-full" style={{ background: "var(--section-accent, var(--ap-brand))" }} />
       <div>
-        {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">{eyebrow}</p>}
+        {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--section-accent,var(--ap-brand))]">{eyebrow}</p>}
         <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h1>
         {subtitle && <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink-soft">{subtitle}</p>}
       </div>
