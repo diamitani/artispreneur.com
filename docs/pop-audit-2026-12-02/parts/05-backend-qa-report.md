@@ -1,17 +1,17 @@
 # 05 - Backend QA report (deterministic, jev-backend-qa style)
 
-Date: 2026-12-02 | Repo head 9d6e51a (branch claude/confident-wright-84qxs1) | Status: partial (checkpoint 2: checks a-j done; build-health and live smoke pending)
+Date: 2026-12-02 | Repo head 9d6e51a (branch claude/confident-wright-84qxs1) | Status: complete
 
 **Verdict: BLOCK** (deterministic checks only). Jev/PAL adjudication was NOT run because the bridge/key is not available here, so every item below is a candidate, not an adjudicated finding. Nothing was modified, committed, deployed or migrated; scripts live in the session scratchpad.
 
-Counts: 2 blocker candidates, 8 warnings, 9 minors.
+Counts: 2 blocker candidates, 8 warnings, 10 minors.
 
 ## Blockers
 - **B1** `supabase/migrations/019_stripe_connect.sql:36-39; supabase/migrations/020_artist_services_economy.sql:87-91`: **Permissive PUBLIC policies on connect_accounts and service_orders.** `create policy ... for all using (true) with check (true)` with no `to service_role`, so it applies to the PUBLIC role (anon + authenticated). With Supabase default grants this lets anyone holding the public anon key read and write connect_accounts (Stripe acct_ ids, contact_email, subscription state) and service_orders (buyer/seller ids, briefs, delivery files, amounts). Same pattern migration 004 removed from 001. Not corrected by any later migration (052 does not touch these tables). Candidate: verify against production grants/policies, then replace with `to service_role` (new additive migration; Patrick applies).
 - **B2** `supabase/migrations/052_lock_down_anon_exposure.sql (header)`: **Migration 052 (anon write exposure on production) is documented as UNAPPLIED.** Header states the Supabase security advisor found anon INSERT/UPDATE/DELETE/TRUNCATE on directory_listings_public and six legacy views, RLS OFF on seed_import_progress and artistepks_stripe_events, and SECURITY DEFINER functions callable by anon. Dated 2026-11-30, 'Production applies this by hand (Patrick)'. Not verifiable from here (no DB access). Candidate blocker until Patrick confirms it was applied.
 
 ## Warnings
-- **W1** `app/api/rostr/qa/route.ts:12-17; app/api/rostr/compress/route.ts:7-81`: **Unauthenticated internal harness endpoints with hardcoded sample data.** GET/POST /api/rostr/qa runs testingAgent.runFullAudit() and /api/rostr/compress runs a DAG executor, with no auth and no rate limit. compress returns hardcoded sample venues (Greek Theatre, Red Rocks, Bill Graham), a fixed 100.00 split and a fake 'ai-unlimited' plan as if real output, which conflicts with AGENTS.md rule 1 (no mock data). Both return err.message on 500. Candidate: require admin or remove from production.
+- **W1** `app/api/rostr/qa/route.ts:12-17; app/api/rostr/compress/route.ts:7-81`: **Unauthenticated internal harness endpoints with hardcoded sample data.** GET/POST /api/rostr/qa runs testingAgent.runFullAudit() and /api/rostr/compress runs a DAG executor, with no auth and no rate limit. compress returns hardcoded sample venues (Greek Theatre, Red Rocks, Bill Graham), a fixed 100.00 split and a fake 'ai-unlimited' plan as if real output, which conflicts with AGENTS.md rule 1 (no mock data). Both return err.message on 500. CONFIRMED LIVE on 2026-12-02: both returned HTTP 200 to an unauthenticated request on www.artispreneur.com. Candidate: require admin or remove from production.
 - **W2** `app/api/connect/checkout/route.ts:53-58; app/connect/storefront/[accountId]/page.tsx:79-80`: **Mock checkout URL returned when Stripe is not configured.** When STRIPE_SECRET_KEY is unset the route returns 503 plus `mockCheckoutUrl` (cs_test_mock_<ts>) and the storefront page follows it. A fake success page for a payment that never happened; violates AGENTS.md rules 1 and 2. Also accountId is accepted unauthenticated and not checked against connect_accounts (Stripe will reject non-connected accounts, but an allowlist lookup would be tighter). app/economy/orders/confirmed/page.tsx:9 defaults session_id to 'cs_test_mock_123'.
 - **W3** `app/api/paperclip/[...slug]/route.ts:52-58`: **Stub API proxy returns status 'mock_placeholder'.** Authenticated catch-all that echoes path and user id and reports status mock_placeholder. A stub presented as an API (AGENTS.md rule 2). Candidate: remove or label.
 - **W4** `app/api/economy/services/route.ts:47-55`: **Public, unbounded select('*') on artist_services.** GET is unauthenticated, uses the service-role client, `select('*')` with no .limit/.range, filterable by seller. Public list endpoint that grows with the marketplace and returns every column. Candidate: explicit columns plus pagination.
@@ -30,6 +30,7 @@ Counts: 2 blocker candidates, 8 warnings, 9 minors.
 - **M7** `app/api/track/route.ts:1-130`: **Public tracking beacon: no rate limit, read-modify-write with the service-role key.** Unauthenticated POST does a PATCH of visitors.meta using the raw REST service-role key; no rate limiting and non-atomic counters. /api/events does rate limit. Candidate: add takeToken and an atomic RPC.
 - **M8** `lib/byok.ts:216-227; lib/mcp-client/servers.ts:62-68`: **SSRF check is validate-then-fetch (DNS rebinding window).** User-supplied BYOK base URLs and MCP server URLs are validated (https only, private/reserved ranges refused after DNS lookup) but fetch() re-resolves at request time; the code comments acknowledge the limitation. Redirects are refused. Outbound catalog webhooks and website intake go through safeRemoteFetch. Candidate: IP-pinned fetch.
 - **M9** `/.env.example:31 and :190`: **CRON_SECRET defined twice in .env.example.** Duplicate key; harmless but confusing.
+- **M10** `next.config.mjs; vercel.json; live response headers`: **No Content-Security-Policy header.** Live `/` returns HSTS, nosniff, X-Frame-Options, Referrer-Policy and Permissions-Policy but no CSP; no CSP is configured in next.config.mjs or vercel.json. Static HTML also carries `access-control-allow-origin: *` (Vercel CDN default for cached pages). Candidate: add a CSP report-only first.
 
 ## Per-check results (a-j)
 
@@ -54,7 +55,7 @@ Verified signature/secret protected: 6 webhooks (check i), `/api/cron/*` (CRON_S
 
 Authenticated via helper (the file itself has no getUser call): `/api/desks/*`, `/api/chat/history`, `/api/artist-memory`, `/api/catalog/import-csv|import-dsp`, `/api/onboarding/*` (deskContext), `/api/royalties/*`, `/api/secure/*` (guard), `/api/vault/*` (requireVaultUser), `/api/stagecraft/*`, `/api/connect/accounts/*`, `/api/gpt/*` (gptContext), `/mcp/account` (bearer), `/api/rostr/chat` (delegates to /api/chat). `/api/admin/*` all call requireAdmin.
 
-Not clearly public by design (candidates): `/api/rostr/qa` and `/api/rostr/compress` (W1), `/api/economy/services` GET (W4), `/api/paperclip/*` is authenticated but a stub (W3). `/mcp/royalties` was not confirmed from the pattern scan (imports lib/mcp/royalties only); treat as unverified.
+Not clearly public by design (candidates): `/api/rostr/qa` and `/api/rostr/compress` (W1), `/api/economy/services` GET (W4), `/api/paperclip/*` is authenticated but a stub (W3). `/mcp/royalties` was checked by hand and requires a Supabase bearer JWT (401 with WWW-Authenticate otherwise).
 
 ### Check c: env names read in code but missing from .env.example
 
@@ -67,9 +68,49 @@ profiles, token_budgets, stripe_events, rag_chunks, waitlist_leads, epk_packages
 
 ## Build health
 
-Pending (npm ci succeeded: 857 packages in 23s).
+| Step | Result | Detail |
+|---|---|---|
+| `npm ci --no-audit --no-fund` | PASS | 857 packages in 23 s through the proxy; package-lock.json unchanged (git status clean for tracked files). |
+| `npx tsc --noEmit` | PASS | 0 errors, 28 s. |
+| `npm run lint` | PASS (5 warnings, 0 errors) | 3x @next/next/no-img-element (TrackCardGrid.tsx:68, TrackSpreadsheetTable.tsx:144, IntakeWizard.tsx:646), 2x react-hooks/exhaustive-deps (ThreadsClient.tsx:106 and one at :154 of a layout/auth component). |
+| `npm run agents:build -- --check` | PASS | lib/rostr/agents.generated.ts and lib/desks/souls.generated.ts are up to date. |
+| `npm test` (run as the 29 chained commands from package.json, each separately, 300 s cap) | PASS | All 29 commands exited 0. The 26 TAP-reporting commands total 869 tests, 869 pass, 0 fail, 0 skipped. The 3 script-style commands (tests/catana-dsp-e2e.ts, scripts/qa/catana-qa.ts, tests/harness/hub.test.mjs) exited 0 and print no TAP summary; the `agents:build --check` command is the same check as above. Not run: `npm run test:e2e` (Playwright), `test:ledger-sql` and `test:credits-sql` (need a database), `evals`, `cloudflare/` verify and smoke. |
 
-## Live smoke
+Environment note: no .env.local was present, so tests ran against the repo's own mocks; green here does not prove behavior with real Supabase, Stripe or AI Gateway credentials.
 
-Pending.
+## Live smoke (production, https://www.artispreneur.com, 2026-12-02; single requests, no load)
+
+| Request | Status | Latency | Note |
+|---|---|---|---|
+| GET / | 200 | 0.53 s | 221 KB |
+| GET /pricing | 200 | 0.72 s | 162 KB |
+| GET /api/health | 200 | 0.56 s | `ok:true`; reports stripeMode live, supabase, resend, cron, harness, cfAgentsWorker true; geminiFree, videoRender, mlcLookup false. Unauthenticated body names the Supabase project ref (low-sensitivity, but public). |
+| GET /sitemap.xml | 200 | 0.36 s | 32 KB |
+| GET /robots.txt | 200 | 0.26 s | |
+| GET /directory | 200 | 0.48 s | 263 KB |
+| GET /epks | 200 | 0.37 s | |
+| GET /login | 200 | 0.41 s | |
+| POST /api/billing/portal | 401 | 0.18 s | expected |
+| GET /api/catalog | 401 | 0.24 s | expected |
+| GET /api/chat/history | 401 | 0.34 s | expected |
+| GET /api/vault/contracts | 401 | 0.19 s | expected |
+| GET /api/royalties/runs | 401 | 0.19 s | expected |
+| GET /api/credits | 401 | 0.18 s | expected |
+| GET /api/files | 401 | 0.20 s | expected |
+| GET /api/connect/accounts | 401 | 0.18 s | expected |
+| GET /api/admin/users | 403 | 0.18 s | expected (forbidden, not 401) |
+| GET /api/economy/services | 200 | 0.41 s | public, returned `{"services":[],"totalCount":0}` (empty state, no fake rows) |
+| GET /api/rostr/qa | **200** | 0.35 s | **unauthenticated; ran the internal audit on production (confirms W1)** |
+| POST /api/rostr/compress | **200** | 0.18 s | **unauthenticated; returned the hardcoded sample DAG result (confirms W1)** |
+
+Headers on `/`: HSTS (2 years, preload), X-Content-Type-Options nosniff, X-Frame-Options SAMEORIGIN, Referrer-Policy, Permissions-Policy present. No Content-Security-Policy (see M10). `access-control-allow-origin: *` is present on the statically cached HTML (Vercel CDN default); the 401 API response carried no CORS header. I did not probe the database with the anon key: B1 and B2 are code-and-migration findings only.
+
+## What remains the user's call
+
+- Confirm or apply migration 052 on production (B2) and decide on a new additive migration scoping the two `using (true)` policies to `service_role` (B1). Migrations are applied by Patrick, never by an agent.
+- Decide whether /api/rostr/qa and /api/rostr/compress stay public; they are live and unauthenticated today (W1). Remove the mock checkout URL (W2) and the paperclip stub (W3).
+- Add SENSITIVE_DATA_KEY, RESEND_API_KEY and the other 28 names to .env.example (names only); confirm they are set in Vercel. Rotation or new keys are yours.
+- Decide on a dedicated HMAC secret for source-review snapshots (W8) and a CSP (M10).
+- Renumber or document the 14 duplicate migration prefixes (W6) and delete the 14 stale numbered source copies (M2).
+- Jev/PAL adjudication: run it when the bridge/key is available; this report is deterministic only. Production deploys and merges wait for your word.
 

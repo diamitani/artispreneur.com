@@ -4,11 +4,11 @@
  "repo_head": "9d6e51a",
  "verdict": "BLOCK",
  "adjudication": "NOT RUN - Jev/PAL bridge/key unavailable; every item is a deterministic candidate",
- "status": "partial (checkpoint 2: checks a-j done; build-health and live smoke pending)",
+ "status": "complete",
  "counts": {
   "BLOCK": 2,
   "WARN": 8,
-  "MINOR": 9
+  "MINOR": 10
  },
  "checks": {
   "a_secrets": "PASS",
@@ -22,8 +22,115 @@
   "i_webhooks": "PASS",
   "j_dangerous": "WARN-minor"
  },
- "build_health": {},
- "live_smoke": [],
+ "build_health": {
+  "npm_ci": "PASS (857 pkgs, lockfile unchanged)",
+  "tsc": "PASS (0 errors)",
+  "lint": "PASS (0 errors, 5 warnings)",
+  "agents_check": "PASS",
+  "tests": "PASS: 29/29 commands exit 0; 869/869 TAP tests pass; not run: playwright e2e, sql ledger tests, evals, cloudflare verify"
+ },
+ "live_smoke": [
+  [
+   "/",
+   200,
+   0.53
+  ],
+  [
+   "/pricing",
+   200,
+   0.72
+  ],
+  [
+   "/api/health",
+   200,
+   0.56
+  ],
+  [
+   "/sitemap.xml",
+   200,
+   0.36
+  ],
+  [
+   "/robots.txt",
+   200,
+   0.26
+  ],
+  [
+   "/directory",
+   200,
+   0.48
+  ],
+  [
+   "/epks",
+   200,
+   0.37
+  ],
+  [
+   "/login",
+   200,
+   0.41
+  ],
+  [
+   "POST /api/billing/portal",
+   401,
+   0.18
+  ],
+  [
+   "/api/catalog",
+   401,
+   0.24
+  ],
+  [
+   "/api/chat/history",
+   401,
+   0.34
+  ],
+  [
+   "/api/vault/contracts",
+   401,
+   0.19
+  ],
+  [
+   "/api/royalties/runs",
+   401,
+   0.19
+  ],
+  [
+   "/api/credits",
+   401,
+   0.18
+  ],
+  [
+   "/api/files",
+   401,
+   0.2
+  ],
+  [
+   "/api/connect/accounts",
+   401,
+   0.18
+  ],
+  [
+   "/api/admin/users",
+   403,
+   0.18
+  ],
+  [
+   "/api/economy/services",
+   200,
+   0.41
+  ],
+  [
+   "/api/rostr/qa",
+   200,
+   0.35
+  ],
+  [
+   "POST /api/rostr/compress",
+   200,
+   0.18
+  ]
+ ],
  "findings": [
   {
    "id": "B1",
@@ -49,7 +156,7 @@
    "check": "e",
    "location": "app/api/rostr/qa/route.ts:12-17; app/api/rostr/compress/route.ts:7-81",
    "title": "Unauthenticated internal harness endpoints with hardcoded sample data",
-   "detail": "GET/POST /api/rostr/qa runs testingAgent.runFullAudit() and /api/rostr/compress runs a DAG executor, with no auth and no rate limit. compress returns hardcoded sample venues (Greek Theatre, Red Rocks, Bill Graham), a fixed 100.00 split and a fake 'ai-unlimited' plan as if real output, which conflicts with AGENTS.md rule 1 (no mock data). Both return err.message on 500. Candidate: require admin or remove from production.",
+   "detail": "GET/POST /api/rostr/qa runs testingAgent.runFullAudit() and /api/rostr/compress runs a DAG executor, with no auth and no rate limit. compress returns hardcoded sample venues (Greek Theatre, Red Rocks, Bill Graham), a fixed 100.00 split and a fake 'ai-unlimited' plan as if real output, which conflicts with AGENTS.md rule 1 (no mock data). Both return err.message on 500. CONFIRMED LIVE on 2026-12-02: both returned HTTP 200 to an unauthenticated request on www.artispreneur.com. Candidate: require admin or remove from production.",
    "status": "candidate"
   },
   {
@@ -194,6 +301,15 @@
    "location": "/.env.example:31 and :190",
    "title": "CRON_SECRET defined twice in .env.example",
    "detail": "Duplicate key; harmless but confusing.",
+   "status": "candidate"
+  },
+  {
+   "id": "M10",
+   "severity": "MINOR",
+   "check": "j",
+   "location": "next.config.mjs; vercel.json; live response headers",
+   "title": "No Content-Security-Policy header",
+   "detail": "Live `/` returns HSTS, nosniff, X-Frame-Options, Referrer-Policy and Permissions-Policy but no CSP; no CSP is configured in next.config.mjs or vercel.json. Static HTML also carries `access-control-allow-origin: *` (Vercel CDN default for cached pages). Candidate: add a CSP report-only first.",
    "status": "candidate"
   }
  ]
