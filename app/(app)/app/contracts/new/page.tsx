@@ -19,6 +19,7 @@ import { UUID_RE } from "@/lib/folders/shared";
 import { Notice, PageHeader } from "@/components/ui/primitives";
 import TemplatePicker from "@/components/vault/TemplatePicker";
 import ContractBuilder from "@/components/vault/ContractBuilder";
+import PromptContract from "@/components/contracts/PromptContract";
 
 export const metadata: Metadata = {
   title: "New contract",
@@ -54,6 +55,8 @@ export default async function NewContractPage({
           description={`Pick one of ${CONTRACT_COUNT} templates. We fill in your details from your record, then you review, edit and download.`}
         />
         {folder && <Notice>This contract will be filed in your “{folder.name}” section.</Notice>}
+        {viewerId && <PromptContract folder={folder ? { id: folder.id, name: folder.name } : null} />}
+        <p className="text-center text-sm font-semibold text-ink-soft">Or start from a template</p>
         {searchParams.template && <Notice tone="warn">That template doesn’t exist. Pick one below.</Notice>}
         <TemplatePicker
           cards={listContracts()}
