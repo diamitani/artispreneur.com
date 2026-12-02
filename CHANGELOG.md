@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-02 - Homepage benefits: Start / Run / Grow your business (#281)
+
+**What changed**
+- The homepage benefit trio is now Start your business (EIN, LLC, bank, PRO registration), Run your business (EPK, brand logo and guidelines, bios), Grow your business (curators, pitches, follow-ups tracked) - replacing the old feature-led cards (EPK Builder / Publishing / Business Setup).
+- Section intro reads "Start. Run. Grow." with plain artist words about the three moves.
+- The trio appears only on the homepage; generic "business setup" mentions elsewhere were left alone.
+
+**Why**
+- Pat's Dec 2 pick: the three benefits are Start / Run / Grow your business, in words an artist uses.
+
 ## 2026-12-02 - Nine core areas as top-level sidebar doors (#280)
 
 **What changed**
