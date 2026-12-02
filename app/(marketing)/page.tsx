@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import { DM_Sans } from "next/font/google";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -26,6 +25,7 @@ import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
 import { SkillIconTile } from "@/components/skills/SkillIcon";
 import { SectionIntro, HeroFan } from "@/components/marketing/home/visuals";
+import { HeroBackdrop } from "@/components/marketing/home/HeroBackdrop";
 import EpkExamples from "@/components/marketing/EpkExamples";
 import { pageMetadata } from "@/lib/seo/site";
 import "@/components/marketing/home/home.css";
@@ -126,60 +126,42 @@ export default function MarketingHome() {
         } as CSSProperties
       }
     >
-      {/* 1. Hero: cinematic music-heritage montage behind the headline */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0" aria-hidden="true">
-          <Image
-            src="/hero-montage.webp"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#14110b]/90 via-[#14110b]/55 to-[#14110b]/85" />
-        </div>
+      {/* 1. Hero: full-screen turntable video with "Sunshine" playing softly */}
+      <section className="relative flex min-h-[100svh] items-center overflow-hidden bg-black">
+        <HeroBackdrop />
 
-        <div className="relative mx-auto max-w-[1120px] px-4 pb-16 pt-[102px] sm:px-6 sm:pt-[118px] lg:px-8">
+        <div className="relative z-10 mx-auto w-full max-w-[1120px] px-5 pb-24 pt-[110px] sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white/90 backdrop-blur-sm transition-colors hover:bg-white/20"
-            >
-              <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">New</span>
-              Artist development &amp; {skillCount} music business playbooks
-              <ArrowRight className="h-3.5 w-3.5 text-gold" />
-            </Link>
-
-            <h1 className="mt-6 font-display text-[2.75rem] font-medium leading-[1.04] tracking-[-0.02em] text-white sm:text-6xl lg:text-[5rem]">
-              Art means business.{" "}
-              <em className="font-display italic text-gold">Build yours.</em>
+            <h1 className="font-display text-[3rem] font-medium leading-[1.02] tracking-[-0.02em] text-white drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)] sm:text-7xl lg:text-[6rem]">
+              Art Means <em className="font-display italic text-gold">Business.</em>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
-              Your one-stop shop for artist development. Organize your music, prepare your splits, build your press kit, and plan your next release. Artie helps you turn creative work into a business, one reviewed step at a time.
+            <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed text-white/85 sm:mt-6 sm:max-w-xl sm:text-xl">
+              Artispreneur helps artists become entrepreneurs.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
               <Link
                 href="/intake"
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-brand px-7 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-7 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
               >
                 Start your artist journey <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/#hero-artie-input"
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-7 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-7 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
               >
                 Chat with Artie now
               </Link>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="mt-12">
-            <HeroFan />
-          </div>
-
+      {/* 1b. Artie console (moved out of the hero so the video stays clean) */}
+      <section className="relative bg-[#14110b]">
+        <div className="mx-auto max-w-[1120px] px-4 pb-16 pt-14 sm:px-6 lg:px-8">
+          <HeroFan />
           <div className="hv-console relative z-10 -mt-4">
             <HeroCommandConsole skillCount={skillCount} directoryLabel={DIRECTORY_TOTAL_LABEL} />
           </div>
