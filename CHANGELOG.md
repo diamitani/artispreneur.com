@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-02 - QA walkthrough fixes: pricing box, mobile overflow, playbooks naming (#282)
+
+**What changed**
+- /pricing: removed the internal "Computer use" box (margin math, unapproved rates) from the public page; it still shows in workspace settings.
+- Mobile (390px): fixed sideways scroll on /intake roadmap and /app/home (page was 653px wide). QuickConnect app cards and content panels now shrink properly (min-w-0 on grid items).
+- /app/profile: new users no longer see an alarming green "file library is not ready" box; the library just starts empty.
+- Naming: workspace, Artist Shop and the rostr panel now say "playbooks" instead of "skills" (Pat's Nov 24 rule).
+- EPK Builder detail: one clear offer (Run it) instead of "Run it" next to "Buy - $19.99"; internal terms (Gate G1-G7, master.md) rewritten to artist-facing language.
+- Quick-start roadmap: "40% wholeness" is now "40% complete"; "Foundation is Whole (1.0)" is now "foundation is complete".
+
+**Why**
+- Pre-Ryan-Leslie-call walkthrough found internal wording on public pages and a mobile scroll bug. Everything a visitor or investor sees should read as one clear, artist-facing product.
+
 ## 2026-12-02 - Homepage benefits: Start / Run / Grow your business (#281)
 
 **What changed**

@@ -376,17 +376,17 @@ export default function MarketingHome() {
       {/* 7. Closing CTA */}
       <section className="px-2 sm:px-4">
         <div className="hv-glow relative mx-auto max-w-[1120px] overflow-hidden rounded-[32px] px-6 py-20 text-center sm:py-24">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[rgb(42_26_16/0.7)]">We help artists become entrepreneurs</p>
-          <h2 className="mx-auto mt-4 max-w-3xl font-display text-4xl leading-[1.08] text-[color:var(--hv-ink)] sm:text-6xl">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">We help artists become entrepreneurs</p>
+          <h2 className="mx-auto mt-4 max-w-3xl font-display text-4xl leading-[1.08] text-white sm:text-6xl">
             Every artist is an entrepreneur. <em className="italic">Grow into yours.</em>
           </h2>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[rgb(42_26_16/0.8)] sm:text-lg">
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">
             Start free with your artist record and guided setup. Upgrade to All-Access ({allAccess}/mo), Pro ({pro}/mo), or Label ({label}/mo per artist) when you&apos;re ready.
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/intake"
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-[color:var(--hv-espresso)] px-7 text-sm font-semibold text-white transition-colors hover:bg-black"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-brand px-7 text-sm font-semibold text-white transition-colors hover:bg-brand-deep"
             >
               Start free <ArrowRight className="h-4 w-4" />
             </Link>

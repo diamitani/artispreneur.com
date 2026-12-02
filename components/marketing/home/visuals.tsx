@@ -85,7 +85,7 @@ function Lines({ n = 3, light = false }: { n?: number; light?: boolean }) {
 }
 
 const FAN = [
-  { title: "Press Kit", sub: "Bio · Music · Press · Contact", icon: MicrophoneStage, bg: "hv-glow", rot: "-14deg", y: "2.5rem" },
+  { title: "Press Kit", sub: "Bio · Music · Press · Contact", icon: MicrophoneStage, bg: "hv-glow text-white", rot: "-14deg", y: "2.5rem" },
   { title: "Split Sheet", sub: "Composition · Master", icon: Scales, bg: "bg-[color:var(--hv-espresso)] text-white", rot: "-7deg", y: "0.75rem" },
   { title: "Release Plan", sub: "Weeks out · Tasks · Owners", icon: FileText, bg: "bg-[color:var(--hv-card)]", rot: "0deg", y: "0rem" },
   { title: "Royalty Check", sub: "PRO · MLC · SoundExchange", icon: HandCoins, bg: "hv-glow-soft", rot: "7deg", y: "0.75rem" },

@@ -102,7 +102,7 @@ export function OnboardingChecklist({ roadmap, artistName = "" }: { roadmap: Roa
                   key={step.id}
                   className={`relative flex flex-col justify-between rounded-xl border p-4 transition-all duration-150 ${
                     step.done
-                      ? "border-emerald-500/20 bg-emerald-950/10"
+                      ? "border-line bg-card"
                       : "border-line bg-bg hover:border-brand/40"
                   }`}
                 >
