@@ -72,28 +72,28 @@ export default function MarketingHome() {
 
   const coreProducts = [
     {
-      name: "EPK Builder",
-      pitch: "A press kit built for the person reading it — booker, press, brand or festival.",
-      includes: ["Bios in every length", "Focus track, links and photos", "One link a booker can trust"],
+      name: "Start your business",
+      pitch: "Make it official — tax ID, entity, banking, your songs registered.",
+      includes: ["EIN registration ($0 federal)", "LLC and business bank steps", "PRO registration (ASCAP, BMI, SESAC)"],
+      href: "/services/get-ein",
+      cta: "Start your business",
+      skill: getSkill("get-ein")!,
+    },
+    {
+      name: "Run your business",
+      pitch: "Look like the pro you are — press kit, brand, bios.",
+      includes: ["An EPK built for the person reading it", "Brand logo and guidelines", "Bios in every length"],
       href: "/services/create-an-epk",
-      cta: "Build your EPK",
+      cta: "Build your brand",
       skill: getSkill("create-an-epk")!,
     },
     {
-      name: "Publishing",
-      pitch: "Register your songs and collect what they earn.",
-      includes: ["PRO registration (ASCAP, BMI, SESAC)", "Track registration", "Royalty tracker & unclaimed claims"],
-      href: "/services/register-with-pro",
-      cta: "Register your songs",
-      skill: getSkill("register-with-pro")!,
-    },
-    {
-      name: "Business Setup",
-      pitch: "Make the business official — tax ID, entity, banking.",
-      includes: ["EIN registration ($0 federal)", "LLC formation steps", "Business bank account checklist"],
-      href: "/services/get-ein",
-      cta: "Set up the business",
-      skill: getSkill("get-ein")!,
+      name: "Grow your business",
+      pitch: "Get heard — playlists, venues and press, tracked in one place.",
+      includes: ["Real curators from the live directory", "Pitches written per curator", "Follow-ups and submissions tracked"],
+      href: "/services/add-music-to-collaborative-playlist",
+      cta: "Grow your audience",
+      skill: getSkill("add-music-to-collaborative-playlist")!,
     },
   ];
 
@@ -195,14 +195,14 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 3. Three core products */}
+      {/* 3. Three benefits: Start / Run / Grow */}
       <section id="pricing" className="scroll-mt-24 py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
             chip="Start here"
-            title="Three jobs every"
-            accent="artist needs done."
-            body="A press kit that gets you booked. Publishing that gets you paid. A business that's official. Each one is a real deliverable Artie builds with you and saves to your Vault — free to run as a member."
+            title="Start. Run."
+            accent="Grow."
+            body="Every artist business in three moves: make it official, look the part, get heard. Each one is a real deliverable Artie builds with you and saves to your Vault — free to run as a member."
           />
           <div className="mt-14 grid gap-5 md:grid-cols-3">
             {coreProducts.map((p) => (
