@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-02 - Design: chat-first first screen + BYOK quiet line (#289, #292)
+
+**What changed**
+- Ask Artie opens clean: greeting, input, suggestion chips. The model picker and credits link live in the chat header row; the standalone model band is gone.
+- The "No AI key or card needed" reassurance and BYOK links collapse to one tiny line; the full QuickStart banner appears only when the day's free messages are used up.
+- Model picking, credits and history are unchanged functionally.
+
+**Why**
+- Pat (Dec 2): backend inspired by Claude/Enably - chat-first, no stacked banners - keeping Artispreneur's identity. #292 restores the BYOK offer the product tests require after #289 dropped it.
+
 ## 2026-12-02 - Contracts get their own section; the Vault becomes Files
 
 **What changed**
