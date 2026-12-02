@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-02 - Design: pricing tier cards, quiet featured edge with gold accent (#284)
+
+**What changed**
+- The featured All-Access card on /pricing trades its heavy 2px brand border for a hairline, a soft ring and a thin gold top accent; tier cards lift slightly on hover.
+- Class-only paint change; no copy, price or layout changes.
+
+**Why**
+- Pat (Dec 2): "more Stripe feel" and "elegance" across the marketing site.
+
 ## 2026-12-02 - Design: premium surfaces on the homepage, neutral workspace cards (#283)
 
 **What changed**
