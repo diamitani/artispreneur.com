@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-02 - Design: premium surfaces on the homepage, neutral workspace cards (#283)
+
+**What changed**
+- The homepage's pastel mesh gradients (hero background wash, feature panels, closing CTA, hero fan cards) are replaced with an editorial dark charcoal + gold surface and a quiet warm parchment, matching the polished EPK design language.
+- The hero chat box loses its rainbow gradient ring: hairline edge and a soft shadow instead.
+- The closing CTA ("Every artist is an entrepreneur") is now a dark editorial panel with a gold eyebrow and white display type.
+- Workspace quick-start roadmap: completed steps are neutral cards; the green shows only on the status chip, not a green-tinted card.
+- No structure, copy, or dependency changes; paint layer only. Patterns adapted from MIT-licensed sources (shadcn/ui, Magic UI, Radix primitives) into the existing token system.
+
+**Why**
+- Pat (Dec 2): the site should have "more Stripe feel" and "elegance", and stay simple and usable every day. Ryan Leslie's feedback was that it looked like a cheap AI-built site.
+
 ## 2026-12-02 - QA walkthrough fixes: pricing box, mobile overflow, playbooks naming (#282)
 
 **What changed**
