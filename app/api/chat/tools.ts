@@ -366,7 +366,9 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       if (!charged.ok) {
         await gate.sb.from("epk_packages").delete().eq("user_id", gate.userId).eq("id", epkPackage.id);
         return { locked: true, saved: false, unlock_url: "/services/create-an-epk",
-          note: "EPK access changed before this kit could be saved. Do not claim it is ready." };
+          note: charged.needsUpdate
+            ? "This artist's first kit is already saved. Further kits are $5.99 EPK Updates — send them to /services/create-an-epk to buy one. Do not claim the kit is ready."
+            : "EPK access changed before this kit could be saved. Do not claim it is ready." };
       }
 
       // A desk's document library is an optional second copy, not the
