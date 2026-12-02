@@ -106,7 +106,7 @@ async function LibraryTab({ kind }: { kind: string }) {
           title={items.length === 0 ? "Nothing saved yet" : "Nothing of this type yet"}
           body="Run a playbook from the Artist Shop and the finished work is saved here automatically."
           href="/app/shop"
-          cta="Browse skills"
+          cta="Browse playbooks"
         />
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

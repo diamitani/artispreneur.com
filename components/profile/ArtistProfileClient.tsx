@@ -85,7 +85,7 @@ export default function ArtistProfileClient() {
         setProfile(next);
       }
       if (assetsResponse.ok) setAssets(assetsData.assets ?? []);
-      else if (assetsData.error) setNotice(assetsData.error);
+      else if (assetsData.error && assetsData.storageReady !== false) setNotice(assetsData.error);
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Could not load your artist profile.");
     } finally {

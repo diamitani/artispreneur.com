@@ -28,7 +28,7 @@ export function Panel({ title, children, className, action }: {
   title?: string; children: ReactNode; className?: string; action?: ReactNode;
 }) {
   return (
-    <section className={cn("rounded-ap border border-line bg-card p-5 shadow-ap", className)}>
+    <section className={cn("min-w-0 rounded-ap border border-line bg-card p-5 shadow-ap", className)}>
       {(title || action) && (
         <div className="mb-3 flex items-center justify-between gap-3">
           {title && <h2 className="font-display text-lg font-bold text-ink">{title}</h2>}

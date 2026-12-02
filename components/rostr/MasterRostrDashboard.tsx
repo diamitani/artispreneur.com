@@ -555,7 +555,7 @@ export function MasterRostrDashboard({
         <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
           {(
             [
-              { id: "skills", label: `Music business skills (${skills.length})`, icon: Lightning },
+              { id: "skills", label: `Music business playbooks (${skills.length})`, icon: Lightning },
               { id: "runtime", label: "Apps & background work", icon: Plug },
               { id: "pop", label: "Project planning package", icon: FolderOpen },
               { id: "creative", label: "Creative Studio", icon: Sparkle },
@@ -587,10 +587,10 @@ export function MasterRostrDashboard({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-display text-xl font-bold text-ink">
-                Your music business skills
+                Your music business playbooks
               </h2>
               <p className="text-xs text-ink-soft">
-                Activate built-in skills or register new custom workflows into {activeWorkspace?.name || "your workspace"}.
+                Turn on built-in playbooks or add your own workflows to {activeWorkspace?.name || "your workspace"}.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -600,7 +600,7 @@ export function MasterRostrDashboard({
                   type="text"
                   value={skillFilter}
                   onChange={(e) => setSkillFilter(e.target.value)}
-                  placeholder="Filter skills..."
+                  placeholder="Filter playbooks..."
                   className="ap-input pl-9 h-9 text-xs"
                 />
               </div>
@@ -609,7 +609,7 @@ export function MasterRostrDashboard({
                 onClick={() => setShowRegisterSkill((v) => !v)}
                 className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-ink px-4 text-xs font-semibold text-white hover:bg-black"
               >
-                <Plus className="h-3.5 w-3.5" /> Register custom skill
+                <Plus className="h-3.5 w-3.5" /> Add a custom playbook
               </button>
             </div>
           </div>
@@ -665,7 +665,7 @@ export function MasterRostrDashboard({
                   type="text"
                   value={regTagline}
                   onChange={(e) => setRegTagline(e.target.value)}
-                  placeholder="One-line description of what this skill delivers"
+                  placeholder="One-line description of what this playbook delivers"
                   className="ap-input w-full"
                   required
                 />
@@ -1052,7 +1052,7 @@ export function MasterRostrDashboard({
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask Artie to activate a skill, draft an EPK, save a workspace task, or review my connected apps..."
+            placeholder="Ask Artie to activate a playbook, draft an EPK, save a workspace task, or review my connected apps..."
             className="ap-input flex-1 bg-white"
           />
           <button

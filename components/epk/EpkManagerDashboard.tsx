@@ -609,7 +609,7 @@ export default function EpkManagerDashboard() {
             {previewTab === "master_md" && (
               <div className="rounded-ap border border-line bg-card p-6 shadow-ap">
                 <div className="flex items-center justify-between border-b border-line pb-4 mb-4">
-                  <span className="text-xs font-semibold text-ink-soft">master.md (Structured Inputs)</span>
+                  <span className="text-xs font-semibold text-ink-soft">Your details (structured inputs)</span>
                   <button
                     type="button"
                     onClick={() => copyMarkdown(selectedEpk.masterMarkdown)}
@@ -1023,7 +1023,7 @@ export default function EpkManagerDashboard() {
                   </div>
 
                   <div className="rounded-ap border border-brand/20 bg-brand/5 p-4 text-xs text-ink-soft">
-                    <span className="font-semibold text-brand">Pipeline Execution:</span> When you click &quot;Generate EPK&quot;, Artie compiles your <code className="font-mono text-ink">master.md</code>, builds your discography, writes short, standard and long bios from your answers, runs quality checks, and outputs standalone HTML and print-ready PDFs. One-Sheet uses a compact single-page layout; other templates can span several pages. Nothing is invented — only what you entered appears.
+                    <span className="font-semibold text-brand">Pipeline Execution:</span> When you click &quot;Generate EPK&quot;, Artie compiles your details, builds your discography, writes short, standard and long bios from your answers, runs quality checks, and outputs standalone HTML and print-ready PDFs. One-Sheet uses a compact single-page layout; other templates can span several pages. Nothing is invented — only what you entered appears.
                   </div>
                 </div>
               )}
