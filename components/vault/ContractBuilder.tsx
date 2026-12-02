@@ -47,6 +47,8 @@ export default function ContractBuilder({
   template,
   identity,
   identityFromVault,
+  folder = null,
+  defaultCounterparty,
   defaultSide,
   terms: initialTerms,
   tracks,
@@ -56,6 +58,10 @@ export default function ContractBuilder({
   identity: BusinessIdentity;
   /** How many identity fields came from the Vault (shown as reassurance). */
   identityFromVault: number;
+  /** The section the new contract is filed in (picked before starting), if any. */
+  folder?: { id: string; name: string } | null;
+  /** Carried over from a contact record, to pre-fill who the contract is with. */
+  defaultCounterparty?: string;
   defaultSide: number;
   terms: DealTerms;
   tracks: BuilderTrack[];
@@ -67,7 +73,7 @@ export default function ContractBuilder({
   // Open the editor when the Vault is thin or the legal name (who signs) is missing.
   const [editingYou, setEditingYou] = useState(identityFromVault < 3 || !identity.legalName);
   const [saveIdentity, setSaveIdentity] = useState(true);
-  const [cp, setCp] = useState<Counterparty>({ name: "", company: "", email: "", address: "" });
+  const [cp, setCp] = useState<Counterparty>({ name: defaultCounterparty ?? "", company: "", email: "", address: "" });
   const [terms, setTerms] = useState(initialTerms);
   const [trackId, setTrackId] = useState("");
   const [answers, setAnswers] = useState<string[]>(template.intakeQuestions.map(() => ""));
@@ -113,6 +119,7 @@ export default function ContractBuilder({
         trackId: trackId || null,
         includeSplits: showsSplits,
         saveIdentity,
+        folderId: folder?.id ?? null,
       }),
     }).catch(() => null);
     const body = (await res?.json().catch(() => null)) as { id?: string; error?: string } | null;
@@ -121,7 +128,7 @@ export default function ContractBuilder({
       setBusy(false);
       return;
     }
-    router.push(`/app/vault/contracts/${body.id}?new=1`);
+    router.push(`/app/contracts/${body.id}?new=1`);
   }
 
   return (
@@ -163,7 +170,7 @@ export default function ContractBuilder({
               </h2>
               {identityFromVault > 0 && (
                 <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-success">
-                  <CheckCircle className="h-4 w-4" weight="fill" /> {identityFromVault} details filled from your Vault
+                  <CheckCircle className="h-4 w-4" weight="fill" /> {identityFromVault} details filled from your saved business details
                 </p>
               )}
             </div>
@@ -178,7 +185,7 @@ export default function ContractBuilder({
               <IdentityFields value={you} onChange={setYou} idPrefix="you" />
               <label className="flex items-center gap-2 text-sm text-ink">
                 <input type="checkbox" checked={saveIdentity} onChange={(e) => setSaveIdentity(e.target.checked)} className="h-4 w-4 accent-[#C0272D]" />
-                Save these to my Vault for next time
+                Save these business details for next time
               </label>
             </div>
           ) : (
@@ -320,7 +327,7 @@ export default function ContractBuilder({
           <Button type="submit" size="lg" disabled={busy}>
             <Sparkle className="h-5 w-5" weight="fill" /> {busy ? "Creating…" : "Create my contract"}
           </Button>
-          <p className="text-xs text-ink-faint">Saved privately to your Vault as a draft. You can edit everything after.</p>
+          <p className="text-xs text-ink-faint">Saved privately as a draft{folder ? ` in your “${folder.name}” section` : ""}. You can edit everything after.</p>
         </div>
       </div>
 

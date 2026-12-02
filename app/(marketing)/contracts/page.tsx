@@ -9,7 +9,7 @@ import { permanentRedirect } from "next/navigation";
  *
  * What was here: the public contract template library page (template picker,
  * per-template index, FAQ, JSON-LD). The template library itself still lives
- * for signed-in members in the Vault contract sender (/app/vault/contracts),
+ * for signed-in members in the Contracts section (/app/contracts),
  * which is where /split-sheets sends its primary CTA. See WS13 report for
  * the tension this creates for the public template index and inbound links.
  */

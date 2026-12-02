@@ -4,12 +4,11 @@ import { loadRecordForPage } from "@/lib/record-page";
 import { createServiceClient } from "@/lib/supabase/server";
 import { identityWithRecordDefaults } from "@/lib/contracts/prefill";
 import { loadBusinessIdentity } from "@/lib/vault/contracts";
-import { getSection } from "@/lib/ia";
-import { Card, Notice, PageHeader, SubNav } from "@/components/ui/primitives";
+import { Card, Notice, PageHeader } from "@/components/ui/primitives";
 import IdentityForm from "@/components/vault/IdentityForm";
 
 export const metadata: Metadata = {
-  title: "Business identity · The Artist Vault",
+  title: "Business details",
   description: "Your legal name, company, address and PRO details, saved once and used to pre-fill every contract.",
 };
 
@@ -17,7 +16,6 @@ export const dynamic = "force-dynamic";
 
 export default async function IdentityPage() {
   const { record, userId, email } = await loadRecordForPage();
-  const section = getSection("vault");
   const loaded = userId ? await loadBusinessIdentity(createServiceClient(), userId) : null;
   const identity = loaded
     ? identityWithRecordDefaults(loaded.identity, { artistName: record?.artistName, city: record?.profile?.city, email })
@@ -26,14 +24,14 @@ export default async function IdentityPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
       <PageHeader
-        eyebrow="The Artist Vault"
-        title="Business identity"
-        description="Type these once. Every contract you create in the Vault is pre-filled with them."
+        eyebrow="Contracts"
+        title="Business details"
+        description="Type these once. Every contract you create is pre-filled with them."
       />
 
-      {loaded && !loaded.ready && <Notice tone="warn">Business identity storage isn’t set up yet. Apply migration 024 in Supabase.</Notice>}
+      {loaded && !loaded.ready && <Notice tone="warn">Business details storage isn’t set up yet. Apply migration 024 in Supabase.</Notice>}
       {!identity ? (
-        <Notice tone="warn">Sign in to edit your business identity.</Notice>
+        <Notice tone="warn">Sign in to edit your business details.</Notice>
       ) : (
         <Card className="p-6">
           <IdentityForm initial={identity} />

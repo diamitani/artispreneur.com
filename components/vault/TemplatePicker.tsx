@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { ContractCard, ContractCategory } from "@/lib/contracts/library";
 
 /**
- * Searchable grid of the contract library. Used in the Vault ("New contract")
+ * Searchable grid of the contract library. Used in Contracts ("New contract")
  * and on the public /contracts page (with a different link target).
  */
 export default function TemplatePicker({

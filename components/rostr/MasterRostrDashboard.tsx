@@ -788,10 +788,10 @@ export function MasterRostrDashboard({
                 Manage your connections
               </Link>
               <Link
-                href="/app/vault"
+                href="/app/files"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2 text-xs font-semibold text-ink hover:border-ink/40"
               >
-                Open Artist Vault
+                Open Files
               </Link>
             </div>
           </div>

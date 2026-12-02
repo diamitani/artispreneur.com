@@ -2,13 +2,14 @@
 
 import {
   AddressBook,
+  FolderOpen,
   GearSix,
   GraduationCap,
   House,
   Robot,
+  Signature,
   Storefront,
   User,
-  Vault,
   VinylRecord,
   type Icon,
 } from "@phosphor-icons/react";
@@ -20,7 +21,8 @@ export const SECTION_ICONS: Record<SectionId, Icon> = {
   agents: Robot,
   profile: User,
   catalog: VinylRecord,
-  vault: Vault,
+  contracts: Signature,
+  files: FolderOpen,
   directory: AddressBook,
   shop: Storefront,
   academy: GraduationCap,

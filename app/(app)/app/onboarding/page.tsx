@@ -26,6 +26,6 @@ export default function OnboardingPage(){
  <button type="button" onClick={save} disabled={!reviewed||busy||saved} className="mt-4 rounded-ap bg-brand px-5 py-3 font-semibold text-white disabled:opacity-50">{saved?"Saved to your workspace":busy?"Saving…":"Save five starter drafts & reviewed facts"}</button>
  {saved&&<p role="status" className="mt-4">Saved. <Link className="underline" href="/app/library">Open your outputs</Link> or <Link className="underline" href="/app/settings/memory">review Artie&apos;s memory</Link>. Repeating the same snapshot does not create duplicates.</p>}
  </>}
- </section><p className="mt-6 text-sm text-ink-soft">Continue Check → Fix → Prove → Grow with <Link href="/royalty-check" className="underline">Royalty Health Check</Link>, <Link href="/app/vault/contracts" className="underline">Co-Sign contracts</Link>, <Link href="/app/epk" className="underline">EPK</Link> and <Link href="/app/shop/directory" className="underline">Stagecraft directory</Link>. No verified designation is added automatically.</p>
+ </section><p className="mt-6 text-sm text-ink-soft">Continue Check → Fix → Prove → Grow with <Link href="/royalty-check" className="underline">Royalty Health Check</Link>, <Link href="/app/contracts" className="underline">Co-Sign contracts</Link>, <Link href="/app/epk" className="underline">EPK</Link> and <Link href="/app/shop/directory" className="underline">Stagecraft directory</Link>. No verified designation is added automatically.</p>
  </div>;
 }

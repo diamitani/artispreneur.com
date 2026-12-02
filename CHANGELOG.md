@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-02 - Contracts get their own section; the Vault becomes Files
+
+**What changed**
+- New top-level sidebar door: **Contracts** (/app/contracts), with sub-pages Overview, All contracts, New contract, Review a contract and Business details. The real, database-backed contracts moved here from /app/vault/contracts; the old /app/contracts sample pages (browser-only demo data) are removed.
+- **Files** replaces the Vault door (/app/files, with Agent outputs). /app/vault, /app/vault/contracts/* and /app/vault/identity forward to the new pages, query strings kept.
+- Big-box layout on both: dashed "+" tiles to add a contract, upload a contract or file, or make a section; section boxes with counts; contract and file boxes; a grid/list toggle on Files.
+- **Sections** (folders) for Contracts and Files: create, rename, recolor, delete (items move to Unfiled, never deleted), move items between sections, and new items made or uploaded inside a section are filed there. One-click starter ideas (Business, Music, Touring & booking...) create nothing until clicked.
+- **Upload a contract** you already have (PDF/JPG/PNG, 15 MB): stored privately as its own contract record with a status and section. Uploaded documents can't be AI-drafted or downloaded as text.
+- **Review a contract** (/app/contracts/review): paste a deal and get a Green / Yellow / Red scan with why it matters and what to ask for. Deterministic, in the browser, nothing saved or sent to a model. Ported from the Contract Agent's review engine (diamitani/contract_agent, backend/app/agent/review.py) and the Music Contract Agent skill's attorney-review triggers. The same scan runs on each contract's own text ("Found in this text").
+- Contract pages show a Draft → Final → Sent → Signed tracker with the one next step, and a "How it works" strip on the overview.
+- Artie's system prompt names Contracts and Files instead of the Vault.
+- Migration **053_artist_folders.sql** (additive): artist_folders + nullable folder_id on artist_contracts, chat_attachments, agent_files. Not applied; until it is, everything loads and a notice says sections aren't set up.
+
+**Why**
+- Pat (Dec 2): contracts need their own category, not inside the Vault; the Vault is just file uploads, call it Files; a HubSpot-style manager with big box grid items, "+" add/upload, and folders/sections like Business and Music. Then: use the working contract agent repos so the flow is clear and works.
+
 ## 2026-12-02 - Design: montage hero, calm chat chrome, section themes (#285, #286, #287)
 
 **What changed**

@@ -19,7 +19,7 @@ export const HOME_CONTRACTS = {
       title: "Filled in for you",
       body: "Your legal name, company and PRO come from your profile. Pick a song and its title, ISRC and each writer’s split come from your catalog. You check the details instead of typing them again.",
       cta: "Start a pre-filled split sheet",
-      href: "/signup?next=%2Fapp%2Fvault%2Fcontracts%2Fnew%3Ftemplate%3Dsplit-sheet",
+      href: "/signup?next=%2Fapp%2Fcontracts%2Fnew%3Ftemplate%3Dsplit-sheet",
     },
     {
       title: "Warnings in plain English",
@@ -29,9 +29,9 @@ export const HOME_CONTRACTS = {
     },
     {
       title: "Kept private, kept together",
-      body: "Every contract lives in your Artist Vault behind your sign-in. Upload the signed copy next to the draft, and each send is logged, so you can always show who got what and when.",
-      cta: "Open your Vault",
-      href: "/app/vault",
+      body: "Every contract lives in your Contracts section behind your sign-in. Upload the signed copy next to the draft, and each send is logged, so you can always show who got what and when.",
+      cta: "Open your contracts",
+      href: "/app/contracts",
     },
     {
       title: "An assistant that fills the blanks",
@@ -69,7 +69,7 @@ export const APP_HOME_CONTRACTS = {
       : `You have ${trackCount} songs in your catalog and no split sheet. Lock in who owns what while everyone remembers.`,
   nudgeCta: "Create a split sheet",
   /** Has contracts. */
-  summary: (count: number) => (count === 1 ? "1 contract in your Vault" : `${count} contracts in your Vault`),
+  summary: (count: number) => (count === 1 ? "1 contract saved" : `${count} contracts saved`),
   open: "Open contracts",
   create: "New contract",
   browse: "Browse templates",

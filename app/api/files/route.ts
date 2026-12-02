@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { LibraryUnavailableError, listLibrary } from "@/lib/files/library";
+import { listFolders } from "@/lib/folders/store";
 import { getUserStorageQuota } from "@/lib/catana/storage";
 import { listStorageAddons } from "@/lib/storage/addons-server";
 import { STORAGE_ADDONS, storageAddonsEnabled } from "@/lib/storage/plans";
@@ -19,13 +20,17 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "Sign in to see your files." }, { status: 401 });
   const sb = createServiceClient();
   try {
-    const [library, quota, addons] = await Promise.all([
+    const [library, quota, addons, folders] = await Promise.all([
       listLibrary(sb, user.id),
       getUserStorageQuota(sb, user.id),
       listStorageAddons(sb, user.id),
+      listFolders(sb, user.id, "files"),
     ]);
     return NextResponse.json({
       items: library.items,
+      // Sections the artist made, and whether sections are set up (migration 053).
+      folders: folders.folders,
+      foldersReady: folders.ready,
       partial: library.partial,
       quota,
       addons,

@@ -86,7 +86,7 @@ export default function IdentityForm({ initial }: { initial: BusinessIdentity })
       <IdentityFields value={value} onChange={(v) => { setValue(v); setState("idle"); }} />
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={state === "saving"}>
-          {state === "saving" ? "Saving…" : "Save to my Vault"}
+          {state === "saving" ? "Saving…" : "Save business details"}
         </Button>
         {state === "saved" && (
           <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-success" role="status">

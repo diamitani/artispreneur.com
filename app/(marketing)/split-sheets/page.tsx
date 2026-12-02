@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 };
 
 const CREATE_HREF = `/signup?next=${encodeURIComponent(
-  "/app/vault/contracts/new?template=split-sheet",
+  "/app/contracts/new?template=split-sheet",
 )}`;
 
 const STEPS = [
@@ -235,7 +235,7 @@ export default function SplitSheetsPage() {
         <p className="mt-6 text-sm text-ink-soft">
           Signed-in members browse and start every template in the{" "}
           <Link
-            href={`/signup?next=${encodeURIComponent("/app/vault/contracts")}`}
+            href={`/signup?next=${encodeURIComponent("/app/contracts")}`}
             className="font-semibold text-brand hover:underline"
           >
             Vault contract sender

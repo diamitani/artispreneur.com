@@ -5,7 +5,7 @@ import { checkRegistrationGate } from "@/lib/contracts/policy";
 import type { ContractSendRecord } from "@/lib/contracts/send-flow";
 
 /**
- * Vault Contracts: send-for-signature panel (WS10).
+ * Contracts: send-for-signature panel (WS10).
  *
  * Shows the sendable templates (split sheet first) with the draft
  * disclaimer, the honest not-switched-on state when no e-sign provider
@@ -86,7 +86,7 @@ export function ContractSendsPanel({
                   </p>
                 )}
                 {s.status === "signed" && s.signedPdfUrl && !s.stub && (
-                  <p className="mt-2 text-sm text-ink-soft">Signed copy is stored with this contract in your Vault.</p>
+                  <p className="mt-2 text-sm text-ink-soft">Signed copy is stored with this contract in your Contracts.</p>
                 )}
               </li>
             );
