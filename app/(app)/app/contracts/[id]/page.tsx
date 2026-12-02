@@ -7,6 +7,8 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { getLibraryContract, RIGHTS_LABELS } from "@/lib/contracts/library";
 import { getArtistContract, listContractEvents, UPLOADED_TEMPLATE_ID, type ContractEventAction } from "@/lib/vault/contracts";
 import { listFolders } from "@/lib/folders/store";
+import AnalyzeContract from "@/components/contracts/AnalyzeContract";
+import { asStoredAnalysis } from "@/lib/contracts/analysis";
 import ContractSection from "@/components/library/ContractSection";
 import ContractSteps from "@/components/contracts/ContractSteps";
 import RiskFlags from "@/components/contracts/RiskFlags";
@@ -35,7 +37,7 @@ const EVENT_LABELS: Record<ContractEventAction, string> = {
 
 const DOT: Record<string, string> = { red: "bg-brand", yellow: "bg-gold", green: "bg-success" };
 
-export default async function ContractPage({ params, searchParams }: { params: { id: string }; searchParams: { new?: string; uploaded?: string } }) {
+export default async function ContractPage({ params, searchParams }: { params: { id: string }; searchParams: { new?: string; uploaded?: string; ai?: string } }) {
   const { userId } = await loadRecordForPage();
   if (!userId) {
     return (
@@ -57,6 +59,9 @@ export default async function ContractPage({ params, searchParams }: { params: {
   const section = folders.find((f) => f.id === contract.folderId) ?? null;
   // The Contract Agent's Green / Yellow / Red scan, run on this contract's actual text (as edited).
   const scan = uploaded ? null : reviewContractText(contract.body);
+  const generated = contract.inputs.generated === true;
+  // Problems the draft checker found when the AI drafted this (numbers or names not in the artist's facts).
+  const draftWarnings = generated && Array.isArray(contract.inputs.warnings) ? (contract.inputs.warnings as unknown[]).filter((w): w is string => typeof w === "string") : [];
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
@@ -78,6 +83,19 @@ export default async function ContractPage({ params, searchParams }: { params: {
       {searchParams.uploaded && (
         <Notice>Added. The file is stored privately. Use the Section menu to file it, and change its status as things move along.</Notice>
       )}
+      {searchParams.ai && (
+        <Notice>
+          Artie drafted this from what you described{generated && contract.inputs.sourceDocument ? " and your attached document" : ""}. It’s a draft: read every line, fill anything marked [TO CONFIRM], then mark it Final.
+          {openBlanks > 0 && ` ${openBlanks} item${openBlanks === 1 ? "" : "s"} still need you.`}
+        </Notice>
+      )}
+      {draftWarnings.length > 0 && (
+        <Notice tone="warn">
+          <span className="font-semibold">Check before you use this draft.</span> The checker found things in it that you didn’t supply:
+          <ul className="mt-1 list-disc pl-5">{draftWarnings.map((w) => <li key={w}>{w}</li>)}</ul>
+          Fix them in the text, or replace them with [TO CONFIRM].
+        </Notice>
+      )}
       {searchParams.new && (
         <Notice>
           Your contract is ready and saved as a draft. Read it through, fill anything still blank, then mark it Final.
@@ -88,7 +106,10 @@ export default async function ContractPage({ params, searchParams }: { params: {
       <ContractSteps status={contract.status} />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
-        <ContractViewer id={contract.id} status={contract.status} body={contract.body} signedFileName={contract.signedFileName} uploaded={uploaded} />
+        <div className="min-w-0 space-y-6">
+          <ContractViewer id={contract.id} status={contract.status} body={contract.body} signedFileName={contract.signedFileName} uploaded={uploaded} />
+          <AnalyzeContract contractId={contract.id} initial={asStoredAnalysis(contract.inputs.analysis)} uploaded={uploaded} />
+        </div>
 
         <aside className="ap-no-print space-y-4 lg:sticky lg:top-20 lg:self-start">
           {foldersReady && folders.length > 0 && (
@@ -164,9 +185,13 @@ export default async function ContractPage({ params, searchParams }: { params: {
             <ButtonLink href="/app/contracts/new" variant="ghost" size="sm" className="w-full">
               Start a contract from a template
             </ButtonLink>
-          ) : (
+          ) : template ? (
             <ButtonLink href={`/app/contracts/new?template=${contract.templateId}`} variant="ghost" size="sm" className="w-full">
-              Start another {template?.title ?? "contract"}
+              Start another {template.title}
+            </ButtonLink>
+          ) : (
+            <ButtonLink href="/app/contracts/new" variant="ghost" size="sm" className="w-full">
+              Start another contract
             </ButtonLink>
           )}
         </aside>
