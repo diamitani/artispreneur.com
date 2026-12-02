@@ -1,5 +1,36 @@
 # Changelog
 
+## 2026-12-02 - Design: montage hero, calm chat chrome, section themes (#285, #286, #287)
+
+**What changed**
+- Home hero (#285): the headline now sits on a cinematic montage of music across eras (jazz singer, bassist, rock guitarist, crowd, grand piano, vinyl, studio console) - original stylized AI artwork in the charcoal/gold system with gradient stage lighting, behind a contrast scrim so the headline stays white/gold and immediately readable. 140KB webp, priority-loaded, mobile-safe object-cover.
+- Ask Artie (#286): the first screen is chat-first and quiet - the shell no longer shows a redundant Ask Artie button on the chat route, and the model band folds into one slim line (explainer moved to the control tooltip).
+- Workspace sections (#287): each section gets its own restrained accent (home gold, agent brand red, profile bronze, catalog deep green, vault slate blue, directory navy, shop plum, academy teal) via a --section-accent variable the shell sets per route; PageHeader picks it up in the eyebrow and a short accent rule. Nav and CTAs stay brand for wayfinding.
+
+**Why**
+- Pat (Dec 2): a montage of music artists with gradient lighting to make the home page impressive; a backend inspired by Claude/Enably - calm hierarchy, chat-first, one accent - while keeping Artispreneur's own identity; subpages themed out so each section feels designed.
+
+## 2026-12-02 - Design: pricing tier cards, quiet featured edge with gold accent (#284)
+
+**What changed**
+- The featured All-Access card on /pricing trades its heavy 2px brand border for a hairline, a soft ring and a thin gold top accent; tier cards lift slightly on hover.
+- Class-only paint change; no copy, price or layout changes.
+
+**Why**
+- Pat (Dec 2): "more Stripe feel" and "elegance" across the marketing site.
+
+## 2026-12-02 - Design: premium surfaces on the homepage, neutral workspace cards (#283)
+
+**What changed**
+- The homepage's pastel mesh gradients (hero background wash, feature panels, closing CTA, hero fan cards) are replaced with an editorial dark charcoal + gold surface and a quiet warm parchment, matching the polished EPK design language.
+- The hero chat box loses its rainbow gradient ring: hairline edge and a soft shadow instead.
+- The closing CTA ("Every artist is an entrepreneur") is now a dark editorial panel with a gold eyebrow and white display type.
+- Workspace quick-start roadmap: completed steps are neutral cards; the green shows only on the status chip, not a green-tinted card.
+- No structure, copy, or dependency changes; paint layer only. Patterns adapted from MIT-licensed sources (shadcn/ui, Magic UI, Radix primitives) into the existing token system.
+
+**Why**
+- Pat (Dec 2): the site should have "more Stripe feel" and "elegance", and stay simple and usable every day. Ryan Leslie's feedback was that it looked like a cheap AI-built site.
+
 ## 2026-12-02 - QA walkthrough fixes: pricing box, mobile overflow, playbooks naming (#282)
 
 **What changed**

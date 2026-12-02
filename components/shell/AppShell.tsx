@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { ChatCircleDots, DotsThreeOutline, List, MagnifyingGlass, X } from "@phosphor-icons/react";
 import { IA_SECTIONS, getSection, type SectionId } from "@/lib/ia";
 import { NavigationLinks } from "./SectionNavigation";
@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { BrandLockup } from "@/components/ui/primitives";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { SECTION_ICONS } from "./nav-icons";
+import { sectionAccent } from "@/lib/section-themes";
 import { CommandPalette, type PaletteSkill } from "./CommandPalette";
 
 /** Sections on the phone tab bar; every other section lives behind "More". */
@@ -90,7 +91,7 @@ export function AppShell({
         </div>
       )}
 
-      <div className={chatRoute ? "" : "lg:pl-64"}>
+      <div className={chatRoute ? "" : "lg:pl-64"} style={{ "--section-accent": sectionAccent(activeId) } as CSSProperties}>
         {/* ---------------- Top bar ---------------- */}
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-[rgba(255,255,255,0.92)] px-4 backdrop-blur sm:px-6">
           <button
@@ -117,13 +118,15 @@ export function AppShell({
               <span className="hidden sm:inline">Search or run a playbook…</span>
               <kbd className="ml-auto hidden rounded border border-line px-1.5 text-[11px] sm:inline">⌘K</kbd>
             </button>
-            <Link
-              href="/app"
-              className="hidden h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-black sm:inline-flex"
-            >
-              <ChatCircleDots className="h-4 w-4" weight="fill" />
-              Ask Artie
-            </Link>
+            {!chatRoute ? (
+              <Link
+                href="/app"
+                className="hidden h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-black sm:inline-flex"
+              >
+                <ChatCircleDots className="h-4 w-4" weight="fill" />
+                Ask Artie
+              </Link>
+            ) : null}
           </div>
         </header>
 

@@ -128,7 +128,7 @@ export default function PricingPage() {
         {/* Tier Cards */}
         <section className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
           {/* Free */}
-          <article className="flex h-full flex-col rounded-[24px] border border-line bg-white p-8 shadow-ap">
+          <article className="flex h-full flex-col rounded-[24px] border border-line bg-white p-8 shadow-ap transition-shadow hover:shadow-ap-xl">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-faint">
               Starter · Artist ID
             </p>
@@ -164,7 +164,7 @@ export default function PricingPage() {
           {/* All-Access */}
           <article
             id="pricing-all-access"
-            className="relative flex h-full flex-col rounded-[24px] border-2 border-brand bg-white p-8 shadow-ap-xl"
+            className="relative flex h-full flex-col overflow-hidden rounded-[24px] border border-brand/30 bg-white p-8 shadow-ap-xl ring-1 ring-brand/10 before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-gradient-to-r before:from-brand before:to-gold"
           >
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">
@@ -203,7 +203,7 @@ export default function PricingPage() {
           </article>
 
           {/* Pro */}
-          <article className="flex h-full flex-col rounded-[24px] border border-line bg-white p-8 shadow-ap">
+          <article className="flex h-full flex-col rounded-[24px] border border-line bg-white p-8 shadow-ap transition-shadow hover:shadow-ap-xl">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-ink-faint">
               Advanced · Single artist
             </p>
