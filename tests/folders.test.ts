@@ -50,9 +50,14 @@ test("every section color matches the database check constraint (migration 053)"
   // Server-only access model, same as contracts and files.
   assert.match(sql, /enable row level security/);
   assert.match(sql, /revoke all on public\.artist_folders from anon, authenticated/);
-  for (const t of ["artist_contracts", "chat_attachments", "agent_files"]) {
-    assert.match(sql, new RegExp(`alter table public\\.${t}\\s+add column if not exists folder_id uuid references public\\.artist_folders \\(id\\) on delete set null`));
-  }
+  // Each table is touched only if it exists, so the migration runs on any database
+  // (a missing 043 or 044 once made the first version fail with 42P01).
+  assert.match(sql, /to_regclass\(format\('public\.%I', t\)\) is null/);
+  assert.match(sql, /array\['artist_contracts', 'chat_attachments', 'agent_files'\]/);
+  assert.match(sql, /add column if not exists folder_id uuid references public\.artist_folders \(id\) on delete set null/);
+  // No bare ALTER of a table another migration creates, outside the guarded block.
+  const outsideBlock = sql.slice(0, sql.indexOf("do $$"));
+  assert.ok(!/alter table public\.(artist_contracts|chat_attachments|agent_files)\b/i.test(outsideBlock));
 });
 
 test("suggested sections are only ideas: valid names, valid colors, no duplicates", () => {

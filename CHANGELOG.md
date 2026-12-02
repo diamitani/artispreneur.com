@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-02 - Fix: migration 053 runs even if earlier Files migrations are missing
+
+**What changed**
+- `053_artist_folders.sql` only adds `folder_id` to tables that exist (`artist_contracts` from 024, `chat_attachments` from 043, `agent_files` from 044) and skips the rest with a notice. The first version failed with `42P01: relation "public.agent_files" does not exist` on a database without 044, and the single-transaction SQL editor rolled the whole script back.
+- Re-running 053 after applying a skipped migration adds the column to it (idempotent). Tested on Postgres 16 in all four combinations (024 only; 024+043; all three, run twice; 024+043 then 044 then 053 again).
+
+**Why**
+- Pat ran 053 in the Supabase SQL editor and hit the error above.
+
 ## 2026-12-02 - Design: chat-first first screen + BYOK quiet line (#289, #292)
 
 **What changed**
