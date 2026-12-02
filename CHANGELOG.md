@@ -2,6 +2,17 @@
 
 Daily product improvements. Each entry: what changed, why, and the PR.
 
+## 2026-12-01 - Homepage marketplace paginates (12 per page)
+
+**What changed**
+- The landing-page marketplace grid no longer renders all 35 playbooks in one scroll: it shows 12 per page with Prev / numbered / Next controls under the grid.
+- Searching or picking a category resets to page 1; pagination applies to filtered results too, and the count line shows the page.
+- The prompt-library promo card sits on the last page instead of the end of a long scroll.
+- The /services shop is unchanged.
+
+**Why**
+- Pat's Dec 1 feedback: the marketplace on the landing page scrolled forever.
+
 ## 2026-12-01 — EPK Builder pricing: $19.99 one-shot, $5.99 updates
 
 - `create-an-epk` repriced $0 → **$19.99 one-time**; new **EPK Update** product at **$5.99** (per Patrick's Dec 1 instruction). The $19.99 includes the first saved kit; each further kit consumes one $5.99 EPK Update purchase, enforced at deliverable-save time by counting saved kits against update purchases. Subscribers keep unlimited kits.
