@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { DEFAULT_PREVIEW_QUOTA, getProduct, isFreeSkillProduct } from "@/lib/products";
+import { DEFAULT_PREVIEW_QUOTA, EPK_UPDATE_SLUG, getProduct, isFreeSkillProduct } from "@/lib/products";
 import { asTier, tierAtLeast } from "@/lib/tiers";
 import { authorizeServiceRun } from "@/lib/entitlements";
 import { getSkills } from "./catalog";
@@ -50,7 +50,7 @@ export async function getSkillAccessMap(sb: SupabaseClient, userId: string): Pro
  * kits-beyond-the-first is exactly the number of updates consumed.
  */
 export const EPK_BUILDER_SLUG = "create-an-epk";
-export const EPK_UPDATE_SLUG = "epk-update";
+export { EPK_UPDATE_SLUG };
 
 async function epkUpdateCreditsOk(sb: SupabaseClient, userId: string): Promise<boolean> {
   const [kitsRes, updatesRes] = await Promise.all([
