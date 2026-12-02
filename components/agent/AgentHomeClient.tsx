@@ -376,6 +376,19 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
             <span className="shrink-0 text-xs text-ink-faint">History isn&apos;t available right now; this chat won&apos;t be saved</span>
           ) : null}
         </button>
+        <label className="flex items-center gap-1.5 text-[11px] text-ink-faint">
+          <span className="hidden sm:inline">Model</span>
+          <select
+            aria-label="Chat model"
+            title={modelNote}
+            value={modelId}
+            onChange={(event) => setModelId(event.target.value)}
+            className="max-w-[140px] truncate rounded-md border border-line bg-elevated px-1.5 py-1 text-[11px] text-ink-soft"
+          >
+            {modelOptions.map((model) => <option key={model.id} value={model.id} disabled={!model.available}>{model.label}{model.available ? "" : " - not enabled"}</option>)}
+          </select>
+        </label>
+        <a className="hidden text-[11px] font-semibold text-brand hover:underline md:inline" href="/app/settings#credits">{creditLabel}</a>
         <button
           type="button"
           onClick={() => startNew()}
@@ -405,14 +418,6 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
       ) : null}
 
 
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-1.5 text-[11px] text-ink-faint">
-        <label className="flex items-center gap-1.5">Model
-          <select aria-label="Chat model" title={modelNote} value={modelId} onChange={(event) => setModelId(event.target.value)} className="max-w-[220px] rounded border border-line bg-elevated px-1.5 py-0.5 text-[11px] text-ink-soft">
-            {modelOptions.map((model) => <option key={model.id} value={model.id} disabled={!model.available}>{model.label}{model.available ? "" : " - not enabled"}</option>)}
-          </select>
-        </label>
-        <a className="font-semibold text-brand hover:underline" href="/app/settings#credits">{creditLabel}</a>
-      </div>
       <ArtieQuickStart usage={usage} />
       {savedDrafts?.conversationId === session.conversationId && !waiting ? (
         <SavedConversationDrafts items={savedDrafts.items} />
