@@ -1,4 +1,3 @@
-import { ComputerPricing } from "@/components/billing/ComputerPricing";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import Link from "next/link";
 import { CheckCircle, Minus } from "@phosphor-icons/react/dist/ssr";
@@ -104,7 +103,6 @@ export default function PricingPage() {
 
   return (
     <div className="bg-white text-ink">
-      <div className="mx-auto max-w-4xl px-4 py-8"><ComputerPricing /></div>
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <p className="ap-eyebrow">Pricing</p>

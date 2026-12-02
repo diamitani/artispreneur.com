@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock, User } from "@phosphor-icons/react/dist/ssr";
 import { getSkill, getSkills } from "@/lib/skills/catalog";
-import { getProduct, isFreeSkillProduct } from "@/lib/products";
 import { startHref } from "@/lib/shop/agents";
 import { SkillIconTile } from "@/components/skills/SkillIcon";
 import { PageHeader } from "@/components/ui/primitives";
@@ -24,7 +23,7 @@ const DESK_LABEL: Record<string, string> = {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const skill = getSkill(slug);
-  if (!skill) return { title: "Skill not found" };
+  if (!skill) return { title: "Playbook not found" };
   return { title: `${skill.name} · The Artist Shop`, description: skill.tagline };
 }
 
@@ -57,14 +56,6 @@ export default async function SkillDetailPage({ params }: { params: Promise<{ sl
             <ButtonLink href={startHref(skill.slug)} data-testid={`run-${skill.slug}`}>
               Run it
             </ButtonLink>
-            {(() => {
-              const product = getProduct(skill.slug);
-              return product && !isFreeSkillProduct(product) ? (
-                <ButtonLink href={`/services/${skill.slug}`} variant="secondary">
-                  Buy — {skill.price}
-                </ButtonLink>
-              ) : null;
-            })()}
           </span>
         }
       />
