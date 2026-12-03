@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-02 - Artist Website: publish an EPK as a live one-page site (#298)
+
+**What changed**
+- New **Artist Website** template in the EPK builder: section order stats → about → gallery → music → listen → social → facts, booking-style copy ("Book <name>"), gold accent. It renders from the same questions/profile as every other EPK template.
+- **Publish as live site** button in the EPK dashboard (next to Download HTML). One click puts the generated page live at artispreneur.com/sites/<artist-slug>; the slug comes from the artist name or a custom choice, and the dashboard shows the live link. Unpublish takes it down any time.
+- The live page is a sanitized snapshot of the real generated HTML (no scripts, no inline handlers, web-safe links only) served with a locking CSP. No database change: publish state lives inside the saved EPK package.
+- One slug, one site across all artists; `/sites` is reserved so no artist profile vanity slug can shadow it.
+
+**Why**
+- Pat (Dec 2): Artispreneur should be able to generate a one-page artist website, vibe-coded from the artist's profile, as part of the product. Real, no mock output: the served page is the engine's actual render.
+
+## 2026-12-02 - Fix: migration 053 runs even if earlier Files migrations are missing
+
+**What changed**
+- `053_artist_folders.sql` only adds `folder_id` to tables that exist (`artist_contracts` from 024, `chat_attachments` from 043, `agent_files` from 044) and skips the rest with a notice. The first version failed with `42P01: relation "public.agent_files" does not exist` on a database without 044, and the single-transaction SQL editor rolled the whole script back.
+- Re-running 053 after applying a skipped migration adds the column to it (idempotent). Tested on Postgres 16 in all four combinations (024 only; 024+043; all three, run twice; 024+043 then 044 then 053 again).
+
+**Why**
+- Pat ran 053 in the Supabase SQL editor and hit the error above.
+
 ## 2026-12-02 - Design: chat-first first screen + BYOK quiet line (#289, #292)
 
 **What changed**

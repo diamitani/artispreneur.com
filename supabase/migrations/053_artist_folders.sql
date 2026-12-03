@@ -42,16 +42,30 @@ comment on table public.artist_folders is
   'Artist-made sections for Contracts and Files. Server-only (service role); every query is scoped by user_id in the API route.';
 
 -- Which section an item sits in. NULL = Unfiled.
-alter table public.artist_contracts
-  add column if not exists folder_id uuid references public.artist_folders (id) on delete set null;
-alter table public.chat_attachments
-  add column if not exists folder_id uuid references public.artist_folders (id) on delete set null;
-alter table public.agent_files
-  add column if not exists folder_id uuid references public.artist_folders (id) on delete set null;
-
-create index if not exists artist_contracts_folder_idx
-  on public.artist_contracts (folder_id) where folder_id is not null;
-create index if not exists chat_attachments_folder_idx
-  on public.chat_attachments (folder_id) where folder_id is not null;
-create index if not exists agent_files_folder_idx
-  on public.agent_files (folder_id) where folder_id is not null;
+--
+-- Each table is only touched if it exists, so this runs on any database no
+-- matter which earlier migrations have been applied:
+--   artist_contracts  -> 024_artist_vault_contracts.sql
+--   chat_attachments  -> 043_chat_attachments.sql
+--   agent_files       -> 044_agent_files.sql
+-- A table that isn't there yet is skipped with a notice. Apply its migration,
+-- then run this file again (it is idempotent) to add the column to it.
+do $$
+declare
+  t text;
+begin
+  foreach t in array array['artist_contracts', 'chat_attachments', 'agent_files'] loop
+    if to_regclass(format('public.%I', t)) is null then
+      raise notice '053: skipped public.% (not created yet). Apply its migration, then run 053 again.', t;
+      continue;
+    end if;
+    execute format(
+      'alter table public.%I add column if not exists folder_id uuid references public.artist_folders (id) on delete set null',
+      t
+    );
+    execute format(
+      'create index if not exists %I on public.%I (folder_id) where folder_id is not null',
+      t || '_folder_idx', t
+    );
+  end loop;
+end $$;
