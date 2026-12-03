@@ -17,6 +17,10 @@ export function navigationSection(path:string,tab:string|null):SectionId|null {
  return sectionForPath(path);
 }
 
+export function activeNavigationHref(links:IaLink[],path:string,tab:string|null):string|null {
+ const matching=links.filter(l=>{const [p,q]=l.href.split('?');if(q)return path===p&&new URLSearchParams(q).get('tab')===tab;return path===p||(p!=='/app'&&path.startsWith(p+'/'));});
+ return matching.sort((a,b)=>b.href.length-a.href.length)[0]?.href??null;
+}
 export function sectionLinks(id: SectionId | null): IaLink[] {
   return IA_SECTIONS.find((s) => s.id === id)?.links ?? [];
 }
