@@ -95,9 +95,12 @@ const ARTIFACT_TABS = [
 export function MasterRostrDashboard({
   initialSkillSlug,
   initialGoal,
+  isAdmin = false,
 }: {
   initialSkillSlug?: string;
   initialGoal?: string;
+  /** Operators see the internal harness self-checks; artists never do. */
+  isAdmin?: boolean;
 }) {
   const [mode, setMode] = useState<Mode>(initialSkillSlug ? "skills" : "skills");
   const [messages, setMessages] = useState<Array<{ role: string; content: string; notice?: string }>>([
@@ -562,7 +565,7 @@ export function MasterRostrDashboard({
               { id: "booking", label: "Tour & Booking", icon: Compass },
               { id: "audit", label: "App checks", icon: ShieldCheck },
             ] as const
-          ).map((tab) => (
+          ).filter((tab) => tab.id !== "audit" || isAdmin).map((tab) => (
             <button
               key={tab.id}
               type="button"
@@ -918,7 +921,7 @@ export function MasterRostrDashboard({
       )}
 
       {/* App checks */}
-      {mode === "audit" && (
+      {mode === "audit" && isAdmin && (
         <section className="rounded-[22px] border border-line bg-white p-6 shadow-ap space-y-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>

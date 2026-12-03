@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { actionCompressor, type ActionNode } from "@/lib/rostr/compressor";
+import { requireAdmin } from "@/lib/admin";
 
 export const maxDuration = 30;
 
+// Internal benchmark of the action compressor over a fixed sample graph.
+// Its outputs are synthetic, so it is operators-only and never artist-facing.
 export async function POST(req: NextRequest) {
+  const forbidden = await requireAdmin();
+  if (forbidden) return forbidden;
   try {
     const body = await req.json().catch(() => ({}));
 
@@ -71,10 +76,10 @@ export async function POST(req: NextRequest) {
       completedSteps: execution.completedSteps,
       context: execution.context,
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("[api/rostr/compress] error:", err);
     return NextResponse.json(
-      { error: err?.message || "Failed to execute Action Compressor" },
+      { error: "The compressor benchmark failed; see server logs." },
       { status: 500 }
     );
   }
