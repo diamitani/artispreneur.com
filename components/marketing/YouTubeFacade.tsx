@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { Play } from "@phosphor-icons/react";
 
+/** Fired on window when a visitor starts a video, so page music can fade out. */
+export const YOUTUBE_PLAY_EVENT = "ap-video-play";
+
 /**
  * Click-to-load YouTube embed. Shows YouTube's own thumbnail until the visitor
  * presses play, so the page loads no YouTube scripts or cookies up front.
@@ -32,13 +35,22 @@ export default function YouTubeFacade({
       ) : (
         <button
           type="button"
-          onClick={() => setPlaying(true)}
+          onClick={() => {
+            // Lets background music elsewhere on the page (hero "Sunshine") get out of the way.
+            window.dispatchEvent(new Event(YOUTUBE_PLAY_EVENT));
+            setPlaying(true);
+          }}
           aria-label={`Play video: ${title}`}
           className="group absolute inset-0 h-full w-full"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
+            src={`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`}
+            // Not every video has a full-size thumbnail; fall back to the standard one.
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (!img.src.endsWith("/hqdefault.jpg")) img.src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+            }}
             alt=""
             loading="lazy"
             className="h-full w-full object-cover"
