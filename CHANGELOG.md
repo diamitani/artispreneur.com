@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-02 - Artist Website: publish an EPK as a live one-page site (#298)
+
+**What changed**
+- New **Artist Website** template in the EPK builder: section order stats → about → gallery → music → listen → social → facts, booking-style copy ("Book <name>"), gold accent. It renders from the same questions/profile as every other EPK template.
+- **Publish as live site** button in the EPK dashboard (next to Download HTML). One click puts the generated page live at artispreneur.com/sites/<artist-slug>; the slug comes from the artist name or a custom choice, and the dashboard shows the live link. Unpublish takes it down any time.
+- The live page is a sanitized snapshot of the real generated HTML (no scripts, no inline handlers, web-safe links only) served with a locking CSP. No database change: publish state lives inside the saved EPK package.
+- One slug, one site across all artists; `/sites` is reserved so no artist profile vanity slug can shadow it.
+
+**Why**
+- Pat (Dec 2): Artispreneur should be able to generate a one-page artist website, vibe-coded from the artist's profile, as part of the product. Real, no mock output: the served page is the engine's actual render.
+
 ## 2026-12-02 - Fix: migration 053 runs even if earlier Files migrations are missing
 
 **What changed**
