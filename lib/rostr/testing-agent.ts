@@ -112,6 +112,10 @@ export class RostrTestingAgent {
       rawAsk: "Validate that all 11 artifacts are fully structured and populated.",
       owner: "QA Agent",
       primaryGoal: "100% Artifact Integrity",
+      targetAudience: "Internal QA",
+      knownConstraints: ["Deterministic inputs only"],
+      timelineWeeks: 1,
+      techStack: { production: ["Next.js", "Supabase"] },
     });
     const popDuration = Date.now() - popStart;
 

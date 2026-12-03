@@ -6,8 +6,8 @@ import { ROSTR_SKILLS, MUSIC_CONTRACT_FINDER, applySkillContract, rostrSkill } f
 import { compileManifest, validateManifest } from "../../lib/rostr/pal";
 import { verifyCompletion } from "../../lib/rostr/verification";
 
-assert.equal(ROSTR_SKILLS.length, 51);
-assert.equal(new Set(ROSTR_SKILLS.map((s) => s.id)).size, 51);
+assert.equal(ROSTR_SKILLS.length, 57);
+assert.equal(new Set(ROSTR_SKILLS.map((s) => s.id)).size, 57);
 for (const skill of ROSTR_SKILLS) {
   assert.ok(existsSync(resolve(skill.source)), `${skill.id} package absent`);
   assert.ok(existsSync(resolve(`agents/${skill.outputSchema}`)), `${skill.id} output schema absent`);
@@ -41,4 +41,4 @@ const checked = verifyCompletion("EIN checklist", manifest.completionCriteria,
 assert.equal(checked.complete, true);
 assert.equal(verifyCompletion("EIN checklist", manifest.completionCriteria,
   checked.checks.map((c, i) => i === 0 ? { ...c, rejectionReason: "source contradicts claim" } : c)).complete, false);
-console.log("ROSTR registry: 51 source/schema contracts, safe EIN and missing finder verified");
+console.log("ROSTR registry: 57 source/schema contracts, safe EIN and missing finder verified");

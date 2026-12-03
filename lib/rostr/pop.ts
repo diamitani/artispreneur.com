@@ -56,32 +56,25 @@ export function slugify(text: string): string {
  */
 export function generatePopPackage(input: PopInput): PopArtifactPackage {
   const projectSlug = slugify(input.projectName || "untitled-project");
-  const owner = input.owner || "Project Lead / Founder";
-  const manager = input.manager || "Autonomous Operations";
-  const goal = input.primaryGoal || "Launch verified production capability with zero unverified claims";
-  const audience = input.targetAudience || "High-leverage operators and developers";
-  const timelineWeeks = input.timelineWeeks || 4;
-  const constraints = input.knownConstraints?.length ? input.knownConstraints : [
-    "Strict type-safety with zero implicit any",
-    "Zero plaintext secrets; least privilege IAM",
-    "Deterministic verification before model output settlement",
-  ];
+  // Nothing the artist did not supply is filled in as fact: missing fields
+  // read as [CONFIRM: ...] (AGENTS.md rule 3), and the foundation score
+  // counts only what was actually provided.
+  const owner = input.owner || "[CONFIRM: owner]";
+  const manager = input.manager || "[CONFIRM: manager]";
+  const goal = input.primaryGoal || "[CONFIRM: primary goal]";
+  const audience = input.targetAudience || "[CONFIRM: audience]";
+  const timelineWeeks = input.timelineWeeks ? `${input.timelineWeeks} weeks` : "[CONFIRM: timeline]";
+  const constraints = input.knownConstraints?.length ? input.knownConstraints : ["[CONFIRM: constraints]"];
+  const suppliedStack = input.techStack?.production?.filter(Boolean) ?? [];
+  const prodStack = suppliedStack.length ? suppliedStack : ["[CONFIRM: tools]"];
 
-  const prodStack = input.techStack?.production || [
-    "Next.js App Router (TypeScript)",
-    "Vercel AI SDK (streamText / Gateway)",
-    "Supabase Postgres + RLS",
-    "@vercel/sandbox (MicroVM code execution)",
-    "Composio OAuth Tool Connectors",
-  ];
-
-  // 1. Calculate One Must Act Wholeness
+  // 1. One Must Act Wholeness, from supplied inputs only
   const foundationChecklist = [
-    { item: "Clear JTBD and North Star defined", done: true },
-    { item: "Target audience & personas verified", done: true },
-    { item: "Input parameters & constraints isolated", done: true },
-    { item: "Tech stack & secret management decided", done: true },
-    { item: "Measurable KPI metrics established", done: true },
+    { item: "Clear JTBD and North Star defined", done: Boolean(input.primaryGoal) },
+    { item: "Target audience & personas verified", done: Boolean(input.targetAudience) },
+    { item: "Input parameters & constraints isolated", done: Boolean(input.knownConstraints?.length) },
+    { item: "Tech stack & secret management decided", done: suppliedStack.length > 0 },
+    { item: "Measurable KPI metrics established", done: Boolean(input.primaryGoal && input.timelineWeeks) },
   ];
   const w = foundationChecklist.filter(f => f.done).length / foundationChecklist.length;
 
@@ -97,7 +90,7 @@ export function generatePopPackage(input: PopInput): PopArtifactPackage {
 ## 2. Synthesized Objective
 **North Star:** ${goal}  
 **Primary Beneficiary:** ${audience}  
-**Foundation Wholeness ($W$):** \`${w.toFixed(2)}\` (Whole Foundation: Ready for Multipliers)
+**Foundation Wholeness ($W$):** \`${w.toFixed(2)}\` ${w === 1 ? "(Whole Foundation: Ready for Multipliers)" : "(Incomplete: supply the [CONFIRM] items first)"}
 
 ## 3. Core Boundaries & Invariants
 ${constraints.map(c => `- **Constraint:** ${c}`).join("\n")}
@@ -128,7 +121,7 @@ so that they can **achieve 10x operational velocity without proportional headcou
   const kpiTrackingFramework = `# KPI & Metrics Tracking Framework: ${input.projectName}
 
 ## 1. North Star Metric
-- **Target Outcome:** ${goal} (100% target achieved within ${timelineWeeks} weeks).
+- **Target Outcome:** ${goal} (100% target achieved within ${timelineWeeks}).
 
 ## 2. KPI Metrics Matrix
 | Metric Category | Specific Indicator | Baseline ($0$) | Target ($100$) | Reporting Cadence | Source |
@@ -194,7 +187,7 @@ ${input.rawAsk}
 
 ### 2. Project Goals & KPIs
 - **Primary Goal:** ${goal}
-- **Target Timeline:** ${timelineWeeks} weeks to GA release.
+- **Target Timeline:** ${timelineWeeks} to GA release.
 - **Success Criteria:** Zero unverified assertions; 100% deterministic test coverage on core math.
 
 ### 3. KPI Reporting Framework
@@ -364,7 +357,7 @@ Triggers on any task related to: ${goal}.
     projectId: projectSlug,
     projectName: input.projectName,
     wholenessScore: w,
-    totalMultipliersCount: prodStack.length,
+    totalMultipliersCount: suppliedStack.length,
     artifacts: {
       intentBrief,
       jtbdDocument,

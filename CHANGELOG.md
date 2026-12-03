@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-03 - Video rendering is free again: open render queue replaces the paid key requirement
+
+**What changed**
+- The video tool's "Render MP4" button no longer needs a paid HeyGen key. Video projects now render through an open path: the site stores the project in a private Supabase bucket, a GitHub Actions worker in this repo renders it with the open-source hyperframes CLI (Apache-2.0), and the artist gets a signed download link when it finishes. Renders are asynchronous; the panel polls like before.
+- HeyGen stays the renderer when a HEYGEN_API_KEY is set; the open queue is the default otherwise. Nothing is removed, so going back is one env var.
+- No database migration: job state lives as JSON next to the project and MP4 in the bucket.
+- Verified end to end before shipping: a real 7-second portrait MP4 rendered from the site's own composition builder with no keys, checked frame-by-frame (h264, 1080x1920).
+
+**Why**
+- Pat (Dec 3): use the open-source route for video rendering instead of paid render keys. OpenMontage (AGPL, agent-driven production pipeline) was evaluated and not wired in: the site's videos are HyperFrames compositions, and HyperFrames' own renderer is the matching open-source piece.
+
+
+## 2026-12-03 - Fix: mobile hamburger menu scrolls, every link reachable
+
+**What changed**
+- The site header's mobile/tablet menu listed 16 links in a panel with no scrolling. On a phone the panel ran past the bottom of the screen and the sticky header never moves, so the last links (Press & MCP, Log in) were unreachable. The panel now caps at the viewport height and scrolls inside itself, so every link in the menu can be reached on any phone.
+- Verified live before the fix with a scripted browser at phone (390px) and tablet (820px) widths: menu opened and navigated, but the panel bottom sat ~94px below a phone's screen edge.
+
+
 ## 2026-12-02 - Fix: unpublishing an artist site now takes it down immediately
 
 **What changed**

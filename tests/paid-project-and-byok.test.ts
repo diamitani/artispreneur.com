@@ -71,6 +71,9 @@ test("4. Paid Project Deliverable: POP generates 11-artifact package for a paid 
     rawAsk: "Multi-city global tour production and budgeting for Tier-1 artist Luna Ray",
     owner: "Patrick Diamitani",
     primaryGoal: "100% verified route with zero venue date collisions",
+    targetAudience: "Tour promoters and venue bookers",
+    knownConstraints: ["Budget approved by the artist"],
+    timelineWeeks: 12,
     techStack: {
       production: ["Next.js", "Vercel AI SDK", "Supabase", "Diagrid Catalyst"],
     },
@@ -81,6 +84,17 @@ test("4. Paid Project Deliverable: POP generates 11-artifact package for a paid 
   assert.ok(paidProject.artifacts.kpiTrackingFramework.includes("P&L Accountability"));
   assert.ok(paidProject.artifacts.architectureDiagram.includes("mermaid"));
   assert.ok(paidProject.artifacts.buildGuide.includes("PreD: Foundation Wholeness"));
+});
+
+test("4b. POP never fills unsupplied facts and scores only what was supplied", () => {
+  const thin = generatePopPackage({ projectName: "Spring single", rawAsk: "Release my single" });
+  assert.ok(thin.wholenessScore < 1, "an empty brief is not a whole foundation");
+  const all = Object.values(thin.artifacts).join("\n");
+  assert.ok(all.includes("[CONFIRM: owner]"));
+  assert.ok(all.includes("[CONFIRM: timeline]"));
+  assert.ok(all.includes("**Production:** [CONFIRM: tools]"), "no invented tech stack");
+  assert.ok(!all.includes("Lead Owner:** Patrick"), "the owner is never someone else's name");
+  assert.ok(all.includes("**Manager:** [CONFIRM: manager]"));
 });
 
 test("5. Calibrated Truth Guard on Paid Booking Actions: Flags unverified operational data", () => {

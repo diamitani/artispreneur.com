@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import { DM_Sans } from "next/font/google";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -25,7 +24,8 @@ import { HeroCommandConsole } from "@/components/marketing/HeroCommandConsole";
 import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
 import { SkillIconTile } from "@/components/skills/SkillIcon";
-import { SectionIntro } from "@/components/marketing/home/visuals";
+import { SectionIntro, HeroFan } from "@/components/marketing/home/visuals";
+import { HeroBackdrop } from "@/components/marketing/home/HeroBackdrop";
 import EpkExamples from "@/components/marketing/EpkExamples";
 import YouTubeFacade from "@/components/marketing/YouTubeFacade";
 import { pageMetadata } from "@/lib/seo/site";
@@ -127,51 +127,69 @@ export default function MarketingHome() {
         } as CSSProperties
       }
     >
-      {/* 1. Hero: cinematic music-heritage montage behind the headline */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0" aria-hidden="true">
-          <Image
-            src="/hero-montage.webp"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#14110b]/90 via-[#14110b]/55 to-[#14110b]/85" />
-        </div>
+      {/* 1. Hero: full-screen turntable video with "Sunshine" playing softly */}
+      <section className="relative flex min-h-[100svh] items-center overflow-hidden bg-black">
+        <HeroBackdrop />
 
-        <div className="relative mx-auto max-w-[1120px] px-4 pb-16 pt-[102px] sm:px-6 sm:pt-[118px] lg:px-8">
-          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
-            {/* Left: title, description, CTA */}
-            <div className="text-center lg:text-left">
-              <h1 className="font-display text-[2.5rem] font-medium leading-[1.06] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.5rem]">
-                Start, Run and Grow{" "}
-                <em className="font-display italic text-gold">Your Music Business.</em>
-              </h1>
+        <div className="relative z-10 mx-auto w-full max-w-[1120px] px-5 pb-24 pt-[110px] sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <h1 className="font-display text-[3rem] font-medium leading-[1.02] tracking-[-0.02em] text-white drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)] sm:text-7xl lg:text-[6rem]">
+              Art Means <em className="font-display italic text-gold">Business.</em>
+            </h1>
 
-              <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg lg:mx-0">
-                Art means business. That&apos;s why Artispreneur helps artists become entrepreneurs. We provide independent musicians and labels with a team of AI agents to manage their business under one workspace. Set up your E.I.N., create your press kit and submit music to brands and venues today!
-              </p>
+            <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed text-white drop-shadow-[0_1px_12px_rgba(0,0,0,0.6)] sm:mt-6 sm:max-w-xl sm:text-xl">
+              Artispreneur helps artists become entrepreneurs.
+            </p>
 
-              <div className="mt-8 flex justify-center lg:justify-start">
-                <Link
-                  href="/signup"
-                  className="inline-flex h-12 items-center gap-2 rounded-full bg-brand px-8 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-                >
-                  Get Started <ArrowRight className="h-4 w-4" />
-                </Link>
-              </div>
-            </div>
-
-            {/* Right: the Artispreneur film */}
-            <div className="overflow-hidden rounded-2xl border border-white/20 bg-[#14110b] shadow-ap-xl ring-1 ring-black/40">
-              <YouTubeFacade videoId="ffrRcZY8GoQ" title="Artispreneur: Art Means Business." />
+            <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+              <Link
+                href="/intake"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-7 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+              >
+                Start your artist journey <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/#hero-artie-input"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-7 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+              >
+                Chat with Artie now
+              </Link>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="hv-console relative z-10 mt-12">
+      {/* 1b. Artie console (moved out of the hero so the video stays clean) */}
+      <section className="relative bg-[#14110b]">
+        <div className="mx-auto max-w-[1120px] px-4 pb-16 pt-14 sm:px-6 lg:px-8">
+          <HeroFan />
+          <div className="hv-console relative z-10 -mt-4">
             <HeroCommandConsole skillCount={skillCount} directoryLabel={DIRECTORY_TOTAL_LABEL} />
+          </div>
+        </div>
+      </section>
+
+      {/* 1b. Brand film: the artist-journey commercial, directly under the hero */}
+      <section className="py-16 sm:py-20" aria-labelledby="brand-film-heading">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <SectionIntro
+            chip="Watch the film"
+            title="The artist journey,"
+            accent="start to business."
+            body="Late nights, big dreams, one song on repeat. Here is what it looks like when the business side finally keeps up with the music."
+          />
+          <div className="hv-reveal mx-auto mt-10 max-w-4xl overflow-hidden rounded-[24px] border border-[color:var(--hv-line)] bg-[#14110b] shadow-ap-xl">
+            <video
+              className="aspect-video w-full"
+              controls
+              playsInline
+              preload="none"
+              poster="/videos/artist-journey-poster.jpg"
+              aria-label="Artispreneur artist journey commercial"
+            >
+              <source src="/videos/artist-journey-commercial.mp4" type="video/mp4" />
+              Your browser doesn&rsquo;t support video playback.
+            </video>
           </div>
         </div>
       </section>

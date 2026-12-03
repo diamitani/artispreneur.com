@@ -2,8 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRevenueCat } from "@/components/billing/RevenueCatProvider";
-import { RevenueCatPaywallModal } from "@/components/billing/RevenueCatPaywallModal";
 
 interface AuditQuestion {
   id: string;
@@ -81,8 +79,6 @@ const AUDIT_QUESTIONS: AuditQuestion[] = [
 export function ArtispreneurAudit() {
   const [answers, setAnswers] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState(false);
-  const [paywallOpen, setPaywallOpen] = useState(false);
-  const { isPro } = useRevenueCat();
 
   const toggleAnswer = (id: string) => {
     setAnswers((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -206,14 +202,12 @@ export function ArtispreneurAudit() {
               >
                 ↺ Retake Assessment
               </button>
-              {!isPro && (
-                <button
-                  onClick={() => setPaywallOpen(true)}
-                  className="rounded-ap bg-brand px-5 py-2 text-xs font-semibold text-white shadow-ap hover:bg-brand-deep transition"
-                >
-                  ⚡ Unlock All-Access to Fix All Gaps
-                </button>
-              )}
+              <Link
+                href="/pricing"
+                className="rounded-ap bg-brand px-5 py-2 text-xs font-semibold text-white shadow-ap hover:bg-brand-deep transition"
+              >
+                See All-Access to fix these gaps
+              </Link>
             </div>
           </div>
 
@@ -275,25 +269,20 @@ export function ArtispreneurAudit() {
                   Want our AI co-pilot to handle this for you?
                 </h3>
                 <p className="mt-1 text-xs text-ink-soft">
-                  All-Access gives you unlimited EPK runs, split sheet generation, 41,800+ directory contacts, and 17 business courses.
+                  All-Access gives you all 7 team agents, the full Academy, directory CSV export, and Artist Shop skills free for members.
                 </p>
               </div>
-              <button
-                onClick={() => setPaywallOpen(true)}
+              <Link
+                href="/pricing"
                 className="whitespace-nowrap rounded-ap bg-brand px-6 py-3 font-semibold text-white shadow-ap hover:bg-brand-deep transition"
               >
-                {isPro ? "Go to Agent Console" : "Upgrade to All-Access ($20/month)"}
-              </button>
+                Upgrade to All-Access ($20/month)
+              </Link>
             </div>
           </div>
         </div>
       )}
 
-      {/* Paywall Modal */}
-      <RevenueCatPaywallModal
-        isOpen={paywallOpen}
-        onClose={() => setPaywallOpen(false)}
-      />
     </div>
   );
 }
