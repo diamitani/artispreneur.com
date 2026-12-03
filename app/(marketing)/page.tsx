@@ -136,7 +136,7 @@ export default function MarketingHome() {
               Art Means <em className="font-display italic text-gold">Business.</em>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed text-white/85 sm:mt-6 sm:max-w-xl sm:text-xl">
+            <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed text-white drop-shadow-[0_1px_12px_rgba(0,0,0,0.6)] sm:mt-6 sm:max-w-xl sm:text-xl">
               Artispreneur helps artists become entrepreneurs.
             </p>
 

@@ -160,8 +160,11 @@ export function HeroBackdrop() {
           <source src="/videos/hero-turntable.webm" type="video/webm" />
           <source src="/videos/hero-turntable.mp4" type="video/mp4" />
         </video>
-        {/* Darken so the headline stays readable on every screen size. */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/45 to-black/80" />
+        {/* Darken so the headline stays readable on every screen size, even when the
+            bright record label swings behind the text. */}
+        <div className="absolute inset-0 bg-black/45" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/10 to-black/45" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.35)_0%,transparent_65%)]" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,0.55)_100%)]" />
       </div>
 
