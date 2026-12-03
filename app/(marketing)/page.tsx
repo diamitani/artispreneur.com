@@ -160,6 +160,21 @@ export default function MarketingHome() {
               Your one-stop shop for artist development. Organize your music, prepare your splits, build your press kit, and plan your next release. Artie helps you turn creative work into a business, one reviewed step at a time.
             </p>
 
+            {/* Brand film: the artist-journey commercial, between the pitch and the buttons */}
+            <div className="mx-auto mt-8 max-w-2xl overflow-hidden rounded-2xl border border-white/20 bg-[#14110b] shadow-ap-xl ring-1 ring-black/40">
+              <video
+                className="aspect-video w-full"
+                controls
+                playsInline
+                preload="none"
+                poster="/videos/artist-journey-poster.jpg"
+                aria-label="Artispreneur artist journey commercial"
+              >
+                <source src="/videos/artist-journey-commercial.mp4" type="video/mp4" />
+                Your browser doesn&rsquo;t support video playback.
+              </video>
+            </div>
+
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/intake"
@@ -182,31 +197,6 @@ export default function MarketingHome() {
 
           <div className="hv-console relative z-10 -mt-4">
             <HeroCommandConsole skillCount={skillCount} directoryLabel={DIRECTORY_TOTAL_LABEL} />
-          </div>
-        </div>
-      </section>
-
-      {/* 1b. Brand film: the artist-journey commercial, directly under the hero */}
-      <section className="py-16 sm:py-20" aria-labelledby="brand-film-heading">
-        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
-          <SectionIntro
-            chip="Watch the film"
-            title="The artist journey,"
-            accent="start to business."
-            body="Late nights, big dreams, one song on repeat. Here is what it looks like when the business side finally keeps up with the music."
-          />
-          <div className="hv-reveal mx-auto mt-10 max-w-4xl overflow-hidden rounded-[24px] border border-[color:var(--hv-line)] bg-[#14110b] shadow-ap-xl">
-            <video
-              className="aspect-video w-full"
-              controls
-              playsInline
-              preload="none"
-              poster="/videos/artist-journey-poster.jpg"
-              aria-label="Artispreneur artist journey commercial"
-            >
-              <source src="/videos/artist-journey-commercial.mp4" type="video/mp4" />
-              Your browser doesn&rsquo;t support video playback.
-            </video>
           </div>
         </div>
       </section>
