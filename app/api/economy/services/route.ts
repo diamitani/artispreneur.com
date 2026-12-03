@@ -26,6 +26,13 @@ const CreateServiceSchema = z.object({
   location: z.string().optional(),
 });
 
+// Public listing: explicit columns (no internal fields) and a hard cap.
+const LISTING_COLUMNS =
+  "id,user_id,stripe_account_id,title,category,subcategory,description,price_cents,currency,pricing_unit," +
+  "turnaround_days,revisions_included,audio_sample_url,cover_image_url,deliverables,requirements_prompt," +
+  "split_sheet_percentage,location,is_active,created_at";
+const MAX_LISTINGS = 100;
+
 /**
  * GET /api/economy/services
  *
@@ -44,14 +51,22 @@ export async function GET(req: NextRequest) {
     let liveServices: ArtistServiceItem[] = [];
     try {
       const sb = createServiceClient();
-      let dbQuery = sb.from("artist_services").select("*").eq("is_active", true);
+      let dbQuery = sb
+        .from("artist_services")
+        .select(LISTING_COLUMNS)
+        .eq("is_active", true);
 
       if (category) dbQuery = dbQuery.eq("category", category);
       if (subcategory) dbQuery = dbQuery.eq("subcategory", subcategory);
       if (sellerId) dbQuery = dbQuery.eq("user_id", sellerId);
 
-      const { data, error } = await dbQuery.order("created_at", { ascending: false });
-      if (!error && data && data.length > 0) {
+      const { data, error } = await dbQuery.order("created_at", { ascending: false }).limit(MAX_LISTINGS);
+      if (error) {
+        // An empty list would read as "no services"; say it is unavailable.
+        console.error("[api/economy/services] listing query failed:", error.message);
+        return NextResponse.json({ error: "Services are not available right now." }, { status: 503 });
+      }
+      if (data && data.length > 0) {
         liveServices = data.map((d: any) => ({
           id: d.id,
           userId: d.user_id,
@@ -77,7 +92,8 @@ export async function GET(req: NextRequest) {
         }));
       }
     } catch (err) {
-      console.warn("[api/economy/services] DB fetch failed:", err);
+      console.error("[api/economy/services] DB fetch failed:", err);
+      return NextResponse.json({ error: "Services are not available right now." }, { status: 503 });
     }
 
     // Only real, active listings. No sample sellers or invented ratings in public.
@@ -111,8 +127,8 @@ export async function GET(req: NextRequest) {
       totalCount: allServices.length,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Error querying services";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[api/economy/services] GET failed:", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "Services could not be loaded." }, { status: 500 });
   }
 }
 
