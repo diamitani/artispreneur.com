@@ -68,9 +68,10 @@ export function scoreRequest(input: {
  */
 export const OPENROUTER_FREE_MODELS = [
   "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "nvidia/nemotron-3.5-lightning:free",
   "google/gemma-4-31b-it:free",
   "google/gemma-4-26b-a4b-it:free",
-  "liquid/lfm-2.5-2.6b:free",
+  "liquid/lfm-3-1.7b:free",
 ] as const;
 
 export function isFreeModel(modelId: string): boolean {
@@ -84,16 +85,17 @@ export function isFreeModel(modelId: string): boolean {
  */
 export function openRouterFreeCandidatesFor(complexity: Complexity): string[] {
   const ultra = "nvidia/nemotron-3-ultra-550b-a55b:free";
+  const lightning = "nvidia/nemotron-3.5-lightning:free";
   const gemmaBig = "google/gemma-4-31b-it:free";
   const gemmaA4b = "google/gemma-4-26b-a4b-it:free";
-  const lfm = "liquid/lfm-2.5-2.6b:free";
+  const lfm = "liquid/lfm-3-1.7b:free";
   switch (complexity) {
     case "complex":
-      return [ultra, gemmaBig, gemmaA4b, lfm];
+      return [ultra, gemmaBig, gemmaA4b, lightning, lfm];
     case "standard":
-      return [gemmaBig, ultra, gemmaA4b, lfm];
+      return [gemmaBig, gemmaA4b, lightning, ultra, lfm];
     default:
-      return [lfm, gemmaA4b, gemmaBig, ultra];
+      return [lfm, lightning, gemmaA4b, gemmaBig, ultra];
   }
 }
 

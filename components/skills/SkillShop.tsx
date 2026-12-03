@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Clock, Flask, MagnifyingGlass, X } from "@phosphor-icons/react/dist/ssr";
 import type { SkillIcon } from "@/lib/skills/catalog";
 import { cn } from "@/lib/utils";
@@ -25,13 +25,31 @@ export interface ShopSkill {
 export default function SkillShop({
   skills,
   labSkills = [],
+  pageSize,
 }: {
   skills: ShopSkill[];
   labSkills?: ShopSkill[];
+  /** When set, the grid paginates instead of rendering every card at once. */
+  pageSize?: number;
 }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string>("All");
   const [showLab, setShowLab] = useState(false);
+  const [page, setPage] = useState(1);
+  const topRef = useRef<HTMLDivElement>(null);
+
+  const updateQ = (v: string) => {
+    setQ(v);
+    setPage(1);
+  };
+  const updateCat = (c: string) => {
+    setCat(c);
+    setPage(1);
+  };
+  const goToPage = (n: number) => {
+    setPage(n);
+    topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
@@ -65,14 +83,20 @@ export default function SkillShop({
     );
   }, [labSkills, q, showLab]);
 
+  const pageCount = pageSize ? Math.max(1, Math.ceil(shown.length / pageSize)) : 1;
+  const currentPage = Math.min(page, pageCount);
+  const visible = pageSize
+    ? shown.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+    : shown;
+
   return (
-    <div>
+    <div ref={topRef} className="scroll-mt-32">
       <div className="z-20 -mx-4 border-b border-line bg-bg/90 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 md:sticky md:top-16">
         <label className="relative block">
           <MagnifyingGlass className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-faint" aria-hidden />
           <input
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(e) => updateQ(e.target.value)}
             placeholder={`Search ${skills.length} playbooks — EIN, EPK, PRO, release, booking…`}
             aria-label="Search tools"
             className="w-full rounded-2xl border border-line bg-card py-3.5 pl-12 pr-11 text-base text-ink shadow-sm outline-none transition placeholder:text-ink-faint focus:border-brand/50 focus:shadow-ap"
@@ -80,7 +104,7 @@ export default function SkillShop({
           {q && (
             <button
               type="button"
-              onClick={() => setQ("")}
+              onClick={() => updateQ("")}
               className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-ink-faint hover:bg-muted hover:text-ink"
               aria-label="Clear search"
             >
@@ -89,9 +113,9 @@ export default function SkillShop({
           )}
         </label>
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-          <Chip active={cat === "All"} onClick={() => setCat("All")} label="All" count={skills.length} />
+          <Chip active={cat === "All"} onClick={() => updateCat("All")} label="All" count={skills.length} />
           {categories.map(([c, n]) => (
-            <Chip key={c} active={cat === c} onClick={() => setCat(c)} label={c} count={n} accent={categoryAccent(c)} />
+            <Chip key={c} active={cat === c} onClick={() => updateCat(c)} label={c} count={n} accent={categoryAccent(c)} />
           ))}
         </div>
       </div>
@@ -100,6 +124,7 @@ export default function SkillShop({
         {shown.length === skills.length
           ? `${skills.length} playbooks — every one runs in your Workspace`
           : `${shown.length} of ${skills.length} playbooks`}
+        {pageSize && pageCount > 1 ? ` — page ${currentPage} of ${pageCount}` : ""}
       </p>
       {shown.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-dashed border-line p-12 text-center">
@@ -111,12 +136,12 @@ export default function SkillShop({
         </div>
       ) : (
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {shown.map((s) => (
+          {visible.map((s) => (
             <li key={s.slug}>
               <SkillCard skill={s} />
             </li>
           ))}
-          {cat === "All" && !q && (
+          {cat === "All" && !q && currentPage === pageCount && (
             <li className="lg:col-span-3 xl:col-span-3">
               <div className="flex h-full flex-col justify-center gap-4 rounded-2xl border border-dashed border-line bg-muted/50 p-6 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -143,6 +168,42 @@ export default function SkillShop({
             </li>
           )}
         </ul>
+      )}
+
+      {pageSize && pageCount > 1 && shown.length > 0 && (
+        <nav className="mt-6 flex items-center justify-center gap-2" aria-label="Playbook pages">
+          <button
+            type="button"
+            onClick={() => goToPage(currentPage - 1)}
+            disabled={currentPage === 1}
+            className="rounded-ap border border-line bg-card px-3 py-1.5 text-sm font-semibold text-ink transition hover:border-ink/30 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Prev
+          </button>
+          {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
+            <button
+              key={n}
+              type="button"
+              onClick={() => goToPage(n)}
+              aria-current={n === currentPage ? "page" : undefined}
+              className={
+                n === currentPage
+                  ? "rounded-ap bg-ink px-3 py-1.5 text-sm font-semibold text-white"
+                  : "rounded-ap border border-line bg-card px-3 py-1.5 text-sm font-semibold text-ink transition hover:border-ink/30"
+              }
+            >
+              {n}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => goToPage(currentPage + 1)}
+            disabled={currentPage === pageCount}
+            className="rounded-ap border border-line bg-card px-3 py-1.5 text-sm font-semibold text-ink transition hover:border-ink/30 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Next
+          </button>
+        </nav>
       )}
 
       <div className="mt-12">

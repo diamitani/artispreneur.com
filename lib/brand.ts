@@ -73,7 +73,7 @@ export const PRODUCT_AREAS = {
     name: "The Artist Shop",
     short: "Shop",
     tagline: "Everything you can get done.",
-    description: "Skills that finish a job, human services, contract templates and the industry directory. Skills are free for members.",
+    description: "Playbooks that finish a job, human services, contract templates and the industry directory. Playbooks are free for members.",
   },
 } as const;
 

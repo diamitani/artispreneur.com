@@ -111,8 +111,8 @@ test("copy: home sections pluralize, take counts from code, and invent no number
   assert.equal(HOME_CONTRACTS.benefits.length, 4);
   for (const r of HOME_CONTRACTS.mock.rows) assert.ok(!/\d/.test(r.label + r.source), `mock row "${r.label}" must not contain numbers`);
   assert.match(HOME_CONTRACTS.disclaimer, /not legal advice/);
-  assert.equal(APP_HOME_CONTRACTS.summary(1), "1 contract in your Vault");
-  assert.equal(APP_HOME_CONTRACTS.summary(3), "3 contracts in your Vault");
+  assert.equal(APP_HOME_CONTRACTS.summary(1), "1 contract saved");
+  assert.equal(APP_HOME_CONTRACTS.summary(3), "3 contracts saved");
   assert.match(APP_HOME_CONTRACTS.nudge(1), /1 song in your catalog/);
   assert.match(APP_HOME_CONTRACTS.nudge(4), /4 songs in your catalog/);
 });

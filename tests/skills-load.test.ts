@@ -61,14 +61,19 @@ for (const skill of skills) {
   });
   assert.equal(ownedAccess, "owned", `Purchased skill ${skill.slug} must be owned`);
 
-  // For naturally free skills (all 33 shop skills for signed-in members), unpurchased returns "free"
+  // Naturally free skills return "free" for signed-in members; paid skills
+  // (e.g. create-an-epk, $19.99 since 2026-12-01) fall to the preview quota.
   const memberAccess = canRunSkill({
     tier: "free",
     purchasedSlugs: [],
     runsRemaining: 1,
     skillSlug: skill.slug,
   });
-  assert.equal(memberAccess, "free", `Free skill ${skill.slug} must be free for members`);
+  if (skill.amountCents === 0) {
+    assert.equal(memberAccess, "free", `Free skill ${skill.slug} must be free for members`);
+  } else {
+    assert.equal(memberAccess, "preview", `Paid skill ${skill.slug} must use a preview for unpurchased members`);
+  }
 }
 
 // Test preview and locked behavior on a paid product slug

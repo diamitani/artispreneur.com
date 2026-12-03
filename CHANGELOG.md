@@ -1,6 +1,289 @@
 # Changelog
 
+## 2026-12-03 - Fix: mobile hamburger menu scrolls, every link reachable
+
+**What changed**
+- The site header's mobile/tablet menu listed 16 links in a panel with no scrolling. On a phone the panel ran past the bottom of the screen and the sticky header never moves, so the last links (Press & MCP, Log in) were unreachable. The panel now caps at the viewport height and scrolls inside itself, so every link in the menu can be reached on any phone.
+- Verified live before the fix with a scripted browser at phone (390px) and tablet (820px) widths: menu opened and navigated, but the panel bottom sat ~94px below a phone's screen edge.
+
+
+## 2026-12-02 - Fix: unpublishing an artist site now takes it down immediately
+
+**What changed**
+- After the artist-website launch, unpublishing left the public page serving. The publish-state read inside /sites/<slug> was frozen at whatever the first lookup returned, so the snapshot kept serving long after the flag flipped. The lookup now opts out of fetch caching and the response itself is no-store: publish goes live, unpublish takes it down, right away.
+- Verified live: publish → 200, unpublish → immediate 404, republish → 200, final unpublish → 404.
+
+## 2026-12-02 - Artist Website: publish an EPK as a live one-page site (#298)
+
+**What changed**
+- New **Artist Website** template in the EPK builder: section order stats → about → gallery → music → listen → social → facts, booking-style copy ("Book <name>"), gold accent. It renders from the same questions/profile as every other EPK template.
+- **Publish as live site** button in the EPK dashboard (next to Download HTML). One click puts the generated page live at artispreneur.com/sites/<artist-slug>; the slug comes from the artist name or a custom choice, and the dashboard shows the live link. Unpublish takes it down any time.
+- The live page is a sanitized snapshot of the real generated HTML (no scripts, no inline handlers, web-safe links only) served with a locking CSP. No database change: publish state lives inside the saved EPK package.
+- One slug, one site across all artists; `/sites` is reserved so no artist profile vanity slug can shadow it.
+
+**Why**
+- Pat (Dec 2): Artispreneur should be able to generate a one-page artist website, vibe-coded from the artist's profile, as part of the product. Real, no mock output: the served page is the engine's actual render.
+
+## 2026-12-02 - Fix: migration 053 runs even if earlier Files migrations are missing
+
+**What changed**
+- `053_artist_folders.sql` only adds `folder_id` to tables that exist (`artist_contracts` from 024, `chat_attachments` from 043, `agent_files` from 044) and skips the rest with a notice. The first version failed with `42P01: relation "public.agent_files" does not exist` on a database without 044, and the single-transaction SQL editor rolled the whole script back.
+- Re-running 053 after applying a skipped migration adds the column to it (idempotent). Tested on Postgres 16 in all four combinations (024 only; 024+043; all three, run twice; 024+043 then 044 then 053 again).
+
+**Why**
+- Pat ran 053 in the Supabase SQL editor and hit the error above.
+
+## 2026-12-02 - Design: chat-first first screen + BYOK quiet line (#289, #292)
+
+**What changed**
+- Ask Artie opens clean: greeting, input, suggestion chips. The model picker and credits link live in the chat header row; the standalone model band is gone.
+- The "No AI key or card needed" reassurance and BYOK links collapse to one tiny line; the full QuickStart banner appears only when the day's free messages are used up.
+- Model picking, credits and history are unchanged functionally.
+
+**Why**
+- Pat (Dec 2): backend inspired by Claude/Enably - chat-first, no stacked banners - keeping Artispreneur's identity. #292 restores the BYOK offer the product tests require after #289 dropped it.
+
+## 2026-12-02 - Contracts get their own section; the Vault becomes Files
+
+**What changed**
+- New top-level sidebar door: **Contracts** (/app/contracts), with sub-pages Overview, All contracts, New contract, Review a contract and Business details. The real, database-backed contracts moved here from /app/vault/contracts; the old /app/contracts sample pages (browser-only demo data) are removed.
+- **Files** replaces the Vault door (/app/files, with Agent outputs). /app/vault, /app/vault/contracts/* and /app/vault/identity forward to the new pages, query strings kept.
+- Big-box layout on both: dashed "+" tiles to add a contract, upload a contract or file, or make a section; section boxes with counts; contract and file boxes; a grid/list toggle on Files.
+- **Sections** (folders) for Contracts and Files: create, rename, recolor, delete (items move to Unfiled, never deleted), move items between sections, and new items made or uploaded inside a section are filed there. One-click starter ideas (Business, Music, Touring & booking...) create nothing until clicked.
+- **Upload a contract** you already have (PDF/JPG/PNG, 15 MB): stored privately as its own contract record with a status and section. Uploaded documents can't be AI-drafted or downloaded as text.
+- **Review a contract** (/app/contracts/review): paste a deal and get a Green / Yellow / Red scan with why it matters and what to ask for. Deterministic, in the browser, nothing saved or sent to a model. Ported from the Contract Agent's review engine (diamitani/contract_agent, backend/app/agent/review.py) and the Music Contract Agent skill's attorney-review triggers. The same scan runs on each contract's own text ("Found in this text").
+- Contract pages show a Draft → Final → Sent → Signed tracker with the one next step, and a "How it works" strip on the overview.
+- **Real AI, in PAL format.** *Describe it, Artie drafts it* (top of New contract): a plain-language request, plus an optional attached document (PDF, Word, text, or a photo/scan read by OCR), is compiled into a PAL manifest (goal, constraints, completion criteria, no tools, human-review criterion always present). The Contract Agent picks the closest of the 30 approved templates and drafts from it using only the facts the artist supplied (saved business details, the song they pick, the prompt, the attached document); anything missing becomes [TO CONFIRM]. The draft is checked by the existing deterministic checker (`checkDraft`: numbers and names must re-derive from the artist's facts, no claims of sent/saved actions) and saved as a draft with its manifest, checks and warnings; warnings show on the contract page.
+- **AI analysis** (Review a contract, and "Analyze with AI" on every contract, including uploaded files): structured read of the whole document: summary, parties, term, money, rights and who holds them, risks (red/yellow/green) with why and what to ask for, what's missing, questions to ask. Every quote must appear in the contract text and every amount must re-derive from it; anything that doesn't is kept but marked "Couldn't verify". The deterministic scan runs alongside, so a made-up model flag can't raise the risk level on its own. Analyses of saved contracts are kept on the contract.
+- Model access: same AI Gateway key and model as "Draft with Artie" (no key = clear 503, nothing saved). Review-page text and files are read for the request only and not stored.
+- Artie's system prompt names Contracts and Files instead of the Vault.
+- Migration **053_artist_folders.sql** (additive): artist_folders + nullable folder_id on artist_contracts, chat_attachments, agent_files. Not applied; until it is, everything loads and a notice says sections aren't set up.
+
+**Why**
+- Pat (Dec 2): contracts need their own category, not inside the Vault; the Vault is just file uploads, call it Files; a HubSpot-style manager with big box grid items, "+" add/upload, and folders/sections like Business and Music. Then: use the working contract agent repos so the flow is clear and works.
+
+## 2026-12-02 - Design: montage hero, calm chat chrome, section themes (#285, #286, #287)
+
+**What changed**
+- Home hero (#285): the headline now sits on a cinematic montage of music across eras (jazz singer, bassist, rock guitarist, crowd, grand piano, vinyl, studio console) - original stylized AI artwork in the charcoal/gold system with gradient stage lighting, behind a contrast scrim so the headline stays white/gold and immediately readable. 140KB webp, priority-loaded, mobile-safe object-cover.
+- Ask Artie (#286): the first screen is chat-first and quiet - the shell no longer shows a redundant Ask Artie button on the chat route, and the model band folds into one slim line (explainer moved to the control tooltip).
+- Workspace sections (#287): each section gets its own restrained accent (home gold, agent brand red, profile bronze, catalog deep green, vault slate blue, directory navy, shop plum, academy teal) via a --section-accent variable the shell sets per route; PageHeader picks it up in the eyebrow and a short accent rule. Nav and CTAs stay brand for wayfinding.
+
+**Why**
+- Pat (Dec 2): a montage of music artists with gradient lighting to make the home page impressive; a backend inspired by Claude/Enably - calm hierarchy, chat-first, one accent - while keeping Artispreneur's own identity; subpages themed out so each section feels designed.
+
+## 2026-12-02 - Design: pricing tier cards, quiet featured edge with gold accent (#284)
+
+**What changed**
+- The featured All-Access card on /pricing trades its heavy 2px brand border for a hairline, a soft ring and a thin gold top accent; tier cards lift slightly on hover.
+- Class-only paint change; no copy, price or layout changes.
+
+**Why**
+- Pat (Dec 2): "more Stripe feel" and "elegance" across the marketing site.
+
+## 2026-12-02 - Design: premium surfaces on the homepage, neutral workspace cards (#283)
+
+**What changed**
+- The homepage's pastel mesh gradients (hero background wash, feature panels, closing CTA, hero fan cards) are replaced with an editorial dark charcoal + gold surface and a quiet warm parchment, matching the polished EPK design language.
+- The hero chat box loses its rainbow gradient ring: hairline edge and a soft shadow instead.
+- The closing CTA ("Every artist is an entrepreneur") is now a dark editorial panel with a gold eyebrow and white display type.
+- Workspace quick-start roadmap: completed steps are neutral cards; the green shows only on the status chip, not a green-tinted card.
+- No structure, copy, or dependency changes; paint layer only. Patterns adapted from MIT-licensed sources (shadcn/ui, Magic UI, Radix primitives) into the existing token system.
+
+**Why**
+- Pat (Dec 2): the site should have "more Stripe feel" and "elegance", and stay simple and usable every day. Ryan Leslie's feedback was that it looked like a cheap AI-built site.
+
+## 2026-12-02 - QA walkthrough fixes: pricing box, mobile overflow, playbooks naming (#282)
+
+**What changed**
+- /pricing: removed the internal "Computer use" box (margin math, unapproved rates) from the public page; it still shows in workspace settings.
+- Mobile (390px): fixed sideways scroll on /intake roadmap and /app/home (page was 653px wide). QuickConnect app cards and content panels now shrink properly (min-w-0 on grid items).
+- /app/profile: new users no longer see an alarming green "file library is not ready" box; the library just starts empty.
+- Naming: workspace, Artist Shop and the rostr panel now say "playbooks" instead of "skills" (Pat's Nov 24 rule).
+- EPK Builder detail: one clear offer (Run it) instead of "Run it" next to "Buy - $19.99"; internal terms (Gate G1-G7, master.md) rewritten to artist-facing language.
+- Quick-start roadmap: "40% wholeness" is now "40% complete"; "Foundation is Whole (1.0)" is now "foundation is complete".
+
+**Why**
+- Pre-Ryan-Leslie-call walkthrough found internal wording on public pages and a mobile scroll bug. Everything a visitor or investor sees should read as one clear, artist-facing product.
+
+## 2026-12-02 - Homepage benefits: Start / Run / Grow your business (#281)
+
+**What changed**
+- The homepage benefit trio is now Start your business (EIN, LLC, bank, PRO registration), Run your business (EPK, brand logo and guidelines, bios), Grow your business (curators, pitches, follow-ups tracked) - replacing the old feature-led cards (EPK Builder / Publishing / Business Setup).
+- Section intro reads "Start. Run. Grow." with plain artist words about the three moves.
+- The trio appears only on the homepage; generic "business setup" mentions elsewhere were left alone.
+
+**Why**
+- Pat's Dec 2 pick: the three benefits are Start / Run / Grow your business, in words an artist uses.
+
+## 2026-12-02 - Nine core areas as top-level sidebar doors (#280)
+
+**What changed**
+- The signed-in sidebar now shows nine top-level doors instead of five grouped sections: Home, Agent, Profile, Catalog, Vault, Directory, Shop, Academy, Settings.
+- The Vault stays flat (Pat's earlier flattening kept): one page linking out, no nested sub-menu.
+- Section navigation map updated: contacts/submissions light up Directory, record/profile light up Profile, projects light up Home, catalog owns its routes plus onboarding.
+- Removed the two leftover special-case tab bars (settings/catalog) that pre-dated the IA file, so nothing double-renders.
+
+**Why**
+- Pat: "Make it work" on the nine-core-areas sidebar branch - one clear door per area, no duplicated nav.
+
 Daily product improvements. Each entry: what changed, why, and the PR.
+
+## 2026-12-01 - Homepage marketplace paginates (12 per page)
+
+**What changed**
+- The landing-page marketplace grid no longer renders all 35 playbooks in one scroll: it shows 12 per page with Prev / numbered / Next controls under the grid.
+- Searching or picking a category resets to page 1; pagination applies to filtered results too, and the count line shows the page.
+- The prompt-library promo card sits on the last page instead of the end of a long scroll.
+- The /services shop is unchanged.
+
+**Why**
+- Pat's Dec 1 feedback: the marketplace on the landing page scrolled forever.
+
+## 2026-12-01 — EPK Builder pricing: $19.99 one-shot, $5.99 updates
+
+- `create-an-epk` repriced $0 → **$19.99 one-time**; new **EPK Update** product at **$5.99** (per Patrick's Dec 1 instruction). The $19.99 includes the first saved kit; each further kit consumes one $5.99 EPK Update purchase, enforced at deliverable-save time by counting saved kits against update purchases. Subscribers keep unlimited kits.
+- Buy flow: /services/create-an-epk → "Buy $19.99" → Stripe Checkout (inline one-time price from the catalog) → webhook grants the purchase → "Run it" builds the included first kit. Owners see "Buy an update — $5.99" on the same page; the in-app shop skill page links paid skills to the buy page.
+- Paid skills no longer show "Free for signed-in members" on the service page; update pricing noted there.
+## 2026-12-01 - The Artist Vault is one flat page now
+
+**What changed**
+- The sidebar no longer expands The Artist Vault into 8 sub-items - it's a single entry, like every other section.
+- The extra tab bar that repeated the same 8 links across the top of every Vault page is gone.
+- The Vault page itself is the hub: its cards take you to Contracts, Catalog, Files & profile, Outputs, EPKs, Projects and Contacts.
+- "Add your tools" now also lives under Settings, where configuration belongs.
+- Every link and page still works exactly as before; Catalog keeps its own tabs.
+
+**Why**
+- Pat's Dec 1 feedback: the Vault "breaks down" into too many layers. The same destinations appeared three times (sidebar, tab bar, cards). Now there's one place to know - the Vault page.
+
+## 2026-12-01 - Run it buttons now open the one chat, not the old desk pages
+
+**What changed**
+- Every "Run it" button (skill pages, home quick actions, anywhere a playbook starts) now opens the one chat with that skill already attached and its first instruction sent - you land in a conversation that has already started, not a form.
+- Links that used to open a specific agent's page now open the one chat as that specialist.
+- The old agent pages still open from the Agents roster for their saved canvases and libraries.
+
+**Why**
+- Pat's Dec 1 feedback: the app had two parallel chat experiences. Playbooks now run in the same chat as everything else.
+
+## 2026-12-01 - Fix: deep-linked specialist shows its name, not its code
+
+**What changed**
+- When you open the chat from a "Chat as <name>" link (e.g. /app?specialist=press), the attached chip now shows the specialist's real name right away instead of the internal code. The + menu quietly loads names in the background for this case.
+
+**Why**
+- Pat's Dec 1 chat restructure (PR 3 polish): the chip should always read like a person, not a system value.
+
+## 2026-12-01 - One chat: talk to any of your AI team from the + menu
+
+**What changed**
+- The + menu now starts with "Your AI team": attach the Manager, Business
+  Manager, Publicist, Release Manager, Booking Agent, Content Director or
+  Outreach Manager and the chat answers as that specialist for the
+  conversation. Playbooks attach the same way as before.
+- Each agent in Your AI team links straight into the chat ("Chat as
+  <name>"), so the team page is a roster, not seven separate chats.
+
+**PR**: #274 (773d1f51).
+
+## 2026-12-01 - Fix: skill picker menu no longer hidden under the page header
+
+**What changed**
+- The + menu in chat painted its top skills under the page's model bar, so
+  they could not be clicked. The menu now opens on top of the page and
+  sizes itself to the space above the composer.
+
+**PR**: #273 (a2291f4f).
+
+## 2026-12-01 - Chat + menu: attach skills to a message
+
+**What changed**
+- The chat composer has a + button. Tap it to search the skill library and
+  attach up to 3 skills to your next message as chips; the chat runs with
+  that skill's playbook focused on your request.
+- The chat API accepts skillSlugs (max 3) and grounds the reply in each
+  attached skill's steps and deliverables.
+
+**PR**: #271 (d13cd8aa).
+
+## 2026-12-01 - Artist Shop: every skill gets its own library page
+
+**What changed**
+- Each skill in the Artist Shop now links to a full page
+  (/app/shop/skills/<slug>) that breaks down how it works: what it needs
+  from you, the steps it takes, what you get back, and its guardrails, with
+  a Run it button.
+
+**PR**: #270 (aeaa1825).
+
+## 2026-12-01 - Fix: free-pool test unblocks CI on main
+
+**What changed**
+- tests/free-pool-latency hard-coded the probe count and went red after the
+  chat fix added a fallback model. It now derives the count from the
+  candidate list.
+
+**PR**: #272 (0bc273fc).
+
+## 2026-12-01 - Basic chat fixed: free model pool refreshed
+
+**What changed**
+- Basic chat was down with "The free assistant is paused because no free
+  model is configured." Cause: OpenRouter retired liquid/lfm-2.5-2.6b:free
+  (no provider serves it), and with a second model rate-limited at the same
+  time every availability probe failed.
+- Swapped in the successor liquid/lfm-3-1.7b:free and added
+  nvidia/nemotron-3.5-lightning:free as a fast fallback, both probed live.
+- Refreshed the OpenRouter key in the project environment with the verified
+  working one.
+
+**PR**: #268 (2ff9bb96).
+
+## 2026-12-01 - /epks page for the example press kits
+
+**What changed**
+- New /epks page: the three example press kits (Meriwether, Luh Kel,
+  Pat Dia) in the popup PDF reader, with a "Build your EPK" call to action.
+
+**PR**: #267 (01adde03). Asked for by Pat ("have a /epks page").
+
+## 2026-12-01 - Example EPKs on the homepage
+
+**What changed**
+- New "Real artists. Real press kits." section under the three core
+  products: Meriwether, Luh Kel and Pat Dia cards. Tapping a card opens
+  the full EPK PDF in a popup, with an open-in-new-tab fallback.
+- Copy stays factual: Luh Kel's kit is his official EPK; the section does
+  not claim Artispreneur made it.
+
+**PR**: #265 (6b286424). Approved by Pat after preview ("Perfect").
+
+## 2026-12-01 - EPKs default to the gold editorial look, with a photo gallery grid
+
+**What changed**
+- New EPKs now default to the gold editorial design (the Meriwether-style
+  look): dark panels, gold accents, serif display type. Cinematic briefs
+  still get the midnight editorial look.
+- A new Gallery section shows the artist's own photos in a grid right after
+  the bio: the lead photo spans two rows, up to eight photos, only when at
+  least two real photos exist.
+- The EPK playbook now leads with research: it looks the artist up online
+  for bio facts, release dates, photos and social counts, labels each with
+  its source and the date checked, and never invents numbers. Intake asks
+  the artist to confirm the research and supply 4+ photos.
+- Discography rows show full release dates (for example "Dec 25, 2020").
+- Artist-picked accent colors still work when they stay legible on the dark
+  background; otherwise the kit falls back to gold and says why.
+
+**Why**: Pat's Dec 1 note: the Meriwether-style EPK (own photos in a
+gallery grid, researched bio, discography with release dates, social stats
+and engagement, all links, booking email, premium look) is how EPKs should
+always run.
+
+**PR**: #266 (4f6428af). Verified: 50/50 EPK tests; rendered the fixture
+kit to PDF and visually checked hero, gallery grid, releases, press,
+socials.
 
 ## 2026-11-30 - Files that stay: uploads saved to a real library, OCR, saved EPK PDFs, storage you can buy
 

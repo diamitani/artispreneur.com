@@ -1,5 +1,5 @@
 /**
- * Information Architecture v4 — nine core sections (2026-12-01).
+ * Information Architecture v5 — ten core sections (2026-12-02).
  *
  * Single source of truth for signed-in navigation. The app shell, the
  * command palette, the Ask Artie chat sidebar and docs all read this file,
@@ -7,18 +7,21 @@
  *
  * Patrick's rule: the core areas are top-level doors, never tucked inside
  * another section. Each one opens its own pages (sub-links / tabs).
+ * Contracts used to live inside the Vault; the Vault is now just Files.
  *
  *   Home         what to do next, projects in flight
  *   Agent        Artie (the main agent) and the specialist team
  *   Profile      who the artist is: profile facts and EPKs
  *   Catalog      songs, audio, imports and snapshots
- *   Vault        everything the artist OWNS: contracts, files, outputs
+ *   Contracts    agreements: made from templates or uploaded, in sections
+ *   Files        uploads and everything the agents made, in sections
  *   Directory    the industry contact graph plus free artist resources
  *   Artist Shop  everything the artist can GET DONE: playbooks, services
  *   Academy      courses and learning progress
  *   Settings     account, keys, memory and connected tools
  *
- * Old routes are NOT removed. Each section claims the routes it owns
+ * Old routes keep working (/app/vault/* forwards in next.config.mjs). Each
+ * section claims the routes it owns
  * (`owns`), so deep links keep working and the right item lights up.
  * /app/record and /app/marketplace redirect (next.config.mjs).
  * Client-safe: no server imports.
@@ -30,7 +33,8 @@ export type SectionId =
   | "agents"
   | "profile"
   | "catalog"
-  | "vault"
+  | "contracts"
+  | "files"
   | "directory"
   | "shop"
   | "academy"
@@ -52,8 +56,15 @@ export interface IaSection {
   purpose: string;
   /** Path prefixes this section owns (new + legacy routes). */
   owns: string[];
-  /** Pages inside the section (shown as the sidebar sub-menu). */
+  /** Pages inside the section (destinations for search and deep links). */
   links: IaLink[];
+  /**
+   * When true, the section's links are NOT rendered as nested navigation
+   * (no sidebar sub-menu, no page tab bar) - the section is one page that
+   * links out to its areas. Destinations stay reachable via the section
+   * page, the command palette, and their own routes.
+   */
+  flatNav?: boolean;
 }
 
 export const IA_SECTIONS: IaSection[] = [
@@ -113,17 +124,30 @@ export const IA_SECTIONS: IaSection[] = [
     ],
   },
   {
-    id: "vault",
-    label: PRODUCT_AREAS.vault.short,
-    shortLabel: PRODUCT_AREAS.vault.short,
-    href: "/app/vault",
-    purpose: PRODUCT_AREAS.vault.tagline,
-    owns: ["/app/vault", "/app/workspace", "/app/library", "/app/files", "/app/contracts"],
+    id: "contracts",
+    label: "Contracts",
+    shortLabel: "Contracts",
+    href: "/app/contracts",
+    purpose: "Agreements made from templates or uploaded, kept in sections you set up.",
+    owns: ["/app/contracts", "/app/vault/contracts", "/app/vault/identity"],
     links: [
-      { href: "/app/vault", label: "Overview", description: "Your Vault at a glance" },
-      { href: "/app/vault/contracts", label: "Contracts", description: "Private agreements, pre-filled from your record" },
-      { href: "/app/files", label: "Files", description: "Masters, stems, artwork, EPK assets and split sheets" },
-      { href: "/app/library", label: "Outputs", description: "Docs, bios, pitches, plans and more" },
+      { href: "/app/contracts", label: "Overview", description: "Your sections, recent contracts and quick adds" },
+      { href: "/app/contracts/all", label: "All contracts", description: "Every contract, filtered by status or section" },
+      { href: "/app/contracts/new", label: "New contract", description: "Pick a template, pre-filled from your record" },
+      { href: "/app/contracts/review", label: "Review a contract", description: "Check a deal someone sent you before you sign" },
+      { href: "/app/contracts/identity", label: "Business details", description: "Legal name, company and PRO details used in every contract" },
+    ],
+  },
+  {
+    id: "files",
+    label: "Files",
+    shortLabel: "Files",
+    href: "/app/files",
+    purpose: "Everything you uploaded and everything your agents made, in sections you set up.",
+    owns: ["/app/files", "/app/library", "/app/workspace", "/app/vault"],
+    links: [
+      { href: "/app/files", label: "All files", description: "Uploads, press kits and documents, in sections" },
+      { href: "/app/library", label: "Agent outputs", description: "Docs, bios, pitches, plans and more" },
     ],
   },
   {

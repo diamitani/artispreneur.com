@@ -105,7 +105,7 @@ export function QuickConnect({
       ) : (
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
           {apps.map((a) => (
-            <li key={a.slug} className="flex items-center gap-3 rounded-ap border border-line bg-bg p-3">
+            <li key={a.slug} className="flex min-w-0 items-center gap-3 rounded-ap border border-line bg-bg p-3">
               <span
                 aria-hidden
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-ap text-sm font-bold text-white"

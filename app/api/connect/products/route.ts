@@ -49,20 +49,7 @@ export async function POST(req: NextRequest) {
 
     const stripe = getStripeClient();
     if (!stripe) {
-      return NextResponse.json(
-        {
-          error: "STRIPE_SECRET_KEY is not configured.",
-          mockProduct: {
-            id: "prod_demo_" + Date.now(),
-            name,
-            description,
-            unitAmountCents,
-            currency,
-            accountId,
-          },
-        },
-        { status: 503 },
-      );
+      return NextResponse.json({ error: "Payments are not available right now." }, { status: 503 });
     }
 
     // Create the product on the connected account
@@ -88,9 +75,8 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to create product on connected account";
-    console.error("[api/connect/products POST] Error:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[api/connect/products POST] Error:", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "The product could not be created." }, { status: 500 });
   }
 }
 
@@ -114,36 +100,8 @@ export async function GET(req: NextRequest) {
 
     const stripe = getStripeClient();
     if (!stripe) {
-      // Mock demo products for local development when offline
-      return NextResponse.json({
-        products: [
-          {
-            id: "prod_demo_epk",
-            name: "Artispreneur EPK Master Press Kit",
-            description: "Complete electronic press kit for festival submissions, radio pitching, and DSP curators.",
-            default_price: {
-              id: "price_demo_epk",
-              unit_amount: 4900,
-              currency: "usd",
-            },
-            images: [],
-            active: true,
-          },
-          {
-            id: "prod_demo_beat",
-            name: "Exclusive Master Track Licensing",
-            description: "Full non-exclusive sync rights and high-res WAV stems for commercial synchronization.",
-            default_price: {
-              id: "price_demo_beat",
-              unit_amount: 15000,
-              currency: "usd",
-            },
-            images: [],
-            active: true,
-          },
-        ],
-        isMock: true,
-      });
+      // No demo catalogue: an unconfigured store shows as unavailable.
+      return NextResponse.json({ error: "This storefront is not available right now." }, { status: 503 });
     }
 
     const productList = await listConnectedProducts({
@@ -156,8 +114,7 @@ export async function GET(req: NextRequest) {
       has_more: productList.has_more,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to list products from connected account";
-    console.error("[api/connect/products GET] Error:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[api/connect/products GET] Error:", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "Products could not be loaded." }, { status: 500 });
   }
 }

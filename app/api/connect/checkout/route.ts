@@ -51,13 +51,7 @@ export async function POST(req: NextRequest) {
 
     const stripe = getStripeClient();
     if (!stripe) {
-      return NextResponse.json(
-        {
-          error: "STRIPE_SECRET_KEY is not configured.",
-          mockCheckoutUrl: `/connect/storefront/${accountId}/success?session_id=cs_test_mock_${Date.now()}`,
-        },
-        { status: 503 },
-      );
+      return NextResponse.json({ error: "Payments are not available right now. Nothing was charged." }, { status: 503 });
     }
 
     if (!priceId) {
@@ -97,8 +91,7 @@ export async function POST(req: NextRequest) {
       applicationFeeCents: feeInCents,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to initiate Direct Charge Checkout";
-    console.error("[api/connect/checkout] Error:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[api/connect/checkout] Error:", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "Checkout could not be started. Nothing was charged." }, { status: 500 });
   }
 }

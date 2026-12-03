@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import registry from "../../lib/rostr/skill-registry.json";
-import { validateAgentManifest, HUMAN_REVIEW_CRITERION } from "../../lib/rostr/pal";
+import { validateAgentManifest, validateManifest, compileManifest, HUMAN_REVIEW_CRITERION } from "../../lib/rostr/pal";
+import { applySkillContract, rostrSkill } from "../../lib/rostr/skills";
 import { ROSTR_AGENTS, TEXT_WORKER_SKILLS } from "../../lib/rostr/agents";
 import { unsourcedNumbers, checkDraft, verifyCompletion, DRAFT_CRITERIA } from "../../lib/rostr/verification";
 
@@ -55,4 +56,20 @@ test("a draft's receipt is never complete without human review", () => {
   assert.equal(claims.find((c) => c.criterion === DRAFT_CRITERIA.noClaims)?.state, "failed");
   const empty = checkDraft("facts", "   ", criteria, "run:1");
   assert.equal(empty.find((c) => c.criterion === DRAFT_CRITERIA.nonEmpty)?.state, "failed");
+});
+
+// PAL manifests share the agent-manifest ceiling and can never drop review.
+test("PAL manifests cap steps at 12 and always carry the human review criterion", () => {
+  const agent = { id: "manager", name: "Manager", systemPrompt: "", skills: [] };
+  const m = compileManifest({ projectId: "artispreneur", agent, goal: "Plan my release", maxSteps: 500 });
+  assert.equal(m.maxSteps, 12, "a caller or model cannot raise the step budget");
+  assert.ok(m.completionCriteria.includes(HUMAN_REVIEW_CRITERION));
+  assert.doesNotThrow(() => validateManifest(m));
+  assert.throws(() => validateManifest({ ...m, maxSteps: 13 }), /invalid PAL manifest/);
+  assert.throws(() => validateManifest({ ...m, completionCriteria: ["Produce something"] }), /human review/);
+  const ein = rostrSkill("get-ein");
+  if (ein?.availability === "queued_only") {
+    assert.ok(applySkillContract(m, ein).completionCriteria.includes(HUMAN_REVIEW_CRITERION),
+      "contracts without the criterion still get it");
+  }
 });

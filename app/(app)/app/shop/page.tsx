@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 const SHELVES: { icon: Icon; name: string; body: string; href: string; cta: string }[] = [
   { icon: Lightning, name: "Tools", body: `${MARKETPLACE_SKILL_COUNT} tools that finish one job and save the result to your Vault. Free for members.`, href: "#skills", cta: "Browse below" },
-  { icon: Signature, name: "Contract templates", body: `${CONTRACT_COUNT} music agreements, pre-filled from your Vault: split sheets, beat leases, management and more.`, href: "/app/vault/contracts/new", cta: "Pick a template" },
+  { icon: Signature, name: "Contract templates", body: `${CONTRACT_COUNT} music agreements, pre-filled from your record: split sheets, beat leases, management and more.`, href: "/app/contracts/new", cta: "Pick a template" },
   { icon: Handshake, name: "Services", body: "A human expert for what agents can't do. Request one and we'll set it up.", href: "/app/shop/services", cta: "Request a service" },
   { icon: UsersThree, name: "Industry directory", body: "Curators, venues, press and labels. Save contacts straight into your Vault.", href: "/app/shop/directory", cta: "Open directory" },
   { icon: ChatText, name: "Prompts", body: `${PROMPT_COUNT} ready-to-run prompts. Run one with Artie or copy it anywhere.`, href: "/prompts", cta: "Open prompts" },
@@ -88,7 +88,7 @@ export default async function ShopPage() {
           <div>
             <p className="font-display text-lg font-bold text-ink">Take it with you</p>
             <p className="text-sm text-ink-soft">
-              Every skill and prompt, with ready-made setups for ChatGPT, Claude, Cursor and more. Included with All-Access; single agents and skills are in the Artist Shop downloads.
+              Every playbook and prompt, with ready-made setups for ChatGPT, Claude, Cursor and more. Included with All-Access; single agents and playbooks are in the Artist Shop downloads.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -102,7 +102,7 @@ export default async function ShopPage() {
               href="/marketplace?tab=downloads"
               className="inline-flex items-center justify-center rounded-ap border border-brand px-5 py-2.5 text-sm font-semibold text-brand transition hover:bg-brand hover:text-white"
             >
-              Agents &amp; skills to download
+              Agents &amp; playbooks to download
             </a>
           </div>
         </div>

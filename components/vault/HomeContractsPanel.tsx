@@ -21,7 +21,7 @@ export function HomeContractsPanel({ contractCount, trackCount }: { contractCoun
       title={C.title}
       action={
         !unavailable ? (
-          <ButtonLink href={hasContracts ? "/app/vault/contracts" : "/app/vault/contracts/new"} size="sm" variant="secondary">
+          <ButtonLink href={hasContracts ? "/app/contracts" : "/app/contracts/new"} size="sm" variant="secondary">
             {hasContracts ? C.open : C.browse}
           </ButtonLink>
         ) : undefined
@@ -38,14 +38,14 @@ export function HomeContractsPanel({ contractCount, trackCount }: { contractCoun
             <>
               <p className="font-semibold text-ink">{C.summary(contractCount!)}</p>
               <p className="mt-1 text-sm text-ink-soft">{C.intro}</p>
-              <ButtonLink href="/app/vault/contracts/new" size="sm" className="mt-3">
+              <ButtonLink href="/app/contracts/new" size="sm" className="mt-3">
                 {C.create}
               </ButtonLink>
             </>
           ) : nudge ? (
             <>
               <p className="text-sm text-ink">{C.nudge(trackCount!)}</p>
-              <ButtonLink href="/app/vault/contracts/new?template=split-sheet" size="sm" className="mt-3">
+              <ButtonLink href="/app/contracts/new?template=split-sheet" size="sm" className="mt-3">
                 {C.nudgeCta}
               </ButtonLink>
             </>

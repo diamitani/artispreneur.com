@@ -121,7 +121,7 @@ test("custom accent is used only when legible", async () => {
   const good = await executeEpkBuilderPipeline({ ...SPARSE_ARTIST, accentColor: "#22d3ee" }, "general");
   assert.equal(good.designSystem.accentColor, "#22D3EE");
   const dark = await executeEpkBuilderPipeline({ ...SPARSE_ARTIST, accentColor: "#111111" }, "general");
-  assert.equal(dark.designSystem.accentColor, "#FFC61A");
+  assert.equal(dark.designSystem.accentColor, "#C9A24B");
   assert.match(dark.qa!.warnings.join(" "), /too dark/);
 });
 

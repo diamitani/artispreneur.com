@@ -8,6 +8,7 @@ import { BrandLockup } from "@/components/ui/primitives";
 import { IA_SECTIONS } from "@/lib/ia";
 import { SECTION_ICONS } from "@/components/shell/nav-icons";
 import AgentChat from "./AgentChat";
+import SkillPicker from "./SkillPicker";
 import SavedConversationDrafts, { type SavedConversationDraft } from "./SavedConversationDrafts";
 import UsageMeter from "./UsageMeter";
 import { ArtieQuickStart } from "./ArtieQuickStart";
@@ -63,6 +64,33 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   const [modelId, setModelId] = useState("auto");
   const modelRef = useRef("auto");
   modelRef.current = modelId;
+  // Skills attached from the composer's + menu; sent as skillSlugs on the next message.
+  const [attachedSkills, setAttachedSkills] = useState<string[]>([]);
+  const skillRef = useRef<string[]>([]);
+  const updateAttachedSkills = useCallback((slugs: string[]) => {
+    skillRef.current = slugs;
+    setAttachedSkills(slugs);
+  }, []);
+  // Team specialist attached from the + menu (or ?specialist=<kind>); sent as deskKind.
+  const [attachedSpecialist, setAttachedSpecialist] = useState<string | null>(null);
+  const specialistRef = useRef<string | null>(null);
+  const updateAttachedSpecialist = useCallback((kind: string | null) => {
+    specialistRef.current = kind;
+    setAttachedSpecialist(kind);
+  }, []);
+  // Deep links: /app?specialist=<kind> opens the one chat as that specialist;
+  // /app?skill=<slug>[,<slug>] attaches skills (e.g. from a Run it button).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const sp = params.get("specialist");
+    if (sp) updateAttachedSpecialist(sp.slice(0, 40));
+    const sk = params.get("skill");
+    if (sk) {
+      const slugs = sk.split(",").map((s) => s.trim()).filter((s) => /^[a-z0-9-]{2,60}$/.test(s)).slice(0, 3);
+      if (slugs.length) updateAttachedSkills(slugs);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [modelOptions, setModelOptions] = useState<{ id: string; label: string; available: boolean }[]>([{ id: "auto", label: "Auto (recommended)", available: true }]);
   const [modelNote, setModelNote] = useState("Loading model options...");
   const [creditLabel, setCreditLabel] = useState("Loading credits...");
@@ -179,8 +207,10 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   const adapter = useMemo(
     () =>
       createArtispreneurAdapter({
-        extraBody: () => ({ modelId: modelRef.current, ...(deskRef.current ? { deskId: deskRef.current, conversationId: convRef.current } : {}) }),
+        extraBody: () => ({ modelId: modelRef.current, ...(skillRef.current.length ? { skillSlugs: skillRef.current } : {}), ...(specialistRef.current ? { deskKind: specialistRef.current } : {}), ...(deskRef.current ? { deskId: deskRef.current, conversationId: convRef.current } : {}) }),
         onResponse: (res) => {
+          // The message was accepted: attached skills belong to it now, so clear the composer chips.
+          if (res.ok) updateAttachedSkills([]);
           const id = res.headers.get("x-conversation-id");
           if (id && id !== convRef.current) {
             convRef.current = id;
@@ -346,6 +376,19 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
             <span className="shrink-0 text-xs text-ink-faint">History isn&apos;t available right now; this chat won&apos;t be saved</span>
           ) : null}
         </button>
+        <label className="flex items-center gap-1.5 text-[11px] text-ink-faint">
+          <span className="hidden sm:inline">Model</span>
+          <select
+            aria-label="Chat model"
+            title={modelNote}
+            value={modelId}
+            onChange={(event) => setModelId(event.target.value)}
+            className="max-w-[140px] truncate rounded-md border border-line bg-elevated px-1.5 py-1 text-[11px] text-ink-soft"
+          >
+            {modelOptions.map((model) => <option key={model.id} value={model.id} disabled={!model.available}>{model.label}{model.available ? "" : " - not enabled"}</option>)}
+          </select>
+        </label>
+        <a className="hidden text-[11px] font-semibold text-brand hover:underline md:inline" href="/app/settings#credits">{creditLabel}</a>
         <button
           type="button"
           onClick={() => startNew()}
@@ -375,17 +418,6 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
       ) : null}
 
 
-      <div className="shrink-0 border-b border-line bg-muted px-4 py-2">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <label className="flex items-center gap-2">Model
-            <select aria-label="Chat model" value={modelId} onChange={(event) => setModelId(event.target.value)} className="max-w-[220px] rounded border border-line bg-elevated px-2 py-1 text-ink">
-              {modelOptions.map((model) => <option key={model.id} value={model.id} disabled={!model.available}>{model.label}{model.available ? "" : " - not enabled"}</option>)}
-            </select>
-          </label>
-          <a className="text-brand underline" href="/app/settings#credits">{creditLabel}</a>
-        </div>
-        <p className="mt-1 text-xs text-ink-soft">{modelNote}</p>
-      </div>
       <ArtieQuickStart usage={usage} />
       {savedDrafts?.conversationId === session.conversationId && !waiting ? (
         <SavedConversationDrafts items={savedDrafts.items} />
@@ -403,7 +435,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
             initialMessages={session.initialMessages}
             seed={session.seed}
             className="h-full"
-            threadOptions={{ emptySubtitle: "Ask about your next release, booking, EPK or artist business. Start with what you know. No profile setup is required to ask a question.", composerNote: <UsageMeter usage={usage} /> }}
+            threadOptions={{ emptySubtitle: "Ask about your next release, booking, EPK or artist business. Start with what you know. No profile setup is required to ask a question.", composerNote: <UsageMeter usage={usage} />, composerAddons: <SkillPicker selected={attachedSkills} onChange={updateAttachedSkills} specialist={attachedSpecialist} onSpecialistChange={updateAttachedSpecialist} /> }}
           />
         )}
       </div>

@@ -47,11 +47,11 @@ export function buildActiveSkillFocus(slug: string): string {
   if (!skill) return "";
   return `
 
-ACTIVE SKILL (deep-linked from Artist Shop / First Session):
+ACTIVE SKILL (attached by the artist from the + menu, Artist Shop or First Session):
 - Slug: ${skill.slug}
 - Name: ${skill.name}
 - Desk: ${skill.desk}
-- On the first user turn for this thread, call use_skill with slug "${skill.slug}" BEFORE drafting the deliverable, then follow its playbook.
+- On the artist's next message, call use_skill with slug "${skill.slug}" BEFORE drafting the deliverable, then follow its playbook.
 - Pass skill: "${skill.slug}" when you save via create_document / create_video.
 - Starter the artist sees: ${skill.starter}`;
 }

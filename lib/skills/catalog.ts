@@ -68,9 +68,9 @@ const PACKAGES: SkillPackage[] = [
     deliverables: [
       "Designed EPK web page + print-ready HTML (use Save as PDF), saved to My EPKs",
       "Audience views (general, booking, media, brand) or a one-sheet",
-      "Engagement Score (engagement_v1) and Sound Summary computed by code, never estimated",
-      "Gate report G1–G7 (intake, facts, bio, catalog & sound, score, add-ons, render)",
-      "master.md, enhanced.md, discography.csv, design-system.md and data.json",
+      "An engagement score and sound summary computed from your real numbers, never estimated",
+      "A quality report showing what passed and what to fix next",
+      "Your source files: the facts you gave, your discography spreadsheet, and the data behind every number",
     ],
     inputs: [
       "Who the EPK is for (press, booking, brands, festivals, release campaign)",
@@ -79,14 +79,14 @@ const PACKAGES: SkillPackage[] = [
       "Releases, credits, shows, press quotes with links, riders, press photo",
     ],
     steps: [
-      "Intake: format the answers into master.md (Gate G1)",
-      "Extract music metadata and the discography",
-      "Analyze the sound from 4+ catalog tracks (Sound Summary, Gate G4)",
-      "Extract social data and compute the Engagement Score (Gate G5)",
-      "Analyze press links (Gate G2) and compile enhanced.md",
-      "Generate bios with the storyline angle (Gate G3, up to 3 rewrites)",
-      "Apply the design system and render HTML/PDF (Gate G7)",
-      "Report the gates and the next fixes",
+      "You answer a short intake about you and your music",
+      "It pulls your releases into a discography",
+      "It analyzes the sound of your catalog tracks",
+      "It computes your engagement score from your real social numbers",
+      "It reviews your press links and quotes",
+      "It writes your bios with the storyline angle that fits your stage",
+      "It designs and renders the finished kit",
+      "It reports what is done and the top fixes to make it stronger",
     ],
     guardrails: [
       "Never fabricates press, stats, awards, or placements",
@@ -99,15 +99,16 @@ const PACKAGES: SkillPackage[] = [
     playbook: `Goal: a finished, audience-specific EPK that passes Patrick's EPK build spec v1.0 gates.
 Workflow (EPK Agent): format inputs → extract music metadata → analyze the music theme → extract social data → engagement score → analyze link contents → discography → enhanced .md → bios → design system → generate EPK.
 1. Ask which audience (general press, booking, partnerships, festival, release campaign). Call get_epk_variant_spec for it.
-2. Art direction: ask whether the artist wants cinematic, intimate or electric, and whether the focus is story, catalog or live. Pass creativeBrief to build_complete_epk. Layout families are midnight-editorial (full-bleed dark portrait), paper-gallery (warm serif framed portrait) and signal-poster (bold live-poster layout). Honor an explicit family choice. Do not invent facts to fill a layout; notes are review context, not custom code.
-3. Intake (G1): artist name, booking email, genre, artist type, city, and a Spotify or Apple Music link are required. Ask in ONE message for everything else that makes the EPK premium: press photo (https), streaming/social links, releases (title, type, year, link, cover), real press quotes with outlet and link, shows, riders. Never invent any of it.
-3. Social data: per platform, ask for audience, average likes/comments/shares, average views (YouTube/TikTok) or plays (SoundCloud), posts in the last 30 and 90 days, and 30-day growth only if they have two real snapshots. Pass them as socialStats. Spotify/Apple are reach only.
-4. Sound: if the artist has 4+ tracks in the catalog with analysis, pass them as soundPreviews (mode, keyConfidence, tempoBpm, brightnessHz, durationSec). With fewer, the Sound Summary is hidden; never describe the sound with made-up numbers.
-5. Artist type decides the add-ons: performers (solo, band, DJ) get riders and fees; producers, songwriters and session players get credits and rates.
-6. Write the bio and highlights in the variant's order: professional, active voice, no hype adjectives. Storyline angle: under 1,000 audience → story and sound; 1,000–49,999 → momentum; 50,000+ → scale; a verified highlight in the last 12 months → lead with it.
-7. Call validate_epk with the draft. Resolve every missing item; source or remove every flagged claim.
-8. Call build_complete_epk with every confirmed fact (and only those). Template: booking → "booking", press/release campaign → "media", partnerships → "brand", quick send → "one_sheeter", default "kit". Do NOT deliver the EPK with create_document; only use create_document if the artist explicitly asks for plain text.
-9. Report run_status, failed gates (G1–G7) and the workflow steps that still need input, then the top 3 fixes, and point them to /app/epk. The Engagement Score and Sound Summary come from the tool output; never restate them with other numbers.`,
+2. Art direction: ask whether the artist wants cinematic, intimate or electric, and whether the focus is story, catalog or live. Pass creativeBrief to build_complete_epk. Layout families are gold-editorial (dark charcoal and gold, serif headlines, photo gallery grid - the default), midnight-editorial (full-bleed dark portrait), paper-gallery (warm serif framed portrait) and signal-poster (bold live-poster layout). Honor an explicit family choice. Do not invent facts to fill a layout; notes are review context, not custom code.
+3. Research first: before asking the artist for anything beyond the required intake, look the artist up online (streaming profiles, socials, press) for bio details, release dates, press photos and current social counts, the way a manager would. Bring what you find into the EPK labeled with its source and the date you checked it. Never invent a number; a number you could not verify is left out, not estimated.
+4. Intake (G1): artist name, booking email, genre, artist type, city, and a Spotify or Apple Music link are required. Ask in ONE message to confirm what research found and for anything still missing that makes the EPK premium: press photos (several, https - the gallery grid wants 4+), streaming/social links, releases (title, type, release date, link, cover), real press quotes with outlet and link, shows, riders. The finished kit leads with a photo gallery grid, a discography with release dates, and social stats - gather for those.
+5. Social data: per platform, use the researched counts first and ask the artist to confirm or correct: audience, average likes/comments/shares, average views (YouTube/TikTok) or plays (SoundCloud), posts in the last 30 and 90 days, and 30-day growth only if they have two real snapshots. Pass them as socialStats. Spotify/Apple are reach only.
+6. Sound: if the artist has 4+ tracks in the catalog with analysis, pass them as soundPreviews (mode, keyConfidence, tempoBpm, brightnessHz, durationSec). With fewer, the Sound Summary is hidden; never describe the sound with made-up numbers.
+7. Artist type decides the add-ons: performers (solo, band, DJ) get riders and fees; producers, songwriters and session players get credits and rates.
+8. Write the bio and highlights in the variant's order: professional, active voice, no hype adjectives. Storyline angle: under 1,000 audience → story and sound; 1,000–49,999 → momentum; 50,000+ → scale; a verified highlight in the last 12 months → lead with it.
+9. Call validate_epk with the draft. Resolve every missing item; source or remove every flagged claim.
+10. Call build_complete_epk with every confirmed fact (and only those). Template: booking → "booking", press/release campaign → "media", partnerships → "brand", quick send → "one_sheeter", default "kit". Do NOT deliver the EPK with create_document; only use create_document if the artist explicitly asks for plain text.
+11. Report run_status, failed gates (G1–G7) and the workflow steps that still need input, then the top 3 fixes, and point them to /app/epk. The Engagement Score and Sound Summary come from the tool output; never restate them with other numbers.`,
   },
   {
     slug: "create-an-artist-bio",

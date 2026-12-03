@@ -96,8 +96,8 @@ import { noAiResponse } from "@/lib/credits/no-ai";
 import { SYSTEM_PROMPT } from "@/lib/agent/system-prompt";
 import { agentModelId } from "@/lib/agent/model";
 import { configuredChatModels, selectedChatModel } from "@/lib/agent/model-selection";
-import { buildDeskBrief } from "@/lib/desks/soul";
-import { agentDisplayName } from "@/lib/desks/config";
+import { buildDeskBrief, buildInlineSpecialistBrief } from "@/lib/desks/soul";
+import { agentDisplayName, DESK_KINDS } from "@/lib/desks/config";
 import { getSkillAccessMap } from "@/lib/skills/access";
 import { buildActiveSkillFocus, buildDeskSkillFocus, buildSkillIndex } from "@/lib/skills/prompt";
 import { formatArtistContextForSystem, getArtistContext } from "@/lib/artist-context";
@@ -251,7 +251,7 @@ export async function POST(req: NextRequest) {
   let streamStarted = requestStarted;
   let modelCalls = 0;
   // Body first: the anonymous trial branch needs the messages before auth.
-  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; anonTrial?: unknown; modelId?: unknown; timeZone?: unknown };
+  let body: { messages?: IncomingMessage[]; deskId?: unknown; conversationId?: unknown; skillSlug?: unknown; skillSlugs?: unknown; deskKind?: unknown; anonTrial?: unknown; modelId?: unknown; timeZone?: unknown };
   try {
     body = (await req.json()) as typeof body;
   } catch {
@@ -541,6 +541,12 @@ export async function POST(req: NextRequest) {
       console.error("[api/chat] desk persistence:", err instanceof Error ? err.message : err);
     }
   }
+  // --- Attached team specialist: the + menu's "Your AI team" section sends
+  // deskKind so the one chat answers as that agent (soul layered on top).
+  const attachedDeskKind = typeof body.deskKind === "string" ? body.deskKind.trim().slice(0, 40) : "";
+  if (!desk && attachedDeskKind && (DESK_KINDS as readonly string[]).includes(attachedDeskKind)) {
+    system += buildInlineSpecialistBrief(attachedDeskKind);
+  }
   if (separateArtistCase) {
     system += buildAccountContext({ today: new Date(), timeZone: body.timeZone, planName: "account entitlements only", profile: null, roadmap: null, unavailable: ["case-specific profile", "case-specific roadmap"] });
     system += "\nSEPARATE CASE: Signed-in artist profile, catalog, roadmap, saved memory and uploaded reference assets have been excluded. Use only this case conversation and explicitly attached source files. Missing case facts stay unknown. Do not fetch account profile/memory/roadmap tools to fill case gaps, and do not save case facts to the real artist profile or memory.";
@@ -583,11 +589,15 @@ export async function POST(req: NextRequest) {
   }
   system += buildSkillIndex(skillGate?.access ?? null);
 
-  // --- Active skill from /app/desks/go?skill= (inject playbook instruction) ---
+  // --- Active skills: attached from the composer's + menu (skillSlugs) or
+  // deep-linked from /app/desks/go?skill= (skillSlug) ---
   const skillSlug =
     typeof body.skillSlug === "string" ? body.skillSlug.trim().slice(0, 80) : "";
-  if (skillSlug) {
-    system += buildActiveSkillFocus(skillSlug);
+  const skillSlugs: string[] = Array.isArray(body.skillSlugs)
+    ? body.skillSlugs.filter((s): s is string => typeof s === "string").map((s) => s.trim().slice(0, 80)).filter(Boolean).slice(0, 3)
+    : [];
+  for (const slug of Array.from(new Set([...skillSlugs, ...(skillSlug ? [skillSlug] : [])]))) {
+    system += buildActiveSkillFocus(slug);
   }
 
   // --- Private uploaded source material (the profile itself is in ACCOUNT CONTEXT above) ---
@@ -796,7 +806,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       ...(toolCtx ? { [DIRECTORY_TOOL_NAME]: createDirectorySearchTool(toolCtx) } : {}),
       // Document creation always available: this is how services deliver.
       // In a desk, the document is also saved to the desk Library + Canvas.
-      [DOCUMENT_TOOL_NAME]: createDocumentTool(desk ?? undefined, skillGate ?? undefined),
+      [DOCUMENT_TOOL_NAME]: createDocumentTool(desk ?? undefined, skillGate ?? undefined, { factSource: cleanMessages.filter((m) => m.role === "user").map((m) => m.content).join("\n") }),
       // Print-ready PDF deliverables (real PDF files, rendered in-process).
       [SANDBOX_COMPILER_TOOL_NAME]: createSandboxCompilerTool(fileCtx),
       // Real DOCX / XLSX / PPTX / PDF files with an owner-checked download link.

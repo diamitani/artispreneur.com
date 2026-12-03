@@ -13,9 +13,10 @@ export function PageHeader({ eyebrow, title, subtitle, action }: {
   eyebrow?: string; title: string; subtitle?: string; action?: ReactNode;
 }) {
   return (
-    <header className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+    <header className="relative flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <span aria-hidden="true" className="absolute -bottom-px left-0 h-0.5 w-14 rounded-full" style={{ background: "var(--section-accent, var(--ap-brand))" }} />
       <div>
-        {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">{eyebrow}</p>}
+        {eyebrow && <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--section-accent,var(--ap-brand))]">{eyebrow}</p>}
         <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h1>
         {subtitle && <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-ink-soft">{subtitle}</p>}
       </div>
@@ -28,7 +29,7 @@ export function Panel({ title, children, className, action }: {
   title?: string; children: ReactNode; className?: string; action?: ReactNode;
 }) {
   return (
-    <section className={cn("rounded-ap border border-line bg-card p-5 shadow-ap", className)}>
+    <section className={cn("min-w-0 rounded-ap border border-line bg-card p-5 shadow-ap", className)}>
       {(title || action) && (
         <div className="mb-3 flex items-center justify-between gap-3">
           {title && <h2 className="font-display text-lg font-bold text-ink">{title}</h2>}

@@ -63,34 +63,27 @@
   color: rgb(255 255 255 / 0.8);
 }
 
-/* Warm vertical light streaks behind the hero. */
+/* Restrained warm light behind the hero: one quiet gold tint over white. */
 .hv-streaks {
   background:
-    radial-gradient(60% 55% at 50% 0%, rgb(245 193 0 / 0.22), transparent 70%),
-    radial-gradient(40% 50% at 15% 10%, rgb(192 39 45 / 0.16), transparent 70%),
-    radial-gradient(40% 50% at 85% 10%, rgb(239 120 60 / 0.18), transparent 70%),
-    repeating-linear-gradient(
-      90deg,
-      rgb(255 255 255 / 0) 0 38px,
-      rgb(255 255 255 / 0.45) 38px 40px
-    );
-  mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+    radial-gradient(55% 50% at 50% 0%, rgb(245 193 0 / 0.09), transparent 70%),
+    linear-gradient(to bottom, #faf8f4 0%, #ffffff 75%);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
 }
 
-/* Soft glowing gradient surface used for feature visuals and the CTA. */
+/* Editorial surfaces for feature visuals and the CTA. Dark charcoal with a
+   whisper of gold and brand light; light parchment with a hairline edge. */
 .hv-glow {
   background:
-    radial-gradient(70% 80% at 20% 15%, #ffd36b 0%, transparent 60%),
-    radial-gradient(70% 80% at 85% 30%, #f07a4a 0%, transparent 60%),
-    radial-gradient(80% 90% at 55% 100%, #c0272d 0%, transparent 65%),
-    #f6c7a4;
+    radial-gradient(70% 70% at 15% 0%, rgb(245 193 0 / 0.14), transparent 55%),
+    radial-gradient(70% 90% at 95% 100%, rgb(192 39 45 / 0.32), transparent 60%),
+    var(--hv-espresso);
 }
 .hv-glow-soft {
   background:
-    radial-gradient(70% 80% at 15% 10%, #ffe7a8 0%, transparent 60%),
-    radial-gradient(70% 80% at 90% 40%, #f8b48c 0%, transparent 62%),
-    radial-gradient(80% 90% at 50% 110%, #e9787a 0%, transparent 65%),
-    #fbe3cf;
+    radial-gradient(80% 90% at 50% 0%, rgb(245 193 0 / 0.08), transparent 60%),
+    linear-gradient(165deg, #faf7f1 0%, #f3eee4 100%);
+  border: 1px solid var(--hv-line);
 }
 .hv-glow-dark {
   background:
@@ -107,13 +100,10 @@
   backdrop-filter: blur(10px);
 }
 
-/* Gradient ring around the hero prompt box (first child of the console). */
+/* Quiet edge around the hero prompt box (first child of the console). */
 .hv-console > div > div:first-child {
-  border: 2px solid transparent;
-  background:
-    linear-gradient(#fff, #fff) padding-box,
-    linear-gradient(120deg, #c0272d, #f07a4a 35%, #f5c100 65%, #c0272d) border-box;
-  box-shadow: 0 30px 80px -30px rgb(192 39 45 / 0.45);
+  border: 1px solid var(--hv-line);
+  box-shadow: 0 24px 60px -28px rgb(28 25 23 / 0.28);
 }
 
 /* Fanned deliverable cards in the hero. */

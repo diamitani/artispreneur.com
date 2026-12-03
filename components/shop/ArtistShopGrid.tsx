@@ -9,6 +9,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import type { Icon } from "@phosphor-icons/react";
 import { CORE_SKILLS, SHOP_AGENTS, TIER_LABEL, canStart, shopAgent, skillTitle, startHref, type ShopAgent } from "@/lib/shop/agents";
+import { getSkill } from "@/lib/skills/catalog";
 import type { Tier } from "@/lib/tiers";
 
 const ICONS: Record<ShopAgent["icon"], Icon> = {
@@ -93,9 +94,12 @@ export default function ArtistShopGrid({ userTier = null, showCoreSkills = true 
                   <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-ink">{a.whatYouGet.map((w) => <li key={w}>{w}</li>)}</ul>
                   <p className="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-ink-faint">Skills</p>
                   <ul className="mt-1 flex flex-1 flex-wrap content-start gap-1.5">
-                    {a.skills.map((s) => (
-                      <li key={s.slug}><Link href={startHref(s.slug)} className="rounded-full border border-line px-2 py-0.5 text-xs text-ink hover:border-brand">{skillTitle(s)}</Link></li>
-                    ))}
+                    {a.skills.map((s) => {
+                      const inLibrary = Boolean(getSkill(s.slug));
+                      return (
+                        <li key={s.slug}><Link href={inLibrary ? `/app/shop/skills/${s.slug}` : startHref(s.slug)} className="rounded-full border border-line px-2 py-0.5 text-xs text-ink hover:border-brand">{skillTitle(s)}</Link></li>
+                      );
+                    })}
                   </ul>
                   <StartButtons agent={a} slug={a.startSkill} userTier={userTier} />
                 </li>

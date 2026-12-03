@@ -1,6 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { DEFAULT_PREVIEW_QUOTA, getProduct, isFreeSkillProduct } from "@/lib/products";
+import { DEFAULT_PREVIEW_QUOTA, EPK_UPDATE_SLUG, getProduct, isFreeSkillProduct } from "@/lib/products";
 import { asTier, tierAtLeast } from "@/lib/tiers";
 import { authorizeServiceRun } from "@/lib/entitlements";
 import { getSkills } from "./catalog";
@@ -42,6 +42,31 @@ export async function getSkillAccessMap(sb: SupabaseClient, userId: string): Pro
   return map;
 }
 
+/**
+ * EPK Builder pricing (Patrick, 2026-12-01): the $19.99 purchase includes the
+ * FIRST saved kit. Each further kit is a $5.99 "EPK Update" — one epk-update
+ * purchase per extra kit saved. Kits are counted on epk_packages (the caller
+ * saves the new kit before charging and deletes it when the charge fails), so
+ * kits-beyond-the-first is exactly the number of updates consumed.
+ */
+export const EPK_BUILDER_SLUG = "create-an-epk";
+export { EPK_UPDATE_SLUG };
+
+async function epkUpdateCreditsOk(sb: SupabaseClient, userId: string): Promise<boolean> {
+  const [kitsRes, updatesRes] = await Promise.all([
+    sb.from("epk_packages").select("id", { count: "exact", head: true }).eq("user_id", userId),
+    sb
+      .from("purchases")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .eq("product_slug", EPK_UPDATE_SLUG)
+      .eq("status", "completed"),
+  ]);
+  const kits = kitsRes.count ?? 0;
+  const updatesOwned = updatesRes.count ?? 0;
+  return updatesOwned >= Math.max(0, kits - 1);
+}
+
 export function canUse(access: SkillAccess | undefined): boolean {
   return access === "subscription" || access === "owned" || access === "preview";
 }
@@ -56,9 +81,16 @@ export async function chargeSkillDeliverable(
   userId: string,
   slug: string,
   access: Record<string, SkillAccess>,
-): Promise<{ ok: true; usedPreview: boolean } | { ok: false }> {
+): Promise<{ ok: true; usedPreview: boolean } | { ok: false; needsUpdate?: boolean }> {
   const a = access[slug];
-  if (a === "subscription" || a === "owned") return { ok: true, usedPreview: false };
+  if (a === "subscription") return { ok: true, usedPreview: false };
+  if (a === "owned") {
+    // The builder purchase covers the first kit; later kits need a $5.99 update.
+    if (slug === EPK_BUILDER_SLUG && !(await epkUpdateCreditsOk(sb, userId).catch(() => false))) {
+      return { ok: false, needsUpdate: true };
+    }
+    return { ok: true, usedPreview: false };
+  }
   if (a !== "preview") return { ok: false };
   const auth = await authorizeServiceRun(sb, userId, slug);
   if (!auth.allowed) return { ok: false };

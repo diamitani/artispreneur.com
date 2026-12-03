@@ -23,6 +23,7 @@ import {
   Robot,
   SpinnerGap,
   PaperPlaneTilt,
+  Globe,
 } from "@phosphor-icons/react";
 import {
   EpkCompiledPackage,
@@ -72,6 +73,12 @@ const TEMPLATES: { type: EpkTemplateType; label: string; desc: string; icon: typ
     label: "Brand & Partnership EPK",
     desc: "Social engagement scores, demographic reach, and sponsorship rate cards.",
     icon: Megaphone,
+  },
+  {
+    type: "website",
+    label: "Artist Website (one-page site)",
+    desc: "A one-page artist site you can publish live at your own Artispreneur address and share with anyone.",
+    icon: Globe,
   },
 ];
 
@@ -277,6 +284,43 @@ export default function EpkManagerDashboard() {
     URL.revokeObjectURL(url);
   };
 
+  const [isPublishing, setIsPublishing] = useState(false);
+  const [publishError, setPublishError] = useState("");
+
+  const handlePublish = async (publish: boolean) => {
+    if (!selectedEpk || isOldEpk(selectedEpk)) return;
+    setIsPublishing(true);
+    setPublishError("");
+    try {
+      const res = await fetch("/api/epk/publish", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ id: selectedEpk.id, publish }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Could not publish");
+      if (publish) {
+        const updated: EpkCompiledPackage = {
+          ...selectedEpk,
+          website: { published: true, slug: data.slug, publishedHtml: "", publishedAt: new Date().toISOString() },
+        };
+        setEpks((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+        setSelectedEpk(updated);
+      } else {
+        const updated: EpkCompiledPackage = {
+          ...selectedEpk,
+          website: selectedEpk.website ? { ...selectedEpk.website, published: false } : undefined,
+        };
+        setEpks((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+        setSelectedEpk(updated);
+      }
+    } catch (error) {
+      setPublishError(error instanceof Error ? error.message : "Could not publish");
+    } finally {
+      setIsPublishing(false);
+    }
+  };
+
   const handleDownloadCsv = () => {
     if (!selectedEpk?.discographyCsv) return;
     const blob = new Blob([selectedEpk.discographyCsv], { type: "text/csv;charset=utf-8" });
@@ -462,6 +506,16 @@ export default function EpkManagerDashboard() {
                   <span>Download HTML</span>
                 </button>
 
+                <button
+                  type="button"
+                  onClick={() => handlePublish(!selectedEpk.website?.published)}
+                  disabled={isPublishing}
+                  className="flex items-center gap-1.5 rounded-ap border border-line bg-muted/60 px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-brand hover:text-brand disabled:opacity-60"
+                >
+                  {isPublishing ? <SpinnerGap className="h-3.5 w-3.5 animate-spin" /> : <Globe className="h-3.5 w-3.5" />}
+                  <span>{selectedEpk.website?.published ? "Unpublish site" : "Publish as live site"}</span>
+                </button>
+
                 {selectedEpk.kit
                   ? EPK_VIEWS.map((v) => (
                       <button
@@ -501,7 +555,19 @@ export default function EpkManagerDashboard() {
                   <span>Discography CSV</span>
                 </button>}
 
+                {selectedEpk.website?.published && (
+                  <a
+                    href={`/sites/${selectedEpk.website.slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 rounded-ap bg-brand px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-brand-deep"
+                  >
+                    <Globe className="h-3.5 w-3.5" />
+                    <span>Live at artispreneur.com/sites/{selectedEpk.website.slug}</span>
+                  </a>
+                )}
 
+                {publishError && <span className="text-xs font-semibold text-red-600">{publishError}</span>}
               </div>}
             </div>
 
@@ -609,7 +675,7 @@ export default function EpkManagerDashboard() {
             {previewTab === "master_md" && (
               <div className="rounded-ap border border-line bg-card p-6 shadow-ap">
                 <div className="flex items-center justify-between border-b border-line pb-4 mb-4">
-                  <span className="text-xs font-semibold text-ink-soft">master.md (Structured Inputs)</span>
+                  <span className="text-xs font-semibold text-ink-soft">Your details (structured inputs)</span>
                   <button
                     type="button"
                     onClick={() => copyMarkdown(selectedEpk.masterMarkdown)}
@@ -1023,7 +1089,7 @@ export default function EpkManagerDashboard() {
                   </div>
 
                   <div className="rounded-ap border border-brand/20 bg-brand/5 p-4 text-xs text-ink-soft">
-                    <span className="font-semibold text-brand">Pipeline Execution:</span> When you click &quot;Generate EPK&quot;, Artie compiles your <code className="font-mono text-ink">master.md</code>, builds your discography, writes short, standard and long bios from your answers, runs quality checks, and outputs standalone HTML and print-ready PDFs. One-Sheet uses a compact single-page layout; other templates can span several pages. Nothing is invented — only what you entered appears.
+                    <span className="font-semibold text-brand">Pipeline Execution:</span> When you click &quot;Generate EPK&quot;, Artie compiles your details, builds your discography, writes short, standard and long bios from your answers, runs quality checks, and outputs standalone HTML and print-ready PDFs. One-Sheet uses a compact single-page layout; other templates can span several pages. Nothing is invented — only what you entered appears.
                   </div>
                 </div>
               )}

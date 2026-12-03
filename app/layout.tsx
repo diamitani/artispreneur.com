@@ -4,7 +4,6 @@ import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import TrackBeacon from "@/components/TrackBeacon";
 import AttributionCapture from "@/components/attribution/AttributionCapture";
-import { RevenueCatProvider } from "@/components/billing/RevenueCatProvider";
 import { PostHogProvider } from "@/lib/analytics/posthog-provider";
 import { DEFAULT_OG_IMAGE, ROOT_METADATA, SITE_NAME, SITE_URL } from "@/lib/seo/site";
 import "./globals.css";
@@ -54,9 +53,7 @@ export default function RootLayout({
       <body className="bg-bg font-sans text-ink antialiased">
         <a href="#main-content" className="skip-link">Skip to content</a>
         <PostHogProvider>
-          <RevenueCatProvider>
-            {children}
-          </RevenueCatProvider>
+          {children}
         </PostHogProvider>
         <Analytics />
         <TrackBeacon />

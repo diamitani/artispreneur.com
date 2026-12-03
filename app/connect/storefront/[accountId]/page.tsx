@@ -66,7 +66,7 @@ export default function ConnectedAccountStorefrontPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           accountId,
-          priceId: priceId?.startsWith("price_demo_") ? undefined : priceId,
+          priceId,
           quantity: 1,
         }),
       });
@@ -74,11 +74,8 @@ export default function ConnectedAccountStorefrontPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to create checkout session");
 
-      if (data.url) {
-        window.location.href = data.url;
-      } else if (data.mockCheckoutUrl) {
-        window.location.href = data.mockCheckoutUrl;
-      }
+      if (!data.url) throw new Error("Checkout could not be started. Nothing was charged.");
+      window.location.href = data.url;
     } catch (err) {
       alert(err instanceof Error ? err.message : "Purchase failed");
     } finally {

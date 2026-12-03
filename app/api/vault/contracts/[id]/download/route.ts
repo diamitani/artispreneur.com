@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireVaultUser } from "@/lib/vault/api";
-import { getArtistContract, logContractEvent } from "@/lib/vault/contracts";
+import { getArtistContract, logContractEvent, UPLOADED_TEMPLATE_ID } from "@/lib/vault/contracts";
 
 export const runtime = "nodejs";
 
@@ -14,6 +14,9 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
   if ("error" in auth) return auth.error;
   const contract = await getArtistContract(auth.sb, auth.user.id, params.id);
   if (!contract) return NextResponse.json({ error: "Contract not found." }, { status: 404 });
+  if (contract.templateId === UPLOADED_TEMPLATE_ID) {
+    return NextResponse.json({ error: "This is an uploaded document. Use “View document” to open the file." }, { status: 422 });
+  }
   await logContractEvent(auth.sb, auth.user.id, contract.id, "downloaded", "Markdown");
   return new NextResponse(contract.body, {
     headers: {

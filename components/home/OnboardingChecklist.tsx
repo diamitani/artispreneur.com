@@ -48,7 +48,7 @@ export function OnboardingChecklist({ roadmap, artistName = "" }: { roadmap: Roa
           <div>
             <h2 id="onboarding-heading" className="font-display text-lg font-bold text-ink">
               {isAllComplete
-                ? "Your Foundation is Whole (1.0) 🎉"
+                ? "Your foundation is complete 🎉"
                 : artistName
                 ? `${artistName}'s Quick-Start Roadmap`
                 : "Artist Business Foundation Checklist"}
@@ -56,7 +56,7 @@ export function OnboardingChecklist({ roadmap, artistName = "" }: { roadmap: Roa
             <p className="text-xs text-ink-soft">
               {isAllComplete
                 ? "All 5 core foundation milestones completed. You are ready to multiply with outreach & campaigns!"
-                : `${completedCount} of ${steps.length} milestones completed (${progressPercent}% wholeness).`}
+                : `${completedCount} of ${steps.length} milestones completed (${progressPercent}% complete).`}
             </p>
           </div>
         </div>
@@ -102,7 +102,7 @@ export function OnboardingChecklist({ roadmap, artistName = "" }: { roadmap: Roa
                   key={step.id}
                   className={`relative flex flex-col justify-between rounded-xl border p-4 transition-all duration-150 ${
                     step.done
-                      ? "border-emerald-500/20 bg-emerald-950/10"
+                      ? "border-line bg-card"
                       : "border-line bg-bg hover:border-brand/40"
                   }`}
                 >

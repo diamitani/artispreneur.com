@@ -24,6 +24,8 @@ import { ITEM_TYPE_IDS, isItemType } from "@/lib/desks/config";
 import { saveAgentItem } from "@/lib/desks/server";
 import { DESKS, DESK_KINDS, type DeskKind } from "@/lib/desks/config";
 import { getSkill } from "@/lib/skills/catalog";
+import { getProduct, isFreeSkillProduct } from "@/lib/products";
+import { unsourcedClaims, unsourcedNumbers } from "@/lib/rostr/verification";
 import { EPK_VARIANTS, MATERIAL_CLAIM_RULES, type EpkVariant } from "@/lib/epk/variants";
 import { chargeSkillDeliverable, type SkillAccess } from "@/lib/skills/access";
 import {
@@ -252,7 +254,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       template: z.enum(["kit", "one_sheeter", "general", "booking", "media", "brand"]).default("kit")
         .describe("kit=default (one file with General, Booking, Media and Brand views), or a single view: general, booking=venues/promoters, media=press, brand=sponsors, one_sheeter=quick send"),
       creativeBrief: z.object({
-        family: z.enum(["auto", "midnight-editorial", "paper-gallery", "signal-poster"]).optional(),
+        family: z.enum(["auto", "gold-editorial", "midnight-editorial", "paper-gallery", "signal-poster"]).optional(),
         mood: z.enum(["cinematic", "intimate", "electric"]).optional(),
         focus: z.enum(["story", "catalog", "live"]).optional(),
         notes: z.string().max(700).optional(),
@@ -366,7 +368,9 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       if (!charged.ok) {
         await gate.sb.from("epk_packages").delete().eq("user_id", gate.userId).eq("id", epkPackage.id);
         return { locked: true, saved: false, unlock_url: "/services/create-an-epk",
-          note: "EPK access changed before this kit could be saved. Do not claim it is ready." };
+          note: charged.needsUpdate
+            ? "This artist's first kit is already saved. Further kits are $5.99 EPK Updates — send them to /services/create-an-epk to buy one. Do not claim the kit is ready."
+            : "EPK access changed before this kit could be saved. Do not claim it is ready." };
       }
 
       // A desk's document library is an optional second copy, not the
@@ -460,9 +464,26 @@ const skillArg = z
   .optional()
   .describe("Slug of the skill you're running (from use_skill), e.g. 'create-an-epk'. Omit for general help.");
 
-/** Charge a deliverable to its skill. Returns an error payload when locked. */
-async function gateDeliverable(gate: SkillGate | undefined, slug: string | undefined) {
-  if (!gate || !slug || !getSkill(slug)) return null;
+/**
+ * Charge a deliverable to its skill. Returns an error payload when locked.
+ * Fails closed: when a known skill is named but the artist's entitlements
+ * could not be loaded (no gate), only free skills save. General help (no
+ * skill slug) is never charged.
+ */
+export async function gateDeliverable(gate: SkillGate | undefined, slug: string | undefined) {
+  if (!slug || !getSkill(slug)) return null;
+  if (!gate) {
+    const product = getProduct(slug);
+    if (product && isFreeSkillProduct(product)) return null;
+    const skill = getSkill(slug)!;
+    return {
+      locked: true,
+      skill: slug,
+      price: skill.price,
+      unlock_url: `/services/${slug}`,
+      note: `Not saved: we couldn't confirm access to ${skill.name} right now. Nothing was charged. Ask the artist to try again in a minute; don't paste the full deliverable into chat.`,
+    };
+  }
   const res = await chargeSkillDeliverable(gate.sb, gate.userId, slug, gate.access);
   if (res.ok) return null;
   const skill = getSkill(slug)!;
@@ -497,7 +518,27 @@ export function createBioDocumentTool(userSource: string, desk?: DeskSaveContext
   });
 }
 
-export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opts: { costFree?: boolean } = {}) {
+/** Artist-facing deliverables whose names, numbers and links must come from
+ * the artist (AGENTS.md rule 3). Internal plans and checklists are exempt. */
+const FACT_CHECKED_TYPES = new Set(["bio", "epk", "press_release", "pitch"]);
+const FACT_CHECKED_SKILLS = new Set(["create-an-artist-bio", "create-an-epk", "media-outreach", "pr-campaign", "booking-outreach", "playlist-outreach"]);
+
+/**
+ * Deterministic invented-facts readback (lib/rostr/verification.ts) for a
+ * saved draft. Non-blocking: the draft still saves, but every number, name,
+ * title or contact point missing from the artist's own messages is returned
+ * so the agent must ask the artist to confirm it before anything is sent.
+ */
+export function factCheckDraft(factSource: string | undefined, content: string, type?: string, skill?: string) {
+  if (factSource === undefined) return null;
+  if (!(type && FACT_CHECKED_TYPES.has(type)) && !(skill && FACT_CHECKED_SKILLS.has(skill))) return null;
+  const unsourced = [...unsourcedNumbers(factSource, content), ...unsourcedClaims(factSource, content)].slice(0, 12);
+  return unsourced.length
+    ? { state: "needs_review" as const, unsourced }
+    : { state: "passed" as const, unsourced: [] as string[] };
+}
+
+export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opts: { costFree?: boolean; factSource?: string } = {}) {
   return tool({
     description:
       "Create the finished deliverable document for the service you're running — the EPK, bio, rollout plan, pitch list, budget, checklist, or whatever the artist asked you to produce. Call this ONCE the work is complete and you have everything you need (ask the artist for missing facts first — never invent their name, credits, links, or numbers). The document appears in chat as a download card. Write it in clean Markdown with headings unless the artist supplies exact text. If they say exactly, verbatim, only, or containing only, preserve that document body byte-for-byte, with no heading, date, account context, commentary or extra sentence. Put explanations outside the document. Every document passes through a quality gate before delivery.",
@@ -581,6 +622,8 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         outputFormat = "html";
       }
 
+      const factCheck = factCheckDraft(opts.factSource, cleanContent, type, skill);
+
       const itemId = desk
         ? await saveAgentItem(desk.sb, {
             userId: desk.userId,
@@ -600,6 +643,7 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         ...(format === "pdf" ? { conversion_note: "This is printable HTML, not a PDF file; call create_file with format 'pdf' for a real PDF." } : {}),
         char_count: cleanContent.length,
         content: outputContent,
+        ...(factCheck ? { fact_check: factCheck } : {}),
         ...(qualityResult ? {
           quality_gate: {
             tier: qualityResult.tier,
@@ -608,7 +652,9 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opt
           },
         } : {}),
                 available_formats: ["markdown", "html"],
-        note: "Rendered in chat as a download card. Summarize what you made in one or two sentences — do NOT paste the whole document into chat. If the quality gate flagged improvements, mention the top one briefly.",
+        note: factCheck?.state === "needs_review"
+          ? `Rendered in chat as a download card. This draft contains details the artist never gave you: ${factCheck.unsourced.join("; ")}. Tell the artist plainly, list them, and ask them to confirm or correct each one before using the draft. Do NOT paste the whole document into chat.`
+          : "Rendered in chat as a download card. Summarize what you made in one or two sentences — do NOT paste the whole document into chat. If the quality gate flagged improvements, mention the top one briefly.",
       };
     },
   });

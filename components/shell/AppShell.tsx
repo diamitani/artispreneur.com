@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { ChatCircleDots, DotsThreeOutline, List, MagnifyingGlass, X } from "@phosphor-icons/react";
 import { IA_SECTIONS, getSection, type SectionId } from "@/lib/ia";
 import { NavigationLinks } from "./SectionNavigation";
@@ -11,15 +11,16 @@ import { cn } from "@/lib/utils";
 import { BrandLockup } from "@/components/ui/primitives";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { SECTION_ICONS } from "./nav-icons";
+import { sectionAccent } from "@/lib/section-themes";
 import { CommandPalette, type PaletteSkill } from "./CommandPalette";
 
 /** Sections on the phone tab bar; every other section lives behind "More". */
-const MOBILE_TABS: SectionId[] = ["home", "agents", "catalog", "vault"];
+const MOBILE_TABS: SectionId[] = ["home", "agents", "catalog", "files"];
 
 /**
  * App Shell v3 — the frame around every signed-in page.
  *
- * Desktop: left rail with all nine core sections as top-level doors; the
+ * Desktop: left rail with all ten core sections as top-level doors; the
  * active section expands to show its pages, and the same pages run as tabs
  * under the top bar. Top bar: section name, ⌘K search, "Ask Artie".
  * Mobile: compact top bar + a bottom tab bar (four sections + "More",
@@ -90,7 +91,7 @@ export function AppShell({
         </div>
       )}
 
-      <div className={chatRoute ? "" : "lg:pl-64"}>
+      <div className={chatRoute ? "" : "lg:pl-64"} style={{ "--section-accent": sectionAccent(activeId) } as CSSProperties}>
         {/* ---------------- Top bar ---------------- */}
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-[rgba(255,255,255,0.92)] px-4 backdrop-blur sm:px-6">
           <button
@@ -117,17 +118,19 @@ export function AppShell({
               <span className="hidden sm:inline">Search or run a playbook…</span>
               <kbd className="ml-auto hidden rounded border border-line px-1.5 text-[11px] sm:inline">⌘K</kbd>
             </button>
-            <Link
-              href="/app"
-              className="hidden h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-black sm:inline-flex"
-            >
-              <ChatCircleDots className="h-4 w-4" weight="fill" />
-              Ask Artie
-            </Link>
+            {!chatRoute ? (
+              <Link
+                href="/app"
+                className="hidden h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white transition-colors hover:bg-black sm:inline-flex"
+              >
+                <ChatCircleDots className="h-4 w-4" weight="fill" />
+                Ask Artie
+              </Link>
+            ) : null}
           </div>
         </header>
 
-        {active && !chatRoute && <NavigationLinks links={sectionLinks(activeId)} pathname={pathname} tab={tab} label={`${active.label} pages`} />}
+        {active && !chatRoute && !active.flatNav && <NavigationLinks links={sectionLinks(activeId)} pathname={pathname} tab={tab} label={`${active.label} pages`} />}
 
         <main id="main-content" className={cn("min-h-[calc(100dvh-7rem)] lg:pb-0", !immersive && "pb-24")}>
           {children}
@@ -235,7 +238,7 @@ function SidebarBody({
                   <Icon className={cn("h-5 w-5", on ? "text-brand" : "")} weight={on ? "fill" : "regular"} />
                   {s.label}
                 </Link>
-                {on && s.links.length > 1 && (
+                {on && !s.flatNav && s.links.length > 1 && (
                   <ul className="mb-2 ml-[1.35rem] mt-1 space-y-0.5 border-l border-line pl-3">
                     {s.links.map((l) => {
                       const cur = activeNavigationHref(s.links, pathname, tab) === l.href;

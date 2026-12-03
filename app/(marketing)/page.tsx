@@ -25,6 +25,8 @@ import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
 import { SkillIconTile } from "@/components/skills/SkillIcon";
 import { SectionIntro, HeroFan } from "@/components/marketing/home/visuals";
+import { HeroBackdrop } from "@/components/marketing/home/HeroBackdrop";
+import EpkExamples from "@/components/marketing/EpkExamples";
 import { pageMetadata } from "@/lib/seo/site";
 import "@/components/marketing/home/home.css";
 
@@ -71,28 +73,28 @@ export default function MarketingHome() {
 
   const coreProducts = [
     {
-      name: "EPK Builder",
-      pitch: "A press kit built for the person reading it — booker, press, brand or festival.",
-      includes: ["Bios in every length", "Focus track, links and photos", "One link a booker can trust"],
+      name: "Start your business",
+      pitch: "Make it official — tax ID, entity, banking, your songs registered.",
+      includes: ["EIN registration ($0 federal)", "LLC and business bank steps", "PRO registration (ASCAP, BMI, SESAC)"],
+      href: "/services/get-ein",
+      cta: "Start your business",
+      skill: getSkill("get-ein")!,
+    },
+    {
+      name: "Run your business",
+      pitch: "Look like the pro you are — press kit, brand, bios.",
+      includes: ["An EPK built for the person reading it", "Brand logo and guidelines", "Bios in every length"],
       href: "/services/create-an-epk",
-      cta: "Build your EPK",
+      cta: "Build your brand",
       skill: getSkill("create-an-epk")!,
     },
     {
-      name: "Publishing",
-      pitch: "Register your songs and collect what they earn.",
-      includes: ["PRO registration (ASCAP, BMI, SESAC)", "Track registration", "Royalty tracker & unclaimed claims"],
-      href: "/services/register-with-pro",
-      cta: "Register your songs",
-      skill: getSkill("register-with-pro")!,
-    },
-    {
-      name: "Business Setup",
-      pitch: "Make the business official — tax ID, entity, banking.",
-      includes: ["EIN registration ($0 federal)", "LLC formation steps", "Business bank account checklist"],
-      href: "/services/get-ein",
-      cta: "Set up the business",
-      skill: getSkill("get-ein")!,
+      name: "Grow your business",
+      pitch: "Get heard — playlists, venues and press, tracked in one place.",
+      includes: ["Real curators from the live directory", "Pitches written per curator", "Follow-ups and submissions tracked"],
+      href: "/services/add-music-to-collaborative-playlist",
+      cta: "Grow your audience",
+      skill: getSkill("add-music-to-collaborative-playlist")!,
     },
   ];
 
@@ -124,49 +126,69 @@ export default function MarketingHome() {
         } as CSSProperties
       }
     >
-      {/* 1. Hero */}
-      <section className="relative overflow-hidden pb-16 pt-[102px] sm:pt-[118px]">
-        <div className="hv-streaks pointer-events-none absolute inset-x-0 top-0 -z-0 h-[720px]" aria-hidden="true" />
+      {/* 1. Hero: full-screen turntable video with "Sunshine" playing softly */}
+      <section className="relative flex min-h-[100svh] items-center overflow-hidden bg-black">
+        <HeroBackdrop />
 
-        <div className="relative mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto w-full max-w-[1120px] px-5 pb-24 pt-[110px] sm:px-6 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
-            <Link href="/services" className="hv-chip transition-colors hover:text-[color:var(--hv-ink)]">
-              <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">New</span>
-              Artist development &amp; {skillCount} music business playbooks
-              <ArrowRight className="h-3.5 w-3.5 text-brand" />
-            </Link>
-
-            <h1 className="mt-6 font-display text-[2.75rem] font-medium leading-[1.04] tracking-[-0.02em] text-[color:var(--hv-ink)] sm:text-6xl lg:text-[5rem]">
-              Art means business.{" "}
-              <em className="font-display italic text-brand">Build yours.</em>
+            <h1 className="font-display text-[3rem] font-medium leading-[1.02] tracking-[-0.02em] text-white drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)] sm:text-7xl lg:text-[6rem]">
+              Art Means <em className="font-display italic text-gold">Business.</em>
             </h1>
 
-            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[color:var(--hv-ink-soft)] sm:text-lg">
-              Your one-stop shop for artist development. Organize your music, prepare your splits, build your press kit, and plan your next release. Artie helps you turn creative work into a business, one reviewed step at a time.
+            <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed text-white drop-shadow-[0_1px_12px_rgba(0,0,0,0.6)] sm:mt-6 sm:max-w-xl sm:text-xl">
+              Artispreneur helps artists become entrepreneurs.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
               <Link
                 href="/intake"
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-brand px-7 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-7 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
               >
                 Start your artist journey <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/#hero-artie-input"
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] px-7 text-sm font-semibold text-[color:var(--hv-ink)] transition-colors hover:border-[color:var(--hv-ink)]"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-7 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
               >
                 Chat with Artie now
               </Link>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="mt-12">
-            <HeroFan />
-          </div>
-
+      {/* 1b. Artie console (moved out of the hero so the video stays clean) */}
+      <section className="relative bg-[#14110b]">
+        <div className="mx-auto max-w-[1120px] px-4 pb-16 pt-14 sm:px-6 lg:px-8">
+          <HeroFan />
           <div className="hv-console relative z-10 -mt-4">
             <HeroCommandConsole skillCount={skillCount} directoryLabel={DIRECTORY_TOTAL_LABEL} />
+          </div>
+        </div>
+      </section>
+
+      {/* 1b. Brand film: the artist-journey commercial, directly under the hero */}
+      <section className="py-16 sm:py-20" aria-labelledby="brand-film-heading">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <SectionIntro
+            chip="Watch the film"
+            title="The artist journey,"
+            accent="start to business."
+            body="Late nights, big dreams, one song on repeat. Here is what it looks like when the business side finally keeps up with the music."
+          />
+          <div className="hv-reveal mx-auto mt-10 max-w-4xl overflow-hidden rounded-[24px] border border-[color:var(--hv-line)] bg-[#14110b] shadow-ap-xl">
+            <video
+              className="aspect-video w-full"
+              controls
+              playsInline
+              preload="none"
+              poster="/videos/artist-journey-poster.jpg"
+              aria-label="Artispreneur artist journey commercial"
+            >
+              <source src="/videos/artist-journey-commercial.mp4" type="video/mp4" />
+              Your browser doesn&rsquo;t support video playback.
+            </video>
           </div>
         </div>
       </section>
@@ -194,14 +216,14 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 3. Three core products */}
+      {/* 3. Three benefits: Start / Run / Grow */}
       <section id="pricing" className="scroll-mt-24 py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
             chip="Start here"
-            title="Three jobs every"
-            accent="artist needs done."
-            body="A press kit that gets you booked. Publishing that gets you paid. A business that's official. Each one is a real deliverable Artie builds with you and saves to your Vault — free to run as a member."
+            title="Start. Run."
+            accent="Grow."
+            body="Every artist business in three moves: make it official, look the part, get heard. Each one is a real deliverable Artie builds with you and saves to your Vault — free to run as a member."
           />
           <div className="mt-14 grid gap-5 md:grid-cols-3">
             {coreProducts.map((p) => (
@@ -237,6 +259,19 @@ export default function MarketingHome() {
         </div>
       </section>
 
+      {/* 3b. Example EPKs */}
+      <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <SectionIntro
+            chip="Examples"
+            title="Real artists."
+            accent="Real press kits."
+            body="Meriwether, Luh Kel and Pat Dia. Photo galleries, discography with release dates, social stats and booking contact. Tap any card to read the full EPK."
+          />
+          <EpkExamples />
+        </div>
+      </section>
+
       {/* 4. Skills marketplace */}
       <section id="marketplace" className="scroll-mt-24 border-t border-[color:var(--hv-line)] bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -247,7 +282,7 @@ export default function MarketingHome() {
             body="Contracts, catalog, business plan, outreach, booking and more. Real deliverables Artie builds with you and saves to your Vault. Every playbook is free for signed-in members, and each one comes with a download you can take to whatever AI you already use."
           />
           <div className="mt-12">
-            <SkillShop skills={shopSkills} />
+            <SkillShop skills={shopSkills} pageSize={12} />
           </div>
           <p className="mt-8 text-center text-sm text-[color:var(--hv-ink-soft)]">
             Directory contacts and CSV are free for signed-in artists. Hiring a human instead?{" "}
@@ -362,17 +397,17 @@ export default function MarketingHome() {
       {/* 7. Closing CTA */}
       <section className="px-2 sm:px-4">
         <div className="hv-glow relative mx-auto max-w-[1120px] overflow-hidden rounded-[32px] px-6 py-20 text-center sm:py-24">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[rgb(42_26_16/0.7)]">We help artists become entrepreneurs</p>
-          <h2 className="mx-auto mt-4 max-w-3xl font-display text-4xl leading-[1.08] text-[color:var(--hv-ink)] sm:text-6xl">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">We help artists become entrepreneurs</p>
+          <h2 className="mx-auto mt-4 max-w-3xl font-display text-4xl leading-[1.08] text-white sm:text-6xl">
             Every artist is an entrepreneur. <em className="italic">Grow into yours.</em>
           </h2>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-[rgb(42_26_16/0.8)] sm:text-lg">
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/70 sm:text-lg">
             Start free with your artist record and guided setup. Upgrade to All-Access ({allAccess}/mo), Pro ({pro}/mo), or Label ({label}/mo per artist) when you&apos;re ready.
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/intake"
-              className="inline-flex h-12 items-center gap-2 rounded-full bg-[color:var(--hv-espresso)] px-7 text-sm font-semibold text-white transition-colors hover:bg-black"
+              className="inline-flex h-12 items-center gap-2 rounded-full bg-brand px-7 text-sm font-semibold text-white transition-colors hover:bg-brand-deep"
             >
               Start free <ArrowRight className="h-4 w-4" />
             </Link>

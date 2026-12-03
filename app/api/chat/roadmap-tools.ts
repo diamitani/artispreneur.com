@@ -52,7 +52,7 @@ export function createGetProfileTool(ctx: RoadmapToolCtx) {
         const s = await loadArtistState(ctx.sb, ctx.userId);
         if (!s.profile) return { ok: true, complete: false, note: "The profile isn't complete. Ask the artist to finish /intake (about 3 minutes).", edit_at: "/intake" };
         const fields = Object.fromEntries(INTAKE_FIELDS.map((k) => [INTAKE_LABELS[k], s.profile![k] || null]));
-        return { ok: true, complete: true, profile: fields, edit_at: "/app/vault/identity" };
+        return { ok: true, complete: true, profile: fields, edit_at: "/app/contracts/identity" };
       } catch {
         return { ok: false, error: "The profile couldn't be loaded right now. Say so plainly." };
       }

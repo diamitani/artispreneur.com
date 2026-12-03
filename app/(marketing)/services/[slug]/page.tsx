@@ -11,7 +11,7 @@ import {
   Stack,
 } from "@phosphor-icons/react/dist/ssr";
 import { getService, getServiceSlugs, getCourse } from "@/lib/content";
-import { MARKETING_SLUG_MAP } from "@/lib/products";
+import { MARKETING_SLUG_MAP, getProduct, isFreeSkillProduct } from "@/lib/products";
 import { getSkill, getSkills, skillMarkdown, type Skill } from "@/lib/skills/catalog";
 import { getFlagshipSkills } from "@/lib/skills/flagship";
 import { DESKS } from "@/lib/desks/config";
@@ -213,6 +213,8 @@ function Block({ icon: I, title, children }: { icon: typeof CheckCircle; title: 
 }
 
 function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: boolean }) {
+  const skillProduct = getProduct(skill.slug);
+  const skillIsFree = skillProduct ? isFreeSkillProduct(skillProduct) : skill.price === "Free";
   const accent = categoryAccent(skill.category);
   const desk = DESKS[skill.desk];
   // Every catalog skill is runnable; related = same category, featured first.
@@ -321,7 +323,9 @@ function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: bo
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-2xl border border-line bg-card p-6 shadow-ap">
             <p className="font-display text-4xl font-bold text-ink">{skill.price}</p>
-            <p className="mt-1 text-sm text-ink-faint">Free for signed-in members</p>
+            <p className="mt-1 text-sm text-ink-faint">
+              {skillIsFree ? "Free for signed-in members" : "One-time purchase — yours to keep"}
+            </p>
             <ul className="mt-5 space-y-2 text-sm text-ink-soft">
               <li className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-ink-faint" aria-hidden /> About {skill.minutes} minutes with the agent
@@ -336,7 +340,11 @@ function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: bo
             <ServicePurchaseActions serviceSlug={skill.slug} variant="detail" />
           </div>
           <p className="mt-3 px-1 text-xs leading-relaxed text-ink-faint">
-            Free for every signed-in member — no purchase, no preview limits. Run it from your workspace.
+            {skillIsFree
+              ? "Free for every signed-in member — no purchase, no preview limits. Run it from your workspace."
+              : skill.slug === "create-an-epk"
+                ? "Your first kit is included. Updates after that are $5.99 each — new photos, stats, dates, links."
+                : "One-time purchase. Run it from your workspace whenever you like."}
           </p>
         </aside>
       </div>
