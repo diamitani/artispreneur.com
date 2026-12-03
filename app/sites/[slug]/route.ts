@@ -13,23 +13,28 @@ export const dynamic = "force-dynamic";
  */
 export async function GET(_req: NextRequest, { params }: { params: { slug: string } }) {
   const slug = params.slug.toLowerCase();
+  const notFound = (lookup: string) =>
+    new NextResponse("Not found", { status: 404, headers: { "cache-control": "no-store", "x-site-lookup": lookup } });
   if (!isValidSiteSlug(slug) || !isSupabaseConfigured()) {
-    return new NextResponse("Not found", { status: 404 });
+    return notFound("invalid");
   }
   const { data, error } = await createServiceClient().from("epk_packages")
     .select("package").filter("package->website->>slug", "eq", slug)
     .filter("package->website->>published", "eq", "true").limit(1).maybeSingle();
-  if (error) return new NextResponse("Not found", { status: 404 });
+  if (error) return notFound("error");
   const pkg = data?.package as EpkCompiledPackage | undefined;
   const html = pkg?.website?.publishedHtml;
-  if (!html) return new NextResponse("Not found", { status: 404 });
+  if (!html) return notFound("miss");
   return new NextResponse(html, {
     status: 200,
     headers: {
       "content-type": "text/html; charset=utf-8",
       "content-security-policy": WEBSITE_CSP,
-      "cache-control": "public, max-age=60, stale-while-revalidate=300",
+      // The snapshot changes the moment an artist unpublishes or republishes,
+      // so neither the CDN nor any other layer may cache it.
+      "cache-control": "no-store",
       "x-content-type-options": "nosniff",
+      "x-site-lookup": "hit",
     },
   });
 }
