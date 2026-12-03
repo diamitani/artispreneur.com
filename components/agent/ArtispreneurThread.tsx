@@ -22,6 +22,7 @@ import {
   Paperclip,
   CaretDown,
   CaretUp,
+  ClockCounterClockwise,
   Sparkle,
   Square,
   X,
@@ -82,6 +83,10 @@ export interface ThreadOptions {
   composerNote?: ReactNode;
   /** Rendered in the composer row between the paperclip and the input (e.g. the + skill picker). */
   composerAddons?: ReactNode;
+  /** Recent saved chats listed on the empty state (mobile has no sidebar). */
+  recentChats?: { id: string; title: string }[];
+  /** Opens a saved chat from the empty state list. */
+  onOpenChat?: (id: string) => void;
 }
 
 const STARTERS: ThreadStarter[] = [
@@ -134,23 +139,26 @@ const AttachmentChip: FC<{ removable?: boolean }> = ({ removable }) => {
   const error = status.type === "incomplete" ? status.message ?? "Upload failed" : null;
   const uploading = status.type === "running";
   return (
-    <AttachmentPrimitive.Root
-      className={cn(
-        "flex max-w-[240px] items-center gap-1.5 rounded-xl border bg-muted px-2.5 py-1.5 text-xs text-ink",
-        error ? "border-red-400/70" : "border-line",
-      )}
-      title={error ?? undefined}
-    >
-      {kind === "image" ? <ImageSquare className="h-4 w-4 shrink-0" aria-hidden /> : <FileText className="h-4 w-4 shrink-0" aria-hidden />}
-      <span className="truncate"><AttachmentPrimitive.Name /></span>
-      {uploading ? <span className="shrink-0 text-ink-faint">uploading…</span> : null}
-      {error ? <span className="shrink-0 text-red-500">failed</span> : null}
-      {removable ? (
-        <AttachmentPrimitive.Remove aria-label="Remove attachment" className="ml-0.5 shrink-0 rounded p-0.5 text-ink-faint hover:text-ink">
-          <X className="h-3.5 w-3.5" aria-hidden />
-        </AttachmentPrimitive.Remove>
-      ) : null}
-    </AttachmentPrimitive.Root>
+    <div className="flex max-w-[240px] flex-col gap-0.5">
+      <AttachmentPrimitive.Root
+        className={cn(
+          "flex items-center gap-1.5 rounded-xl border bg-muted px-2.5 py-1.5 text-xs text-ink",
+          error ? "border-red-400/70" : "border-line",
+        )}
+        title={error ?? undefined}
+      >
+        {kind === "image" ? <ImageSquare className="h-4 w-4 shrink-0" aria-hidden /> : <FileText className="h-4 w-4 shrink-0" aria-hidden />}
+        <span className="truncate"><AttachmentPrimitive.Name /></span>
+        {uploading ? <span className="shrink-0 text-ink-faint">uploading…</span> : null}
+        {error ? <span className="shrink-0 text-red-500">failed</span> : null}
+        {removable ? (
+          <AttachmentPrimitive.Remove aria-label="Remove attachment" className="ml-0.5 shrink-0 rounded p-0.5 text-ink-faint hover:text-ink">
+            <X className="h-3.5 w-3.5" aria-hidden />
+          </AttachmentPrimitive.Remove>
+        ) : null}
+      </AttachmentPrimitive.Root>
+      {error ? <p className="px-1 text-[11px] leading-snug text-red-500">{error}</p> : null}
+    </div>
   );
 };
 
@@ -284,6 +292,25 @@ const ThreadEmpty: FC<{ opts: ThreadOptions }> = ({ opts }) => (
         </ThreadPrimitive.Suggestion>
       ))}
     </div>
+    {opts.recentChats && opts.recentChats.length > 0 ? (
+      <div className={cn("w-full", opts.compact ? "mt-6" : "mt-8")}>
+        <p className="flex items-center justify-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-faint">
+          <ClockCounterClockwise className="h-3.5 w-3.5" aria-hidden /> Recent chats
+        </p>
+        <div className="mx-auto mt-2 flex max-w-md flex-col gap-1">
+          {opts.recentChats.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => opts.onOpenChat?.(c.id)}
+              className="truncate rounded-lg border border-line bg-elevated px-3.5 py-2 text-left text-sm text-ink-soft transition hover:border-brand/60 hover:text-brand"
+            >
+              {c.title}
+            </button>
+          ))}
+        </div>
+      </div>
+    ) : null}
   </div>
 );
 
@@ -430,9 +457,11 @@ const ArtispreneurThread: FC<{ className?: string; options?: ThreadOptions }> = 
   className,
   options = {},
 }) => (
-  <ThreadPrimitive.Root className={cn("flex h-full min-h-0 flex-col overflow-y-auto", className)}>
+  <ThreadPrimitive.Root className={cn("flex h-full min-h-0 flex-col overflow-hidden", className)}>
     <ThreadPrimitive.Empty>
-      <ThreadEmpty opts={options} />
+      <div className="h-full overflow-y-auto">
+        <ThreadEmpty opts={options} />
+      </div>
     </ThreadPrimitive.Empty>
 
     <ThreadPrimitive.If empty={false}>
@@ -457,7 +486,7 @@ const ArtispreneurThread: FC<{ className?: string; options?: ThreadOptions }> = 
           </ThreadPrimitive.ScrollToBottom>
         </ThreadPrimitive.ViewportFooter>
       </ThreadPrimitive.Viewport>
-      <div className={cn("pb-4", options.compact ? "px-3" : "px-4 sm:px-8")}>
+      <div className={cn("pb-[max(1rem,env(safe-area-inset-bottom))]", options.compact ? "px-3" : "px-4 sm:px-8")}>
         <div className={cn("mx-auto w-full", options.compact ? "max-w-full" : "max-w-3xl")}>
           <Composer placeholder={options.placeholder} addons={options.composerAddons} />
           {options.composerNote}
