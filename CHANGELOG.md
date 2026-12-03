@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-03 - Agent workspace: stable on phones, honest upload errors, recent chats on first load
+
+**What changed**
+- Mobile layout no longer moves around: the chat had two nested scroll areas (the whole thread AND the messages list), so touch scrolling on a phone could drag the entire page, composer included. The thread now has one scroll area, and the composer stays pinned at the bottom with iPhone safe-area padding.
+- Failed file uploads now say WHY. Attaching a Word, CSV or text file on the Free plan always failed at the server (by design: Free includes images and PDFs), but the composer only showed a bare red "failed". It now shows the reason, e.g. "Free can attach images and PDFs. Word, CSV and text files need All-Access or Pro."
+- First load is useful: the empty chat now lists your recent conversations as tappable rows under the starter suggestions. This matters most on phones, where the chat-history sidebar is hidden.
+- Long replies are faster: streaming markdown now re-parses only the paragraph still being written instead of the whole reply on every token (fenced code blocks are kept intact).
+- Pat's own accounts (pat@gmail.com, artispreneur@gmail.com, pat@artispreneur.com, makeartispreneur@gmail.com, gptpat123@gmail.com) were on the Free tier of his own product, which is why uploads failed for him. They are now Pro (no charge; reversible in profiles.tier).
+
+**Why**
+- Pat (Dec 3): the agent workspace feels empty at first, shows raw markdown, is slow, can't upload files, and moves around on mobile; he wants a Gemini-app-like experience.
+
+**Verified live (mobile viewport, signed-in QA account)**
+- Empty state shows suggestions + recent chats; opening a recent chat works.
+- PNG upload succeeds end to end (sign, storage PUT, verify); .txt on Free fails with the reason shown.
+- A real streamed reply renders bold + bullet markdown correctly; composer stays pinned.
+
+
 ## 2026-12-03 - Video rendering is free again: open render queue replaces the paid key requirement
 
 **What changed**
