@@ -20,7 +20,7 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
     heading: "Solutions",
     links: [
       { label: "Independent artists", href: "/solutions" },
-      { label: "Enterprise & labels", href: "/solutions#enterprise" },
+      { label: "Enterprise & labels", href: "/enterprise" },
       { label: "Managers & rosters", href: "/for-managers" },
       { label: "Start your label", href: "/label" },
       { label: "Start under $100", href: "/start" },
