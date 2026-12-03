@@ -244,7 +244,7 @@ export default function MarketingHome() {
             chip="Benefits"
             title="Your business,"
             accent="handled."
-            body="Every artist business in three moves: make it official, look the part, get heard. Each one is a real deliverable Artie builds with you and saves to your Vault — free to run as a member."
+            body="Start a label, manage your publishing, run outreach and keep a press kit that opens doors. Each one is a real deliverable Artie builds with you and saves to your Vault — free to run as a member."
           />
           <div className="mt-14 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {benefits.map((p) => (
