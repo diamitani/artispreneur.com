@@ -435,7 +435,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
             initialMessages={session.initialMessages}
             seed={session.seed}
             className="h-full"
-            threadOptions={{ emptySubtitle: "Ask about your next release, booking, EPK or artist business. Start with what you know. No profile setup is required to ask a question.", composerNote: <UsageMeter usage={usage} />, composerAddons: <SkillPicker selected={attachedSkills} onChange={updateAttachedSkills} specialist={attachedSpecialist} onSpecialistChange={updateAttachedSpecialist} /> }}
+            threadOptions={{ emptySubtitle: "Ask about your next release, booking, EPK or artist business. Start with what you know. No profile setup is required to ask a question.", composerNote: <UsageMeter usage={usage} />, composerAddons: <SkillPicker selected={attachedSkills} onChange={updateAttachedSkills} specialist={attachedSpecialist} onSpecialistChange={updateAttachedSpecialist} />, recentChats: chats.slice(0, 4).map((c) => ({ id: c.id, title: c.title })), onOpenChat: (id) => { if (deskId) void open(id, deskId); } }}
           />
         )}
       </div>
