@@ -18,7 +18,7 @@ export async function GET(_req: NextRequest, { params }: { params: { slug: strin
   if (!isValidSiteSlug(slug) || !isSupabaseConfigured()) {
     return notFound("invalid");
   }
-  const { data, error } = await createServiceClient().from("epk_packages")
+  const { data, error } = await createServiceClient({ fetchCache: "no-store" }).from("epk_packages")
     .select("package").filter("package->website->>slug", "eq", slug)
     .filter("package->website->>published", "eq", "true").limit(3);
   if (error) return notFound(`error ${String((error as { message?: string })?.message ?? error).slice(0, 80)}`);
