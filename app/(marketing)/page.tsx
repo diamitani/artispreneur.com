@@ -186,6 +186,31 @@ export default function MarketingHome() {
         </div>
       </section>
 
+      {/* 1b. Brand film: the artist-journey commercial, directly under the hero */}
+      <section className="py-16 sm:py-20" aria-labelledby="brand-film-heading">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <SectionIntro
+            chip="Watch the film"
+            title="The artist journey,"
+            accent="start to business."
+            body="Late nights, big dreams, one song on repeat. Here is what it looks like when the business side finally keeps up with the music."
+          />
+          <div className="hv-reveal mx-auto mt-10 max-w-4xl overflow-hidden rounded-[24px] border border-[color:var(--hv-line)] bg-[#14110b] shadow-ap-xl">
+            <video
+              className="aspect-video w-full"
+              controls
+              playsInline
+              preload="none"
+              poster="/videos/artist-journey-poster.jpg"
+              aria-label="Artispreneur artist journey commercial"
+            >
+              <source src="/videos/artist-journey-commercial.mp4" type="video/mp4" />
+              Your browser doesn&rsquo;t support video playback.
+            </video>
+          </div>
+        </div>
+      </section>
+
       {/* 2. Trust strip / marquee */}
       <section className="border-y border-[color:var(--hv-line)] py-8">
         <div className="mx-auto flex max-w-[1120px] flex-col items-center gap-6 px-4 sm:px-6 lg:flex-row lg:px-8">
