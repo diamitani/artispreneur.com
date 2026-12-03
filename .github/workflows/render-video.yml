@@ -6,8 +6,11 @@ name: Render video (open)
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "*/10 * * * *"
+  # Cron sweeper paused 2026-12-03: GitHub Actions runners are not starting on
+  # this account (minutes/spending limit), and every scheduled fire was failing
+  # instantly with no runner. Re-enable the schedule once Actions works again:
+  # schedule:
+  #   - cron: "*/10 * * * *"
 
 concurrency:
   group: render-video
