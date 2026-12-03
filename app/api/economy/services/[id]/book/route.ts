@@ -109,15 +109,10 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
     const cancelUrl = `${origin}/marketplace`;
 
     if (!stripe) {
-      // Return demo checkout URL when running in offline dev mode
-      return NextResponse.json({
-        sessionId: "cs_mock_economy_" + Date.now(),
-        url: `${origin}/economy/orders/confirmed?service_id=${service.id}&session_id=cs_mock_economy_${Date.now()}&demo=true`,
-        totalAmountCents,
-        applicationFeeCents,
-        sellerPayoutCents,
-        serviceTitle: service.title,
-      });
+      return NextResponse.json({ error: "Payments are not available right now. Nothing was charged." }, { status: 503 });
+    }
+    if (!service.isActive || !service.stripeAccountId?.startsWith("acct_")) {
+      return NextResponse.json({ error: "This service is not taking bookings right now." }, { status: 409 });
     }
 
     // 3. Create Direct Charge Checkout Session on Connected Account
@@ -169,8 +164,7 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       sellerAccountId: service.stripeAccountId,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to book service";
-    console.error("[api/economy/services/book] Error:", message);
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[api/economy/services/book] Error:", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "The booking could not be started. Nothing was charged." }, { status: 500 });
   }
 }

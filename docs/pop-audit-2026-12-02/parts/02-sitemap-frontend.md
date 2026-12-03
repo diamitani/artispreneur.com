@@ -1,6 +1,6 @@
 # 02 - Sitemap, Frontend and Information Architecture (audit part 2)
 
-Read-only audit, 2026-12-02. Status: DRAFT v1 (sitemap table written first; findings refined below).
+Read-only audit, 2026-12-02. Status: COMPLETE (sections 0-6).
 Verified against the filesystem: 139 `page.tsx` files under `app/` (matches the precomputed list).
 Legend. Audience: public / signed-in / admin / artist-public. Status: live, thin/stub, empty-state, redirect.
 Source of truth files: `middleware.ts`, `next.config.mjs`, `vercel.json`, `lib/ia.ts`, `lib/vanity.ts`, `app/sitemap.ts`, `app/robots.ts`, `lib/seo/sitemaps.ts`.
@@ -188,3 +188,158 @@ Data-source column names the lib/API the page calls. "Static" = hardcoded conten
 | `/dev-preview` | Dev-only UI states | dev | `notFound()` in production | static | dev-only |
 
 Count check: 1.1 (50 rows incl. /privacy+/terms as 2 = covered), 1.2 (18), 1.3 (13), 1.4 (3), 1.5 (59), 1.6 (3), 1.7 (8). Reconcile against the 139 list is in section 5 (UNVERIFIED rows are labeled).
+
+## 2. Sitemap hierarchy (Mermaid)
+
+```mermaid
+flowchart TD
+  ROOT["artispreneur.com"]
+  ROOT --> PUB["Public site (marketing)"]
+  ROOT --> WS["Workspace /app (signed-in)"]
+  ROOT --> ADM["Admin /admin (isAdmin)"]
+  ROOT --> CON["Connect and Economy (Stripe)"]
+  ROOT --> VAN["Vanity /@slug and /slug"]
+
+  PUB --> ACQ["Acquire: / about mission product solutions pricing start free official"]
+  PUB --> CONV["Convert: signup login intake first-session quiz audit"]
+  PUB --> TOOLS["Free tools: royalty-check recover split-sheets royalty-calculator worth playbuild"]
+  PUB --> SHOP["Shop: services, services/slug, marketplace, artist-shop, agents, prompts"]
+  PUB --> ACAD["Academy: academy, academy/slug, articles, ebooks, certificate/code"]
+  PUB --> NEWS["Content: blog, daily, press"]
+  PUB --> DIR["Directory: directory, category, city, genre, id, resources"]
+  PUB --> ART["Artist public: artists, artists/slug, epk/slug, venues, venues/slug"]
+  PUB --> LEG["Legal: legal/terms privacy refunds, terms, privacy"]
+  PUB --> DEV["Developers: developers, resources, mcp"]
+
+  VAN --> ART
+
+  WS --> HOME["Home: home, projects"]
+  WS --> AGT["Agent: app, agents, desks, rostr, threads"]
+  WS --> PRF["Profile: profile, epk"]
+  WS --> CAT["Catalog: catalog, upload, links, import, snapshots, onboarding"]
+  WS --> CTR["Contracts: contracts, all, new, review, identity, id"]
+  WS --> FIL["Files: files, library, workspace"]
+  WS --> DRC["Directory: shop/directory, stagecraft, crm, outreach"]
+  WS --> ASH["Artist Shop: shop, shop/skills/slug, shop/services"]
+  WS --> ACD["Academy: academy/dashboard, learn/slug"]
+  WS --> SET["Settings: settings, keys, memory, email, connections"]
+  WS --> UNL["Unlisted in nav: royalties, worth, label-os"]
+
+  ADM --> A1["admin"]
+  ADM --> A2["admin/artists"]
+  ADM --> A3["admin/royalty-checks"]
+
+  CON --> C1["connect/dashboard"]
+  CON --> C2["connect/services/new"]
+  CON --> C3["connect/storefront/accountId"]
+  CON --> E1["economy/orders/confirmed"]
+
+  SIGNUP["signup"] -. "next=/app/home" .-> HOME
+  CONV --> SIGNUP
+  ASH -. "paid skills" .-> PAY["pricing then Stripe or RevenueCat checkout then billing/success"]
+```
+
+## 3. Signed-in workspace navigation model
+
+Source of truth: `lib/ia.ts` (IA v5), rendered by `components/shell/AppShell.tsx` (desktop rail, tab strip, mobile bottom bar), `components/shell/CommandPalette.tsx` (Cmd/Ctrl+K), `lib/section-navigation.ts` (tab-aware active state). Test: `tests/section-navigation.test.ts`.
+
+NOTE ON "NINE": CHANGELOG.md:86 (#280) says nine doors (Home, Agent, Profile, Catalog, Vault, Directory, Shop, Academy, Settings). The code is now TEN (IA v5, 2026-12-02: Contracts split out of the Vault; Vault became Files). `lib/ia.ts:2`, `AppShell.tsx:23` and the test title all say ten. Docs/changelog and the coordinator brief are stale on the count.
+
+Chrome: "Run a playbook" CTA (-> `/app/shop`), Cmd+K search, "Ask Artie" button (-> `/app`), plan label + sign-out. On `/app` the chat sidebar replaces the rail. Mobile bottom tabs = Home, Agent, Catalog, Files + "More" drawer (`MOBILE_TABS`, AppShell.tsx:16), so Profile, Contracts, Directory, Shop, Academy, Settings are two taps on phones.
+
+| # | Section (door href) | Contains | Paid-gated? |
+|---|---|---|---|
+| 1 | Home `/app/home` | Today (next actions, roadmap), Projects | No. Roadmap/HQ read saved data. |
+| 2 | Agent `/app/agents` | All agents, Ask Artie `/app`, AI team `/app/desks`, Artist tools `/app/rostr`, Threads | Chat metered: free = 20 msgs/day on free models (`app/(app)/app/settings/keys/page.tsx` copy); All-Access $20 = full team + 5x tokens; Pro $200 = 20x. Enforced in `app/api/chat/route.ts`, `lib/ai/entitlement.ts`. |
+| 3 | Profile `/app/profile` | Artist profile, EPKs `/app/epk` | Profile free. EPK export gating UNVERIFIED. DEFECT: the door itself is edge-redirected (see F-2). |
+| 4 | Catalog `/app/catalog` | Catalog, audio upload, streaming link, CSV import, website/social, snapshots | Storage quota per tier (`lib/catana/storage`). Otherwise free. |
+| 5 | Contracts `/app/contracts` | Overview, all, new (30 templates), review, business details | Template drafting free per marketing; AI drafting/analysis needs AI config (`contractAiConfigured`); e-sign needs provider (`isESignConfigured`). Tier gate UNVERIFIED. |
+| 6 | Files `/app/files` | All files, Agent outputs `/app/library` (also owns `/app/workspace`, `/app/vault`) | No |
+| 7 | Directory `/app/shop/directory` | Industry contacts, Stagecraft, free resources, My contacts (CRM), Submissions | Browse free; contact reveal/CSV: $19.99 one-time or All-Access (per `public/llms.txt`). Stagecraft deposits use Stripe Connect. |
+| 8 | Artist Shop `/app/shop` | Playbooks (skills), Services (human experts) | Skills: free-flagged skills open to signed-in members; others need subscription, purchase, or preview run (`lib/skills/access-rules.ts`, fail closed). Human Services is a request form (stub). |
+| 9 | Academy `/academy/dashboard` | My learning, Courses | Free (llms.txt: free courses). Full Academy listed as All-Access benefit on pricing (`pricing/page.tsx:34`): CONFLICT, see F-9. |
+| 10 | Settings `/app/settings` | Account and billing, AI keys (BYOK), Artist memory, Connected tools | No; BYOK removes quota. |
+
+Reachable but not in nav: `/app/crm`, `/app/crm/[id]`, `/app/outreach`, `/app/royalties` (+runs), `/app/worth`, `/app/label-os`, `/app/settings/email`, `/app/onboarding/*` (Catalog section owns onboarding). Some are linked from content (6/2/4/3/1/2 inbound refs by grep) but have no menu door; Cmd+K coverage UNVERIFIED.
+
+## 4. Primary user journeys
+
+### 4.1 Visitor -> signup -> first session -> paid
+1. Land on `/` (or `/start`, `/free`, `/directory`, `/academy`, an article via SEO/AEO). Optional `?ref=CODE` or `/ref/CODE` sets `ap_ref` cookie (`middleware.ts`, `app/ref/[code]/route.ts`).
+2. Evaluate on `/pricing`, `/services`, `/directory`; try a free tool (`/royalty-check`, `/split-sheets`, `/quiz`).
+3. `/signup` (Supabase Auth, `next=` honored via `lib/auth/safe-next`) -> `/auth/callback` or `/auth/confirm` -> `/app/home`.
+4. `/app/home` shows next actions from saved data (empty states if none); first-session guidance at `/first-session`; profile intake `/intake` -> `/app/onboarding` (starter pack via `/api/onboarding/starter-pack`).
+5. Ask Artie at `/app` (`POST /api/chat`) or run a playbook from `/app/shop` -> `/app/shop/skills/[slug]`; output saved to `/app/library`.
+6. Hit a limit (20 msgs/day, locked skill, directory contact/CSV, quota) -> upgrade prompt -> `/pricing` / `/app/settings` -> Stripe checkout (`/api/billing/*`) or RevenueCat -> webhook (`/api/billing/webhook`, `/api/billing/webhook/revenuecat`) sets `profiles.tier` -> `/billing/success`.
+7. Bring-your-own-key escape hatch: `/free-ai-key` -> `/app/settings/keys`.
+
+### 4.2 Artist -> EPK
+1. Fill facts: `/app/profile` (actually `/app/workspace?tab=record`), `/intake`, or `/app/onboarding/website` (candidates reviewed before save).
+2. Optional catalog facts: `/app/catalog/import` (CSV preview then commit) or upload.
+3. `/app/epk` -> `EpkManagerDashboard` -> `/api/epk/*`; engine in `lib/epk/*` (deterministic), `checkDraft` verification (`lib/rostr/verification.ts`). Draft stays draft until approval.
+4. Export HTML/PDF/Markdown (PDF route traced with chromium in `next.config.mjs:outputFileTracingIncludes`).
+5. Publish: public artist page `/artists/<slug>` (vanity `/@slug`) edited in `/app/workspace?tab=record#public-page`; static `/epk/<slug>` exists only for `pat-dia` (hand-built from `content/epk/pat-dia/intake.json`). Public artist pages are noindex while `ARTIST_DIRECTORY_LISTED=false`.
+6. Outreach: `/app/shop/directory` -> pick contacts -> `/app/outreach` (own SMTP, `/app/settings/email`) or Artie queues an approval card.
+
+### 4.3 Artist -> contract
+1. `/app/contracts/identity` (legal name, company, PRO) feeds prefill.
+2. `/app/contracts/new` pick a template (30 in `lib/contracts/library`), prefill from record (`lib/contracts/prefill`), optional AI draft from prompt/document.
+3. Save -> `/app/contracts/[id]` (events log `listContractEvents`); organize in folders (`lib/folders`).
+4. Or receive a deal: `/app/contracts/review` (AI analysis, requires AI configured; output is analysis, not legal advice).
+5. Send for signature (`lib/contracts/sends`, e-sign provider required, `isESignConfigured`) -> status in `/app/contracts/all`. Public lead path: `/split-sheets` (free to send).
+6. Legacy `/app/vault/contracts/*` forwards to `/app/contracts/*`.
+
+## 5. Findings
+
+Severity: P0 blocks product bar / trust, P1 real defect, P2 hygiene. All cited from code read in this audit; "UNVERIFIED" = not confirmed at runtime.
+
+### 5.1 No-mock-data and product-bar violations
+- **F-1 (P0) Fake "payment verified / order confirmed" pages.** `app/economy/orders/confirmed/page.tsx:9-28` defaults `session_id` to `cs_test_mock_123` and renders "Order Confirmed & Escrow Funded ... Direct Charge Payment Verified ... Completed" for ANY URL (client component, no server check of the Stripe session). `app/connect/storefront/[accountId]/success/page.tsx:20-35` likewise shows "Payment Successful" with no verification. A visitor can hand-type the URL. Also `isDemo` banner "Demonstration Order" (line ~40).
+- **F-1b (P0) Server returns mock checkout when Stripe is missing.** `app/api/economy/services/[id]/book/route.ts:112-120` returns HTTP 200 with a `cs_mock_economy_*` URL (`&demo=true`) that lands on F-1's "confirmed" page; `app/api/connect/checkout/route.ts:55-58` returns `mockCheckoutUrl` (client follows it: `app/connect/storefront/[accountId]/page.tsx:79-80`); `app/api/connect/products/route.ts:52-61` returns `mockProduct` (`prod_demo_*`); `app/connect/dashboard/page.tsx:123` consumes `data.mockAccountId`. If prod ever lacks `STRIPE_SECRET_KEY` the buyer sees success with no charge. Should fail closed.
+- **F-1c (P1) Connect/Economy is a separate, unreviewed surface**: no metadata on any `connect/*`, `economy/*` page, slate-950 dark theme unlike brand (`bg-slate-950 text-slate-100`), no site header/footer, `alert()` for errors (`storefront/[accountId]/page.tsx:84`), `connect/dashboard` is 686 lines of client code with placeholder `acct_123...` (line 301). Page-level auth gate absent (outside `(app)` group; APIs enforce 401 via `requireConnectOwner`/`getUser`, e.g. `app/api/connect/accounts/route.ts:28`). Not in nav, not in sitemap; `/economy` and `/connect` only forward. Looks like an abandoned/pre-launch module. Is it live to customers? UNVERIFIED (ask Patrick).
+- **F-3 (P1) `/worth` marketing page shows sample dashboard numbers.** `app/(marketing)/worth/page.tsx:85-115` ("Tracks connected 24 (SAMPLE)", "82% (SAMPLE)", "$3,150 (SAMPLE)", "3 (SAMPLE)") and walkthrough `:239-248` ("$18,400 catalog worth (SAMPLE)"). It is labeled SAMPLE on every figure and the FAQ discloses it (`:76-77`), so it is honest, but AGENTS.md rule 1 says "no sample content". Recommend replacing with a structural, number-free illustration like `components/marketing/home/visuals.tsx` does, or an empty-state screenshot. The real dashboard is `/app/worth`.
+- **F-4 (P1) Fictional demo artist file still deployed.** `public/demo-epk/luna-ray-epk.html` ("Luna Ray - Official Press Kit", fictional) is served statically at `/demo-epk/luna-ray-epk.html` although the page route was retired (`next.config.mjs` comment "EPK templates were sample content"). Nothing in app/ links to it (grep). Also `public/epk-showcase/pdf/{meriwether,luh-kel}-epk.pdf` and thumbs are used by `components/marketing/EpkExamples.tsx:20-28` (rendered on `/epks`, titled "Real Artists, Real Press Kits"): whether Meriwether and Luh Kel are real consenting artists is UNVERIFIED; claim "New single More Than A Memory out Nov 27" is hardcoded copy that will go stale.
+- **F-5 (P2) Seed profiles.** `components/profile/showcase-seed.ts*` injects `SEED_PROFILES` into `/artists` and `/artists/[slug]` when no DB row exists (`artists/page.tsx:34-48`, `[slug]/page.tsx:30-37`). Only one seed observed (Patrick Diamitani); safe today, and the whole directory is hidden (flag false), but it is a seed-as-real pattern the checker cannot see.
+- **F-6 (P2) Hardcoded counts that drift from computed ones.** "All 17 courses" (`academy/articles/page.tsx:87`), "129 pages · 17 courses" (`academy/ebooks/page.tsx:44`), "30 templates" (`components/marketing/ProductTabsShowcase.tsx:65`), "all 7 agents ... 30 contracts" (`VsChatGptMatrix.tsx:42`), "48+ playbooks" (`lib/seo/site.ts:26`, `signup/page.tsx` metadata) while other pages import `CONTRACT_COUNT`/`getCourses().length`/`DIRECTORY_TOTAL_LABEL`. `lib/seo/site.ts:3-6` itself says counts must be imported. Directory total `53,612` is a hardcoded "verified snapshot" (`lib/directory-stats.ts:8-9`, repeated in `public/llms.txt`) with a comment admitting the live DB differs; acceptable as sourced marketing copy but it is not a live count (rule 1 risk if a visitor compares).
+- **F-7 (P2) Sourced external stats are fine but dated:** `/mission` and `/worth` cite Spotify Loud & Clear 2025 (81,000 / 13,800 / 1,500 artists) (`mission/page.tsx:36-46`); source line present on `/worth:138-139`, check `/mission` shows the source (UNVERIFIED).
+- **F-7b (P2)** `components/console/RoyaltyChecksAdmin.tsx:300` empty-state copy "Share /royalty-check with your first 15 artists." (admin only).
+- **F-8 (P2) Human services stub.** `/app/shop/services` renders `HumanServicesStub` ("we'll reach out when a slot opens"): confirm the copy states that nothing is bookable yet (AGENTS.md rule 2). UNVERIFIED.
+
+### 5.2 Dead, duplicate, orphan routes and code
+- **F-2 (P1) The "Profile" sidebar door is a redirect.** `lib/ia.ts:102` sets Profile href `/app/profile`; `next.config.mjs:47` 307s `/app/profile` -> `/app/workspace?tab=record`. Result: `app/(app)/app/profile/page.tsx` is unreachable dead code (it renders the same `ArtistProfileClient` as the workspace record tab), the rail shows Profile's sub-links only because `navigationSection()` special-cases `?tab=record`; the Profile "Artist profile" sub-link (`ia.ts:106`) never matches `activeNavigationHref` exactly on the redirected URL (path `/app/workspace` != `/app/profile`), so no sub-item is highlighted; the Workspace page also shows its own 6-tab bar, i.e. double navigation. `tests/section-navigation.test.ts:32` passes because it only tests `sectionForPath`, not the redirect. Fix: drop the redirect (page already exists) or point the door at the workspace tab.
+- **F-10 (P2) Redundant/legacy pages kept alongside edge redirects**: `/app/overview` and `/app/agent-services` (page-level `redirect()` plus edge 307, comment in next.config says old pages still reachable). `/app/projects`, `/app/epk`, `/app/catalog` documented as "still work directly" while `/app/workspace?tab=projects|catalog` duplicates them (workspace catalog tab is a pointer card to `/app/catalog`).
+- **F-11 (P2) Dead legacy shell code.** `components/console/ConsoleShell.tsx` is imported nowhere; `components/console/ConsoleSidebar.tsx` (still defines the old 5-section nav, `:132`, `:650`) and `components/dashboard/CommandPalette.tsx` are only referenced by it; `components/dashboard/OverviewClient.tsx` has zero importers. Risk: stale nav copy and `/app/profile` assumptions get "fixed" by mistake. Also stray numbered duplicates in API/lib (`app/api/chat/11-route.ts`, `app/api/harness/runs/15-route.ts`, `lib/ai/5-entitlement.ts`, `lib/ai/6-paid-budget.ts`) - outside this slice but look like abandoned copies.
+- **F-12 (P2) Overlapping marketing pages** (same intent, different URLs): `/product` vs `/solutions` vs `/` ; `/artist-shop` vs `/services` vs `/marketplace` (marketplace = pros + playbook downloads, `/economy` -> `/marketplace`); `/catalog` (marketing) vs `/app/catalog`; `/contracts`->`/split-sheets`; `/privacy`+`/terms` vs `/legal/*`; `/label` vs `/label-os` vs `/for-managers`; `/resources` vs `/directory/resources` vs `/app/shop/directory/resources`; `/free` vs `/start` vs `/official`; `/royalty-check` vs `/recover` vs `/royalty-calculator`. Navigation to `/contracts` is still used in `SiteHeader.tsx:56` (adds a 308 hop).
+- **F-13 (P2) Authenticated pages outside nav**: `/app/crm*` (also duplicates workspace "contacts" tab and directory "My contacts" link), `/app/outreach`, `/app/royalties*`, `/app/worth`, `/app/label-os`, `/app/settings/email`. `/app/label-os` has a single inbound reference; the public `/label-os` says the product is planned/waitlist, so a signed-in page rendering `loadRoster` for it may expose an unfinished feature (UNVERIFIED which tier).
+- **F-14 (P2)** `/academy/dashboard` and `/learn/[slug]` live in the `(app)` group so they wear the workspace shell but their URL has no `/app` prefix; `/app/*` middleware matcher and robots `PRIVATE_PATHS` (`/app/`) do not cover them (robots does not disallow `/academy/dashboard`, `/learn/`, `/admin`, `/oauth`, `/connect`, `/economy`). `/admin*` has noindex metadata, but `/learn/*`, `/academy/dashboard` do not appear to (UNVERIFIED for `/learn`; dashboard has no robots meta, `academy/dashboard/page.tsx` lines 1-14).
+
+### 5.3 SEO and sitemap
+- **S-1 (P1) Sitemap lists a redirecting URL and duplicate aliases:** `app/sitemap.ts:43` includes `/contracts` (308 to `/split-sheets`), and `/terms`, `/privacy` (canonical = `/legal/*`, `terms/page.tsx:11`, `privacy/page.tsx:11`) plus `/legal/*`. Remove the alias URLs; add `/split-sheets` instead.
+- **S-2 (P1) Sitemap lists a noindex URL:** `EPK_SLUGS.map` adds `/epk/pat-dia` (`sitemap.ts:97-101`) while `app/(epk)/epk/[slug]/page.tsx:25` sets `noindex: true`. Contradictory signal.
+- **S-3 (P1) Indexable pages missing from the sitemap**: `/about`, `/mission`, `/worth`, `/recover`, `/split-sheets`, `/resources`, `/solutions`, `/developers`, `/support`, `/quiz`, `/audit`, `/epks`, `/product`, `/points-and-referrals`, `/free-ai-key`, `/royalty-calculator`, `/venues/[slug]` pages (list `/venues` is present), `/academy/certificate/*` (intentionally skipped). Derived by diffing the static list in `sitemap.ts:19-58` against marketing routes.
+- **S-4 (P2) `lastModified: new Date()` on every entry** (static routes, courses, hubs, topics; `sitemap.ts`, `lib/seo/sitemaps.ts`). Every deploy re-dates the whole site, which teaches crawlers to ignore lastmod. Only blog/press/daily items use real dates.
+- **S-5 (P2) Priority/changefreq are mostly noise** (all static routes at 0.7/weekly, `/login`,`/signup`,`/intake` included). Login and signup should be excluded (thin, duplicate intent).
+- **S-6 (P2) Canonical coverage is uneven.** `pageMetadata()` (`lib/seo/site.ts:76`) gives canonical + OG + Twitter for most pages. Pages with their own bare `metadata` and no canonical/OG: `/free-ai-key`, `/product`, `/royalty-calculator` (title/description only), all of `connect/*`, `economy/*`, `app/*` (app pages are disallowed so fine). `/directory/[id]` sets canonical to itself while noindex (harmless). `/venues` list: dynamic with no static fallback metadata for empty state.
+- **S-7 (P2) Robots**: disallows `/app/`, `/api/`, `/auth/`, `/go/` only (`app/robots.ts:12`). Not disallowed: `/admin`, `/oauth`, `/connect`, `/economy`, `/learn`, `/academy/dashboard`, `/billing`, `/dev-preview` (404 in prod). Noindex metadata exists on some of these. Positive: answer-engine bots explicitly allowed, 5 sitemaps listed (`robots.ts:31-37`). The root `sitemap.ts` already aggregates the four segmented sitemaps, so listing all five in robots is redundant (duplicates fetch, not harmful).
+- **S-8 (P2) Public artist pages and `/artists` are noindex by flag** (`lib/artist-directory-flag.ts`: `false`) and absent from sitemap: consistent and intentional; vanity canonical `/@slug` is a rewrite target (middleware) so crawl path works only when flag flips. The vanity catch-all matcher `"/((?!api/|app/|admin|auth/|_next/|.*\\..*).*)"` runs middleware on every non-asset path (cheap, but every marketing hit executes the function, contradicting the "marketing skips middleware" header comment `middleware.ts:5-12`: it skips only the Supabase refresh).
+- **S-9 (P2) Heavy third-party scripts in `<head>`**: GA gtag on every page `app/layout.tsx:41-50` (afterInteractive) plus PostHog, HubSpot (env-gated), Vercel Analytics; no cookie-consent component found in layout (UNVERIFIED elsewhere). Privacy/legal exposure rather than SEO, flag for the legal part.
+- **S-10 (P2) `public/llms.txt` + `seo/llms.txt.draft` both exist**; the served one hardcodes prices/counts (rule in `lib/seo/site.ts:3-6` forbids restating them). It says "Every Artist Shop skill is free for signed-in members" while `lib/skills/access-rules.ts` still models locked/preview/paid skills and `/pricing` sells All-Access for skills: CONFLICT to resolve (also F-9).
+
+### 5.4 IA and copy conflicts
+- **F-9 (P1) Pricing/free-tier statements disagree across surfaces**: `public/llms.txt` ("full Academy" in All-Access vs "Academy (free courses)" in canonical pages list), `pricing/page.tsx:34` ("Full Academy (N courses) ... included"), `signup` metadata ("48+ playbooks"), `app/(app)/app/settings/keys/page.tsx` ("free plan includes 20 messages a day"). Needs a single canonical product-facts import.
+- **F-15 (P2)** Nine vs ten sections documented (see section 3 note); `docs/redesign/SITEMAP.md` and `architecture.md:20` still describe the 5-door IA v2/v3 and say `/app/profile` is a redirect to the workspace tab.
+
+### 5.5 Mobile and accessibility (from code)
+- Positive: skip-link in root layout (`app/layout.tsx:55`), `<main id="main-content">` in marketing, workspace and shell layouts, `aria-label` on nav landmarks, `aria-current` on active items, `role="alert"/"status"` on async messages (`catalog/import`, `settings/memory`), 390px-safe bottom tab bar with `env(safe-area-inset-bottom)`, drawer has a close button and backdrop button with aria-labels.
+- A-1 (P1) Mobile drawer (`AppShell.tsx:68-79`) has no focus trap, no Escape handler, no `role="dialog"`/`aria-modal`; the palette overlay (`CommandPalette.tsx`) focus handling UNVERIFIED. Keyboard/screen-reader users can tab behind the open drawer.
+- A-2 (P1) Mobile primary nav shows only 4 of 10 sections; Contracts, Profile, Directory, Shop (the main revenue door), Academy and Settings need "More". The sidebar "Run a playbook" CTA is hidden inside the drawer on phones; the top bar "Ask Artie" is `hidden sm:inline-flex` (`AppShell.tsx:~118`), so on phones the chat is only reachable via the Agent tab.
+- A-3 (P2) Several `/app` pages are single-line minified components (`app/(app)/app/catalog/import/page.tsx`, `catalog/links/page.tsx`, `catalog/snapshots/page.tsx`, `onboarding/page.tsx`, `lib/section-navigation.ts`): unreviewable diff noise; spacing/ARIA cannot be audited at a glance. Native `<details>`/`<label>` use is good there.
+- A-4 (P2) 11 raw `<img>` tags (e.g. `components/marketing/CourseCard.tsx:12`, `app/(marketing)/academy/[slug]/VideoHero.tsx:38`) bypass `next/image` (LCP/CLS risk); alt attribute presence UNVERIFIED for all.
+- A-5 (P2) `components/dashboard`, `connect/*`, `economy/*` use `text-slate-400/500` on `bg-slate-950/900` at 11-12px (`economy/orders/confirmed/page.tsx`, `connect/storefront/.../success/page.tsx`): low contrast and tiny text; `alert()` for errors (`storefront/[accountId]/page.tsx:84`).
+- A-6 (P2) `app/(app)/app/page.tsx` uses a fixed `h-[calc(100dvh-7rem)]` and `/app/threads` `h-[calc(100dvh-3.5rem)]`, mismatched against the 3.5rem top bar plus tab strip; on phones with the tab bar hidden (`immersive`) the input could sit under browser chrome (UNVERIFIED visually).
+- A-7 (P2) Root layout sets no explicit `viewport` export (Next default is acceptable); `html lang="en"` present.
+
+## 6. Reconciliation and caveats
+- Page count verified: `find app -name page.tsx` = 139. Tables cover: marketing/content 50+18+13+3 = 84 rows (aliases and dynamic routes merged), app 59, admin 3, connect/economy/dev 8; a few siblings share a row (`/privacy`+`/terms`, three directory hubs, two `crm`, two `threads/projects`, `connect/storefront` pair counted separately). Any page not matching the 139 list exactly is a merging artifact, not an omission (UNVERIFIED line-by-line diff; the scratchpad list was not diffed mechanically).
+- Not executed: no dev server, no curl, no screenshots. Redirect precedence (redirect beats page) is standard Next 14 behavior, not observed.
+- Nothing in the repo was modified except this file.
