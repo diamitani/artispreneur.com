@@ -25,7 +25,7 @@ import { HeroCommandConsole } from "@/components/marketing/HeroCommandConsole";
 import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
 import { SkillIconTile } from "@/components/skills/SkillIcon";
-import { SectionIntro, HeroFan } from "@/components/marketing/home/visuals";
+import { SectionIntro } from "@/components/marketing/home/visuals";
 import EpkExamples from "@/components/marketing/EpkExamples";
 import YouTubeFacade from "@/components/marketing/YouTubeFacade";
 import { pageMetadata } from "@/lib/seo/site";
@@ -142,51 +142,35 @@ export default function MarketingHome() {
         </div>
 
         <div className="relative mx-auto max-w-[1120px] px-4 pb-16 pt-[102px] sm:px-6 sm:pt-[118px] lg:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white/90 backdrop-blur-sm transition-colors hover:bg-white/20"
-            >
-              <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">New</span>
-              Artist development &amp; {skillCount} music business playbooks
-              <ArrowRight className="h-3.5 w-3.5 text-gold" />
-            </Link>
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+            {/* Left: title, description, CTA */}
+            <div className="text-center lg:text-left">
+              <h1 className="font-display text-[2.5rem] font-medium leading-[1.06] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.5rem]">
+                Start, Run and Grow{" "}
+                <em className="font-display italic text-gold">Your Music Business.</em>
+              </h1>
 
-            <h1 className="mt-6 font-display text-[2.75rem] font-medium leading-[1.04] tracking-[-0.02em] text-white sm:text-6xl lg:text-[5rem]">
-              Art means business.{" "}
-              <em className="font-display italic text-gold">Build yours.</em>
-            </h1>
+              <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg lg:mx-0">
+                Art means business. That&apos;s why Artispreneur helps artists become entrepreneurs. We provide independent musicians and labels with a team of AI agents to manage their business under one workspace. Set up your E.I.N., create your press kit and submit music to brands and venues today!
+              </p>
 
-            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
-              Your one-stop shop for artist development. Organize your music, prepare your splits, build your press kit, and plan your next release. Artie helps you turn creative work into a business, one reviewed step at a time.
-            </p>
+              <div className="mt-8 flex justify-center lg:justify-start">
+                <Link
+                  href="/signup"
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-brand px-8 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+                >
+                  Get Started <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
 
-            {/* Brand film: the artist-journey commercial, between the pitch and the buttons */}
-            <div className="mx-auto mt-8 max-w-2xl overflow-hidden rounded-2xl border border-white/20 bg-[#14110b] shadow-ap-xl ring-1 ring-black/40">
+            {/* Right: the Artispreneur film */}
+            <div className="overflow-hidden rounded-2xl border border-white/20 bg-[#14110b] shadow-ap-xl ring-1 ring-black/40">
               <YouTubeFacade videoId="ffrRcZY8GoQ" title="Artispreneur: Art Means Business." />
             </div>
-
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/intake"
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-brand px-7 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-              >
-                Start your artist journey <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/#hero-artie-input"
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-7 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
-              >
-                Chat with Artie now
-              </Link>
-            </div>
           </div>
 
-          <div className="mt-12">
-            <HeroFan />
-          </div>
-
-          <div className="hv-console relative z-10 -mt-4">
+          <div className="hv-console relative z-10 mt-12">
             <HeroCommandConsole skillCount={skillCount} directoryLabel={DIRECTORY_TOTAL_LABEL} />
           </div>
         </div>
