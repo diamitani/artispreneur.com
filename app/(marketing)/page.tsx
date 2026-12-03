@@ -22,6 +22,7 @@ import { getSkills, getSkill } from "@/lib/skills/catalog";
 import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
 import { HeroCommandConsole } from "@/components/marketing/HeroCommandConsole";
 import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
+import YouTubeFacade from "@/components/marketing/YouTubeFacade";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
 import { SkillIconTile } from "@/components/skills/SkillIcon";
 import { SectionIntro, HeroFan } from "@/components/marketing/home/visuals";
@@ -169,7 +170,7 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 1b. Brand film: the artist-journey commercial, directly under the hero */}
+      {/* 1b. Brand film: latest Artispreneur YouTube upload, click-to-load embed */}
       <section className="py-16 sm:py-20" aria-labelledby="brand-film-heading">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
@@ -179,17 +180,10 @@ export default function MarketingHome() {
             body="Late nights, big dreams, one song on repeat. Here is what it looks like when the business side finally keeps up with the music."
           />
           <div className="hv-reveal mx-auto mt-10 max-w-4xl overflow-hidden rounded-[24px] border border-[color:var(--hv-line)] bg-[#14110b] shadow-ap-xl">
-            <video
-              className="aspect-video w-full"
-              controls
-              playsInline
-              preload="none"
-              poster="/videos/artist-journey-poster.jpg"
-              aria-label="Artispreneur artist journey commercial"
-            >
-              <source src="/videos/artist-journey-commercial.mp4" type="video/mp4" />
-              Your browser doesn&rsquo;t support video playback.
-            </video>
+            <YouTubeFacade
+              videoId="ffrRcZY8GoQ"
+              title="Artispreneur: Art Means Business."
+            />
           </div>
         </div>
       </section>
