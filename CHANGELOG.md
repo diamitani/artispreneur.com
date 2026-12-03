@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 - Fix: mobile hamburger menu scrolls, every link reachable
+
+**What changed**
+- The site header's mobile/tablet menu listed 16 links in a panel with no scrolling. On a phone the panel ran past the bottom of the screen and the sticky header never moves, so the last links (Press & MCP, Log in) were unreachable. The panel now caps at the viewport height and scrolls inside itself, so every link in the menu can be reached on any phone.
+- Verified live before the fix with a scripted browser at phone (390px) and tablet (820px) widths: menu opened and navigated, but the panel bottom sat ~94px below a phone's screen edge.
+
+
 ## 2026-12-02 - Fix: unpublishing an artist site now takes it down immediately
 
 **What changed**
