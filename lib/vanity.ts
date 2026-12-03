@@ -30,7 +30,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   // Marketing routes (app/(marketing) children)
   "about", "careers", "epks", "investors", "product", "solutions",
   "academy", "agents", "catalog", "artist", "artist-shop", "artists", "audit", "billing", "blog", "contracts",
-  "daily", "developers", "directory", "first-session", "for-managers",
+  "daily", "developers", "directory", "enterprise", "first-session", "for-managers",
   "free", "free-ai-key", "intake", "label", "label-os", "legal", "login",
   "marketplace", "mission", "oauth", "official", "points-and-referrals",
   "playbuild", "press", "pricing", "privacy", "prompts", "quiz", "recover", "resources", "royalty-check", "royalty-calculator",
