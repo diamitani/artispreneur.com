@@ -1,5 +1,50 @@
 # Changelog
 
+## 2026-12-03 - Video rendering is free again: open render queue replaces the paid key requirement
+
+**What changed**
+- The video tool's "Render MP4" button no longer needs a paid HeyGen key. Video projects now render through an open path: the site stores the project in a private Supabase bucket, a GitHub Actions worker in this repo renders it with the open-source hyperframes CLI (Apache-2.0), and the artist gets a signed download link when it finishes. Renders are asynchronous; the panel polls like before.
+- HeyGen stays the renderer when a HEYGEN_API_KEY is set; the open queue is the default otherwise. Nothing is removed, so going back is one env var.
+- No database migration: job state lives as JSON next to the project and MP4 in the bucket.
+- Verified end to end before shipping: a real 7-second portrait MP4 rendered from the site's own composition builder with no keys, checked frame-by-frame (h264, 1080x1920).
+
+**Why**
+- Pat (Dec 3): use the open-source route for video rendering instead of paid render keys. OpenMontage (AGPL, agent-driven production pipeline) was evaluated and not wired in: the site's videos are HyperFrames compositions, and HyperFrames' own renderer is the matching open-source piece.
+
+
+## 2026-12-03 - Fix: mobile hamburger menu scrolls, every link reachable
+
+**What changed**
+- The site header's mobile/tablet menu listed 16 links in a panel with no scrolling. On a phone the panel ran past the bottom of the screen and the sticky header never moves, so the last links (Press & MCP, Log in) were unreachable. The panel now caps at the viewport height and scrolls inside itself, so every link in the menu can be reached on any phone.
+- Verified live before the fix with a scripted browser at phone (390px) and tablet (820px) widths: menu opened and navigated, but the panel bottom sat ~94px below a phone's screen edge.
+
+
+## 2026-12-02 - Fix: unpublishing an artist site now takes it down immediately
+
+**What changed**
+- After the artist-website launch, unpublishing left the public page serving. The publish-state read inside /sites/<slug> was frozen at whatever the first lookup returned, so the snapshot kept serving long after the flag flipped. The lookup now opts out of fetch caching and the response itself is no-store: publish goes live, unpublish takes it down, right away.
+- Verified live: publish → 200, unpublish → immediate 404, republish → 200, final unpublish → 404.
+
+## 2026-12-02 - Artist Website: publish an EPK as a live one-page site (#298)
+
+**What changed**
+- New **Artist Website** template in the EPK builder: section order stats → about → gallery → music → listen → social → facts, booking-style copy ("Book <name>"), gold accent. It renders from the same questions/profile as every other EPK template.
+- **Publish as live site** button in the EPK dashboard (next to Download HTML). One click puts the generated page live at artispreneur.com/sites/<artist-slug>; the slug comes from the artist name or a custom choice, and the dashboard shows the live link. Unpublish takes it down any time.
+- The live page is a sanitized snapshot of the real generated HTML (no scripts, no inline handlers, web-safe links only) served with a locking CSP. No database change: publish state lives inside the saved EPK package.
+- One slug, one site across all artists; `/sites` is reserved so no artist profile vanity slug can shadow it.
+
+**Why**
+- Pat (Dec 2): Artispreneur should be able to generate a one-page artist website, vibe-coded from the artist's profile, as part of the product. Real, no mock output: the served page is the engine's actual render.
+
+## 2026-12-02 - Fix: migration 053 runs even if earlier Files migrations are missing
+
+**What changed**
+- `053_artist_folders.sql` only adds `folder_id` to tables that exist (`artist_contracts` from 024, `chat_attachments` from 043, `agent_files` from 044) and skips the rest with a notice. The first version failed with `42P01: relation "public.agent_files" does not exist` on a database without 044, and the single-transaction SQL editor rolled the whole script back.
+- Re-running 053 after applying a skipped migration adds the column to it (idempotent). Tested on Postgres 16 in all four combinations (024 only; 024+043; all three, run twice; 024+043 then 044 then 053 again).
+
+**Why**
+- Pat ran 053 in the Supabase SQL editor and hit the error above.
+
 ## 2026-12-02 - Design: chat-first first screen + BYOK quiet line (#289, #292)
 
 **What changed**

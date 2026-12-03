@@ -277,7 +277,7 @@ export function SiteHeader() {
       {menuOpen && (
         <nav
           id="mobile-primary-navigation"
-          className="border-t border-line bg-white px-4 pb-6 pt-3 lg:hidden"
+          className="max-h-[calc(100dvh-58px)] overflow-y-auto overscroll-contain border-t border-line bg-white px-4 pb-6 pt-3 lg:hidden"
           aria-label="Mobile primary"
         >
           <ul className="mx-auto grid max-w-[1120px] divide-y divide-line">

@@ -43,7 +43,7 @@ export function getStripeClient(strict: boolean = false): Stripe | null {
       warnedMissingKey = true;
       console.warn(
         "[stripe-connect] STRIPE_SECRET_KEY is missing. Please set STRIPE_SECRET_KEY in your .env.local file. " +
-        "Connect features (onboarding, products, checkouts) will run in demonstration mode.",
+        "Connect features (onboarding, products, checkouts) are unavailable until it is set.",
       );
     }
     if (strict) {

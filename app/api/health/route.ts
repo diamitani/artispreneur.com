@@ -42,7 +42,11 @@ export async function GET() {
       harness: process.env.ARTISPRENEUR_HARNESS_ENABLED === "true",
       supabase: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY),
       integrations: Boolean(process.env.COMPOSIO_API_KEY),
-      videoRender: Boolean(process.env.HEYGEN_API_KEY || process.env.HYPERFRAMES_API_KEY),
+      videoRender: Boolean(
+        process.env.HEYGEN_API_KEY ||
+        process.env.HYPERFRAMES_API_KEY ||
+        (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) // open render queue
+      ),
       stripe: Boolean(process.env.STRIPE_SECRET_KEY && process.env.STRIPE_WEBHOOK_SECRET),
       stripeMode: stripeMode(),
       stripeLadderPrices: Boolean(process.env.STRIPE_PRICE_ALL_ACCESS_MONTHLY && process.env.STRIPE_PRICE_PRO_MONTHLY),

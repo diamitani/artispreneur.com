@@ -47,9 +47,14 @@ export function isSupabaseConfigured(): boolean {
  * Patrick's access tiers: anonymous -> directory_listings_public,
  * signed-in -> directory_listings.
  */
-export function createServiceClient(): SupabaseClient {
+export function createServiceClient(opts?: { fetchCache?: "no-store" }): SupabaseClient {
   return createClient(supabaseUrl(), serviceRoleKey(), {
     auth: { persistSession: false, autoRefreshToken: false },
+    // Routes whose reads must reflect the immediately preceding write
+    // (publish/unpublish) opt out of any fetch caching layer explicitly.
+    ...(opts?.fetchCache === "no-store"
+      ? { global: { fetch: (input: RequestInfo | URL, init?: RequestInit) => fetch(input, { ...init, cache: "no-store" }) } }
+      : {}),
   });
 }
 

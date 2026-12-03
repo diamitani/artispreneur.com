@@ -48,7 +48,7 @@ test("immediate trial and key setup are reachable from the first-use screens", (
   const guide=readFileSync("app/(marketing)/free-ai-key/page.tsx","utf8");
   assert.ok(!home.includes("TryArtie"));
   assert.match(home, /<HeroCommandConsole /);
-  assert.match(home, /href="\/#hero-artie-input"/);
+  assert.match(readFileSync("components/marketing/HeroCommandConsole.tsx","utf8"), /id="hero-artie-input"/);
   assert.match(chat, /<ArtieQuickStart usage=\{usage\}/);
   assert.match(chat, /Boolean\(conversationId\) && history.status === "loading"/);
   assert.match(keys, /id="add-key"/);

@@ -1,0 +1,316 @@
+{
+ "slice": "05-backend-qa",
+ "date": "2026-12-02",
+ "repo_head": "9d6e51a",
+ "verdict": "BLOCK",
+ "adjudication": "NOT RUN - Jev/PAL bridge/key unavailable; every item is a deterministic candidate",
+ "status": "complete",
+ "counts": {
+  "BLOCK": 2,
+  "WARN": 8,
+  "MINOR": 10
+ },
+ "checks": {
+  "a_secrets": "PASS",
+  "b_throws": "WARN-minor",
+  "c_env": "WARN",
+  "d_unbounded": "WARN",
+  "e_noauth": "WARN",
+  "f_service_role_client": "PASS",
+  "g_rls": "BLOCK-candidate",
+  "h_migrations": "WARN",
+  "i_webhooks": "PASS",
+  "j_dangerous": "WARN-minor"
+ },
+ "build_health": {
+  "npm_ci": "PASS (857 pkgs, lockfile unchanged)",
+  "tsc": "PASS (0 errors)",
+  "lint": "PASS (0 errors, 5 warnings)",
+  "agents_check": "PASS",
+  "tests": "PASS: 29/29 commands exit 0; 869/869 TAP tests pass; not run: playwright e2e, sql ledger tests, evals, cloudflare verify"
+ },
+ "live_smoke": [
+  [
+   "/",
+   200,
+   0.53
+  ],
+  [
+   "/pricing",
+   200,
+   0.72
+  ],
+  [
+   "/api/health",
+   200,
+   0.56
+  ],
+  [
+   "/sitemap.xml",
+   200,
+   0.36
+  ],
+  [
+   "/robots.txt",
+   200,
+   0.26
+  ],
+  [
+   "/directory",
+   200,
+   0.48
+  ],
+  [
+   "/epks",
+   200,
+   0.37
+  ],
+  [
+   "/login",
+   200,
+   0.41
+  ],
+  [
+   "POST /api/billing/portal",
+   401,
+   0.18
+  ],
+  [
+   "/api/catalog",
+   401,
+   0.24
+  ],
+  [
+   "/api/chat/history",
+   401,
+   0.34
+  ],
+  [
+   "/api/vault/contracts",
+   401,
+   0.19
+  ],
+  [
+   "/api/royalties/runs",
+   401,
+   0.19
+  ],
+  [
+   "/api/credits",
+   401,
+   0.18
+  ],
+  [
+   "/api/files",
+   401,
+   0.2
+  ],
+  [
+   "/api/connect/accounts",
+   401,
+   0.18
+  ],
+  [
+   "/api/admin/users",
+   403,
+   0.18
+  ],
+  [
+   "/api/economy/services",
+   200,
+   0.41
+  ],
+  [
+   "/api/rostr/qa",
+   200,
+   0.35
+  ],
+  [
+   "POST /api/rostr/compress",
+   200,
+   0.18
+  ]
+ ],
+ "findings": [
+  {
+   "id": "B1",
+   "severity": "BLOCK",
+   "check": "g",
+   "location": "supabase/migrations/019_stripe_connect.sql:36-39; supabase/migrations/020_artist_services_economy.sql:87-91",
+   "title": "Permissive PUBLIC policies on connect_accounts and service_orders",
+   "detail": "`create policy ... for all using (true) with check (true)` with no `to service_role`, so it applies to the PUBLIC role (anon + authenticated). With Supabase default grants this lets anyone holding the public anon key read and write connect_accounts (Stripe acct_ ids, contact_email, subscription state) and service_orders (buyer/seller ids, briefs, delivery files, amounts). Same pattern migration 004 removed from 001. Not corrected by any later migration (052 does not touch these tables). Candidate: verify against production grants/policies, then replace with `to service_role` (new additive migration; Patrick applies).",
+   "status": "candidate"
+  },
+  {
+   "id": "B2",
+   "severity": "BLOCK",
+   "check": "g",
+   "location": "supabase/migrations/052_lock_down_anon_exposure.sql (header)",
+   "title": "Migration 052 (anon write exposure on production) is documented as UNAPPLIED",
+   "detail": "Header states the Supabase security advisor found anon INSERT/UPDATE/DELETE/TRUNCATE on directory_listings_public and six legacy views, RLS OFF on seed_import_progress and artistepks_stripe_events, and SECURITY DEFINER functions callable by anon. Dated 2026-11-30, 'Production applies this by hand (Patrick)'. Not verifiable from here (no DB access). Candidate blocker until Patrick confirms it was applied.",
+   "status": "candidate"
+  },
+  {
+   "id": "W1",
+   "severity": "WARN",
+   "check": "e",
+   "location": "app/api/rostr/qa/route.ts:12-17; app/api/rostr/compress/route.ts:7-81",
+   "title": "Unauthenticated internal harness endpoints with hardcoded sample data",
+   "detail": "GET/POST /api/rostr/qa runs testingAgent.runFullAudit() and /api/rostr/compress runs a DAG executor, with no auth and no rate limit. compress returns hardcoded sample venues (Greek Theatre, Red Rocks, Bill Graham), a fixed 100.00 split and a fake 'ai-unlimited' plan as if real output, which conflicts with AGENTS.md rule 1 (no mock data). Both return err.message on 500. CONFIRMED LIVE on 2026-12-02: both returned HTTP 200 to an unauthenticated request on www.artispreneur.com. Candidate: require admin or remove from production.",
+   "status": "candidate"
+  },
+  {
+   "id": "W2",
+   "severity": "WARN",
+   "check": "j",
+   "location": "app/api/connect/checkout/route.ts:53-58; app/connect/storefront/[accountId]/page.tsx:79-80",
+   "title": "Mock checkout URL returned when Stripe is not configured",
+   "detail": "When STRIPE_SECRET_KEY is unset the route returns 503 plus `mockCheckoutUrl` (cs_test_mock_<ts>) and the storefront page follows it. A fake success page for a payment that never happened; violates AGENTS.md rules 1 and 2. Also accountId is accepted unauthenticated and not checked against connect_accounts (Stripe will reject non-connected accounts, but an allowlist lookup would be tighter). app/economy/orders/confirmed/page.tsx:9 defaults session_id to 'cs_test_mock_123'.",
+   "status": "candidate"
+  },
+  {
+   "id": "W3",
+   "severity": "WARN",
+   "check": "e",
+   "location": "app/api/paperclip/[...slug]/route.ts:52-58",
+   "title": "Stub API proxy returns status 'mock_placeholder'",
+   "detail": "Authenticated catch-all that echoes path and user id and reports status mock_placeholder. A stub presented as an API (AGENTS.md rule 2). Candidate: remove or label.",
+   "status": "candidate"
+  },
+  {
+   "id": "W4",
+   "severity": "WARN",
+   "check": "d",
+   "location": "app/api/economy/services/route.ts:47-55",
+   "title": "Public, unbounded select('*') on artist_services",
+   "detail": "GET is unauthenticated, uses the service-role client, `select('*')` with no .limit/.range, filterable by seller. Public list endpoint that grows with the marketplace and returns every column. Candidate: explicit columns plus pagination.",
+   "status": "candidate"
+  },
+  {
+   "id": "W5",
+   "severity": "WARN",
+   "check": "c",
+   "location": "lib/secure/crypto.ts:16; lib/email/service.ts; lib/env.ts; app/api/health/route.ts:40",
+   "title": "Env vars read in code but absent from .env.example",
+   "detail": "30 names missing. Most security-relevant: SENSITIVE_DATA_KEY (encrypts stored tax IDs), RESEND_API_KEY, CLOUDFLARE_AGENT_SECRET, DIAGRID_API_KEY, BROWSER_CDP_TOKEN, CLOUDFLARE_BROWSER_API_TOKEN, VERCEL_TOKEN/VERCEL_SANDBOX_TOKEN, SUPABASE_URL, SUPABASE_ANON_KEY. Full list in 'Check c' section.",
+   "status": "candidate"
+  },
+  {
+   "id": "W6",
+   "severity": "WARN",
+   "check": "h",
+   "location": "supabase/migrations/ (14 duplicated prefixes)",
+   "title": "Duplicate migration numbers",
+   "detail": "14 numeric prefixes are shared by two files (009, 014, 019, 020, 021, 022, 023, 025, 026, 027, 030, 037, 044, 052). If applied through the Supabase CLI, version = numeric prefix, so duplicates collide in supabase_migrations.schema_migrations. Order within a prefix is alphabetical only. No gaps 001-053. Candidate: rename to unique, ordered versions or document the manual apply order.",
+   "status": "candidate"
+  },
+  {
+   "id": "W7",
+   "severity": "WARN",
+   "check": "g",
+   "location": "supabase/migrations (66 tables)",
+   "title": "RLS enabled with zero policies on 66 of 110 tables",
+   "detail": "Deny-all for anon/authenticated by design (the app reaches them through the service-role client with route-level owner scoping). Safe only while every access path stays server-side; defense in depth is thin: a single route that forgets .eq('user_id') leaks across users. Lists in 'Check g'.",
+   "status": "candidate"
+  },
+  {
+   "id": "W8",
+   "severity": "WARN",
+   "check": "f",
+   "location": "lib/env.ts; app/api/catalog/import-dsp/route.ts:13; app/api/onboarding/website/route.ts:25",
+   "title": "SUPABASE_SERVICE_ROLE_KEY reused as the HMAC key for signed source-review snapshots",
+   "detail": "signSourceSnapshot(secret=service-role key) signs preview tokens returned to the browser. Not a leak (HMAC output), but couples a root credential to a client-visible signature scheme; rotation of the service-role key invalidates previews and any HMAC oracle weakness touches the key. Candidate: dedicated signing secret.",
+   "status": "candidate"
+  },
+  {
+   "id": "M1",
+   "severity": "MINOR",
+   "check": "a",
+   "location": "paperclip-master/ (7,766 tracked files)",
+   "title": "Vendored third-party tree inflates every scan",
+   "detail": "Source of ~440 secret-pattern false positives (test fixtures and redaction code). No real secrets. Candidate: exclude from CI scanners or move out of the app repo.",
+   "status": "candidate"
+  },
+  {
+   "id": "M2",
+   "severity": "MINOR",
+   "check": "h",
+   "location": "app/api/chat/11-route.ts, app/api/harness/runs/15-route.ts, app/api/settings/ai-key/7-route.ts, app/(app)/app/settings/10-page.tsx, components/settings/{8-ByokCard,9-AiPlansCard}.tsx, lib/ai/{2-user-key,3-provider,4-plans,5-entitlement,6-paid-budget}.ts, lib/rostr/{12-text-worker,13-hub,14-skills}.ts",
+   "title": "14 stale numbered duplicate source files",
+   "detail": "Tracked, never imported, drifted from the live files (e.g. 11-route.ts differs from route.ts by ~1,000 lines). They still go through tsc and lint, and could be mistaken for the real implementation. Candidate: delete.",
+   "status": "candidate"
+  },
+  {
+   "id": "M3",
+   "severity": "MINOR",
+   "check": "b",
+   "location": "app/api/catalog/upload/route.ts:96; upload/sign:87; upload/complete:77; catalog/[id]/assets:97; chat/attachments/route.ts:117",
+   "title": "Route handlers rethrow unknown errors",
+   "detail": "Each catch rethrows non-AudioStorageUnavailableError errors, producing an uncaught 500 with the framework default body instead of a JSON error. Candidate: catch-all JSON 500 after the typed branch.",
+   "status": "candidate"
+  },
+  {
+   "id": "M4",
+   "severity": "MINOR",
+   "check": "b",
+   "location": "app/api/spine/route.ts:49; app/api/catalog/export/route.ts:43; app/api/mcp/route.ts:65,71; app/api/contracts/route.ts:65; app/api/auth/password/route.ts:86,100,114",
+   "title": "Raw error.message returned to clients",
+   "detail": "25 `NextResponse.json({ error: error.message })` sites; for Supabase/Postgres errors (spine:49, catalog/export:43, mcp:65) this can expose table/column/constraint names. Candidate: map to a generic message and log the original.",
+   "status": "candidate"
+  },
+  {
+   "id": "M5",
+   "severity": "MINOR",
+   "check": "d",
+   "location": "app/api/catalog/route.ts:48; catalog/export/route.ts:38; artist-assets/route.ts:44; connect/accounts/route.ts:121; desks/route.ts:22-23; academy/*; settings/smtp/route.ts:27",
+   "title": "Owner-scoped list queries without .limit/.range",
+   "detail": "11 route files; each is filtered by user_id so exposure is limited to the user's own rows, but there is no cap (catalog list, desk_items, desk_conversations). Candidate: add limits/pagination.",
+   "status": "candidate"
+  },
+  {
+   "id": "M6",
+   "severity": "MINOR",
+   "check": "e",
+   "location": "app/api/cron/resend-nudges/route.ts:21-24; app/api/cron/comp-report/route.ts:20-24",
+   "title": "Cron secret compared with !== (not constant time)",
+   "detail": "Bearer/x-cron-secret compared with plain inequality; the revenuecat route uses timingSafeEqual. Candidate: reuse the same helper.",
+   "status": "candidate"
+  },
+  {
+   "id": "M7",
+   "severity": "MINOR",
+   "check": "e",
+   "location": "app/api/track/route.ts:1-130",
+   "title": "Public tracking beacon: no rate limit, read-modify-write with the service-role key",
+   "detail": "Unauthenticated POST does a PATCH of visitors.meta using the raw REST service-role key; no rate limiting and non-atomic counters. /api/events does rate limit. Candidate: add takeToken and an atomic RPC.",
+   "status": "candidate"
+  },
+  {
+   "id": "M8",
+   "severity": "MINOR",
+   "check": "j",
+   "location": "lib/byok.ts:216-227; lib/mcp-client/servers.ts:62-68",
+   "title": "SSRF check is validate-then-fetch (DNS rebinding window)",
+   "detail": "User-supplied BYOK base URLs and MCP server URLs are validated (https only, private/reserved ranges refused after DNS lookup) but fetch() re-resolves at request time; the code comments acknowledge the limitation. Redirects are refused. Outbound catalog webhooks and website intake go through safeRemoteFetch. Candidate: IP-pinned fetch.",
+   "status": "candidate"
+  },
+  {
+   "id": "M9",
+   "severity": "MINOR",
+   "check": "c",
+   "location": "/.env.example:31 and :190",
+   "title": "CRON_SECRET defined twice in .env.example",
+   "detail": "Duplicate key; harmless but confusing.",
+   "status": "candidate"
+  },
+  {
+   "id": "M10",
+   "severity": "MINOR",
+   "check": "j",
+   "location": "next.config.mjs; vercel.json; live response headers",
+   "title": "No Content-Security-Policy header",
+   "detail": "Live `/` returns HSTS, nosniff, X-Frame-Options, Referrer-Policy and Permissions-Policy but no CSP; no CSP is configured in next.config.mjs or vercel.json. Static HTML also carries `access-control-allow-origin: *` (Vercel CDN default for cached pages). Candidate: add a CSP report-only first.",
+   "status": "candidate"
+  }
+ ]
+}

@@ -806,7 +806,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       ...(toolCtx ? { [DIRECTORY_TOOL_NAME]: createDirectorySearchTool(toolCtx) } : {}),
       // Document creation always available: this is how services deliver.
       // In a desk, the document is also saved to the desk Library + Canvas.
-      [DOCUMENT_TOOL_NAME]: createDocumentTool(desk ?? undefined, skillGate ?? undefined),
+      [DOCUMENT_TOOL_NAME]: createDocumentTool(desk ?? undefined, skillGate ?? undefined, { factSource: cleanMessages.filter((m) => m.role === "user").map((m) => m.content).join("\n") }),
       // Print-ready PDF deliverables (real PDF files, rendered in-process).
       [SANDBOX_COMPILER_TOOL_NAME]: createSandboxCompilerTool(fileCtx),
       // Real DOCX / XLSX / PPTX / PDF files with an owner-checked download link.
