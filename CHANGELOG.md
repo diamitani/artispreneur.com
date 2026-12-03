@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-02 - Fix: unpublishing an artist site now takes it down immediately
+
+**What changed**
+- After the artist-website launch, unpublishing left the public page serving. The publish-state read inside /sites/<slug> was frozen at whatever the first lookup returned, so the snapshot kept serving long after the flag flipped. The lookup now opts out of fetch caching and the response itself is no-store: publish goes live, unpublish takes it down, right away.
+- Verified live: publish → 200, unpublish → immediate 404, republish → 200, final unpublish → 404.
+
 ## 2026-12-02 - Artist Website: publish an EPK as a live one-page site (#298)
 
 **What changed**
