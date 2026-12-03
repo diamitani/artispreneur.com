@@ -27,6 +27,7 @@ import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
 import { SkillIconTile } from "@/components/skills/SkillIcon";
 import { SectionIntro, HeroFan } from "@/components/marketing/home/visuals";
 import EpkExamples from "@/components/marketing/EpkExamples";
+import YouTubeFacade from "@/components/marketing/YouTubeFacade";
 import { pageMetadata } from "@/lib/seo/site";
 import "@/components/marketing/home/home.css";
 
@@ -162,17 +163,7 @@ export default function MarketingHome() {
 
             {/* Brand film: the artist-journey commercial, between the pitch and the buttons */}
             <div className="mx-auto mt-8 max-w-2xl overflow-hidden rounded-2xl border border-white/20 bg-[#14110b] shadow-ap-xl ring-1 ring-black/40">
-              <video
-                className="aspect-video w-full"
-                controls
-                playsInline
-                preload="none"
-                poster="/videos/artist-journey-poster.jpg"
-                aria-label="Artispreneur artist journey commercial"
-              >
-                <source src="/videos/artist-journey-commercial.mp4" type="video/mp4" />
-                Your browser doesn&rsquo;t support video playback.
-              </video>
+              <YouTubeFacade videoId="ffrRcZY8GoQ" title="Artispreneur: Art Means Business." />
             </div>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
