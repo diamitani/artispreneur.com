@@ -108,6 +108,13 @@ function guidanceFor(skillName: string | undefined, goal: string): string[] {
 
 // -- Full pipeline --------------------------------------------------------------
 
+/** Step ceiling for every PAL manifest; matches validateAgentManifest. */
+export const MAX_MANIFEST_STEPS = 12;
+function clampSteps(requested: number | undefined): number {
+  if (requested === undefined || !Number.isFinite(requested)) return MAX_MANIFEST_STEPS;
+  return Math.min(MAX_MANIFEST_STEPS, Math.max(1, Math.trunc(requested)));
+}
+
 export function compileManifest(input: CompileInput): Manifest {
   // Stage 1 — extract: verb + target + constraints from the raw goal text.
   const cleaned = stripHedges(input.goal);
@@ -122,7 +129,7 @@ export function compileManifest(input: CompileInput): Manifest {
   // Stage 4 — compile the manifest.
   const manifest: Manifest = {
     version: 1,
-    completionCriteria: ["Produce a checkable result for the stated goal and label unknown facts."],
+    completionCriteria: ["Produce a checkable result for the stated goal and label unknown facts.", HUMAN_REVIEW_CRITERION],
     escalationPolicy: "require-approval",
     deniedTools: ["write_file", "email_send", "publish", "charge"],
     memoryScope: "project",
@@ -137,7 +144,8 @@ export function compileManifest(input: CompileInput): Manifest {
     allowedTools: (input.allowedTools ?? ["read_file", "list_dir"]).filter(
       (name) => name === "read_file" || name === "list_dir"
     ),
-    maxSteps: input.maxSteps ?? 12,
+    // Hard ceiling (AGENTS.md): a caller or model can lower the step budget, never raise it.
+    maxSteps: clampSteps(input.maxSteps),
     model: input.agent.model, // Stage 5 — route: model comes from the agent def.
   };
 
@@ -177,9 +185,14 @@ export function validateManifest(manifest: Manifest): void {
     !Array.isArray(manifest.deniedTools) ||
     !Number.isInteger(manifest.maxSteps) ||
     manifest.maxSteps < 1 ||
-    manifest.maxSteps > 100
+    manifest.maxSteps > MAX_MANIFEST_STEPS
   ) {
     throw new Error("invalid PAL manifest");
+  }
+  // Drafts are drafts until the artist approves them: no manifest may drop
+  // the human-review criterion, so no receipt can read "complete" without it.
+  if (!manifest.completionCriteria.includes(HUMAN_REVIEW_CRITERION)) {
+    throw new Error("PAL manifest missing human review criterion");
   }
   const names = [...manifest.allowedTools, ...manifest.deniedTools];
   if (names.some((name) => typeof name !== "string" || !/^[a-zA-Z0-9_:.-]{1,100}$/.test(name))) {

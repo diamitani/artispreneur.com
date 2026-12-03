@@ -6,6 +6,7 @@ import { getProduct, isFreeSkillProduct } from "@/lib/products";
 import { getSkill } from "@/lib/skills/catalog";
 import { agentForSkill } from "./agents";
 import type { Manifest } from "./types";
+import { HUMAN_REVIEW_CRITERION } from "./pal";
 
 export type SkillKind = "shop" | "internal";
 export type SkillAvailability = "queued_only" | "artifact_missing" | "unsupported";
@@ -97,7 +98,10 @@ export function applySkillContract(manifest: Manifest, contract: RostrSkillContr
   return {
     ...manifest,
     skillName: contract.id,
-    completionCriteria: [...contract.criteria],
+    // The human-review criterion is never optional, whatever the contract lists.
+    completionCriteria: contract.criteria.includes(HUMAN_REVIEW_CRITERION)
+      ? [...contract.criteria]
+      : [...contract.criteria, HUMAN_REVIEW_CRITERION],
     constraints: [...(manifest.constraints ?? []), "No outside send, filing, signing, charge, or generated legal advice without a separate verified user approval"],
   };
 }

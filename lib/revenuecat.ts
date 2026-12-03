@@ -12,10 +12,9 @@
 import { Purchases, CustomerInfo, Offerings, Package } from "@revenuecat/purchases-js";
 
 export const PRO_ENTITLEMENT_ID = "artispreneur_pro";
-export const REVENUECAT_TEST_KEY = "test_DDFnAhxEVopCenHVYomvkXScVMS";
-
-export const REVENUECAT_PUBLIC_KEY =
-  process.env.NEXT_PUBLIC_REVENUECAT_PUBLIC_KEY || REVENUECAT_TEST_KEY;
+// No fallback key: a hard-coded test-store key in production would take real
+// purchases into the sandbox. Unset means RevenueCat is not configured.
+export const REVENUECAT_PUBLIC_KEY = process.env.NEXT_PUBLIC_REVENUECAT_PUBLIC_KEY ?? "";
 
 let isInitializing = false;
 
@@ -41,6 +40,10 @@ export async function initializeRevenueCat(appUserId?: string): Promise<Purchase
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
     return Purchases.getSharedInstance();
+  }
+
+  if (!REVENUECAT_PUBLIC_KEY) {
+    throw new Error("RevenueCat is not configured (NEXT_PUBLIC_REVENUECAT_PUBLIC_KEY is unset).");
   }
 
   isInitializing = true;
