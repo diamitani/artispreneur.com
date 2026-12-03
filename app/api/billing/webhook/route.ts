@@ -19,9 +19,12 @@ import { grantStorageAddonFromCheckout, isStorageAddonMetadata, syncStorageAddon
  * - Missing webhook secret or bad signature -> 400.
  * - Idempotency: insert event.id into stripe_events first; unique-conflict
  *   -> 200 immediately (Stripe retried, already processed).
- * - Handler logic wrapped in try/catch; ALWAYS return 200 for
- *   signature-valid events (even unknown types). Never throw after the
- *   signature check (fail closed).
+ * - Handler logic wrapped in try/catch. Unknown or intentionally skipped
+ *   events return 200. A failed database write (profile tier, purchase
+ *   row, subscription status) releases the stripe_events claim and returns
+ *   500, so Stripe retries instead of the dedupe swallowing the retry. Every
+ *   write in the switch is an idempotent upsert or set-to-value update, so a
+ *   retry is safe.
  *
  * Tables (migrations 007/008): stripe_events(event_id PK, type),
  * purchases(...), profiles(tier, subscription_status, subscription_seats,
@@ -42,6 +45,13 @@ function asStringId(
   if (typeof value === "string") return value;
   if (value && typeof value === "object") return value.id ?? null;
   return null;
+}
+
+/** A database write the event depends on failed; Stripe must retry. */
+class WebhookWriteError extends Error {}
+
+function failWrite(context: string, message: string | undefined): never {
+  throw new WebhookWriteError(`${context}: ${message ?? "unknown error"}`);
 }
 
 export async function POST(req: NextRequest) {
@@ -176,6 +186,7 @@ export async function POST(req: NextRequest) {
   const { error: idemError } = await sb
     .from("stripe_events")
     .insert({ event_id: event.id, type: event.type });
+  const claimed = !idemError;
   if (idemError) {
     if (idemError.code === "23505") {
       console.log(`[billing/webhook] duplicate event ${event.id} — skipping.`);
@@ -215,12 +226,7 @@ export async function POST(req: NextRequest) {
             },
             { onConflict: "stripe_session_id" },
           );
-          if (error) {
-            console.error(
-              `[billing/webhook] purchases upsert failed for session ${session.id}:`,
-              error.message,
-            );
-          }
+          if (error) failWrite(`purchases upsert for session ${session.id}`, error.message);
         } else if (session.mode === "subscription") {
           // Never grant a paid tier on an unpaid checkout session: a
           // subscription-mode session can complete with payment_status
@@ -254,12 +260,7 @@ export async function POST(req: NextRequest) {
               subscription_seats: 1,
             })
             .eq("user_id", userId);
-          if (error) {
-            console.error(
-              `[billing/webhook] profiles update failed for user ${userId}:`,
-              error.message,
-            );
-          }
+          if (error) failWrite(`profiles tier update for checkout ${session.id}`, error.message);
           // Record the subscription's initial checkout in purchases, the
           // same way one-time payments are recorded above and RevenueCat
           // records INITIAL_PURCHASE. Until this was added, a live
@@ -278,12 +279,7 @@ export async function POST(req: NextRequest) {
             },
             { onConflict: "stripe_session_id" },
           );
-          if (purchaseError) {
-            console.error(
-              `[billing/webhook] purchases upsert failed for subscription session ${session.id}:`,
-              purchaseError.message,
-            );
-          }
+          if (purchaseError) failWrite(`purchases upsert for subscription session ${session.id}`, purchaseError.message);
         }
         // --- WS4b: points redemption + referral earning ---
         // Points are consumed only now, when the discounted checkout
@@ -399,12 +395,7 @@ export async function POST(req: NextRequest) {
           .from("profiles")
           .update(update)
           .eq("stripe_subscription_id", sub.id);
-        if (error) {
-          console.error(
-            `[billing/webhook] subscription.updated sync failed for ${sub.id}:`,
-            error.message,
-          );
-        }
+        if (error) failWrite(`subscription sync for ${sub.id}`, error.message);
         break;
       }
 
@@ -418,12 +409,7 @@ export async function POST(req: NextRequest) {
             subscription_seats: 1,
           })
           .eq("stripe_subscription_id", sub.id);
-        if (error) {
-          console.error(
-            `[billing/webhook] subscription.deleted sync failed for ${sub.id}:`,
-            error.message,
-          );
-        }
+        if (error) failWrite(`subscription.deleted sync for ${sub.id}`, error.message);
         break;
       }
 
@@ -454,12 +440,7 @@ export async function POST(req: NextRequest) {
             `[billing/webhook] invoice.payment_failed ${invoice.id} has no subscription/customer reference.`,
           );
         }
-        if (error) {
-          console.error(
-            `[billing/webhook] invoice.payment_failed sync failed for ${invoice.id}:`,
-            error.message,
-          );
-        }
+        if (error) failWrite(`invoice.payment_failed sync for ${invoice.id}`, error.message);
         break;
       }
 
@@ -467,11 +448,23 @@ export async function POST(req: NextRequest) {
         console.log(`[billing/webhook] unhandled event type: ${event.type}`);
     }
   } catch (err) {
-    // Fail closed: signature was valid, so acknowledge — never throw here.
+    // A write the event depends on failed (or Stripe/DB was unreachable).
+    // Release the dedupe claim and answer 500 so Stripe retries; answering
+    // 200 here would record the event as processed and lose the update.
     console.error(
       `[billing/webhook] handler error for event ${event.id} (${event.type}):`,
       err instanceof Error ? err.message : "unknown error",
     );
+    if (claimed) {
+      const { error: releaseError } = await sb.from("stripe_events").delete().eq("event_id", event.id);
+      if (releaseError) {
+        console.error(
+          `[billing/webhook] could not release stripe_events claim for ${event.id}; the retry will be skipped as a duplicate:`,
+          releaseError.message,
+        );
+      }
+    }
+    return NextResponse.json({ error: "webhook_processing_failed" }, { status: 500 });
   }
 
   return NextResponse.json({ received: true });

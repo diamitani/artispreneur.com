@@ -27,6 +27,7 @@ import { SkillIconTile } from "@/components/skills/SkillIcon";
 import { SectionIntro, HeroFan } from "@/components/marketing/home/visuals";
 import { HeroBackdrop } from "@/components/marketing/home/HeroBackdrop";
 import EpkExamples from "@/components/marketing/EpkExamples";
+import YouTubeFacade from "@/components/marketing/YouTubeFacade";
 import { pageMetadata } from "@/lib/seo/site";
 import "@/components/marketing/home/home.css";
 
@@ -164,6 +165,24 @@ export default function MarketingHome() {
           <HeroFan />
           <div className="hv-console relative z-10 -mt-4">
             <HeroCommandConsole skillCount={skillCount} directoryLabel={DIRECTORY_TOTAL_LABEL} />
+          </div>
+        </div>
+      </section>
+
+      {/* 1b. Brand film: latest Artispreneur YouTube upload, click-to-load embed */}
+      <section className="py-16 sm:py-20" aria-labelledby="brand-film-heading">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <SectionIntro
+            chip="Watch the film"
+            title="The artist journey,"
+            accent="start to business."
+            body="Late nights, big dreams, one song on repeat. Here is what it looks like when the business side finally keeps up with the music."
+          />
+          <div className="hv-reveal mx-auto mt-10 max-w-4xl overflow-hidden rounded-[24px] border border-[color:var(--hv-line)] bg-[#14110b] shadow-ap-xl">
+            <YouTubeFacade
+              videoId="ffrRcZY8GoQ"
+              title="Artispreneur: Art Means Business."
+            />
           </div>
         </div>
       </section>

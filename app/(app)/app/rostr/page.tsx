@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MasterRostrDashboard } from "@/components/rostr/MasterRostrDashboard";
+import { isAdmin } from "@/lib/admin";
 
 export const metadata: Metadata = {
   title: "Artist tools · Agent OS",
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function RostrConsolePage({
+export default async function RostrConsolePage({
   searchParams,
 }: {
   searchParams?: { skill?: string; goal?: string };
@@ -19,6 +20,7 @@ export default function RostrConsolePage({
       <MasterRostrDashboard
         initialSkillSlug={searchParams?.skill}
         initialGoal={searchParams?.goal}
+        isAdmin={await isAdmin()}
       />
     </div>
   );

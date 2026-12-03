@@ -1,0 +1,84 @@
+%% Artispreneur architecture as-is, audit date 2026-12-02
+%% Solid = observed live. Dashed = in repo only, off by default, or not verified live.
+flowchart TB
+  subgraph Clients["Clients"]
+    Web["Browser: www.artispreneur.com<br/>139 pages"]
+    GPT["ChatGPT app / plugin"]
+    CLAUDE["Claude plugins / MCP clients"]
+  end
+
+  subgraph Vercel["Vercel: project artispreneur-com (Next.js 14, App Router)"]
+    MW["middleware.ts<br/>session + gating"]
+    Pages["Pages<br/>marketing, app workspace (10 sections),<br/>EPK, admin, connect/economy"]
+    API["200 API routes<br/>chat, harness, catalog, contracts, epk,<br/>royalties, billing, mcp, admin, cron"]
+    Chat["Ask Artie: /api/chat<br/>auth, rate limit, credits, model routing, tools"]
+    Harness["Rostr harness lib/rostr<br/>skill registry, PAL manifest gate,<br/>text worker, checkDraft verification"]
+    Cron["Vercel crons<br/>resend-nudges, comp-report"]
+  end
+
+  subgraph Data["Supabase project: website (us-east-2, Postgres 17)"]
+    DB[("113 tables, RLS on<br/>public 98, artistepks 9, catana 6")]
+    Auth["Supabase Auth"]
+    Store["Storage: uploads, audio, assets"]
+  end
+
+  subgraph CF["Cloudflare"]
+    Worker["Worker artispreneur-agents<br/>58 agents, 337 skills, healthz OK"]
+    DO["Durable Object ArtispreneurAgent"]
+  end
+
+  subgraph Models["Models"]
+    GW["Vercel AI Gateway"]
+    Free["Free pool (OpenRouter free models)"]
+    BYOK["BYOK user keys<br/>AES-256-GCM"]
+  end
+
+  subgraph Money["Billing"]
+    Stripe["Stripe: tiers, credits, EPK, Connect"]
+    RC["RevenueCat"]
+  end
+
+  subgraph Obs["Observability and comms"]
+    LF["Langfuse"]
+    SE["Sentry"]
+    PH["PostHog"]
+    RS["Resend email"]
+    HS["HubSpot"]
+  end
+
+  Web --> MW --> Pages
+  Pages --> API
+  GPT --> API
+  CLAUDE --> API
+  API --> Chat
+  API --> Harness
+  Chat --> GW
+  Chat --> Free
+  Chat --> BYOK
+  Harness --> GW
+  API --> DB
+  API --> Auth
+  API --> Store
+  Cron --> API
+  Stripe -->|webhook, signature verified| API
+  RC -->|webhook| API
+  API --> Stripe
+  API --> LF
+  API --> SE
+  Web --> PH
+  API --> RS
+  API --> HS
+  Harness -.->|CF_AGENTS_WORKER_ENABLED, off by default| Worker
+  Worker --> DO
+  Worker --> GW
+
+  Repo[("GitHub diamitani/artispreneur.com<br/>main")] -->|git deploy| Vercel
+  Mig["supabase/migrations 001-053<br/>partly unapplied in production"] -.->|applied manually by Patrick| DB
+  Repo -.-> Mig
+  CFSrc["cloudflare/ source + wrangler.jsonc"] -.->|wrangler deploy, manual| Worker
+
+  style Mig stroke-dasharray: 5 5
+  style CFSrc stroke-dasharray: 5 5
+  style DO stroke-dasharray: 5 5
+  style RC stroke-dasharray: 5 5
+  style HS stroke-dasharray: 5 5

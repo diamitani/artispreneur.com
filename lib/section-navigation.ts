@@ -16,10 +16,13 @@ export function navigationSection(path:string,tab:string|null):SectionId|null {
  }
  return sectionForPath(path);
 }
+
 export function activeNavigationHref(links:IaLink[],path:string,tab:string|null):string|null {
  const matching=links.filter(l=>{const [p,q]=l.href.split('?');if(q)return path===p&&new URLSearchParams(q).get('tab')===tab;return path===p||(p!=='/app'&&path.startsWith(p+'/'));});
  return matching.sort((a,b)=>b.href.length-a.href.length)[0]?.href??null;
 }
-export function sectionLinks(id:SectionId|null):IaLink[]{return IA_SECTIONS.find(s=>s.id===id)?.links??[];}
+export function sectionLinks(id: SectionId | null): IaLink[] {
+  return IA_SECTIONS.find((s) => s.id === id)?.links ?? [];
+}
 
 export const SETTINGS_LINKS:IaLink[]=[{href:"/app/settings",label:"Account & preferences",description:"Your account settings"},{href:"/app/settings/keys",label:"AI keys",description:"Manage your own AI keys"},{href:"/app/settings/memory",label:"Artist memory",description:"Review facts Artie remembers"},{href:"/app/connections",label:"Add your tools",description:"Apps and MCP servers your team can use"}];
