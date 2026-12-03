@@ -47,11 +47,20 @@ export type EpkTemplateType =
   | "general"
   | "booking"
   | "media"
-  | "brand";
+  | "brand"
+  | "website";
 
 /** "kit" = ONE file with the general, booking, media and brand views (see lib/epk/epk-kit.ts). */
-export const EPK_TEMPLATES: EpkTemplateType[] = ["kit", "one_sheeter", "general", "booking", "media", "brand"];
+export const EPK_TEMPLATES: EpkTemplateType[] = ["kit", "one_sheeter", "general", "booking", "media", "brand", "website"];
 export const EPK_GENERATION_VERSION = 3;
+
+export interface EpkWebsitePublish {
+  published: boolean;
+  slug: string;
+  /** Script-free snapshot of htmlOutput taken at publish time; this is what /sites serves. */
+  publishedHtml: string;
+  publishedAt: string;
+}
 
 export interface EpkRelease {
   title: string;
@@ -312,6 +321,8 @@ export interface EpkCompiledPackage {
   fileNames?: Record<string, string>;
   createdAt: string;
   deployedSlug?: string;
+  /** Set by /api/epk/publish: the live one-page site at /sites/<slug>. */
+  website?: EpkWebsitePublish;
   /** EPK spec v1.0: Sound Summary™ (Stage 3), gates G1–G7, and Patrick's EPK Agent workflow status. */
   soundSummary?: SoundSummary;
   specGates?: GateResult[];
@@ -982,6 +993,7 @@ const TEMPLATE_ACCENT: Record<EpkTemplateType, string> = {
   media: "#F59E0B",       // editorial amber
   brand: "#C084FC",       // partnership violet
   one_sheeter: "#FB7185", // one-sheet rose
+  website: "#F5C100",     // artispreneur gold
 };
 
 function relativeLuminance(hex: string): number {
@@ -1233,6 +1245,7 @@ const TEMPLATE_ORDER: Record<EpkTemplateType, SectionId[]> = {
   media: ["stats", "about", "gallery", "bios", "press", "music", "shows", "listen"],
   brand: ["stats", "about", "gallery", "fit", "social", "music", "press", "listen", "facts"],
   one_sheeter: ["stats", "about", "music", "listen"],
+  website: ["stats", "about", "gallery", "music", "listen", "social", "facts"],
 };
 
 const TEMPLATE_LABEL: Record<EpkTemplateType, string> = {
@@ -1242,6 +1255,7 @@ const TEMPLATE_LABEL: Record<EpkTemplateType, string> = {
   media: "Press Kit",
   brand: "Partnership Kit",
   one_sheeter: "One-Sheet",
+  website: "Artist Website",
 };
 
 /** Audience-specific wording for the hero button, nav and closing band. */
@@ -1255,6 +1269,11 @@ const AUDIENCE_COPY: Partial<Record<EpkTemplateType, { nav: string; kicker: stri
     nav: "Partner", kicker: "Partnerships & contact",
     hero: () => "Start a partnership", title: (name) => `Partner with ${name}`,
     text: () => "For sponsorships, sync and brand partnerships, email with the brand, campaign and timeline.",
+  },
+  website: {
+    nav: "Booking", kicker: "Booking & collaborations",
+    hero: (name) => `Book ${name}`, title: (name) => `Work with ${name}`,
+    text: () => "For bookings, features and collaborations, email with your date, venue and budget.",
   },
 };
 
