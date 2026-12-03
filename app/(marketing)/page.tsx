@@ -22,7 +22,6 @@ import { getSkills, getSkill } from "@/lib/skills/catalog";
 import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
 import { HeroCommandConsole } from "@/components/marketing/HeroCommandConsole";
 import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
-import YouTubeFacade from "@/components/marketing/YouTubeFacade";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
 import { SkillIconTile } from "@/components/skills/SkillIcon";
 import { SectionIntro, HeroFan } from "@/components/marketing/home/visuals";
