@@ -33,7 +33,10 @@ export interface RenderJob {
 
 function config(): { url: string; key: string } | null {
   const url = (process.env.SUPABASE_URL ?? "").replace(/\/+$/, "");
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+  // The Storage API rejects the v2 service JWT some projects carry in
+  // SUPABASE_SERVICE_ROLE_KEY, so an sb_secret_-style key can be set
+  // specifically for storage; falls back to the service role key.
+  const key = process.env.SUPABASE_STORAGE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
   return url && key ? { url, key } : null;
 }
 
