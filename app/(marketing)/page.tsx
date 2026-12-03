@@ -17,9 +17,10 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS, PRO_PRICE_CENTS } from "@/lib/products";
 import { formatPrice } from "@/components/billing/format";
-import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
-import { getSkills, getSkill } from "@/lib/skills/catalog";
+import { DIRECTORY_CATEGORY_CARDS, DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
+import { getSkills, getSkill, type SkillIcon } from "@/lib/skills/catalog";
 import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
+import { getCourses } from "@/lib/content";
 import { HeroCommandConsole } from "@/components/marketing/HeroCommandConsole";
 import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
@@ -72,32 +73,73 @@ export default function MarketingHome() {
     deliverableCount: s.deliverables.length,
   }));
 
-  const coreProducts = [
+  const benefits: Array<{
+    name: string;
+    pitch: string;
+    includes: string[];
+    href: string;
+    cta: string;
+    icon: SkillIcon;
+    category: string;
+    price: string;
+  }> = [
     {
-      name: "Start your business",
-      pitch: "Make it official — tax ID, entity, banking, your songs registered.",
-      includes: ["EIN registration ($0 federal)", "LLC and business bank steps", "PRO registration (ASCAP, BMI, SESAC)"],
-      href: "/services/get-ein",
-      cta: "Start your business",
-      skill: getSkill("get-ein")!,
+      name: "Start your label",
+      pitch: "Set your label up right — entity, splits and a roster plan from day one.",
+      includes: ["Label setup playbook", "Split sheets for every release", "Roster seats planned — join the list"],
+      href: "/label",
+      cta: "Start your label",
+      icon: "vinyl",
+      category: "business",
+      price: "Planned",
     },
     {
-      name: "Run your business",
-      pitch: "Look like the pro you are — press kit, brand, bios.",
-      includes: ["An EPK built for the person reading it", "Brand logo and guidelines", "Bios in every length"],
-      href: "/services/create-an-epk",
-      cta: "Build your brand",
-      skill: getSkill("create-an-epk")!,
+      name: "Manage publishing",
+      pitch: "Register with a PRO, claim every song, collect what you're owed.",
+      includes: ["PRO registration (ASCAP, BMI, SESAC)", "Register and claim your tracks", "Splits validated before you file"],
+      href: "/services/register-with-pro",
+      cta: "Manage publishing",
+      icon: getSkill("register-with-pro")!.icon,
+      category: getSkill("register-with-pro")!.category,
+      price: getSkill("register-with-pro")!.price,
     },
     {
-      name: "Grow your business",
-      pitch: "Get heard — playlists, venues and press, tracked in one place.",
+      name: "Outreach",
+      pitch: "Playlists, venues and press — pitched per contact, tracked in one place.",
       includes: ["Real curators from the live directory", "Pitches written per curator", "Follow-ups and submissions tracked"],
       href: "/services/add-music-to-collaborative-playlist",
       cta: "Grow your audience",
-      skill: getSkill("add-music-to-collaborative-playlist")!,
+      icon: getSkill("add-music-to-collaborative-playlist")!.icon,
+      category: getSkill("add-music-to-collaborative-playlist")!.category,
+      price: getSkill("add-music-to-collaborative-playlist")!.price,
+    },
+    {
+      name: "EPK",
+      pitch: "A press kit built for the person reading it, saved to your Vault.",
+      includes: ["An EPK built for the person reading it", "Brand logo and guidelines", "Bios in every length"],
+      href: "/services/create-an-epk",
+      cta: "Build your EPK",
+      icon: getSkill("create-an-epk")!.icon,
+      category: getSkill("create-an-epk")!.category,
+      price: getSkill("create-an-epk")!.price,
     },
   ];
+
+  const features = [
+    { icon: IdentificationCard, name: "CRM", body: "Every fan, curator, venue and collaborator in one address book — with the last conversation attached." },
+    { icon: FileText, name: "Contracts", body: "Split sheets, producer agreements and booking contracts, generated and tracked to signature." },
+    { icon: Disc, name: "CMS", body: "Your songs, releases, EPK and press assets in one catalog Artie keeps current." },
+    { icon: Sparkle, name: "Capabilities", body: `${skillCount} music business playbooks plus Artie's live tools — Gmail, Drive, calendar and the directory, behind your approval.` },
+  ];
+
+  const productCards = [
+    { icon: Compass, name: "Platform", body: "Your workspace on the web: Vault, playbooks, approvals and your artist record — the home base.", href: "/product" },
+    { icon: Radio, name: "MCP", body: "Artispreneur inside ChatGPT and Claude. Connect once and run your playbooks from the AI you already use — free.", href: "/press" },
+    { icon: Robot, name: "Agent", body: "Artie and the specialist team do the work with you — drafting, filing and following up, never sending without your OK.", href: "/product" },
+  ];
+
+  const academyCourses = getCourses().slice(0, 6);
+  const academyCount = getCourses().length;
 
   const faqs = [
     {
@@ -195,25 +237,25 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 3. Three benefits: Start / Run / Grow */}
+      {/* 2. Benefits: Start Label / Manage Publishing / Outreach / EPK */}
       <section id="pricing" className="scroll-mt-24 py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
-            chip="Start here"
-            title="Start. Run."
-            accent="Grow."
+            chip="Benefits"
+            title="Your business,"
+            accent="handled."
             body="Every artist business in three moves: make it official, look the part, get heard. Each one is a real deliverable Artie builds with you and saves to your Vault — free to run as a member."
           />
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {coreProducts.map((p) => (
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            {benefits.map((p) => (
               <Link
                 key={p.name}
                 href={p.href}
                 className="hv-reveal group flex flex-col rounded-[24px] border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] p-7 transition-transform hover:-translate-y-1 hover:shadow-ap-xl"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <SkillIconTile icon={p.skill.icon} category={p.skill.category} />
-                  <span className="rounded-full bg-muted px-2.5 py-1 text-sm font-bold tabular-nums text-ink">{p.skill.price}</span>
+                  <SkillIconTile icon={p.icon} category={p.category} />
+                  <span className="rounded-full bg-muted px-2.5 py-1 text-sm font-bold tabular-nums text-ink">{p.price}</span>
                 </div>
                 <h3 className="mt-5 font-display text-2xl text-[color:var(--hv-ink)]">{p.name}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-[color:var(--hv-ink-soft)]">{p.pitch}</p>
@@ -238,20 +280,62 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 3b. Example EPKs */}
+
+
+      {/* 3. Features: CRM / Contracts / CMS / Capabilities */}
       <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
-            chip="Examples"
-            title="Real artists."
-            accent="Real press kits."
-            body="Meriwether, Luh Kel and Pat Dia. Photo galleries, discography with release dates, social stats and booking contact. Tap any card to read the full EPK."
+            chip="Features"
+            title="Everything tracked."
+            accent="Nothing lost."
+            body="The working parts of your business live in one place — your contacts, your contracts, your catalog, and what Artie can do with them."
           />
-          <EpkExamples />
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {features.map((f) => (
+              <div key={f.name} className="hv-reveal rounded-[24px] border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] p-7">
+                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[color:var(--hv-cream-2)] text-brand">
+                  <f.icon className="h-5 w-5" weight="duotone" />
+                </span>
+                <h3 className="mt-5 font-display text-xl text-[color:var(--hv-ink)]">{f.name}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[color:var(--hv-ink-soft)]">{f.body}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 4. Skills marketplace */}
+      {/* 4. Product: Platform / MCP / Agent */}
+      <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <SectionIntro
+            chip="Product"
+            title="Three ways in."
+            accent="One team behind them."
+            body="The platform is home base. MCP brings Artispreneur into the AI you already use. And Artie is the agent who does the work with you."
+          />
+          <div className="mt-14 grid gap-5 md:grid-cols-3">
+            {productCards.map((c) => (
+              <Link
+                key={c.name}
+                href={c.href}
+                className="hv-reveal group flex flex-col rounded-[24px] border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] p-7 transition-transform hover:-translate-y-1 hover:shadow-ap-xl"
+              >
+                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[color:var(--hv-cream-2)] text-brand">
+                  <c.icon className="h-5 w-5" weight="duotone" />
+                </span>
+                <h3 className="mt-5 font-display text-2xl text-[color:var(--hv-ink)]">{c.name}</h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-[color:var(--hv-ink-soft)]">{c.body}</p>
+                <span className="mt-6 inline-flex items-center gap-2 border-t border-[color:var(--hv-line)] pt-4 text-xs font-bold text-brand">
+                  Learn more <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Marketplace */}
       <section id="marketplace" className="scroll-mt-24 border-t border-[color:var(--hv-line)] bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionIntro
@@ -273,7 +357,88 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 5. Simple signup + conversational onboarding */}
+      {/* 6. Directory: the live industry rolodex */}
+      <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <SectionIntro
+            chip="Directory"
+            title={DIRECTORY_TOTAL_LABEL + " real contacts."}
+            accent="Zero guesswork."
+            body="Radio, venues, playlists, blogs, newspapers and podcasts — live listings with submission details, free for signed-in artists."
+          />
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {DIRECTORY_CATEGORY_CARDS.map((c) => (
+              <Link
+                key={c.label}
+                href={c.href}
+                className="hv-reveal group flex items-center justify-between gap-4 rounded-[24px] border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] p-6 transition-transform hover:-translate-y-1 hover:shadow-ap-xl"
+              >
+                <div>
+                  <h3 className="font-display text-xl text-[color:var(--hv-ink)]">{c.label}</h3>
+                  <p className="mt-1 text-sm text-[color:var(--hv-ink-soft)]">{c.blurb}</p>
+                </div>
+                <span className={`shrink-0 font-mono text-sm font-bold tabular-nums ${c.accent ?? "text-brand"}`}>
+                  {c.count.toLocaleString("en-US")}
+                </span>
+              </Link>
+            ))}
+          </div>
+          <p className="mt-8 text-center text-sm text-[color:var(--hv-ink-soft)]">
+            <Link href="/directory" className="font-semibold text-brand hover:underline">
+              Browse the full directory
+            </Link>{" "}
+            — free for signed-in artists.
+          </p>
+        </div>
+      </section>
+
+      {/* 7. Academy: real courses */}
+      <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <SectionIntro
+            chip="Academy"
+            title="Learn the business."
+            accent="Course by course."
+            body={academyCount + " courses built from real artist questions — branding, taxes, distribution, publishing and more."}
+          />
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {academyCourses.map((c) => (
+              <Link
+                key={c.slug}
+                href={`/academy/${c.slug}`}
+                className="hv-reveal group flex flex-col rounded-[24px] border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] p-7 transition-transform hover:-translate-y-1 hover:shadow-ap-xl"
+              >
+                <span className="text-xs font-bold uppercase tracking-[0.14em] text-brand">{c.category}</span>
+                <h3 className="mt-3 font-display text-xl leading-snug text-[color:var(--hv-ink)]">{c.title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-[color:var(--hv-ink-soft)] line-clamp-3">{c.excerpt}</p>
+                <span className="mt-6 inline-flex items-center gap-2 border-t border-[color:var(--hv-line)] pt-4 text-xs font-bold text-brand">
+                  {c.module_count} modules <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+          <p className="mt-8 text-center text-sm text-[color:var(--hv-ink-soft)]">
+            <Link href="/academy" className="font-semibold text-brand hover:underline">
+              Browse all {academyCount} courses
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      {/* 8. Example EPKs */}
+      <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <SectionIntro
+            chip="Examples"
+            title="Real artists."
+            accent="Real press kits."
+            body="Meriwether, Luh Kel and Pat Dia. Photo galleries, discography with release dates, social stats and booking contact. Tap any card to read the full EPK."
+          />
+          <EpkExamples />
+        </div>
+      </section>
+
+      {/* 9. Simple signup + conversational onboarding */}
       <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-10 lg:grid-cols-2">
@@ -341,7 +506,7 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 6. FAQ */}
+      {/* 10. FAQ */}
       <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
         <div className="mx-auto grid max-w-[1120px] gap-10 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
           <div>
@@ -373,10 +538,10 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 7. Closing CTA */}
+      {/* 11. Agent: sign up now */}
       <section className="px-2 sm:px-4">
         <div className="hv-glow relative mx-auto max-w-[1120px] overflow-hidden rounded-[32px] px-6 py-20 text-center sm:py-24">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">We help artists become entrepreneurs</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Artie is your agent</p>
           <h2 className="mx-auto mt-4 max-w-3xl font-display text-4xl leading-[1.08] text-white sm:text-6xl">
             Every artist is an entrepreneur. <em className="italic">Grow into yours.</em>
           </h2>
@@ -388,7 +553,7 @@ export default function MarketingHome() {
               href="/intake"
               className="inline-flex h-12 items-center gap-2 rounded-full bg-brand px-7 text-sm font-semibold text-white transition-colors hover:bg-brand-deep"
             >
-              Start free <ArrowRight className="h-4 w-4" />
+              Sign up now <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/services"
