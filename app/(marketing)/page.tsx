@@ -130,9 +130,9 @@ export default function MarketingHome() {
       <section className="relative flex min-h-[100svh] items-center overflow-hidden bg-black">
         <HeroBackdrop />
 
-        <div className="relative z-10 mx-auto w-full max-w-[1120px] px-5 pb-24 pt-[110px] sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto w-full max-w-[1120px] px-5 pb-24 pt-[110px] sm:px-6 lg:px-8 [@media(max-height:500px)]:pb-16 [@media(max-height:500px)]:pt-[76px]">
           <div className="mx-auto max-w-3xl text-center">
-            <h1 className="font-display text-[3rem] font-medium leading-[1.02] tracking-[-0.02em] text-white drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)] sm:text-7xl lg:text-[6rem]">
+            <h1 className="font-display text-[3rem] font-medium leading-[1.02] tracking-[-0.02em] text-white drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)] sm:text-7xl lg:text-[6rem] [@media(max-height:500px)]:text-5xl">
               Art Means <em className="font-display italic text-gold">Business.</em>
             </h1>
 
