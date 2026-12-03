@@ -27,6 +27,7 @@ import { SkillIconTile } from "@/components/skills/SkillIcon";
 import { SectionIntro, HeroFan } from "@/components/marketing/home/visuals";
 import { HeroBackdrop } from "@/components/marketing/home/HeroBackdrop";
 import EpkExamples from "@/components/marketing/EpkExamples";
+import YouTubeFacade from "@/components/marketing/YouTubeFacade";
 import { pageMetadata } from "@/lib/seo/site";
 import "@/components/marketing/home/home.css";
 
