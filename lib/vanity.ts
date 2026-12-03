@@ -28,7 +28,7 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "api", "app", "auth", "admin", "connect", "dev-preview", "economy", "go", "mcp", "ref",
   "epk", "fonts", "_next", "static", "public", "seo", "settings", "news", "learn",
   // Marketing routes (app/(marketing) children)
-  "about", "epks", "product", "solutions",
+  "about", "careers", "epks", "investors", "product", "solutions",
   "academy", "agents", "catalog", "artist", "artist-shop", "artists", "audit", "billing", "blog", "contracts",
   "daily", "developers", "directory", "first-session", "for-managers",
   "free", "free-ai-key", "intake", "label", "label-os", "legal", "login",

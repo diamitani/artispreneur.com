@@ -40,6 +40,8 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
     heading: "Company & Legal",
     links: [
       { label: "About Artispreneur", href: "/about" },
+      { label: "Careers", href: "/careers" },
+      { label: "Investors", href: "/investors" },
       { label: "Press & MCP", href: "/press" },
       { label: "Security & trust", href: "/about#security" },
       { label: "Terms", href: "/legal/terms" },
