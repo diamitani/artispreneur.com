@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SpeakerHigh, SpeakerSlash } from "@phosphor-icons/react";
+import { YOUTUBE_PLAY_EVENT } from "@/components/marketing/YouTubeFacade";
 
 /**
  * Homepage hero background: a looping turntable video plus "Sunshine" by
@@ -129,6 +130,16 @@ export function HeroBackdrop() {
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [soundOn]);
+
+  // When a visitor starts the film, fade the song out (without saving "off",
+  // so it still greets them as usual next visit).
+  useEffect(() => {
+    const onVideoPlay = () => {
+      if (soundOn) stopSound();
+    };
+    window.addEventListener(YOUTUBE_PLAY_EVENT, onVideoPlay);
+    return () => window.removeEventListener(YOUTUBE_PLAY_EVENT, onVideoPlay);
+  }, [soundOn, stopSound]);
 
   const toggleSound = () => {
     if (soundOn) {
