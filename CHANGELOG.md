@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-04 - Fix: brand logo briefs no longer save invented prices or license grants
+
+**What changed**
+- The brand-logo brief check now rejects a draft that states dollar amounts (for example freelance rates) or grants a license ("royalty-free", "no fees"). The agent has to rewrite it to say costs and licensing must be confirmed at the source, then it saves.
+
+**Why**
+- Production rerun of QA ledger row 2 (Dec 4): the saved CIRCUIT brief claimed the assets were royalty-free and quoted $150-$500 designer rates, none of which the product can verify.
+
 ## 2026-12-04 - Fix: free chats no longer start on the tiny 1.7B model
 
 **What changed**
