@@ -7,7 +7,7 @@ import { restrictedGemini, RESTRICTED_GEMINI_SYSTEM } from "@/lib/ai/byok-consen
 import { createArtistMemoryTools } from "./memory-tools";
 import { loadArtistMemory, formatArtistMemory } from "@/lib/agent/artist-memory";
 import { createResearchTools } from "./research-tools";
-import { finalAnswerStep, completedSingleDocumentSkill, pendingSingleDocumentSkill } from "@/lib/agent/final-step";
+import { finalAnswerStep, completedSingleDocumentSkill, pendingSingleDocumentSkill, firstContactSingleDocumentSkill } from "@/lib/agent/final-step";
 import { buildUserMcpTools, userMcpToolsEnabled } from "@/lib/mcp-client/tools";
 import { createRoyaltiesPlanTool, ROYALTIES_PLAN_TOOL_NAME } from "./royalties-tool";
 import { randomUUID } from "node:crypto";
@@ -971,13 +971,15 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
             : {toolChoice:"none" as const,system:"Reply in two sentences using the actual save result. State if a save failed. Explain that sparse facts produce shorter factual drafts, not padded biographies. Do not repeat the document."}
           : isFreeTier && completedSingleDocumentSkill(steps)
           ? {toolChoice:"none" as const,system:`${system}
-The requested single-document skill has a real saved item receipt. Reply briefly using that result. State actual limitations; do not claim facts or actions the saved output does not support. Do not repeat the document.`}
+The requested single-document skill has a real saved item receipt. Reply in at most four short sentences using only what the saved document contains. Say it is saved as a draft in the artist's Manager items. Do not state any price, dollar amount, fee, license term or font license, and do not name any trademark search service or website; say licensing, cost and trademark clearance still need to be checked by the artist at the official source. Do not mention a tool, brand or service the document does not name. Do not claim facts or actions the saved output does not support. Do not repeat the document.`}
           : finalAnswerStep(stepNumber, runLimits.maxSteps)
           ? { toolChoice: "none" as const, system: `${system}\nThis is the final step. Answer the artist using the tool results already available. State any missing results honestly. Do not claim an action succeeded without a successful tool result.` }
           // A selected single-document skill must reach its create_document call;
           // free models can otherwise stop after use_skill with no visible output.
           : isFreeTier && pendingSingleDocumentSkill(steps, modelTurns.messages.some((m) => m.role === "assistant"))
           ? { toolChoice: { type: "tool" as const, toolName: DOCUMENT_TOOL_NAME }, system: `${system}\nThe artist has answered your questions. Call create_document now with the complete, compact, text-only draft for the selected skill. Preserve supplied facts exactly; mark missing facts unknown and optional choices proposed. Never write the document out as chat text.` }
+          : isFreeTier && firstContactSingleDocumentSkill(steps, modelTurns.messages.some((m) => m.role === "assistant"))
+          ? { toolChoice: "none" as const, system: `${system}\nThe playbook is loaded. Reply in plain text now. Ask the artist up to three short questions for the facts the playbook needs that they have not given yet. If they already gave enough, say in one sentence what you will draft and ask for the single most useful missing detail. Do not write the document yet.` }
           : {},
         onLanguageModelCallEnd: ({ providerMetadata }) => {
           modelCalls++;
