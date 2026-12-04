@@ -424,7 +424,7 @@ export const SubAgentToolUI = makeAssistantToolUI<{ name?: string; mission?: str
 /* Read/creation receipts come from tool results, never from model prose. */
 interface ResearchResult {
   ok?: boolean; created?: boolean; error?: string; note?: string;
-  results?: unknown[]; text?: string | null; name?: string; format?: string; download_url?: string;
+  results?: unknown[]; text?: string | null; name?: string; format?: string; download_url?: string; provider_label?: string;
 }
 function researchReceipt(toolName: string, label: string) {
   return makeAssistantToolUI<Record<string, unknown>, ResearchResult>({
@@ -433,7 +433,7 @@ function researchReceipt(toolName: string, label: string) {
       const running = status?.type === "running" || !result;
       const failed = result?.ok === false || result?.created === false || Boolean(result?.error);
       const link = result?.created && /^\/api\/artifacts\/[a-f0-9-]+$/i.test(result.download_url ?? "") ? result.download_url : null;
-      const detail = running ? "Working..." : failed ? result?.error ?? result?.note ?? "Not completed" : result?.results ? `${result.results.length} search results` : result?.created ? `${result.format?.toUpperCase()} review draft saved` : result?.text ? "Source text read" : "No readable text returned";
+      const detail = running ? "Working..." : failed ? result?.error ?? result?.note ?? "Not completed" : result?.results ? `${result.results.length} search results${result.provider_label ? ` via ${result.provider_label}` : ""}` : result?.created ? `${result.format?.toUpperCase()} review draft saved` : result?.text ? "Source text read" : "No readable text returned";
       return <div className="my-3 w-full max-w-lg rounded-ap border border-line bg-card p-4 text-sm shadow-ap">
         <div className="flex items-center gap-2 font-semibold text-ink">{running ? <SpinnerGap className="size-4 animate-spin" /> : <FileText className="size-4" />} {label}</div>
         <p className="mt-1 text-xs text-ink-soft">{detail}</p>

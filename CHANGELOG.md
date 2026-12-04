@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-04 - Agent web search: free multi-engine chain replaces the single Bing call
+
+**What changed**
+- The agent's `web_search` tool used to call one engine (Bing's RSS feed). It returned off-topic pages (a search for "BMI songwriter registration" came back as body-mass-index pages), the relevance check then threw them all away, and the agent reported search as broken. Bing's feed terms also limit it to personal, non-commercial use, so it is gone.
+- Search now tries engines in order and stops at the first that returns relevant results: Brave Search API (optional free key), Tavily (optional free key), DuckDuckGo (no key), Wikipedia (no key, encyclopedic topics only).
+- An engine that blocks or challenges us is skipped, never bypassed (honest User-Agent, no browser spoofing). If every engine fails, the tool says search is unavailable; if engines answer but nothing is relevant, it returns an empty result. Nothing is invented.
+- The chat receipt now says which engine answered ("6 search results via Brave Search").
+
+**Needs Pat**
+- DuckDuckGo blocks server/datacenter traffic often (it did from the dev sandbox), so with no keys search may fall back to Wikipedia only. For reliable web search, add `BRAVE_SEARCH_API_KEY` (brave.com/search/api) and/or `TAVILY_API_KEY` (app.tavily.com, free monthly credits) in Vercel env vars. Both are optional and listed in `.env.example`.
+
+**Verified**
+- 9 new offline tests in `tests/research-tools.test.ts` (parsers, fall-through, bot-check handling, empty state, time budget, key never leaked). Typecheck and lint clean.
+- Live run through the real SSRF-safe fetcher: DuckDuckGo was blocked, Wikipedia answered. Brave and Tavily are covered by tests against their documented response shapes but were not called live (no keys in this environment).
+
 ## 2026-12-03 - Agent workspace: stable on phones, honest upload errors, recent chats on first load
 
 **What changed**
