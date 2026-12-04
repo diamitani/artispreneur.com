@@ -95,7 +95,8 @@ export function openRouterFreeCandidatesFor(complexity: Complexity): string[] {
     case "standard":
       return [gemmaBig, gemmaA4b, lightning, ultra, lfm];
     default:
-      return [lfm, lightning, gemmaA4b, gemmaBig, ultra];
+      // The 1.7B model ends tool turns with no text (QA rows 2 and 3, Dec 4); keep it as the last resort.
+      return [lightning, gemmaA4b, gemmaBig, ultra, lfm];
   }
 }
 
