@@ -8,8 +8,8 @@ import type { SectionId } from "@/lib/ia";
  * Every accent holds roughly 4.5:1+ contrast on white and parchment.
  */
 export const SECTION_THEMES: Record<SectionId, { accent: string; label: string }> = {
-  home: { accent: "#0f766e", label: "teal" },
-  agents: { accent: "#047857", label: "emerald" },
+  home: { accent: "#7a5c00", label: "gold" },
+  agents: { accent: "#c0392b", label: "brand red" },
   profile: { accent: "#8a5a2b", label: "bronze" },
   catalog: { accent: "#2f6b4f", label: "deep green" },
   contracts: { accent: "#55622a", label: "olive" },

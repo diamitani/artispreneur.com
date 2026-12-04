@@ -28,8 +28,8 @@ const config: Config = {
         card: "var(--ap-card)",
       },
       fontFamily: {
-        display: ["var(--font-sans)", "Geist", "Inter", "Arial", "ui-sans-serif", "system-ui", "sans-serif"],
-        serif: ["var(--font-sans)", "Geist", "Inter", "Arial", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Playfair Display", "Georgia", "serif"],
+        serif: ["var(--font-display)", "Playfair Display", "Georgia", "serif"],
         sans: ["var(--font-sans)", "Geist", "Inter", "Arial", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       borderRadius: {

@@ -8,10 +8,12 @@
  *   emerald-400 → teal-500 gradient buttons, rounded cards with faint
  *   pastel gradient tints, cool slate ink, Geist type, generous whitespace.
  * Token roles (names kept for compatibility):
- *   --ap-brand       emerald-700  — text, links, focus ring, small fills
- *   --ap-brand-deep  emerald-800  — hover / pressed
- *   --ap-gold*       teal accent  — secondary accent (was gold)
- *   --ap-on-brand    ink used on the bright gradient fill
+ * Palette decision (round 2): emerald/teal carry the Ledgerly feel (buttons,
+ * gradients, tinted surfaces), while the Artispreneur brand stays as accents:
+ *   --ap-brand       brand red   — eyebrows, links, focus ring, chip dots
+ *   --ap-gold*       brand gold  — rules, hover edges, premium badges
+ *   --ap-emerald/teal            — Ledgerly accent text where needed
+ *   --ap-on-brand    ink used on the bright emerald gradient fill
  * Contrast: every text token passes WCAG 2.2 AA (4.5:1) on white and on
  * --ap-bg-muted. White text is only used on --ap-brand (5.5:1) or deeper;
  * the bright gradient fill carries dark text (6:1+), as in Ledgerly.
@@ -26,14 +28,16 @@
   --ap-ink: #0f172a; /* slate-900 */
   --ap-ink-soft: #475569; /* slate-600, 7.6:1 on white */
   --ap-ink-faint: #5b6b7f; /* 5.5:1 on white, 5.1:1 on muted */
-  --ap-brand: #047857; /* emerald-700, 5.5:1 on white */
-  --ap-brand-deep: #065f46; /* emerald-800 */
+  --ap-brand: #c0272d; /* Artispreneur red, 5.9:1 on white — accent for eyebrows, links, focus, small fills */
+  --ap-emerald: #047857; /* emerald-700 — Ledgerly accent for text on white (5.5:1) */
+  --ap-teal: #0f766e; /* teal-700 (5.5:1) */
+  --ap-brand-deep: #9a1f24;
   --ap-on-brand: #022c22; /* text on the bright gradient fill, 6:1+ */
   --ap-brand-gradient: linear-gradient(135deg, #34d399 0%, #14b8a6 100%); /* emerald-400 → teal-500 */
-  --ap-brand-gradient-text: linear-gradient(90deg, #059669 0%, #0d9488 55%, #0284c7 100%);
-  --ap-gold: #2dd4bf; /* teal-400 accent — fills, borders only */
-  --ap-gold-soft: #e6f8f4; /* teal tint */
-  --ap-gold-ink: #0f766e; /* teal-700 for text/icons: 5.5:1 on white */
+  --ap-brand-gradient-text: linear-gradient(90deg, #c0272d 0%, #b45309 100%); /* red → amber headline accent, 5:1+ on white */
+  --ap-gold: #f5c100; /* Artispreneur gold — rules, borders, laurel, premium accents */
+  --ap-gold-soft: #fff8d6; /* gold tint */
+  --ap-gold-ink: #7a5c00; /* readable gold for text/icons: 6.3:1 on white */
   --ap-line: #e2e8f0; /* slate-200 hairline */
   --ap-card: #ffffff;
   --ap-success: #15803d;
@@ -78,7 +82,7 @@
   --ap-transition-fast: 120ms ease;
   --ap-transition-base: 200ms ease;
   --ap-transition-slow: 350ms ease;
-  --ap-font-display: var(--font-sans), "Geist", "Inter", Arial, ui-sans-serif, system-ui, sans-serif;
+  --ap-font-display: var(--font-display), "Playfair Display", Georgia, serif;
   --ap-font-sans: var(--font-sans), "Geist", "Inter", Arial, ui-sans-serif, system-ui, sans-serif;
   /* Dashboard shell tokens (2026-11-18 redesign; additive only, same naming
      scheme — no rebrand, no value changes above this line). */
@@ -161,7 +165,7 @@ html { scroll-behavior: smooth; }
 
 .font-display {
   font-family: var(--ap-font-display);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   font-feature-settings: "lnum" 1;
 }
 
@@ -207,7 +211,7 @@ html { scroll-behavior: smooth; }
  * Design System v2 ("Laurel") utilities
  * ---------------------------------------------------------------------- */
 
-/* Eyebrow label: small caps in emerald, used above every section title. */
+/* Eyebrow label: small caps in brand red, used above every section title. */
 .ap-eyebrow {
   font-family: var(--ap-font-sans);
   font-size: 12px;
@@ -217,13 +221,13 @@ html { scroll-behavior: smooth; }
   color: var(--ap-brand);
 }
 
-/* Accent rule: a short emerald→teal bar used under display headings. */
+/* Accent rule: a short brand red → gold bar used under display headings. */
 .ap-rule {
   display: block;
   width: 48px;
   height: 3px;
   border-radius: 9999px;
-  background: var(--ap-brand-gradient);
+  background: linear-gradient(90deg, var(--ap-brand) 0%, var(--ap-gold) 100%);
 }
 
 /* Soft mint surface with a faint dotted grain. */
@@ -244,7 +248,7 @@ html { scroll-behavior: smooth; }
 }
 .ap-card-interactive:hover,
 .ap-card-interactive:focus-within {
-  border-color: rgb(16 185 129 / 0.6);
+  border-color: rgb(245 193 0 / 0.75);
   box-shadow: var(--ap-shadow-lg);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -333,11 +337,11 @@ button.bg-brand.text-white {
   filter: brightness(1.06);
 }
 
-/* Gradient headline accent (Ledgerly "One calm view."). Replaces the
-   italic serif accent. AA-large (3:1+) on white at every stop. */
+/* Gradient headline accent (Ledgerly "One calm view."), in Artispreneur red →
+   amber italic serif so the brand voice stays. AA (4.5:1+) on white. */
 em.font-display,
 .ap-gradient-text {
-  font-style: normal;
+  font-style: italic;
   background-image: var(--ap-brand-gradient-text);
   -webkit-background-clip: text;
   background-clip: text;
@@ -361,6 +365,15 @@ em.font-display,
     radial-gradient(36% 300px at 50% -20px, rgb(45 212 191 / 0.14), transparent 70%),
     radial-gradient(40% 320px at 88% 0%, rgb(129 140 248 / 0.16), transparent 70%);
   background-repeat: no-repeat;
+}
+
+/* Dark bands: the accent switches to brand gold so it reads on deep teal. */
+.hv-glow em.font-display,
+.hv-glow-dark em.font-display,
+.hv-dark em.font-display {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--ap-gold);
 }
 
 /* Windows high-contrast / forced colors: gradient text falls back to text. */

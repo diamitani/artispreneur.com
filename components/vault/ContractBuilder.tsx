@@ -149,7 +149,7 @@ export default function ContractBuilder({
                 onClick={() => setSide(i)}
                 className={cn(
                   "flex items-center gap-3 rounded-ap border px-4 py-3 text-left text-sm font-semibold transition-colors",
-                  side === i ? "border-brand bg-emerald-50 text-ink" : "border-line bg-card text-ink-soft hover:border-ink",
+                  side === i ? "border-brand bg-[#fdf0f0] text-ink" : "border-line bg-card text-ink-soft hover:border-ink",
                 )}
               >
                 <span className={cn("grid h-5 w-5 place-items-center rounded-full border", side === i ? "border-brand" : "border-line")}>

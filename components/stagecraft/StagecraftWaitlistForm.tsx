@@ -59,7 +59,7 @@ export default function StagecraftWaitlistForm() {
               className={cn(
                 "flex cursor-pointer items-center gap-2.5 rounded-[10px] border px-3.5 py-2.5 text-sm font-medium transition-colors",
                 "focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-1",
-                role === option ? "border-brand bg-emerald-50 text-ink" : "border-line bg-card text-ink-soft hover:border-ink",
+                role === option ? "border-brand bg-[#fdf0f0] text-ink" : "border-line bg-card text-ink-soft hover:border-ink",
               )}
             >
               <input type="radio" name="sc-role" value={option} checked={role === option} onChange={() => setRole(option)} className="h-4 w-4 accent-[var(--ap-brand)]" />
