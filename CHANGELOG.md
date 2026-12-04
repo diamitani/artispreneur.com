@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 - Redesign phase 1 (data layer), step 2: schema gate test
+
+**What changed**
+- New `tests/db-schema-gate.test.ts` fails if code reads a table (`.from("x")`) that is missing from the committed production snapshot. Five tables with written-but-unapplied migrations (044 and 049) are allowlisted until they are applied.
+- Run it with `npx tsx tests/db-schema-gate.test.ts`. Refresh the snapshot first with `scripts/db-snapshot.mjs`.
+
 ## 2026-12-04 - Redesign phase 1 (data layer), step 1: production schema snapshot, generated types, drift report
 
 **What changed**
