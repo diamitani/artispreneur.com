@@ -1,0 +1,8618 @@
+{
+ "academy_certificates": {
+  "code": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "course_slug": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "issued_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "academy_gamification": {
+  "badges": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": true
+  },
+  "current_streak": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "last_activity_date": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "level": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "longest_streak": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "total_xp": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "academy_progress": {
+  "attempts": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "completed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "course_slug": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "quiz_passed": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "quiz_score": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "section_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "xp_earned": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  }
+ },
+ "agent_actions": {
+  "arguments": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "completed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "contact_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "decided_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "desk_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "error": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "result": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "summary": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "tool_slug": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "toolkit_slug": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "agent_events": {
+  "anon_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "meta": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "page": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "agent_feedback": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "page_path": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "response_excerpt": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "sentiment": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "agent_files": {
+  "bytes": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "desk_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "file_name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "folder_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "format": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "media_type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "storage_path": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "agent_messages": {
+  "content": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "metadata": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "role": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "thread_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "tokens_used": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  }
+ },
+ "agent_projects": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "threads": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "agent_proposals": {
+  "action": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "digest": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "expires_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "payload": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "summary": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "turn_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "used_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "agent_starter_limits": {
+  "bucket": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "period": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "used": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  }
+ },
+ "agent_thread_evals": {
+  "criterion": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "evaluated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "evaluator": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "notes": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "score": {
+   "type": "numeric",
+   "ts": "number",
+   "required": true
+  },
+  "thread_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "agent_thread_events": {
+  "content": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "input_tokens": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "kind": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "latency_ms": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "model": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "output_tokens": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "parent_event_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "role": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "thread_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "agent_threads": {
+  "agent_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "metadata": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "articles": {
+  "author": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "category": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "featured": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "published_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "summary": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "tags": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "url": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "artifacts": {
+  "agent_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "artifact_type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "content": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "metadata": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "version": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  }
+ },
+ "artist_assets": {
+  "asset_kind": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "extracted_text": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "file_name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "file_size_bytes": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "mime_type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "notes": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "storage_path": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "artist_claims": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "listing_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "message": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "reviewed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "artist_contacts": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "directory_listing_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "last_contacted_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "next_follow_up": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "notes": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "role": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "stage": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "artist_contract_events": {
+  "action": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "contract_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "detail": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "artist_contracts": {
+  "body": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "counterparty_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "effective_date": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "expires_on": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "folder_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "inputs": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "signed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "signed_file_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "signed_file_path": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "template_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "track_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "artist_folders": {
+  "area": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "color": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "artist_listings": {
+  "bio": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "booking_email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "city": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "claimed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "contact_email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "genre": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "image_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "is_published": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "links": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "owner_user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "slug": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "website_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "artist_profiles": {
+  "apple_music": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "artist_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "artist_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "avatar_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "bio": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "career_stage": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "genres": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "goals": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": true
+  },
+  "handle": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "instagram": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "location_city": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "location_state": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "monthly_listeners": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "onboarding_mode": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "public_details": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "published": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "setup_complete": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "short_bio": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "spotify": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "tiktok": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "total_releases": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "website": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "years_active": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "youtube": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "artist_release_dates": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "release_date": {
+   "type": "date",
+   "ts": "string",
+   "required": true
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "artist_services": {
+  "audio_sample_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "category": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "cover_image_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "currency": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "deliverables": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "is_active": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "location": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "price_cents": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "pricing_unit": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "requirements_prompt": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "revisions_included": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "split_sheet_percentage": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "stripe_account_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "subcategory": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "turnaround_days": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "artist_stats": {
+  "city": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "genre": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "role": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "state": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "total_artists": {
+   "type": "bigint",
+   "ts": "number",
+   "required": false
+  }
+ },
+ "artist_submissions": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "deadline": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "fee_cents": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "kind": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "notes": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "submitted_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "artistepks_campaign_targets": {
+  "campaign_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "contact_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "sent_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "artistepks_campaigns": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "epk_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "reply_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "sent_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "target_category": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "artistepks_directory_contacts": {
+  "category": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "city": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "contact_email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "country": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "genres": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "is_verified": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "submission_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "website": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "artistepks_epks": {
+  "artifacts": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "artist_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "content": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "deck_html": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "downloads": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "html": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "intake": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "is_published": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "public_slug": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "template": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "views": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  }
+ },
+ "artistepks_knowledge_files": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "extracted_text": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "filename": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "mime_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "size_bytes": {
+   "type": "bigint",
+   "ts": "number",
+   "required": false
+  },
+  "storage_path": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "artistepks_messages": {
+  "body": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "epk_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "from_user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "sent_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "subject": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "to_contact_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "to_user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "artistepks_profiles": {
+  "artist_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "avatar_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "bio": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "genre": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "hero_image_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "is_public": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "location": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "rates": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "services": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "slug": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "socials": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "standing_prompt": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "tier": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "website_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "artistepks_stripe_events": {
+  "id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "processed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "artistepks_subscriptions": {
+  "cancel_at_period_end": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "current_period_end": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "plan": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "price_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "stripe_customer_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "stripe_subscription_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "artists": {
+  "city": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "claimed": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "claimed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "facebook": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "genre": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "instagram": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "notes": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "role": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "soundcloud": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "source_platform": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "spotify": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "state": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "tiktok": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "website": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "youtube": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "campaign_targets": {
+  "campaign_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "contact_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "sent_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "campaigns": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "epk_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "reply_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "sent_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "target_category": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "catalog_assets": {
+  "asset_type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "file_name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "file_size_bytes": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "file_url": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "mime_type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "track_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "catalog_dsp_sync": {
+  "estimated_royalties": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "last_synced_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "platform": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "platform_track_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "platform_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "stream_count": {
+   "type": "bigint",
+   "ts": "number",
+   "required": false
+  },
+  "track_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "unclaimed_royalties": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "catalog_splits": {
+  "collaborator_email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "collaborator_name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "master_percentage": {
+   "type": "numeric",
+   "ts": "number",
+   "required": true
+  },
+  "pro_affiliation": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "pro_cae_ipi": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "publishing_percentage": {
+   "type": "numeric",
+   "ts": "number",
+   "required": true
+  },
+  "role": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "signature_status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "signed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "track_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "catalog_tracks": {
+  "audio_features": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "audio_file_size": {
+   "type": "bigint",
+   "ts": "number",
+   "required": false
+  },
+  "audio_file_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "audio_format": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "bpm": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "completeness_score": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "copyright_alert": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "cover_art_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "dsp_links": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "duration_seconds": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "isrc": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "iswc": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "lyrics": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "metadata": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "musical_key": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "primary_genre": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "release_date": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "sub_genres": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "sync_ready": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "upc": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "chat_attachments": {
+  "bytes": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "conversation_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "error": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "extracted_text": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "file_name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "folder_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "kind": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "media_type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "ocr_status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "pages": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "sha256": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "storage_path": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "chat_message_usage": {
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "usage_date": {
+   "type": "date",
+   "ts": "string",
+   "required": true
+  },
+  "used": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "chat_usage_daily": {
+  "anon_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "byok_messages": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "messages_used": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "usage_date": {
+   "type": "date",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "connect_accounts": {
+  "contact_email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "country": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "display_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "stripe_account_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "subscription_price_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "subscription_status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "contacts": {
+  "category": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "data": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "contract_sends": {
+  "audit_trail": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "envelope_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "provider": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "signed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "signed_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "signed_pdf_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "signers": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "splits_total_percent": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "stub": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "template_slug": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "total_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "track_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "vault_contract_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "course_enrollments": {
+  "completed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "course_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "progress_percent": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "started_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "course_progress": {
+  "checked_items": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": true
+  },
+  "completed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "course_slug": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "saved": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "courses": {
+  "category": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "duration_min": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "excerpt": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "level": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "modules": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "slug": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "tags": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": true
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "video_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "credit_free_pool": {
+  "pool_day": {
+   "type": "date",
+   "ts": "string",
+   "required": true
+  },
+  "spent": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  }
+ },
+ "credit_ledger": {
+  "bucket": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "cost_usd": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "delta": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "id": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "model": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "reason": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "ref": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "credit_reservations": {
+  "charged": {
+   "type": "bigint",
+   "ts": "number",
+   "required": false
+  },
+  "cost_usd": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "from_free": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "from_paid": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "from_plan": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "model": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "pool_day": {
+   "type": "date",
+   "ts": "string",
+   "required": true
+  },
+  "settled_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "credit_wallets": {
+  "free_credits": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "paid_credits": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "plan_credits": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "crm_contacts": {
+  "contact_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "instagram": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "last_contacted_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "location": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "notes": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "phone": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "pipeline_stage": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "priority": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "website": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "crm_pipeline_stages": {
+  "color": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "label": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "position": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  }
+ },
+ "daily_reports": {
+  "content": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "date": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "kicker": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "published_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "read_time": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "data_issues": {
+  "client": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "kind": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "message": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "record_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "record_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "reporter_contact": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "resolved_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "severity": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "desk_conversations": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "desk_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "message_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "desk_feedback": {
+  "conversation_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "desk_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "excerpt": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "item_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "note": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "rating": {
+   "type": "smallint",
+   "ts": "number",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "desk_items": {
+  "body": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "canvas_x": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "canvas_y": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "conversation_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "desk_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "payload": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "desk_messages": {
+  "content": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "conversation_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "role": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "desks": {
+  "base_kind": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "kind": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "position": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "tagline": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "directory_contacts": {
+  "category": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "city": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "contact_email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "country": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "genres": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "is_verified": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "submission_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "website": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "directory_distributors": {
+  "annual_fee_usd": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "best_for": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "commission_rate": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "cons": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "features": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "platforms": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "pricing_model": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "pros": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "royalty_split": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "verified": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "website": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "directory_labels": {
+  "city": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "country": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "genres": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "instagram": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "label_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "open_submissions": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "parent_label": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "submission_email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "verified": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "website": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "directory_licensing_libraries": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "genres": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "library_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "open_submissions": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "royalty_model": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "submission_email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "submission_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "upfront_payment": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "verified": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "website": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "directory_listings": {
+  "bounce_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "category": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "city": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "contact_email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "contact_phone": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "genre": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "last_verified_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "state": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "verification_status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "verified": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  }
+ },
+ "directory_listings_backup_20260926": {
+  "bounce_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "category": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "city": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "contact_email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "contact_phone": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "genre": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "last_verified_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "state": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "verification_status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "verified": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  }
+ },
+ "directory_listings_public": {
+  "bounce_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "category": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "city": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "genre": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "last_verified_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "state": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "verification_status": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "verified": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  }
+ },
+ "directory_lists": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "listing_ids": {
+   "type": "uuid[]",
+   "ts": "unknown[]",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "directory_playlists": {
+  "accepts_submissions": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "curator": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "curator_instagram": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "follower_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "genres": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "platform": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "submission_email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "submission_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "verified": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  }
+ },
+ "directory_publishers": {
+  "city": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "country": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "genres": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "open_submissions": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "publisher_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "submission_email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "verified": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "website": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "directory_user_favorites": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "entity_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "entity_type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "directory_venues": {
+  "booking_email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "capacity": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "city": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "country": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "genres": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "instagram": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "state": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "venue_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "verified": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "website": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "domains": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "domain": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "epk_slug": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "verified": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "verified_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "download_purchases": {
+  "amount_cents": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "email_sent_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "sku": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "stripe_session_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "email_sends": {
+  "campaign": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "provider_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "sent_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "epk_analytics": {
+  "country": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "epk_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "event_type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "metadata": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "referrer": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "user_agent": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "viewer_ip": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "epk_assets": {
+  "asset_type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "epk_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "mime_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "public_url": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "size_bytes": {
+   "type": "bigint",
+   "ts": "number",
+   "required": false
+  },
+  "storage_path": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "epk_contacts": {
+  "contact_type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "epk_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "phone": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "role": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "epk_discography": {
+  "cover_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "epk_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "isrc": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "release_date": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "release_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "streaming_links": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "upc": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "epk_packages": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "package": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "epk_presentations": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "epk_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "html": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "pdf_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "pptx_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "preview_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "slide_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "theme": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "epks": {
+  "artist_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "content": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "data": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "downloads": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "html_content": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "intake_data": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "pdf_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "pptx_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "preview_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "slug": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "template": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "theme": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "views": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  }
+ },
+ "files": {
+  "bucket": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "file_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "filename": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "metadata": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "related_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "related_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "size_bytes": {
+   "type": "bigint",
+   "ts": "number",
+   "required": false
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "storage_path": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "finance_entries": {
+  "amount": {
+   "type": "numeric",
+   "ts": "number",
+   "required": true
+  },
+  "category": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "date": {
+   "type": "date",
+   "ts": "string",
+   "required": true
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "knowledge_embeddings": {
+  "content": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "embedding": {
+   "type": "public.vector(1536)",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "metadata": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "namespace": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "source_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "source_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "knowledge_files": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "extracted_text": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "filename": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "mime_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "size_bytes": {
+   "type": "bigint",
+   "ts": "number",
+   "required": false
+  },
+  "storage_path": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "label_workspaces": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "owner_user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "legacy_courses_202601": {
+  "category": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "duration_hours": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "featured": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "free": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "instructor": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "lessons_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "level": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "provider": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "provider_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "tags": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "thumbnail_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "legacy_profiles_202601": {
+  "avatar_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "cover_image_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "email": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "full_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "onboarding_complete": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "profile_data": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "stripe_customer_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "subscription_status": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "subscription_tier": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "tagline": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "legacy_subscriptions_202601": {
+  "cancel_at_period_end": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "current_period_end": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "current_period_start": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "stripe_subscription_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "tier": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "legacy_token_reservations": {
+  "actual": {
+   "type": "bigint",
+   "ts": "number",
+   "required": false
+  },
+  "budget_date": {
+   "type": "date",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "reserved": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "settled_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "lesson_completions": {
+  "completed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "lesson_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "lessons": {
+  "content": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "course_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "duration_minutes": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "position": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "video_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "messages": {
+  "body": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "epk_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "from_user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "sent_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "subject": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "to_contact_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "to_user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "newsletter_subscribers": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "email": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "subscribed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "unsubscribe_token": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "unsubscribed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "official_clicks": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "journey_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "partner": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "step": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "official_journeys": {
+  "artist_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "journey_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "path": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "state_code": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "official_milestones": {
+  "completed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "journey_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "partner": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "step": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "payment_method_refs": {
+  "brand": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "deleted_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "exp_month": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "exp_year": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "last4": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "stripe_customer_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "stripe_payment_method_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "points_ledger": {
+  "action": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "delta": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "id": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "reason": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "ref": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "products": {
+  "amount_cents": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "billing_model": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "blurb": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "credit_cost": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "currency": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "department": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "group_name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "slug": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "stripe_price_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "profile_inquiries": {
+  "body": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "from_email": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "from_name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "profile_handle": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "read_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "subject": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "profiles": {
+  "also_kinds": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": true
+  },
+  "artist_kind": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "business_identity": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "intake": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "is_pro": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "music_subtypes": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": true
+  },
+  "operator_role": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "referral_code": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "referred_by_user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "storage_limit_bytes": {
+   "type": "bigint",
+   "ts": "number",
+   "required": false
+  },
+  "storage_used_bytes": {
+   "type": "bigint",
+   "ts": "number",
+   "required": false
+  },
+  "stripe_customer_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "stripe_subscription_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "subscription_seats": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "subscription_status": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "tier": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "type_confidence": {
+   "type": "numeric",
+   "ts": "number",
+   "required": true
+  },
+  "type_history": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "type_set_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "type_source": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "project_workspaces": {
+  "agent_setup": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "revision": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "tasks": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "purchases": {
+  "amount_cents": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "currency": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "product_slug": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "stripe_payment_intent_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "stripe_session_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "rag_chunks": {
+  "body": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "desk": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "embedding": {
+   "type": "public.vector(1536)",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "keywords": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "last_updated": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "skill_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "source_kind": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "source_url": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "rate_limit_buckets": {
+  "key": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "tokens": {
+   "type": "double precision",
+   "ts": "number",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "referral_codes": {
+  "code": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "referral_earnings": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "delta_cents": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "id": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "payment_intent": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "reason": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "ref": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "referred_user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "referrer_user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "referrals": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "referral_code": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "referred_user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "referrer_user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "roadmap_items": {
+  "category": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "completed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "phase": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "position": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  },
+  "priority": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "target_date": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "roster_members": {
+  "artist_user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "invited_email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "role": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "workspace_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "rostr_entitlements": {
+  "granted_via": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "project_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "skill": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "uses_remaining": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  }
+ },
+ "rostr_project_memberships": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "project_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "rostr_reference_log": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "entry": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "project_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "rostr_registered_skills": {
+  "active": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "category": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "deliverables": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "desk": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "guardrails": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "playbook": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "slug": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "steps": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "tagline": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "tools": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "workspace_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "rostr_run_steps": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "detail": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "id": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "phase": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "project_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "run_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "rostr_runs": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "project_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "record": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "rostr_usage_ledger": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "entitlement": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "model": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "project_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "run_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "skill": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "tokens_in": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "tokens_out": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "rostr_workspaces": {
+  "active_skills": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "artist_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "metadata": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "mode": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "revision": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "roster_seats": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "tasks": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "royalty_audit_log": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "detail": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "event": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "run_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "royalty_checks": {
+  "artist_name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "country": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "distributor": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "email": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "estimated_gap_usd": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "findings": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "legal_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "listeners": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "mlc": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "notes": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "paid": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "pro": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "publisher": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "report_sent_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "self_check": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "songs": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "soundexchange": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "splits": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "royalty_ledger": {
+  "contributor_key": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "currency": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "gross_usd": {
+   "type": "numeric",
+   "ts": "number",
+   "required": true
+  },
+  "id": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "period_end": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "period_start": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "ref": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "share_usd": {
+   "type": "numeric",
+   "ts": "number",
+   "required": true
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "statement_ref": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "track_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "royalty_runs": {
+  "confirmed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "confirmed_hash": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "destination": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "next_step": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "plan": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "plan_hash": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "profile": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "purpose": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "result": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "rss_feeds": {
+  "active": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "category": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "last_fetched_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "url": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "seed_import_progress": {
+  "applied_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "batch": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  }
+ },
+ "sensitive_access_log": {
+  "accessed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "purpose": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "token": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "sensitive_tokens": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "deleted_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "kind": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "label": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "last4": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "last_used_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "token": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "vault_secret_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "service_orders": {
+  "amount_cents": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "buyer_email": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "buyer_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "buyer_user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "currency": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "delivery_files": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "delivery_notes": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "platform_fee_cents": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "project_brief": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "seller_stripe_account_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "seller_user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "service_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "split_sheet_agreed": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "stripe_payment_intent_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "stripe_session_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "service_previews": {
+  "product_slug": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "used_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "service_runs": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "endpoint": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "input": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "mock": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "model": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "output": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "rostr_cost_usd": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "service": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "tokens_in": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "tokens_out": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "smtp_send_log": {
+  "body_html": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "body_text": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "error": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "meta": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "provider_message_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "sent_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "smtp_account_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "subject": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "to_address": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "spine_audit_runs": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "findings_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "writer_run_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "spine_contributors": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "ipi": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "legal_name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "normalized_name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "payout_ref": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "pro_affiliation": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "spine_events": {
+  "city": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "confidence": {
+   "type": "numeric",
+   "ts": "number",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "ends_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "external_key": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "genres": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "last_checked_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "license": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "link_url": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "source_name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "source_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "starts_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "state": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "summary": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "venue_listing_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "spine_events_public": {
+  "city": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "confidence": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "ends_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "genres": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "last_checked_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "license": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "link_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "source_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "source_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "starts_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "state": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "summary": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "spine_findings": {
+  "artist_visible": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "audit_run_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "citation": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "deadline": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "detail": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "estimate_basis": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "estimated_high_usd": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "estimated_low_usd": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "registry": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "rule_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "severity": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "track_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "work_key": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "spine_opportunities": {
+  "city": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "confidence": {
+   "type": "numeric",
+   "ts": "number",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "deadline": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "external_key": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "genres": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "last_checked_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "license": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "link_url": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "opportunity_type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "source_name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "source_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "state": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "summary": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "spine_opportunities_public": {
+  "city": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "confidence": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "deadline": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "genres": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "last_checked_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "license": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "link_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "opportunity_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "source_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "source_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "state": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "summary": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "spine_recording_contributors": {
+  "contributor_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "master_percentage": {
+   "type": "numeric",
+   "ts": "number",
+   "required": true
+  },
+  "role": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "track_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "spine_registrations": {
+  "citation": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "external_ref": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "lookup_date": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "registry": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "track_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "work_key": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "spine_release_tracks": {
+  "release_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "track_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "spine_releases": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "distributor": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "release_date": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "territories": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": true
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "upc": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "spine_split_versions": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "snapshot": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "track_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "work_key": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "writer_run_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "spine_work_contributors": {
+  "contributor_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "publishing_percentage": {
+   "type": "numeric",
+   "ts": "number",
+   "required": true
+  },
+  "role": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "work_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "spine_works": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "iswc": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "normalized_title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "work_type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "storage_addons": {
+  "addon_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "bytes": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "current_period_end": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "stripe_checkout_session_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "stripe_customer_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "stripe_subscription_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "stripe_events": {
+  "event_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "received_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "type": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "subscription_plans": {
+  "active": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "features": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": false
+  },
+  "highlighted": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "price_monthly": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "price_yearly": {
+   "type": "numeric",
+   "ts": "number",
+   "required": false
+  },
+  "slug": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "sort_order": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  }
+ },
+ "subscriptions": {
+  "cancel_at_period_end": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "current_period_end": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "plan": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "price_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "stripe_customer_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "stripe_subscription_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "tasks": {
+  "agent_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "category": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "completed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "cta": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "due_date": {
+   "type": "date",
+   "ts": "string",
+   "required": false
+  },
+  "href": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "npao": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "priority": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "token_budgets": {
+  "budget_date": {
+   "type": "date",
+   "ts": "string",
+   "required": true
+  },
+  "tokens_used": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "tool_installations": {
+  "installed_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "last_used_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "skill_slug": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "user_ai_keys": {
+  "ciphertext": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "provider": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "user_ai_subscriptions": {
+  "plan": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "stripe_created": {
+   "type": "bigint",
+   "ts": "number",
+   "required": true
+  },
+  "stripe_customer_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "stripe_subscription_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "user_api_keys": {
+  "base_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "encrypted_key": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "key_last4": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "model": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "provider": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "user_article_bookmarks": {
+  "article_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "user_mcp_servers": {
+  "auth_envelope": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "last_checked_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "last_error": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "read_only_tool_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "server_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "status": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "tool_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "url": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "user_smtp_accounts": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "from_address": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "from_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "host": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "label": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "last_verified_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "password_enc": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "port": {
+   "type": "integer",
+   "ts": "number",
+   "required": true
+  },
+  "secure": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": true
+  },
+  "updated_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "username": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "visitors": {
+  "first_seen": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "last_seen": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "meta": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "visitor_id": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  }
+ },
+ "waitlist_leads": {
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": true
+  },
+  "email": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "kind": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "payload": {
+   "type": "jsonb",
+   "ts": "unknown",
+   "required": true
+  },
+  "user_id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": false
+  }
+ },
+ "youtube_resources": {
+  "category": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "channel_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "channel_name": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "created_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "description": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "difficulty": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "duration": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "featured": {
+   "type": "boolean",
+   "ts": "boolean",
+   "required": false
+  },
+  "feed_source": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "id": {
+   "type": "uuid",
+   "ts": "string",
+   "required": true
+  },
+  "link": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "published_at": {
+   "type": "timestamp with time zone",
+   "ts": "string",
+   "required": false
+  },
+  "resource_type": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "source": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "tags": {
+   "type": "text[]",
+   "ts": "unknown[]",
+   "required": false
+  },
+  "thumbnail_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "title": {
+   "type": "text",
+   "ts": "string",
+   "required": true
+  },
+  "video_id": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "video_url": {
+   "type": "text",
+   "ts": "string",
+   "required": false
+  },
+  "view_count": {
+   "type": "integer",
+   "ts": "number",
+   "required": false
+  }
+ }
+}
