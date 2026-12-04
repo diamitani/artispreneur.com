@@ -105,7 +105,7 @@ export function NewSectionDialog({
         </fieldset>
 
         {error && (
-          <p role="alert" className="rounded-ap border border-[#f3c9cb] bg-[#fdf0f0] px-3 py-2 text-sm text-brand-deep">
+          <p role="alert" className="rounded-ap border border-red-200 bg-red-50 px-3 py-2 text-sm text-danger">
             {error}
           </p>
         )}
@@ -192,7 +192,7 @@ export function SuggestedSections({ area, existing, onCreated }: { area: FolderA
         ))}
       </div>
       {error && (
-        <p role="alert" className="mt-2 text-sm text-brand-deep">
+        <p role="alert" className="mt-2 text-sm text-danger">
           {error}
         </p>
       )}

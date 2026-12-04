@@ -1,30 +1,40 @@
 /*
- * Homepage v3 — centred white / red / gold look (1120px column).
- * Originally a warm editorial look; retheme only, the layout and copy are unchanged.
- * Layout cues: flat centred nav, glowing gradient panels, numbered steps,
- * dark pricing band. Palette stays on the Artispreneur brand (red #C0272D,
- * gold #F5C100) over a white base with a charcoal dark band.
+ * Homepage v4 — Ledgerly look: clean white page, soft emerald/teal accent,
+ * pastel-tinted rounded cards, gradient buttons, generous whitespace.
+ * Restyle only; the layout and copy are unchanged. Colour values come from
+ * the --ap-* tokens in app/globals.css wherever possible.
  * Everything here is scoped to `.hv3` so no other page changes.
  */
 
 .hv3 {
   --hv-cream: #ffffff;
-  --hv-cream-2: #f7f5f1;
+  --hv-cream-2: #ecfdf5;
   --hv-card: #ffffff;
-  --hv-line: #e8e4dc;
-  --hv-espresso: #1c1917;
-  --hv-espresso-2: #292524;
-  --hv-ink: #1c1917;
-  --hv-ink-soft: #57534e;
+  --hv-line: #e2e8f0;
+  --hv-espresso: #0b3d36; /* deep teal band (white text 11:1) */
+  --hv-espresso-2: #0f4c43;
+  --hv-ink: #0f172a;
+  --hv-ink-soft: #475569;
   background: var(--hv-cream);
   color: var(--hv-ink);
 }
 
-/* Reused components: lighter editorial serif headings, transparent bands. */
+/* Reused components: bold, tightly tracked sans headings, transparent bands. */
 .hv3 h2.font-display,
 .hv3 h3.font-display.hv-serif {
-  font-weight: 500;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+/* Pastel tint on feature cards (Ledgerly KPI-card look). */
+.hv3 .hv-reveal.rounded-\[24px\] {
+  background-image: linear-gradient(135deg, rgb(16 185 129 / 0.07), rgb(255 255 255 / 0) 55%);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+}
+.hv3 .hv-reveal.rounded-\[24px\]:nth-child(3n + 2) {
+  background-image: linear-gradient(135deg, rgb(99 102 241 / 0.06), rgb(255 255 255 / 0) 55%);
+}
+.hv3 .hv-reveal.rounded-\[24px\]:nth-child(3n) {
+  background-image: linear-gradient(135deg, rgb(56 189 248 / 0.07), rgb(255 255 255 / 0) 55%);
 }
 .hv3 section.bg-white,
 .hv3 .hv-band-clear > section {
@@ -46,7 +56,7 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--hv-ink-soft);
-  box-shadow: 0 1px 2px rgb(42 26 16 / 0.05);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.05);
 }
 .hv-chip-dot {
   display: grid;
@@ -57,53 +67,65 @@
   background: var(--ap-brand);
   color: #fff;
 }
+.hv-chip-dot {
+  background: var(--ap-brand-gradient);
+  color: var(--ap-on-brand);
+}
 .hv-dark .hv-chip {
   background: rgb(255 255 255 / 0.06);
   border-color: rgb(255 255 255 / 0.14);
   color: rgb(255 255 255 / 0.8);
 }
 
-/* Restrained warm light behind the hero: one quiet gold tint over white. */
+/* Ledgerly aurora: soft emerald / teal / violet light behind the hero. */
 .hv-streaks {
   background:
-    radial-gradient(55% 50% at 50% 0%, rgb(245 193 0 / 0.09), transparent 70%),
-    linear-gradient(to bottom, #faf8f4 0%, #ffffff 75%);
-  mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+    radial-gradient(45% 55% at 20% 10%, rgb(52 211 153 / 0.22), transparent 70%),
+    radial-gradient(40% 50% at 50% 0%, rgb(45 212 191 / 0.18), transparent 70%),
+    radial-gradient(45% 55% at 85% 15%, rgb(129 140 248 / 0.2), transparent 70%),
+    linear-gradient(to bottom, #f6fdfa 0%, #ffffff 80%);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
 }
 
-/* Editorial surfaces for feature visuals and the CTA. Dark charcoal with a
-   whisper of gold and brand light; light parchment with a hairline edge. */
+/* Feature visuals and the CTA. Deep teal with emerald and sky light (the
+   Ledgerly CTA band, darkened so white text keeps AA contrast); light mint
+   with a hairline edge. */
 .hv-glow {
   background:
-    radial-gradient(70% 70% at 15% 0%, rgb(245 193 0 / 0.14), transparent 55%),
-    radial-gradient(70% 90% at 95% 100%, rgb(192 39 45 / 0.32), transparent 60%),
+    radial-gradient(70% 70% at 15% 0%, rgb(52 211 153 / 0.38), transparent 58%),
+    radial-gradient(70% 90% at 95% 100%, rgb(14 165 233 / 0.34), transparent 60%),
     var(--hv-espresso);
 }
 .hv-glow-soft {
   background:
-    radial-gradient(80% 90% at 50% 0%, rgb(245 193 0 / 0.08), transparent 60%),
-    linear-gradient(165deg, #faf7f1 0%, #f3eee4 100%);
+    radial-gradient(80% 90% at 50% 0%, rgb(52 211 153 / 0.14), transparent 60%),
+    linear-gradient(165deg, #f4fdf9 0%, #eef6ff 100%);
   border: 1px solid var(--hv-line);
 }
 .hv-glow-dark {
   background:
-    radial-gradient(70% 70% at 80% 0%, rgb(245 193 0 / 0.28), transparent 60%),
-    radial-gradient(60% 80% at 0% 100%, rgb(192 39 45 / 0.45), transparent 60%),
+    radial-gradient(70% 70% at 80% 0%, rgb(45 212 191 / 0.4), transparent 60%),
+    radial-gradient(60% 80% at 0% 100%, rgb(99 102 241 / 0.35), transparent 60%),
     var(--hv-espresso);
+}
+.hv-glow em,
+.hv-glow-dark em,
+.hv-dark em {
+  font-style: normal;
 }
 
 /* Glassy card that sits on a glow surface. */
 .hv-glass {
-  background: rgb(255 253 249 / 0.82);
+  background: rgb(255 255 255 / 0.86);
   border: 1px solid rgb(255 255 255 / 0.7);
-  box-shadow: 0 24px 60px -24px rgb(60 20 10 / 0.45);
+  box-shadow: 0 24px 60px -24px rgb(6 40 36 / 0.5);
   backdrop-filter: blur(10px);
 }
 
 /* Quiet edge around the hero prompt box (first child of the console). */
 .hv-console > div > div:first-child {
   border: 1px solid var(--hv-line);
-  box-shadow: 0 24px 60px -28px rgb(28 25 23 / 0.28);
+  box-shadow: 0 24px 60px -28px rgb(6 78 59 / 0.3);
 }
 
 /* Fanned deliverable cards in the hero. */
@@ -138,9 +160,9 @@
   color: #fff;
   padding: 0.35rem 0.75rem;
   font-family: var(--ap-font-display);
-  font-style: italic;
+  font-weight: 600;
   font-size: 14px;
-  box-shadow: 0 8px 20px -8px rgb(36 20 12 / 0.6);
+  box-shadow: 0 8px 20px -8px rgb(6 40 36 / 0.5);
 }
 
 /* Scroll reveal: progressive enhancement, no JS, content always visible

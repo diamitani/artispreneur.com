@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ Brand */
 
-/** The approved mark (red "A" in the gold laurel) + Playfair wordmark. */
+/** The approved mark (red "A" in the gold laurel, unchanged brand asset) + wordmark. */
 export function BrandLockup({
   href = "/",
   tone = "light",
@@ -112,8 +112,8 @@ export type BadgeTone = "neutral" | "red" | "gold" | "green" | "dark";
 
 const BADGE_TONES: Record<BadgeTone, string> = {
   neutral: "border-line bg-muted text-ink-soft",
-  red: "border-[#f3c9cb] bg-[#fdf0f0] text-brand-deep",
-  gold: "border-[#f1dc8a] bg-gold-soft text-gold-ink",
+  red: "border-emerald-200 bg-emerald-50 text-brand-deep",
+  gold: "border-teal-200 bg-gold-soft text-gold-ink",
   green: "border-[#bfe3cb] bg-[#effaf2] text-success",
   dark: "border-ink bg-ink text-white",
 };
@@ -221,7 +221,7 @@ export function Notice({ children, tone = "neutral" }: { children: ReactNode; to
       role="status"
       className={cn(
         "rounded-ap border px-4 py-3 text-sm",
-        tone === "warn" ? "border-[#f1dc8a] bg-gold-soft text-ink" : "border-line bg-muted text-ink-soft",
+        tone === "warn" ? "border-amber-200 bg-amber-50 text-ink" : "border-line bg-muted text-ink-soft",
       )}
     >
       {children}

@@ -51,7 +51,7 @@ export function SectionIntro({
         {accent ? (
           <>
             {" "}
-            <em className="font-display italic text-brand">{accent}</em>
+            <em className="font-display">{accent}</em>
           </>
         ) : null}
       </h2>
@@ -77,7 +77,7 @@ function Lines({ n = 3, light = false }: { n?: number; light?: boolean }) {
       {Array.from({ length: n }).map((_, i) => (
         <div
           key={i}
-          className={cn("h-1.5 rounded-full", widths[i % widths.length], light ? "bg-white/35" : "bg-[#e9dccb]")}
+          className={cn("h-1.5 rounded-full", widths[i % widths.length], light ? "bg-white/35" : "bg-[#d7ebe4]")}
         />
       ))}
     </div>
@@ -100,7 +100,7 @@ export function HeroFan() {
         <div
           key={card.title}
           className={cn(
-            "hv-fan-card -mx-5 w-[140px] shrink-0 rounded-[22px] border border-white/60 p-4 shadow-[0_24px_50px_-20px_rgb(60_20_10/0.45)] sm:-mx-2 sm:w-[190px] sm:p-5",
+            "hv-fan-card -mx-5 w-[140px] shrink-0 rounded-[22px] border border-white/60 p-4 shadow-[0_24px_50px_-20px_rgb(6_60_52/0.45)] sm:-mx-2 sm:w-[190px] sm:p-5",
             card.bg,
             (i === 0 || i === 4) && "hidden sm:block",
           )}
@@ -158,9 +158,9 @@ export function SplitVisual() {
               <span className="font-medium text-[color:var(--hv-ink-soft)]">{pool}</span>
               <span className="font-display text-base text-[color:var(--hv-ink)]">must total 100.00%</span>
             </div>
-            <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-[#efe3d3]">
+            <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-[#dcefe8]">
               <div className="w-1/2 bg-brand" />
-              <div className="w-1/3 bg-[#f07a4a]" />
+              <div className="w-1/3 bg-sky-400" />
               <div className="flex-1 bg-gold" />
             </div>
           </div>

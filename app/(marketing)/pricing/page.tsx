@@ -102,7 +102,7 @@ export default function PricingPage() {
   const directoryPrice = formatPrice(DIRECTORY_DOWNLOAD_PRICE_CENTS);
 
   return (
-    <div className="bg-white text-ink">
+    <div className="ap-aurora bg-white text-ink">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <p className="ap-eyebrow">Pricing</p>
@@ -164,7 +164,7 @@ export default function PricingPage() {
           {/* All-Access */}
           <article
             id="pricing-all-access"
-            className="relative flex h-full flex-col overflow-hidden rounded-[24px] border border-brand/30 bg-white p-8 shadow-ap-xl ring-1 ring-brand/10 before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-gradient-to-r before:from-brand before:to-gold"
+            className="relative flex h-full flex-col overflow-hidden rounded-[24px] border border-emerald-300 bg-white p-8 shadow-ap-xl ring-1 ring-emerald-500/10 before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-gradient-to-r before:from-brand before:to-gold"
           >
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">

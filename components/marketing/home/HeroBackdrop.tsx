@@ -171,12 +171,11 @@ export function HeroBackdrop() {
           <source src="/videos/hero-turntable.webm" type="video/webm" />
           <source src="/videos/hero-turntable.mp4" type="video/mp4" />
         </video>
-        {/* Darken so the headline stays readable on every screen size, even when the
-            bright record label swings behind the text. */}
-        <div className="absolute inset-0 bg-black/45" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/10 to-black/45" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.35)_0%,transparent_65%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,0.55)_100%)]" />
+        {/* Ledgerly look: wash the footage into a soft white/mint backdrop so the
+            dark headline stays readable on every screen size. */}
+        <div className="absolute inset-0 bg-white/85" />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-emerald-50/40 to-white" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_10%,rgba(52,211,153,0.28)_0%,transparent_55%),radial-gradient(ellipse_at_85%_15%,rgba(129,140,248,0.22)_0%,transparent_55%)]" />
       </div>
 
       <audio ref={audioRef} src="/audio/sunshine.mp3" loop preload="auto" />
@@ -187,11 +186,11 @@ export function HeroBackdrop() {
         onClick={toggleSound}
         aria-pressed={soundOn}
         aria-label={soundOn ? "Turn off Sunshine by Pat Dia" : "Play Sunshine by Pat Dia"}
-        className="absolute bottom-5 right-5 z-20 inline-flex h-11 items-center gap-2 rounded-full border border-white/25 bg-black/35 px-4 text-xs font-semibold text-white/90 backdrop-blur-md transition-colors hover:bg-black/55 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:bottom-8 sm:right-8"
+        className="absolute bottom-5 right-5 z-20 inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white/85 px-4 text-xs font-semibold text-ink shadow-ap backdrop-blur-md transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ap-brand)] sm:bottom-8 sm:right-8"
       >
         {soundOn ? <SpeakerHigh className="h-4 w-4" weight="fill" /> : <SpeakerSlash className="h-4 w-4" weight="fill" />}
         <span>
-          Sunshine <span className="text-white/60">· Pat Dia</span>
+          Sunshine <span className="text-ink-faint">· Pat Dia</span>
         </span>
       </button>
     </>

@@ -8,19 +8,10 @@ import { PostHogProvider } from "@/lib/analytics/posthog-provider";
 import { DEFAULT_OG_IMAGE, ROOT_METADATA, SITE_NAME, SITE_URL } from "@/lib/seo/site";
 import "./globals.css";
 
-/* Artispreneur Design System: Playfair Display for prestige brand headings, Plus Jakarta Sans for crisp modern UI. */
+/* Ledgerly-style design system: Geist for display and UI. One variable font drives both --font-sans and --font-display. */
 const sans = localFont({
-  src: [{ path: "./fonts/PlusJakartaSans-variable.ttf", weight: "200 800", style: "normal" }],
+  src: [{ path: "./fonts/Geist-variable.ttf", weight: "100 900", style: "normal" }],
   variable: "--font-sans",
-  display: "swap",
-});
-
-const display = localFont({
-  src: [
-    { path: "./fonts/PlayfairDisplay-variable.ttf", weight: "400 900", style: "normal" },
-    { path: "./fonts/PlayfairDisplay-italic-variable.ttf", weight: "400 900", style: "italic" },
-  ],
-  variable: "--font-display",
   display: "swap",
 });
 
@@ -30,7 +21,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-theme="laurel" className={`${sans.variable} ${display.variable}`}>
+    <html lang="en" data-theme="laurel" className={sans.variable}>
       <head>
         <Script src="https://www.googletagmanager.com/gtag/js?id=G-GE8HM4V772" strategy="afterInteractive" />
         <Script id="google-analytics" strategy="afterInteractive">

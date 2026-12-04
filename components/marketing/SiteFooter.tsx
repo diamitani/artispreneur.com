@@ -57,7 +57,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.5fr_repeat(4,1fr)] lg:px-8">
         <div>
           <BrandLockup tone="light" size={38} />
-          <p className="mt-4 font-display text-xl italic font-semibold leading-[1.1] pb-1 text-brand">
+          <p className="mt-4 font-display text-xl font-semibold leading-[1.1] pb-1 text-brand">
             {TAGLINE}
           </p>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-soft">

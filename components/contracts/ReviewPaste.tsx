@@ -141,7 +141,7 @@ export default function ReviewPaste({ aiAvailable = true }: { aiAvailable?: bool
             <p className="mx-auto mt-1 max-w-sm text-sm text-ink-soft">Reading the whole agreement and checking every quote against the text. About half a minute.</p>
           </div>
         ) : error ? (
-          <p role="alert" className="rounded-ap border border-[#f3c9cb] bg-[#fdf0f0] px-3 py-2 text-sm text-brand-deep">{error}</p>
+          <p role="alert" className="rounded-ap border border-red-200 bg-red-50 px-3 py-2 text-sm text-danger">{error}</p>
         ) : tab === "ai" && analysis ? (
           <AnalysisView analysis={analysis} />
         ) : tab === "quick" && quick ? (

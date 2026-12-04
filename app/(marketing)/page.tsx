@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-import { DM_Sans } from "next/font/google";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -39,9 +37,6 @@ export const metadata = pageMetadata({
     "Run your independent music career or label roster from one AI operating system. Contracts, EPKs, catalog splits, PRO registration, and 48+ music business skills. Free to start.",
   path: "/",
 });
-
-/** DM Sans body copy for the centred white/red/gold homepage. */
-const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
 
 const ECOSYSTEM_MARKS = [
   { name: "Spotify", icon: MusicNotes },
@@ -161,28 +156,21 @@ export default function MarketingHome() {
   ];
 
   return (
-    <div
-      className={`hv3 -mt-[58px] overflow-x-clip pb-6 ${dmSans.variable}`}
-      style={
-        {
-          "--font-sans": "var(--font-dm-sans), 'Plus Jakarta Sans', Inter, Arial, sans-serif",
-        } as CSSProperties
-      }
-    >
+    <div className="hv3 -mt-[58px] overflow-x-clip pb-6">
       {/* 1. Hero: turntable video backdrop; title + description + CTA left, the film right */}
-      <section className="relative flex min-h-[100svh] items-center overflow-hidden bg-black">
+      <section className="relative flex min-h-[100svh] items-center overflow-hidden bg-white">
         <HeroBackdrop />
 
         <div className="relative z-10 mx-auto w-full max-w-[1120px] px-5 pb-24 pt-[110px] sm:px-6 lg:px-8">
           <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
             {/* Left: title, description, CTA */}
             <div className="text-center lg:text-left">
-              <h1 className="font-display text-[2.5rem] font-medium leading-[1.06] tracking-[-0.02em] text-white drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)] sm:text-5xl lg:text-[3.5rem]">
+              <h1 className="font-display text-[2.5rem] font-semibold leading-[1.06] tracking-[-0.035em] text-ink sm:text-5xl lg:text-[3.5rem]">
                 Start, Run and Grow{" "}
                 <em className="font-display italic text-gold">Your Music Business.</em>
               </h1>
 
-              <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white drop-shadow-[0_1px_12px_rgba(0,0,0,0.6)] sm:text-lg lg:mx-0">
+              <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink-soft sm:text-lg lg:mx-0">
                 Art means business. That&apos;s why Artispreneur helps artists become entrepreneurs. We provide independent musicians and labels with a team of AI agents to manage their business under one workspace. Set up your E.I.N., create your press kit and submit music to brands and venues today!
               </p>
 
@@ -197,7 +185,7 @@ export default function MarketingHome() {
             </div>
 
             {/* Right: the Artispreneur film */}
-            <div className="overflow-hidden rounded-2xl border border-white/20 bg-[#14110b] shadow-ap-xl ring-1 ring-black/40">
+            <div className="overflow-hidden rounded-[24px] border border-line bg-ink shadow-ap-xl ring-1 ring-emerald-500/10">
               <YouTubeFacade videoId="ffrRcZY8GoQ" title="Artispreneur: Art Means Business." />
             </div>
           </div>
@@ -205,7 +193,7 @@ export default function MarketingHome() {
       </section>
 
       {/* 1b. Artie console (moved out of the hero so the video stays clean) */}
-      <section className="relative bg-[#14110b]">
+      <section className="relative bg-gradient-to-b from-white via-emerald-50/60 to-white">
         <div className="mx-auto max-w-[1120px] px-4 pb-16 pt-14 sm:px-6 lg:px-8">
           <HeroFan />
           <div className="hv-console relative z-10 -mt-4">
@@ -484,14 +472,14 @@ export default function MarketingHome() {
                   <p className="mt-1 text-sm text-[color:var(--hv-ink)]">Hey — what do you go by as an artist?</p>
                 </div>
                 <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-md bg-brand px-4 py-3">
-                  <p className="text-sm text-white">Cedar Vale.</p>
+                  <p className="text-sm text-on-brand">Cedar Vale.</p>
                 </div>
                 <div className="max-w-[85%] rounded-2xl rounded-tl-md bg-[color:var(--hv-cream-2)] px-4 py-3">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">Artie</p>
                   <p className="mt-1 text-sm text-[color:var(--hv-ink)]">Good to meet you, Cedar Vale. What are you working on right now — a release, your press kit, or getting the business side set up?</p>
                 </div>
                 <div className="ml-auto max-w-[85%] rounded-2xl rounded-tr-md bg-brand px-4 py-3">
-                  <p className="text-sm text-white">Getting set up properly before my next single.</p>
+                  <p className="text-sm text-on-brand">Getting set up properly before my next single.</p>
                 </div>
                 <div className="max-w-[85%] rounded-2xl rounded-tl-md bg-[color:var(--hv-cream-2)] px-4 py-3">
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">Artie</p>
