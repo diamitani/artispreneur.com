@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-04 - Fix: free chats no longer start on the tiny 1.7B model
+
+**What changed**
+- Simple-looking free-plan messages were routed first to a 1.7B-parameter model. It repeatedly ended tool turns (brand logo, brand guidelines) with no text, showing "The model stopped without a final answer". It is now the last fallback instead of the first choice; a larger free model answers first.
+
+**Why**
+- Production rerun of QA ledger rows 2 and 3 (Dec 4): both failures in the run logs were on that model; the same prompts completed on the larger free model.
+
 ## 2026-12-04 - Fix: brand logo and brand guidelines chats no longer end empty or quote unchecked prices
 
 **What changed**
