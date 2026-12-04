@@ -12,6 +12,7 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
       { label: "Playbooks", href: "/services" },
       { label: "Marketplace", href: "/marketplace" },
       { label: "Contract templates", href: "/contracts" },
+      { label: "Example EPKs", href: "/epks" },
       { label: "Get Official setup", href: "/official" },
       { label: "Pricing", href: "/pricing" },
     ],

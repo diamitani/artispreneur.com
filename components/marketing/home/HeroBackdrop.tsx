@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { SpeakerHigh, SpeakerSlash } from "@phosphor-icons/react";
+import { Pause, Play } from "@phosphor-icons/react";
 import { YOUTUBE_PLAY_EVENT } from "@/components/marketing/YouTubeFacade";
 
 /**
@@ -180,17 +180,26 @@ export function HeroBackdrop() {
 
       <audio ref={audioRef} src="/audio/sunshine.mp3" loop preload="auto" />
 
+      {/* Sunshine pill (modelled on the reference page): crimson play/pause circle, gold equalizer, title + status. */}
       <button
         ref={buttonRef}
         type="button"
         onClick={toggleSound}
         aria-pressed={soundOn}
         aria-label={soundOn ? "Turn off Sunshine by Pat Dia" : "Play Sunshine by Pat Dia"}
-        className="absolute bottom-5 right-5 z-20 inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white/85 px-4 text-xs font-semibold text-ink shadow-ap backdrop-blur-md transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ap-brand)] sm:bottom-8 sm:right-8"
+        className="absolute bottom-5 right-5 z-20 inline-flex items-center gap-3 rounded-full border border-line bg-white/90 py-1.5 pl-1.5 pr-5 text-left shadow-ap-lg backdrop-blur-md transition-colors hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ap-brand)] sm:bottom-8 sm:right-8"
       >
-        {soundOn ? <SpeakerHigh className="h-4 w-4" weight="fill" /> : <SpeakerSlash className="h-4 w-4" weight="fill" />}
-        <span>
-          Sunshine <span className="text-ink-faint">· Pat Dia</span>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand text-white shadow-sm">
+          {soundOn ? <Pause className="h-4 w-4" weight="fill" /> : <Play className="h-4 w-4" weight="fill" />}
+        </span>
+        <span className={`hv-eq ${soundOn ? "hv-eq-on" : ""}`} aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </span>
+        <span className="leading-tight">
+          <span className="block text-sm font-semibold text-ink">Sunshine</span>
+          <span className="block text-xs text-ink-faint">{soundOn ? "Pat Dia" : "Click to play"}</span>
         </span>
       </button>
     </>

@@ -19,11 +19,11 @@
   color: var(--hv-ink);
 }
 
-/* Reused components: bold, tightly tracked sans headings, transparent bands. */
+/* Reused components: Playfair brand headings, transparent bands. */
 .hv3 h2.font-display,
 .hv3 h3.font-display.hv-serif {
   font-weight: 600;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
 }
 /* Pastel tint on feature cards (Ledgerly KPI-card look). */
 .hv3 .hv-reveal.rounded-\[24px\] {
@@ -67,10 +67,6 @@
   background: var(--ap-brand);
   color: #fff;
 }
-.hv-chip-dot {
-  background: var(--ap-brand-gradient);
-  color: var(--ap-on-brand);
-}
 .hv-dark .hv-chip {
   background: rgb(255 255 255 / 0.06);
   border-color: rgb(255 255 255 / 0.14);
@@ -93,7 +89,8 @@
 .hv-glow {
   background:
     radial-gradient(70% 70% at 15% 0%, rgb(52 211 153 / 0.38), transparent 58%),
-    radial-gradient(70% 90% at 95% 100%, rgb(14 165 233 / 0.34), transparent 60%),
+    radial-gradient(70% 90% at 95% 100%, rgb(14 165 233 / 0.3), transparent 60%),
+    radial-gradient(40% 40% at 50% 0%, rgb(245 193 0 / 0.12), transparent 70%),
     var(--hv-espresso);
 }
 .hv-glow-soft {
@@ -108,11 +105,7 @@
     radial-gradient(60% 80% at 0% 100%, rgb(99 102 241 / 0.35), transparent 60%),
     var(--hv-espresso);
 }
-.hv-glow em,
-.hv-glow-dark em,
-.hv-dark em {
-  font-style: normal;
-}
+
 
 /* Glassy card that sits on a glow surface. */
 .hv-glass {
@@ -160,6 +153,7 @@
   color: #fff;
   padding: 0.35rem 0.75rem;
   font-family: var(--ap-font-display);
+  font-style: italic;
   font-weight: 600;
   font-size: 14px;
   box-shadow: 0 8px 20px -8px rgb(6 40 36 / 0.5);
@@ -193,4 +187,29 @@
   .hv-fan-card {
     transition: none;
   }
+}
+
+/* Sunshine pill equalizer: three gold bars, animated only while the song plays. */
+.hv-eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+  width: 16px;
+}
+.hv-eq span {
+  display: block;
+  width: 3px;
+  height: 30%;
+  border-radius: 2px;
+  background: var(--ap-gold);
+}
+.hv-eq-on span:nth-child(1) { animation: hv-eq1 0.9s ease-in-out infinite; }
+.hv-eq-on span:nth-child(2) { animation: hv-eq2 0.72s ease-in-out infinite; }
+.hv-eq-on span:nth-child(3) { animation: hv-eq3 1.05s ease-in-out infinite; }
+@keyframes hv-eq1 { 0%, 100% { height: 28%; } 50% { height: 95%; } }
+@keyframes hv-eq2 { 0%, 100% { height: 70%; } 50% { height: 22%; } }
+@keyframes hv-eq3 { 0%, 100% { height: 42%; } 50% { height: 85%; } }
+@media (prefers-reduced-motion: reduce) {
+  .hv-eq-on span { animation: none; height: 60%; }
 }

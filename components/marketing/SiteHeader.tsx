@@ -61,6 +61,11 @@ const MEGA_MENU: Array<{
         href: "/split-sheets",
         blurb: "Draft a split sheet for your songs.",
       },
+      {
+        label: "Example EPKs",
+        href: "/epks",
+        blurb: "Real press kits: Meriwether, Luh Kel and Pat Dia.",
+      },
     ],
   },
   {
@@ -174,7 +179,7 @@ export function SiteHeader() {
       )}
     >
       <div className="mx-auto flex h-[58px] max-w-[1120px] items-center justify-between gap-4 px-4 sm:px-6">
-        <BrandLockup size={32} className="min-w-0 shrink-0 [&>span]:text-base min-[360px]:[&>span]:text-[1.15rem] min-[400px]:[&>span]:text-[1.35rem]" />
+        <BrandLockup size={38} className="min-w-0 shrink-0 [&>span]:text-base min-[360px]:[&>span]:text-[1.2rem] min-[400px]:[&>span]:text-[1.5rem]" />
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           <button
