@@ -3,15 +3,17 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-test("short intake asks 5 questions and keeps the #1-goal question (index 6)", () => {
+test("intake asks four basics (name, sound, stage, #1 goal) before the account step", () => {
   // Single source of truth lives in lib/intake (shared by wizard + nudges).
   const lib = readFileSync("lib/intake.ts", "utf8");
-  assert.match(lib, /INTAKE_ASKED: readonly number\[\] = INTAKE_SHORT \? \[0, 1, 2, 3, 6\]/);
+  assert.match(lib, /INTAKE_ASKED: readonly number\[\] = \[0, 1, 3, 6\]/);
   assert.match(lib, /allIntakeAskedAnswered/);
   const src = readFileSync("components/intake/IntakeWizard.tsx", "utf8");
-  assert.match(src, /INTAKE_ASKED/);
-  // Unasked fields are marked honestly in the agent brief, never invented.
-  assert.match(src, /not asked yet \(short intake\)/);
+  assert.match(src, /allIntakeAskedAnswered/);
+  // The account is created on the same page, through the shared auth route.
+  assert.match(src, /\/api\/auth\/password/);
+  // Anonymous answers never overwrite an existing account profile.
+  assert.match(src, /saveBasics\(answers, true\)/);
 });
 
 test("Artie tips: intake-start tips are suppressed once intake is complete", () => {

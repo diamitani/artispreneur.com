@@ -1,997 +1,1081 @@
 "use client";
 
+/**
+ * /intake: four basics, one per screen → create an account on the same page
+ * → a skippable finish-setup checklist.
+ *
+ * - Basics (name, sound, career stage, #1 goal) are the fields
+ *   isIntakeComplete() requires, so Artie has a real profile after one minute.
+ * - The account step posts to /api/auth/password (the same route /signup
+ *   uses). Answers wait on this device until the account exists, then save to
+ *   profiles.intake through /api/intake. An existing account profile is never
+ *   overwritten by anonymous answers.
+ * - The checklist holds the rest: quick answers that save to the profile, and
+ *   first tasks that link to real pages. Nothing is marked done for the
+ *   artist; tasks are ticked by the artist, on this device.
+ */
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { QuickConnect } from "@/components/integrations/QuickConnect";
 import {
-  ArrowCounterClockwise,
+  ArrowLeft,
   ArrowRight,
-  CaretLeft,
   ChartLineUp,
+  Check,
   CurrencyDollar,
-  EnvelopeSimple,
   Newspaper,
-  PaperPlaneTilt,
-  Play,
-  Sparkle,
   Ticket,
 } from "@phosphor-icons/react";
-import { GetOfficialCta } from "@/components/official/GetOfficialCta";
 import { trackFunnel } from "@/lib/analytics/funnel";
-import { INTAKE_ASKED, INTAKE_SHORT, INTAKE_WIZARD_STORAGE_KEY, allIntakeAskedAnswered } from "@/lib/intake";
+import { INTAKE_FIELDS, INTAKE_WIZARD_STORAGE_KEY, allIntakeAskedAnswered } from "@/lib/intake";
+import {
+  WIZARD_FIELDS,
+  answersFromOrdered,
+  buildChecklist,
+  type ChecklistQuestion,
+  type ChecklistTask,
+  type WizardField,
+} from "@/lib/intake-checklist";
+import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = INTAKE_WIZARD_STORAGE_KEY;
 const PENDING_KEY = "artispreneur.intake.pendingSave.v1";
-const VIDEO_ID = "WoRdoyFeY1o";
-const VIDEO_TITLE = "Artispreneur Onboarding & Artist Business Operating System Tour";
-const TYPING_MS = 600;
+const TICKS_KEY = "artispreneur.intake.checklist.v1";
+const WORKSPACE_HREF = "/app/home";
 
-type Stage = "welcome" | "chat" | "roadmap";
+type Stage = "loading" | "basics" | "account" | "checklist";
+type AuthMode = "signup" | "signin" | "magic";
+type SaveState = "idle" | "saving" | "saved" | "error";
 
-interface IntakeQuestion {
+interface BasicStep {
+  /** Slot in the ordered answers array (WIZARD_FIELDS index). */
+  slot: number;
   prompt: string;
+  hint: string;
+  placeholder: string;
   chips?: string[];
-  /** Icon cards instead of chips — used for the high-stakes goal question. */
   cards?: { label: string; blurb: string; icon: typeof Ticket }[];
-  placeholder?: string;
-  inputAriaLabel: string;
 }
 
-const QUESTIONS: IntakeQuestion[] = [
+const BASIC_STEPS: BasicStep[] = [
   {
-    prompt: "What should I call you — your artist or stage name?",
+    slot: 0,
+    prompt: "What's your artist or stage name?",
+    hint: "Artie uses it on your EPK, pitches and contracts.",
     placeholder: "Your artist or stage name",
-    inputAriaLabel: "Your artist or stage name",
   },
   {
+    slot: 1,
     prompt: "What kind of music do you make?",
-    chips: ["Hip-hop", "R&B", "Pop", "Afrobeat", "Electronic", "Rock", "Country", "Something else"],
+    hint: "Pick the closest, or describe your sound.",
     placeholder: "Describe your sound",
-    inputAriaLabel: "Your genre",
+    chips: ["Hip-hop", "R&B", "Pop", "Afrobeat", "Electronic", "Rock", "Country", "Latin"],
   },
   {
-    prompt: "Where are you based? (City — I use this to find booking opportunities near you.)",
-    placeholder: "City",
-    inputAriaLabel: "Your city",
-  },
-  {
-    prompt: "Where are you in your career right now?",
-    chips: ["Just getting started", "Releasing independently", "Playing shows regionally", "Signed or established"],
+    slot: 3,
+    prompt: "Where are you in your career?",
+    hint: "This sets which steps come first.",
     placeholder: "Describe where you are",
-    inputAriaLabel: "Your career stage",
-  },
-  {
-    prompt: "Are you registered with a PRO (ASCAP, BMI, or SESAC)?",
-    chips: ["Yes", "No", "Not sure"],
-    placeholder: "Your PRO status",
-    inputAriaLabel: "PRO registration status",
-  },
-  {
-    prompt: "Do you have a current EPK?",
-    chips: ["Yes", "No", "What's an EPK?"],
-    placeholder: "Your EPK status",
-    inputAriaLabel: "Whether you have a current EPK",
-  },
-  {
-    prompt: "What's your #1 goal right now?",
-    cards: [
-      {
-        label: "Get booked",
-        blurb: "Play more shows — venues and promoters near you.",
-        icon: Ticket,
-      },
-      {
-        label: "Press & playlist coverage",
-        blurb: "Get written about and playlisted.",
-        icon: Newspaper,
-      },
-      {
-        label: "Collect my royalties",
-        blurb: "Register right and claim what's owed.",
-        icon: CurrencyDollar,
-      },
-      {
-        label: "Grow my audience",
-        blurb: "Release strategy and fan growth.",
-        icon: ChartLineUp,
-      },
+    chips: [
+      "Just getting started",
+      "Releasing independently",
+      "Playing shows regionally",
+      "Signed or established",
     ],
+  },
+  {
+    slot: 6,
+    prompt: "What's your #1 goal right now?",
+    hint: "Your checklist starts here.",
     placeholder: "Your #1 goal",
-    inputAriaLabel: "Your number one goal",
-  },
-  {
-    prompt: "What's your biggest bottleneck — time, money, knowledge, or connections?",
-    chips: ["Time", "Money", "Knowledge", "Connections"],
-    placeholder: "Your biggest bottleneck",
-    inputAriaLabel: "Your biggest bottleneck",
-  },
-];
-
-const UNLOCKS = [
-  {
-    icon: CurrencyDollar,
-    title: "Royalty Collection",
-    blurb: "PRO setup & royalty tracking",
-  },
-  {
-    icon: Newspaper,
-    title: "Press Kits (EPK)",
-    blurb: "Bio, media, and contact, ready to send",
-  },
-  {
-    icon: EnvelopeSimple,
-    title: "Pitch Emails",
-    blurb: "Playlists, blogs, licensing outreach",
+    cards: [
+      { label: "Get booked", blurb: "More shows, with venues and promoters near you.", icon: Ticket },
+      { label: "Press & playlist coverage", blurb: "Get written about and playlisted.", icon: Newspaper },
+      { label: "Collect my royalties", blurb: "Register right and claim what you're owed.", icon: CurrencyDollar },
+      { label: "Grow my audience", blurb: "Release strategy and fan growth.", icon: ChartLineUp },
+    ],
   },
 ];
 
-interface ChatMsg {
-  id: number;
-  role: "agent" | "user";
-  text: string;
+/** Basics + the account screen. */
+const TOTAL_STEPS = BASIC_STEPS.length + 1;
+
+function emptyOrdered(): string[] {
+  return new Array<string>(WIZARD_FIELDS.length).fill("");
 }
 
-function isOtherChip(chip: string): boolean {
-  return chip === "Something else" || chip === "Other…";
-}
-
-function chipsFor(q: IntakeQuestion): string[] {
-  if (!q.chips) return [];
-  return q.chips.includes("Something else") ? q.chips : [...q.chips, "Other…"];
-}
-
-// Short-intake pilot: SHORT/ASKED/completion live in lib/intake so the
-// wizard and the nudge layer cannot drift apart.
-const SHORT = INTAKE_SHORT;
-const ASKED = INTAKE_ASKED;
-const TOTAL = ASKED.length;
-const allAskedAnswered = allIntakeAskedAnswered;
-
-function emptyAnswers(): string[] {
-  return new Array<string>(QUESTIONS.length).fill("");
-}
-
-
-async function syncIntakeToProfile(ordered: string[]): Promise<boolean> {
+function readLocal(): string[] {
   try {
-    const res = await fetch("/api/intake", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ answers: ordered }),
-    });
-    const body = await res.json();
-    return res.ok && body.stored === true;
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (!Array.isArray(parsed)) return emptyOrdered();
+    return emptyOrdered().map((_, i) => (typeof parsed[i] === "string" ? (parsed[i] as string) : ""));
+  } catch {
+    return emptyOrdered();
+  }
+}
+
+function writeLocal(ordered: string[]): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(ordered));
+  } catch {
+    /* private mode: the flow still works in this tab */
+  }
+}
+
+function setPending(on: boolean): void {
+  try {
+    if (on) window.localStorage.setItem(PENDING_KEY, "1");
+    else window.localStorage.removeItem(PENDING_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+function isPending(): boolean {
+  try {
+    return window.localStorage.getItem(PENDING_KEY) === "1";
   } catch {
     return false;
   }
 }
 
-function profileMatches(profile: Record<string, unknown> | null | undefined, answers: string[]): boolean {
-  if (!profile) return false;
-  return ["artistName", "genre", "city", "careerStage", "proStatus", "epkStatus", "primaryGoal", "bottleneck"]
-    .every((key, index) => profile[key] === answers[index]);
-}
-
-function persist(answers: string[]): void {
+function readTicks(): string[] {
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(TICKS_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
   } catch {
-    /* storage unavailable — intake still works in-session */
+    return [];
   }
 }
 
-interface RoadmapMove {
-  title: string;
-  why: string;
-  /** The concrete artifact the artist walks away holding. */
-  deliverable: string;
-  /** What to have ready before running this move ("we'll help with the rest"). */
-  gather?: string;
-  brief: string;
-  /** Flagship skill deep-link when one maps cleanly. */
-  skillSlug?: string;
+function firstOpenStep(ordered: string[]): number {
+  const i = BASIC_STEPS.findIndex((s) => !ordered[s.slot]);
+  return i === -1 ? BASIC_STEPS.length : i;
+}
+
+type AccountRead =
+  | { kind: "signed-out" }
+  | { kind: "unavailable" }
+  | { kind: "signed-in"; intake: Record<string, unknown> | null };
+
+async function readAccount(): Promise<AccountRead> {
+  try {
+    const res = await fetch("/api/intake", { cache: "no-store" });
+    if (res.status === 401) return { kind: "signed-out" };
+    if (!res.ok) return { kind: "unavailable" };
+    const body = (await res.json()) as { configured?: boolean; intake?: unknown };
+    // Without Supabase there are no accounts: say so rather than pretend.
+    if (body.configured === false) return { kind: "unavailable" };
+    const intake = body.intake && typeof body.intake === "object" ? (body.intake as Record<string, unknown>) : null;
+    return { kind: "signed-in", intake };
+  } catch {
+    return { kind: "unavailable" };
+  }
+}
+
+function orderedFromProfile(p: Record<string, unknown>): string[] {
+  return WIZARD_FIELDS.map((f) => (typeof p[f] === "string" ? (p[f] as string) : ""));
 }
 
 /**
- * Rule-based roadmap. Foundations (royalties, EPK) come before the artist's
- * #1 goal — you can't pitch what isn't press-ready, and you can't collect
- * what isn't registered. Everything is grounded in their typed answers.
+ * Save answers to the signed-in profile. Merges into what the account already
+ * holds so fields set elsewhere (priority areas, tools) are kept.
+ * keepExisting: when the account already has an intake, leave it untouched.
  */
-function buildMoves(a: string[]): RoadmapMove[] {
-  const [name, genre, city, stage, pro, epk, goal] = a;
-  const moves: RoadmapMove[] = [];
-
-  const royaltyBrief =
-    `PRO + royalty setup for ${name}: register with a PRO (ASCAP, BMI, or SESAC), ` +
-    `set up royalty tracking, and claim unclaimed royalties. Artist details: ${genre} artist ` +
-    `based in ${city}, stage: ${stage}. Ask for any missing facts before calling tools — ` +
-    `never invent names, links, or numbers.`;
-
-  if (pro === "No" || pro === "Not sure") {
-    moves.push({
-      title: "Collect every dollar: PRO + royalty setup",
-      why:
-        pro === "No"
-          ? "You're not registered with a PRO, so performance royalties may be sitting unclaimed right now."
-          : "You're not sure about your PRO status — let's verify it so no royalties go unclaimed.",
-      deliverable:
-        "PRO registration in motion, your works registered with correct metadata, and royalty tracking set up.",
-      brief: royaltyBrief,
-      skillSlug: "register-with-pro",
+async function saveToAccount(
+  ordered: string[],
+  keepExisting: boolean,
+): Promise<{ ok: boolean; kept?: Record<string, unknown> }> {
+  const account = await readAccount();
+  if (account.kind !== "signed-in") return { ok: false };
+  const existing = account.intake;
+  if (existing && keepExisting) return { ok: true, kept: existing };
+  const merged: Record<string, string> = {};
+  for (const k of INTAKE_FIELDS) {
+    const v = existing?.[k];
+    if (typeof v === "string" && v.trim()) merged[k] = v.trim();
+  }
+  const fresh = answersFromOrdered(ordered);
+  for (const [k, v] of Object.entries(fresh)) if (v) merged[k] = v;
+  try {
+    const res = await fetch("/api/intake", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(merged),
     });
+    const body = (await res.json().catch(() => ({}))) as { stored?: boolean };
+    return { ok: res.ok && body.stored === true };
+  } catch {
+    return { ok: false };
   }
-
-  if (epk === "No" || epk === "What's an EPK?") {
-    moves.push({
-      title: "Get press-ready: build your EPK",
-      why:
-        epk === "What's an EPK?"
-          ? "An EPK is your electronic press kit — bio, photos, music, and contact in one link. Every booker and blog asks for one."
-          : "You don't have a current EPK, and bookers, blogs, and playlists all ask for one before they say yes.",
-      deliverable:
-        "A complete EPK document — artist bio, one-sheet, media links, and contact sheet, ready to send.",
-      gather:
-        "Have ready: artist name & genre, a music link, and press photos. We'll help write the bio and pull the rest together.",
-      brief:
-        `Build a complete EPK for ${name}, a ${genre} artist from ${city}: artist bio, ` +
-        `one-sheet, media links, and contact sheet. Ask for any missing facts before calling tools — ` +
-        `never invent names, links, or numbers.`,
-      skillSlug: "create-an-epk",
-    });
-  }
-
-  const goalMoves: Record<string, RoadmapMove> = {
-    "Get booked": {
-      title: `Pitch venues near ${city}`,
-      why: `Your #1 goal is getting booked — let's find venues near ${city} that book ${genre} and draft your pitch.`,
-      deliverable:
-        "A target list of real venues that book your sound, plus a pitch message written and ready to send.",
-      brief:
-        `Booking outreach for ${name}: search the directory for venues near ${city} that book ` +
-        `${genre} artists, then draft a short pitch message. Artist stage: ${stage}. Ask for any ` +
-        `missing facts before calling tools — never invent names, links, or numbers.`,
-      skillSlug: "add-music-to-collaborative-playlist",
-    },
-    "Press & playlist coverage": {
-      title: "Pitch playlists, blogs & licensing",
-      why: `You want press and playlist coverage — let's find ${genre}-friendly curators and blogs and draft your pitch.`,
-      deliverable:
-        "A curator and blog pitch list with a pitch email sequence drafted for your sound.",
-      brief:
-        `Press and playlist pitching for ${name} (${genre}, based in ${city}): find relevant ` +
-        `playlists, blogs, and licensing opportunities, then draft a pitch email sequence. Ask for ` +
-        `any missing facts before calling tools — never invent names, links, or numbers.`,
-      skillSlug: "add-music-to-collaborative-playlist",
-    },
-    "Collect my royalties": {
-      title: "Collect every dollar: PRO + royalty setup",
-      why: "Your #1 goal is collecting royalties — let's make sure every stream and spin pays you.",
-      deliverable:
-        "PRO registration in motion, your works registered with correct metadata, and royalty tracking set up.",
-      brief: royaltyBrief,
-      skillSlug: "register-with-pro",
-    },
-    "Grow my audience": {
-      title: "Release strategy + content engine",
-      why: `You want to grow your audience — let's build a release plan and content cadence around your ${genre} sound.`,
-      deliverable:
-        "A release plan with a content cadence and drop-week checklist built around your next release.",
-      brief:
-        `Audience growth plan for ${name} (${genre} artist, ${city}, stage: ${stage}): release ` +
-        `strategy, content cadence, and rollout checklist. Ask for any missing facts before calling ` +
-        `tools — never invent names, links, or numbers.`,
-      skillSlug: "release-music-with-dsp",
-    },
-  };
-
-  const goalMove = goalMoves[goal];
-  if (goalMove && !moves.some((m) => m.title === goalMove.title)) {
-    moves.push(goalMove);
-  }
-
-  return moves;
 }
 
-function buildWorkspaceBrief(a: string[], moves: RoadmapMove[]): string {
-  const [name, genre, city, stage, pro, epk, goal, bottleneck] = a;
-  const lines = [
-    `# New artist intake — ${name}`,
-    "",
-    `**Genre:** ${genre}`,
-    `**Based in:** ${city}`,
-    `**Stage:** ${stage}`,
-    `**PRO registered:** ${pro || "not asked yet (short intake) - ask in chat"}`,
-    `**Has EPK:** ${epk || "not asked yet (short intake) - ask in chat"}`,
-    `**#1 goal:** ${goal}`,
-    `**Biggest bottleneck:** ${bottleneck || "not asked yet (short intake) - ask in chat"}`,
-    "",
-    "## Recommended roadmap",
-    ...moves.map((m, i) => `${i + 1}. ${m.title}`),
-    "",
-    `Greet ${name} by name, confirm this roadmap with them, then start executing priority #1. Ask for any missing facts before calling tools — never invent names, links, or numbers.`,
-  ];
-  return lines.join("\n");
-}
-
-const firedOnce = new Set<string>();
-function trackFunnelOnce(event: string, properties?: Record<string, unknown>): void {
-  if (firedOnce.has(event)) return;
-  firedOnce.add(event);
-  trackFunnel(event, properties);
-}
-
-function AgentAvatar() {
+function ProgressBar({ step }: { step: number }) {
+  const pct = Math.round(((step + 1) / TOTAL_STEPS) * 100);
   return (
-    <span
-      className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand"
-      aria-hidden="true"
-    >
-      <Sparkle className="h-4 w-4" weight="fill" />
-    </span>
+    <div className="mb-10">
+      <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.16em] text-ink-faint">
+        <span aria-live="polite">
+          Step {step + 1} of {TOTAL_STEPS}
+        </span>
+        <span>Free · about 1 minute</span>
+      </div>
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+        <div className="h-full rounded-full bg-brand transition-all duration-300" style={{ width: `${pct}%` }} />
+      </div>
+    </div>
   );
 }
 
 export default function IntakeWizard() {
-  const [stage, setStage] = useState<Stage>("welcome");
+  const [stage, setStage] = useState<Stage>("loading");
   const [step, setStep] = useState(0);
-  const [messages, setMessages] = useState<ChatMsg[]>([]);
-  const [answers, setAnswers] = useState<string[]>(emptyAnswers);
-  const [typing, setTyping] = useState(false);
-  const [input, setInput] = useState("");
-  const [otherMode, setOtherMode] = useState(false);
-  const [videoOpen, setVideoOpen] = useState(false);
+  const [answers, setAnswers] = useState<string[]>(emptyOrdered);
+  const [draft, setDraft] = useState("");
+  const [otherOpen, setOtherOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
-  const [saveState, setSaveState] = useState<"local" | "saving" | "saved" | "error">("local");
-
-  const nextId = useRef(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const startedRef = useRef(false);
-  const savedRef = useRef<string[] | null>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const [accountsOff, setAccountsOff] = useState(false);
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+  const [keptExisting, setKeptExisting] = useState(false);
+  const [editingBasics, setEditingBasics] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Restore this browser's pending answers; otherwise hydrate the account profile.
-  // The account is the source of truth on a second device.
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed: unknown = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          const restored = emptyAnswers().map((_, i) =>
-            typeof parsed[i] === "string" ? (parsed[i] as string) : ""
-          );
-          setAnswers(restored);
-          savedRef.current = restored;
-          // A completed anonymous roadmap should survive the account handoff.
-          // Returning artists see the result immediately, not another intake gate.
-          if (allAskedAnswered(restored)) {
-            setStage("roadmap");
-          }
-        }
-      }
-    } catch {
-      /* ignore malformed saves */
-    }
-    let cancelled = false;
-    async function hydrateAccount() {
-      try {
-        const res = await fetch("/api/intake", { cache: "no-store" });
-        if (!res.ok) return;
-        if (!cancelled) setSignedIn(true);
-        if (window.localStorage.getItem(STORAGE_KEY)) return;
-        const body = await res.json();
-        const profile = body.intake;
-        if (!profile || cancelled) return;
-        const restored = [profile.artistName, profile.genre, profile.city,
-          profile.careerStage, profile.proStatus, profile.epkStatus,
-          profile.primaryGoal, profile.bottleneck].map((v) => typeof v === "string" ? v : "");
-        if (allAskedAnswered(restored)) {
-          savedRef.current = restored;
-          setAnswers(restored);
-          setSaveState("saved");
-          setStage("roadmap");
-        }
-      } catch { /* signed-out or unavailable */ }
-    }
-    void hydrateAccount();
-    return () => { cancelled = true; };
+  const goChecklist = useCallback(() => {
+    trackFunnel("intake_checklist_view");
+    setStage("checklist");
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (timer.current) clearTimeout(timer.current);
-    };
-  }, []);
-
-  // On return from auth, import only when the artist explicitly clicked Save.
-  // Never overwrite an existing account profile with anonymous browser data.
-  useEffect(() => {
-    if (stage !== "roadmap" || !allAskedAnswered(answers)) return;
-    let cancelled = false;
-    async function reconcile() {
-      try {
-        const res = await fetch("/api/intake", { cache: "no-store" });
-        if (res.status === 401 || !res.ok) return;
-        const current = await res.json();
-        if (cancelled) return;
-        if (current.intake) {
-          // A server profile is authoritative. Do not silently replace it.
-          if (profileMatches(current.intake, answers)) {
-            setSaveState("saved");
-            window.localStorage.removeItem(PENDING_KEY);
-          } else if (window.localStorage.getItem(PENDING_KEY) === "1") {
-            setSaveState("error");
-          }
-          return;
-        }
-        if (window.localStorage.getItem(PENDING_KEY) !== "1") return;
-        setSaveState("saving");
-        const stored = await syncIntakeToProfile(answers);
-        if (cancelled) return;
-        if (!stored) {
-          setSaveState("error");
-          return;
-        }
-        const verified = await fetch("/api/intake", { cache: "no-store" });
-        const result = verified.ok ? await verified.json() : null;
-        if (!cancelled && profileMatches(result?.intake, answers)) {
-          setSaveState("saved");
-          window.localStorage.removeItem(PENDING_KEY);
-        } else if (!cancelled) {
-          setSaveState("error");
-        }
-      } catch {
-        if (!cancelled) setSaveState("error");
-      }
-    }
-    void reconcile();
-    return () => { cancelled = true; };
-  }, [stage, answers]);
-
-  const markPendingSave = () => {
-    try { window.localStorage.setItem(PENDING_KEY, "1"); } catch { /* private mode */ }
-  };
-
-  const retrySave = async () => {
-    setSaveState("saving");
-    try {
-      const currentRes = await fetch("/api/intake", { cache: "no-store" });
-      if (!currentRes.ok) { setSaveState("error"); return; }
-      const current = await currentRes.json();
-      if (current.intake && !profileMatches(current.intake, answers)) {
-        setSaveState("error"); return; // do not overwrite an existing profile
-      }
-      if (!current.intake && !(await syncIntakeToProfile(answers))) {
-        setSaveState("error"); return;
-      }
-      const verified = await fetch("/api/intake", { cache: "no-store" });
-      const body = verified.ok ? await verified.json() : null;
-      if (profileMatches(body?.intake, answers)) {
-        setSaveState("saved");
-        window.localStorage.removeItem(PENDING_KEY);
+  /** Save basics after sign-in, without overwriting an existing profile. */
+  const saveBasics = useCallback(
+    async (ordered: string[], keepExisting: boolean) => {
+      setSaveState("saving");
+      const result = await saveToAccount(ordered, keepExisting);
+      if (!result.ok) {
+        setSaveState("error");
         return;
       }
-    } catch { /* show retryable error */ }
-    setSaveState("error");
-  };
-
-
-  const ask = useCallback((index: number) => {
-    setTyping(true);
-    setOtherMode(false);
-    setInput("");
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      setMessages((m) => [
-        ...m,
-        { id: nextId.current++, role: "agent", text: QUESTIONS[ASKED[index]].prompt },
-      ]);
-      setTyping(false);
-    }, TYPING_MS);
-  }, []);
-
-  // Kick off the chat: rebuild history from saved answers, resume at the
-  // first unanswered question (or jump to the roadmap if complete).
-  useEffect(() => {
-    if (stage !== "chat" || startedRef.current) return;
-    startedRef.current = true;
-    const saved = savedRef.current ?? emptyAnswers();
-    const rebuilt: ChatMsg[] = [];
-    let firstOpen = TOTAL;
-    for (let i = 0; i < TOTAL; i++) {
-      if (!saved[ASKED[i]]) {
-        firstOpen = i;
-        break;
+      if (result.kept) {
+        const fromAccount = orderedFromProfile(result.kept);
+        setAnswers(fromAccount);
+        writeLocal(fromAccount);
+        setKeptExisting(true);
       }
-      rebuilt.push({ id: nextId.current++, role: "agent", text: QUESTIONS[ASKED[i]].prompt });
-      rebuilt.push({ id: nextId.current++, role: "user", text: saved[ASKED[i]] });
-    }
-    setAnswers(saved);
-    setMessages(rebuilt);
-    if (firstOpen >= TOTAL) {
-      setStage("roadmap");
-    } else {
-      setStep(firstOpen);
-      ask(firstOpen);
-    }
-  }, [stage, ask]);
-
-  // Keep the chat scrolled to the latest message.
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [messages, typing]);
-
-  useEffect(() => {
-    if (otherMode && inputRef.current) inputRef.current.focus();
-  }, [otherMode]);
-
-  const submitAnswer = useCallback(
-    (rawText: string) => {
-      const value = rawText.trim();
-      if (!value || typing) return;
-      if (timer.current) clearTimeout(timer.current);
-      const next = [...answers];
-      next[ASKED[step]] = value;
-      setAnswers(next);
-      persist(next);
-      setMessages((m) => [...m, { id: nextId.current++, role: "user", text: value }]);
-      setInput("");
-      setOtherMode(false);
-      trackFunnel("intake_question_answered", { position: step + 1, total: TOTAL, short: SHORT });
-      if (step >= TOTAL - 1) {
-        trackFunnel("intake_complete", { total: TOTAL, short: SHORT });
-        setTyping(true);
-        timer.current = setTimeout(() => {
-          setTyping(false);
-          setStage("roadmap");
-        }, TYPING_MS);
-      } else {
-        const s = step + 1;
-        setStep(s);
-        ask(s);
-      }
+      setPending(false);
+      setSaveState("saved");
+      trackFunnel("intake_saved");
     },
-    [answers, step, typing, ask]
+    [],
   );
 
-  const handleChip = (chip: string) => {
-    if (isOtherChip(chip)) {
-      setOtherMode(true);
-    } else {
-      submitAnswer(chip);
-    }
-  };
+  // Decide where this visitor starts.
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const local = readLocal();
+      const account = await readAccount();
+      if (cancelled) return;
+      if (account.kind === "unavailable") setAccountsOff(true);
+      if (account.kind === "signed-in") {
+        setSignedIn(true);
+        const fromAccount = account.intake ? orderedFromProfile(account.intake) : null;
+        if (fromAccount && allIntakeAskedAnswered(fromAccount)) {
+          // The account is the source of truth on any device.
+          setAnswers(fromAccount);
+          writeLocal(fromAccount);
+          setPending(false);
+          setSaveState("saved");
+          setStage("checklist");
+          return;
+        }
+        setAnswers(local);
+        if (allIntakeAskedAnswered(local)) {
+          setStage("checklist");
+          void saveBasics(local, true);
+          return;
+        }
+      } else {
+        setAnswers(local);
+        if (allIntakeAskedAnswered(local)) {
+          setStep(BASIC_STEPS.length);
+          setStage("account");
+          return;
+        }
+      }
+      setStep(firstOpenStep(local));
+      setStage("basics");
+      trackFunnel("intake_start");
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [saveBasics]);
 
-  const goBack = () => {
-    if (typing) return;
-    if (timer.current) clearTimeout(timer.current);
-    if (step === 0) {
-      setMessages([]);
-      setStage("welcome");
+  // Prefill the text box with the saved answer when moving between steps.
+  useEffect(() => {
+    if (stage !== "basics") return;
+    const s = BASIC_STEPS[step];
+    if (!s) return;
+    const current = answers[s.slot] ?? "";
+    const isPreset =
+      (s.chips?.includes(current) ?? false) || (s.cards?.some((c) => c.label === current) ?? false);
+    const showText = !s.chips && !s.cards;
+    setOtherOpen(Boolean(current) && !isPreset && !showText);
+    setDraft(isPreset ? "" : current);
+    // answers intentionally omitted: only re-run when the screen changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, step]);
+
+  useEffect(() => {
+    if (stage === "basics" && (otherOpen || (!BASIC_STEPS[step]?.chips && !BASIC_STEPS[step]?.cards))) {
+      inputRef.current?.focus();
+    }
+  }, [stage, step, otherOpen]);
+
+  const answerBasic = useCallback(
+    (raw: string) => {
+      const value = raw.trim().slice(0, 240);
+      if (!value) return;
+      const s = BASIC_STEPS[step];
+      const next = [...answers];
+      next[s.slot] = value;
+      setAnswers(next);
+      writeLocal(next);
+      trackFunnel("intake_question_answered", { position: step + 1, total: BASIC_STEPS.length });
+      if (step < BASIC_STEPS.length - 1) {
+        setStep(step + 1);
+        return;
+      }
+      trackFunnel("intake_complete", { total: BASIC_STEPS.length });
+      if (signedIn) {
+        // Signed-in artist editing or finishing basics: save their own edit.
+        void saveBasics(next, !editingBasics);
+        setEditingBasics(false);
+        goChecklist();
+      } else {
+        setStep(BASIC_STEPS.length);
+        setStage("account");
+      }
+    },
+    [answers, step, signedIn, editingBasics, saveBasics, goChecklist],
+  );
+
+  const back = () => {
+    if (stage === "account") {
+      setStep(BASIC_STEPS.length - 1);
+      setStage("basics");
       return;
     }
-    const prev = step - 1;
-    const next = [...answers];
-    next[prev] = "";
-    setAnswers(next);
-    persist(next);
-    setMessages((m) => m.slice(0, -1));
-    setStep(prev);
-    ask(prev);
+    if (step > 0) setStep(step - 1);
   };
 
-  const startOver = () => {
-    if (timer.current) clearTimeout(timer.current);
+  /* ------------------------------ LOADING ------------------------------ */
+  if (stage === "loading") {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-24 text-center text-sm text-ink-faint" role="status">
+        Loading your setup…
+      </div>
+    );
+  }
+
+  /* ------------------------------ BASICS ------------------------------- */
+  if (stage === "basics") {
+    const s = BASIC_STEPS[step];
+    const current = answers[s.slot];
+    const textOnly = !s.chips && !s.cards;
+    return (
+      <section className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
+        <ProgressBar step={step} />
+        {step === 0 && !editingBasics && (
+          <p className="mb-3 text-sm font-semibold text-brand">
+            Answer four questions, create your free account, and Artie sets up your workspace.
+          </p>
+        )}
+        <h1 className="font-display text-3xl font-bold leading-tight text-ink sm:text-4xl">{s.prompt}</h1>
+        <p className="mt-2 text-base text-ink-soft">{s.hint}</p>
+
+        {s.cards && (
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            {s.cards.map((c) => {
+              const selected = current === c.label;
+              return (
+                <button
+                  key={c.label}
+                  type="button"
+                  onClick={() => answerBasic(c.label)}
+                  aria-pressed={selected}
+                  className={cn(
+                    "flex items-start gap-3 rounded-ap border bg-card p-5 text-left shadow-ap transition-all hover:-translate-y-0.5 hover:border-brand",
+                    selected ? "border-brand bg-brand/5" : "border-line",
+                  )}
+                >
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand/10 text-brand">
+                    <c.icon className="h-5 w-5" weight="duotone" aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block font-semibold text-ink">{c.label}</span>
+                    <span className="mt-0.5 block text-sm text-ink-soft">{c.blurb}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {s.chips && (
+          <div className="mt-8 grid grid-cols-2 gap-3">
+            {s.chips.map((chip) => {
+              const selected = current === chip;
+              return (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => answerBasic(chip)}
+                  aria-pressed={selected}
+                  className={cn(
+                    "rounded-ap border bg-card px-4 py-4 text-left text-base font-semibold text-ink shadow-ap transition-all hover:border-brand",
+                    selected ? "border-brand bg-brand/5" : "border-line",
+                  )}
+                >
+                  {chip}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {!textOnly && !otherOpen && (
+          <button
+            type="button"
+            onClick={() => setOtherOpen(true)}
+            className="mt-4 text-sm font-semibold text-brand hover:underline"
+          >
+            Something else? Type it
+          </button>
+        )}
+
+        {(textOnly || otherOpen) && (
+          <form
+            className="mt-6 flex flex-col gap-3 sm:flex-row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              answerBasic(draft);
+            }}
+          >
+            <label htmlFor="intake-answer" className="sr-only">
+              {s.placeholder}
+            </label>
+            <input
+              id="intake-answer"
+              ref={inputRef}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              placeholder={s.placeholder}
+              maxLength={240}
+              autoComplete={s.slot === 0 ? "nickname" : "off"}
+              className="min-w-0 flex-1 rounded-ap border border-line bg-card px-4 py-3.5 text-lg text-ink placeholder:text-ink-faint focus:border-brand focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={!draft.trim()}
+              className="inline-flex items-center justify-center gap-2 rounded-ap bg-brand px-6 py-3.5 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep disabled:opacity-40"
+            >
+              Continue <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </form>
+        )}
+
+        <div className="mt-10 flex items-center justify-between text-sm">
+          {step > 0 ? (
+            <button type="button" onClick={back} className="inline-flex items-center gap-1.5 font-semibold text-ink-soft hover:text-ink">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
+            </button>
+          ) : (
+            <span />
+          )}
+          {!signedIn && (
+            <Link href="/login?next=/intake" className="text-ink-faint hover:text-ink">
+              Already have an account? Sign in
+            </Link>
+          )}
+          {signedIn && editingBasics && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingBasics(false);
+                setAnswers(readLocal());
+                setStage("checklist");
+              }}
+              className="text-ink-faint hover:text-ink"
+            >
+              Cancel
+            </button>
+          )}
+        </div>
+      </section>
+    );
+  }
+
+  /* ------------------------------ ACCOUNT ------------------------------ */
+  if (stage === "account") {
+    return (
+      <AccountStep
+        answers={answers}
+        accountsOff={accountsOff}
+        onBack={back}
+        onSignedIn={async () => {
+          setSignedIn(true);
+          goChecklist();
+          await saveBasics(answers, true);
+        }}
+      />
+    );
+  }
+
+  /* ----------------------------- CHECKLIST ----------------------------- */
+  return (
+    <ChecklistView
+      answers={answers}
+      saveState={saveState}
+      keptExisting={keptExisting}
+      onRetry={() => void saveBasics(answers, true)}
+      onAnswer={async (field, value) => {
+        const idx = WIZARD_FIELDS.indexOf(field);
+        const next = [...answers];
+        next[idx] = value;
+        setAnswers(next);
+        writeLocal(next);
+        trackFunnel("intake_checklist_answer", { field });
+        const result = await saveToAccount(next, false);
+        return result.ok;
+      }}
+      onEditBasics={() => {
+        setEditingBasics(true);
+        setStep(0);
+        setStage("basics");
+      }}
+    />
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+
+function AccountStep({
+  answers,
+  accountsOff,
+  onBack,
+  onSignedIn,
+}: {
+  answers: string[];
+  accountsOff: boolean;
+  onBack: () => void;
+  onSignedIn: () => Promise<void>;
+}) {
+  const [mode, setMode] = useState<AuthMode>("signup");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [working, setWorking] = useState(false);
+  const [error, setError] = useState("");
+  const [inbox, setInbox] = useState<"" | "confirm" | "magic">("");
+  const [googleEnabled, setGoogleEnabled] = useState(false);
+  const name = answers[0];
+  const summary = BASIC_STEPS.map((s) => answers[s.slot]).filter(Boolean);
+
+  useEffect(() => {
+    fetch("/api/auth/google", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { enabled?: boolean }) => setGoogleEnabled(d.enabled === true))
+      .catch(() => setGoogleEnabled(false));
+  }, []);
+
+  async function startGoogle() {
+    setPending(true);
+    setWorking(true);
+    setError("");
+    trackFunnel("google_oauth_clicked", { mode: "signup", from: "intake" });
     try {
-      window.localStorage.removeItem(STORAGE_KEY);
-      window.localStorage.removeItem(PENDING_KEY);
+      const res = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ next: "/intake" }),
+      });
+      const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
+      if (!res.ok || !body.url) throw new Error(body.error ?? "Google sign-in is not available right now. Use email below.");
+      window.location.href = body.url;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Google sign-in could not start.");
+      setWorking(false);
+    }
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setWorking(true);
+    setError("");
+    // Answers are on this device; if the artist confirms by email, /intake
+    // picks them up and saves them once they are signed in.
+    setPending(true);
+    trackFunnel(mode === "signin" ? "signin_submitted" : "signup_submitted", { method: mode, from: "intake" });
+    try {
+      const res = await fetch("/api/auth/password", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, password: mode === "magic" ? undefined : password, mode, next: "/intake" }),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        magicSent?: boolean;
+        needsConfirmation?: boolean;
+      };
+      if (!res.ok) {
+        setError(body.error ?? "Couldn't create your account. Try again.");
+        setWorking(false);
+        return;
+      }
+      if (body.magicSent) {
+        setInbox("magic");
+        return;
+      }
+      if (body.needsConfirmation) {
+        setInbox("confirm");
+        return;
+      }
+      trackFunnel(mode === "signin" ? "signin_succeeded" : "signup_succeeded", { method: mode, from: "intake" });
+      await onSignedIn();
+    } catch {
+      setError("Network error. Check your connection and try again.");
+      setWorking(false);
+    }
+  }
+
+  if (inbox) {
+    return (
+      <section className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
+        <ProgressBar step={BASIC_STEPS.length} />
+        <h1 className="font-display text-3xl font-bold leading-tight text-ink sm:text-4xl">Check your inbox.</h1>
+        <p className="mt-3 text-base leading-relaxed text-ink-soft">
+          We sent a {inbox === "magic" ? "sign-in link" : "confirmation link"} to{" "}
+          <span className="font-semibold text-ink">{email}</span>. Open it on this device and your answers save to
+          your new account automatically.
+        </p>
+        <p className="mt-3 text-sm text-ink-faint">Your answers are kept on this device until then.</p>
+        <button
+          type="button"
+          onClick={() => {
+            setInbox("");
+            setWorking(false);
+          }}
+          className="mt-6 text-sm font-semibold text-brand hover:underline"
+        >
+          Use a different email
+        </button>
+      </section>
+    );
+  }
+
+  return (
+    <section className="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16">
+      <ProgressBar step={BASIC_STEPS.length} />
+      <h1 className="font-display text-3xl font-bold leading-tight text-ink sm:text-4xl">
+        {mode === "signin" ? `Welcome back${name ? `, ${name}` : ""}.` : `Save your setup${name ? `, ${name}` : ""}.`}
+      </h1>
+      <p className="mt-2 text-base text-ink-soft">
+        {mode === "signin"
+          ? "Sign in and we'll attach these answers to your account. Answers already on your account are kept."
+          : "Create your free account. No card needed. Then finish setting up whenever you like."}
+      </p>
+
+      {summary.length > 0 && (
+        <ul className="mt-6 flex flex-wrap gap-2" aria-label="Your answers">
+          {summary.map((v) => (
+            <li key={v} className="rounded-full border border-line bg-muted/60 px-3 py-1 text-sm text-ink">
+              {v}
+            </li>
+          ))}
+          <li>
+            <button type="button" onClick={onBack} className="px-2 py-1 text-sm font-semibold text-brand hover:underline">
+              Edit
+            </button>
+          </li>
+        </ul>
+      )}
+
+      {accountsOff ? (
+        <p className="mt-8 rounded-ap border border-line bg-card p-5 text-sm text-ink-soft" role="status">
+          Accounts aren&apos;t available on this server right now, so your answers stay on this device. Try again later
+          or email support.
+        </p>
+      ) : (
+        <div className="mt-8">
+          {googleEnabled && mode !== "magic" && (
+            <>
+              <button
+                type="button"
+                onClick={() => void startGoogle()}
+                disabled={working}
+                className="w-full rounded-ap border border-line bg-card px-4 py-3.5 font-semibold text-ink shadow-ap transition-colors hover:bg-elevated disabled:opacity-50"
+              >
+                Continue with Google
+              </button>
+              <p className="my-4 flex items-center gap-3 text-xs text-ink-faint">
+                <span className="h-px flex-1 bg-line" />
+                or with email
+                <span className="h-px flex-1 bg-line" />
+              </p>
+            </>
+          )}
+          <form onSubmit={submit} className="space-y-4">
+            <div>
+              <label htmlFor="intake-email" className="mb-2 block text-sm font-semibold text-ink">
+                Email address
+              </label>
+              <input
+                id="intake-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full rounded-ap border border-line bg-card px-4 py-3.5 text-ink placeholder:text-ink-faint focus:border-brand focus:outline-none"
+              />
+            </div>
+            {mode !== "magic" && (
+              <div>
+                <label htmlFor="intake-password" className="mb-2 block text-sm font-semibold text-ink">
+                  Password
+                </label>
+                <input
+                  id="intake-password"
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={mode === "signin" ? "Your password" : "6+ characters"}
+                  className="w-full rounded-ap border border-line bg-card px-4 py-3.5 text-ink placeholder:text-ink-faint focus:border-brand focus:outline-none"
+                />
+              </div>
+            )}
+            {error && (
+              <p className="text-sm text-brand" role="alert">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={working}
+              className="flex w-full items-center justify-center gap-2 rounded-ap bg-brand px-6 py-4 text-lg font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep disabled:opacity-60"
+            >
+              {working
+                ? mode === "magic"
+                  ? "Sending link…"
+                  : mode === "signin"
+                    ? "Signing in…"
+                    : "Creating your account…"
+                : mode === "magic"
+                  ? "Email me a sign-in link"
+                  : mode === "signin"
+                    ? "Sign in and save"
+                    : "Create free account"}
+              {!working && <ArrowRight className="h-5 w-5" aria-hidden="true" />}
+            </button>
+          </form>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
+            <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 font-semibold text-ink-soft hover:text-ink">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
+            </button>
+            <div className="flex flex-wrap gap-4">
+              {mode !== "magic" && (
+                <button type="button" onClick={() => { setMode("magic"); setError(""); }} className="text-ink-faint hover:text-ink">
+                  Email me a link instead
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setMode(mode === "signin" ? "signup" : "signin");
+                  setError("");
+                }}
+                className="font-semibold text-brand hover:underline"
+              >
+                {mode === "signin" ? "New here? Create an account" : "Have an account? Sign in"}
+              </button>
+            </div>
+          </div>
+          <p className="mt-6 text-xs text-ink-faint">
+            By creating an account you agree to the <Link href="/legal/terms" className="underline">Terms</Link> and{" "}
+            <Link href="/legal/privacy" className="underline">Privacy Policy</Link>.
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+
+function ChecklistView({
+  answers,
+  saveState,
+  keptExisting,
+  onRetry,
+  onAnswer,
+  onEditBasics,
+}: {
+  answers: string[];
+  saveState: SaveState;
+  keptExisting: boolean;
+  onRetry: () => void;
+  onAnswer: (field: WizardField, value: string) => Promise<boolean>;
+  onEditBasics: () => void;
+}) {
+  const [ticks, setTicks] = useState<string[]>([]);
+  useEffect(() => setTicks(readTicks()), []);
+
+  const fields = answersFromOrdered(answers);
+  const { questions, tasks } = buildChecklist(fields);
+  const answeredCount = questions.filter((q) => Boolean(fields[q.field])).length;
+  const tickedCount = tasks.filter((t) => ticks.includes(t.id)).length;
+  const total = questions.length + tasks.length;
+  const done = answeredCount + tickedCount;
+  const name = answers[0];
+
+  const toggleTick = (id: string) => {
+    const next = ticks.includes(id) ? ticks.filter((t) => t !== id) : [...ticks, id];
+    setTicks(next);
+    try {
+      window.localStorage.setItem(TICKS_KEY, JSON.stringify(next));
     } catch {
       /* ignore */
     }
-    startedRef.current = false;
-    savedRef.current = null;
-    nextId.current = 0;
-    setAnswers(emptyAnswers());
-    setMessages([]);
-    setStep(0);
-    setTyping(false);
-    setInput("");
-    setOtherMode(false);
-    setSaveState("local");
-    setStage("welcome");
+    if (!ticks.includes(id)) trackFunnel("intake_checklist_task_ticked", { id });
   };
 
-  /* ------------------------------ WELCOME ------------------------------ */
-  if (stage === "welcome") {
-    return (
-      <section className="animate-fade-in">
-        <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
-            Free roadmap · 3 to 5 minutes
-          </p>
-          <h1 className="mt-4 font-display text-4xl font-bold leading-[1.08] text-ink sm:text-5xl">
-            Get a music-career roadmap built around your next move.
-          </h1>
-          <p className="mt-6 text-xl leading-relaxed text-ink-soft">
-            Tell us the essentials: your sound, career stage, and what you need
-            most. We&apos;ll turn it into a practical first plan before asking you
-            to create an account.
-          </p>
-          <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-            Your answers stay on this device until you choose to save them.
-            You can refine the plan later; nothing here is set in stone.
-          </p>
-
-          {/* Intro video — click-to-play facade */}
-          <div className="mt-10 overflow-hidden rounded-ap border border-line bg-ink shadow-ap">
-            {videoOpen ? (
-              <div className="relative aspect-video w-full">
-                <iframe
-                  className="absolute inset-0 h-full w-full"
-                  src={`https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&rel=0`}
-                  title={VIDEO_TITLE}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setVideoOpen(true)}
-                className="group relative block w-full"
-                aria-label={`Play video: ${VIDEO_TITLE}`}
-              >
-                <img
-                  src={`https://i.ytimg.com/vi/${VIDEO_ID}/hqdefault.jpg`}
-                  alt=""
-                  loading="lazy"
-                  className="aspect-video w-full object-cover opacity-90 transition-opacity group-hover:opacity-100"
-                />
-                <span className="absolute inset-0 flex items-center justify-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand text-white shadow-ap transition-transform group-hover:scale-105">
-                    <Play className="h-7 w-7" weight="fill" aria-hidden="true" />
-                  </span>
-                </span>
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 text-left text-sm font-semibold text-white">
-                  {VIDEO_TITLE}
-                </span>
-              </button>
-            )}
-          </div>
-
-          {/* Unlock cards */}
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
-            {UNLOCKS.map((u) => (
-              <div
-                key={u.title}
-                className="rounded-ap border border-line bg-card p-5 shadow-ap"
-              >
-                <u.icon className="h-6 w-6 text-brand" aria-hidden="true" />
-                <h2 className="mt-3 font-display text-lg font-bold text-ink">
-                  {u.title}
-                </h2>
-                <p className="mt-1 text-sm leading-relaxed text-ink-soft">{u.blurb}</p>
-              </div>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => { trackFunnel("intake_start", { short: SHORT }); setStage("chat"); }}
-            className="mt-10 rounded-ap bg-brand px-8 py-4 text-lg font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-          >
-            Build my free roadmap
-          </button>
-        </div>
-      </section>
-    );
-  }
-
-  /* ------------------------------- ROADMAP ------------------------------ */
-  if (stage === "roadmap") {
-    const moves = buildMoves(answers);
-    const saveHref = saveState === "saved" ? "/app/home" : signedIn ? "/intake" : "/signup?next=/intake";
-    const name = answers[0];
-
-    return (
-      <section className="animate-fade-in">
-        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
-            Intake complete
-          </p>
-          <h1 className="mt-4 font-display text-4xl font-bold leading-[1.08] text-ink sm:text-5xl">
-            Your personalized roadmap, {name}.
-          </h1>
-          <p className="mt-4 text-lg leading-relaxed text-ink-soft">
-            Based on what you told me, here are your moves in order. Foundations
-            first, then your #1 goal. Save this roadmap when you&apos;re ready to
-            keep it in your workspace and turn a priority into a deliverable.
-          </p>
-
-          <div className="mt-8 space-y-4">
-            {moves.map((m, i) => (
-              <article
-                key={`${i}-${m.title}`}
-                className="rounded-ap border border-line bg-card p-6 shadow-ap"
-              >
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
-                  Priority {i + 1}
-                </p>
-                <h2 className="mt-2 font-display text-xl font-bold text-ink">
-                  {m.title}
-                </h2>
-                <p className="mt-2 leading-relaxed text-ink-soft">{m.why}</p>
-                <p className="mt-3 rounded border border-line bg-muted/60 px-3 py-2 text-sm leading-relaxed text-ink-soft">
-                  <span className="font-semibold text-ink">You&rsquo;ll walk away with:</span>{" "}
-                  {m.deliverable}
-                </p>
-                {m.gather && (
-                  <p className="mt-2 text-sm leading-relaxed text-ink-faint">
-                    {m.gather}
-                  </p>
-                )}
-                <Link
-                  href={saveHref}
-                  onClick={saveState === "saved" ? undefined : signedIn ? (e) => { e.preventDefault(); markPendingSave(); void retrySave(); } : markPendingSave}
-                  className="mt-4 inline-flex items-center gap-2 rounded-ap border border-brand px-5 py-2.5 font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
-                >
-                  {saveState === "saved" ? "Open my workspace" : "Save this priority to my workspace"}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </article>
-            ))}
-          </div>
-
-          <GetOfficialCta from="intake" variant="card" className="mt-8" />
-
-          <div className="mt-8 rounded-ap border border-line bg-card p-6 shadow-ap" role="status">
-            <h2 className="font-display text-xl font-bold text-ink">
-              {saveState === "saved" ? "Your roadmap is saved to your account" :
-               saveState === "saving" ? "Saving your roadmap…" :
-               saveState === "error" ? "Your roadmap is not saved yet" :
-               "Your roadmap is ready on this device"}
-            </h2>
-            <p className="mt-2 text-sm text-ink-soft">
-              {saveState === "saved" ? "You can return to it after signing in." :
-               saveState === "error" ? "We could not confirm it in your account. Your answers are still on this device. Retry, or check your existing profile before making changes." :
-               signedIn ? "Save these answers to your signed-in account. Existing account answers will not be overwritten." : "Create an account or sign in to save these answers to your profile. Agent setup has not been confirmed."}
-            </p>
-            {saveState === "error" && (
-              <button type="button" onClick={() => void retrySave()} className="mt-4 rounded-ap border border-brand px-4 py-2 font-semibold text-brand">
-                Retry saving
-              </button>
-            )}
-          </div>
-
-          {saveState === "saved" && (
-            <div className="mt-8">
-              <a href="/app/onboarding" className="mb-6 block rounded-ap border border-brand bg-brand/5 p-5">
-                <strong>Build your catalog &amp; workspace →</strong>
-                <span className="mt-1 block text-sm text-ink-soft">Review five starter drafts from your saved facts: artist summary, catalog snapshot, Rights self-check, EPK one-sheeter and Co-Sign preparation pack.</span>
-              </a>
-              <QuickConnect
-                returnTo="/app/home"
-                title="Connect your apps (optional, 1 minute)"
-                subtitle="Your team can then check your inbox for replies, put shows on your calendar and keep your files in one place. You approve anything that gets sent or posted."
-              />
-            </div>
-          )}
-
-          <div className="mt-10 rounded-ap border border-brand/30 bg-brand/5 p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
-              First Session
-            </p>
-            <h2 className="mt-2 font-display text-2xl font-bold text-ink">
-              Pick one starter job next
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-              {saveState === "saved"
-                ? "Your roadmap is saved. Open your workspace and choose an EIN guide, EPK, or release plan as your first job."
-                : signedIn ? "Save your roadmap to your account, then choose an EIN guide, EPK, or release plan as your first job." : "Create an account to save your roadmap, return to this exact plan, and choose an EIN guide, EPK, or release plan as your first job."}
-            </p>
-            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link
-                href={saveHref}
-                onClick={saveState === "saved" ? undefined : signedIn ? (e) => { e.preventDefault(); markPendingSave(); void retrySave(); } : markPendingSave}
-                className="rounded-ap bg-brand px-8 py-4 text-center text-lg font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-              >
-                {saveState === "saved" ? "Open my workspace →" : "Save my roadmap →"}
-              </Link>
-              {!signedIn && <Link
-                href="/login?next=/intake"
-                onClick={markPendingSave}
-                className="font-semibold text-brand hover:underline"
-              >
-                I already have an account
-              </Link>}
-            </div>
-          </div>
-
-          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-            <Link
-              href="/services"
-              className="font-semibold text-brand hover:underline"
-            >
-              Browse the Artist Shop →
-            </Link>
-          </div>
-
-          <button
-            type="button"
-            onClick={startOver}
-            className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-ink-faint transition-colors hover:text-ink"
-          >
-            <ArrowCounterClockwise className="h-4 w-4" aria-hidden="true" />
-            Start over
-          </button>
-        </div>
-      </section>
-    );
-  }
-
-  /* --------------------------------- CHAT -------------------------------- */
-  const q = QUESTIONS[ASKED[step]];
-  const chips = chipsFor(q);
-  const answeredCount = ASKED.filter((i) => Boolean(answers[i])).length;
+  const skip = (
+    <Link
+      href={WORKSPACE_HREF}
+      onClick={() => trackFunnel("intake_checklist_skip", { done, total })}
+      className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink"
+    >
+      Skip to my workspace <ArrowRight className="h-4 w-4" aria-hidden="true" />
+    </Link>
+  );
 
   return (
-    <section className="animate-fade-in">
-      <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="flex items-center justify-between">
-          <button
-            type="button"
-            onClick={goBack}
-            disabled={typing}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-ink-soft transition-colors hover:text-ink disabled:opacity-40"
-          >
-            <CaretLeft className="h-4 w-4" aria-hidden="true" />
-            Back
-          </button>
-          <p className="text-sm font-medium text-ink-faint" aria-live="polite">
-            Question {Math.min(step + 1, TOTAL)} of {TOTAL}
+    <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">You&apos;re in</p>
+          <h1 className="mt-3 font-display text-3xl font-bold leading-tight text-ink sm:text-4xl">
+            {name ? `Welcome, ${name}.` : "Welcome."} Finish setting up.
+          </h1>
+          <p className="mt-2 max-w-xl text-base text-ink-soft">
+            Do these now or skip them. They stay here, and Artie works from whatever you&apos;ve answered.
           </p>
         </div>
-        <div
-          className="mt-3 h-1 overflow-hidden rounded-full bg-line"
-          role="progressbar"
-          aria-valuenow={answeredCount}
-          aria-valuemin={0}
-          aria-valuemax={TOTAL}
-          aria-label="Intake progress"
-        >
-          <div
-            className="h-full rounded-full bg-brand transition-all"
-            style={{ width: `${(answeredCount / TOTAL) * 100}%` }}
-          />
-        </div>
+        <div className="pt-1">{skip}</div>
+      </div>
 
-        <div
-          ref={scrollRef}
-          role="log"
-          aria-live="polite"
-          aria-label="Intake conversation"
-          className="mt-6 h-[52dvh] min-h-[300px] space-y-4 overflow-y-auto rounded-ap border border-line bg-muted/60 p-4 sm:p-5"
-        >
-          {messages.map((m) =>
-            m.role === "agent" ? (
-              <div key={m.id} className="animate-message-in flex items-start gap-3">
-                <AgentAvatar />
-                <div className="max-w-[85%] rounded-ap border border-line bg-card px-4 py-3 leading-relaxed text-ink shadow-ap">
-                  {m.text}
-                </div>
-              </div>
-            ) : (
-              <div key={m.id} className="animate-message-in flex justify-end">
-                <div className="max-w-[85%] rounded-ap bg-brand px-4 py-3 leading-relaxed text-white shadow-ap">
-                  {m.text}
-                </div>
-              </div>
-            )
-          )}
-          {typing && (
-            <div className="animate-message-in flex items-start gap-3" aria-label="Agent is typing">
-              <AgentAvatar />
-              <div className="rounded-ap border border-line bg-card px-4 py-3.5 shadow-ap">
-                <span className="flex gap-1.5">
-                  {[0, 1, 2].map((i) => (
-                    <span
-                      key={i}
-                      className="h-2 w-2 rounded-full bg-ink-faint motion-safe:animate-bounce"
-                      style={{ animationDelay: `${i * 150}ms` }}
-                    />
-                  ))}
-                </span>
-              </div>
-            </div>
-          )}
+      <div className="mt-8 rounded-ap border border-line bg-card p-5 shadow-ap">
+        <div className="flex items-center justify-between text-sm">
+          <span className="font-semibold text-ink" aria-live="polite">
+            {done} of {total} done
+          </span>
+          <button type="button" onClick={onEditBasics} className="text-ink-faint hover:text-ink">
+            Edit your basics
+          </button>
         </div>
-
-        {!typing && (
-          <div className="mt-4">
-            {q.cards && !otherMode ? (
-              <div className="grid gap-3 sm:grid-cols-2" role="group" aria-label={q.inputAriaLabel}>
-                {q.cards.map((c) => (
-                  <button
-                    key={c.label}
-                    type="button"
-                    onClick={() => submitAnswer(c.label)}
-                    className="group rounded-ap border border-line bg-card p-4 text-left shadow-ap transition-colors hover:border-brand"
-                  >
-                    <c.icon className="h-6 w-6 text-brand" aria-hidden="true" />
-                    <span className="mt-2 block font-display text-base font-bold text-ink group-hover:text-brand">
-                      {c.label}
-                    </span>
-                    <span className="mt-1 block text-sm leading-relaxed text-ink-soft">
-                      {c.blurb}
-                    </span>
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setOtherMode(true)}
-                  className="rounded-ap border border-dashed border-line px-4 py-3 text-sm font-semibold text-ink-soft transition-colors hover:border-brand hover:text-brand sm:col-span-2"
-                >
-                  Something else — let me type it
-                </button>
-              </div>
-            ) : chips.length > 0 && !otherMode ? (
-              <div className="flex flex-wrap gap-2" role="group" aria-label={q.inputAriaLabel}>
-                {chips.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => handleChip(c)}
-                    className="rounded-full border border-line bg-card px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
-                  >
-                    {c}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  submitAnswer(input);
-                }}
-                className="flex gap-2"
-              >
-                <label htmlFor="intake-input" className="sr-only">
-                  {q.inputAriaLabel}
-                </label>
-                <input
-                  ref={inputRef}
-                  id="intake-input"
-                  type="text"
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder={q.placeholder}
-                  autoComplete="off"
-                  className="min-w-0 flex-1 rounded-ap border border-line bg-card px-4 py-3 text-ink placeholder:text-ink-faint"
-                />
-                <button
-                  type="submit"
-                  disabled={!input.trim()}
-                  aria-label="Send answer"
-                  className="flex items-center justify-center rounded-ap bg-brand px-5 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep disabled:opacity-40"
-                >
-                  <PaperPlaneTilt className="h-5 w-5" aria-hidden="true" />
-                </button>
-              </form>
-            )}
-            {otherMode && (
-              <button
-                type="button"
-                onClick={() => setOtherMode(false)}
-                className="mt-2 text-sm font-semibold text-brand hover:underline"
-              >
-                ← Back to options
+        <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+          <div className="h-full rounded-full bg-brand transition-all duration-300" style={{ width: `${Math.round((done / total) * 100)}%` }} />
+        </div>
+        <p className="mt-3 text-sm text-ink-soft" role="status">
+          {saveState === "saving" && "Saving your answers to your account…"}
+          {saveState === "saved" &&
+            (keptExisting
+              ? "Your account already had answers saved, so we kept those."
+              : "Your answers are saved to your account.")}
+          {saveState === "error" && (
+            <>
+              Your answers aren&apos;t saved to your account yet. They&apos;re still on this device.{" "}
+              <button type="button" onClick={onRetry} className="font-semibold text-brand hover:underline">
+                Retry
               </button>
-            )}
-          </div>
-        )}
+            </>
+          )}
+          {saveState === "idle" && "Your answers are on this device."}
+        </p>
+      </div>
+
+      <h2 className="mt-10 font-display text-2xl font-bold text-ink">Tell Artie a bit more</h2>
+      <p className="mt-1 text-sm text-ink-soft">About a minute. Each answer saves as you go and updates your tasks below.</p>
+      <div className="mt-5 space-y-3">
+        {questions.map((q) => (
+          <QuickQuestion key={q.id} q={q} value={fields[q.field] ?? ""} onAnswer={onAnswer} />
+        ))}
+      </div>
+
+      <h2 className="mt-12 font-display text-2xl font-bold text-ink">Your first moves</h2>
+      <p className="mt-1 text-sm text-ink-soft">Ordered around your #1 goal. Tick a task when you&apos;ve done it. Ticks are saved on this device.</p>
+      <ol className="mt-5 space-y-3">
+        {tasks.map((t, i) => (
+          <TaskRow key={t.id} t={t} highlight={i === 0} ticked={ticks.includes(t.id)} onToggle={() => toggleTick(t.id)} />
+        ))}
+      </ol>
+
+      <div className="mt-12 flex flex-col items-start gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+        <Link
+          href={WORKSPACE_HREF}
+          className="inline-flex items-center gap-2 rounded-ap bg-brand px-7 py-3.5 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+        >
+          Go to my workspace <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
+        <p className="text-sm text-ink-faint">You can come back to this checklist anytime at /intake.</p>
       </div>
     </section>
   );
 }
+
+function QuickQuestion({
+  q,
+  value,
+  onAnswer,
+}: {
+  q: ChecklistQuestion;
+  value: string;
+  onAnswer: (field: WizardField, value: string) => Promise<boolean>;
+}) {
+  const [state, setState] = useState<SaveState>("idle");
+  const [text, setText] = useState(value);
+  useEffect(() => setText(value), [value]);
+
+  async function save(v: string) {
+    const clean = v.trim().slice(0, 240);
+    if (!clean) return;
+    setState("saving");
+    setState((await onAnswer(q.field, clean)) ? "saved" : "error");
+  }
+
+  const answered = Boolean(value);
+  return (
+    <div className="rounded-ap border border-line bg-card p-5">
+      <div className="flex items-start gap-3">
+        <span
+          className={cn(
+            "mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border",
+            answered ? "border-brand bg-brand text-white" : "border-line text-transparent",
+          )}
+          aria-hidden="true"
+        >
+          <Check className="h-3.5 w-3.5" weight="bold" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="font-semibold text-ink">{q.title}</h3>
+          <p className="mt-0.5 text-sm text-ink-soft">{q.why}</p>
+          {q.chips ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {q.chips.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => void save(c)}
+                  aria-pressed={value === c}
+                  disabled={state === "saving"}
+                  className={cn(
+                    "rounded-full border px-4 py-2 text-sm font-semibold transition-colors",
+                    value === c ? "border-brand bg-brand text-white" : "border-line bg-bg text-ink hover:border-brand",
+                  )}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <form
+              className="mt-3 flex gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void save(text);
+              }}
+            >
+              <label htmlFor={`quick-${q.id}`} className="sr-only">
+                {q.title}
+              </label>
+              <input
+                id={`quick-${q.id}`}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder={q.placeholder}
+                maxLength={240}
+                className="min-w-0 flex-1 rounded-ap border border-line bg-bg px-3 py-2 text-ink placeholder:text-ink-faint focus:border-brand focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={!text.trim() || text.trim() === value || state === "saving"}
+                className="rounded-ap border border-brand px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white disabled:opacity-40"
+              >
+                Save
+              </button>
+            </form>
+          )}
+          {state === "saving" && <p className="mt-2 text-xs text-ink-faint">Saving…</p>}
+          {state === "saved" && <p className="mt-2 text-xs text-ink-faint">Saved to your account.</p>}
+          {state === "error" && (
+            <p className="mt-2 text-xs text-brand" role="alert">
+              Saved on this device only. We couldn&apos;t reach your account.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TaskRow({
+  t,
+  highlight,
+  ticked,
+  onToggle,
+}: {
+  t: ChecklistTask;
+  highlight: boolean;
+  ticked: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <li
+      className={cn(
+        "flex items-start gap-3 rounded-ap border bg-card p-5",
+        highlight ? "border-brand bg-brand/5" : "border-line",
+      )}
+    >
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-pressed={ticked}
+        aria-label={ticked ? `Mark "${t.title}" as not done` : `Mark "${t.title}" as done`}
+        className={cn(
+          "mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border transition-colors",
+          ticked ? "border-brand bg-brand text-white" : "border-line text-transparent hover:border-brand",
+        )}
+      >
+        <Check className="h-3.5 w-3.5" weight="bold" />
+      </button>
+      <div className="min-w-0 flex-1">
+        {highlight && <p className="text-xs font-semibold uppercase tracking-[0.16em] text-brand">Your #1 goal</p>}
+        <h3 className={cn("font-semibold text-ink", ticked && "text-ink-faint line-through")}>{t.title}</h3>
+        <p className="mt-0.5 text-sm text-ink-soft">{t.why}</p>
+      </div>
+      <Link
+        href={t.href}
+        onClick={() => trackFunnel("intake_checklist_task_open", { id: t.id })}
+        className="shrink-0 self-center rounded-ap border border-brand px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white"
+      >
+        <span className="hidden sm:inline">{t.cta}</span>
+        <span className="sm:hidden">Start</span>
+      </Link>
+    </li>
+  );
+}
+

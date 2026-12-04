@@ -24,6 +24,7 @@ test('free path retries streaming without enabling paid model fallback', () => {
 });
 test('intake hides sign-in CTA for signed-in users', () => {
   const source = readFileSync('components/intake/IntakeWizard.tsx', 'utf8');
-  assert.ok(source.includes('{!signedIn && <Link'));
-  assert.ok(source.includes('Save your roadmap to your account'));
+  assert.ok(source.includes('{!signedIn && ('));
+  assert.ok(source.includes('Already have an account? Sign in'));
+  assert.ok(source.includes('Skip to my workspace'));
 });
