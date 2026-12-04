@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-04 - Fix: brand logo and brand guidelines chats no longer end empty or quote unchecked prices
+
+**What changed**
+- Free-plan chats that start a single-document skill (brand logo, brand guidelines) could stop right after loading the playbook with no visible text and show "The model stopped without a final answer". The step after the playbook now has to reply in text: it asks the clarifying questions, or confirms the details it already has.
+- The reply after the document is saved is now limited to what the saved document says. It no longer quotes font prices, license terms or names a trademark search site. It says licensing, cost and trademark clearance still need checking at the official source.
+
+**Why**
+- Production rerun of QA ledger rows 2 and 3 (Dec 4): the brand-logo run saved a clean document but the chat reply quoted an unchecked font price and a retired trademark search tool, and both skills intermittently ended with an empty reply on the first turn.
+
 ## 2026-12-04 - Agent web search: free multi-engine chain replaces the single Bing call
 
 **What changed**
