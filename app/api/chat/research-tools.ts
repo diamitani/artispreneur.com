@@ -3,7 +3,8 @@ import { listWorkspaceRuntimeSkills } from "@/lib/rostr/runtime-skills";
 import { tool } from "ai";
 import { z } from "zod";
 import { safeRemoteFetch } from "@/lib/catana/safe-remote-fetch";
-import { parseSearchRss, relevantSearchResults, readableHtml, validateSourceFiles, validateVector } from "@/lib/agent/source-artifacts";
+import { readableHtml, validateSourceFiles, validateVector } from "@/lib/agent/source-artifacts";
+import { searchWeb } from "@/lib/agent/web-search";
 import { loadReadyAttachments } from "@/lib/chat/attachments-server";
 import { isOcrText } from "@/lib/chat/ocr";
 import { saveAgentItem } from "@/lib/desks/server";
@@ -40,15 +41,11 @@ export function createResearchTools(ctx: { desk: DeskSaveContext | null; userId:
       },
     }),
     web_search: tool({
-      description: "Search public web pages for current information. Returns titles, source URLs and search excerpts. Read an important source with fetch_web_page before making a factual claim. Do not put private account data in a public search query.",
+      description: "Search public web pages for current information. Returns titles, source URLs and search excerpts, plus which search engine answered (provider). Wikipedia answers cover encyclopedic topics only, so a thin result from it is not proof that nothing exists. Read an important source with fetch_web_page before making a factual claim. Do not put private account data in a public search query.",
       inputSchema: z.object({ query: z.string().trim().min(2).max(200) }),
       execute: async ({ query }) => {
-        try {
-          const url = new URL("https://www.bing.com/search"); url.searchParams.set("q", query); url.searchParams.set("format", "rss");
-          const res = await safeRemoteFetch(url.href, { maxBytes: 250000, allowedHost: host => host === "www.bing.com" });
-          if (res.status !== 200) return { ok: false, error: "Search is unavailable right now. No results verified." };
-          return { ok: true, query, results: relevantSearchResults(query, parseSearchRss(res.body.toString("utf8"))), source_notice: SOURCE_NOTICE };
-        } catch { return { ok: false, error: "Search could not be completed. Ask for a source URL or try later." }; }
+        try { return { query, ...(await searchWeb(query, { fetcher: safeRemoteFetch })), source_notice: SOURCE_NOTICE }; }
+        catch { return { ok: false, error: "Search could not be completed. Ask for a source URL or try later." }; }
       },
     }),
     fetch_web_page: tool({
