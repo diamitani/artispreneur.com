@@ -134,8 +134,8 @@ export default function MarketingHome() {
 
   const productCards = [
     { icon: Compass, name: "Platform", body: "Your workspace on the web: Vault, playbooks, approvals and your artist record — the home base.", href: "/product" },
-    { icon: Radio, name: "MCP", body: "Artispreneur inside ChatGPT and Claude. Connect once and run your playbooks from the AI you already use — free.", href: "/press" },
-    { icon: Robot, name: "Agent", body: "Artie and the specialist team do the work with you — drafting, filing and following up, never sending without your OK.", href: "/product" },
+    { icon: Radio, name: "MCP", body: "Artispreneur inside ChatGPT and Claude. Connect once and run your playbooks from the AI you already use — free.", href: "/developers" },
+    { icon: Robot, name: "Agent", body: "Artie and the specialist team do the work with you — drafting, filing and following up, never sending without your OK.", href: "/agents" },
   ];
 
   const academyCourses = getCourses().slice(0, 6);
@@ -283,7 +283,7 @@ export default function MarketingHome() {
 
 
       {/* 3. Features: CRM / Contracts / CMS / Capabilities */}
-      <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
+      <section id="features" className="scroll-mt-24 border-t border-[color:var(--hv-line)] py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
             chip="Features"
