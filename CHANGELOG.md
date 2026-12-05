@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-04 - Redesign phase 1 (data layer), step 2: schema gate test
+
+**What changed**
+- New `tests/db-schema-gate.test.ts` fails if code reads a table (`.from("x")`) that is missing from the committed production snapshot. Five tables with written-but-unapplied migrations (044 and 049) are allowlisted until they are applied.
+- Run it with `npx tsx tests/db-schema-gate.test.ts`. Refresh the snapshot first with `scripts/db-snapshot.mjs`.
+
+## 2026-12-04 - Redesign phase 1 (data layer), step 1: production schema snapshot, generated types, drift report
+
+**What changed**
+- New `scripts/db-snapshot.mjs` reads production's table list and columns (read-only) and writes `docs/db/prod-schema.json`, `lib/db/prod-types.ts` (generated row types) and `docs/db/drift.md`.
+- Drift today: 5 tables exist only in repo migrations (computer_credit_tasks, stagecraft_waitlist, venue_blocked_dates, venue_bookings, venues). 63 production tables have no repo migration.
+
+**Not changed**
+- No database changes. Applying the 5 missing tables stays a separate, reviewed step.
+
 ## 2026-12-04 - Fix: brand logo briefs no longer save invented prices or license grants
 
 **What changed**
