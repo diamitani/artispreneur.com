@@ -67,7 +67,7 @@ export function ProductTabs({ tabs }: { tabs: ProductTab[] }) {
               {t.link.label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          <ul className={cn("mt-10 grid gap-5", t.cards.length === 1 ? "mx-auto max-w-md" : "sm:grid-cols-2 lg:grid-cols-3")}>
+          <ul className={cn("mt-10 grid gap-5", t.cards.length === 1 ? "mx-auto max-w-md" : t.cards.length === 2 ? "mx-auto max-w-3xl sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3")}>
             {t.cards.map((c) => (
               <li key={c.slug}>
                 <Link href={c.href} className="ap-card ap-card-interactive group flex h-full flex-col p-6">
