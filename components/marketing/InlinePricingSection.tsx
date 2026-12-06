@@ -31,7 +31,7 @@ export function InlinePricingSection({
       id="pricing"
       className={cn(
         "scroll-mt-20 py-20 lg:py-24",
-        dark ? "hv-dark rounded-[32px] bg-[#24140c] mx-2 sm:mx-4" : "border-t border-line bg-white",
+        dark ? "hv-dark rounded-[32px] bg-[#1a1a1a] mx-2 sm:mx-4" : "border-t border-line bg-white",
       )}
     >
       <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">

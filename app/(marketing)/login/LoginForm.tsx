@@ -276,12 +276,12 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Exclude<Mo
         )}
 
         {state === "error" && error && (
-          <p className="mt-3 text-sm text-brand" role="alert">
+          <p className="mt-3 text-sm text-danger" role="alert">
             {error}
           </p>
         )}
         {linkError && state === "idle" && (
-          <p className="mt-3 text-sm text-brand" role="alert">
+          <p className="mt-3 text-sm text-danger" role="alert">
             {linkError}
           </p>
         )}

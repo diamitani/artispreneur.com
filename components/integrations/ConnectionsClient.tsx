@@ -363,7 +363,7 @@ export function ConnectionsClient({
               <li key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-sm">
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold text-ink">{a.summary}</span>
-                  {a.error && <span className="block text-xs text-brand">{a.error}</span>}
+                  {a.error && <span className="block text-xs text-danger">{a.error}</span>}
                 </span>
                 <span className="text-xs text-ink-faint">{prettySlug(a.app)}</span>
                 <span

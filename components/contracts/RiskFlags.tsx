@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const DOT: Record<RiskLevel, string> = { red: "bg-brand", yellow: "bg-gold", green: "bg-success" };
 const PILL: Record<RiskLevel, string> = {
-  red: "border-[#f3c9cb] bg-[#fdf0f0] text-brand-deep",
+  red: "border-red-200 bg-red-50 text-danger",
   yellow: "border-[#f1dc8a] bg-gold-soft text-gold-ink",
   green: "border-[#bfe3cb] bg-[#effaf2] text-success",
 };

@@ -184,7 +184,7 @@ export default function ContractBuilder({
             <div className="mt-5 space-y-4">
               <IdentityFields value={you} onChange={setYou} idPrefix="you" />
               <label className="flex items-center gap-2 text-sm text-ink">
-                <input type="checkbox" checked={saveIdentity} onChange={(e) => setSaveIdentity(e.target.checked)} className="h-4 w-4 accent-[#C0272D]" />
+                <input type="checkbox" checked={saveIdentity} onChange={(e) => setSaveIdentity(e.target.checked)} className="h-4 w-4 accent-[var(--ap-brand)]" />
                 Save these business details for next time
               </label>
             </div>
@@ -319,7 +319,7 @@ export default function ContractBuilder({
         )}
 
         {error && (
-          <p role="alert" className="rounded-ap border border-[#f3c9cb] bg-[#fdf0f0] px-4 py-3 text-sm text-brand-deep">
+          <p role="alert" className="rounded-ap border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger">
             {error}
           </p>
         )}

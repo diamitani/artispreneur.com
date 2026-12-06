@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05 - Restyle: Ledgerly-style tokens, fonts and buttons on current main (no copy changes)
+
+**What changed**
+- Artispreneur red and gold (not teal) as the brand colors, with Ledgerly's Geist font, rounded cards and softer shadows, applied through the shared design tokens (`app/globals.css`, `tailwind.config.ts`), buttons and cards. Signed-in pages pick them up automatically.
+- Homepage text, sections, header and footer are untouched. This replaces the stale full-redesign PR 324, which had rewritten homepage copy.
+
 ## 2026-12-04 - Redesign phase 1 (data layer), step 2: schema gate test
 
 **What changed**

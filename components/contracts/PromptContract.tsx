@@ -115,7 +115,7 @@ export default function PromptContract({ folder }: { folder?: { id: string; name
       </div>
 
       {busy && <p role="status" className="text-sm text-ink-soft">Reading what you gave it, picking the closest template, drafting and checking every name and number. This takes up to a minute.</p>}
-      {error && <p role="alert" className="rounded-ap border border-[#f3c9cb] bg-[#fdf0f0] px-3 py-2 text-sm text-brand-deep">{error}</p>}
+      {error && <p role="alert" className="rounded-ap border border-red-200 bg-red-50 px-3 py-2 text-sm text-danger">{error}</p>}
       <p className="text-xs text-ink-faint">A draft until you review and approve it. Not legal advice: have an entertainment attorney review anything you sign.</p>
     </form>
   );

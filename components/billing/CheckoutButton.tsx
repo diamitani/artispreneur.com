@@ -66,7 +66,7 @@ export function CheckoutButton({ slug, label, className, billingCadence }: Check
         {loading ? "Starting checkout…" : label}
       </button>
       {error && (
-        <span role="alert" className="text-xs font-medium text-brand">
+        <span role="alert" className="text-xs font-medium text-danger">
           {error}
         </span>
       )}

@@ -21,6 +21,7 @@ export const metadata = pageMetadata({
 export default function PressIndex() {
   const articles = pressArticlesByDate();
   return (
+    <div className="ap-aurora">
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
       <EntitySchema />
       <JsonLd
@@ -46,7 +47,7 @@ export default function PressIndex() {
         <h2 id="press-articles" className="sr-only">Articles</h2>
         <ul className="space-y-6">
           {articles.map((a) => (
-            <li key={a.slug} className="rounded-ap border border-line bg-elevated p-6 shadow-ap">
+            <li key={a.slug} className="ap-card ap-card-interactive p-6 sm:p-7">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
                 {a.kind} · <time dateTime={a.date}>{formatPressDate(a.date)}</time>
               </p>
@@ -64,7 +65,7 @@ export default function PressIndex() {
         </ul>
       </section>
 
-      <section id="press-kit" aria-labelledby="press-kit-heading" className="mt-14 scroll-mt-20 rounded-ap border border-line bg-card p-6 sm:p-8">
+      <section id="press-kit" aria-labelledby="press-kit-heading" className="ap-card mt-14 scroll-mt-20 p-6 sm:p-8">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">For journalists and partners</p>
         <h2 id="press-kit-heading" className="mt-2 font-display text-3xl font-bold text-ink">Press kit</h2>
 
@@ -98,7 +99,7 @@ export default function PressIndex() {
           <a
             href={PRESS_LOGO_PATH}
             download
-            className="inline-flex rounded-full border border-line bg-elevated px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand"
+            className="inline-flex rounded-full border border-line bg-elevated px-5 py-2.5 text-sm font-semibold text-ink shadow-sm transition hover:border-brand hover:bg-muted hover:text-brand"
           >
             Download the logo (PNG)
           </a>
@@ -106,18 +107,19 @@ export default function PressIndex() {
             href={MCP_DEMO_VIDEO_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex rounded-full border border-line bg-elevated px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand"
+            className="inline-flex rounded-full border border-line bg-elevated px-5 py-2.5 text-sm font-semibold text-ink shadow-sm transition hover:border-brand hover:bg-muted hover:text-brand"
           >
             Watch the demo video
           </a>
           <Link
             href="/developers"
-            className="inline-flex rounded-full border border-line bg-elevated px-5 py-2.5 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand"
+            className="inline-flex rounded-full border border-line bg-elevated px-5 py-2.5 text-sm font-semibold text-ink shadow-sm transition hover:border-brand hover:bg-muted hover:text-brand"
           >
             MCP server and integrations
           </Link>
         </div>
       </section>
+    </div>
     </div>
   );
 }

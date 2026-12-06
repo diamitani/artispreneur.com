@@ -61,7 +61,7 @@ export default function MoveToSection({
         </select>
       </label>
       {error && (
-        <p role="alert" className="mt-1 text-xs text-brand-deep">
+        <p role="alert" className="mt-1 text-xs text-danger">
           {error}
         </p>
       )}

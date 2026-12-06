@@ -98,7 +98,7 @@ export function CourseClient({ course, guide, ebookHref }: CourseClientProps) {
                   <label className="flex flex-1 cursor-pointer items-start gap-3 rounded-ap px-2 py-2 transition-colors hover:bg-muted">
                     <input
                       type="checkbox"
-                      className="mt-1 size-4 accent-[#c0272d]"
+                      className="mt-1 size-4 accent-[var(--ap-brand)]"
                       checked={checked.includes(m.n)}
                       onChange={() => toggle(m.n)}
                       disabled={!loaded}
