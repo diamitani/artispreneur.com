@@ -54,7 +54,7 @@ export default async function SkillDetailPage({ params }: { params: Promise<{ sl
         actions={
           <span className="flex flex-wrap items-center gap-2">
             <ButtonLink href={startHref(skill.slug)} data-testid={`run-${skill.slug}`}>
-              Run it
+              Start this playbook
             </ButtonLink>
           </span>
         }
@@ -73,20 +73,13 @@ export default async function SkillDetailPage({ params }: { params: Promise<{ sl
         <span className="font-semibold text-ink">{skill.price}</span>
       </div>
 
-      <Section title="What you give it">
+      <div className="grid gap-6 sm:grid-cols-2">
+      <Section title="What you'll need">
         <ul className="list-disc space-y-1.5 pl-5">
           {skill.inputs.map((x) => (
             <li key={x}>{x}</li>
           ))}
         </ul>
-      </Section>
-
-      <Section title="How it works">
-        <ol className="list-decimal space-y-1.5 pl-5">
-          {skill.steps.map((x) => (
-            <li key={x}>{x}</li>
-          ))}
-        </ol>
       </Section>
 
       <Section title="What you get">
@@ -96,9 +89,19 @@ export default async function SkillDetailPage({ params }: { params: Promise<{ sl
           ))}
         </ul>
       </Section>
+      </div>
+
+      <Section title="How it works">
+        <ol className="list-decimal space-y-1.5 pl-5">
+          {skill.steps.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ol>
+        <p className="mt-4 border-t border-line pt-4 text-ink-soft">Review the result and check its details before you share or use it.</p>
+      </Section>
 
       {skill.guardrails.length > 0 && (
-        <Section title="The fine print">
+        <Section title="Good to know">
           <ul className="list-disc space-y-1.5 pl-5">
             {skill.guardrails.map((x) => (
               <li key={x}>{x}</li>
@@ -108,7 +111,7 @@ export default async function SkillDetailPage({ params }: { params: Promise<{ sl
       )}
 
       <div className="pb-10">
-        <ButtonLink href={startHref(skill.slug)}>Run it</ButtonLink>
+        <ButtonLink href={startHref(skill.slug)}>Start this playbook</ButtonLink>
       </div>
     </div>
   );
