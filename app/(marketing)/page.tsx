@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-import { DM_Sans } from "next/font/google";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -40,12 +38,6 @@ export const metadata = pageMetadata({
   path: "/",
 });
 
-/** DM Sans body copy for the centred white/red/gold homepage. */
-const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
-
-/* Each mark is something the product really does today (checked against the code):
-   profile links, Artie's Gmail/Drive/Calendar connections, the PRO and sync playbooks,
-   the venue directory and the ChatGPT/Claude MCP connection. No partner logos. */
 const ECOSYSTEM_MARKS = [
   { name: "Streaming profile links", icon: MusicNotes },
   { name: "PRO registration", icon: Compass },
@@ -74,17 +66,69 @@ export default function MarketingHome() {
     deliverableCount: s.deliverables.length,
   }));
 
+  const benefits: Array<{
+    name: string;
+    pitch: string;
+    includes: string[];
+    href: string;
+    cta: string;
+    icon: SkillIcon;
+    category: string;
+    price: string;
+  }> = [
+    {
+      name: "Start your label",
+      pitch: "Set your label up right — entity, splits and a roster plan from day one.",
+      includes: ["Label setup playbook", "Split sheets for every release", "Roster seats planned — join the list"],
+      href: "/label",
+      cta: "Start your label",
+      icon: "vinyl",
+      category: "business",
+      price: "Planned",
+    },
+    {
+      name: "Manage publishing",
+      pitch: "Get organized for PRO registration and understand the steps for your songs.",
+      includes: ["PRO registration guidance", "Track registration checklist", "Review your splits and metadata"],
+      href: "/services/register-with-pro",
+      cta: "Manage publishing",
+      icon: getSkill("register-with-pro")!.icon,
+      category: getSkill("register-with-pro")!.category,
+      price: getSkill("register-with-pro")!.price,
+    },
+    {
+      name: "Outreach",
+      pitch: "Playlists, venues and press — pitched per contact, tracked in one place.",
+      includes: ["Real curators from the live directory", "Pitches written per curator", "Follow-ups and submissions tracked"],
+      href: "/services/add-music-to-collaborative-playlist",
+      cta: "Grow your audience",
+      icon: getSkill("add-music-to-collaborative-playlist")!.icon,
+      category: getSkill("add-music-to-collaborative-playlist")!.category,
+      price: getSkill("add-music-to-collaborative-playlist")!.price,
+    },
+    {
+      name: "EPK",
+      pitch: "A press kit built for the person reading it, saved to your Vault.",
+      includes: ["An EPK built for the person reading it", "Brand logo and guidelines", "Bios in every length"],
+      href: "/services/create-an-epk",
+      cta: "Build your EPK",
+      icon: getSkill("create-an-epk")!.icon,
+      category: getSkill("create-an-epk")!.category,
+      price: getSkill("create-an-epk")!.price,
+    },
+  ];
+
   const features = [
     { icon: IdentificationCard, name: "CRM", body: "Every fan, curator, venue and collaborator in one address book — with the last conversation attached." },
-    { icon: FileText, name: "Contracts", body: "Split sheets, producer agreements and booking contracts, generated and tracked to signature." },
-    { icon: Disc, name: "CMS", body: "Your songs, releases, EPK and press assets in one catalog Artie keeps current." },
-    { icon: Sparkle, name: "Capabilities", body: `${skillCount} music business playbooks plus Artie's live tools — Gmail, Drive, calendar and the directory, behind your approval.` },
+    { icon: FileText, name: "Contracts", body: "Draft and organize split sheets, producer agreements and booking contracts for review." },
+    { icon: Disc, name: "Catalog", body: "Keep your songs, credits, splits and audio together with your other business materials." },
+    { icon: Sparkle, name: "Playbooks", body: `${skillCount} music business playbooks help you turn a goal into a plan, draft or other useful result.` },
   ];
 
   const productCards = [
     { icon: Compass, name: "Platform", body: "Your workspace on the web: Vault, playbooks, approvals and your artist record — the home base.", href: "/product" },
     { icon: Radio, name: "MCP", body: "Artispreneur inside ChatGPT and Claude. Connect once and run your playbooks from the AI you already use — free.", href: "/developers" },
-    { icon: Robot, name: "Agent", body: "Artie and the specialist team do the work with you — drafting, filing and following up, never sending without your OK.", href: "/agents" },
+    { icon: Robot, name: "Agent", body: "Artie and the specialist team help you plan, draft and prepare your next move for review.", href: "/agents" },
   ];
 
   const academyCourses = getCourses().slice(0, 6);
@@ -101,7 +145,7 @@ export default function MarketingHome() {
     },
     {
       q: "Does Artie send emails or post to my accounts automatically?",
-      a: "Never without your approval. Read actions pull live context right away, while every outbound email, calendar invite, or social post pauses as an approval card until you click Approve.",
+      a: "You stay in control of external actions. Available connections and approval steps depend on the workflow; review the details before sending or publishing.",
     },
     {
       q: "Can I start for free and cancel anytime?",
@@ -110,14 +154,7 @@ export default function MarketingHome() {
   ];
 
   return (
-    <div
-      className={`hv3 -mt-[58px] overflow-x-clip pb-6 ${dmSans.variable}`}
-      style={
-        {
-          "--font-sans": "var(--font-dm-sans), 'Plus Jakarta Sans', Inter, Arial, sans-serif",
-        } as CSSProperties
-      }
-    >
+    <div className="hv3 -mt-[58px] overflow-x-clip pb-6">
       {/* 1. Hero: turntable video backdrop; title + description + CTA left, the film right */}
       <section className="relative flex min-h-[100svh] items-center overflow-hidden bg-black">
         <HeroBackdrop />
@@ -126,23 +163,28 @@ export default function MarketingHome() {
           <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
             {/* Left: title, description, CTA */}
             <div className="text-center lg:text-left">
+              <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-gold">Art means business</p>
               <h1 className="font-display text-[2.5rem] font-medium leading-[1.06] tracking-[-0.02em] text-white drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)] sm:text-5xl lg:text-[3.5rem]">
-                Start, Run and Grow{" "}
-                <em className="font-display italic text-gold">Your Music Business.</em>
+                Your music deserves{" "}
+                <em className="font-display italic text-gold">a team behind it.</em>
               </h1>
 
               <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white drop-shadow-[0_1px_12px_rgba(0,0,0,0.6)] sm:text-lg lg:mx-0">
-                Art means business. That&apos;s why Artispreneur helps artists become entrepreneurs. We provide independent musicians and labels with a team of AI agents to manage their business under one workspace. Set up your E.I.N., create your press kit and submit music to brands and venues today!
+                Meet Artie, your AI music business manager. Build your press kit, organize your catalog, and plan your next release—with your work together in one place.
               </p>
 
-              <div className="mt-8 flex justify-center lg:justify-start">
+              <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
                 <Link
                   href="/signup"
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-8 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
                 >
-                  Get Started <ArrowRight className="h-4 w-4" />
+                  Get Started — free <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link href="/for-managers" className="inline-flex h-12 items-center justify-center rounded-full border border-white/60 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10">
+                  For managers &amp; labels
                 </Link>
               </div>
+              <p className="mt-4 text-sm text-white/80">Your music. Your business. Your decisions.</p>
             </div>
 
             {/* Right: the Artispreneur film */}

@@ -50,6 +50,7 @@ export default async function HomePage() {
   let installs: InstalledSkill[] = []; // workspace tool installs; empty until migration 037 lands
   let homeAgents: HomeAgent[] = []; // the artist's AI team; empty until desks provision
   let homeChats: HomeChat[] = []; // recent agent chats across the team
+  let homeLoaded = false;
   // Same roadmap Ask Artie reads (lib/roadmap.ts). Empty starter view until loaded.
   let roadmap: Roadmap = buildRoadmap({ hasProfile: false, trackCount: 0, contractCount: 0, epkCount: 0, hasReadyEpk: false, hasStripeConnect: false });
 
@@ -82,6 +83,7 @@ export default async function HomePage() {
         }));
         artistName = state.profile?.artistName?.trim() ?? "";
         hasRecord = state.profileComplete;
+        homeLoaded = state.unavailable.length === 0;
         tier = await getTier(sb, user.id).catch(() => "free" as Tier);
         // Workspace tool installs. Missing table just means none yet, same
         // honest-empty posture as the other panels above.
@@ -110,17 +112,14 @@ export default async function HomePage() {
   const view = buildHome(factsFromLibrary(library, hasRecord));
   const hq = buildHq({ contacts, actions, submissions });
   const doneCount = roadmap.doneCount;
+  const nextMove = homeLoaded ? view.nextActions[0] : null;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
       <PageHeader
-        eyebrow={view.stageLabel}
-        title={artistName ? `Welcome back, ${artistName}` : "Welcome to your workspace"}
-        subtitle={
-          view.wholeness === 1
-            ? "Your foundation is complete. Now add what multiplies it: outreach, press and bookings."
-            : "Finish your foundation first. Everything you add later multiplies it, so it comes first."
-        }
+        eyebrow="Your music business"
+        title={artistName ? `Welcome back, ${artistName}` : "Your career, in motion"}
+        subtitle="Pick up where you left off, make your next move, and keep your work together."
         action={
           <Link
             href="/app"
@@ -131,29 +130,40 @@ export default async function HomePage() {
         }
       />
 
-      {/* 5-Step Foundation Checklist */}
-      <OnboardingChecklist roadmap={roadmap} artistName={artistName} />
-
-      {/* Visible free-message counter (20/day) + BYOK escape hatch */}
-      <FreeMessagesPanel />
-
-      {/* Agent-first home: the team, recent chats, projects, playbooks */}
-      <AgentTeamRow agents={homeAgents} />
+      <section aria-labelledby="next-move-title" className="overflow-hidden rounded-2xl bg-ink text-white shadow-ap">
+        <div className="grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-end">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Your next move</p>
+            <h2 id="next-move-title" className="mt-3 font-display text-2xl font-bold sm:text-3xl">
+              {nextMove?.title ?? (homeLoaded ? "What would you like to work on?" : "Let’s get to work.")}
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-white/80">
+              {nextMove?.why ?? (homeLoaded ? "Artie can help you choose a goal and make a plan." : "Your recommendations could not be loaded. You can still ask Artie for help.")}
+            </p>
+            {nextMove && <p className="mt-4 text-xs font-medium text-white/70">About {nextMove.minutes} minutes · Review your work before using it</p>}
+          </div>
+          <Link href={nextMove ? `/app/desks/go?skill=${nextMove.skill}` : "/app"} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:bg-gold-soft">
+            {nextMove ? "Start this move" : "Ask Artie"} <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </div>
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <JumpBackIn chats={homeChats} />
         <ProjectsPeek />
       </div>
 
+      {homeLoaded && <OnboardingChecklist roadmap={roadmap} artistName={artistName} />}
+
+      {homeLoaded && <StatTile value={`${doneCount} of ${roadmap.total}`} label="roadmap milestones done" />}
+
+      <AgentTeamRow agents={homeAgents} />
+
+      <FreeMessagesPanel />
+
       {/* WS3: release countdown + royalty audit gate + activation steps.
           /app/overview redirects here, so this is the activation checklist surface. */}
       <ActivationPanel tier={tier} artistName={artistName} hasDeliverable={library.length > 0 || (songCount ?? 0) > 0} />
-
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatTile value={`${doneCount} of ${roadmap.total}`} label="roadmap milestones done" />
-        <StatTile value={library.length} label="saved outputs" />
-        <StatTile value={view.nextActions.length} label="next moves ready" />
-      </div>
 
       <LabelHq view={hq} />
 
@@ -203,7 +213,7 @@ export default async function HomePage() {
         )}
       </Panel>
 
-      <div className="grid gap-6 lg:grid-cols-5">
+      {homeLoaded && <div className="grid gap-6 lg:grid-cols-5">
         <Panel title="Your next moves" className="lg:col-span-3">
           <ol className="space-y-3">
             {view.nextActions.map((a, i) => (
@@ -248,7 +258,7 @@ export default async function HomePage() {
             ))}
           </ul>
         </Panel>
-      </div>
+      </div>}
 
       <HomeContractsPanel contractCount={contractCount} trackCount={songCount} />
 
