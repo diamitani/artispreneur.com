@@ -23,7 +23,7 @@ export default function YouTubeFacade({
   const [playing, setPlaying] = useState(false);
 
   return (
-    <div className={`relative aspect-video w-full bg-[#14110b] ${className}`}>
+    <div className={`relative aspect-video w-full bg-[#0f172a] ${className}`}>
       {playing ? (
         <iframe
           className="absolute inset-0 h-full w-full"

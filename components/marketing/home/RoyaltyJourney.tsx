@@ -39,7 +39,7 @@ type Phase = {
 const PHASES: Phase[] = [
   {
     label: "Discover",
-    bar: "bg-[#24140c] text-white",
+    bar: "bg-[#0b3d36] text-white",
     nodes: [
       { title: "Know your rights", body: "A quick look at what your songs may be missing.", icon: CursorClick },
       { title: "Explore your options", body: "Start on this page, no account needed to look around.", icon: MapPin, badge: "You are here" },
@@ -47,7 +47,7 @@ const PHASES: Phase[] = [
   },
   {
     label: "Get started",
-    bar: "bg-[#3a2412] text-white",
+    bar: "bg-[#0f4c43] text-white",
     nodes: [
       {
         title: "Sign up",
@@ -85,7 +85,7 @@ const PHASES: Phase[] = [
   },
   {
     label: "Output",
-    bar: "bg-gold text-[#24140c]",
+    bar: "bg-gold text-[#0b3d36]",
     nodes: [
       {
         title: "Royalty readiness checklist",
@@ -106,7 +106,7 @@ function NodeCard({ node, index, phase }: { node: Node; index: number; phase: Ph
         <span
           className={cn(
             "grid h-9 w-9 place-items-center rounded-xl",
-            phase.label === "Output" ? "bg-gold text-[#24140c]" : "bg-[color:var(--hv-cream-2)] text-brand",
+            phase.label === "Output" ? "bg-gold text-[#0b3d36]" : "bg-[color:var(--hv-cream-2)] text-brand",
           )}
         >
           <node.icon className="h-5 w-5" weight="duotone" />

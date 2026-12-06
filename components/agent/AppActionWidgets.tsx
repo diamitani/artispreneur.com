@@ -215,7 +215,7 @@ function ApprovalCard({ result }: { result: RunResult }) {
       )}
 
       {(view.error || problem) && (
-        <p role="alert" className="border-t border-line px-4 py-2.5 text-xs text-brand">
+        <p role="alert" className="border-t border-line px-4 py-2.5 text-xs text-danger">
           {problem ?? view.error}
         </p>
       )}

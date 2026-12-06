@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ Brand */
 
-/** The approved mark (red "A" in the gold laurel) + Playfair wordmark. */
+/** The approved mark (red "A" in the gold laurel) + Playfair wordmark. Unchanged brand asset. */
 export function BrandLockup({
   href = "/",
   tone = "light",
@@ -221,7 +221,7 @@ export function Notice({ children, tone = "neutral" }: { children: ReactNode; to
       role="status"
       className={cn(
         "rounded-ap border px-4 py-3 text-sm",
-        tone === "warn" ? "border-[#f1dc8a] bg-gold-soft text-ink" : "border-line bg-muted text-ink-soft",
+        tone === "warn" ? "border-amber-200 bg-amber-50 text-ink" : "border-line bg-muted text-ink-soft",
       )}
     >
       {children}

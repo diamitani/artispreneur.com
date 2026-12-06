@@ -90,10 +90,10 @@ export function DashboardErrorState({
   return (
     <div
       role="alert"
-      className="flex gap-3 rounded-ap border border-brand/40 bg-[var(--ap-danger-soft)] px-4 py-4 text-sm text-ink"
+      className="flex gap-3 rounded-ap border border-red-200 bg-[var(--ap-danger-soft)] px-4 py-4 text-sm text-ink"
     >
       <WarningCircle
-        className="h-5 w-5 shrink-0 text-brand"
+        className="h-5 w-5 shrink-0 text-danger"
         aria-hidden
         weight="fill"
       />

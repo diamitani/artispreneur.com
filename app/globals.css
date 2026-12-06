@@ -1,14 +1,22 @@
 /**
- * Artispreneur Design System v2 — "Laurel".
+ * Artispreneur Design System v3 — "Ledgerly" look (2026-12-03 restyle).
  *
- * Built from the artispreneur-brand skill (2026-10-02 redesign):
- *   Artispreneur Red  #C0272D — headlines, primary actions, the "A"
- *   Artispreneur Gold #F5C100 — laurel, borders, premium accents (never body text)
- *   Charcoal #1A1A1A · Warm Gray #4A4A4A · Parchment #F9F6EF · Gold Tint #FFF8D6
- * Type: Playfair Display (display/headings) + Inter (UI/body).
- * Every text token below passes WCAG 2.2 AA (4.5:1) on white and parchment.
- * Token NAMES are unchanged from v1 ("signal") so every existing screen
- * re-skins automatically; only values changed.
+ * Visual style only; every token NAME is unchanged from v1/v2 ("signal" /
+ * "laurel") so existing screens re-skin automatically. Values were lifted
+ * from the Ledgerly finance app (banking-app globals.css / button.tsx):
+ *   clean white page, soft emerald/teal accent (oklch 0.62 0.15 165),
+ *   emerald-400 → teal-500 gradient buttons, rounded cards with faint
+ *   pastel gradient tints, cool slate ink, Geist type, generous whitespace.
+ * Token roles (names kept for compatibility):
+ * Palette decision (round 2): emerald/teal carry the Ledgerly feel (buttons,
+ * gradients, tinted surfaces), while the Artispreneur brand stays as accents:
+ *   --ap-brand       brand red   — eyebrows, links, focus ring, chip dots
+ *   --ap-gold*       brand gold  — rules, hover edges, premium badges
+ *   --ap-emerald/teal            — Ledgerly accent text where needed
+ *   --ap-on-brand    ink used on the bright emerald gradient fill
+ * Contrast: every text token passes WCAG 2.2 AA (4.5:1) on white and on
+ * --ap-bg-muted. White text is only used on --ap-brand (5.5:1) or deeper;
+ * the bright gradient fill carries dark text (6:1+), as in Ledgerly.
  */
 
 :root,
@@ -16,29 +24,35 @@
 [data-theme="signal"] {
   --ap-bg: #ffffff;
   --ap-bg-elevated: #ffffff;
-  --ap-bg-muted: #f9f6ef; /* parchment */
-  --ap-ink: #1a1a1a; /* charcoal */
-  --ap-ink-soft: #4a4a4a; /* warm gray */
-  --ap-ink-faint: #6b665c; /* 5.7:1 on white, 5.3:1 on parchment */
-  --ap-brand: #c0272d; /* artispreneur red */
+  --ap-bg-muted: #f3f8f6; /* soft mint-white surface */
+  --ap-ink: #0f172a; /* slate-900 */
+  --ap-ink-soft: #475569; /* slate-600, 7.6:1 on white */
+  --ap-ink-faint: #5b6b7f; /* 5.5:1 on white, 5.1:1 on muted */
+  --ap-brand: #c0272d; /* Artispreneur red, 5.9:1 on white — accent for eyebrows, links, focus, small fills */
+  --ap-emerald: #047857; /* emerald-700 — Ledgerly accent for text on white (5.5:1) */
+  --ap-teal: #0f766e; /* teal-700 (5.5:1) */
   --ap-brand-deep: #9a1f24;
-  --ap-gold: #f5c100; /* artispreneur gold — fills, borders, laurel only */
+  --ap-on-brand: #022c22; /* text on the bright gradient fill, 6:1+ */
+  --ap-brand-gradient: linear-gradient(135deg, #34d399 0%, #14b8a6 100%); /* emerald-400 → teal-500 */
+  --ap-brand-gradient-text: linear-gradient(90deg, #c0272d 0%, #b45309 100%); /* red → amber headline accent, 5:1+ on white */
+  --ap-gold: #f5c100; /* Artispreneur gold — rules, borders, laurel, premium accents */
   --ap-gold-soft: #fff8d6; /* gold tint */
   --ap-gold-ink: #7a5c00; /* readable gold for text/icons: 6.3:1 on white */
-  --ap-line: #e8e1d3; /* warm hairline */
+  --ap-line: #e2e8f0; /* slate-200 hairline */
   --ap-card: #ffffff;
   --ap-success: #15803d;
   --ap-warn: #b45309;
   --ap-danger: #b91c1c;
-  --ap-radius: 14px;
-  --ap-radius-sm: 6px; /* inputs, chips */
-  --ap-radius-md: 10px; /* buttons */
+  --ap-radius: 18px;
+  --ap-radius-sm: 10px; /* inputs, chips */
+  --ap-radius-md: 12px; /* buttons */
   --ap-radius-full: 9999px; /* pills, badges */
-  --ap-shadow: 0 1px 2px rgb(26 26 26 / 0.05),
-    0 12px 32px -18px rgb(60 40 10 / 0.22);
-  --ap-shadow-sm: 0 1px 3px rgb(26 26 26 / 0.08);
-  --ap-shadow-lg: 0 6px 24px -6px rgb(60 40 10 / 0.18);
-  --ap-shadow-xl: 0 24px 60px -24px rgb(60 40 10 / 0.35);
+  --ap-shadow: 0 1px 2px rgb(15 23 42 / 0.04),
+    0 12px 32px -18px rgb(6 78 59 / 0.2);
+  --ap-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.05);
+  --ap-shadow-lg: 0 8px 28px -8px rgb(6 78 59 / 0.2);
+  --ap-shadow-xl: 0 24px 60px -24px rgb(6 78 59 / 0.3);
+  --ap-shadow-brand: 0 10px 24px -8px rgb(16 185 129 / 0.45); /* green glow under gradient buttons */
   --ap-space-1: 4px;
   --ap-space-2: 8px;
   --ap-space-3: 12px;
@@ -69,7 +83,7 @@
   --ap-transition-base: 200ms ease;
   --ap-transition-slow: 350ms ease;
   --ap-font-display: var(--font-display), "Playfair Display", Georgia, serif;
-  --ap-font-sans: var(--font-sans), "Plus Jakarta Sans", "Inter", Arial, ui-sans-serif, system-ui, sans-serif;
+  --ap-font-sans: var(--font-sans), "Geist", "Inter", Arial, ui-sans-serif, system-ui, sans-serif;
   /* Dashboard shell tokens (2026-11-18 redesign; additive only, same naming
      scheme — no rebrand, no value changes above this line). */
   --ap-sidebar-w: 288px;
@@ -77,7 +91,7 @@
   --ap-topbar-h: 56px;
   --ap-thread-rail-w: 288px;
   --ap-thread-rail-collapsed-w: 64px;
-  --ap-success-soft: #f0fdf4;
+  --ap-success-soft: #ecfdf5;
   --ap-danger-soft: #fef2f2;
   --ap-overlay: rgb(13 13 18 / 0.6);
 }
@@ -151,7 +165,7 @@ html { scroll-behavior: smooth; }
 
 .font-display {
   font-family: var(--ap-font-display);
-  letter-spacing: -0.012em;
+  letter-spacing: -0.02em;
   font-feature-settings: "lnum" 1;
 }
 
@@ -197,35 +211,36 @@ html { scroll-behavior: smooth; }
  * Design System v2 ("Laurel") utilities
  * ---------------------------------------------------------------------- */
 
-/* Eyebrow label: small caps in red, used above every section title. */
+/* Eyebrow label: small caps in brand red, used above every section title. */
 .ap-eyebrow {
   font-family: var(--ap-font-sans);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ap-brand);
 }
 
-/* Gold laurel rule: a short gold bar used under display headings. */
+/* Accent rule: a short brand red → gold bar used under display headings. */
 .ap-rule {
   display: block;
   width: 48px;
   height: 3px;
   border-radius: 9999px;
-  background: var(--ap-gold);
+  background: linear-gradient(90deg, var(--ap-brand) 0%, var(--ap-gold) 100%);
 }
 
-/* Parchment paper surface with a faint editorial grain. */
+/* Soft mint surface with a faint dotted grain. */
 .ap-paper {
   background-color: var(--ap-bg-muted);
-  background-image: radial-gradient(rgb(122 92 0 / 0.06) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(16 185 129 / 0.1) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 
-/* Premium card: white, warm hairline, gold edge on hover/focus-within. */
+/* Premium card: white with a faint pastel gradient tint, slate hairline,
+   emerald edge on hover/focus-within (Ledgerly KPI-card look). */
 .ap-card {
-  background: var(--ap-card);
+  background: linear-gradient(135deg, rgb(16 185 129 / 0.06) 0%, rgb(255 255 255 / 0) 55%), var(--ap-card);
   border: 1px solid var(--ap-line);
   border-radius: var(--ap-radius);
   box-shadow: var(--ap-shadow-sm);
@@ -253,7 +268,7 @@ html { scroll-behavior: smooth; }
   color: var(--ap-ink);
 }
 .ap-input::placeholder { color: var(--ap-ink-faint); }
-.ap-input:focus { border-color: var(--ap-brand); outline: none; box-shadow: 0 0 0 3px rgb(192 39 45 / 0.12); }
+.ap-input:focus { border-color: var(--ap-brand); outline: none; box-shadow: 0 0 0 3px rgb(16 185 129 / 0.22); }
 }
 
 /* Contract document: legal-page typography (The Artist Vault). */
@@ -281,12 +296,12 @@ html { scroll-behavior: smooth; }
   .ap-no-print { display: none !important; }
 }
 
-/* Dark charcoal stage for hero product shots. */
+/* Deep teal stage for hero product shots (emerald + sky glows). */
 .ap-stage {
   background:
-    radial-gradient(1200px 400px at 80% -10%, rgb(192 39 45 / 0.35), transparent 60%),
-    radial-gradient(800px 300px at 0% 110%, rgb(245 193 0 / 0.18), transparent 60%),
-    #141414;
+    radial-gradient(1200px 400px at 80% -10%, rgb(52 211 153 / 0.35), transparent 60%),
+    radial-gradient(800px 300px at 0% 110%, rgb(56 189 248 / 0.2), transparent 60%),
+    #0b2e2a;
 }
 
 /* Progress ring helper (conic) for record completeness. */
@@ -299,3 +314,73 @@ html { scroll-behavior: smooth; }
 /* Hide scrollbars on horizontal chip rows while keeping them scrollable. */
 .ap-no-scrollbar { scrollbar-width: none; }
 .ap-no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ------------------------------------------------------------------------
+ * Ledgerly additions (2026-12-03)
+ * ---------------------------------------------------------------------- */
+
+/* Bright gradient fill (emerald-400 → teal-500) carries dark ink, like
+   Ledgerly's gradient button. Any element that used the old
+   "bg-brand text-white" pair (buttons, badges, chips) picks this up, so
+   white text is never placed on the light emerald. */
+.bg-brand.text-white,
+.bg-brand.text-on-brand {
+  background-image: var(--ap-brand-gradient);
+  color: var(--ap-on-brand);
+}
+a.bg-brand.text-white,
+button.bg-brand.text-white {
+  box-shadow: var(--ap-shadow-brand);
+}
+.bg-brand.text-white:hover,
+.bg-brand.text-on-brand:hover {
+  filter: brightness(1.06);
+}
+
+/* Gradient headline accent (Ledgerly "One calm view."), in Artispreneur red →
+   amber italic serif so the brand voice stays. AA (4.5:1+) on white. */
+em.font-display,
+.ap-gradient-text {
+  font-style: italic;
+  background-image: var(--ap-brand-gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Faint Ledgerly grid, for hero / band backgrounds. */
+.ap-bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(15 23 42 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 23 42 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Soft emerald / teal / violet aurora at the top of a page (Ledgerly hero light).
+   Decorative only: apply to a wrapper; content stays on top. */
+.ap-aurora {
+  background:
+    radial-gradient(40% 320px at 15% 0%, rgb(52 211 153 / 0.18), transparent 70%),
+    radial-gradient(36% 300px at 50% -20px, rgb(45 212 191 / 0.14), transparent 70%),
+    radial-gradient(40% 320px at 88% 0%, rgb(129 140 248 / 0.16), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+/* Dark bands: the accent switches to brand gold so it reads on deep teal. */
+.hv-glow em.font-display,
+.hv-glow-dark em.font-display,
+.hv-dark em.font-display {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--ap-gold);
+}
+
+/* Windows high-contrast / forced colors: gradient text falls back to text. */
+@media (forced-colors: active) {
+  em.font-display,
+  .ap-gradient-text {
+    -webkit-text-fill-color: currentColor;
+    background: none;
+  }
+}
