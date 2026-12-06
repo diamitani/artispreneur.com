@@ -77,7 +77,7 @@ function Lines({ n = 3, light = false }: { n?: number; light?: boolean }) {
       {Array.from({ length: n }).map((_, i) => (
         <div
           key={i}
-          className={cn("h-1.5 rounded-full", widths[i % widths.length], light ? "bg-white/35" : "bg-[#d7ebe4]")}
+          className={cn("h-1.5 rounded-full", widths[i % widths.length], light ? "bg-white/35" : "bg-[#e9dccb]")}
         />
       ))}
     </div>
@@ -158,9 +158,9 @@ export function SplitVisual() {
               <span className="font-medium text-[color:var(--hv-ink-soft)]">{pool}</span>
               <span className="font-display text-base text-[color:var(--hv-ink)]">must total 100.00%</span>
             </div>
-            <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-[#dcefe8]">
+            <div className="mt-2 flex h-2.5 overflow-hidden rounded-full bg-[#efe6d6]">
               <div className="w-1/2 bg-brand" />
-              <div className="w-1/3 bg-sky-400" />
+              <div className="w-1/3 bg-amber-400" />
               <div className="flex-1 bg-gold" />
             </div>
           </div>

@@ -4,8 +4,8 @@
  * Visual style only; every token NAME is unchanged from v1/v2 ("signal" /
  * "laurel") so existing screens re-skin automatically. Values were lifted
  * from the Ledgerly finance app (banking-app globals.css / button.tsx):
- *   clean white page, soft emerald/teal accent (oklch 0.62 0.15 165),
- *   emerald-400 → teal-500 gradient buttons, rounded cards with faint
+ *   clean white page, Artispreneur red + gold accents,
+ *   red gradient buttons, rounded cards with faint
  *   pastel gradient tints, cool slate ink, Geist type, generous whitespace.
  * Token roles (names kept for compatibility):
  * Palette decision (round 2): emerald/teal carry the Ledgerly feel (buttons,
@@ -24,16 +24,16 @@
 [data-theme="signal"] {
   --ap-bg: #ffffff;
   --ap-bg-elevated: #ffffff;
-  --ap-bg-muted: #f3f8f6; /* soft mint-white surface */
+  --ap-bg-muted: #f9f6ef; /* parchment */
   --ap-ink: #0f172a; /* slate-900 */
   --ap-ink-soft: #475569; /* slate-600, 7.6:1 on white */
   --ap-ink-faint: #5b6b7f; /* 5.5:1 on white, 5.1:1 on muted */
   --ap-brand: #c0272d; /* Artispreneur red, 5.9:1 on white — accent for eyebrows, links, focus, small fills */
-  --ap-emerald: #047857; /* emerald-700 — Ledgerly accent for text on white (5.5:1) */
-  --ap-teal: #0f766e; /* teal-700 (5.5:1) */
+  --ap-emerald: #c0272d; /* name kept; now Artispreneur red */
+  --ap-teal: #8a6d00; /* name kept; dark gold for text, 4.9:1 on white */
   --ap-brand-deep: #9a1f24;
-  --ap-on-brand: #022c22; /* text on the bright gradient fill, 6:1+ */
-  --ap-brand-gradient: linear-gradient(135deg, #34d399 0%, #14b8a6 100%); /* emerald-400 → teal-500 */
+  --ap-on-brand: #ffffff; /* white text on brand red */
+  --ap-brand-gradient: linear-gradient(135deg, #d63a40 0%, #a81f25 100%); /* Artispreneur red */
   --ap-brand-gradient-text: linear-gradient(90deg, #c0272d 0%, #b45309 100%); /* red → amber headline accent, 5:1+ on white */
   --ap-gold: #f5c100; /* Artispreneur gold — rules, borders, laurel, premium accents */
   --ap-gold-soft: #fff8d6; /* gold tint */
@@ -48,11 +48,11 @@
   --ap-radius-md: 12px; /* buttons */
   --ap-radius-full: 9999px; /* pills, badges */
   --ap-shadow: 0 1px 2px rgb(15 23 42 / 0.04),
-    0 12px 32px -18px rgb(6 78 59 / 0.2);
+    0 12px 32px -18px rgb(60 40 10 / 0.2);
   --ap-shadow-sm: 0 1px 2px rgb(15 23 42 / 0.05);
-  --ap-shadow-lg: 0 8px 28px -8px rgb(6 78 59 / 0.2);
-  --ap-shadow-xl: 0 24px 60px -24px rgb(6 78 59 / 0.3);
-  --ap-shadow-brand: 0 10px 24px -8px rgb(16 185 129 / 0.45); /* green glow under gradient buttons */
+  --ap-shadow-lg: 0 8px 28px -8px rgb(60 40 10 / 0.2);
+  --ap-shadow-xl: 0 24px 60px -24px rgb(60 40 10 / 0.3);
+  --ap-shadow-brand: 0 10px 24px -8px rgb(192 39 45 / 0.4); /* red glow under buttons */
   --ap-space-1: 4px;
   --ap-space-2: 8px;
   --ap-space-3: 12px;
@@ -233,14 +233,14 @@ html { scroll-behavior: smooth; }
 /* Soft mint surface with a faint dotted grain. */
 .ap-paper {
   background-color: var(--ap-bg-muted);
-  background-image: radial-gradient(rgb(16 185 129 / 0.1) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(122 92 0 / 0.06) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 
 /* Premium card: white with a faint pastel gradient tint, slate hairline,
    emerald edge on hover/focus-within (Ledgerly KPI-card look). */
 .ap-card {
-  background: linear-gradient(135deg, rgb(16 185 129 / 0.06) 0%, rgb(255 255 255 / 0) 55%), var(--ap-card);
+  background: linear-gradient(135deg, rgb(245 193 0 / 0.08) 0%, rgb(255 255 255 / 0) 55%), var(--ap-card);
   border: 1px solid var(--ap-line);
   border-radius: var(--ap-radius);
   box-shadow: var(--ap-shadow-sm);
@@ -268,7 +268,7 @@ html { scroll-behavior: smooth; }
   color: var(--ap-ink);
 }
 .ap-input::placeholder { color: var(--ap-ink-faint); }
-.ap-input:focus { border-color: var(--ap-brand); outline: none; box-shadow: 0 0 0 3px rgb(16 185 129 / 0.22); }
+.ap-input:focus { border-color: var(--ap-brand); outline: none; box-shadow: 0 0 0 3px rgb(192 39 45 / 0.14); }
 }
 
 /* Contract document: legal-page typography (The Artist Vault). */
@@ -299,9 +299,9 @@ html { scroll-behavior: smooth; }
 /* Deep teal stage for hero product shots (emerald + sky glows). */
 .ap-stage {
   background:
-    radial-gradient(1200px 400px at 80% -10%, rgb(52 211 153 / 0.35), transparent 60%),
-    radial-gradient(800px 300px at 0% 110%, rgb(56 189 248 / 0.2), transparent 60%),
-    #0b2e2a;
+    radial-gradient(1200px 400px at 80% -10%, rgb(192 39 45 / 0.35), transparent 60%),
+    radial-gradient(800px 300px at 0% 110%, rgb(245 193 0 / 0.18), transparent 60%),
+    #141414;
 }
 
 /* Progress ring helper (conic) for record completeness. */
@@ -352,8 +352,8 @@ em.font-display,
 /* Faint Ledgerly grid, for hero / band backgrounds. */
 .ap-bg-grid {
   background-image:
-    linear-gradient(to right, rgb(15 23 42 / 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(15 23 42 / 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgb(26 26 26 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(26 26 26 / 0.05) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 
@@ -361,9 +361,9 @@ em.font-display,
    Decorative only: apply to a wrapper; content stays on top. */
 .ap-aurora {
   background:
-    radial-gradient(40% 320px at 15% 0%, rgb(52 211 153 / 0.18), transparent 70%),
-    radial-gradient(36% 300px at 50% -20px, rgb(45 212 191 / 0.14), transparent 70%),
-    radial-gradient(40% 320px at 88% 0%, rgb(129 140 248 / 0.16), transparent 70%);
+    radial-gradient(40% 320px at 15% 0%, rgb(192 39 45 / 0.10), transparent 70%),
+    radial-gradient(36% 300px at 50% -20px, rgb(245 193 0 / 0.14), transparent 70%),
+    radial-gradient(40% 320px at 88% 0%, rgb(192 39 45 / 0.08), transparent 70%);
   background-repeat: no-repeat;
 }
 

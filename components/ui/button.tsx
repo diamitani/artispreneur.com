@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Design System v3 ("Ledgerly") buttons.
- * One primary (emerald→teal gradient) action per screen, worded as the outcome
+ * One primary (brand red gradient) action per screen, worded as the outcome
  * ("Build my EPK", not "Submit"). The teal accent variant is for premium moments.
  * The gradient fill is bright, so it carries dark ink (6:1+), never white text.
  */

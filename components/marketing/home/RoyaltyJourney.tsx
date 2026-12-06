@@ -39,7 +39,7 @@ type Phase = {
 const PHASES: Phase[] = [
   {
     label: "Discover",
-    bar: "bg-[#0b3d36] text-white",
+    bar: "bg-[#1a1a1a] text-white",
     nodes: [
       { title: "Know your rights", body: "A quick look at what your songs may be missing.", icon: CursorClick },
       { title: "Explore your options", body: "Start on this page, no account needed to look around.", icon: MapPin, badge: "You are here" },
@@ -47,7 +47,7 @@ const PHASES: Phase[] = [
   },
   {
     label: "Get started",
-    bar: "bg-[#0f4c43] text-white",
+    bar: "bg-[#2a2a2a] text-white",
     nodes: [
       {
         title: "Sign up",

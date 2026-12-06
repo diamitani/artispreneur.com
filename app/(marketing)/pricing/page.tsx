@@ -164,7 +164,7 @@ export default function PricingPage() {
           {/* All-Access */}
           <article
             id="pricing-all-access"
-            className="relative flex h-full flex-col overflow-hidden rounded-[24px] border border-emerald-300 bg-white p-8 shadow-ap-xl ring-1 ring-emerald-500/10 before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-gradient-to-r before:from-brand before:to-gold"
+            className="relative flex h-full flex-col overflow-hidden rounded-[24px] border border-amber-300 bg-white p-8 shadow-ap-xl ring-1 ring-amber-500/10 before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-gradient-to-r before:from-brand before:to-gold"
           >
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">
