@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-05 - Homepage: products section with tabs and example EPKs
+
+**What changed**
+- The "Your business, handled" cards are replaced by a Products section with tabs: EPK, Contracts, Catalogue, Business registration, PRO registration, Royalties & finance. Each tab shows the real playbooks (name, price, what you get) and a link to the matching page. The EPK tab also shows the three real example EPKs.
+- Data lives in `lib/home-products.ts`. `tests/home-products.test.ts` fails if a playbook slug stops existing.
+
+## 2026-12-05 - Homepage strip lists only what the product does
+
+**What changed**
+- The strip under the hero no longer names Spotify, Apple Music, YouTube, SoundCloud or "Live Venues" as if they were integrations. Checked against the code: those four are only profile link fields, not connections. It now reads: Streaming profile links, PRO registration, Sync briefs, Live venue directory, Gmail, Drive & Calendar, ChatGPT & Claude (MCP).
+
+## 2026-12-05 - Homepage: strip moves to section two, Start / Run / Grow cards, one page per step
+
+**What changed**
+- The "built for independent artists" strip now sits right under the hero as section two.
+- The old dark tools console section is replaced by three Start / Run / Grow cards. Each card opens its own page: `/journey/start`, `/journey/run`, `/journey/grow`, listing the real playbooks for that step.
+- Cards and pages read from one file, `lib/journey.ts`, and `tests/journey.test.ts` fails if a playbook slug stops existing. `journey` is reserved so no artist can claim it as a profile URL.
+
 ## 2026-12-05 - Restyle: Ledgerly-style tokens, fonts and buttons on current main (no copy changes)
 
 **What changed**

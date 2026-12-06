@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { ArrowSquareOut, X } from "@phosphor-icons/react";
 
-interface EpkExample {
+export interface EpkExample {
   name: string;
   tag: string;
   blurb: string;
@@ -12,7 +12,7 @@ interface EpkExample {
   pdf: string;
 }
 
-const EXAMPLES: EpkExample[] = [
+export const EPK_EXAMPLES: EpkExample[] = [
   {
     name: "Meriwether",
     tag: "Pop, country influences · Long Island, NY",
@@ -58,7 +58,7 @@ export default function EpkExamples() {
   return (
     <>
       <div className="mt-14 grid gap-5 md:grid-cols-3">
-        {EXAMPLES.map((ex) => (
+        {EPK_EXAMPLES.map((ex) => (
           <button
             key={ex.name}
             type="button"
