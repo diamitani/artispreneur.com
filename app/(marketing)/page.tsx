@@ -17,13 +17,14 @@ import {
 import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS, PRO_PRICE_CENTS } from "@/lib/products";
 import { formatPrice } from "@/components/billing/format";
 import { DIRECTORY_CATEGORY_CARDS, DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
-import { getSkills, getSkill, type SkillIcon } from "@/lib/skills/catalog";
+import { getSkills } from "@/lib/skills/catalog";
 import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
 import { getCourses } from "@/lib/content";
 import { JOURNEY } from "@/lib/journey";
+import { productTabData } from "@/lib/home-products";
+import { ProductTabs } from "@/components/marketing/home/ProductTabs";
 import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
-import { SkillIconTile } from "@/components/skills/SkillIcon";
 import { SectionIntro } from "@/components/marketing/home/visuals";
 import { HeroBackdrop } from "@/components/marketing/home/HeroBackdrop";
 import EpkExamples from "@/components/marketing/EpkExamples";
@@ -72,58 +73,6 @@ export default function MarketingHome() {
     minutes: s.minutes,
     deliverableCount: s.deliverables.length,
   }));
-
-  const benefits: Array<{
-    name: string;
-    pitch: string;
-    includes: string[];
-    href: string;
-    cta: string;
-    icon: SkillIcon;
-    category: string;
-    price: string;
-  }> = [
-    {
-      name: "Start your label",
-      pitch: "Set your label up right — entity, splits and a roster plan from day one.",
-      includes: ["Label setup playbook", "Split sheets for every release", "Roster seats planned — join the list"],
-      href: "/label",
-      cta: "Start your label",
-      icon: "vinyl",
-      category: "business",
-      price: "Planned",
-    },
-    {
-      name: "Manage publishing",
-      pitch: "Register with a PRO, claim every song, collect what you're owed.",
-      includes: ["PRO registration (ASCAP, BMI, SESAC)", "Register and claim your tracks", "Splits validated before you file"],
-      href: "/services/register-with-pro",
-      cta: "Manage publishing",
-      icon: getSkill("register-with-pro")!.icon,
-      category: getSkill("register-with-pro")!.category,
-      price: getSkill("register-with-pro")!.price,
-    },
-    {
-      name: "Outreach",
-      pitch: "Playlists, venues and press — pitched per contact, tracked in one place.",
-      includes: ["Real curators from the live directory", "Pitches written per curator", "Follow-ups and submissions tracked"],
-      href: "/services/add-music-to-collaborative-playlist",
-      cta: "Grow your audience",
-      icon: getSkill("add-music-to-collaborative-playlist")!.icon,
-      category: getSkill("add-music-to-collaborative-playlist")!.category,
-      price: getSkill("add-music-to-collaborative-playlist")!.price,
-    },
-    {
-      name: "EPK",
-      pitch: "A press kit built for the person reading it, saved to your Vault.",
-      includes: ["An EPK built for the person reading it", "Brand logo and guidelines", "Bios in every length"],
-      href: "/services/create-an-epk",
-      cta: "Build your EPK",
-      icon: getSkill("create-an-epk")!.icon,
-      category: getSkill("create-an-epk")!.category,
-      price: getSkill("create-an-epk")!.price,
-    },
-  ];
 
   const features = [
     { icon: IdentificationCard, name: "CRM", body: "Every fan, curator, venue and collaborator in one address book — with the last conversation attached." },
@@ -262,39 +211,16 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 4. Benefits: Start Label / Manage Publishing / Outreach / EPK */}
+      {/* 4. Products: EPK / Contracts / Catalogue / Business registration / PRO / Finance, as tabs with examples */}
       <section id="pricing" className="scroll-mt-24 py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
-            chip="Benefits"
-            title="Your business,"
-            accent="handled."
-            body="Start a label, manage your publishing, run outreach and keep a press kit that opens doors. Each one is a real deliverable Artie builds with you and saves to your Vault — free to run as a member."
+            chip="Products"
+            title="The work of your business,"
+            accent="done with you."
+            body="Press kits, contracts, your catalog, business and PRO registration, and your royalties. Each one is a real deliverable Artie builds with you and saves to your Vault."
           />
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {benefits.map((p) => (
-              <Link
-                key={p.name}
-                href={p.href}
-                className="hv-reveal group flex flex-col rounded-[24px] border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] p-7 transition-transform hover:-translate-y-1 hover:shadow-ap-xl"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <SkillIconTile icon={p.icon} category={p.category} />
-                  <span className="rounded-full bg-muted px-2.5 py-1 text-sm font-bold tabular-nums text-ink">{p.price}</span>
-                </div>
-                <h3 className="mt-5 font-display text-2xl text-[color:var(--hv-ink)]">{p.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[color:var(--hv-ink-soft)]">{p.pitch}</p>
-                <ul className="mt-4 flex-1 list-disc space-y-0.5 pl-5 text-sm text-[color:var(--hv-ink)]">
-                  {p.includes.map((d) => (
-                    <li key={d}>{d}</li>
-                  ))}
-                </ul>
-                <span className="mt-6 inline-flex items-center gap-2 border-t border-[color:var(--hv-line)] pt-4 text-xs font-bold text-brand">
-                  {p.cta} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </Link>
-            ))}
-          </div>
+          <ProductTabs tabs={productTabData()} />
           <p className="mt-6 text-center text-sm text-[color:var(--hv-ink-soft)]">
             Free to start. All-Access ({allAccess}/mo) unlocks your whole agent team and Pro ({pro}/mo) adds 20x capacity. Label seats ({label}/mo per artist) are planned, not available to buy yet —{" "}
             <Link href="/solutions#enterprise" className="font-semibold text-brand hover:underline">
