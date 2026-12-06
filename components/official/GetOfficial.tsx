@@ -353,7 +353,7 @@ export function GetOfficial() {
             </button>
           </form>
           {emailState === "error" && (
-            <p className="mt-2 text-sm text-brand" role="alert">
+            <p className="mt-2 text-sm text-danger" role="alert">
               {emailError}
             </p>
           )}

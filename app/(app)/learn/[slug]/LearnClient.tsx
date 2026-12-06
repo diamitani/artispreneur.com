@@ -154,7 +154,7 @@ export function LearnClient({ slug }: { slug: string }) {
   if (error || !curriculum) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-20 text-center">
-        <p className="text-brand">{error ?? "Course not found."}</p>
+        <p className="text-danger">{error ?? "Course not found."}</p>
         <Link href="/academy" className="mt-4 inline-block text-brand underline">
           Back to the Academy
         </Link>
@@ -307,7 +307,7 @@ export function LearnClient({ slug }: { slug: string }) {
                         onChange={() =>
                           setChecklist((c) => ({ ...c, [key]: !c[key] }))
                         }
-                        className="mt-0.5 h-4 w-4 accent-[#C0272D]"
+                        className="mt-0.5 h-4 w-4 accent-[var(--ap-brand)]"
                       />
                       <span className={done ? "line-through" : ""}>{item}</span>
                     </label>
@@ -481,7 +481,7 @@ function QuizSection({
                           next[qi] = oi;
                           setAnswers(next);
                         }}
-                        className="mt-0.5 accent-[#C0272D]"
+                        className="mt-0.5 accent-[var(--ap-brand)]"
                       />
                       <span>{opt}</span>
                       {isRight && (
@@ -505,7 +505,7 @@ function QuizSection({
         })}
       </div>
 
-      {error && <p className="mt-4 text-sm text-brand">{error}</p>}
+      {error && <p className="mt-4 text-sm text-danger">{error}</p>}
 
       {!result ? (
         <button

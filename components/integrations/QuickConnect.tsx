@@ -145,7 +145,7 @@ export function QuickConnect({
         </ul>
       )}
       {error && (
-        <p role="alert" className="mt-3 text-sm text-brand">
+        <p role="alert" className="mt-3 text-sm text-danger">
           {error}
         </p>
       )}

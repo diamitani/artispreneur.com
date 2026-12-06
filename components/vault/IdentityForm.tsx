@@ -93,7 +93,7 @@ export default function IdentityForm({ initial }: { initial: BusinessIdentity })
             <CheckCircle className="h-4 w-4" weight="fill" /> Saved. New contracts will use this.
           </span>
         )}
-        {state === "error" && <span className="text-sm text-brand-deep" role="alert">{error}</span>}
+        {state === "error" && <span className="text-sm text-danger" role="alert">{error}</span>}
       </div>
     </form>
   );

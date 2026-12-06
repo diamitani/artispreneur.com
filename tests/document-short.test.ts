@@ -5,6 +5,8 @@ import {auditLogoBrief} from '../lib/agent/logo-claims';
 test('known unsupported brand workflow claims cannot pass the logo audit',()=>{
  assert.equal(auditLogoBrief('Search USPTO TESS for the mark.\nCanva instructions: Convert to outlines (if Canva Pro).').length,2);
  assert.deepEqual(auditLogoBrief('TESS is retired; do not use it.\nCanva outline support is unknown and unverified.\nProposed monochrome wordmark.'),[]);
+assert.equal(auditLogoBrief('Freelance rates are $150-$500.\nAll assets are royalty-free.').length,2);
+assert.deepEqual(auditLogoBrief('Do not assume any font is royalty-free; confirm the license.'),[]);
  const source=readFileSync('app/api/chat/tools.ts','utf8');assert.ok(source.indexOf('auditLogoBrief(content)')<source.indexOf('const cleanTitle = title.trim()'));
 });
 test('missing final replies are refunded even when a skill-selection tool ran',()=>{

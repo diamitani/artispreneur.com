@@ -8,9 +8,9 @@ import { PostHogProvider } from "@/lib/analytics/posthog-provider";
 import { DEFAULT_OG_IMAGE, ROOT_METADATA, SITE_NAME, SITE_URL } from "@/lib/seo/site";
 import "./globals.css";
 
-/* Artispreneur Design System: Playfair Display for prestige brand headings, Plus Jakarta Sans for crisp modern UI. */
+/* Ledgerly-style design system: Geist for UI/body, Playfair Display kept as the Artispreneur brand display face (wordmark, headlines). */
 const sans = localFont({
-  src: [{ path: "./fonts/PlusJakartaSans-variable.ttf", weight: "200 800", style: "normal" }],
+  src: [{ path: "./fonts/Geist-variable.ttf", weight: "100 900", style: "normal" }],
   variable: "--font-sans",
   display: "swap",
 });

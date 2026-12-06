@@ -1,5 +1,52 @@
 # Changelog
 
+## 2026-12-05 - Homepage: products section with tabs and example EPKs
+
+**What changed**
+- The "Your business, handled" cards are replaced by a Products section with tabs: EPK, Contracts, Catalogue, Business registration, PRO registration, Royalties & finance. Each tab shows the real playbooks (name, price, what you get) and a link to the matching page. The EPK tab also shows the three real example EPKs.
+- Data lives in `lib/home-products.ts`. `tests/home-products.test.ts` fails if a playbook slug stops existing.
+
+## 2026-12-05 - Homepage strip lists only what the product does
+
+**What changed**
+- The strip under the hero no longer names Spotify, Apple Music, YouTube, SoundCloud or "Live Venues" as if they were integrations. Checked against the code: those four are only profile link fields, not connections. It now reads: Streaming profile links, PRO registration, Sync briefs, Live venue directory, Gmail, Drive & Calendar, ChatGPT & Claude (MCP).
+
+## 2026-12-05 - Homepage: strip moves to section two, Start / Run / Grow cards, one page per step
+
+**What changed**
+- The "built for independent artists" strip now sits right under the hero as section two.
+- The old dark tools console section is replaced by three Start / Run / Grow cards. Each card opens its own page: `/journey/start`, `/journey/run`, `/journey/grow`, listing the real playbooks for that step.
+- Cards and pages read from one file, `lib/journey.ts`, and `tests/journey.test.ts` fails if a playbook slug stops existing. `journey` is reserved so no artist can claim it as a profile URL.
+
+## 2026-12-05 - Restyle: Ledgerly-style tokens, fonts and buttons on current main (no copy changes)
+
+**What changed**
+- Artispreneur red and gold (not teal) as the brand colors, with Ledgerly's Geist font, rounded cards and softer shadows, applied through the shared design tokens (`app/globals.css`, `tailwind.config.ts`), buttons and cards. Signed-in pages pick them up automatically.
+- Homepage text, sections, header and footer are untouched. This replaces the stale full-redesign PR 324, which had rewritten homepage copy.
+
+## 2026-12-04 - Redesign phase 1 (data layer), step 2: schema gate test
+
+**What changed**
+- New `tests/db-schema-gate.test.ts` fails if code reads a table (`.from("x")`) that is missing from the committed production snapshot. Five tables with written-but-unapplied migrations (044 and 049) are allowlisted until they are applied.
+- Run it with `npx tsx tests/db-schema-gate.test.ts`. Refresh the snapshot first with `scripts/db-snapshot.mjs`.
+
+## 2026-12-04 - Redesign phase 1 (data layer), step 1: production schema snapshot, generated types, drift report
+
+**What changed**
+- New `scripts/db-snapshot.mjs` reads production's table list and columns (read-only) and writes `docs/db/prod-schema.json`, `lib/db/prod-types.ts` (generated row types) and `docs/db/drift.md`.
+- Drift today: 5 tables exist only in repo migrations (computer_credit_tasks, stagecraft_waitlist, venue_blocked_dates, venue_bookings, venues). 63 production tables have no repo migration.
+
+**Not changed**
+- No database changes. Applying the 5 missing tables stays a separate, reviewed step.
+
+## 2026-12-04 - Fix: brand logo briefs no longer save invented prices or license grants
+
+**What changed**
+- The brand-logo brief check now rejects a draft that states dollar amounts (for example freelance rates) or grants a license ("royalty-free", "no fees"). The agent has to rewrite it to say costs and licensing must be confirmed at the source, then it saves.
+
+**Why**
+- Production rerun of QA ledger row 2 (Dec 4): the saved CIRCUIT brief claimed the assets were royalty-free and quoted $150-$500 designer rates, none of which the product can verify.
+
 ## 2026-12-04 - Fix: free chats no longer start on the tiny 1.7B model
 
 **What changed**

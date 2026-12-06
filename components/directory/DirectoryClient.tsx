@@ -688,7 +688,7 @@ export function DirectoryClient({
         )}
 
         {error && (
-          <p className="rounded-xl border border-brand/30 bg-brand/5 p-4 text-sm text-brand" role="alert">
+          <p className="rounded-xl border border-brand/30 bg-brand/5 p-4 text-sm text-danger" role="alert">
             {error}
           </p>
         )}
@@ -786,7 +786,7 @@ export function DirectoryClient({
                           aria-label="Select all visible listings"
                           checked={results.length > 0 && selected.size === results.length}
                           onChange={toggleAll}
-                          className="size-4 accent-[#c0272d]"
+                          className="size-4 accent-[var(--ap-brand)]"
                         />
                       </th>
                       <th className="px-3 py-3" aria-sort={sortKey === "name" ? (sortDir === "asc" ? "ascending" : "descending") : "none"}>
@@ -828,7 +828,7 @@ export function DirectoryClient({
                               aria-label={`Select ${r.name}`}
                               checked={isSel}
                               onChange={() => toggleSelected(r.id)}
-                              className="size-4 accent-[#c0272d]"
+                              className="size-4 accent-[var(--ap-brand)]"
                             />
                           </td>
                           <td className="px-3 py-3">

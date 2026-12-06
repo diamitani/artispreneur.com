@@ -19,6 +19,7 @@ const config: Config = {
         gold: "var(--ap-gold)",
         "gold-soft": "var(--ap-gold-soft)",
         "gold-ink": "var(--ap-gold-ink)",
+        "on-brand": "var(--ap-on-brand)",
         parchment: "var(--ap-bg-muted)",
         success: "var(--ap-success)",
         warn: "var(--ap-warn)",
@@ -29,15 +30,19 @@ const config: Config = {
       fontFamily: {
         display: ["var(--font-display)", "Playfair Display", "Georgia", "serif"],
         serif: ["var(--font-display)", "Playfair Display", "Georgia", "serif"],
-        sans: ["var(--font-sans)", "Plus Jakarta Sans", "Inter", "Arial", "ui-sans-serif", "system-ui", "sans-serif"],
+        sans: ["var(--font-sans)", "Geist", "Inter", "Arial", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       borderRadius: {
         ap: "var(--ap-radius)",
+      },
+      backgroundImage: {
+        "brand-gradient": "var(--ap-brand-gradient)",
       },
       boxShadow: {
         ap: "var(--ap-shadow)",
         "ap-lg": "var(--ap-shadow-lg)",
         "ap-xl": "var(--ap-shadow-xl)",
+        "ap-brand": "var(--ap-shadow-brand)",
       },
     },
   },

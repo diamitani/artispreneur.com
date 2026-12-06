@@ -107,7 +107,7 @@ export function RoyaltyAndReadinessAudit() {
                   max={50}
                   value={tracks}
                   onChange={(e) => setTracks(Number(e.target.value))}
-                  className="mt-3 w-full accent-[#C0272D]"
+                  className="mt-3 w-full accent-[var(--ap-brand)]"
                 />
               </div>
 
@@ -125,7 +125,7 @@ export function RoyaltyAndReadinessAudit() {
                   max={6}
                   value={collaborators}
                   onChange={(e) => setCollaborators(Number(e.target.value))}
-                  className="mt-3 w-full accent-[#C0272D]"
+                  className="mt-3 w-full accent-[var(--ap-brand)]"
                 />
               </div>
             </div>
@@ -366,7 +366,7 @@ export function InteractiveDeliverableLab({ skills }: { skills: PreviewSkillItem
                       value={writerA}
                       onChange={(e) => setWriterA(Number(e.target.value))}
                       aria-label="Primary writer composition percentage"
-                      className="mt-3 w-full accent-[#C0272D]"
+                      className="mt-3 w-full accent-[var(--ap-brand)]"
                     />
                     <div className="mt-2 flex justify-between text-xs font-semibold text-ink-soft">
                       <span>You: {writerA}%</span>
@@ -386,7 +386,7 @@ export function InteractiveDeliverableLab({ skills }: { skills: PreviewSkillItem
                       value={masterA}
                       onChange={(e) => setMasterA(Number(e.target.value))}
                       aria-label="Primary artist master percentage"
-                      className="mt-3 w-full accent-[#C0272D]"
+                      className="mt-3 w-full accent-[var(--ap-brand)]"
                     />
                     <div className="mt-2 flex justify-between text-xs font-semibold text-ink-soft">
                       <span>Artist: {masterA}%</span>
