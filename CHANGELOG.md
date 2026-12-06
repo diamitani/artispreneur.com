@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-05 - Homepage strip lists only what the product does
+
+**What changed**
+- The strip under the hero no longer names Spotify, Apple Music, YouTube, SoundCloud or "Live Venues" as if they were integrations. Checked against the code: those four are only profile link fields, not connections. It now reads: Streaming profile links, PRO registration, Sync briefs, Live venue directory, Gmail, Drive & Calendar, ChatGPT & Claude (MCP).
+
 ## 2026-12-05 - Homepage: strip moves to section two, Start / Run / Grow cards, one page per step
 
 **What changed**

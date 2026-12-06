@@ -13,7 +13,6 @@ import {
   Radio,
   Robot,
   Sparkle,
-  VinylRecord,
 } from "@phosphor-icons/react/dist/ssr";
 import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS, PRO_PRICE_CENTS } from "@/lib/products";
 import { formatPrice } from "@/components/billing/format";
@@ -43,15 +42,16 @@ export const metadata = pageMetadata({
 /** DM Sans body copy for the centred white/red/gold homepage. */
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
 
+/* Each mark is something the product really does today (checked against the code):
+   profile links, Artie's Gmail/Drive/Calendar connections, the PRO and sync playbooks,
+   the venue directory and the ChatGPT/Claude MCP connection. No partner logos. */
 const ECOSYSTEM_MARKS = [
-  { name: "Spotify", icon: MusicNotes },
-  { name: "Apple Music", icon: Disc },
-  { name: "YouTube", icon: Radio },
-  { name: "SoundCloud", icon: VinylRecord },
-  { name: "Live Venues", icon: MicrophoneStage },
-  { name: "PRO & Sync", icon: Compass },
-  { name: "Gmail & Drive", icon: FileText },
-  { name: "ChatGPT & Claude", icon: Robot },
+  { name: "Streaming profile links", icon: MusicNotes },
+  { name: "PRO registration", icon: Compass },
+  { name: "Sync briefs", icon: Disc },
+  { name: "Live venue directory", icon: MicrophoneStage },
+  { name: "Gmail, Drive & Calendar", icon: FileText },
+  { name: "ChatGPT & Claude (MCP)", icon: Robot },
 ];
 
 export default function MarketingHome() {
