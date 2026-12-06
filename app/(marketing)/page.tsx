@@ -21,11 +21,11 @@ import { DIRECTORY_CATEGORY_CARDS, DIRECTORY_TOTAL_LABEL } from "@/lib/directory
 import { getSkills, getSkill, type SkillIcon } from "@/lib/skills/catalog";
 import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
 import { getCourses } from "@/lib/content";
-import { HeroCommandConsole } from "@/components/marketing/HeroCommandConsole";
+import { JOURNEY } from "@/lib/journey";
 import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
 import { SkillIconTile } from "@/components/skills/SkillIcon";
-import { SectionIntro, HeroFan } from "@/components/marketing/home/visuals";
+import { SectionIntro } from "@/components/marketing/home/visuals";
 import { HeroBackdrop } from "@/components/marketing/home/HeroBackdrop";
 import EpkExamples from "@/components/marketing/EpkExamples";
 import YouTubeFacade from "@/components/marketing/YouTubeFacade";
@@ -204,17 +204,7 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 1b. Artie console (moved out of the hero so the video stays clean) */}
-      <section className="relative bg-[#14110b]">
-        <div className="mx-auto max-w-[1120px] px-4 pb-16 pt-14 sm:px-6 lg:px-8">
-          <HeroFan />
-          <div className="hv-console relative z-10 -mt-4">
-            <HeroCommandConsole skillCount={skillCount} directoryLabel={DIRECTORY_TOTAL_LABEL} />
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Trust strip / marquee */}
+      {/* 2. Trust strip / marquee (right under the hero) */}
       <section className="border-y border-[color:var(--hv-line)] py-8">
         <div className="mx-auto flex max-w-[1120px] flex-col items-center gap-6 px-4 sm:px-6 lg:flex-row lg:px-8">
           <p className="shrink-0 text-center text-sm leading-snug text-[color:var(--hv-ink-soft)] lg:max-w-[220px] lg:border-r lg:border-[color:var(--hv-line)] lg:pr-8 lg:text-left">
@@ -237,7 +227,42 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 2. Benefits: Start Label / Manage Publishing / Outreach / EPK */}
+      {/* 3. Start / Run / Grow: three cards, each opens its own page */}
+      <section className="py-20 sm:py-24">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <SectionIntro
+            chip="Start. Run. Grow."
+            title="One path,"
+            accent="three steps."
+            body="Make it official, protect what you own, then reach the people who matter. Pick a step to see the playbooks behind it."
+          />
+          <div className="mt-14 grid gap-5 md:grid-cols-3">
+            {JOURNEY.map((st) => (
+              <Link
+                key={st.id}
+                href={`/journey/${st.id}`}
+                className="hv-reveal group flex flex-col rounded-[24px] border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] p-7 transition-transform hover:-translate-y-1 hover:shadow-ap-xl"
+              >
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">
+                  {st.step} · {st.label}
+                </p>
+                <h3 className="mt-3 font-display text-2xl text-[color:var(--hv-ink)]">{st.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[color:var(--hv-ink-soft)]">{st.summary}</p>
+                <ul className="mt-4 flex-1 list-disc space-y-0.5 pl-5 text-sm text-[color:var(--hv-ink)]">
+                  {st.points.map((pt) => (
+                    <li key={pt}>{pt}</li>
+                  ))}
+                </ul>
+                <span className="mt-6 inline-flex items-center gap-2 border-t border-[color:var(--hv-line)] pt-4 text-xs font-bold text-brand">
+                  Learn more <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Benefits: Start Label / Manage Publishing / Outreach / EPK */}
       <section id="pricing" className="scroll-mt-24 py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
@@ -282,7 +307,7 @@ export default function MarketingHome() {
 
 
 
-      {/* 3. Features: CRM / Contracts / CMS / Capabilities */}
+      {/* 5. Features: CRM / Contracts / CMS / Capabilities */}
       <section id="features" className="scroll-mt-24 border-t border-[color:var(--hv-line)] py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
@@ -305,7 +330,7 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 4. Product: Platform / MCP / Agent */}
+      {/* 6. Product: Platform / MCP / Agent */}
       <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
@@ -335,7 +360,7 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 5. Marketplace */}
+      {/* 7. Marketplace */}
       <section id="marketplace" className="scroll-mt-24 border-t border-[color:var(--hv-line)] bg-white py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionIntro
@@ -357,7 +382,7 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 6. Directory: the live industry rolodex */}
+      {/* 8. Directory: the live industry rolodex */}
       <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
@@ -392,7 +417,7 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 7. Academy: real courses */}
+      {/* 9. Academy: real courses */}
       <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
@@ -425,7 +450,7 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 8. Example EPKs */}
+      {/* 10. Example EPKs */}
       <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
@@ -438,7 +463,7 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 9. Simple signup + conversational onboarding */}
+      {/* 11. Simple signup + conversational onboarding */}
       <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-10 lg:grid-cols-2">
@@ -506,7 +531,7 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 10. FAQ */}
+      {/* 12. FAQ */}
       <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
         <div className="mx-auto grid max-w-[1120px] gap-10 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:px-8">
           <div>
@@ -538,7 +563,7 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 11. Agent: sign up now */}
+      {/* 13. Agent: sign up now */}
       <section className="px-2 sm:px-4">
         <div className="hv-glow relative mx-auto max-w-[1120px] overflow-hidden rounded-[32px] px-6 py-20 text-center sm:py-24">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-gold">Artie is your agent</p>
