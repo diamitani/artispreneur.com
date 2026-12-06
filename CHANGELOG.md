@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-05 - Homepage: strip moves to section two, Start / Run / Grow cards, one page per step
+
+**What changed**
+- The "built for independent artists" strip now sits right under the hero as section two.
+- The old dark tools console section is replaced by three Start / Run / Grow cards. Each card opens its own page: `/journey/start`, `/journey/run`, `/journey/grow`, listing the real playbooks for that step.
+- Cards and pages read from one file, `lib/journey.ts`, and `tests/journey.test.ts` fails if a playbook slug stops existing. `journey` is reserved so no artist can claim it as a profile URL.
+
 ## 2026-12-05 - Restyle: Ledgerly-style tokens, fonts and buttons on current main (no copy changes)
 
 **What changed**
