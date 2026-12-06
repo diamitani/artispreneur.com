@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-import { DM_Sans } from "next/font/google";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -39,9 +37,6 @@ export const metadata = pageMetadata({
     "Run your independent music career or label roster from one AI operating system. Contracts, EPKs, catalog splits, PRO registration, and 48+ music business skills. Free to start.",
   path: "/",
 });
-
-/** DM Sans body copy for the centred white/red/gold homepage. */
-const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
 
 const ECOSYSTEM_MARKS = [
   { name: "Spotify", icon: MusicNotes },
@@ -161,14 +156,7 @@ export default function MarketingHome() {
   ];
 
   return (
-    <div
-      className={`hv3 -mt-[58px] overflow-x-clip pb-6 ${dmSans.variable}`}
-      style={
-        {
-          "--font-sans": "var(--font-dm-sans), 'Plus Jakarta Sans', Inter, Arial, sans-serif",
-        } as CSSProperties
-      }
-    >
+    <div className="hv3 -mt-[58px] overflow-x-clip pb-6">
       {/* 1. Hero: turntable video backdrop; title + description + CTA left, the film right */}
       <section className="relative flex min-h-[100svh] items-center overflow-hidden bg-black">
         <HeroBackdrop />
