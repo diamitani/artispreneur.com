@@ -288,10 +288,16 @@ export default function IntakeWizard() {
           setStage("checklist");
           return;
         }
-        setAnswers(local);
-        if (allIntakeAskedAnswered(local)) {
+        // Answers kept in this browser belong to whoever typed them. Only adopt
+        // them when this visitor started signing up from the intake (pending
+        // flag); otherwise a different person's leftovers would be saved into
+        // this account.
+        const mine = isPending() ? local : emptyOrdered();
+        if (mine !== local) writeLocal(mine);
+        setAnswers(mine);
+        if (allIntakeAskedAnswered(mine)) {
           setStage("checklist");
-          void saveBasics(local, true);
+          void saveBasics(mine, true);
           return;
         }
       } else {
