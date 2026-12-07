@@ -1,6 +1,6 @@
 type,collection,name,id,area,what_it_does,access,source
 Agent,Artist Team,"Artie, the Orchestrator",artist-success-orchestrator,Executive Orchestration,"The manager agent: keeps the artist's context, plans the week and hands work to specialists.",$29 download,agents/agents/artist-success-orchestrator
-Agent,Artist Team,EPK Builder Agent,epk-builder,Press & Media,"Press kits with bios in three lengths, a readiness score and a claims audit.",$29 download,agents/agents/epk-builder
+Agent,Artist Team,EPK Builder Agent,epk-builder,,"Press kits with bios in three lengths, a readiness score and a claims audit.",$29 download,agents/agents/epk-builder
 Agent,Artist Team,Brand Strategist,brand-strategist,Brand & Creative,"Positioning, narrative and visual identity guidelines.",$29 download,agents/agents/brand-strategist
 Agent,Artist Team,Content Producer,content-producer,Content & Social,Content calendars and posts in the artist's voice.,$29 download,agents/agents/content-producer
 Agent,Artist Team,PR Manager,pr-manager,Promotion & PR,Press campaigns and media pitching built on a real hook.,$29 download,agents/agents/pr-manager
@@ -65,22 +65,22 @@ Agent,Label Team,Royalty Accountant,royalty-accountant,Finance & Royalties,"I tu
 Agent,Label Team,Label Finance Manager,label-finance-manager,Finance & Royalties,"I keep the label's books clean, the cash flowing and the owner informed.",Free in repo,agents/label-team/label-finance-manager
 Agent,Label Team,Deal & Valuation Analyst,deal-valuation-analyst,Finance & Royalties,"I tell the label what a deal, catalog or signing is really worth before we commit.",Free in repo,agents/label-team/deal-valuation-analyst
 Agent,Label Team,Data & Audience Insights Analyst,data-insights-analyst,Data & Systems,"I turn streaming, social and sales data into decisions everyone at the label can act on.",Free in repo,agents/label-team/data-insights-analyst
-Team (desk),App,Home Base,main,,"Your HQ: priorities, planning, and anything cross-team.",All-Access,lib/desks/config.ts
-Team (desk),App,Business Team,business,,"Business plan, contracts, split sheets, budgets, registration.",All-Access,lib/desks/config.ts
-Team (desk),App,Press Team,press,,"Bios, EPKs, press releases, and media pitches.",All-Access,lib/desks/config.ts
-Team (desk),App,Release Team,release,,"Rollouts, distribution, and royalty registration.",All-Access,lib/desks/config.ts
-Team (desk),App,Booking Team,booking,,"Venues, tours, and booking pitches from the live directory.",All-Access,lib/desks/config.ts
-Team (desk),App,Content Team,content,,"Captions, threads, video concepts, and newsletters.",All-Access,lib/desks/config.ts
-Team (desk),App,Outreach Team,outreach,,"Pitch emails for bookings, press and partnerships, sent from your own inbox, plus submissions and follow-ups.",All-Access,lib/desks/config.ts
-Skill,Artist Shop,Artist Profile,artist-profile,Career,"Your artist record, set up once — every agent and skill reads from it.",Free for members · $9 download,agents/skills/artist-profile
+Team (desk),App,Manager,main,,"Your HQ: priorities, planning, and anything across the team.",All-Access,lib/desks/config.ts
+Team (desk),App,Business Manager,business,,"Business plan, contracts, split sheets, budgets, registration.",All-Access,lib/desks/config.ts
+Team (desk),App,Publicist,press,,"Bios, EPKs, press releases, and media pitches.",All-Access,lib/desks/config.ts
+Team (desk),App,Release Manager,release,,"Rollouts, distribution, and royalty registration.",All-Access,lib/desks/config.ts
+Team (desk),App,Booking Agent,booking,,"Venues, tours, and booking pitches from the live directory.",All-Access,lib/desks/config.ts
+Team (desk),App,Content Director,content,,"Captions, threads, video concepts, and newsletters.",All-Access,lib/desks/config.ts
+Team (desk),App,Outreach Manager,outreach,,"Pitch emails for bookings, press and partnerships, sent from your own inbox, plus submissions and follow-ups.",All-Access,lib/desks/config.ts
+Skill,Artist Shop,Artist Profile,artist-profile,Career,"Your artist record, set up once — every agent and tool reads from it.",Free for members · $9 download,agents/skills/artist-profile
 Skill,Artist Shop,Goal Setting,artist-goals,Career,"Turn ""I want to blow up"" into 1–3 dated goals you can actually hit.",Free for members · $9 download,agents/skills/artist-goals
 Skill,Artist Shop,Weekly Win Plan,weekly-win-plan,Career,"Your top 3 moves this week, ranked by what actually moves the needle.",Free for members · $9 download,agents/skills/weekly-win-plan
-Skill,Artist Shop (Start here),EPK Builder,create-an-epk,Studio,"A press kit built for the person reading it — booker, press, brand, or festival.",Free for members · $9 download,agents/skills/create-an-epk
+Skill,Artist Shop (Start here),EPK Builder,create-an-epk,Studio,"A press kit built for the person reading it — booker, press, brand, or festival.",$19.99 one-time · $9 download,agents/skills/create-an-epk
 Skill,Artist Shop (Start here),Artist Bio Writer,create-an-artist-bio,Studio,"One story, told at every length you'll ever need.",Free for members · $9 download,agents/skills/create-an-artist-bio
 Skill,Artist Shop,Brand Logo,create-brand-logo,Studio,A logo brief a designer (or Canva) can execute on day one.,Free for members · $9 download,agents/skills/create-brand-logo
 Skill,Artist Shop,Brand Guidelines,write-brand-guidelines,Studio,"Your brand bible: voice, visuals, and rules everyone follows.",Free for members · $9 download,agents/skills/write-brand-guidelines
 Skill,Artist Shop,Brand Positioning,brand-positioning,Studio,The one true thing about you that no other artist in your genre can say.,Free for members · $9 download,agents/skills/brand-positioning
-Skill,Artist Shop (Start here),EIN Registration,get-ein,Legal entity,"Your federal tax ID — free from the IRS, done step by step.",Free for members · $9 download,agents/skills/get-ein
+Skill,Artist Shop (Start here),EIN Registration,get-ein,Legal entity,Prepare a source-backed checklist before using the official IRS process.,Free for members · $9 download,agents/skills/get-ein
 Skill,Artist Shop (Start here),LLC Formation,create-llc,Legal entity,Separate your music money from your personal money.,Free for members · $9 download,agents/skills/create-llc
 Skill,Artist Shop,C-Corp Formation,create-c-corp,Legal entity,"Incorporate for investors, a label, or scale — with eyes open.",Free for members · $9 download,agents/skills/create-c-corp
 Skill,Artist Shop,Business Setup Checklist,legal-business-checklist,Legal entity,"The business basics — entity, copyright, licensing, PRO — in the right order.",Free for members · $9 download,agents/skills/legal-business-checklist
@@ -102,7 +102,7 @@ Skill,Artist Shop (Start here),Release Engine,release-music-with-dsp,Release & D
 Skill,Artist Shop,Distribution Readiness,distribution-readiness,Release & DSP,Everything checked before you upload — and the right distributor for you.,Free for members · $9 download,agents/skills/distribution-readiness
 Skill,Artist Shop,Metadata Extractor,extract-metadata-from-track,Catalogue,"Clean, complete metadata for every track in your catalog.",Free for members · $9 download,agents/skills/extract-metadata-from-track
 Skill,Artist Shop,Lyric Transcriber,transcribe-lyrics,Catalogue,"Clean, formatted lyrics ready for DSPs, videos, and liner notes.",Free for members · $9 download,agents/skills/transcribe-lyrics
-Skill,Artist Shop,Catalog Upload,upload-track-to-catalogue,Catalogue,"Every track logged once, reused by every other skill.",Free for members · $9 download,agents/skills/upload-track-to-catalogue
+Skill,Artist Shop,Catalog Upload,upload-track-to-catalogue,Catalogue,"Every track logged once, reused by every other tool.",Free for members · $9 download,agents/skills/upload-track-to-catalogue
 Skill,Artist Shop,Content Calendar,create-content-calendar,Content & marketing,A posting plan you can actually keep up with.,Free for members · $9 download,agents/skills/create-content-calendar
 Skill,Artist Shop,Social Content Pack,generate-social-media-content,Content & marketing,"Platform-native posts in your voice, ready to publish.",Free for members · $9 download,agents/skills/generate-social-media-content
 Skill,Artist Shop,Lyric Video,create-lyric-video,Content & marketing,"A kinetic lyric video, rendered to MP4 — no editor needed.",Free for members · $9 download,agents/skills/create-lyric-video
@@ -118,11 +118,17 @@ Skill,Artist Shop,Playlist Curator Pitching,playlist-outreach,Outreach,"Short, c
 Skill,Artist Shop,Booking Outreach,booking-outreach,Outreach,Venue and promoter outreach for the cities and dates you want.,Free for members · $9 download,agents/skills/booking-outreach
 Skill,Artist Shop,Industry Contact Finder,directory-search,Outreach,"Find the right blogs, playlists, radio, podcasts, press and venues for your genre.",Free for members · $9 download,agents/skills/directory-search
 Skill,Artist Shop,Teach Your Agent,knowledge-ingestion,Meta,"Teach your agent: turn your bios, contracts and past EPKs into facts it remembers.",Free for members · $9 download,agents/skills/knowledge-ingestion
-Skill,Artist Shop,Build an Agent,build-an-agent,Meta,Spin up your own sub-agent for a project — with its own skills and memory.,Free for members · $9 download,agents/skills/build-an-agent
-Skill,Artist Shop,Build a Skill,build-a-skill,Meta,"Turn your workflow into a skill you can reuse, share, or sell.",Free for members · $9 download,agents/skills/build-a-skill
+Skill,Artist Shop,Build an Agent,build-an-agent,Meta,Spin up your own sub-agent for a project — with its own tools and memory.,Free for members · $9 download,agents/skills/build-an-agent
+Skill,Artist Shop,Build a Skill,build-a-skill,Meta,"Turn your workflow into a tool you can reuse, share, or sell.",Free for members · $9 download,agents/skills/build-a-skill
+Skill,Agent library only,Artist News Check,artist-news-check,,"Agent playbook, not sold in the Shop.",Internal,agents/skills/artist-news-check
+Skill,Agent library only,Artist Registration Plan,artist-registration-plan,,"Agent playbook, not sold in the Shop.",Internal,agents/skills/artist-registration-plan
 Skill,Agent library only,Content Calendar,content-calendar,,"Agent playbook, not sold in the Shop.",Internal,agents/skills/content-calendar
 Skill,Agent library only,Epk Build,epk-build,,"Agent playbook, not sold in the Shop.",Internal,agents/skills/epk-build
+Skill,Agent library only,Registry Lookup Worksheet,registry-lookup-worksheet,,"Agent playbook, not sold in the Shop.",Internal,agents/skills/registry-lookup-worksheet
 Skill,Agent library only,Release Plan,release-plan,,"Agent playbook, not sold in the Shop.",Internal,agents/skills/release-plan
+Skill,Agent library only,Royalty Coverage Audit,royalty-coverage-audit,,"Agent playbook, not sold in the Shop.",Internal,agents/skills/royalty-coverage-audit
+Skill,Agent library only,Royalty Gap Audit,royalty-gap-audit,,"Agent playbook, not sold in the Shop.",Internal,agents/skills/royalty-gap-audit
+Skill,Agent library only,Royalty Recovery Plan,royalty-recovery-plan,,"Agent playbook, not sold in the Shop.",Internal,agents/skills/royalty-recovery-plan
 Skill,Builder toolkit,Brand Rulebook,artispreneur-brand,,"Keeps every asset on-brand: colors, fonts, logo use and voice.",Internal,.agents/skills/artispreneur-brand
 Skill,Builder toolkit,EPK Builder (dev),epk-builder,,"Builds booking-ready press kits: web page, PDF, bios and discography.",Internal,.agents/skills/epk-builder
 Skill,Builder toolkit,Master Catalogue,master-music-catalogue,,"Organizes a music catalog: audio, song codes, and splits that must total 100%.",Internal,.agents/skills/master-music-catalogue
@@ -138,6 +144,6 @@ Tool,Agent tools,Catalog lookup,catalog_lookup,,Looks up the artist's songs and 
 Tool,Agent tools,Hand-off,delegate_sub_agent,,Lets Artie pass a task to the right specialist.,Internal,agents/tools/delegate-sub-agent.md
 Tool,Agent tools,App connector,composio_integration,,Connects to outside apps. Public posts need the artist's OK first.,Internal,agents/tools/composio-integration.md
 Tool,Agent tools,Web reader,firecrawl_scrape,,Reads public pages such as streaming profiles and press links.,Internal,agents/tools/firecrawl-scrape.md
-Tool,Agent tools,Browser autopilot,selenium_browser,,"Steps through government web forms, such as the free IRS EIN filing.",Internal,agents/tools/selenium-browser.md
+Tool,Agent tools,Browser autopilot,selenium_browser,,Pre-fills government web forms such as the free IRS EIN filing. The artist reviews and submits; it never handles SSNs.,Internal,agents/tools/selenium-browser.md
 Tool,Agent tools,Canva design,canva_design,,Creates visual assets like covers and one-sheets in Canva.,Internal,agents/tools/canva-design.md
 Tool,Agent tools,File vault,supabase_storage,,Stores the artist's files securely in their Vault.,Internal,agents/tools/supabase-storage.md
