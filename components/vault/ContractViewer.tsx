@@ -224,7 +224,7 @@ export default function ContractViewer({
           role={message.tone === "error" ? "alert" : "status"}
           className={
             message.tone === "error"
-              ? "ap-no-print rounded-ap border border-[#f3c9cb] bg-[#fdf0f0] px-4 py-3 text-sm text-brand-deep"
+              ? "ap-no-print rounded-ap border border-red-200 bg-red-50 px-4 py-3 text-sm text-danger"
               : "ap-no-print rounded-ap border border-[#bfe3cb] bg-[#effaf2] px-4 py-3 text-sm text-ink"
           }
         >

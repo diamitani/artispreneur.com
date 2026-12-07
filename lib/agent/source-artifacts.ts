@@ -24,17 +24,10 @@ export function readableHtml(html: string): string {
   return html.replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]*>/g, " ")
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 }
-export function parseSearchRss(xml: string): { title: string; url: string; excerpt: string }[] {
-  return (xml.match(/<item>[\s\S]*?<\/item>/g) ?? []).slice(0, 6).flatMap(item => {
-    const part = (name: string) => (item.match(new RegExp(`<${name}>([\\s\\S]*?)<\\/${name}>`))?.[1] ?? "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
-    const url = part("link").replace(/&amp;/g, "&");
-    try { if (new URL(url).protocol !== "https:") return []; } catch { return []; }
-    return [{ title: readableHtml(part("title")), url, excerpt: readableHtml(part("description")).slice(0, 600) }];
-  });
-}
+export interface SearchHit { title: string; url: string; excerpt: string }
 
 /** Reject clearly unrelated search excerpts rather than treating a search as proof. */
-export function relevantSearchResults(query: string, rows: ReturnType<typeof parseSearchRss>) {
+export function relevantSearchResults(query: string, rows: SearchHit[]): SearchHit[] {
   const terms = Array.from(new Set(query.toLowerCase().split(/[^a-z0-9]+/).filter(t => t.length >= 3 && !["site", "com", "www", "org", "the", "and", "for", "official", "website", "search"].includes(t))));
   if (!terms.length) return [];
   return rows.filter(row => {

@@ -223,14 +223,13 @@ export function toIntakeDocument(profile: IntakeProfile): IntakeDocument {
 export const INTAKE_WIZARD_STORAGE_KEY = "artispreneur.intake.v1";
 
 /**
- * Short-intake pilot (NEXT_PUBLIC_INTAKE_SHORT=1): ask 5 questions and let
- * Artie collect PRO/EPK/bottleneck in chat later. Single source of truth for
- * which ordered questions are asked; the wizard and the nudge layer both
- * derive completion from this list.
+ * The intake asks four basics up front (artist name, sound, career stage,
+ * #1 goal), then the artist creates an account and finishes the rest from a
+ * skippable checklist (lib/intake-checklist.ts). Single source of truth for
+ * which ordered wizard slots count as "basics done"; the wizard and the nudge
+ * layer both derive completion from this list. Matches isIntakeComplete().
  */
-export const INTAKE_SHORT = process.env.NEXT_PUBLIC_INTAKE_SHORT === "1";
-/** Indexes into the wizard's QUESTIONS, in ask order. */
-export const INTAKE_ASKED: readonly number[] = INTAKE_SHORT ? [0, 1, 2, 3, 6] : [0, 1, 2, 3, 4, 5, 6, 7];
+export const INTAKE_ASKED: readonly number[] = [0, 1, 3, 6];
 
 /** True when every asked question has an answer in the ordered answers array. */
 export function allIntakeAskedAnswered(a: string[]): boolean {

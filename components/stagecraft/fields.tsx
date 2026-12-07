@@ -42,7 +42,7 @@ export function Select(props: ComponentProps<"select">) {
 
 /** Inline result of a save or send: red for a problem, green for done. */
 export function FormMessage({ error, success }: { error?: string | null; success?: string | null }) {
-  if (error) return <p role="alert" className="rounded-[10px] border border-[#f3c9cb] bg-[#fdf0f0] px-3.5 py-2.5 text-sm text-brand-deep">{error}</p>;
+  if (error) return <p role="alert" className="rounded-[10px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-danger">{error}</p>;
   if (success) return <p role="status" className="rounded-[10px] border border-[#bfe3cb] bg-[#effaf2] px-3.5 py-2.5 text-sm text-success">{success}</p>;
   return null;
 }

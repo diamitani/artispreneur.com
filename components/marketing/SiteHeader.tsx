@@ -8,13 +8,13 @@ import { BrandLockup } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils";
 
 /**
- * Slim 58px centred nav: logo left, links centre, get-started right, plus an
- * Explore mega menu grouping the core sections. Every link points at a real
- * route, and the blurbs make no claims beyond what the product does today.
+ * Slim 58px centred nav: logo left, a Product mega menu, then the four core
+ * sections, get-started right. Every link points at a real route, and the
+ * blurbs make no claims beyond what the product does today.
  */
 const PRIMARY_NAV = [
-  { label: "Product", href: "/product" },
-  { label: "Solutions", href: "/solutions" },
+  { label: "Marketplace", href: "/marketplace" },
+  { label: "Directory", href: "/directory" },
   { label: "Academy", href: "/academy" },
   { label: "Pricing", href: "/pricing" },
 ];
@@ -23,6 +23,31 @@ const MEGA_MENU: Array<{
   group: string;
   links: Array<{ label: string; href: string; blurb: string }>;
 }> = [
+  {
+    group: "Product",
+    links: [
+      {
+        label: "Features",
+        href: "/#features",
+        blurb: "Contacts, contracts, catalog, and what Artie can do with them.",
+      },
+      {
+        label: "Platform",
+        href: "/product",
+        blurb: "What the workspace does, end to end.",
+      },
+      {
+        label: "MCP",
+        href: "/developers",
+        blurb: "Use Artispreneur inside ChatGPT, Claude, and other AI apps.",
+      },
+      {
+        label: "Agent",
+        href: "/agents",
+        blurb: "Meet Artie and your specialist artist team.",
+      },
+    ],
+  },
   {
     group: "Start here",
     links: [
@@ -37,9 +62,9 @@ const MEGA_MENU: Array<{
         blurb: "The guided path: record, EIN, PRO, catalogue.",
       },
       {
-        label: "See the product",
-        href: "/product",
-        blurb: "What the workspace and agent do, end to end.",
+        label: "Get official",
+        href: "/official",
+        blurb: "EIN, LLC, bank, and PRO setup, step by step.",
       },
     ],
   },
@@ -57,57 +82,37 @@ const MEGA_MENU: Array<{
         blurb: "Split sheets and agreement templates.",
       },
       {
-        label: "Split sheets",
-        href: "/split-sheets",
-        blurb: "Draft a split sheet for your songs.",
-      },
-    ],
-  },
-  {
-    group: "Your business",
-    links: [
-      {
-        label: "Get official",
-        href: "/official",
-        blurb: "EIN, LLC, bank, and PRO setup, step by step.",
-      },
-      {
-        label: "Labels & rosters",
-        href: "/label",
-        blurb: "Label plan options for managing artists.",
-      },
-      {
-        label: "Pricing",
-        href: "/pricing",
-        blurb: "Free, All-Access, Pro, and Label seats.",
-      },
-    ],
-  },
-  {
-    group: "Learn & scale",
-    links: [
-      {
-        label: "Academy",
-        href: "/academy",
-        blurb: "Courses on the business side of music.",
-      },
-      {
-        label: "Developers",
-        href: "/developers",
-        blurb: "ChatGPT plugin, Claude connector, and MCP.",
-      },
-      {
         label: "Royalty check",
         href: "/royalty-check",
         blurb: "See what royalties may be waiting for you.",
       },
     ],
   },
+  {
+    group: "Labels & teams",
+    links: [
+      {
+        label: "Start your label",
+        href: "/label",
+        blurb: "Label plan options for managing artists.",
+      },
+      {
+        label: "Managers & rosters",
+        href: "/for-managers",
+        blurb: "Run several artists from one place.",
+      },
+      {
+        label: "Enterprise",
+        href: "/enterprise",
+        blurb: "Roll Artispreneur out across a label or management team.",
+      },
+    ],
+  },
 ];
 
 const SECONDARY_MOBILE_NAV = [
-  { label: "Enterprise & Labels", href: "/solutions#enterprise" },
-  { label: "Press & MCP", href: "/press" },
+  { label: "Resources", href: "/resources" },
+  { label: "News & press", href: "/press" },
 ];
 
 export function SiteHeader() {
@@ -189,7 +194,7 @@ export function SiteHeader() {
                 : "text-ink-soft hover:bg-muted/70 hover:text-ink",
             )}
           >
-            Explore
+            Product
             <CaretDown
               className={cn("h-3.5 w-3.5 transition-transform", megaOpen && "rotate-180")}
               aria-hidden="true"
@@ -281,7 +286,9 @@ export function SiteHeader() {
           aria-label="Mobile primary"
         >
           <ul className="mx-auto grid max-w-[1120px] divide-y divide-line">
-            {MEGA_MENU.flatMap((group) => group.links).map((item) => (
+            {PRIMARY_NAV.filter(
+              (item) => !MEGA_MENU.flatMap((g) => g.links).some((l) => l.href === item.href),
+            ).map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
@@ -291,9 +298,7 @@ export function SiteHeader() {
                 </Link>
               </li>
             ))}
-            {PRIMARY_NAV.filter(
-              (item) => !MEGA_MENU.flatMap((g) => g.links).some((l) => l.href === item.href),
-            ).map((item) => (
+            {MEGA_MENU.flatMap((group) => group.links).map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}

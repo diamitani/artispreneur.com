@@ -11,6 +11,8 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
       { label: "Product overview", href: "/product" },
       { label: "Playbooks", href: "/services" },
       { label: "Marketplace", href: "/marketplace" },
+      { label: "AI agent team", href: "/agents" },
+      { label: "MCP & developers", href: "/developers" },
       { label: "Contract templates", href: "/contracts" },
       { label: "Get Official setup", href: "/official" },
       { label: "Pricing", href: "/pricing" },
@@ -20,7 +22,7 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
     heading: "Solutions",
     links: [
       { label: "Independent artists", href: "/solutions" },
-      { label: "Enterprise & labels", href: "/solutions#enterprise" },
+      { label: "Enterprise & labels", href: "/enterprise" },
       { label: "Managers & rosters", href: "/for-managers" },
       { label: "Start your label", href: "/label" },
       { label: "Start under $100", href: "/start" },
@@ -29,8 +31,10 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
   {
     heading: "Resources",
     links: [
+      { label: "Resources hub", href: "/resources" },
       { label: "Academy", href: "/academy" },
       { label: "Industry directory", href: "/directory" },
+      { label: "Artispreneur Daily", href: "/daily" },
       { label: "Prompt library", href: "/prompts" },
       { label: "Free business package", href: "/free" },
       ...(ARTIST_DIRECTORY_LISTED ? [{ label: "Artists", href: "/artists" }] : []),
@@ -42,7 +46,7 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
       { label: "About Artispreneur", href: "/about" },
       { label: "Careers", href: "/careers" },
       { label: "Investors", href: "/investors" },
-      { label: "Press & MCP", href: "/press" },
+      { label: "News & press", href: "/press" },
       { label: "Security & trust", href: "/about#security" },
       { label: "Terms", href: "/legal/terms" },
       { label: "Privacy", href: "/legal/privacy" },

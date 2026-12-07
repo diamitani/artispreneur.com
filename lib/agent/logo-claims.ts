@@ -9,5 +9,14 @@ export function auditLogoBrief(content: string): string[] {
       issues.push("Remove unverified Canva outline-conversion instructions. This is a text brief, not a verified workflow or generated vector asset.");
     }
   }
+  const negated = /\b(do not|don't|not|never|unverified|unknown|confirm|verify|check)\b/i;
+  for (const line of content.split(/\r?\n/)) {
+    if (/\$\s?\d/.test(line)) {
+      issues.push("Remove dollar amounts. Prices and rates are unchecked here; say costs depend on the designer or foundry and must be confirmed at the source.");
+    }
+    if (/royalty[\s\-\u2010-\u2015]*free|no (?:additional |extra )?(?:licen[sc]ing )?fees?\b/i.test(line) && !negated.test(line)) {
+      issues.push("Remove license grants such as royalty-free or no fees. This brief cannot grant or verify licenses; say licensing must be confirmed with the font foundry or designer.");
+    }
+  }
   return Array.from(new Set(issues));
 }

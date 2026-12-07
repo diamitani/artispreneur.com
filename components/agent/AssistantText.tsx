@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Markdown from "./Markdown";
+import { MemoizedMarkdown } from "./Markdown";
 
 /** Old text-only history keeps an EPK id, so recover its card from owned saved state. */
 export default function AssistantText({ text }: { text: string }) {
@@ -18,7 +18,7 @@ export default function AssistantText({ text }: { text: string }) {
     }).catch(() => {});
     return () => { live = false; };
   }, [id]);
-  return <><Markdown text={text} />{saved && <section aria-label="Saved EPK" className="my-3 rounded-xl border border-line bg-white p-4 text-sm">
+  return <><MemoizedMarkdown text={text} />{saved && <section aria-label="Saved EPK" className="my-3 rounded-xl border border-line bg-white p-4 text-sm">
     <p className="font-semibold">{saved.artist} EPK saved</p>
     <p className="mt-1 text-ink-soft">Open the current saved draft. PDF export is now available, even if the older reply above reported a failed export.</p>
     <div className="mt-3 flex flex-wrap gap-3">

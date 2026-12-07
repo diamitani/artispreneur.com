@@ -42,3 +42,24 @@ export function pendingSingleDocumentSkill(
  }
  return selected;
 }
+
+/** A single-document skill was just selected on first contact (no earlier assistant text)
+ * and nothing has been saved. Free-pool models often end that step with no visible text,
+ * which surfaces as "The model stopped without a final answer". Forcing a text-only step
+ * makes the model ask its clarifying questions (or confirm the details it has). */
+export function firstContactSingleDocumentSkill(
+ steps: readonly {toolResults?: readonly {toolName:string;output?:unknown}[] }[],
+ hasPriorAssistantText: boolean,
+): boolean {
+ if (hasPriorAssistantText) return false;
+ let selected = false;
+ for (const step of steps) {
+  for (const result of step.toolResults ?? []) {
+   if (result.toolName === 'create_document') return false;
+   if (!result.output || typeof result.output !== 'object') continue;
+   const output = result.output as Record<string, unknown>;
+   if (result.toolName === 'use_skill' && typeof output.skill === 'string' && SINGLE_DOCUMENT_SKILLS.has(output.skill) && !output.locked && !output.error) selected = true;
+  }
+ }
+ return selected;
+}
