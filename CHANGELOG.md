@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07 - Follow line in the site and email footers, followers campaign tag
+
+**What changed**
+- Site footer and the email footer template now say "Follow @theartispreneur for a daily music business lesson" with Instagram, TikTok and LinkedIn links (`lib/social.ts`).
+- `utm_campaign=60day_followers` is now a recognized campaign, so landing attribution keeps it (utm_source and utm_medium=social were already kept). Profile-row storage at signup still needs migration 040 applied by hand; the 60day_followers value is added to its check list.
+
 ## 2026-12-05 - Homepage: products section with tabs and example EPKs
 
 **What changed**

@@ -28,6 +28,7 @@ export const CAMPAIGN_IDS = [
   "c10_points_referral",
   "c11_llc_ein",
   "c12_mission_20k",
+  "60day_followers",
 ] as const;
 
 export type CampaignId = (typeof CAMPAIGN_IDS)[number];

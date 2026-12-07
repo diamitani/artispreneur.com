@@ -65,11 +65,11 @@ function memStore() {
 
 /* ---------------- Campaign whitelist ---------------- */
 
-test("campaign set is exactly the fixed spec 1.1 set", () => {
+test("campaign set is exactly the fixed spec 1.1 set plus the 60-day followers campaign", () => {
   assert.deepEqual([...CAMPAIGN_IDS], [
     "c1_recover", "c2_contracts", "c3_epk", "c4_worth", "c5_label_os", "c6_directory",
     "c7_daily_news", "c8_free_ai_key", "c9_academy", "c10_points_referral",
-    "c11_llc_ein", "c12_mission_20k",
+    "c11_llc_ein", "c12_mission_20k", "60day_followers",
   ]);
   for (const c of CAMPAIGN_IDS) assert.equal(isValidCampaign(c), true);
 });

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { TAGLINE } from "@/lib/content";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { BrandLockup } from "@/components/ui/primitives";
+import { SOCIAL_FOLLOW_LINE, SOCIAL_LINKS } from "@/lib/social";
 import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 
 const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: string }> }> = [
@@ -67,6 +68,16 @@ export function SiteFooter() {
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-ink-soft">
             The AI operating system for independent artists, producers, managers, and modern music labels.
           </p>
+          <p className="mt-5 max-w-xs text-sm font-medium text-ink">{SOCIAL_FOLLOW_LINE}</p>
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+            {SOCIAL_LINKS.map((l) => (
+              <li key={l.label}>
+                <a href={l.href} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-brand hover:underline">
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
         {COLUMNS.map((col) => (
