@@ -5,6 +5,13 @@ name: Agent runtime (Cloudflare Worker)
 # deployed from CI (deploy steps: apps/agent-runtime/README.md).
 on:
   pull_request:
+    paths:
+      - "apps/agent-runtime/**"
+      - "lib/agent/job-*.ts"
+      - "lib/agent/long-run.ts"
+      - "lib/desks/souls.generated.ts"
+      - "lib/epk/variants.ts"
+      - ".github/workflows/agent-runtime.yml"
   push:
     branches: [main]
     paths:
@@ -14,6 +21,12 @@ on:
       - "lib/desks/souls.generated.ts"
       - "lib/epk/variants.ts"
       - ".github/workflows/agent-runtime.yml"
+
+# Newer pushes to the same PR cancel older runs; main pushes are never cancelled.
+concurrency:
+  group: agent-runtime-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   agent-runtime:
     runs-on: ubuntu-latest

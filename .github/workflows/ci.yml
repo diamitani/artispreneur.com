@@ -2,22 +2,48 @@
 # Artispreneur CI — quality gate on every push and pull request.
 #
 # Pipeline: install → lint → typecheck → tests → build
-# Runs on: every push to main, every PR targeting main
+# Runs on: pushes to main and PRs targeting main that touch site code (see paths below)
 # Caching: node_modules keyed on lockfile hash (~60s restore vs ~90s install)
 #
 # This is the P0-1 ship blocker: without CI, every push is a prayer.
 # ============================================================================
 name: CI
 
+# Cost control (GitHub bills Actions minutes on this private repo): the site CI
+# only runs when something the site actually depends on changed. The Worker
+# folders have their own workflows. The two carve-outs are real: the site's
+# `npm test` imports apps/agent-runtime/src/validate* (tests/background-jobs.test.ts)
+# and cloudflare/src/registry.generated* (tests/cf-agents-worker.test.ts).
+# Later patterns win: "!x" excludes, a following plain pattern re-includes.
 on:
   push:
     branches: [main]
+    paths:
+      - "**"
+      - "!paperclip-master/**"
+      - "!videos/**"
+      - "!apps/**"
+      - "apps/agent-runtime/src/validate*"
+      - "!cloudflare/**"
+      - "cloudflare/src/registry.generated*"
+      - ".github/workflows/ci.yml"
   pull_request:
     branches: [main]
+    paths:
+      - "**"
+      - "!paperclip-master/**"
+      - "!videos/**"
+      - "!apps/**"
+      - "apps/agent-runtime/src/validate*"
+      - "!cloudflare/**"
+      - "cloudflare/src/registry.generated*"
+      - ".github/workflows/ci.yml"
 
+# A newer push to the same PR cancels the older run (saves minutes). Pushes to
+# main are never cancelled, so every merged commit is fully checked.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   NODE_VERSION: "22"
@@ -65,8 +91,14 @@ jobs:
   # build with stub env. Public pages only — no secrets needed. The full
   # authenticated flow (tests/e2e/authenticated-flow.spec.ts) stays skipped
   # until TEST_SUPABASE_* / STRIPE_TEST_* secrets exist.
+  #
+  # Cost control: this job reinstalls everything and rebuilds the site that the
+  # `quality` job just built (about 7 of ~15 billed minutes), so it runs only on
+  # pushes to main (after a merge), not on every PR push. PR-time coverage is
+  # lint, typecheck, `npm test` and the production build in `quality`.
   e2e:
     name: E2E smoke (Playwright)
+    if: github.event_name == 'push'
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -95,44 +127,3 @@ jobs:
 
       - name: Run Playwright smoke tests
         run: npm run test:e2e
-
-  # Cloudflare agents backend (cloudflare/): format validation for all agents,
-  # typecheck, unit tests, offline evals, Workers bundle, and an end-to-end
-  # smoke test on the real Workers runtime (workerd) with a mock AI Gateway.
-  # No Cloudflare credentials needed; nothing is deployed from CI.
-  cloudflare-agents:
-    name: Cloudflare agents (validate → typecheck → tests → evals → bundle → smoke)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: "npm"
-          cache-dependency-path: |
-            package-lock.json
-            cloudflare/package-lock.json
-
-      - name: Install root dependencies (shared verification code imports zod)
-        run: npm ci
-
-      - name: Install Worker dependencies
-        run: npm ci
-        working-directory: cloudflare
-
-      - name: Registry fresh, agents valid, typecheck, tests, offline evals
-        run: npm run verify
-        working-directory: cloudflare
-
-      - name: Bundle the Worker (dry run, no deploy)
-        run: npm run deploy:dry-run
-        working-directory: cloudflare
-
-      - name: End-to-end smoke on workerd
-        run: npm run smoke
-        working-directory: cloudflare
