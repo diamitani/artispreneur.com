@@ -21,6 +21,7 @@ import { FirstMoveLink } from "@/components/first-session/FirstMoveLink";
 import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
 import { getCourses } from "@/lib/content";
 import { productTabData } from "@/lib/home-products";
+import { SplitTry } from "@/components/marketing/home/SplitTry";
 import { ProductTabs } from "@/components/marketing/home/ProductTabs";
 import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
@@ -68,13 +69,6 @@ export default function MarketingHome() {
     deliverableCount: s.deliverables.length,
   }));
 
-  const features = [
-    { icon: IdentificationCard, name: "CRM", body: "Every fan, curator, venue and collaborator in one address book — with the last conversation attached." },
-    { icon: FileText, name: "Contracts", body: "Draft and organize split sheets, producer agreements and booking contracts for review." },
-    { icon: Disc, name: "Catalog", body: "Keep your songs, credits, splits and audio together with your other business materials." },
-    { icon: Sparkle, name: "Playbooks", body: `${skillCount} music business playbooks help you turn a goal into a plan, draft or other useful result.` },
-  ];
-
   const productCards = [
     { icon: Compass, name: "Platform", body: "Your workspace on the web: Vault, playbooks, approvals and your artist record — the home base.", href: "/product" },
     { icon: Radio, name: "MCP", body: "Artispreneur inside ChatGPT and Claude. Connect once and run your playbooks from the AI you already use — free.", href: "/developers" },
@@ -113,14 +107,14 @@ export default function MarketingHome() {
           <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
             {/* Left: title, description, CTA */}
             <div className="text-center lg:text-left">
-              <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-gold">Art means business</p>
+              <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-gold">Your label workspace &amp; your agent</p>
               <h1 className="font-display text-[2.5rem] font-medium leading-[1.06] tracking-[-0.02em] text-white drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)] sm:text-5xl lg:text-[3.5rem]">
-                Your music deserves{" "}
-                <em className="font-display italic text-gold">a team behind it.</em>
+                You make the music.{" "}
+                <em className="font-display italic text-gold">Artispreneur handles the business.</em>
               </h1>
 
               <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white drop-shadow-[0_1px_12px_rgba(0,0,0,0.6)] sm:text-lg lg:mx-0">
-                Meet Artie, your AI music business manager. Build your press kit, organize your catalog, and plan your next release—with your work together in one place.
+                Catalogue, contracts, splits, business setup and your press kit in one home, with Artie, your AI music business manager, doing the legwork. No spreadsheets scattered across drives. No guessing what a contract says.
               </p>
 
               <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
@@ -128,43 +122,19 @@ export default function MarketingHome() {
                   href="/intake"
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-8 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
                 >
-                  Get Started — free <ArrowRight className="h-4 w-4" />
+                  Start free <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link href="/for-managers" className="inline-flex h-12 items-center justify-center rounded-full border border-white/60 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10">
-                  For managers &amp; labels
+                <Link href="#pricing" className="inline-flex h-12 items-center justify-center rounded-full border border-white/60 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10">
+                  Browse products
                 </Link>
               </div>
-              <p className="mt-4 text-sm text-white/80">Your music. Your business. Your decisions.</p>
+              <p className="mt-4 text-sm text-white/80">Free to start. For managers and labels, <Link href="/for-managers" className="underline">see the roster plan</Link>.</p>
             </div>
 
             {/* Right: the Artispreneur film */}
             <div className="overflow-hidden rounded-2xl border border-white/20 bg-[#14110b] shadow-ap-xl ring-1 ring-black/40">
               <YouTubeFacade videoId="ffrRcZY8GoQ" title="Artispreneur: Art Means Business." />
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section aria-labelledby="first-move-heading" className="bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Start with a real goal</p>
-              <h2 id="first-move-heading" className="mt-3 font-display text-3xl text-ink sm:text-4xl">What do you want to get done?</h2>
-              <p className="mt-3 text-base leading-relaxed text-ink-soft">Choose a starting point and work with your AI team on a result you can review and save.</p>
-            </div>
-            <Link href="/first-session" className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline">Explore your first move <ArrowRight className="h-4 w-4" /></Link>
-          </div>
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            {firstJobs.map((job, index) => (
-              <FirstMoveLink key={job.id} href={job.href} job={job.id} source="home" className="group flex h-full flex-col rounded-2xl border border-line bg-muted/40 p-6 transition hover:border-brand/50 hover:bg-white hover:shadow-ap">
-                <span className="text-xs font-bold uppercase tracking-[0.16em] text-brand">0{index + 1} · {job.id}</span>
-                <h3 className="mt-4 font-display text-2xl text-ink">{job.title}</h3>
-                <p className="mt-2 flex-1 text-sm leading-6 text-ink-soft">{job.blurb}</p>
-                <p className="mt-4 text-xs leading-5 text-ink-soft">{job.artifact}</p>
-                <span className="mt-6 inline-flex items-center gap-2 border-t border-line pt-4 text-sm font-semibold text-brand">Get started <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
-              </FirstMoveLink>
-            ))}
           </div>
         </div>
       </section>
@@ -192,6 +162,67 @@ export default function MarketingHome() {
         </div>
       </section>
 
+      {/* 3. Back office: the workspace and the agent */}
+      <section className="py-20 sm:py-24">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <SectionIntro
+            chip="Your label workspace & agent"
+            title="A label's back office,"
+            accent="as software you own."
+            body="A label gives an artist catalogue admin, legal and finance support. Artispreneur gives you that back office as software, run with an agent's help."
+          />
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            <div className="ap-card p-8">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">The workspace</p>
+              <h3 className="mt-2 font-display text-2xl text-[color:var(--hv-ink)]">Your Vault</h3>
+              <p className="mt-2 text-sm text-[color:var(--hv-ink-soft)]">One home for what a label would file for you, organized around your music.</p>
+              <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm text-[color:var(--hv-ink)]">
+                <li>Your catalogue, tracks and metadata in one place</li>
+                <li>Contracts and split sheets kept with your catalogue</li>
+                <li>Business setup and your EPK saved to the same Vault</li>
+              </ul>
+              <Link href="/product" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline">See the workspace <ArrowRight className="h-4 w-4" /></Link>
+            </div>
+            <div className="ap-card p-8">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">The agent</p>
+              <h3 className="mt-2 font-display text-2xl text-[color:var(--hv-ink)]">Artie</h3>
+              <p className="mt-2 text-sm text-[color:var(--hv-ink-soft)]">Ask in plain English. Artie does the legwork and shows its work before anything goes out.</p>
+              <ul className="mt-4 list-disc space-y-1.5 pl-5 text-sm text-[color:var(--hv-ink)]">
+                <li>Reads a contract and explains it in plain English</li>
+                <li>Drafts split sheets and agreements from your terms</li>
+                <li>Flags missing track metadata</li>
+                <li>You review before anything is sent or published</li>
+              </ul>
+              <Link href="/agents" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline">Meet Artie <ArrowRight className="h-4 w-4" /></Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="first-move-heading" className="border-t border-[color:var(--hv-line)] bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Start with a real goal</p>
+              <h2 id="first-move-heading" className="mt-3 font-display text-3xl text-ink sm:text-4xl">What do you want to get done?</h2>
+              <p className="mt-3 text-base leading-relaxed text-ink-soft">Choose a starting point and work with your AI team on a result you can review and save.</p>
+            </div>
+            <Link href="/first-session" className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline">Explore your first move <ArrowRight className="h-4 w-4" /></Link>
+          </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {firstJobs.map((job, index) => (
+              <FirstMoveLink key={job.id} href={job.href} job={job.id} source="home" className="group flex h-full flex-col rounded-2xl border border-line bg-muted/40 p-6 transition hover:border-brand/50 hover:bg-white hover:shadow-ap">
+                <span className="text-xs font-bold uppercase tracking-[0.16em] text-brand">0{index + 1} · {job.id}</span>
+                <h3 className="mt-4 font-display text-2xl text-ink">{job.title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-6 text-ink-soft">{job.blurb}</p>
+                <p className="mt-4 text-xs leading-5 text-ink-soft">{job.artifact}</p>
+                <span className="mt-6 inline-flex items-center gap-2 border-t border-line pt-4 text-sm font-semibold text-brand">Get started <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+              </FirstMoveLink>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* 4. Products: EPK / Contracts / Catalogue / Business registration / PRO / Finance, as tabs with examples */}
       <section id="pricing" className="scroll-mt-24 py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
@@ -214,26 +245,20 @@ export default function MarketingHome() {
 
 
 
-      {/* 5. Features: CRM / Contracts / CMS / Capabilities */}
-      <section id="features" className="scroll-mt-24 border-t border-[color:var(--hv-line)] py-20 sm:py-24">
-        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
-          <SectionIntro
-            chip="Features"
-            title="Everything tracked."
-            accent="Nothing lost."
-            body="The working parts of your business live in one place — your contacts, your contracts, your catalog, and what Artie can do with them."
-          />
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {features.map((f) => (
-              <div key={f.name} className="hv-reveal rounded-[24px] border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] p-7">
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[color:var(--hv-cream-2)] text-brand">
-                  <f.icon className="h-5 w-5" weight="duotone" />
-                </span>
-                <h3 className="mt-5 font-display text-xl text-[color:var(--hv-ink)]">{f.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[color:var(--hv-ink-soft)]">{f.body}</p>
-              </div>
-            ))}
+      {/* 5. How it works + split sheet try-it */}
+      <section className="border-t border-[color:var(--hv-line)] py-20 sm:py-24">
+        <div className="mx-auto grid max-w-[1120px] items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">How it works</p>
+            <h2 className="mt-3 font-display text-3xl text-[color:var(--hv-ink)] sm:text-4xl">Agree on splits while everyone is still friends.</h2>
+            <ol className="mt-6 space-y-4 text-[color:var(--hv-ink)]">
+              <li><span className="font-bold text-brand">1. Add your music.</span> Upload tracks and Artispreneur captures the details that matter.</li>
+              <li><span className="font-bold text-brand">2. Lock the paperwork.</span> Split sheets and plain-English contract reads, before you sign.</li>
+              <li><span className="font-bold text-brand">3. Get set up to get paid.</span> EIN, LLC steps, PRO registration and a press kit, in the same place.</li>
+            </ol>
+            <Link href="/split-sheets" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline">Send a split sheet <ArrowRight className="h-4 w-4" /></Link>
           </div>
+          <SplitTry />
         </div>
       </section>
 

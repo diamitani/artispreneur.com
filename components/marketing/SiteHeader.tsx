@@ -27,9 +27,9 @@ const MEGA_MENU: Array<{
     group: "Product",
     links: [
       {
-        label: "Features",
-        href: "/#features",
-        blurb: "Contacts, contracts, catalog, and what Artie can do with them.",
+        label: "Products",
+        href: "/#pricing",
+        blurb: "Press kits, contracts, catalogue, business and PRO registration, royalties.",
       },
       {
         label: "Platform",
