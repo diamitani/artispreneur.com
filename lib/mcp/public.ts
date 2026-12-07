@@ -22,7 +22,7 @@ export const PRICING_LADDER = {
   canonical_page: "/pricing",
   tiers: [
     { slug: "free", name: "Free", price: "$0", price_cents: 0, billing: "forever", availability: "available", note: "Free forever." },
-    { slug: "all_access", name: "All-Access", price: "$20", price_cents: 2000, billing: "monthly", availability: "available", note: "Billed monthly." },
+    { slug: "all_access", name: "All-Access", price: "$20", price_cents: 2000, billing: "monthly", availability: "available", note: "Billed monthly. Every skill and every download included. AI usage is your own key (free) or credits at model cost plus 30%." },
     { slug: "pro", name: "Pro", price: "$200", price_cents: 20000, billing: "monthly", availability: "available", note: "Billed monthly. Includes everything in All-Access, plus 20x token capacity, priority processing and expanded allowances." },
     { slug: "label", name: "Label", price: "$25", price_cents_per_seat: 2500, billing: "monthly, per seat", availability: "planned", note: "Planned and waitlist only, not available for purchase." },
   ],

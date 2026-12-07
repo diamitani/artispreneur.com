@@ -29,7 +29,8 @@ export interface DownloadItem {
 export const SKILL_DOWNLOAD_CENTS = 900;
 export const AGENT_DOWNLOAD_CENTS = 2900;
 export const FLAGSHIP_AGENT_CENTS = 4900;
-export const LIBRARY_CENTS = 14900;
+/** One-time lifetime library: every agent and skill, yours to keep (Patrick, 2026-12-07: $19.99). */
+export const LIBRARY_CENTS = 1999;
 
 const AGENTS: { slug: string; name: string; blurb: string }[] = [
   { slug: "artist-success-orchestrator", name: "Artie, the Orchestrator", blurb: "The manager agent: keeps the artist's context, plans the week and hands work to specialists." },

@@ -6,6 +6,11 @@ import { tierAtLeast } from "@/lib/tiers";
 import { sendDownloadReadyEmail } from "@/lib/email/service";
 import { purchaseCovers, type DownloadItem } from "./catalog";
 
+/** True for All-Access (and above): every download is included while subscribed. */
+export async function isMember(userId: string): Promise<boolean> {
+  return tierAtLeast(await getTier(createServiceClient(), userId), "all_access");
+}
+
 export async function ownedSkus(userId: string): Promise<string[]> {
   const { data, error } = await createServiceClient()
     .from("download_purchases").select("sku").eq("user_id", userId).limit(500);
@@ -13,11 +18,10 @@ export async function ownedSkus(userId: string): Promise<string[]> {
   return (data ?? []).map((r) => r.sku as string);
 }
 
-/** Bought it, bought the library, or (skills only) has All-Access. */
+/** Bought it, bought the library, or has All-Access (every skill and agent download is included while subscribed). */
 export async function canDownload(userId: string, item: DownloadItem): Promise<boolean> {
   if (purchaseCovers(await ownedSkus(userId), item.sku)) return true;
-  if (item.kind !== "skill") return false;
-  return tierAtLeast(await getTier(createServiceClient(), userId), "all_access");
+  return isMember(userId);
 }
 
 /**

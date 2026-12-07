@@ -37,6 +37,21 @@ export async function priceIdForLookupKey(stripe: Stripe, lookupKey: string): Pr
 }
 
 /**
+ * Display == checkout. True only when the Stripe price really is the amount we
+ * show (unit_amount equals the canonical cents). A price we cannot read counts
+ * as a mismatch, so a stale or unreadable price can never be charged under a
+ * different advertised amount.
+ */
+export async function priceMatchesAmount(stripe: Stripe, priceId: string, amountCents: number): Promise<boolean> {
+  try {
+    const price = await stripe.prices.retrieve(priceId);
+    return price.active && price.unit_amount === amountCents;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Synced Stripe lookup key per purchasable ladder subscription tier.
  * These MUST match scripts/stripe/sync-products.ts exactly.
  * Label has no entry on purpose: it is planned/waitlist-only and must

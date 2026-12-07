@@ -4,7 +4,7 @@ import { getStripe, STRIPE_CONFIGURED } from "@/lib/stripe";
 import { getRequestUser } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { trackAndFlush } from "@/lib/analytics/posthog-server";
-import { isSyncedPriceOnlyTier, lookupKeyForSubscriptionSlug, priceIdForLookupKey } from "@/lib/stripe-prices";
+import { isSyncedPriceOnlyTier, lookupKeyForSubscriptionSlug, priceIdForLookupKey, priceMatchesAmount } from "@/lib/stripe-prices";
 // Product allowlist (Worker C owns lib/products.ts):
 //   resolveProductSlug(slug) -> canonical slug (marketing slugs map to products)
 //   getProduct(slug) -> Product | undefined
@@ -152,6 +152,15 @@ export async function POST(req: NextRequest) {
   if (isSyncedPriceOnlyTier(slug) && !syncedPrice) {
     return NextResponse.json(
       { error: `${product.name} checkout is not available yet: its Stripe price has not been created. Please try again later.` },
+      { status: 503 },
+    );
+  }
+  // Display == checkout: a ladder tier is only sold when its Stripe price is
+  // exactly the amount we advertise (a stale price after a price change waits
+  // for `npm run stripe:sync` instead of charging the wrong amount).
+  if (isSyncedPriceOnlyTier(slug) && syncedPrice && !(await priceMatchesAmount(stripe, syncedPrice, resolved.amountCents))) {
+    return NextResponse.json(
+      { error: `${product.name} checkout is being updated to the new price. Please try again shortly.` },
       { status: 503 },
     );
   }

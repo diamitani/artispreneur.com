@@ -106,6 +106,8 @@ import { AI_PLANS } from "./ai/plans";
 export const ALL_ACCESS_SLUG = "all-access";
 /**
  * $20 per month for artists, billed monthly, cancel anytime.
+ * Patrick, 2026-12-07: stays $20. Includes every skill and every download
+ * while subscribed; AI is bring-your-own-key (free) or credits at cost +30%.
  * Canonical price set by Patrick's 2026-10-28 ladder tap. This
  * supersedes every prior All-Access price: All-Access has exactly one
  * canonical price and it is monthly. There is no annual price.
@@ -149,7 +151,7 @@ const ALL_ACCESS: Product = {
   group: "Subscriptions",
   department: "Subscriptions",
   blurb:
-    "Full Agent Access: $20/month, billed monthly, cancel anytime. All 7 team agents, 5× token capacity, directory CSV export, and the full Academy. Every Artist Shop skill is free for signed-in members. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.",
+    "All-Access: $20/month, billed monthly, cancel anytime. Every skill and every download included, all 7 team agents, directory CSV export and the full Academy. AI usage is your own key (free) or credits at model cost plus 30%. Free includes 20 assistant messages/day on free models.",
   billingModel: "subscription",
   amountCents: ALL_ACCESS_PRICE_CENTS,
   currency: "usd",

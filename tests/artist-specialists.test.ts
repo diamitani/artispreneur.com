@@ -47,8 +47,8 @@ test("immediate trial and key setup are reachable from the first-use screens", (
   const keys=readFileSync("components/settings/ByokKeysManager.tsx","utf8");
   const guide=readFileSync("app/(marketing)/free-ai-key/page.tsx","utf8");
   assert.ok(!home.includes("TryArtie"));
-  assert.match(home, /<HeroCommandConsole /);
-  assert.match(readFileSync("components/marketing/HeroCommandConsole.tsx","utf8"), /id="hero-artie-input"/);
+  // The redesigned homepage sends first-time visitors straight into the intake flow (name, sound, stage, goal, then an account).
+  assert.match(home, /href="\/intake"/);
   assert.match(chat, /<ArtieQuickStart usage=\{usage\}/);
   assert.match(chat, /Boolean\(conversationId\) && history.status === "loading"/);
   assert.match(keys, /id="add-key"/);

@@ -859,7 +859,7 @@ footer.end code {{ font-size: 12px; color: #B9AF9F; }}
   <header><p class="eyebrow">Pricing &amp; access</p><h2>Free to run. Yours to keep.</h2><p>Skills run free for signed-in members. Taking an agent or skill into your own AI tools is a one-time download.</p></header>
   <div class="plans">
     <div class="plan"><h3>Free</h3><div class="amt">$0</div><p>Artist profile, business registration wizard, the industry directory and Academy previews.</p></div>
-    <div class="plan plan--main"><h3>All-Access</h3><div class="amt">$9.99<small> / month</small></div><p>All 7 team agents, every Artist Shop skill, directory CSV export and the full Academy. Cancel anytime.</p></div>
+    <div class="plan plan--main"><h3>All-Access</h3><div class="amt">$20<small> / month</small></div><p>All 7 team agents, every Artist Shop skill, directory CSV export and the full Academy. Cancel anytime.</p></div>
     <div class="plan"><h3>Label</h3><div class="amt">$99<small> / artist seat / month</small></div><p>For labels, managers and producers: roster dashboard, team seats and combined royalty reports.</p></div>
   </div>
   <div class="downloads"><table>

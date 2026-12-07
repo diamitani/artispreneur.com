@@ -13,6 +13,7 @@ test("catalog: unique skus and lookup keys, flagship first, sane prices", () => 
   assert.ok(DOWNLOADS[0].flagship);
   assert.ok(DOWNLOADS.filter((d) => d.kind === "skill").every((d) => d.priceCents === SKILL_DOWNLOAD_CENTS));
   const sumOfParts = DOWNLOADS.filter((d) => d.kind !== "bundle").reduce((n, d) => n + d.priceCents, 0);
+  assert.equal(LIBRARY_CENTS, 1999, "the lifetime library is $19.99 once");
   assert.ok(LIBRARY_CENTS < sumOfParts / 3, "the library is a real discount");
   assert.equal(getDownload("nope"), undefined);
 });

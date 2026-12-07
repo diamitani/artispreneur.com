@@ -13,13 +13,13 @@ import {
 } from "../lib/credits/pricing";
 
 test("runs are charged real gateway cost at the margin, rounded up, never free", () => {
-  assert.equal(MARGIN, 1 / 0.70);
+  assert.equal(MARGIN, 1.3, "model cost plus a 30% markup");
   assert.equal(creditsForCost(0), 0);
   assert.equal(creditsForCost(-1), 0);
   assert.equal(creditsForCost(Number.NaN), 0);
   assert.equal(creditsForCost(0.000001), 1);
   assert.equal(creditsForCost(0.01), 2);
-  assert.equal(creditsForCost(0.1), 15);
+  assert.equal(creditsForCost(0.1), 13);
   assert.equal(creditsForCost(0.0034), 1);
 });
 
@@ -29,7 +29,7 @@ test("approved packs have no bonus and margin excludes processing fees", () => {
     const afterStripe = pack.priceCents / 100 - (pack.priceCents / 100 * 0.029 + 0.3);
     assert.equal(pack.credits, pack.priceCents);
     assert.ok(afterStripe < pack.priceCents / 100);
-    assert.ok(Math.abs(realCostOfCredits / (pack.priceCents / 100) - 0.70) < 1e-9);
+    assert.ok(Math.abs(realCostOfCredits / (pack.priceCents / 100) - 1 / 1.3) < 1e-9);
   }
   assert.equal(getCreditPack("pack-20")?.credits, 2000);
   assert.equal(getCreditPack("pack-999"), undefined);
@@ -37,7 +37,7 @@ test("approved packs have no bonus and margin excludes processing fees", () => {
 
 test("plan grants and helpers", () => {
   assert.equal(PLAN_MONTHLY_CREDITS.free, 0);
-  assert.ok(PLAN_MONTHLY_CREDITS.all_access * 0.01 / MARGIN < 20 / 2, "All-Access credits cost under half the current plan price");
+  assert.ok(PLAN_MONTHLY_CREDITS.all_access * 0.01 / MARGIN < 20 / 2, "All-Access credits cost under half the plan price");
   assert.equal(creditsToUsd(2100), 21);
   assert.equal(planMonth(new Date("2026-10-17T23:00:00Z")), "2026-10");
   assert.equal(freePoolDailyCredits({}), 3000);
