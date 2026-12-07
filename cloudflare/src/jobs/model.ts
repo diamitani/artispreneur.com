@@ -4,7 +4,7 @@
  * (https://ai-gateway.vercel.sh/v1, the same gateway and model ids the Next
  * app uses) and with Cloudflare AI Gateway's /compat endpoint.
  */
-import type { JobToolSpec, JobUsage } from "@/lib/agent/job-contract";
+import type { JobToolSpec, JobUsage } from "../../../lib/agent/job-contract";
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant" | "tool";

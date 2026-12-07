@@ -1,11 +1,11 @@
 /**
- * End-to-end smoke test on the real Workers runtime (workerd via
+ * Background jobs on the agents Worker (src/jobs). End-to-end smoke test on the real Workers runtime (workerd via
  * `wrangler dev`), no Cloudflare account or AI key needed:
  *   - a local fake serves the model (OpenAI-compatible) and the Next app's
  *     tool bridge + callback, verifying every HMAC signature;
  *   - a signed job goes in, the Workflow runs model → tools → model,
  *     progress is pollable, the result + file come back, the callback lands.
- * Run: npm run smoke
+ * Run: npm run smoke:jobs
  */
 import { spawn } from "node:child_process";
 import { createServer, type IncomingMessage } from "node:http";
@@ -14,10 +14,11 @@ import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { signRequest, verifyRequest, SIGNATURE_HEADER, TIMESTAMP_HEADER } from "@/lib/agent/job-signing";
+import { CF_ROOT } from "./lib/pkg";
+import { signRequest, verifyRequest, SIGNATURE_HEADER, TIMESTAMP_HEADER } from "../../lib/agent/job-signing";
 
 const SECRET = "smoke-secret-".padEnd(48, "z");
-const PORT = 8799;
+const PORT = 8797;
 const WORKER = `http://127.0.0.1:${PORT}`;
 
 function readBody(req: IncomingMessage): Promise<string> {
@@ -91,21 +92,22 @@ async function main() {
   await new Promise<void>((r) => fake.listen(0, "127.0.0.1", () => r()));
   const fakePort = (fake.address() as AddressInfo).port;
   const fakeOrigin = `http://127.0.0.1:${fakePort}`;
-  const stale = await fetch(`${WORKER}/health`).then(() => true, () => false);
+  const stale = await fetch(`${WORKER}/healthz`).then(() => true, () => false);
   if (stale) throw new Error(`port ${PORT} is already in use (a stale wrangler dev?)`);
   const dev = spawn("npx", ["wrangler", "dev", "--port", String(PORT), "--ip", "127.0.0.1",
     // Fresh local storage every run, so idempotency checks start clean.
-    "--persist-to", mkdtempSync(join(tmpdir(), "agent-runtime-smoke-")),
-    "--var", `MODEL_BASE_URL:${fakeOrigin}/v1`, "--var", `ALLOWED_APP_ORIGINS:${fakeOrigin}`,
-    "--var", `AGENTS_SHARED_SECRET:${SECRET}`, "--var", "MODEL_API_KEY:test-model-key"
-  ], { stdio: ["ignore", "pipe", "pipe"], detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: "false" } });
+    "--persist-to", mkdtempSync(join(tmpdir(), "agents-jobs-smoke-")),
+    "--var", "MODEL_PROVIDER:vercel", "--var", `MODEL_BASE_URL:${fakeOrigin}/v1`, "--var", `ALLOWED_APP_ORIGINS:${fakeOrigin}`,
+    "--var", `AGENTS_TICKET_SECRET:${SECRET}`, "--var", "AI_GATEWAY_API_KEY:test-model-key"
+  ], { cwd: CF_ROOT, stdio: ["ignore", "pipe", "pipe"], detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: "false" } });
   let log = "";
   dev.stdout.on("data", (d) => (log += d));
   dev.stderr.on("data", (d) => (log += d));
   try {
-    await waitFor(async () => ((await fetch(`${WORKER}/health`)).ok ? true : null), 60_000, "wrangler dev");
-    const health = await json(await fetch(`${WORKER}/health`));
-    assert.equal(health.configured, true);
+    await waitFor(async () => ((await fetch(`${WORKER}/healthz`)).ok ? true : null), 60_000, "wrangler dev");
+    const health = await json(await fetch(`${WORKER}/healthz`));
+    assert.equal(health.jobs_configured, true);
+    assert.equal(health.agents > 0, true, "the 58 draft agents are served by the same Worker");
 
     // Unsigned and wrongly signed requests are refused.
     assert.equal((await fetch(`${WORKER}/jobs`, { method: "POST", body: "{}" })).status, 401);

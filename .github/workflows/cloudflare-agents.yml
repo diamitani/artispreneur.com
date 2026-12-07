@@ -1,12 +1,13 @@
 name: Cloudflare agents
-# Cloudflare agents backend (cloudflare/): format validation for all agents,
+# The one agents runtime (cloudflare/): the 58 ticketed draft agents and the durable
+# background jobs (src/jobs). Format validation for all agents,
 # typecheck, unit tests, offline evals, Workers bundle, and an end-to-end smoke
 # test on the real Workers runtime (workerd) with a mock AI Gateway. No
 # Cloudflare credentials needed; nothing is deployed from CI.
 #
 # Moved out of ci.yml so it only runs when it can be affected: its own folder,
-# the two lib/rostr files it imports (verification, pal), and the root lock
-# files (it installs root deps because that shared code imports zod).
+# the lib/ files it imports (rostr verification and pal, the job contract and
+# signing, team souls, EPK variants), and the root lock files (it installs root deps because that shared code imports zod).
 on:
   push:
     branches: [main]
@@ -14,6 +15,10 @@ on:
       - "cloudflare/**"
       - "lib/rostr/verification.ts"
       - "lib/rostr/pal.ts"
+      - "lib/agent/job-*.ts"
+      - "lib/agent/long-run.ts"
+      - "lib/desks/souls.generated.ts"
+      - "lib/epk/variants.ts"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/cloudflare-agents.yml"
@@ -23,6 +28,10 @@ on:
       - "cloudflare/**"
       - "lib/rostr/verification.ts"
       - "lib/rostr/pal.ts"
+      - "lib/agent/job-*.ts"
+      - "lib/agent/long-run.ts"
+      - "lib/desks/souls.generated.ts"
+      - "lib/epk/variants.ts"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/cloudflare-agents.yml"

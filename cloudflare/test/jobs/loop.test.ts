@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import type { JobRun } from "@/lib/agent/job-contract";
-import { runToolLoop, mergeToolSpecs, STEP_LIMIT_NOTE, type LoopDeps, type StepRunner, type ToolCallRequest } from "../src/loop";
-import type { ChatMessage, ModelReply } from "../src/model";
-import { runNativeTool } from "../src/native-tools";
+import type { JobRun } from "../../../lib/agent/job-contract";
+import { runToolLoop, mergeToolSpecs, STEP_LIMIT_NOTE, type LoopDeps, type StepRunner, type ToolCallRequest } from "../../src/jobs/loop";
+import type { ChatMessage, ModelReply } from "../../src/jobs/model";
+import { runNativeTool } from "../../src/jobs/native-tools";
 
 const baseRun: JobRun = {
   system: "You are the Publicist.",

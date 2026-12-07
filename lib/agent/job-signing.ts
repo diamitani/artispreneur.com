@@ -1,6 +1,6 @@
 /**
  * HMAC request signing shared by the Next app and the Cloudflare agent
- * runtime (apps/agent-runtime). Web Crypto only, so the same file runs on
+ * runtime (cloudflare/src/jobs). Web Crypto only, so the same file runs on
  * Node 20+ (Vercel) and on Workers.
  *
  * Signed string: `${audience}\n${timestamp}\n${METHOD}\n${path}\n${sha256(body)}`

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { CreateWorkspaceSchema, UpdateWorkspaceSchema } from "../lib/rostr/workspaces";
 import { RegisterSkillSchema, ToggleSkillSchema, listCatalogSkillsReadOnly } from "../lib/rostr/runtime-skills";
-import { dispatchCloudflareAgent, getCloudflareAgentStatus } from "../lib/rostr/cloudflare";
+import { getCloudflareAgentStatus } from "../lib/rostr/cloudflare";
 
 test("ROSTR runtime skill registry loads all 48+ skills with valid contracts", () => {
   const skills = listCatalogSkillsReadOnly();
@@ -53,17 +53,19 @@ test("Workspace schemas support independent and enterprise multi-seat modes", ()
   assert.equal(taskUpdate.success, true);
 });
 
-test("Cloudflare backend agent client reports honest status and executes local DAG fallback cleanly", async () => {
-  const status = await getCloudflareAgentStatus();
-  assert.equal(typeof status.configured, "boolean");
+test("agents runtime status is honest: unconfigured means not connected, and nothing is dispatched", async () => {
+  const saved = { a: process.env.CF_AGENTS_URL, b: process.env.CF_AGENTS_WORKER_URL };
+  delete process.env.CF_AGENTS_URL; delete process.env.CF_AGENTS_WORKER_URL;
+  try {
+    const status = await getCloudflareAgentStatus();
+    assert.deepEqual(status, { configured: false, endpointHost: null, mode: "local_vercel_ai", workerHealthy: false });
+  } finally {
+    if (saved.a !== undefined) process.env.CF_AGENTS_URL = saved.a;
+    if (saved.b !== undefined) process.env.CF_AGENTS_WORKER_URL = saved.b;
+  }
+});
 
-  const result = await dispatchCloudflareAgent({
-    userId: "00000000-0000-4000-8000-000000000001",
-    workspaceId: "default-artist-os",
-    taskType: "catalog_audit",
-    goal: "Audit splits and ISRC completeness for release",
-  });
-  assert.equal(result.ok, true);
-  assert.equal(result.status, "completed");
-  assert.ok(result.steps.length >= 3);
+test("the fake local dispatch is gone: the module exposes status only", async () => {
+  const mod = await import("../lib/rostr/cloudflare");
+  assert.equal("dispatchCloudflareAgent" in mod, false);
 });

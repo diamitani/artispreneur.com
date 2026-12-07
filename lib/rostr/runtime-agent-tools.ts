@@ -2,7 +2,6 @@
  * Server-only runtime tools for Master ROSTR Agent:
  * - list_or_activate_rostr_skill: browse all 48+ skills, activate/deactivate, or register custom skills
  * - save_workspace_task: persist actionable tasks into the user's saved Supabase workspace
- * - dispatch_cloudflare_agent: run background / edge workflows via Cloudflare Workers + Durable Objects
  * - run_rostr_skill_playbook: load an activated skill's exact playbook & deliverables into context
  */
 import "server-only";
@@ -20,7 +19,6 @@ import {
   saveUserWorkspaces,
   type WorkspaceTask,
 } from "./workspaces";
-import { dispatchCloudflareAgent } from "./cloudflare";
 
 export interface RuntimeAgentContext {
   userId: string;
@@ -197,23 +195,6 @@ export function getRuntimeWorkspaceTools(ctx: RuntimeAgentContext) {
           totalTasks: nextTasks.length,
           latestTask: nextTasks[0] ?? null,
         };
-      },
-    }),
-
-    dispatch_cloudflare_agent: tool({
-      description:
-        "Dispatch an edge or durable background agent task to the Cloudflare Workers + Durable Objects runtime (falls back cleanly to local DAG when Cloudflare env is not set).",
-      inputSchema: z.object({
-        taskType: z.enum(["skill_run", "catalog_audit", "outreach_prep", "enterprise_rollup", "custom"]),
-        goal: z.string().min(3).max(2000),
-      }),
-      execute: async ({ taskType, goal }) => {
-        return await dispatchCloudflareAgent({
-          userId: ctx.userId,
-          workspaceId: ctx.workspaceId || "default-artist-os",
-          taskType,
-          goal,
-        });
       },
     }),
   };

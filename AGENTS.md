@@ -37,10 +37,16 @@ Owner: Patrick Diamitani.
 - Next.js 14 (App Router) on Vercel; Supabase (auth + Postgres + RLS);
   Stripe + RevenueCat billing; Vercel AI Gateway for models; Langfuse,
   Sentry, PostHog for observability.
-- `cloudflare/` the agents backend on Cloudflare Workers: all 57 agents in the
-  covenant format (`cloudflare/agents/<slug>/`), the Worker runtime, evals and
-  observability contracts. Read `cloudflare/README.md` and `cloudflare/FORMAT.md`
-  first; nothing in it is deployed or wired to the app until Patrick says so.
+- `cloudflare/` **the one agent runtime**, a single Cloudflare Worker
+  (`artispreneur-agents`): all 58 agents in the covenant format
+  (`cloudflare/agents/<slug>/`), ticketed fact-checked draft runs, and durable
+  background jobs (`cloudflare/src/jobs/`). Read `cloudflare/README.md` and
+  `cloudflare/FORMAT.md` first. Deploys and the app flags that switch traffic to
+  it wait for Patrick (see `cloudflare/DEPLOY.md`).
+  **Do not add a second agent runtime** (another Worker, a stub dispatcher, a
+  local fallback that reports "completed"). Agent work runs here or it does not
+  run; extend this Worker instead. Live chat streaming stays in `app/api/chat`
+  and hands long work to this Worker via `lib/agent/long-run.ts`.
 - `app/` pages and API routes · `lib/` business logic · `lib/rostr/` the
   agentic harness (skill registry, PAL manifest gate, text worker,
   verification) · `lib/epk/` deterministic EPK engine · `agents/<slug>/`
@@ -62,7 +68,7 @@ npm run agents:build         # regenerate lib/rostr/agents.generated.ts after ed
 npm run agents:build -- --check   # CI check that the generated file is fresh
 
 cd cloudflare && npm install && npm run verify   # Cloudflare agents: format, types, tests, offline evals
-cd cloudflare && npm run smoke                   # end-to-end on the Workers runtime (mock AI Gateway)
+cd cloudflare && npm run smoke                   # end-to-end on the Workers runtime: draft runs + background jobs (mock gateway and app)
 ```
 
 ## Hard rules for changes

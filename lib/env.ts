@@ -77,11 +77,12 @@ const EnvSchema = z.object({
   NEXT_PUBLIC_ADSENSE_CLIENT_ID: z.string().min(1).optional(),
   NEXT_PUBLIC_NEWSLETTER_SPONSOR_ID: z.string().min(1).optional(),
   NEXT_PUBLIC_TICKET_AFFILIATE_ID: z.string().min(1).optional(),
-  // Durable background jobs on the Cloudflare agent runtime (apps/agent-runtime).
+  // Durable background jobs on the one agents runtime (cloudflare/, src/jobs). URL and secret default to
+  // CF_AGENTS_WORKER_URL / AGENTS_TICKET_SECRET (lib/agent/runtime-config.ts); these are optional overrides.
   LONG_RUN_BACKEND: z.string().optional(),
   CF_AGENTS_URL: z.string().url().optional(),
   CF_AGENTS_SECRET: z.string().min(32).optional(),
-  // The 58 migrated agents on Cloudflare (cloudflare/, Worker "artispreneur-agents").
+  // The agents Worker (cloudflare/, "artispreneur-agents"): the 58 agents and background jobs.
   CF_AGENTS_WORKER_ENABLED: z.string().optional(),
   CF_AGENTS_WORKER_URL: z.string().url().optional(),
   CF_AGENTS_WORKER_AGENTS: z.string().optional(),
@@ -104,7 +105,7 @@ const FEATURE_MAP: Array<{ feature: string; vars: Array<keyof AppEnv> }> = [
   { feature: "free_pool", vars: ["OPENROUTER_API_KEY"] },
   { feature: "byok", vars: ["BYOK_ENCRYPTION_KEY"] },
   { feature: "harness", vars: ["ARTISPRENEUR_HARNESS_ENABLED"] },
-  { feature: "background_jobs", vars: ["LONG_RUN_BACKEND", "CF_AGENTS_URL", "CF_AGENTS_SECRET"] },
+  { feature: "background_jobs", vars: ["LONG_RUN_BACKEND", "CF_AGENTS_WORKER_URL", "AGENTS_TICKET_SECRET"] },
   { feature: "cf_agents_worker", vars: ["CF_AGENTS_WORKER_ENABLED", "CF_AGENTS_WORKER_URL", "AGENTS_TICKET_SECRET"] },
   { feature: "email", vars: ["RESEND_API_KEY"] },
   { feature: "integrations", vars: ["COMPOSIO_API_KEY"] },

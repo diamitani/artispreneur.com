@@ -5,11 +5,27 @@
   "compatibility_date": "2026-10-30",
   "compatibility_flags": ["nodejs_compat"],
 
-  // Durable Object: one instance per (agent, artist), SQLite-backed.
+  // Workflow callbacks route back to the Agent by class name: keep names through bundling.
+  "keep_names": true,
+
+  // Durable Objects, SQLite-backed:
+  //   ArtispreneurAgent  one per (agent, artist): ticketed, fact-checked draft runs
+  //   JobAgent           one per artist: durable background jobs (src/jobs)
   "durable_objects": {
-    "bindings": [{ "name": "ARTISPRENEUR_AGENT", "class_name": "ArtispreneurAgent" }]
+    "bindings": [
+      { "name": "ARTISPRENEUR_AGENT", "class_name": "ArtispreneurAgent" },
+      { "name": "JobAgent", "class_name": "JobAgent" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ArtispreneurAgent"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["ArtispreneurAgent"] },
+    { "tag": "v2", "new_sqlite_classes": ["JobAgent"] }
+  ],
+
+  // One Workflow instance per background job; each model call and tool call is a retried step.
+  "workflows": [
+    { "name": "artispreneur-agent-job", "binding": "AGENT_JOB_WORKFLOW", "class_name": "AgentJobWorkflow" }
+  ],
 
   // Observability contract: contracts/platform-observability.v1.json
   "observability": {
@@ -29,10 +45,15 @@
     "MODEL_PROVIDER": "vercel",
     "MODEL_BASE_URL": "https://ai-gateway.vercel.sh/v1",
     // Vercel AI Gateway free tier: OpenAI/Google models work; Anthropic needs credits or an Anthropic BYOK key on the team.
-    "DEFAULT_MODEL": "openai/gpt-4.1-mini"
+    "DEFAULT_MODEL": "openai/gpt-4.1-mini",
+    // Background jobs: where the Worker may call tools and completion callbacks (https origins only).
+    "ALLOWED_APP_ORIGINS": "https://www.artispreneur.com,https://artispreneur.com",
+    "MAX_STEPS": "25",
+    "MAX_OUTPUT_TOKENS": "4096"
   }
   // Secrets, set with `wrangler secret put` (never committed):
   //   AI_GATEWAY_API_KEY    Vercel AI Gateway API key (MODEL_PROVIDER=vercel)
   //   CF_AIG_TOKEN          Cloudflare AI Gateway auth token (MODEL_PROVIDER=cloudflare)
-  //   AGENTS_TICKET_SECRET  HMAC secret shared with the Artispreneur app
+  //   AGENTS_TICKET_SECRET  HMAC secret shared with the Artispreneur app (signs tickets and, by default, background-job requests)
+  //   AGENTS_SHARED_SECRET  optional: a separate secret for background-job requests (app: CF_AGENTS_SECRET)
 }

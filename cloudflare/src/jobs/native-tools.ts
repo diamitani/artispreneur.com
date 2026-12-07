@@ -3,8 +3,8 @@
  * account data, no spend. Everything that touches Supabase, files or paid
  * services is an "app" tool and goes through the signed tool bridge.
  */
-import type { JobToolSpec } from "@/lib/agent/job-contract";
-import { EPK_VARIANTS, type EpkVariant } from "@/lib/epk/variants";
+import type { JobToolSpec } from "../../../lib/agent/job-contract";
+import { EPK_VARIANTS, type EpkVariant } from "../../../lib/epk/variants";
 
 export const REPORT_PROGRESS_TOOL = "report_progress";
 export const EPK_VARIANT_TOOL = "get_epk_variant_spec";

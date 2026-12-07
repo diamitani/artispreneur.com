@@ -151,8 +151,6 @@ export function MasterRostrDashboard({
     workerHealthy: boolean;
     endpointHost: string | null;
   } | null>(null);
-  const [cfDispatchResult, setCfDispatchResult] = useState<string | null>(null);
-  const [cfLoading, setCfLoading] = useState(false);
 
   // POP Generator State
   const [projectName, setProjectName] = useState("Release & Tour Launch 2027");
@@ -312,30 +310,6 @@ export function MasterRostrDashboard({
     setShowRegisterSkill(false);
     setSkillMessage(`Registered and activated "${data.skill.name}".`);
     await loadWorkspaceAndSkills(activeWorkspaceId);
-  };
-
-  const handleDispatchCloudflare = async () => {
-    setCfLoading(true);
-    setCfDispatchResult(null);
-    try {
-      const res = await fetch("/api/rostr/cloudflare", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          workspaceId: activeWorkspaceId || "default-artist-os",
-          taskType: activeWorkspace?.mode === "enterprise" ? "enterprise_rollup" : "catalog_audit",
-          goal: `Verify workspace ${activeWorkspace?.name || "artist"} skills and catalog integrity`,
-        }),
-      });
-      const data = await res.json();
-      setCfDispatchResult(
-        `${data.mode === "cloudflare_edge" ? "Background service" : "Standard processing"} (${data.elapsedMs}ms): ${data.summary}`,
-      );
-    } catch {
-      setCfDispatchResult("Could not run the background task.");
-    } finally {
-      setCfLoading(false);
-    }
   };
 
   // Keep the newest message (and the "executing" line) visible in the chat box.
@@ -810,22 +784,8 @@ export function MasterRostrDashboard({
               </span>
             </div>
             <p className="text-sm text-ink-soft">
-              Run a supported background task and inspect its actual result. A connected service is not proof that a task has finished.
+              Long jobs (EPK builds, files, multi-step plans) start from Ask Artie and keep running here after you close the tab. This card only shows whether that service is connected; it does not start work.
             </p>
-            {cfDispatchResult && (
-              <div className="rounded-xl border border-line bg-muted/50 p-3 text-xs text-ink">
-                {cfDispatchResult}
-              </div>
-            )}
-            <button
-              type="button"
-              disabled={cfLoading}
-              onClick={() => void handleDispatchCloudflare()}
-              className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-black disabled:opacity-50"
-            >
-              <Lightning className="h-4 w-4 text-gold" weight="fill" />
-              {cfLoading ? "Dispatching..." : "Run background task"}
-            </button>
           </div>
         </section>
       )}

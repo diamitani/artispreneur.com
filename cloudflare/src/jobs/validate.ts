@@ -3,7 +3,7 @@
  * Accepts the app's LongRunJob (lib/agent/long-run.ts) and fills a JobRun
  * from the team agent soul when the app sent only a prompt.
  */
-import type { JobMeta, JobRun, JobToolSpec, JobTurn } from "@/lib/agent/job-contract";
+import type { JobMeta, JobRun, JobToolSpec, JobTurn } from "../../../lib/agent/job-contract";
 import { clampSteps } from "./loop";
 import { AGENT_KINDS, fallbackSystemPrompt } from "./souls";
 

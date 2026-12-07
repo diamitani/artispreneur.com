@@ -4,7 +4,7 @@
  * prompt with each job; these are the fallback when a job arrives with only
  * a prompt (direct API use, tests).
  */
-import { DESK_SOULS } from "@/lib/desks/souls.generated";
+import { DESK_SOULS } from "../../../lib/desks/souls.generated";
 
 export const AGENT_KINDS = Object.keys(DESK_SOULS);
 

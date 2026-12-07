@@ -4,11 +4,12 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { verifyRequest, SIGNATURE_HEADER, TIMESTAMP_HEADER } from "./job-signing";
+import { agentsRuntimeSecret } from "./runtime-config";
 
 export const MAX_JOB_REQUEST_BYTES = 1_000_000;
 
 export async function readSignedJobRequest<T>(req: NextRequest): Promise<{ ok: true; body: T } | { ok: false; response: NextResponse }> {
-  const secret = process.env.CF_AGENTS_SECRET?.trim();
+  const secret = agentsRuntimeSecret();
   if (process.env.LONG_RUN_BACKEND?.trim() !== "cloudflare" || !secret) {
     return { ok: false, response: NextResponse.json({ error: "Background jobs are not enabled." }, { status: 503 }) };
   }
