@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07 - Contract analysis and drafting work again on the free plan
+
+**What changed**
+- Found in the claims audit: "Analyze with AI" on /app/contracts/review failed every time for a free-plan member ("Artie couldn't analyze that right now"). It called the paid AI gateway only, with no fallback.
+- Contract analysis and drafting now use the free model pool for free-plan members (never the paid gateway) and try the next model if one fails. Paid tiers try the gateway first, then the free pool.
+
 ## 2026-12-07 - Homepage architecture rebuilt from Pat's landing design
 
 **What changed**

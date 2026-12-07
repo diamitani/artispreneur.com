@@ -102,27 +102,56 @@ export interface ContractRunner {
 export class ContractAiUnavailable extends Error {}
 
 export function contractAiConfigured(): boolean {
-  return Boolean(process.env.AI_GATEWAY_API_KEY);
+  return Boolean(process.env.AI_GATEWAY_API_KEY || process.env.OPENROUTER_API_KEY);
 }
 
-/** The real runner: Vercel AI Gateway, same model the rest of the agent uses. */
-export async function gatewayRunner(): Promise<ContractRunner> {
-  if (!process.env.AI_GATEWAY_API_KEY) throw new ContractAiUnavailable("AI isn't configured here.");
-  const [{ generateText, generateObject }, { createGateway }, { agentModelId }] = await Promise.all([
+/**
+ * The real runner. Free-plan artists run on the free pool only (never the paid
+ * gateway); paid tiers try the gateway first. Either way a failing model falls
+ * through to the next candidate, so one provider outage doesn't kill the run.
+ */
+export async function gatewayRunner(opts: { freeFirst?: boolean } = {}): Promise<ContractRunner> {
+  const gatewayKey = process.env.AI_GATEWAY_API_KEY;
+  if (!gatewayKey && !process.env.OPENROUTER_API_KEY) throw new ContractAiUnavailable("AI isn't configured here.");
+  const [{ generateText, generateObject }, { createGateway }, { agentModelId }, { resolveFreePoolCandidates }] = await Promise.all([
     import("ai"),
     import("@ai-sdk/gateway"),
     import("@/lib/agent/model"),
+    import("@/lib/ai/free-pool"),
   ]);
-  const gateway = createGateway({ apiKey: process.env.AI_GATEWAY_API_KEY });
-  const modelId = agentModelId();
+  type Cand = { id: string; model: import("ai").LanguageModel };
+  const free = async (): Promise<Cand[]> =>
+    (await resolveFreePoolCandidates("complex", 3).catch(() => [])).map((r) => ({ id: r.modelId, model: r.model }));
+  const paid = (): Cand[] => {
+    if (!gatewayKey) return [];
+    const id = agentModelId();
+    return [{ id, model: createGateway({ apiKey: gatewayKey })(id) }];
+  };
+  const candidates = async (): Promise<Cand[]> => {
+    const list = opts.freeFirst ? [...(await free())] : [...paid(), ...(await free())];
+    if (!list.length) throw new ContractAiUnavailable("AI isn't available right now. The instant check still works.");
+    return list;
+  };
   return {
     async text({ system, prompt, maxOutputTokens }) {
-      const r = await generateText({ model: gateway(modelId), system, prompt, maxOutputTokens, temperature: 0.2 });
-      return { text: r.text, model: modelId };
+      let last: unknown;
+      for (const c of await candidates()) {
+        try {
+          const r = await generateText({ model: c.model, system, prompt, maxOutputTokens, temperature: 0.2, maxRetries: 0 });
+          return { text: r.text, model: c.id };
+        } catch (e) { last = e; }
+      }
+      throw last;
     },
     async object({ system, prompt, schema, maxOutputTokens }) {
-      const r = await generateObject({ model: gateway(modelId), system, prompt, schema, maxOutputTokens, temperature: 0 });
-      return { object: r.object as never, model: modelId };
+      let last: unknown;
+      for (const c of await candidates()) {
+        try {
+          const r = await generateObject({ model: c.model, system, prompt, schema, maxOutputTokens, temperature: 0, maxRetries: 0 });
+          return { object: r.object as never, model: c.id };
+        } catch (e) { last = e; }
+      }
+      throw last;
     },
   };
 }
