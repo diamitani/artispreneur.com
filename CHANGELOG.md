@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-07 - Homepage architecture rebuilt from Pat's landing design
+
+**What changed**
+- Hero: "You make the music. Artispreneur handles the business." with one primary CTA (Start free) and Browse products. The film stays.
+- New order: hero, proof strip, back office (workspace + Artie), pick a first goal, Products tabs, how it works with a split-sheet try-it, then MCP/agent, marketplace, directory, academy, example EPKs, signup, FAQ, final CTA.
+- Removed the duplicate Features cards. The header Features link now points to Products.
+- Not carried over from the design because they are unverified: ChatGPT plugin and Claude connector directory listings, "no card needed", "set up in minutes", the invented demo catalogue, roster view for labels.
+
 ## 2026-12-07 - Follow line in the site and email footers, followers campaign tag
 
 **What changed**
