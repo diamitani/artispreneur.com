@@ -23,7 +23,7 @@ import { pageMetadata } from "@/lib/seo/site";
 export const metadata = pageMetadata({
   title: "Pricing · Free, All-Access & Enterprise Label",
   description:
-    "Simple pricing: start free, go All-Access at $9.99/month or Pro at $200/month (cancel anytime), or run your roster on Label & Enterprise at $25/mo per artist seat (planned).",
+    "Simple pricing: start free, go All-Access at $20/month or Pro at $200/month (cancel anytime), or run your roster on Label & Enterprise at $25/mo per artist seat (planned).",
   path: "/pricing",
 });
 
@@ -50,7 +50,7 @@ const LABEL_INCLUDES = [
 const COMPARE_ROWS: Array<{
   feature: string;
   free: string | boolean;
-  // NOTE: the "pro" field is the All-Access ($9.99) column — a legacy name.
+  // NOTE: the "pro" field is the All-Access ($20) column — a legacy name.
   // "proTier" is the real Pro ($200) column. Do not rename "pro" without
   // updating the header + render below in the same edit.
   pro: string | boolean;
@@ -86,7 +86,7 @@ const FAQS = [
   },
   {
     q: "Can I cancel All-Access anytime?",
-    a: "Yes. All-Access is $9.99 a month with no contract. Cancel from settings and your saved Vault work stays safe in your workspace.",
+    a: "Yes. All-Access is $20 a month with no contract. Cancel from settings and your saved Vault work stays safe in your workspace.",
   },
   {
     q: "Can I buy just the directory export?",

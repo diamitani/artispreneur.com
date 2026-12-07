@@ -83,7 +83,7 @@ test("save_deliverable refuses locked skills with the upgrade path and saves not
   assert.equal(out.isError, true);
   assert.equal(sc(out).locked, true);
   assert.equal(sc(out).plans_url, "https://www.artispreneur.com/pricing");
-  assert.match(sc(out).note, /\$9\.99\/month/);
+  assert.match(sc(out).note, /\$20\/month/);
   assert.equal(calls.save, undefined);
 });
 

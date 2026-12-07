@@ -297,7 +297,7 @@ function Downloads({ highlight, purchased }: { highlight: string | null; purchas
       <div className="rounded-ap border border-line bg-muted p-4 text-sm text-ink-soft">
         Every download is a zip with an <strong className="text-ink">INSTALL.md</strong> for Claude, Claude Cowork, ChatGPT, Cursor,
         Codex and Grok, plus an MCP config to connect our live tools. Free account required, so you can download again any time.
-        Licensed for your own music business; no resale. All-Access members ($9.99/month) download every skill and agent free; the complete library is also $19.99 once, yours to keep.
+        Licensed for your own music business; no resale. All-Access members ($20/month) download every skill and agent free; the complete library is also $19.99 once, yours to keep.
       </div>
       {message && <p role="status" className="rounded-ap border border-gold/60 bg-gold-soft/50 p-3 text-sm text-ink">{message}</p>}
 

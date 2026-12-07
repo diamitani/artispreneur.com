@@ -1,7 +1,7 @@
 /**
  * The Artist Shop: one card per agent the artist can add to their AI agent
  * team. Free basics (PRO setup, EIN, catalog starter) and paid agents tied to
- * the existing plans (lib/tiers.ts: Free $0, All-Access $9.99/mo, Pro $200/mo).
+ * the existing plans (lib/tiers.ts: Free $0, All-Access $20/mo, Pro $200/mo).
  * No per-agent prices are invented: a paid agent is "included with
  * All-Access" (or Pro), and the button goes to the plan page.
  *
@@ -40,7 +40,7 @@ export interface ShopAgent {
 
 export const TIER_LABEL: Record<ShopTier, string> = {
   free: "Free",
-  all_access: "All-Access · $9.99/mo",
+  all_access: "All-Access · $20/mo",
   pro: "Pro · $200/mo",
 };
 

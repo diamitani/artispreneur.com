@@ -88,7 +88,7 @@ test("get_pricing returns the 2026-10-28 ladder and no superseded figure", () =>
   const tiers = out.tiers as { slug: string; price: string; billing: string; availability: string }[];
   assert.deepEqual(tiers.map((t) => [t.slug, t.price, t.billing, t.availability]), [
     ["free", "$0", "forever", "available"],
-    ["all_access", "$9.99", "monthly", "available"],
+    ["all_access", "$20", "monthly", "available"],
     ["pro", "$200", "monthly", "available"],
     ["label", "$25", "monthly, per seat", "planned"],
   ]);
@@ -96,7 +96,7 @@ test("get_pricing returns the 2026-10-28 ladder and no superseded figure", () =>
   const proTier = (out.tiers as { slug: string; note: string }[]).find((t) => t.slug === "pro");
   assert.match(proTier?.note ?? "", /20x token capacity/);
   const blob = JSON.stringify(out);
-  for (const stale of ["$99", "$96.45", "annual"]) assert.ok(!blob.includes(stale), stale);
+  for (const stale of ["$99", "$96.45", "9.99", "annual"]) assert.ok(!blob.includes(stale), stale);
   assert.match(blob, /waitlist only/);
   assert.deepEqual(JSON.parse(r.content[0].text), out);
   assert.equal(callPublicTool("get_pricing", { tier: "all_access" }).isError, true);

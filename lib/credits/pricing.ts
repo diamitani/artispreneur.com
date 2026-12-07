@@ -44,7 +44,7 @@ export const STARTER_CREDITS = 100;
  */
 export const PLAN_MONTHLY_CREDITS: Record<Tier, number> = {
   free: 0,
-  all_access: 0,
+  all_access: 1000,
   pro: 4000,
   label: 3000,
 };

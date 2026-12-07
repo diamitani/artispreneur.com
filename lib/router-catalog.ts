@@ -85,7 +85,7 @@ function bandForFreeModel(id: string): string {
 
 /** Names must match lib/mcp/public.ts PUBLIC_TOOLS (asserted in tests). */
 export const ROUTER_PUBLIC_MCP_TOOLS: RouterToolEntry[] = [
-  { name: "get_pricing", surface: "public MCP", access: "free", note: "Current plans: Free, All-Access $9.99/month, Pro $200/month." },
+  { name: "get_pricing", surface: "public MCP", access: "free", note: "Current plans: Free, All-Access $20/month, Pro $200/month." },
   { name: "check_release_readiness", surface: "public MCP", access: "free", note: "Score six self reported release checkpoints and get the next action for each." },
   { name: "list_desks", surface: "public MCP", access: "free", note: "List the seven agents on the artist's AI team (internal ids main…outreach) and their starter prompts." },
   { name: "list_skills", surface: "public MCP", access: "free", note: "List the allowlisted public artist skills, optionally by desk." },

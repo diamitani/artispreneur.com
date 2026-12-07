@@ -12,7 +12,7 @@
  * is archived, and existing subscriptions keep their old price.
  *
  * LADDER (Patrick's 2026-10-28 tap — supersedes every prior price):
- * All-Access $9.99/mo (all_access_monthly), Pro $200/mo (pro_monthly),
+ * All-Access $20/mo (all_access_monthly), Pro $200/mo (pro_monthly),
  * Label $25/seat/mo (label_seat_monthly, waitlist only).
  * DO NOT run --apply against live Stripe without Patrick's explicit tap:
  * --apply creates real Stripe objects. The retired annual key is

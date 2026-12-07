@@ -586,7 +586,7 @@ export const START_PATH_LINE_ITEMS: StartPathLineItem[] = [
   {
     id: "all-access",
     label: "Artispreneur All-Access",
-    costLabel: "$9.99/mo",
+    costLabel: "$20/mo",
     inSoftwareCeiling: true,
     detail:
       `Unlimited flagship team skills, all 7 teams, Academy, and the ${DIRECTORY_TOTAL_LABEL}-contact directory. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.`,

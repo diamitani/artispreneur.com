@@ -249,7 +249,7 @@ function lockedResult(skill: string) {
     skill,
     unlock_url: `${SITE}/services/${skill}`,
     plans_url: PRICING_URL,
-    note: "This skill is locked on the artist's plan. All-Access ($9.99/month) unlocks every skill; Pro ($200/month) adds higher limits. Tell the artist; do not present the work as saved.",
+    note: "This skill is locked on the artist's plan. All-Access ($20/month) unlocks every skill; Pro ($200/month) adds higher limits. Tell the artist; do not present the work as saved.",
   }, true);
 }
 

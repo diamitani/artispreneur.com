@@ -16,7 +16,7 @@ export interface NoAiAction {
 const FREE: NoAiAction = { label: "Use free tools (no AI needed)", href: "/app/shop", kind: "free" };
 const BUY: NoAiAction = { label: "Buy credits", href: "/app/settings?tab=credits", kind: "buy" };
 const KEY: NoAiAction = { label: "Add your own AI key", href: "/app/settings?tab=credits#byok", kind: "key" };
-const UPGRADE: NoAiAction = { label: "All-Access: every skill and download, $9.99/mo", href: "/pricing", kind: "upgrade" };
+const UPGRADE: NoAiAction = { label: "All-Access: 1,000 credits a month", href: "/pricing", kind: "upgrade" };
 
 export const NO_AI_COPY: Record<NoAiCode, { message: string; actions: NoAiAction[] }> = {
   insufficient_credits: {

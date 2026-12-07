@@ -101,7 +101,7 @@ export function CreditsCard({ justPurchased = false }: { justPurchased?: boolean
         <summary className="cursor-pointer font-semibold">How credits work</summary>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-ink-soft">
           <li>1 credit = $0.01. Each agent turn is charged the real AI cost at {data.margin.toFixed(4)}x, rounded up to a whole credit. Cost depends on the model, context and tool calls. Every charge is listed below.</li>
-          <li>New accounts get {data.starterCredits} free credits. AI runs on your own key for free, or on credits billed at model cost plus 30%.</li>
+          <li>New accounts get {data.starterCredits} free credits. All-Access includes 1,000 credits a month. Extra credits cost model price plus 30%, or use your own key free.</li>
           <li>Free tools (directory, EPK readiness, split sheets, business setup) never use credits.</li>
           {data.byokEnabled && <li>Add your own AI key below and agent chat costs you $0 in credits. Your provider bills you directly.</li>}
           <li>Bought credits don&apos;t expire. Plan credits top up each month and don&apos;t stack.</li>

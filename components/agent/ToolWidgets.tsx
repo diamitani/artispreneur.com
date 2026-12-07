@@ -335,7 +335,7 @@ function LockedSkillCard({ result }: { result: LockedResult }) {
       <div className="min-w-0 flex-1">
         <p className="truncate font-display text-sm font-bold text-ink">{result.name ?? "This tool"} is locked</p>
         <p className="text-xs text-ink-soft">
-          {result.price ? `${result.price} once, or` : ""} every tool with All-Access ($9.99/month)
+          {result.price ? `${result.price} once, or` : ""} every tool with All-Access ($20/month)
         </p>
       </div>
       {result.unlock_url && (

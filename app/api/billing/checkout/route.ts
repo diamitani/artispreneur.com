@@ -17,7 +17,7 @@ import { ALL_ACCESS_SLUG, DIRECTORY_DOWNLOAD_SLUG, LABEL_SLUG, PRO_SLUG, getProd
  * POST /api/billing/checkout — create a Stripe Checkout Session for a product.
  *
  * Body: { slug, billingCadence? } — product slug, resolved through the
- * local allowlist. Ladder tiers (All-Access $9.99/mo, Pro $200/mo) accept
+ * local allowlist. Ladder tiers (All-Access $20/mo, Pro $200/mo) accept
  * billingCadence "monthly" only (or no cadence, which defaults to
  * monthly); an "annual" request is rejected with 400 and never falls
  * back to any annual price, because no annual price exists.
@@ -180,7 +180,7 @@ export async function POST(req: NextRequest) {
   // --- WS4b points discount + referral attribution (All-Access only) ---
   // Points wrap resolveCheckoutPrice: the discount is computed on the
   // resolved amount, never below ALL_ACCESS_MINIMUM_CHECKOUT_CENTS
-  // ($10.00, half the $9.99/mo price). When a discount lands, the line
+  // ($10.00, half the $20/mo price). When a discount lands, the line
   // item switches to inline price data at the discounted amount; this
   // is the ONLY inline path for a ladder tier, it runs only after the
   // synced-price gate above passed (so the tier is live), and its

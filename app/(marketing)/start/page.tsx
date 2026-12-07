@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/seo/site";
 export const metadata = pageMetadata({
   title: "Start a music business for $100 or less",
   description:
-    "Honest checklist: EIN $0, state LLC fee called out separately, All-Access $9.99 per month, billed monthly. Software + federal EIN stays at or under $100. Start in Workspace.",
+    "Honest checklist: EIN $0, state LLC fee called out separately, All-Access $20 per month, billed monthly. Software + federal EIN stays at or under $100. Start in Workspace.",
   path: "/start",
 });
 

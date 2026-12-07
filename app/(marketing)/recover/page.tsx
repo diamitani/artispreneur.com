@@ -251,10 +251,10 @@ export default function RecoverPage() {
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           <div>
             <p className="font-display text-2xl font-bold text-ink">
-              $9.99 per month
+              $20 per month
             </p>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-              All-Access is $9.99 per month, billed monthly. It unlocks the full
+              All-Access is $20 per month, billed monthly. It unlocks the full
               audit and export: every gap found, the registration details
               behind it, and the fix path for each song, plus the rest of the
               Artispreneur platform.

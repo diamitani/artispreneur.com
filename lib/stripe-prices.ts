@@ -2,7 +2,7 @@
  * Resolve Stripe prices by lookup key (server-only). Prices are created once
  * by `npm run stripe:sync` (scripts/stripe/sync-products.ts).
  *
- * LADDER SAFETY POLICY (Patrick's 2026-10-28 ladder: All-Access $9.99/mo,
+ * LADDER SAFETY POLICY (Patrick's 2026-10-28 ladder: All-Access $20/mo,
  * Pro $200/mo, Label $25/seat/mo planned):
  * - Ladder subscription tiers are SYNCED-PRICE-ONLY. The checkout route
  *   resolves them by env Stripe price ID or by the lookup key below, and

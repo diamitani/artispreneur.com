@@ -37,7 +37,7 @@ test("approved packs have no bonus and margin excludes processing fees", () => {
 
 test("plan grants and helpers", () => {
   assert.equal(PLAN_MONTHLY_CREDITS.free, 0);
-  assert.equal(PLAN_MONTHLY_CREDITS.all_access, 0, "All-Access is platform upkeep: AI is BYOK or paid credits, not bundled");
+  assert.ok(PLAN_MONTHLY_CREDITS.all_access * 0.01 / MARGIN < 20 / 2, "All-Access credits cost under half the plan price");
   assert.equal(creditsToUsd(2100), 21);
   assert.equal(planMonth(new Date("2026-10-17T23:00:00Z")), "2026-10");
   assert.equal(freePoolDailyCredits({}), 3000);

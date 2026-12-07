@@ -44,13 +44,13 @@ async function loadProducts(overrides: Record<string, string | undefined>) {
 
 /* ---------------- Canonical monthly ladder prices ---------------- */
 
-test("All-Access canonical price is $9.99 per month and nothing else", () => {
-  assert.equal(ALL_ACCESS_PRICE_CENTS, 999);
-  assert.equal(ALL_ACCESS_MONTHLY_PRICE_CENTS, 999);
-  assert.equal(formatPriceCents(ALL_ACCESS_PRICE_CENTS), "$9.99");
+test("All-Access canonical price is $20 per month and nothing else", () => {
+  assert.equal(ALL_ACCESS_PRICE_CENTS, 2000);
+  assert.equal(ALL_ACCESS_MONTHLY_PRICE_CENTS, 2000);
+  assert.equal(formatPriceCents(ALL_ACCESS_PRICE_CENTS), "$20");
   const allAccess = getProduct(ALL_ACCESS_SLUG)!;
   assert.ok(allAccess);
-  assert.equal(allAccess.amountCents, 999);
+  assert.equal(allAccess.amountCents, 2000);
   assert.equal(allAccess.billingModel, "subscription");
   assert.equal(isPurchasableProduct(allAccess), true);
 });
@@ -91,11 +91,11 @@ test("no annual-only constants survive: the old annual API is gone", () => {
   assert.ok(!source.includes("all_access_annual"), "old annual lookup key is never referenced");
   assert.ok(!source.includes("9900"), "no $99 figure remains in the canonical catalog");
   assert.ok(!source.includes("96.45"), "no $96.45 figure remains in the canonical catalog");
-  assert.ok(!source.includes("$99/year"), "no annual figure remains in the canonical catalog");
+  assert.ok(!source.includes("$9.99"), "no $9.99 figure remains in the canonical catalog");
 });
 
 test("each ladder tier exposes exactly one purchase variant: monthly", () => {
-  for (const [slug, cents] of [[ALL_ACCESS_SLUG, 999], [PRO_SLUG, 20000]] as const) {
+  for (const [slug, cents] of [[ALL_ACCESS_SLUG, 2000], [PRO_SLUG, 20000]] as const) {
     const product = getProduct(slug)!;
     const variants = getBillingCadencePrices(product);
     assert.equal(variants.length, 1);
@@ -112,14 +112,14 @@ test("each ladder tier exposes exactly one purchase variant: monthly", () => {
 });
 
 test("discount floor for WS4b is half the canonical monthly price", () => {
-  assert.equal(ALL_ACCESS_MINIMUM_CHECKOUT_CENTS, 500);
-  assert.equal(ALL_ACCESS_MINIMUM_CHECKOUT_CENTS, Math.ceil(999 / 2));
+  assert.equal(ALL_ACCESS_MINIMUM_CHECKOUT_CENTS, 1000);
+  assert.equal(ALL_ACCESS_MINIMUM_CHECKOUT_CENTS, Math.ceil(2000 / 2));
 });
 
 /* ---------------- Display == checkout ---------------- */
 
 test("display amount equals checkout amount for the monthly prices", () => {
-  for (const [slug, cents, interval] of [[ALL_ACCESS_SLUG, 999, "month"], [PRO_SLUG, 20000, "month"]] as const) {
+  for (const [slug, cents, interval] of [[ALL_ACCESS_SLUG, 2000, "month"], [PRO_SLUG, 20000, "month"]] as const) {
     const product = getProduct(slug)!;
     const resolvedDefault = resolveCheckoutPrice(product);
     assert.ok(resolvedDefault);
@@ -131,7 +131,7 @@ test("display amount equals checkout amount for the monthly prices", () => {
     assert.ok(resolvedMonthly);
     assert.equal(resolvedMonthly.amountCents, cents);
   }
-  assert.equal(formatPriceCents(resolveCheckoutPrice(getProduct(ALL_ACCESS_SLUG)!, "monthly")!.amountCents), "$9.99");
+  assert.equal(formatPriceCents(resolveCheckoutPrice(getProduct(ALL_ACCESS_SLUG)!, "monthly")!.amountCents), "$20");
   assert.equal(formatPriceCents(resolveCheckoutPrice(getProduct(PRO_SLUG)!, "monthly")!.amountCents), "$200");
 });
 
@@ -152,7 +152,7 @@ test("with the monthly Stripe price env set, monthly is purchasable at the ladde
   const purchasable = mod.getPurchasableBillingCadencePrices(allAccess);
   assert.equal(purchasable.length, 1);
   assert.equal(purchasable[0].cadence, "monthly");
-  assert.equal(purchasable[0].amountCents, 999);
+  assert.equal(purchasable[0].amountCents, 2000);
   assert.equal(purchasable[0].stripePriceId, "price_monthly_test");
   const resolved = mod.resolveCheckoutPrice(allAccess, "monthly");
   assert.ok(resolved);
@@ -176,7 +176,7 @@ test("with the monthly Stripe price env missing, monthly is not purchasable", as
   // Stripe price ID is null so the route gates on it (503, no charge).
   const resolved = mod.resolveCheckoutPrice(allAccess, "monthly");
   assert.ok(resolved);
-  assert.equal(resolved.amountCents, 999);
+  assert.equal(resolved.amountCents, 2000);
   assert.equal(resolved.stripePriceId, null);
   assert.equal(allAccess.stripePriceId, null);
 });

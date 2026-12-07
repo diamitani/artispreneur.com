@@ -5,7 +5,7 @@
  *   free       $0            : artist ID: profile, business-reg wizard,
  *                              directory browsing, Academy previews,
  *                              one free preview per service.
- *   all_access $9.99/month : all 7 team agents, 5x token capacity,
+ *   all_access $20/month : all 7 team agents, 5x token capacity,
  *                              directory CSV export, full Academy. Billed
  *                              monthly, cancel anytime. Token usage billed
  *                              separately. Artist Shop skills are free for members.
@@ -43,7 +43,7 @@ export type Tier = "free" | "all_access" | "pro" | "label";
  * (lib/products.ts, lib/stripe-prices.ts) and must match these figures.
  */
 export const FREE_PRICE_CENTS = 0;
-export const ALL_ACCESS_MONTHLY_PRICE_CENTS = 999;
+export const ALL_ACCESS_MONTHLY_PRICE_CENTS = 2000;
 export const PRO_MONTHLY_PRICE_CENTS = 20000;
 export const LABEL_MONTHLY_PRICE_PER_SEAT_CENTS = 2500;
 
