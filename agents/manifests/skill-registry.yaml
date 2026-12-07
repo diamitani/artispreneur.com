@@ -29,92 +29,92 @@ skills:
   - id: create-split-sheet-agreement
     path: skills/create-split-sheet-agreement/SKILL.md
     output_schema: schemas/agent-output.schema.json
-    desk: legal
+    desk: business
     owner_agent: contracts-agent
   - id: license-music
     path: skills/license-music/SKILL.md
     output_schema: schemas/outreach.schema.json
-    desk: legal
+    desk: business
     owner_agent: contracts-agent
 
   # Legal Entity
   - id: get-ein
     path: skills/get-ein/SKILL.md
     output_schema: schemas/project.schema.json
-    desk: legal
+    desk: business
     owner_agent: legal-business-setup-agent
   - id: create-llc
     path: skills/create-llc/SKILL.md
     output_schema: schemas/project.schema.json
-    desk: legal
+    desk: business
     owner_agent: legal-business-setup-agent
   - id: create-c-corp
     path: skills/create-c-corp/SKILL.md
     output_schema: schemas/project.schema.json
-    desk: legal
+    desk: business
     owner_agent: legal-business-setup-agent
 
   # Finance
   - id: open-business-bank-account
     path: skills/open-business-bank-account/SKILL.md
     output_schema: schemas/project.schema.json
-    desk: finance
+    desk: business
     owner_agent: finance-manager
   - id: manage-business-expenses
     path: skills/manage-business-expenses/SKILL.md
     output_schema: schemas/agent-output.schema.json
-    desk: finance
+    desk: business
     owner_agent: finance-manager
   - id: file-business-taxes
     path: skills/file-business-taxes/SKILL.md
     output_schema: schemas/project.schema.json
-    desk: finance
+    desk: business
     owner_agent: finance-manager
   - id: track-royalties-on-dsps
     path: skills/track-royalties-on-dsps/SKILL.md
     output_schema: schemas/project.schema.json
-    desk: finance
+    desk: release
     owner_agent: finance-manager
   - id: write-a-business-plan
     path: skills/write-a-business-plan/SKILL.md
     output_schema: schemas/project.schema.json
-    desk: finance
+    desk: main
     owner_agent: career-strategist
 
   # Publishing & PRO
   - id: register-with-pro
     path: skills/register-with-pro/SKILL.md
     output_schema: schemas/project.schema.json
-    desk: legal
+    desk: release
     owner_agent: legal-business-setup-agent
   - id: register-tracks-with-pro
     path: skills/register-tracks-with-pro/SKILL.md
     output_schema: schemas/project.schema.json
-    desk: legal
+    desk: release
     owner_agent: legal-business-setup-agent
   - id: claim-tracks-with-pro
     path: skills/claim-tracks-with-pro/SKILL.md
     output_schema: schemas/project.schema.json
-    desk: legal
+    desk: release
     owner_agent: legal-business-setup-agent
 
   # Release & DSP
   - id: set-up-dsp
     path: skills/set-up-dsp/SKILL.md
     output_schema: schemas/project.schema.json
-    desk: distribution
+    desk: release
     owner_agent: distribution-manager
   - id: release-music-with-dsp
     path: skills/release-music-with-dsp/SKILL.md
     output_schema: schemas/campaign.schema.json
-    desk: distribution
+    desk: release
     owner_agent: distribution-manager
 
   # Catalogue
   - id: extract-metadata-from-track
     path: skills/extract-metadata-from-track/SKILL.md
     output_schema: schemas/project.schema.json
-    desk: distribution
+    desk: release
     owner_agent: distribution-manager
   - id: transcribe-lyrics
     path: skills/transcribe-lyrics/SKILL.md
@@ -124,7 +124,7 @@ skills:
   - id: upload-track-to-catalogue
     path: skills/upload-track-to-catalogue/SKILL.md
     output_schema: schemas/project.schema.json
-    desk: distribution
+    desk: release
     owner_agent: distribution-manager
 
   # Content & Marketing
@@ -163,12 +163,12 @@ skills:
   - id: create-merch-designs
     path: skills/create-merch-designs/SKILL.md
     output_schema: schemas/project.schema.json
-    desk: merch
+    desk: content
     owner_agent: brand-strategist
   - id: set-up-merch-drop-shipping
     path: skills/set-up-merch-drop-shipping/SKILL.md
     output_schema: schemas/project.schema.json
-    desk: merch
+    desk: business
     owner_agent: brand-strategist
 
   # Outreach
@@ -196,72 +196,120 @@ skills:
   - id: artist-profile
     path: skills/artist-profile/SKILL.md
     output_schema: schemas/artist-context.schema.json
+    desk: main
+    owner_agent: artist-success-orchestrator
   - id: artist-goals
     path: skills/artist-goals/SKILL.md
     output_schema: schemas/artist-context.schema.json
+    desk: main
+    owner_agent: artist-success-orchestrator
   - id: weekly-win-plan
     path: skills/weekly-win-plan/SKILL.md
     output_schema: schemas/agent-output.schema.json
+    desk: main
+    owner_agent: artist-success-orchestrator
   - id: epk-build
     path: skills/epk-build/SKILL.md
     output_schema: schemas/project.schema.json
+    desk: press
+    owner_agent: epk-builder
   - id: brand-positioning
     path: skills/brand-positioning/SKILL.md
     output_schema: schemas/agent-output.schema.json
+    desk: content
+    owner_agent: brand-strategist
   - id: content-calendar
     path: skills/content-calendar/SKILL.md
     output_schema: schemas/campaign.schema.json
+    desk: content
+    owner_agent: content-producer
   - id: pr-campaign
     path: skills/pr-campaign/SKILL.md
     output_schema: schemas/campaign.schema.json
+    desk: press
+    owner_agent: pr-manager
   - id: media-outreach
     path: skills/media-outreach/SKILL.md
     output_schema: schemas/outreach.schema.json
+    desk: outreach
+    owner_agent: pr-manager
   - id: playlist-outreach
     path: skills/playlist-outreach/SKILL.md
     output_schema: schemas/outreach.schema.json
+    desk: outreach
+    owner_agent: outreach-manager
   - id: booking-outreach
     path: skills/booking-outreach/SKILL.md
     output_schema: schemas/outreach.schema.json
+    desk: outreach
+    owner_agent: booking-manager
   - id: release-plan
     path: skills/release-plan/SKILL.md
     output_schema: schemas/campaign.schema.json
+    desk: release
+    owner_agent: distribution-manager
   - id: distribution-readiness
     path: skills/distribution-readiness/SKILL.md
     output_schema: schemas/project.schema.json
+    desk: release
+    owner_agent: distribution-manager
   - id: royalty-readiness
     path: skills/royalty-readiness/SKILL.md
     output_schema: schemas/project.schema.json
+    desk: business
+    owner_agent: distribution-manager
   - id: budget-planning
     path: skills/budget-planning/SKILL.md
     output_schema: schemas/agent-output.schema.json
+    desk: business
+    owner_agent: finance-manager
   - id: contract-intake
     path: skills/contract-intake/SKILL.md
     output_schema: schemas/agent-output.schema.json
+    desk: business
+    owner_agent: contracts-agent
   - id: legal-business-checklist
     path: skills/legal-business-checklist/SKILL.md
     output_schema: schemas/agent-output.schema.json
+    desk: business
+    owner_agent: legal-business-setup-agent
   - id: directory-search
     path: skills/directory-search/SKILL.md
     output_schema: schemas/outreach.schema.json
+    desk: booking
+    owner_agent: outreach-manager
   - id: knowledge-ingestion
     path: skills/knowledge-ingestion/SKILL.md
     output_schema: schemas/agent-output.schema.json
+    desk: main
+    owner_agent: artist-success-orchestrator
   - id: royalty-gap-audit
     path: skills/royalty-gap-audit/SKILL.md
     output_schema: schemas/project.schema.json
+    desk: release
+    owner_agent: legal-business-setup-agent
   - id: royalty-recovery-plan
     path: skills/royalty-recovery-plan/SKILL.md
     output_schema: schemas/project.schema.json
+    desk: release
+    owner_agent: legal-business-setup-agent
   - id: artist-registration-plan
     path: skills/artist-registration-plan/SKILL.md
     output_schema: schemas/project.schema.json
+    desk: release
+    owner_agent: legal-business-setup-agent
   - id: artist-news-check
     path: skills/artist-news-check/SKILL.md
     output_schema: schemas/agent-output.schema.json
+    desk: press
+    owner_agent: epk-builder
   - id: royalty-coverage-audit
     path: skills/royalty-coverage-audit/SKILL.md
     output_schema: schemas/project.schema.json
+    desk: release
+    owner_agent: legal-business-setup-agent
   - id: registry-lookup-worksheet
     path: skills/registry-lookup-worksheet/SKILL.md
     output_schema: schemas/project.schema.json
+    desk: release
+    owner_agent: legal-business-setup-agent

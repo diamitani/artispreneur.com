@@ -42,10 +42,28 @@ def esc(s):
 # Artist Shop skills: names, groups and blurbs from lib/products.ts
 products = []
 for m in re.finditer(
-    r'\{ slug: "([^"]+)", name: "([^"]+)", group: "([^"]+)", department: "[^"]+", blurb: "([^"]+)"',
+    r'\{ slug: "([^"]+)", name: "([^"]+)", group: "([^"]+)", department: "[^"]+", blurb: "([^"]+)", billingModel: "[^"]+", amountCents: (\d+)',
     read("lib/products.ts"),
 ):
-    products.append(dict(slug=m[1], name=m[2], group=m[3], blurb=m[4]))
+    products.append(dict(slug=m[1], name=m[2], group=m[3], blurb=m[4], amount_cents=int(m[5])))
+
+# Access and download price come from the code, never hard-coded copy.
+SKILL_DOWNLOAD_CENTS = int(re.search(r"SKILL_DOWNLOAD_CENTS = (\d+)", read("lib/downloads/catalog.ts"))[1])
+
+
+def money(cents):
+    return f"${cents // 100}" if cents % 100 == 0 else f"${cents / 100:.2f}"
+
+
+def access_label(p):
+    return "Free for members" if p.get("amount_cents", 0) == 0 else f"{money(p['amount_cents'])} one-time"
+
+
+DOWNLOAD_LABEL = f"{money(SKILL_DOWNLOAD_CENTS)} download"
+_dl = read("lib/downloads/catalog.ts")
+AGENT_PRICE = money(int(re.search(r"AGENT_DOWNLOAD_CENTS = (\d+)", _dl)[1]))
+FLAGSHIP_PRICE = money(int(re.search(r"FLAGSHIP_AGENT_CENTS = (\d+)", _dl)[1]))
+LIBRARY_PRICE = money(int(re.search(r"LIBRARY_CENTS = (\d+)", _dl)[1]))
 
 # Craft details (team, tagline, minutes, deliverables) from the skill packages
 pkg_src = read("lib/skills/catalog.ts") + read("lib/skills/packages-extended.ts")
@@ -93,7 +111,7 @@ for m in re.finditer(r'\n  (\w+): \{\n    kind: "\w+",\n    name: "([^"]+)",\n  
 core = []
 for m in re.finditer(r'\{ slug: "([^"]+)", name: "([^"]+)", blurb: "([^"]+)" \}', read("lib/downloads/catalog.ts")):
     core.append(dict(slug=m[1], name=m[2], blurb=m[3]))
-inventory = {r["agent_id"]: r for r in csv.DictReader(io.StringIO(read("AGENTS_INVENTORY.csv")))}
+inventory = {r["agent_id"]: r for r in csv.DictReader(io.StringIO(read("AGENTS_INVENTORY.csv" if os.path.exists(os.path.join(ROOT, "AGENTS_INVENTORY.csv")) else "agents/AGENTS_INVENTORY.csv")))}
 for a in core:
     row = inventory.get(a["slug"], {})
     a["area"] = row.get("department_domain", "")
@@ -169,7 +187,7 @@ TOOLS = [
     ("delegate_sub_agent", "Hand-off", "Lets Artie pass a task to the right specialist."),
     ("composio_integration", "App connector", "Connects to outside apps. Public posts need the artist's OK first."),
     ("firecrawl_scrape", "Web reader", "Reads public pages such as streaming profiles and press links."),
-    ("selenium_browser", "Browser autopilot", "Steps through government web forms, such as the free IRS EIN filing."),
+    ("selenium_browser", "Browser autopilot", "Pre-fills government web forms such as the free IRS EIN filing. The artist reviews and submits; it never handles SSNs."),
     ("canva_design", "Canva design", "Creates visual assets like covers and one-sheets in Canva."),
     ("supabase_storage", "File vault", "Stores the artist's files securely in their Vault."),
 ]
@@ -301,6 +319,9 @@ TOOL_LABELS = {
     "find_app_actions": "Connected apps",
     "run_app_action": "Connected apps",
     "manage_submissions": "Submission tracker",
+    "plan_royalty_registration": "Royalty registration planner",
+    "ingest_catalog_audio": "Catalog uploader",
+    "export_master_catalogue": "Catalog export",
 }
 
 # One branded one-sheet per Artist Shop skill, in Shop order (the Skill Book)
@@ -323,8 +344,8 @@ for i, p in enumerate(book, 1):
     <dl class="sheet-facts">
       <div><dt>Time with you</dt><dd>{p.get('minutes', '')} min</dd></div>
       <div><dt>Handled by</dt><dd><span class="swatch" style="--sw:{esc(desk.get('accent', '#999'))}"></span>{esc(desk.get('name', ''))}</dd></div>
-      <div><dt>Access</dt><dd>Free for members</dd></div>
-      <div><dt>Take it with you</dt><dd>$9 download</dd></div>
+      <div><dt>Access</dt><dd>{esc(access_label(p))}</dd></div>
+      <div><dt>Take it with you</dt><dd>{esc(DOWNLOAD_LABEL)}</dd></div>
     </dl>
   </header>
   <div class="sheet-grid">
@@ -785,7 +806,7 @@ footer.end code {{ font-size: 12px; color: #B9AF9F; }}
 <section class="chapter" id="epk"><div class="wrap">
   <header><p class="eyebrow">Flagship agent</p><h2>EPK Agent Pro</h2><p>Our most complete agent, and the Grok Bot competition winner. It turns an artist's links and uploads into a booking-ready electronic press kit, using {len(EPK_PIPELINE)} sub-agents that each do one step.</p></header>
   <div class="flag">
-    <div class="flag-head"><div><h3>From links to a finished press kit</h3><p>Every claim is checked against a source. Anything that can't be backed up is left out, not guessed.</p></div><div class="price">$49<small>one-time download</small></div></div>
+    <div class="flag-head"><div><h3>From links to a finished press kit</h3><p>Every claim is checked against a source. Anything that can't be backed up is left out, not guessed.</p></div><div class="price">{FLAGSHIP_PRICE}<small>one-time download</small></div></div>
     <ol class="pipeline">{pipeline}</ol>
     <p class="flag-foot"><strong>{len(epk_skills)} skills inside:</strong> {epk_skill_list}. <strong>{len(epk_templates)} templates:</strong> {epk_template_list}.</p>
   </div>
@@ -844,9 +865,9 @@ footer.end code {{ font-size: 12px; color: #B9AF9F; }}
   <div class="downloads"><table>
     <thead><tr><th>Download</th><th>What's inside</th><th>Price</th></tr></thead>
     <tbody>
-      <tr><td>Complete library</td><td>Every agent, including EPK Agent Pro, and all {N_SKILLS} skills</td><td class="p">$149</td></tr>
-      <tr><td>EPK Agent Pro</td><td>The flagship press kit agent with {len(EPK_PIPELINE)} sub-agents</td><td class="p">$49</td></tr>
-      <tr><td>Any Artist Team agent</td><td>One of the {N_CORE} agents above</td><td class="p">$29</td></tr>
+      <tr><td>Complete library</td><td>Every agent, including EPK Agent Pro, and all {N_SKILLS} skills</td><td class="p">{LIBRARY_PRICE}</td></tr>
+      <tr><td>EPK Agent Pro</td><td>The flagship press kit agent with {len(EPK_PIPELINE)} sub-agents</td><td class="p">{FLAGSHIP_PRICE}</td></tr>
+      <tr><td>Any Artist Team agent</td><td>One of the {N_CORE} agents above</td><td class="p">{AGENT_PRICE}</td></tr>
       <tr><td>Any single skill</td><td>One Artist Shop skill as a plug-in</td><td class="p">$9</td></tr>
       <tr><td>Directory download</td><td>Full CSV of verified industry contacts</td><td class="p">$19.99</td></tr>
     </tbody>
@@ -938,8 +959,8 @@ footer.end code {{ font-size: 12px; color: #B9AF9F; }}
 
 rows = []
 for a in core:
-    rows.append(["Agent", "Artist Team", a["name"], a["slug"], a["area"], a["blurb"], "$29 download", f"agents/agents/{a['slug']}"])
-rows.append(["Agent", "Flagship", "EPK Agent Pro", "epk-agent-pro", "Press & Media", "Full EPK agent system with 11 sub-agents, 11 skills and 5 templates.", "$49 download", "artispreneur-epk-agent"])
+    rows.append(["Agent", "Artist Team", a["name"], a["slug"], a["area"], a["blurb"], f"{AGENT_PRICE} download", f"agents/agents/{a['slug']}"])
+rows.append(["Agent", "Flagship", "EPK Agent Pro", "epk-agent-pro", "Press & Media", "Full EPK agent system with 11 sub-agents, 11 skills and 5 templates.", f"{FLAGSHIP_PRICE} download", "artispreneur-epk-agent"])
 for sid, label, desc in EPK_PIPELINE:
     rows.append(["Sub-agent", "EPK Agent Pro", label, sid, "Press & Media", desc, "Included in EPK Agent Pro", f"artispreneur-epk-agent/subagents/{sid}.md"])
 for r in roster:
@@ -950,7 +971,7 @@ for g, _ in GROUP_ORDER:
     for p in groups[g]:
         rows.append([
             "Skill", "Artist Shop" + (" (Start here)" if p["flagship"] else ""), p["name"], p["slug"], g,
-            p.get("tagline") or p["blurb"], "Free for members · $9 download", f"agents/skills/{p['slug']}",
+            p.get("tagline") or p["blurb"], f"{access_label(p)} · {DOWNLOAD_LABEL}", f"agents/skills/{p['slug']}",
         ])
 for s in library_only:
     rows.append(["Skill", "Agent library only", s.replace("-", " ").title(), s, "", "Agent playbook, not sold in the Shop.", "Internal", f"agents/skills/{s}"])
