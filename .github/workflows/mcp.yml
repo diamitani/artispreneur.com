@@ -1,12 +1,35 @@
 name: Public MCP contract
+# Cost control: tests/mcp.test.ts only imports lib/ (mcp, epk/variants, desks,
+# skills catalog), so the check runs only when lib/, the MCP route, the test,
+# or the root lock files change.
 on:
-  pull_request:
-    branches: [main]
   push:
     branches: [main]
+    paths:
+      - "lib/**"
+      - "app/mcp/**"
+      - "tests/mcp.test.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/mcp.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "lib/**"
+      - "app/mcp/**"
+      - "tests/mcp.test.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/mcp.yml"
+
+concurrency:
+  group: mcp-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   mcp:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
