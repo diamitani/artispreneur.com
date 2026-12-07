@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 - LLC playbook now saves its deliverables
+
+**What changed**
+- Found in the claims audit: asking Artie for an LLC plan answered in chat only and saved nothing, though the playbook lists a filing plan, an operating agreement outline and a post-filing checklist.
+- The LLC playbook is now a document skill: once the state and solo-or-partners answers are in, Artie saves ONE document to the Library with all three sections (filing plan for your state, operating agreement outline, post-filing checklist) plus an unknowns list. Fees stay "verify on the state site"; nothing is claimed as filed.
+- Playbook card copy updated to say the three items are saved in one document.
+
 ## 2026-12-07 - Intake answers no longer leak between accounts; Artie tip no longer covers the mobile hero
 
 **What changed**

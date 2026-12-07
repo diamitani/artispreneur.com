@@ -232,7 +232,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     desk: "business",
     tagline: "Separate your music money from your personal money.",
     minutes: 25,
-    deliverables: ["State-by-state filing plan for your state", "Operating agreement outline", "Post-filing checklist (EIN, bank, PRO publisher, DBA)"],
+    deliverables: ["Filing plan for your state, saved to your Library", "Operating agreement outline (same saved document)", "Post-filing checklist: EIN, bank, PRO publisher, DBA (same saved document)"],
     inputs: ["State you live and operate in", "Solo or with partners", "Business name ideas"],
     steps: ["Pick the formation state", "Check name availability steps", "Walk the state filing", "Plan everything after approval"],
     guardrails: ["State fees vary — shown as a range to verify on your state's site", NOT_LEGAL],
@@ -243,7 +243,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
 2. Without jurisdiction and applicable sources, discuss questions rather than assert tax classification, liability protection, default formation state, bank requirements, legal effects or required memberships. Do not invent fees, examples, tax-saving claims, income thresholds or milestones. An unverified label does not make an invented figure useful.
 3. Separate optional entity choices, missing inputs and verified requirements. Recommend a qualified local professional for actual entity/tax advice without prescribing credentials/titles or paid consults as mandatory. Do not imply every artist needs an LLC, EIN or publisher entity.
 4. If an actual filing plan is later requested, research the relevant official jurisdiction rules first, preserving current sources and limits. Never promise protection, savings, approval or timing. No identifiers, applications, purchases or account changes for a draft-only case.
-5. Call create_document (type "checklist", skill "create-llc") with source facts, unknowns and non-binding questions. ${NOT_LEGAL}`,
+5. Once the state and solo-or-partners facts are known, call create_document (type "plan", skill "create-llc") ONCE. The saved document has three titled sections: "Filing plan for [state]" (ordered steps with the official state site to check and fees marked "verify on the state site", never invented), "Operating agreement outline" (headings and the questions the artist must answer, no invented terms), and "Post-filing checklist" (EIN, bank account, PRO publisher, DBA, annual report), plus an unknowns list. Never claim anything was filed. ${NOT_LEGAL}`,
   },
   {
     slug: "create-c-corp",
