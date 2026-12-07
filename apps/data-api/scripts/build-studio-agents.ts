@@ -139,6 +139,15 @@ function artistAgent(slug: string): StudioAgentDef {
     const skill = sharedSkill(s) ?? (existsSync(own) ? skillFromFile(s, read(own)) : null);
     if (skill) skills.push(skill);
   }
+  // "## Skills owned" in AGENT.md is the agent's own claim on a shared skill
+  // (agents/skills/<slug>). Honor it even when no skills/<slug> folder exists,
+  // so a shared skill is never orphaned (that had left create-an-epk,
+  // create-an-artist-bio and royalty-readiness unreachable).
+  for (const m of section(agentMd, /^skills owned/i).matchAll(/^-\s*`([a-z0-9-]+)`/gim)) {
+    if (skills.some((s) => s.name === m[1])) continue;
+    const owned = sharedSkill(m[1]);
+    if (owned) skills.push(owned);
+  }
   const subDir = join(dir, "subagents");
   for (const f of existsSync(subDir) ? readdirSync(subDir).filter((n) => n.endsWith(".md")).sort() : []) {
     const md = sanitize(read(join(subDir, f)));

@@ -22,6 +22,7 @@ Turn an artist's raw assets and story into a complete, submission-ready electron
 
 ## Skills owned
 - `epk-build`
+- `create-an-epk`
 
 ## Tools / connectors typically used
 - Google Drive (asset storage/retrieval)
