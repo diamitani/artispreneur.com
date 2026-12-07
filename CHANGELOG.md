@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07 - Contract review wait copy, prod tables applied
+
+**What changed**
+- Contract review now says it takes "about a minute" (measured 60-70s on the free pool), not "half a minute".
+- Applied to the production database (additive only, `create if not exists` / `add column if not exists`): migration 040 (signup attribution columns on profiles), 044 computer_paid_meter (computer_credit_tasks), and 049 stagecraft (venues, venue_blocked_dates, venue_bookings, stagecraft_waitlist). Verified after: all five tables exist, 7 entry_* columns exist, profiles (62) and directory (53,612) row counts unchanged.
+
 ## 2026-12-07 - Contract analysis and drafting work again on the free plan
 
 **What changed**

@@ -138,7 +138,7 @@ export default function ReviewPaste({ aiAvailable = true }: { aiAvailable?: bool
         {busy ? (
           <div className="py-10 text-center" role="status">
             <p className="font-display text-lg font-bold text-ink">Artie is reading it…</p>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-ink-soft">Reading the whole agreement and checking every quote against the text. About half a minute.</p>
+            <p className="mx-auto mt-1 max-w-sm text-sm text-ink-soft">Reading the whole agreement and checking every quote against the text. About a minute.</p>
           </div>
         ) : error ? (
           <p role="alert" className="rounded-ap border border-red-200 bg-red-50 px-3 py-2 text-sm text-danger">{error}</p>
