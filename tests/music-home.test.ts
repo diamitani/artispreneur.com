@@ -12,7 +12,7 @@ test("music home quick starts resolve to real skill pages", () => {
 });
 test("music home keeps current pricing and catalog, rather than stale guide offers", () => {
   assert.equal(getSkills().length, 48);
-  assert.equal(ALL_ACCESS_PRICE_CENTS, 2000);
+  assert.equal(ALL_ACCESS_PRICE_CENTS, 999);
   assert.equal(PRO_PRICE_CENTS, 20000);
   assert.equal(LABEL_PRICE_CENTS, 2500);
   assert.ok(page.includes("planned, not available to buy"));

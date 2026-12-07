@@ -198,13 +198,13 @@ export async function sendWeekCheckInEmail(to: string, name?: string) {
         <p style="font-size:14px;color:#d4d4d4;margin:0;">✅ Music catalogue organized with split sheets</p>
       </div>
       <p style="font-size:16px;color:#a3a3a3;line-height:1.7;margin:0 0 24px;">
-        Want to unlock everything? All-Access gives you unlimited skill runs, CSV exports, and 5× AI budget for <strong style="color:#fff;">$20/month</strong>.
+        Want to unlock everything? All-Access gives you unlimited skill runs, CSV exports, and 5× AI budget for <strong style="color:#fff;">$9.99/month</strong>.
       </p>
       <a href="https://artispreneur.com/pricing" style="display:inline-block;padding:12px 28px;background:linear-gradient(135deg,#8b5cf6,#6366f1);color:#fff;font-size:15px;font-weight:600;text-decoration:none;border-radius:8px;">
         View Plans →
       </a>
     `),
-    text: `${greeting}, it's been a week on Artispreneur! Check out what other artists have accomplished and consider upgrading to All-Access ($20/month). https://artispreneur.com/pricing`,
+    text: `${greeting}, it's been a week on Artispreneur! Check out what other artists have accomplished and consider upgrading to All-Access ($9.99/month). https://artispreneur.com/pricing`,
   });
 }
 

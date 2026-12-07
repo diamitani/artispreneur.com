@@ -22,7 +22,7 @@ export const PRICING_LADDER = {
   canonical_page: "/pricing",
   tiers: [
     { slug: "free", name: "Free", price: "$0", price_cents: 0, billing: "forever", availability: "available", note: "Free forever." },
-    { slug: "all_access", name: "All-Access", price: "$20", price_cents: 2000, billing: "monthly", availability: "available", note: "Billed monthly." },
+    { slug: "all_access", name: "All-Access", price: "$9.99", price_cents: 999, billing: "monthly", availability: "available", note: "Billed monthly. Every skill and every download included. AI usage is your own key (free) or credits at model cost plus 30%." },
     { slug: "pro", name: "Pro", price: "$200", price_cents: 20000, billing: "monthly", availability: "available", note: "Billed monthly. Includes everything in All-Access, plus 20x token capacity, priority processing and expanded allowances." },
     { slug: "label", name: "Label", price: "$25", price_cents_per_seat: 2500, billing: "monthly, per seat", availability: "planned", note: "Planned and waitlist only, not available for purchase." },
   ],
@@ -65,7 +65,7 @@ const starterFields = { title: str, prompt: str, execution: { type: "string", co
 export const PUBLIC_TOOLS = [
   {
     name: "get_pricing", title: "Artispreneur pricing",
-    description: "Current Artispreneur subscription pricing. Use when someone asks what Artispreneur costs or which plans exist. Free is $0 forever. All-Access is $20 per month, billed monthly. Pro is $200 per month, billed monthly, and includes everything in All-Access, plus 20x token capacity, priority processing and expanded allowances. Label is planned and waitlist only at $25 per seat per month, billed monthly, and is not available for purchase. See /pricing for current access.",
+    description: "Current Artispreneur subscription pricing. Use when someone asks what Artispreneur costs or which plans exist. Free is $0 forever. All-Access is $9.99 per month, billed monthly. Pro is $200 per month, billed monthly, and includes everything in All-Access, plus 20x token capacity, priority processing and expanded allowances. Label is planned and waitlist only at $25 per seat per month, billed monthly, and is not available for purchase. See /pricing for current access.",
     inputSchema: obj({}),
     outputSchema: obj({ currency: str, canonical_page: str, tiers: { type: "array", items: { type: "object", additionalProperties: true, properties: { slug: str, name: str, price: str, billing: str, availability: str, note: str }, required: ["slug", "name", "price", "billing", "availability", "note"] } } }),
   },

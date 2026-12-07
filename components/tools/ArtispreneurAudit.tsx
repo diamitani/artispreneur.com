@@ -276,7 +276,7 @@ export function ArtispreneurAudit() {
                 href="/pricing"
                 className="whitespace-nowrap rounded-ap bg-brand px-6 py-3 font-semibold text-white shadow-ap hover:bg-brand-deep transition"
               >
-                Upgrade to All-Access ($20/month)
+                Upgrade to All-Access ($9.99/month)
               </Link>
             </div>
           </div>

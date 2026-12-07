@@ -12,8 +12,8 @@
  * Invariants (pinned by tests/ws4b-points-referral.test.ts, updated for
  * the monthly ladder by the coordinator when WS4 lands):
  * - Discount never exceeds 50 percent of the canonical monthly price:
- *   on All-Access that is a max discount of 1000 cents on 2000, so the
- *   checkout floor is ALL_ACCESS_MINIMUM_CHECKOUT_CENTS = 1000.
+ *   on All-Access that is a max discount of 499 cents on 999, so the
+ *   checkout floor is ALL_ACCESS_MINIMUM_CHECKOUT_CENTS = 500.
  *   The same 50 percent rule applies to every monthly tier; see
  *   POINTS_MONTHLY_FLOORS_CENTS for the draft floors.
  * - Balance is always computed from ledger entries, never stored as a
@@ -40,19 +40,19 @@ import type { IntakeAnswers } from "./intake";
 /** 1 point = 1 cent of All-Access discount. */
 export const POINTS_PER_CENT = 1;
 
-/** Largest points discount allowed on All-Access: 50 percent of the monthly price, rounded down so the floor holds (1000 on 2000 once WS4 lands). */
+/** Largest points discount allowed on All-Access: 50 percent of the monthly price, rounded down so the floor holds (499 on 999). */
 export const MAX_POINTS_DISCOUNT_CENTS = Math.floor(ALL_ACCESS_PRICE_CENTS / 2);
 
 /**
  * Draft monthly floors for points redemption, 50 percent off each
- * monthly payment: All-Access $10, Pro $100, Label $12.50 per seat.
+ * monthly payment: All-Access $5, Pro $100, Label $12.50 per seat.
  * These are WS1 draft values from the 2026-10-28 ladder decision, not
  * Stripe prices; WS4 owns the canonical prices in lib/products.ts and
  * the coordinator should confirm these floors still equal half of the
  * canonical monthly price for each tier when it lands.
  */
 export const POINTS_MONTHLY_FLOORS_CENTS = {
-  "all-access": 1000,
+  "all-access": 500,
   pro: 10000,
   label: 1250,
 } as const;

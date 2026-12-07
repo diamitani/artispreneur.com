@@ -23,7 +23,7 @@ import { Eyebrow } from "@/components/ui/primitives";
 export const metadata: Metadata = {
   title: "What is your catalog worth? The Worth Dashboard",
   description:
-    "See the real value of your songs in one dashboard so you can price deals, advances and sync offers without guessing. All-Access is $20 per month.",
+    "See the real value of your songs in one dashboard so you can price deals, advances and sync offers without guessing. All-Access is $9.99 per month.",
   alternates: { canonical: "/worth" },
 };
 
@@ -78,7 +78,7 @@ const FAQ = [
   },
   {
     q: "What does it cost?",
-    a: "The Worth Dashboard is part of All-Access at $20 per month, billed monthly. Connect your catalog free to start; the subscription is what keeps the full worth view live and updating.",
+    a: "The Worth Dashboard is part of All-Access at $9.99 per month, billed monthly. Connect your catalog free to start; the subscription is what keeps the full worth view live and updating.",
   },
 ];
 
@@ -271,7 +271,7 @@ export default function WorthPage() {
         <div className="rounded-ap border border-line bg-elevated p-8">
           <h2 className="font-display text-3xl font-bold text-ink">Pricing</h2>
           <p className="mt-3 max-w-2xl leading-relaxed text-ink-soft">
-            All-Access is $20 per month, billed monthly. The Worth Dashboard is
+            All-Access is $9.99 per month, billed monthly. The Worth Dashboard is
             included, alongside the full audit, the contract sender, the EPK
             builder and the rest of the platform. Your numbers stay private to
             your account: the dashboard is a view for you, not a listing for

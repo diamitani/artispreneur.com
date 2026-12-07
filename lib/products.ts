@@ -87,7 +87,7 @@ export function formatPriceCents(amountCents: number): string {
 /* supersedes every prior All-Access price, none of which may ever    */
 /* be charged again):                                                 */
 /*   Free $0 forever.                                                  */
-/*   All-Access $20/mo, billed monthly.                                */
+/*   All-Access $9.99/mo, billed monthly.                                */
 /*   Pro (NEW) $200/mo, billed monthly.                                */
 /*   Label $25/seat/mo, billed monthly — PLANNED / waitlist only,      */
 /*   NOT purchasable. Its price point is for a future roster           */
@@ -105,12 +105,15 @@ import { AI_PLANS } from "./ai/plans";
 
 export const ALL_ACCESS_SLUG = "all-access";
 /**
- * $20 per month for artists, billed monthly, cancel anytime.
+ * $9.99 per month for artists, billed monthly, cancel anytime.
+ * Patrick, 2026-12-07: this is the platform upkeep. It includes every skill
+ * and every download while subscribed; AI usage is bring-your-own-key (free)
+ * or Artispreneur credits billed at model cost plus 30%.
  * Canonical price set by Patrick's 2026-10-28 ladder tap. This
  * supersedes every prior All-Access price: All-Access has exactly one
  * canonical price and it is monthly. There is no annual price.
  */
-export const ALL_ACCESS_PRICE_CENTS = 2000;
+export const ALL_ACCESS_PRICE_CENTS = 999;
 /** Alias for the canonical monthly price, for cadence aware callers. Same value as ALL_ACCESS_PRICE_CENTS. */
 export const ALL_ACCESS_MONTHLY_PRICE_CENTS = ALL_ACCESS_PRICE_CENTS;
 
@@ -149,7 +152,7 @@ const ALL_ACCESS: Product = {
   group: "Subscriptions",
   department: "Subscriptions",
   blurb:
-    "Full Agent Access: $20/month, billed monthly, cancel anytime. All 7 team agents, 5× token capacity, directory CSV export, and the full Academy. Every Artist Shop skill is free for signed-in members. Free includes 20 assistant messages/day on free models. Bring your own free AI key for unlimited.",
+    "All-Access: $9.99/month, billed monthly, cancel anytime. Every skill and every download included, all 7 team agents, directory CSV export and the full Academy. AI usage is your own key (free) or credits at model cost plus 30%. Free includes 20 assistant messages/day on free models.",
   billingModel: "subscription",
   amountCents: ALL_ACCESS_PRICE_CENTS,
   currency: "usd",
@@ -429,10 +432,10 @@ export function getPurchasableBillingCadencePrices(product: Product): BillingCad
  * Floor for any discounted All-Access checkout, in cents.
  * WS4b (points discount and referral) applies discounts on top of the
  * canonical monthly price and must never resolve below this floor:
- * half of the $20/mo price is $10.00 (1000 cents). The old floor (half
+ * half of the $9.99/mo price is $5.00 (500 cents). The old floor (half
  * of the retired annual price) must never be used again.
  */
-export const ALL_ACCESS_MINIMUM_CHECKOUT_CENTS = 1000;
+export const ALL_ACCESS_MINIMUM_CHECKOUT_CENTS = 500;
 
 /** The single resolved price a checkout session must charge for a product. */
 export interface CheckoutPriceResolution {

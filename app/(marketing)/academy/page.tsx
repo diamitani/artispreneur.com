@@ -244,7 +244,7 @@ export default function AcademyIndex() {
           Academy is included in All-Access
         </h2>
         <p className="mt-3 max-w-3xl leading-relaxed text-ink-soft">
-          All-Access is $20 per month, billed monthly, and the full Academy
+          All-Access is $9.99 per month, billed monthly, and the full Academy
           catalog of {courses.length} courses is included. Preview the first
           lesson of any course free before you decide. See the full{" "}
           <Link href="/pricing" className="font-semibold text-brand hover:underline">

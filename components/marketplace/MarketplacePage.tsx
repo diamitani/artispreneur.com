@@ -241,6 +241,7 @@ function BookingDialog({ service, onClose }: { service: ArtistServiceItem; onClo
 function Downloads({ highlight, purchased }: { highlight: string | null; purchased: string | null }) {
   const [catalog, setCatalog] = useState<DownloadCard[]>([]);
   const [owned, setOwned] = useState<string[]>([]);
+  const [member, setMember] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState(purchased ? "Payment received. Your download unlocks as soon as Stripe confirms (usually seconds), and a copy of the link is on its way to your email." : "");
   const [showAllSkills, setShowAllSkills] = useState(false);
@@ -250,10 +251,11 @@ function Downloads({ highlight, purchased }: { highlight: string | null; purchas
       const d = await r.json();
       setCatalog(d.catalog ?? []);
       setOwned(d.owned ?? []);
+      setMember(Boolean(d.member));
     }).catch(() => setMessage("Could not load downloads."));
   }, []);
 
-  const has = (sku: string) => owned.includes(sku) || owned.includes("bundle:complete-library");
+  const has = (sku: string) => member || owned.includes(sku) || owned.includes("bundle:complete-library");
 
   async function buy(sku: string) {
     setBusy(sku);
@@ -295,7 +297,7 @@ function Downloads({ highlight, purchased }: { highlight: string | null; purchas
       <div className="rounded-ap border border-line bg-muted p-4 text-sm text-ink-soft">
         Every download is a zip with an <strong className="text-ink">INSTALL.md</strong> for Claude, Claude Cowork, ChatGPT, Cursor,
         Codex and Grok, plus an MCP config to connect our live tools. Free account required, so you can download again any time.
-        Licensed for your own music business; no resale. All-Access members download single skills free.
+        Licensed for your own music business; no resale. All-Access members ($9.99/month) download every skill and agent free; the complete library is also $19.99 once, yours to keep.
       </div>
       {message && <p role="status" className="rounded-ap border border-gold/60 bg-gold-soft/50 p-3 text-sm text-ink">{message}</p>}
 

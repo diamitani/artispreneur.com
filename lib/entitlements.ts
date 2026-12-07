@@ -3,7 +3,7 @@
  *
  * Tier model (Phase 2, pricing ladder, Patrick 2026-10-28; supersedes all prior pricing):
  *   free       $0            : previews, directory, Academy previews
- *   all_access $20/month  : unlimited service runs, CSV export, 5x token budget (billed monthly)
+ *   all_access $9.99/month  : unlimited service runs, CSV export, 5x token budget (billed monthly)
  *   pro        $200/month : everything in All-Access, plus higher limits
  *                              (20x token budget, up from 5x on All-Access),
  *                              priority processing and expanded allowances

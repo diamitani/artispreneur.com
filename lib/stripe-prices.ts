@@ -2,7 +2,7 @@
  * Resolve Stripe prices by lookup key (server-only). Prices are created once
  * by `npm run stripe:sync` (scripts/stripe/sync-products.ts).
  *
- * LADDER SAFETY POLICY (Patrick's 2026-10-28 ladder: All-Access $20/mo,
+ * LADDER SAFETY POLICY (Patrick's 2026-10-28 ladder: All-Access $9.99/mo,
  * Pro $200/mo, Label $25/seat/mo planned):
  * - Ladder subscription tiers are SYNCED-PRICE-ONLY. The checkout route
  *   resolves them by env Stripe price ID or by the lookup key below, and
@@ -33,6 +33,21 @@ export async function priceIdForLookupKey(stripe: Stripe, lookupKey: string): Pr
     return id;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Display == checkout. True only when the Stripe price really is the amount we
+ * show (unit_amount equals the canonical cents). A price we cannot read counts
+ * as a mismatch, so a stale or unreadable price can never be charged under a
+ * different advertised amount.
+ */
+export async function priceMatchesAmount(stripe: Stripe, priceId: string, amountCents: number): Promise<boolean> {
+  try {
+    const price = await stripe.prices.retrieve(priceId);
+    return price.active && price.unit_amount === amountCents;
+  } catch {
+    return false;
   }
 }
 

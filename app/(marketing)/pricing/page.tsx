@@ -15,6 +15,7 @@ import {
   getMarketplaceSkillProducts,
 } from "@/lib/products";
 import { getCourses } from "@/lib/content";
+import { LIBRARY_CENTS } from "@/lib/downloads/catalog";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
 import { pageMetadata } from "@/lib/seo/site";
@@ -22,14 +23,15 @@ import { pageMetadata } from "@/lib/seo/site";
 export const metadata = pageMetadata({
   title: "Pricing · Free, All-Access & Enterprise Label",
   description:
-    "Simple pricing: start free, go All-Access at $20/month or Pro at $200/month (cancel anytime), or run your roster on Label & Enterprise at $25/mo per artist seat (planned).",
+    "Simple pricing: start free, go All-Access at $9.99/month or Pro at $200/month (cancel anytime), or run your roster on Label & Enterprise at $25/mo per artist seat (planned).",
   path: "/pricing",
 });
 
 function allAccessIncludes(courseCount: number) {
   return [
     "All 7 team agents: Home Base, Business, Press, Release, Booking, Outreach and Content",
-    "Every Artist Shop playbook free for members, plus 5x token capacity",
+    "Every skill and every download included while you are a member",
+    "AI on your own key is free; or use credits at model cost plus 30%",
     `${DIRECTORY_TOTAL_LABEL}-contact industry directory with CSV export`,
     `Full Academy (${courseCount} courses), 30 contracts, PRO setup, and EPK builder`,
     "Connected apps with approval before sharing",
@@ -48,7 +50,7 @@ const LABEL_INCLUDES = [
 const COMPARE_ROWS: Array<{
   feature: string;
   free: string | boolean;
-  // NOTE: the "pro" field is the All-Access ($20) column — a legacy name.
+  // NOTE: the "pro" field is the All-Access ($9.99) column — a legacy name.
   // "proTier" is the real Pro ($200) column. Do not rename "pro" without
   // updating the header + render below in the same edit.
   pro: string | boolean;
@@ -72,11 +74,11 @@ const FAQS = [
   },
   {
     q: "What are token costs?",
-    a: "AI usage is tracked against your plan or a provider account you choose to connect. Costs depend on the provider, model and usage. Review the displayed limits before running a task.",
+    a: "Bring your own AI key and model usage is free to us: you pay your provider directly. Or use Artispreneur credits, billed at the model's real cost plus 30%. You see the balance before every run."
   },
   {
     q: "Can I get a refund?",
-    a: "Artist Shop playbooks are free for members. The one-time directory download is refundable within 7 days of purchase before export. Subscriptions can be canceled anytime.",
+    a: "Every skill and download is included with All-Access. The one-time directory download is refundable within 7 days of purchase before export. Subscriptions can be canceled anytime.",
   },
   {
     q: "How does Label & Enterprise per-artist billing work?",
@@ -84,7 +86,7 @@ const FAQS = [
   },
   {
     q: "Can I cancel All-Access anytime?",
-    a: "Yes. All-Access is $20 a month with no contract. Cancel from settings and your saved Vault work stays safe in your workspace.",
+    a: "Yes. All-Access is $9.99 a month with no contract. Cancel from settings and your saved Vault work stays safe in your workspace.",
   },
   {
     q: "Can I buy just the directory export?",
@@ -97,6 +99,7 @@ export default function PricingPage() {
   const oneTimeProducts = getMarketplaceSkillProducts();
   const allAccessIncludesList = allAccessIncludes(courseCount);
   const allAccessPrice = formatPrice(ALL_ACCESS_PRICE_CENTS);
+  const libraryPrice = formatPrice(LIBRARY_CENTS);
   const proPrice = formatPrice(PRO_PRICE_CENTS);
   const labelPrice = formatPrice(LABEL_PRICE_CENTS);
   const directoryPrice = formatPrice(DIRECTORY_DOWNLOAD_PRICE_CENTS);
@@ -300,6 +303,32 @@ export default function PricingPage() {
                   All-Access
                 </Link>
               </p>
+            </div>
+          </article>
+        </section>
+
+        {/* Lifetime library */}
+        <section className="mt-6">
+          <article className="flex flex-col gap-6 rounded-[22px] border border-line bg-muted/35 p-7 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand">
+                One-time · Yours to keep
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-bold text-ink">
+                Complete library ({libraryPrice} once)
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                Every agent and skill as a download for Claude, ChatGPT, Cursor, Codex and Grok. Use them anywhere, forever. Running them inside Artispreneur is what All-Access ({allAccessPrice}/month) covers.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-col items-stretch gap-2 sm:items-end">
+              <Link
+                href="/marketplace?tab=downloads&buy=bundle:complete-library"
+                className="rounded-full bg-ink px-6 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-brand"
+              >
+                Get the library · {libraryPrice}
+              </Link>
+              <p className="text-xs text-ink-faint sm:text-right">Included free while you are an All-Access member</p>
             </div>
           </article>
         </section>

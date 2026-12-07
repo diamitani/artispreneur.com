@@ -3,7 +3,8 @@
  *
  * 1 credit = $0.01 to the artist. A run is charged its real Vercel AI Gateway
  * cost (list price, no gateway markup) times MARGIN, rounded up. Patrick's
- * approved pricing (2026-11-18): 30% model-cost gross margin, before fees/taxes.
+ * pricing (2026-12-07, supersedes the 2026-11-18 30% gross margin): model
+ * cost plus a 30% markup. Artists can skip credits entirely with their own key.
  *
  * Buckets (see supabase/migrations/028_credit_wallet.sql): plan credits come
  * with a subscription and top up monthly; free credits are a one-time starter
@@ -12,7 +13,7 @@
 import type { Tier } from "@/lib/tiers";
 
 export const CREDIT_USD = 0.01;
-export const MARGIN = 1 / 0.70;
+export const MARGIN = 1.3;
 
 /** Credits to charge for a real gateway cost in USD. Never less than 1 for a paid call. */
 export function creditsForCost(costUsd: number): number {
@@ -43,7 +44,7 @@ export const STARTER_CREDITS = 100;
  */
 export const PLAN_MONTHLY_CREDITS: Record<Tier, number> = {
   free: 0,
-  all_access: 1000,
+  all_access: 0,
   pro: 4000,
   label: 3000,
 };
@@ -52,7 +53,7 @@ export const PLAN_MONTHLY_CREDITS: Record<Tier, number> = {
 export const RUN_RESERVE_MIN = 3;
 export const RUN_RESERVE_MAX = 40;
 
-/** Default global cap on free-credit spend per UTC day (3,000 credits = $21 of model cost at 30% gross margin). */
+/** Default global cap on free-credit spend per UTC day (3,000 credits = $23 of model cost at a 30% markup). */
 export const DEFAULT_FREE_POOL_DAILY_CREDITS = 3000;
 
 export function freePoolDailyCredits(env: Record<string, string | undefined> = process.env): number {
