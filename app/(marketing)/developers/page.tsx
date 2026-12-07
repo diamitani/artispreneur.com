@@ -31,6 +31,7 @@ export default function DevelopersPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 sm:py-20">
       <SectionHeading
+        as="h1"
         eyebrow="Developers & AI platforms"
         title="Use Artispreneur inside any AI agent."
         sub={`Start with the one MCP endpoint at ${SITE}/mcp: public tools need no Artispreneur account or sign-in, and signing in on the same endpoint unlocks the artist's own catalog, contacts and work. It works in Claude, ChatGPT, Grok, Cursor and any harness that speaks MCP.`}
@@ -77,8 +78,8 @@ export default function DevelopersPage() {
       <section aria-labelledby="security" className="mt-12">
         <h2 id="security" className="font-display text-2xl font-bold text-ink">What connected apps can and can&apos;t do</h2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-ink-soft">
-          <li>One MCP endpoint at <code>{`${SITE}/mcp`}</code> serves both: public tools are read-only and need no account, and signing in on the same endpoint unlocks the artist&apos;s own account tools.</li>
-          <li>Account tools can read the signed-in artist&apos;s plan, directory, contacts, catalog and saved work, and add CRM contacts when asked. The separate OAuth endpoint at <code>{`${SITE}/mcp/account`}</code> is kept for connectors that connect with OAuth.</li>
+          <li>One MCP endpoint at <code className="break-all">{`${SITE}/mcp`}</code> serves both: public tools are read-only and need no account, and signing in on the same endpoint unlocks the artist&apos;s own account tools.</li>
+          <li>Account tools can read the signed-in artist&apos;s plan, directory, contacts, catalog and saved work, and add CRM contacts when asked. The separate OAuth endpoint at <code className="break-all">{`${SITE}/mcp/account`}</code> is kept for connectors that connect with OAuth.</li>
           <li>They can&apos;t spend AI credits, charge cards, send email or publish anything.</li>
           <li>Account tokens are standard OAuth 2.1 access tokens (PKCE). Artists approve each app on a consent screen.</li>
         </ul>

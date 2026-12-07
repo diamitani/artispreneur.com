@@ -155,11 +155,11 @@ test("failed requests don't count", async () => {
 
 test("usage endpoint: '17 of 20 left' and paid plans have no count", async () => {
   for (let i = 0; i < 3; i++) await send();
-  const u = await (await usageGET()).json();
+  const u = await (await usageGET(new Request("http://localhost/api/chat/usage"))).json();
   assert.deepEqual([u.limited, u.limit, u.used, u.remaining], [true, 20, 3, 17]);
   assert.equal(usageLine(u), "17 of 20 messages left today");
   db = makeDb("all_access");
-  const paid = await (await usageGET()).json();
+  const paid = await (await usageGET(new Request("http://localhost/api/chat/usage"))).json();
   assert.equal(paid.limited, false);
 });
 
@@ -180,3 +180,4 @@ test("reset time reads in the artist's own timezone", () => {
   assert.equal(messageLimitFor("label"), null);
   assert.deepEqual(usageFrom(20, 25, now).remaining, 0);
 });
+

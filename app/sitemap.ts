@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getCourses, getServiceSlugs } from "@/lib/content";
 import { getArticleSlugs, getAllTagSlugs } from "@/lib/articles";
-import { EPK_SLUGS } from "@/lib/epk/public-epks";
+import { MARKETING_SLUG_MAP } from "@/lib/products";
+import { getSkill, getSkills } from "@/lib/skills/catalog";
 import { listPublicArtists } from "@/lib/artist-listings";
 import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 import {
@@ -18,8 +19,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes = [
     "",
-    "/academy",
+    "/product",
     "/agents",
+    "/developers",
+    "/solutions",
+    "/enterprise",
+    "/epks",
+    "/resources",
+    "/about",
+    "/careers",
+    "/investors",
+    "/support",
+    "/free-ai-key",
+    "/royalty-calculator",
+    "/academy",
     "/catalog",
     "/label-os",
     "/marketplace",
@@ -27,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/directory/resources",
     "/playbuild",
     "/services",
-    "/contracts",
+    "/split-sheets",
     "/prompts",
     "/free",
     "/start",
@@ -47,13 +60,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/legal/terms",
     "/legal/privacy",
     "/legal/refunds",
-    "/terms",
-    "/privacy",
   ].map((path) => ({
     url: `${base}${path}`,
     lastModified: now,
     changeFrequency: "weekly" as const,
     priority: path === "" ? 1 : 0.7,
+  }));
+
+  // Start / Run / Grow step pages (app/(marketing)/journey/[stage]).
+  const journey = ["start", "run", "grow"].map((stage) => ({
+    url: `${base}/journey/${stage}`,
+    lastModified: now,
+    changeFrequency: "weekly" as const,
+    priority: 0.7,
   }));
 
   const courses = getCourses().map((c) => ({
@@ -75,18 +94,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  const services = getServiceSlugs().map((slug) => ({
+  // One entry per playbook page: legacy marketing slugs that 308 to a skill
+  // page (epk-builder → create-an-epk) are listed at their canonical address.
+  const canonicalService = (slug: string) => {
+    const mapped = MARKETING_SLUG_MAP[slug];
+    return mapped && getSkill(mapped) ? mapped : slug;
+  };
+  const serviceSlugs = Array.from(
+    new Set([...getSkills().map((s) => s.slug), ...getServiceSlugs().map(canonicalService)]),
+  );
+  const services = serviceSlugs.map((slug) => ({
     url: `${base}/services/${slug}`,
     lastModified: now,
     changeFrequency: "monthly" as const,
     priority: 0.5,
-  }));
-
-  const epks = EPK_SLUGS.map((slug) => ({
-    url: `${base}/epk/${slug}`,
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.6,
   }));
 
   const artists = (ARTIST_DIRECTORY_LISTED ? await listPublicArtists() : []).map((artist) => ({
@@ -121,5 +142,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: e.priority,
     }));
 
-  return [...staticRoutes, ...directoryHome, ...courses, ...articles, ...services, ...epks, ...artists, ...ws8];
+  return [...staticRoutes, ...journey, ...directoryHome, ...courses, ...articles, ...services, ...artists, ...ws8];
 }

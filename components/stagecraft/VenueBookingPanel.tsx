@@ -112,7 +112,7 @@ export default function VenueBookingPanel({
           Sign in to ask for a date. It is free and takes a minute.
           <div className="mt-3 flex flex-wrap gap-2">
             <ButtonLink href={`/login?next=${encodeURIComponent(`/venues/${venueSlug}`)}`} size="sm">Sign in to request a date</ButtonLink>
-            <ButtonLink href="/signup" variant="secondary" size="sm">Create a free account</ButtonLink>
+            <ButtonLink href={`/signup?next=${encodeURIComponent(`/venues/${venueSlug}`)}`} variant="secondary" size="sm">Create a free account</ButtonLink>
           </div>
         </div>
       ) : (

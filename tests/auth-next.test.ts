@@ -134,11 +134,14 @@ test("every post-auth redirect uses the shared safeNext guard", () => {
   }
 });
 
-test("homepage Start free CTAs go to /intake and the hero Get Started goes to /signup", () => {
+test("homepage Start free CTAs and the hero Get Started all go to /intake", () => {
+  // /intake now creates the account in-flow (four basics, then email +
+  // password), so the hero and the header share one starting point.
   const home = readFileSync("app/(marketing)/page.tsx", "utf8");
   assert.doesNotMatch(home, /href[=:]\s*"\/quiz"/);
   assert.ok((home.match(/href[=:]\s*"\/intake"/g) ?? []).length >= 2);
-  assert.match(home, /href="\/signup"[\s\S]{0,400}Get Started/);
+  assert.match(home, /href="\/intake"[\s\S]{0,400}Get Started/);
+  assert.doesNotMatch(home, /href="\/signup"/);
 });
 
 test("login <-> signup switch links carry a safe next", () => {
