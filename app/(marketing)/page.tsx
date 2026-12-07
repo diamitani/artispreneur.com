@@ -16,6 +16,8 @@ import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS, PRO_PRICE_CENTS } from "@/li
 import { formatPrice } from "@/components/billing/format";
 import { DIRECTORY_CATEGORY_CARDS, DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import { getSkills } from "@/lib/skills/catalog";
+import { getFirstSessionJobs } from "@/lib/skills/first-session";
+import { FirstMoveLink } from "@/components/first-session/FirstMoveLink";
 import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
 import { getCourses } from "@/lib/content";
 import { JOURNEY } from "@/lib/journey";
@@ -53,6 +55,7 @@ export default function MarketingHome() {
   const allAccess = formatPrice(ALL_ACCESS_PRICE_CENTS);
   const pro = formatPrice(PRO_PRICE_CENTS);
   const label = formatPrice(LABEL_PRICE_CENTS);
+  const firstJobs = getFirstSessionJobs();
 
   const shopSkills: ShopSkill[] = [...getFlagshipSkills(), ...getLabSkills()].map((s) => ({
     slug: s.slug,
@@ -65,58 +68,6 @@ export default function MarketingHome() {
     minutes: s.minutes,
     deliverableCount: s.deliverables.length,
   }));
-
-  const benefits: Array<{
-    name: string;
-    pitch: string;
-    includes: string[];
-    href: string;
-    cta: string;
-    icon: SkillIcon;
-    category: string;
-    price: string;
-  }> = [
-    {
-      name: "Start your label",
-      pitch: "Set your label up right — entity, splits and a roster plan from day one.",
-      includes: ["Label setup playbook", "Split sheets for every release", "Roster seats planned — join the list"],
-      href: "/label",
-      cta: "Start your label",
-      icon: "vinyl",
-      category: "business",
-      price: "Planned",
-    },
-    {
-      name: "Manage publishing",
-      pitch: "Get organized for PRO registration and understand the steps for your songs.",
-      includes: ["PRO registration guidance", "Track registration checklist", "Review your splits and metadata"],
-      href: "/services/register-with-pro",
-      cta: "Manage publishing",
-      icon: getSkill("register-with-pro")!.icon,
-      category: getSkill("register-with-pro")!.category,
-      price: getSkill("register-with-pro")!.price,
-    },
-    {
-      name: "Outreach",
-      pitch: "Playlists, venues and press — pitched per contact, tracked in one place.",
-      includes: ["Real curators from the live directory", "Pitches written per curator", "Follow-ups and submissions tracked"],
-      href: "/services/add-music-to-collaborative-playlist",
-      cta: "Grow your audience",
-      icon: getSkill("add-music-to-collaborative-playlist")!.icon,
-      category: getSkill("add-music-to-collaborative-playlist")!.category,
-      price: getSkill("add-music-to-collaborative-playlist")!.price,
-    },
-    {
-      name: "EPK",
-      pitch: "A press kit built for the person reading it, saved to your Vault.",
-      includes: ["An EPK built for the person reading it", "Brand logo and guidelines", "Bios in every length"],
-      href: "/services/create-an-epk",
-      cta: "Build your EPK",
-      icon: getSkill("create-an-epk")!.icon,
-      category: getSkill("create-an-epk")!.category,
-      price: getSkill("create-an-epk")!.price,
-    },
-  ];
 
   const features = [
     { icon: IdentificationCard, name: "CRM", body: "Every fan, curator, venue and collaborator in one address book — with the last conversation attached." },
@@ -191,6 +142,29 @@ export default function MarketingHome() {
             <div className="overflow-hidden rounded-2xl border border-white/20 bg-[#14110b] shadow-ap-xl ring-1 ring-black/40">
               <YouTubeFacade videoId="ffrRcZY8GoQ" title="Artispreneur: Art Means Business." />
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="first-move-heading" className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Start with a real goal</p>
+              <h2 id="first-move-heading" className="mt-3 font-display text-3xl text-ink sm:text-4xl">What do you want to get done?</h2>
+              <p className="mt-3 text-base leading-relaxed text-ink-soft">Choose a starting point and work with your AI team on a result you can review and save.</p>
+            </div>
+            <Link href="/first-session" className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline">Explore your first move <ArrowRight className="h-4 w-4" /></Link>
+          </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {firstJobs.map((job, index) => (
+              <FirstMoveLink key={job.id} href={job.href} job={job.id} source="home" className="group flex h-full flex-col rounded-2xl border border-line bg-muted/40 p-6 transition hover:border-brand/50 hover:bg-white hover:shadow-ap">
+                <span className="text-xs font-bold uppercase tracking-[0.16em] text-brand">0{index + 1} · About {job.minutes} min</span>
+                <h3 className="mt-4 font-display text-2xl text-ink">{job.title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-6 text-ink-soft">{job.blurb}</p>
+                <span className="mt-6 inline-flex items-center gap-2 border-t border-line pt-4 text-sm font-semibold text-brand">Get started <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+              </FirstMoveLink>
+            ))}
           </div>
         </div>
       </section>

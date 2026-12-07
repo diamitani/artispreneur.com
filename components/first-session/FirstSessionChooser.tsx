@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { FirstMoveLink } from "@/components/first-session/FirstMoveLink";
 import { ArrowRight, Buildings, Clock, Files, Newspaper, Rocket } from "@phosphor-icons/react/dist/ssr";
 import { getFirstSessionJobs, type FirstSessionJob } from "@/lib/skills/first-session";
 
@@ -44,21 +44,23 @@ export default function FirstSessionChooser({
                   <span className="inline-flex items-center gap-1.5">
                     <Files className="h-4 w-4 text-brand" aria-hidden />
                     <span>
-                      <span className="font-semibold text-ink">Library:</span> {job.artifact}
+                      <span className="font-semibold text-ink">Your result:</span> {job.artifact}
                     </span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-ink-faint">
                     <Clock className="h-4 w-4" aria-hidden />
-                    Typically ~{job.minutes} min with the team agent
+                    About {job.minutes} min with your AI team
                   </span>
                 </p>
-                <Link
+                <FirstMoveLink
                   href={job.href}
+                  job={job.id}
+                  source="first_session"
                   className="mt-4 inline-flex items-center gap-2 rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
                 >
-                  Start on {job.deskLabel}
+                  Get started
                   <ArrowRight className="h-4 w-4" aria-hidden />
-                </Link>
+                </FirstMoveLink>
               </div>
             </div>
           </article>
