@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07 - Intake answers no longer leak between accounts; Artie tip no longer covers the mobile hero
+
+**What changed**
+- Found in the new-user audit: a brand-new account on a browser used before was greeted with the previous person's intake answers, and would have saved them. Browser-saved answers are now adopted by a signed-in account only when that visitor started sign-up from the intake. Otherwise the account starts empty (or loads its own saved answers).
+- The Artie tip card on phones now sits at the bottom of the screen instead of over the top of the page, so it no longer hides the hero headline.
+
 ## 2026-12-07 - Contract review wait copy, prod tables applied
 
 **What changed**
