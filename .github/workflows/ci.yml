@@ -91,8 +91,14 @@ jobs:
   # build with stub env. Public pages only — no secrets needed. The full
   # authenticated flow (tests/e2e/authenticated-flow.spec.ts) stays skipped
   # until TEST_SUPABASE_* / STRIPE_TEST_* secrets exist.
+  #
+  # Cost control: this job reinstalls everything and rebuilds the site that the
+  # `quality` job just built (about 7 of ~15 billed minutes), so it runs only on
+  # pushes to main (after a merge), not on every PR push. PR-time coverage is
+  # lint, typecheck, `npm test` and the production build in `quality`.
   e2e:
     name: E2E smoke (Playwright)
+    if: github.event_name == 'push'
     needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 15
