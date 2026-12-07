@@ -6,6 +6,22 @@ import { SkillIconTile } from "@/components/skills/SkillIcon";
 import { JOURNEY, getJourneyStage, journeyCards } from "@/lib/journey";
 import { pageMetadata } from "@/lib/seo/site";
 
+const WORKSPACE_LINKS = {
+  start: [
+    { href: "/app/contracts", label: "Open contracts", description: "Draft, review and organize agreements." },
+    { href: "/official", label: "Business setup", description: "Explore the steps to get your business ready." },
+  ],
+  run: [
+    { href: "/app/epk", label: "Open EPK builder", description: "Build a press kit from your own facts and assets." },
+    { href: "/directory", label: "Research contacts", description: "Explore venues, curators and other industry contacts." },
+  ],
+  grow: [
+    { href: "/app/crm", label: "Manage contacts", description: "Keep your relationships and outreach organized." },
+    { href: "/app/workspace?tab=submissions", label: "Track submissions", description: "Record where you have submitted your music." },
+    { href: "/app/connections", label: "Connected apps", description: "Review available connections and their status." },
+  ],
+} as const;
+
 export function generateStaticParams() {
   return JOURNEY.map((s) => ({ stage: s.id }));
 }
@@ -54,6 +70,19 @@ export default function JourneyStagePage({ params }: { params: { stage: string }
           </li>
         ))}
       </ul>
+      <section aria-labelledby="workspace-title" className="mt-12 border-t border-line pt-8">
+        <h2 id="workspace-title" className="font-display text-2xl text-ink">Keep the work together</h2>
+        <p className="mt-2 text-sm leading-6 text-ink-soft">Use your workspace to organize the materials and activity behind this stage.</p>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {WORKSPACE_LINKS[stage.id].map((link) => (
+            <Link key={link.href} href={link.href} className="rounded-xl border border-line bg-card p-4 transition hover:border-brand/50">
+              <span className="font-semibold text-ink">{link.label} →</span>
+              <span className="mt-1 block text-sm text-ink-soft">{link.description}</span>
+            </Link>
+          ))}
+        </div>
+        {stage.id === "grow" && <p className="mt-4 text-sm leading-6 text-ink-soft">Connected actions depend on the service and your authorization. Review outbound actions before they are sent. Keep passwords and recovery codes in a trusted password manager.</p>}
+      </section>
       <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
         <Link href="/" className="text-sm font-semibold text-brand hover:underline">
           Back to home

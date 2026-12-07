@@ -20,7 +20,6 @@ import { getFirstSessionJobs } from "@/lib/skills/first-session";
 import { FirstMoveLink } from "@/components/first-session/FirstMoveLink";
 import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
 import { getCourses } from "@/lib/content";
-import { JOURNEY } from "@/lib/journey";
 import { productTabData } from "@/lib/home-products";
 import { ProductTabs } from "@/components/marketing/home/ProductTabs";
 import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
@@ -159,9 +158,10 @@ export default function MarketingHome() {
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {firstJobs.map((job, index) => (
               <FirstMoveLink key={job.id} href={job.href} job={job.id} source="home" className="group flex h-full flex-col rounded-2xl border border-line bg-muted/40 p-6 transition hover:border-brand/50 hover:bg-white hover:shadow-ap">
-                <span className="text-xs font-bold uppercase tracking-[0.16em] text-brand">0{index + 1} · About {job.minutes} min</span>
+                <span className="text-xs font-bold uppercase tracking-[0.16em] text-brand">0{index + 1} · {job.id}</span>
                 <h3 className="mt-4 font-display text-2xl text-ink">{job.title}</h3>
                 <p className="mt-2 flex-1 text-sm leading-6 text-ink-soft">{job.blurb}</p>
+                <p className="mt-4 text-xs leading-5 text-ink-soft">{job.artifact}</p>
                 <span className="mt-6 inline-flex items-center gap-2 border-t border-line pt-4 text-sm font-semibold text-brand">Get started <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
               </FirstMoveLink>
             ))}
@@ -188,41 +188,6 @@ export default function MarketingHome() {
                 </span>
               ))}
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Start / Run / Grow: three cards, each opens its own page */}
-      <section className="py-20 sm:py-24">
-        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
-          <SectionIntro
-            chip="Start. Run. Grow."
-            title="One path,"
-            accent="three steps."
-            body="Make it official, protect what you own, then reach the people who matter. Pick a step to see the playbooks behind it."
-          />
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {JOURNEY.map((st) => (
-              <Link
-                key={st.id}
-                href={`/journey/${st.id}`}
-                className="hv-reveal group flex flex-col rounded-[24px] border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] p-7 transition-transform hover:-translate-y-1 hover:shadow-ap-xl"
-              >
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">
-                  {st.step} · {st.label}
-                </p>
-                <h3 className="mt-3 font-display text-2xl text-[color:var(--hv-ink)]">{st.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[color:var(--hv-ink-soft)]">{st.summary}</p>
-                <ul className="mt-4 flex-1 list-disc space-y-0.5 pl-5 text-sm text-[color:var(--hv-ink)]">
-                  {st.points.map((pt) => (
-                    <li key={pt}>{pt}</li>
-                  ))}
-                </ul>
-                <span className="mt-6 inline-flex items-center gap-2 border-t border-[color:var(--hv-line)] pt-4 text-xs font-bold text-brand">
-                  Learn more <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </Link>
-            ))}
           </div>
         </div>
       </section>
