@@ -44,7 +44,7 @@ export default function AnalyzeContract({ contractId, initial, uploaded }: { con
           <Sparkle className="h-4 w-4" weight="fill" /> {busy ? "Reading it…" : analysis ? "Analyze again" : "Analyze with AI"}
         </Button>
       </div>
-      {busy && <p className="mt-4 text-sm text-ink-soft" role="status">Reading the whole document and checking every quote. This takes about half a minute.</p>}
+      {busy && <p className="mt-4 text-sm text-ink-soft" role="status">Reading the whole document and checking every quote. This takes about a minute.</p>}
       {error && <p role="alert" className="mt-4 rounded-ap border border-red-200 bg-red-50 px-3 py-2 text-sm text-danger">{error}</p>}
       {analysis && !busy && <div className="mt-5 border-t border-line pt-5"><AnalysisView analysis={analysis} /></div>}
     </section>
