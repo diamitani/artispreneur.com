@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-import { DM_Sans } from "next/font/google";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -17,13 +15,16 @@ import {
 import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS, PRO_PRICE_CENTS } from "@/lib/products";
 import { formatPrice } from "@/components/billing/format";
 import { DIRECTORY_CATEGORY_CARDS, DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
-import { getSkills, getSkill, type SkillIcon } from "@/lib/skills/catalog";
+import { getSkills } from "@/lib/skills/catalog";
+import { getFirstSessionJobs } from "@/lib/skills/first-session";
+import { FirstMoveLink } from "@/components/first-session/FirstMoveLink";
 import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
 import { getCourses } from "@/lib/content";
 import { JOURNEY } from "@/lib/journey";
+import { productTabData } from "@/lib/home-products";
+import { ProductTabs } from "@/components/marketing/home/ProductTabs";
 import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
-import { SkillIconTile } from "@/components/skills/SkillIcon";
 import { SectionIntro } from "@/components/marketing/home/visuals";
 import { HeroBackdrop } from "@/components/marketing/home/HeroBackdrop";
 import EpkExamples from "@/components/marketing/EpkExamples";
@@ -39,12 +40,6 @@ export const metadata = pageMetadata({
   path: "/",
 });
 
-/** DM Sans body copy for the centred white/red/gold homepage. */
-const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
-
-/* Each mark is something the product really does today (checked against the code):
-   profile links, Artie's Gmail/Drive/Calendar connections, the PRO and sync playbooks,
-   the venue directory and the ChatGPT/Claude MCP connection. No partner logos. */
 const ECOSYSTEM_MARKS = [
   { name: "Streaming profile links", icon: MusicNotes },
   { name: "PRO registration", icon: Compass },
@@ -60,6 +55,7 @@ export default function MarketingHome() {
   const allAccess = formatPrice(ALL_ACCESS_PRICE_CENTS);
   const pro = formatPrice(PRO_PRICE_CENTS);
   const label = formatPrice(LABEL_PRICE_CENTS);
+  const firstJobs = getFirstSessionJobs();
 
   const shopSkills: ShopSkill[] = [...getFlagshipSkills(), ...getLabSkills()].map((s) => ({
     slug: s.slug,
@@ -73,69 +69,17 @@ export default function MarketingHome() {
     deliverableCount: s.deliverables.length,
   }));
 
-  const benefits: Array<{
-    name: string;
-    pitch: string;
-    includes: string[];
-    href: string;
-    cta: string;
-    icon: SkillIcon;
-    category: string;
-    price: string;
-  }> = [
-    {
-      name: "Start your label",
-      pitch: "Set your label up right — entity, splits and a roster plan from day one.",
-      includes: ["Label setup playbook", "Split sheets for every release", "Roster seats planned — join the list"],
-      href: "/label",
-      cta: "Start your label",
-      icon: "vinyl",
-      category: "business",
-      price: "Planned",
-    },
-    {
-      name: "Manage publishing",
-      pitch: "Register with a PRO, claim every song, collect what you're owed.",
-      includes: ["PRO registration (ASCAP, BMI, SESAC)", "Register and claim your tracks", "Splits validated before you file"],
-      href: "/services/register-with-pro",
-      cta: "Manage publishing",
-      icon: getSkill("register-with-pro")!.icon,
-      category: getSkill("register-with-pro")!.category,
-      price: getSkill("register-with-pro")!.price,
-    },
-    {
-      name: "Outreach",
-      pitch: "Playlists, venues and press — pitched per contact, tracked in one place.",
-      includes: ["Real curators from the live directory", "Pitches written per curator", "Follow-ups and submissions tracked"],
-      href: "/services/add-music-to-collaborative-playlist",
-      cta: "Grow your audience",
-      icon: getSkill("add-music-to-collaborative-playlist")!.icon,
-      category: getSkill("add-music-to-collaborative-playlist")!.category,
-      price: getSkill("add-music-to-collaborative-playlist")!.price,
-    },
-    {
-      name: "EPK",
-      pitch: "A press kit built for the person reading it, saved to your Vault.",
-      includes: ["An EPK built for the person reading it", "Brand logo and guidelines", "Bios in every length"],
-      href: "/services/create-an-epk",
-      cta: "Build your EPK",
-      icon: getSkill("create-an-epk")!.icon,
-      category: getSkill("create-an-epk")!.category,
-      price: getSkill("create-an-epk")!.price,
-    },
-  ];
-
   const features = [
     { icon: IdentificationCard, name: "CRM", body: "Every fan, curator, venue and collaborator in one address book — with the last conversation attached." },
-    { icon: FileText, name: "Contracts", body: "Split sheets, producer agreements and booking contracts, generated and tracked to signature." },
-    { icon: Disc, name: "CMS", body: "Your songs, releases, EPK and press assets in one catalog Artie keeps current." },
-    { icon: Sparkle, name: "Capabilities", body: `${skillCount} music business playbooks plus Artie's live tools — Gmail, Drive, calendar and the directory, behind your approval.` },
+    { icon: FileText, name: "Contracts", body: "Draft and organize split sheets, producer agreements and booking contracts for review." },
+    { icon: Disc, name: "Catalog", body: "Keep your songs, credits, splits and audio together with your other business materials." },
+    { icon: Sparkle, name: "Playbooks", body: `${skillCount} music business playbooks help you turn a goal into a plan, draft or other useful result.` },
   ];
 
   const productCards = [
     { icon: Compass, name: "Platform", body: "Your workspace on the web: Vault, playbooks, approvals and your artist record — the home base.", href: "/product" },
     { icon: Radio, name: "MCP", body: "Artispreneur inside ChatGPT and Claude. Connect once and run your playbooks from the AI you already use — free.", href: "/developers" },
-    { icon: Robot, name: "Agent", body: "Artie and the specialist team do the work with you — drafting, filing and following up, never sending without your OK.", href: "/agents" },
+    { icon: Robot, name: "Agent", body: "Artie and the specialist team help you plan, draft and prepare your next move for review.", href: "/agents" },
   ];
 
   const academyCourses = getCourses().slice(0, 6);
@@ -152,7 +96,7 @@ export default function MarketingHome() {
     },
     {
       q: "Does Artie send emails or post to my accounts automatically?",
-      a: "Never without your approval. Read actions pull live context right away, while every outbound email, calendar invite, or social post pauses as an approval card until you click Approve.",
+      a: "You stay in control of external actions. Available connections and approval steps depend on the workflow; review the details before sending or publishing.",
     },
     {
       q: "Can I start for free and cancel anytime?",
@@ -161,14 +105,7 @@ export default function MarketingHome() {
   ];
 
   return (
-    <div
-      className={`hv3 -mt-[58px] overflow-x-clip pb-6 ${dmSans.variable}`}
-      style={
-        {
-          "--font-sans": "var(--font-dm-sans), 'Plus Jakarta Sans', Inter, Arial, sans-serif",
-        } as CSSProperties
-      }
-    >
+    <div className="hv3 -mt-[58px] overflow-x-clip pb-6">
       {/* 1. Hero: turntable video backdrop; title + description + CTA left, the film right */}
       <section className="relative flex min-h-[100svh] items-center overflow-hidden bg-black">
         <HeroBackdrop />
@@ -177,29 +114,57 @@ export default function MarketingHome() {
           <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
             {/* Left: title, description, CTA */}
             <div className="text-center lg:text-left">
+              <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-gold">Art means business</p>
               <h1 className="font-display text-[2.5rem] font-medium leading-[1.06] tracking-[-0.02em] text-white drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)] sm:text-5xl lg:text-[3.5rem]">
-                Start, Run and Grow{" "}
-                <em className="font-display italic text-gold">Your Music Business.</em>
+                Your music deserves{" "}
+                <em className="font-display italic text-gold">a team behind it.</em>
               </h1>
 
               <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white drop-shadow-[0_1px_12px_rgba(0,0,0,0.6)] sm:text-lg lg:mx-0">
-                Art means business. That&apos;s why Artispreneur helps artists become entrepreneurs. We provide independent musicians and labels with a team of AI agents to manage their business under one workspace. Set up your E.I.N., create your press kit and submit music to brands and venues today!
+                Meet Artie, your AI music business manager. Build your press kit, organize your catalog, and plan your next release—with your work together in one place.
               </p>
 
-              <div className="mt-8 flex justify-center lg:justify-start">
+              <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
                 <Link
                   href="/signup"
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-8 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
                 >
-                  Get Started <ArrowRight className="h-4 w-4" />
+                  Get Started — free <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link href="/for-managers" className="inline-flex h-12 items-center justify-center rounded-full border border-white/60 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10">
+                  For managers &amp; labels
                 </Link>
               </div>
+              <p className="mt-4 text-sm text-white/80">Your music. Your business. Your decisions.</p>
             </div>
 
             {/* Right: the Artispreneur film */}
             <div className="overflow-hidden rounded-2xl border border-white/20 bg-[#14110b] shadow-ap-xl ring-1 ring-black/40">
               <YouTubeFacade videoId="ffrRcZY8GoQ" title="Artispreneur: Art Means Business." />
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="first-move-heading" className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Start with a real goal</p>
+              <h2 id="first-move-heading" className="mt-3 font-display text-3xl text-ink sm:text-4xl">What do you want to get done?</h2>
+              <p className="mt-3 text-base leading-relaxed text-ink-soft">Choose a starting point and work with your AI team on a result you can review and save.</p>
+            </div>
+            <Link href="/first-session" className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline">Explore your first move <ArrowRight className="h-4 w-4" /></Link>
+          </div>
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
+            {firstJobs.map((job, index) => (
+              <FirstMoveLink key={job.id} href={job.href} job={job.id} source="home" className="group flex h-full flex-col rounded-2xl border border-line bg-muted/40 p-6 transition hover:border-brand/50 hover:bg-white hover:shadow-ap">
+                <span className="text-xs font-bold uppercase tracking-[0.16em] text-brand">0{index + 1} · About {job.minutes} min</span>
+                <h3 className="mt-4 font-display text-2xl text-ink">{job.title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-6 text-ink-soft">{job.blurb}</p>
+                <span className="mt-6 inline-flex items-center gap-2 border-t border-line pt-4 text-sm font-semibold text-brand">Get started <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+              </FirstMoveLink>
+            ))}
           </div>
         </div>
       </section>
@@ -262,39 +227,16 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      {/* 4. Benefits: Start Label / Manage Publishing / Outreach / EPK */}
+      {/* 4. Products: EPK / Contracts / Catalogue / Business registration / PRO / Finance, as tabs with examples */}
       <section id="pricing" className="scroll-mt-24 py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
-            chip="Benefits"
-            title="Your business,"
-            accent="handled."
-            body="Start a label, manage your publishing, run outreach and keep a press kit that opens doors. Each one is a real deliverable Artie builds with you and saves to your Vault — free to run as a member."
+            chip="Products"
+            title="The work of your business,"
+            accent="done with you."
+            body="Press kits, contracts, your catalog, business and PRO registration, and your royalties. Each one is a real deliverable Artie builds with you and saves to your Vault."
           />
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {benefits.map((p) => (
-              <Link
-                key={p.name}
-                href={p.href}
-                className="hv-reveal group flex flex-col rounded-[24px] border border-[color:var(--hv-line)] bg-[color:var(--hv-card)] p-7 transition-transform hover:-translate-y-1 hover:shadow-ap-xl"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <SkillIconTile icon={p.icon} category={p.category} />
-                  <span className="rounded-full bg-muted px-2.5 py-1 text-sm font-bold tabular-nums text-ink">{p.price}</span>
-                </div>
-                <h3 className="mt-5 font-display text-2xl text-[color:var(--hv-ink)]">{p.name}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[color:var(--hv-ink-soft)]">{p.pitch}</p>
-                <ul className="mt-4 flex-1 list-disc space-y-0.5 pl-5 text-sm text-[color:var(--hv-ink)]">
-                  {p.includes.map((d) => (
-                    <li key={d}>{d}</li>
-                  ))}
-                </ul>
-                <span className="mt-6 inline-flex items-center gap-2 border-t border-[color:var(--hv-line)] pt-4 text-xs font-bold text-brand">
-                  {p.cta} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </Link>
-            ))}
-          </div>
+          <ProductTabs tabs={productTabData()} />
           <p className="mt-6 text-center text-sm text-[color:var(--hv-ink-soft)]">
             Free to start. All-Access ({allAccess}/mo) unlocks your whole agent team and Pro ({pro}/mo) adds 20x capacity. Label seats ({label}/mo per artist) are planned, not available to buy yet —{" "}
             <Link href="/solutions#enterprise" className="font-semibold text-brand hover:underline">

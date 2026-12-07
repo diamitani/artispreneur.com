@@ -13,12 +13,12 @@ function walk(d: string) {
     const p = join(d, n); const s = statSync(p);
     if (s.isDirectory()) walk(p);
     else if (/\.(ts|tsx)$/.test(n) && !p.includes('prod-types')) {
-      for (const m of readFileSync(p, 'utf8').matchAll(/\.from\(\s*["']([a-z][a-z0-9_]+)["']\s*\)/g)) if (!used.has(m[1])) used.set(m[1], p);
+      for (const m of Array.from(readFileSync(p, 'utf8').matchAll(/\.from\(\s*["']([a-z][a-z0-9_]+)["']\s*\)/g))) if (!used.has(m[1])) used.set(m[1], p);
     }
   }
 }
 for (const d of ['app', 'lib', 'components']) walk(d);
-const missing = [...used].filter(([t]) => !prod.has(t) && !PENDING.has(t));
+const missing = Array.from(used).filter(([t]) => !prod.has(t) && !PENDING.has(t));
 console.log(`checked ${used.size} tables used in code`);
 assert.deepEqual(missing, [], `Code reads tables missing from production: ${JSON.stringify(missing)}`);
 console.log('db-schema-gate ok');

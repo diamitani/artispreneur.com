@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05 - Homepage: products section with tabs and example EPKs
+
+**What changed**
+- The "Your business, handled" cards are replaced by a Products section with tabs: EPK, Contracts, Catalogue, Business registration, PRO registration, Royalties & finance. Each tab shows the real playbooks (name, price, what you get) and a link to the matching page. The EPK tab also shows the three real example EPKs.
+- Data lives in `lib/home-products.ts`. `tests/home-products.test.ts` fails if a playbook slug stops existing.
+
 ## 2026-12-05 - Homepage strip lists only what the product does
 
 **What changed**
