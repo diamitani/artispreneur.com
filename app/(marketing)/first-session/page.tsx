@@ -5,9 +5,8 @@ import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { pageMetadata } from "@/lib/seo/site";
 
 export const metadata: Metadata = pageMetadata({
-  title: "First Session — pick one job",
-  description:
-    "After Intake: pick EIN guide, EPK, or Release plan. Run it on the right team — the deliverable lands in Library. Workspace = teams + Library/Canvas.",
+  title: "Choose your first move",
+  description: "Start with a press kit, a release plan, or a business setup checklist with Artie.",
   path: "/first-session",
 });
 
@@ -16,19 +15,18 @@ export default function FirstSessionPage() {
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
       <SectionHeading
         as="h1"
-        eyebrow="First Session"
-        title="Pick one job. Leave with a Library artifact."
-        sub="No fake progress meters — you open the right team, run a flagship playbook with the agent, and create_document saves the deliverable to that team's Library. Path C is Workspace-first: teams + Library/Canvas in the browser."
+        eyebrow="Your first move"
+        title="What do you want to get done?"
+        sub="Choose a starting point. Artie and your team will help you turn your details into a draft or plan you can review and save."
         className="mb-8"
       />
 
       <p className="mb-8 rounded-ap border border-line bg-elevated px-4 py-3 text-sm leading-relaxed text-ink-soft">
         New here?{" "}
         <Link href="/intake" className="font-semibold text-brand hover:underline">
-          Take Intake first
+        Tell us about your music
         </Link>{" "}
-        (~5 min) so agents know your genre and goals — then come back and pick a job. Already
-        finished Intake? Choose below.
+        so your team has context, or choose a starting point below.
       </p>
 
       <FirstSessionChooser />
