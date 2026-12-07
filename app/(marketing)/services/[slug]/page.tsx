@@ -1,6 +1,6 @@
 import { LearningBridge } from "@/components/marketing/LearningBridge";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import {
   CheckCircle,
   ChatCircleText,
@@ -56,7 +56,7 @@ export default function ServiceDetailPage({
   if (skill) return <SkillPage skill={skill} lockedDownload={searchParams.locked === "download"} />;
   // Marketing pages that name the same deliverable as a skill → the skill page.
   const canonical = MARKETING_SLUG_MAP[params.slug];
-  if (canonical && getSkill(canonical)) redirect(`/services/${canonical}`);
+  if (canonical && getSkill(canonical)) permanentRedirect(`/services/${canonical}`);
   return <LegacyServicePage params={params} />;
 }
 

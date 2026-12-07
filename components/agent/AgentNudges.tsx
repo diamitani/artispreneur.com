@@ -111,11 +111,13 @@ export function AgentNudges() {
       signalsRef.current.sessionPageviews = 1;
     }
     emit("pageview", { path: pathname });
-    // Usage powers the message-count rules; 401 just means "not signed in".
-    void fetch("/api/chat/usage", { cache: "no-store" })
+    // Usage powers the message-count rules; probe=1 answers signedIn:false
+    // (not a 401) for signed-out visitors.
+    void fetch("/api/chat/usage?probe=1", { cache: "no-store" })
       .then(async (r) => {
         if (!r.ok) return;
-        const u = (await r.json()) as { limited?: boolean; used?: number; limit?: number };
+        const u = (await r.json()) as { signedIn?: boolean; limited?: boolean; used?: number; limit?: number };
+        if (u.signedIn === false) return;
         signalsRef.current.signedIn = true;
         if (u.limited) {
           signalsRef.current.freeUsed = u.used ?? 0;

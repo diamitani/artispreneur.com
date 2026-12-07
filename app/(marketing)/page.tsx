@@ -125,7 +125,7 @@ export default function MarketingHome() {
 
               <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
                 <Link
-                  href="/signup"
+                  href="/intake"
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-8 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
                 >
                   Get Started — free <ArrowRight className="h-4 w-4" />

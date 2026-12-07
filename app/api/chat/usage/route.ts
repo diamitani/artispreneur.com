@@ -14,9 +14,16 @@ export const dynamic = "force-dynamic";
  * ("16 of 20 messages left today"). { limited: false } when the plan has no
  * message count (paid plans, own AI key, credits).
  */
-export async function GET() {
+export async function GET(req: Request) {
   const user = await getRequestUser();
-  if (!user) return NextResponse.json({ error: "Sign in to see your allowance." }, { status: 401 });
+  if (!user) {
+    // ?probe=1: the site-wide nudge layer only asks "signed in?". Answer
+    // plainly so every signed-out page view doesn't log a 401 in the console.
+    if (new URL(req.url).searchParams.get("probe") === "1") {
+      return NextResponse.json({ signedIn: false }, { headers: { "Cache-Control": "no-store" } });
+    }
+    return NextResponse.json({ error: "Sign in to see your allowance." }, { status: 401 });
+  }
   const unlimited = { limited: false, byokUrl: "/app/settings/keys", guideUrl: "/free-ai-key" };
   if (!isSupabaseConfigured()) return NextResponse.json(unlimited);
   try {

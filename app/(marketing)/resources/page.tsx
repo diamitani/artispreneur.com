@@ -56,7 +56,7 @@ export default function ResourcesPage() {
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <ButtonLink href="/free-ai-key">Get a free AI key</ButtonLink>
-        <ButtonLink href="/signup" variant="secondary">Create a free account</ButtonLink>
+        <ButtonLink href="/intake" variant="secondary">Create a free account</ButtonLink>
       </div>
 
       <div className="mt-12 space-y-6">

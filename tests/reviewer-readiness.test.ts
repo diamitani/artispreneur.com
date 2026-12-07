@@ -28,3 +28,14 @@ test('intake hides sign-in CTA for signed-in users', () => {
   assert.ok(source.includes('Already have an account? Sign in'));
   assert.ok(source.includes('Skip to my workspace'));
 });
+
+test('site-wide nudges probe usage without a 401 for signed-out visitors', () => {
+  const route = readFileSync('app/api/chat/usage/route.ts', 'utf8');
+  assert.match(route, /searchParams\.get\("probe"\) === "1"/);
+  assert.match(route, /\{ signedIn: false \}/);
+  // Callers that need the real allowance still get the 401.
+  assert.match(route, /status: 401/);
+  const nudges = readFileSync('components/agent/AgentNudges.tsx', 'utf8');
+  assert.match(nudges, /\/api\/chat\/usage\?probe=1/);
+  assert.match(nudges, /u\.signedIn === false/);
+});

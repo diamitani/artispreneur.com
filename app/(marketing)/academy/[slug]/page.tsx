@@ -204,7 +204,7 @@ export default function AcademyCoursePage({
             start the interactive course
           </Link>{" "}
           or{" "}
-          <Link href="/signup" className="font-semibold text-brand hover:underline">
+          <Link href={`/signup?next=${encodeURIComponent(`/learn/${course.slug}`)}`} className="font-semibold text-brand hover:underline">
             create a free account
           </Link>{" "}
           to save progress, take the knowledge checks, and earn the certificate.

@@ -24,6 +24,7 @@ export function SectionIntro({
   align = "center",
   dark = false,
   className,
+  as: Heading = "h2",
 }: {
   chip: string;
   title: ReactNode;
@@ -32,6 +33,8 @@ export function SectionIntro({
   align?: "center" | "left";
   dark?: boolean;
   className?: string;
+  /** Heading level; use "h1" when this intro opens the page. */
+  as?: "h1" | "h2";
 }) {
   return (
     <div className={cn(align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-xl", className)}>
@@ -41,7 +44,7 @@ export function SectionIntro({
         </span>
         {chip}
       </span>
-      <h2
+      <Heading
         className={cn(
           "mt-5 font-display text-4xl leading-[1.08] sm:text-5xl lg:text-[3.5rem]",
           dark ? "text-white" : "text-[color:var(--hv-ink)]",
@@ -54,7 +57,7 @@ export function SectionIntro({
             <em className="font-display">{accent}</em>
           </>
         ) : null}
-      </h2>
+      </Heading>
       {body ? (
         <p
           className={cn(

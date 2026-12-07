@@ -16,6 +16,7 @@ export default function EpksPage() {
       <section className="py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
+            as="h1"
             chip="Example EPKs"
             title="Real artists."
             accent="Real press kits."
