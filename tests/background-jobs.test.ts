@@ -23,7 +23,7 @@ import {
 } from "../lib/agent/background";
 import { filesFromToolOutput, type JobRun } from "../lib/agent/job-contract";
 import { jobRunLimits } from "../lib/agent/limits";
-import { validateJob } from "../apps/agent-runtime/src/validate";
+import { validateJob } from "../cloudflare/src/jobs/validate";
 
 const SECRET = "k".repeat(48);
 

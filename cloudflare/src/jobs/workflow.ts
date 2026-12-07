@@ -5,12 +5,14 @@
  */
 import { AgentWorkflow, type AgentWorkflowEvent, type AgentWorkflowStep } from "agents/workflows";
 import { NonRetryableError } from "cloudflare:workflows";
-import type { JobCallbackBody, JobResult } from "@/lib/agent/job-contract";
+import type { JobCallbackBody, JobResult } from "../../../lib/agent/job-contract";
 import { AppBridgeError, callAppTool, isAllowedAppOrigin, parseAllowedOrigins, postCallback } from "./app-bridge";
 import type { JobAgent, JobPayload } from "./job-agent";
+import { jobModelConfig } from "./model-config";
 import { runToolLoop, type LoopDeps, type ToolOutcome } from "./loop";
 import { callChatCompletions, ModelHttpError } from "./model";
 import { isNativeTool, runNativeTool } from "./native-tools";
+import { jobsSecret } from "./secret";
 
 export type JobWorkflowParams = { jobId: string; userId: string };
 
@@ -44,16 +46,16 @@ export class AgentJobWorkflow extends AgentWorkflow<JobAgent, JobWorkflowParams>
 
     const base = payload.run.appBaseUrl?.replace(/\/+$/, "");
     const appOk = Boolean(base && isAllowedAppOrigin(base, parseAllowedOrigins(env.ALLOWED_APP_ORIGINS)));
-    const secret = env.AGENTS_SHARED_SECRET;
-    const modelHeaders: Record<string, string> = env.CF_AIG_TOKEN ? { "cf-aig-authorization": `Bearer ${env.CF_AIG_TOKEN}` } : {};
+    const secret = jobsSecret(env);
+    const modelCfg = jobModelConfig(env);
 
     const deps: LoopDeps = {
       // Loop step results are plain JSON (ModelReply, ToolOutcome, void); the cast only bridges generics.
       step: { do: <T,>(name: string, fn: () => Promise<T>) => step.do(name, stepConfig(name), fn as never) as Promise<T> },
       callModel: async (req) => {
-        if (!env.MODEL_API_KEY) throw new NonRetryableError("MODEL_API_KEY is not set on the agent runtime");
+        if (!modelCfg) throw new NonRetryableError("No model gateway is configured on the agents Worker");
         try {
-          return await callChatCompletions({ baseUrl: env.MODEL_BASE_URL, apiKey: env.MODEL_API_KEY, headers: modelHeaders }, req);
+          return await callChatCompletions(modelCfg, req);
         } catch (err) {
           if (err instanceof ModelHttpError && !err.retryable) throw new NonRetryableError(err.message);
           throw err;

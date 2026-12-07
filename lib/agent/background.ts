@@ -1,6 +1,6 @@
 /**
  * Background jobs from chat: when /api/chat hands a turn to the durable
- * agent runtime (apps/agent-runtime on Cloudflare) instead of running it
+ * agents runtime (cloudflare/ on Cloudflare Workers) instead of running it
  * inside the request.
  *
  * Only when ALL of these hold (anything else runs inline, exactly as before):

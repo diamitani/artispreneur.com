@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { callChatCompletions, ModelHttpError } from "../src/model";
+import { callChatCompletions, ModelHttpError } from "../../src/jobs/model";
 
 test("sends an OpenAI-compatible request and parses text, tool calls, usage and the generation id", async () => {
   let sent: { url: string; init: RequestInit } | null = null;

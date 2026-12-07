@@ -3,8 +3,8 @@
  *   POST {appBaseUrl}/api/agent-jobs/tools     run one app-side tool
  *   POST {appBaseUrl}/api/agent-jobs/callback  report the finished job
  */
-import { APP_CALLBACK_PATH, APP_TOOLS_PATH, type JobCallbackBody, type ToolBridgeRequest, type ToolBridgeResponse } from "@/lib/agent/job-contract";
-import { signRequest } from "@/lib/agent/job-signing";
+import { APP_CALLBACK_PATH, APP_TOOLS_PATH, type JobCallbackBody, type ToolBridgeRequest, type ToolBridgeResponse } from "../../../lib/agent/job-contract";
+import { signRequest } from "../../../lib/agent/job-signing";
 import { isRetryableStatus } from "./model";
 
 export class AppBridgeError extends Error {

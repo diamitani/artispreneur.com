@@ -1,6 +1,6 @@
 /**
  * The wire contract between the Next app and the Cloudflare agent runtime
- * (apps/agent-runtime). Pure types and constants: imported by both sides,
+ * (cloudflare/src/jobs). Pure types and constants: imported by both sides,
  * so neither can drift. JSON-serialisable only.
  *
  *   app → Worker   POST /jobs, GET /jobs/:id?user=, DELETE /jobs/:id?user=

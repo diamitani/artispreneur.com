@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { verifyRequest, SIGNATURE_HEADER, TIMESTAMP_HEADER } from "@/lib/agent/job-signing";
-import { AppBridgeError, callAppTool, isAllowedAppOrigin, parseAllowedOrigins, postCallback } from "../src/app-bridge";
-import { AGENT_KINDS, fallbackSystemPrompt } from "../src/souls";
-import { jobIdFor, validateJob } from "../src/validate";
+import { verifyRequest, SIGNATURE_HEADER, TIMESTAMP_HEADER } from "../../../lib/agent/job-signing";
+import { AppBridgeError, callAppTool, isAllowedAppOrigin, parseAllowedOrigins, postCallback } from "../../src/jobs/app-bridge";
+import { AGENT_KINDS, fallbackSystemPrompt } from "../../src/jobs/souls";
+import { jobIdFor, validateJob } from "../../src/jobs/validate";
 
 const SECRET = "x".repeat(40);
 const defaults = { model: "openai/gpt-4o-mini", maxSteps: 25, maxOutputTokens: 4096 };

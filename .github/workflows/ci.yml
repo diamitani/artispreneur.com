@@ -12,7 +12,7 @@ name: CI
 # Cost control (GitHub bills Actions minutes on this private repo): the site CI
 # only runs when something the site actually depends on changed. The Worker
 # folders have their own workflows. The two carve-outs are real: the site's
-# `npm test` imports apps/agent-runtime/src/validate* (tests/background-jobs.test.ts)
+# `npm test` imports cloudflare/src/jobs/validate* (tests/background-jobs.test.ts)
 # and cloudflare/src/registry.generated* (tests/cf-agents-worker.test.ts).
 # Later patterns win: "!x" excludes, a following plain pattern re-includes.
 on:
@@ -23,9 +23,9 @@ on:
       - "!paperclip-master/**"
       - "!videos/**"
       - "!apps/**"
-      - "apps/agent-runtime/src/validate*"
       - "!cloudflare/**"
       - "cloudflare/src/registry.generated*"
+      - "cloudflare/src/jobs/validate*"
       - ".github/workflows/ci.yml"
   pull_request:
     branches: [main]
@@ -34,9 +34,9 @@ on:
       - "!paperclip-master/**"
       - "!videos/**"
       - "!apps/**"
-      - "apps/agent-runtime/src/validate*"
       - "!cloudflare/**"
       - "cloudflare/src/registry.generated*"
+      - "cloudflare/src/jobs/validate*"
       - ".github/workflows/ci.yml"
 
 # A newer push to the same PR cancels the older run (saves minutes). Pushes to

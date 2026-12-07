@@ -1,26 +1,24 @@
 /**
- * Artispreneur agent runtime (Cloudflare Worker).
+ * Background-job routes on the agents Worker (ported from the former
+ * apps/agent-runtime):
  *
- *   GET    /health                       no auth
  *   POST   /jobs                         start (idempotent)          → 202 { jobId, state }
  *   GET    /jobs/:id?user=<userId>       status + result             → LongRunStatus
  *   DELETE /jobs/:id?user=<userId>       cancel                      → 204
  *   GET    /jobs?user=<userId>           recent jobs for one artist
  *
- * Every /jobs call must carry an HMAC signature from the Next app
+ * Every call must carry an HMAC signature from the Next app
  * (lib/agent/job-signing.ts, audience "worker"). Fails closed: no secret, no jobs.
  */
 import { getAgentByName } from "agents";
-import { verifyRequest, SIGNATURE_HEADER, TIMESTAMP_HEADER } from "@/lib/agent/job-signing";
-import type { LongRunStatus } from "@/lib/agent/long-run";
-import { JobAgent, type JobView } from "./job-agent";
+import { verifyRequest, SIGNATURE_HEADER, TIMESTAMP_HEADER } from "../../../lib/agent/job-signing";
+import type { LongRunStatus } from "../../../lib/agent/long-run";
+import type { Env } from "../env";
+import type { JobAgent, JobView } from "./job-agent";
 import { MAX_JOB_BODY_BYTES, jobIdFor, validateJob } from "./validate";
 import { isAllowedAppOrigin, parseAllowedOrigins } from "./app-bridge";
-
-export { JobAgent } from "./job-agent";
-export { AgentJobWorkflow } from "./workflow";
-
-const VERSION = "0.1.0";
+import { isJobsPath } from "./paths";
+import { jobsSecret } from "./secret";
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -52,19 +50,17 @@ async function agentFor(env: Env, userId: string): Promise<DurableObjectStub<Job
   return getAgentByName<Env, JobAgent>(env.JobAgent, `user:${userId}`);
 }
 
-export async function handle(request: Request, env: Env): Promise<Response> {
+/** Background jobs: the durable, tool-using side of the one agents runtime. Callers check isJobsPath first. */
+export async function handleJobs(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
-  if (url.pathname === "/health" && request.method === "GET") {
-    return json({ ok: true, service: "artispreneur-agent-runtime", version: VERSION, configured: Boolean(env.AGENTS_SHARED_SECRET && env.MODEL_API_KEY) });
-  }
-  if (url.pathname !== "/jobs" && !url.pathname.startsWith("/jobs/")) return json({ error: "not found" }, 404);
+  if (!isJobsPath(url.pathname)) return json({ error: "not found" }, 404);
 
   const declared = Number(request.headers.get("content-length") ?? "0");
   if (declared > MAX_JOB_BODY_BYTES) return json({ error: "job too large" }, 413);
   const body = request.method === "POST" ? await request.text() : "";
   if (body.length > MAX_JOB_BODY_BYTES) return json({ error: "job too large" }, 413);
 
-  const auth = await verifyRequest(env.AGENTS_SHARED_SECRET, {
+  const auth = await verifyRequest(jobsSecret(env), {
     audience: "worker",
     method: request.method,
     path: `${url.pathname}${url.search}`,
@@ -117,14 +113,3 @@ export async function handle(request: Request, env: Env): Promise<Response> {
   }
   return json({ error: "method not allowed" }, 405);
 }
-
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    try {
-      return await handle(request, env);
-    } catch (err) {
-      console.error(JSON.stringify({ event: "unhandled", error: err instanceof Error ? err.message : String(err) }));
-      return json({ error: "internal error" }, 500);
-    }
-  },
-} satisfies ExportedHandler<Env>;

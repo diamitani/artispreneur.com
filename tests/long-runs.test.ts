@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { CHAT_MAX_DURATION_SECONDS, chatRunLimits } from "../lib/agent/limits";
 import { LongRunUnavailableError, cloudflareBackend, inlineBackend, selectLongRunBackend } from "../lib/agent/long-run";
 import { SIGNATURE_HEADER, TIMESTAMP_HEADER, verifyRequest } from "../lib/agent/job-signing";
+import { agentsRuntimeSecret, agentsRuntimeUrl } from "../lib/agent/runtime-config";
 
 function withEnv(vars: Record<string, string | undefined>, fn: () => void) {
   const prev: Record<string, string | undefined> = {};
@@ -40,6 +41,20 @@ test("long-run backend defaults to inline and needs full config for Cloudflare",
   assert.equal(selectLongRunBackend({ LONG_RUN_BACKEND: "cloudflare", CF_AGENTS_URL: "https://x", CF_AGENTS_SECRET: "s".repeat(32) }).id, "cloudflare-durable-object");
   assert.equal(inlineBackend.durable, false);
   await assert.rejects(inlineBackend.start({ userId: "u", agentKind: "press", input: { prompt: "x" }, idempotencyKey: "k" }), LongRunUnavailableError);
+});
+
+test("background jobs default to the same agents Worker URL and secret as the draft runs", () => {
+  const SECRET = "t".repeat(32);
+  // One URL + one secret (the draft-run settings) is enough for jobs.
+  const one = selectLongRunBackend({ LONG_RUN_BACKEND: "cloudflare", CF_AGENTS_WORKER_URL: "https://artispreneur-agents.example.workers.dev", AGENTS_TICKET_SECRET: SECRET });
+  assert.equal(one.id, "cloudflare-durable-object");
+  // The jobs-only overrides still win when set.
+  assert.equal(agentsRuntimeUrl({ CF_AGENTS_URL: "https://a", CF_AGENTS_WORKER_URL: "https://b" }), "https://a");
+  assert.equal(agentsRuntimeSecret({ CF_AGENTS_SECRET: "x".repeat(32), AGENTS_TICKET_SECRET: SECRET }), "x".repeat(32));
+  // Nothing set: nothing enabled.
+  assert.equal(agentsRuntimeUrl({}), undefined);
+  assert.equal(agentsRuntimeSecret({ AGENTS_TICKET_SECRET: "  " }), undefined);
+  assert.equal(selectLongRunBackend({ CF_AGENTS_WORKER_URL: "https://b", AGENTS_TICKET_SECRET: SECRET }).id, "inline", "the backend flag is still required");
 });
 
 test("Cloudflare client speaks the documented HTTP contract, HMAC-signed", async () => {

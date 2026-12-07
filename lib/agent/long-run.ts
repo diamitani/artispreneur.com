@@ -11,9 +11,10 @@
  *   - "vercel-workflow"            TODO: Vercel Workflow ("use workflow"/"use step"),
  *                                  needs withWorkflow() in next.config and the
  *                                  chat loop split into steps; not added in phase 1
- *   - "cloudflare-durable-object"  apps/agent-runtime: a Cloudflare Agents SDK
- *                                  Durable Object per artist + one Cloudflare
- *                                  Workflow per job (HMAC-signed HTTP contract below)
+ *   - "cloudflare-durable-object"  the agents Worker (cloudflare/, src/jobs): a
+ *                                  Cloudflare Agents SDK Durable Object per artist
+ *                                  + one Cloudflare Workflow per job (HMAC-signed
+ *                                  HTTP contract below)
  *
  * /api/chat hands long work (EPK builds, file generation, multi-step runs,
  * explicit "background job") to start() when LONG_RUN_BACKEND=cloudflare;
@@ -21,6 +22,7 @@
  */
 import type { JobMeta, JobResult, JobRun } from "./job-contract";
 import { MIN_SECRET_LENGTH, signRequest } from "./job-signing";
+import { agentsRuntimeSecret, agentsRuntimeUrl } from "./runtime-config";
 
 export type LongRunBackendId = "inline" | "vercel-workflow" | "cloudflare-durable-object";
 
@@ -89,7 +91,7 @@ export const inlineBackend: LongRunBackend = {
 };
 
 /**
- * Client for apps/agent-runtime (Cloudflare Agents SDK + Workflows). Contract:
+ * Client for the agents Worker's /jobs routes (Cloudflare Agents SDK + Workflows). Contract:
  *   POST   {base}/jobs              body LongRunJob          → { jobId, state }
  *   GET    {base}/jobs/{id}?user=…                           → LongRunStatus
  *   DELETE {base}/jobs/{id}?user=…                           → 204
@@ -131,13 +133,14 @@ export function cloudflareBackend(opts: { baseUrl: string; secret: string; fetch
 }
 
 /**
- * LONG_RUN_BACKEND=cloudflare with CF_AGENTS_URL + CF_AGENTS_SECRET (32+
- * characters, the same value as the Worker's AGENTS_SHARED_SECRET) selects
- * the Cloudflare runtime; anything else (or a missing value) stays inline.
+ * LONG_RUN_BACKEND=cloudflare plus the agents Worker URL and a 32+ character
+ * secret (lib/agent/runtime-config.ts: CF_AGENTS_WORKER_URL + AGENTS_TICKET_SECRET,
+ * or the CF_AGENTS_URL / CF_AGENTS_SECRET overrides) selects the Cloudflare
+ * runtime; anything else (or a missing value) stays inline.
  */
 export function selectLongRunBackend(env: Record<string, string | undefined> = process.env): LongRunBackend {
-  const secret = env.CF_AGENTS_SECRET?.trim();
-  const url = env.CF_AGENTS_URL?.trim();
+  const secret = agentsRuntimeSecret(env);
+  const url = agentsRuntimeUrl(env);
   if (env.LONG_RUN_BACKEND?.trim() === "cloudflare" && url && secret && secret.length >= MIN_SECRET_LENGTH) {
     return cloudflareBackend({ baseUrl: url, secret });
   }

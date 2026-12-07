@@ -6,7 +6,8 @@
  * re-checks the user id on each call.
  */
 import { Agent } from "agents";
-import type { JobMeta, JobResult, JobRun } from "@/lib/agent/job-contract";
+import type { Env } from "../env";
+import type { JobMeta, JobResult, JobRun } from "../../../lib/agent/job-contract";
 import type { LoopProgress } from "./loop";
 
 export type JobState = "queued" | "running" | "succeeded" | "failed" | "cancelled";

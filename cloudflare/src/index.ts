@@ -15,8 +15,14 @@ import { hashArtistId, verifyTicket, type TicketScope } from "./core/ticket";
 import type { EngineResult, RunRequest } from "./core/types";
 import { getAgent, listAgents } from "./registry";
 import { modelConfigured, modelProvider } from "./core/model";
+import { isJobsPath } from "./jobs/paths";
+import { handleJobs } from "./jobs/routes";
+import { jobsSecret } from "./jobs/secret";
 
 export { ArtispreneurAgent };
+// Durable background jobs (the former apps/agent-runtime), on the same Worker.
+export { JobAgent } from "./jobs/job-agent";
+export { AgentJobWorkflow } from "./jobs/workflow";
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 
@@ -41,7 +47,18 @@ export default {
     const path = url.pathname.replace(/\/+$/, "") || "/";
 
     if (request.method === "GET" && path === "/healthz") {
-      return json({ ok: true, agents: listAgents().length, configured: Boolean(env.AGENTS_TICKET_SECRET) && modelConfigured(env), model_provider: modelProvider(env) });
+      return json({
+        ok: true, agents: listAgents().length, configured: Boolean(env.AGENTS_TICKET_SECRET) && modelConfigured(env), model_provider: modelProvider(env),
+        jobs_configured: Boolean(jobsSecret(env)) && modelConfigured(env),
+      });
+    }
+    if (isJobsPath(path)) {
+      try {
+        return await handleJobs(request, env);
+      } catch (err) {
+        console.error(JSON.stringify({ event: "jobs_unhandled", trace_id: traceId, error: err instanceof Error ? err.message : String(err) }));
+        return fail(500, "internal_error", "Internal error.", traceId);
+      }
     }
     if (request.method === "GET" && path === "/v1/agents") {
       return json({

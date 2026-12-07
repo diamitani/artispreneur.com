@@ -11,7 +11,7 @@
  * Pure: the workflow injects the step runner, model client and tool executor,
  * so tests run this on Node with fakes.
  */
-import { filesFromToolOutput, type JobFile, type JobResult, type JobRun, type JobToolSpec } from "@/lib/agent/job-contract";
+import { filesFromToolOutput, type JobFile, type JobResult, type JobRun, type JobToolSpec } from "../../../lib/agent/job-contract";
 import type { ChatMessage, ModelReply } from "./model";
 import { NATIVE_TOOL_SPECS } from "./native-tools";
 

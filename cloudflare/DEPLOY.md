@@ -11,12 +11,29 @@ CI only bundles (`deploy:dry-run`) and smoke-tests locally; it never deploys.
    - Fallback: `MODEL_PROVIDER=cloudflare` uses Cloudflare AI Gateway `artispreneur-agents` (created, authentication on) with the secret `CF_AIG_TOKEN` (set). It needs a provider key stored in that gateway or Cloudflare credits.
 3. **Analytics Engine**: enabled on the account; the dataset `artispreneur_agent_events` is created on first write. Workers Logs and traces are already enabled in `wrangler.jsonc` (`observability`).
 
+## Background jobs (merged in from the former `artispreneur-agent-runtime` Worker)
+
+The same Worker also serves durable background jobs (`/jobs`, source in `src/jobs/`). Deploying this version adds a Durable
+Object class (`JobAgent`, migration `v2`) and a Workflow (`artispreneur-agent-job`) to `artispreneur-agents`. It needs the
+**Workers Paid** plan (Workflows and long jobs). No new secret is required: job requests are signed with `AGENTS_TICKET_SECRET`
+unless you set `AGENTS_SHARED_SECRET`. `ALLOWED_APP_ORIGINS`, `MAX_STEPS` and `MAX_OUTPUT_TOKENS` are plain vars in `wrangler.jsonc`.
+
+Cutting chat's background jobs over from the old Worker (do these in order; each step is reversible until the last):
+
+1. Deploy this Worker (`npx wrangler deploy`). Check `GET /healthz` shows `"jobs_configured": true`.
+2. In Vercel (Production only), set `CF_AGENTS_WORKER_URL` and `AGENTS_TICKET_SECRET` (the same values the draft runs use), then **delete `CF_AGENTS_URL` and `CF_AGENTS_SECRET`** (they override the two above and still point at the old Worker). Keep `LONG_RUN_BACKEND=cloudflare`. Redeploy the site.
+3. Start one small background job from Ask Artie (for example an EPK build) and confirm it finishes and the reply lands in the chat.
+4. When no old jobs are still running, delete the old Worker: `npx wrangler delete --name artispreneur-agent-runtime`. Its job history (Durable Object storage) is deleted with it; completed jobs are already saved to the artists' chats.
+
+Rollback before step 4: put `CF_AGENTS_URL` / `CF_AGENTS_SECRET` back to the old Worker's values and redeploy the site.
+
 ## Secrets (never committed)
 
 ```bash
 cd cloudflare
 npx wrangler secret put AI_GATEWAY_API_KEY      # Vercel AI Gateway API key (MODEL_PROVIDER=vercel)
-npx wrangler secret put AGENTS_TICKET_SECRET    # generate: openssl rand -base64 48
+npx wrangler secret put AGENTS_TICKET_SECRET    # generate: openssl rand -base64 48 (also signs background-job requests)
+npx wrangler secret put AGENTS_SHARED_SECRET    # optional: only if jobs should use a different secret (app: CF_AGENTS_SECRET)
 npx wrangler secret put CF_AIG_TOKEN            # optional: only for MODEL_PROVIDER=cloudflare
 ```
 

@@ -861,7 +861,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
 
     // --- Background job (LONG_RUN_BACKEND=cloudflare): long work leaves the request ---
     // EPK builds, file generation, multi-step runs and explicit "background job"
-    // asks run on the durable agent runtime (apps/agent-runtime). Paid gateway
+    // asks run on the one agents runtime (cloudflare/, src/jobs). Paid gateway
     // turns only; BYOK keys and the free pool never leave the app. Without the
     // env (or if the runtime is down) the turn runs inline, as before.
     const longRun = selectLongRunBackend();
