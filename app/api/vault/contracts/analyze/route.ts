@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getTier } from "@/lib/entitlements";
 import { requireVaultUser } from "@/lib/vault/api";
 import { CONTRACTS_BUCKET, UPLOADED_TEMPLATE_ID, getArtistContract } from "@/lib/vault/contracts";
 import { ContractAiUnavailable, analyzeContractText, contractAiConfigured, gatewayRunner } from "@/lib/contracts/agent";
@@ -86,7 +87,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const runner = await gatewayRunner();
+    const runner = await gatewayRunner({ freeFirst: (await getTier(auth.sb, auth.user.id)) === "free" });
     const analysis = await analyzeContractText(runner, text, { source });
     if (contractId) {
       // Keep the analysis with the contract, next to its inputs.

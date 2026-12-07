@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getTier } from "@/lib/entitlements";
 import { requireVaultUser, MIGRATION_NOTICE } from "@/lib/vault/api";
 import { listTrackOptions, loadBusinessIdentity, logContractEvent } from "@/lib/vault/contracts";
 import { FOLDERS_MIGRATION_NOTICE, folderBelongsTo } from "@/lib/folders/store";
@@ -64,7 +65,7 @@ export async function POST(req: NextRequest) {
 
   let drafted;
   try {
-    const runner = await gatewayRunner();
+    const runner = await gatewayRunner({ freeFirst: (await getTier(auth.sb, auth.user.id)) === "free" });
     drafted = await draftContractFromPrompt(runner, {
       userId: auth.user.id,
       prompt,
