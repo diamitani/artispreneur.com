@@ -26,7 +26,7 @@ alter table public.profiles add column if not exists entry_campaign text
   check (entry_campaign is null or entry_campaign in (
     'c1_recover','c2_contracts','c3_epk','c4_worth','c5_label_os','c6_directory',
     'c7_daily_news','c8_free_ai_key','c9_academy','c10_points_referral',
-    'c11_llc_ein','c12_mission_20k'
+    'c11_llc_ein','c12_mission_20k','60day_followers'
   ));
 alter table public.profiles add column if not exists entry_source text;
 alter table public.profiles add column if not exists entry_medium text;

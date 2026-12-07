@@ -12,6 +12,7 @@
  * card details, or full Stripe objects.
  */
 import "server-only";
+import { SOCIAL_FOLLOW_LINE, SOCIAL_LINKS } from "@/lib/social";
 import { Resend } from "resend";
 
 const FROM_ADDRESS = "Artispreneur <hello@artispreneur.com>";
@@ -93,6 +94,10 @@ function baseTemplate(content: string): string {
       ${content}
       <!-- Footer -->
       <div style="margin-top:40px;padding-top:24px;border-top:1px solid #1a1a1a;">
+        <p style="font-size:12px;color:#a3a3a3;line-height:1.6;margin:0 0 12px;">
+          ${SOCIAL_FOLLOW_LINE}:
+          ${SOCIAL_LINKS.map((l) => `<a href="${l.href}" style="color:#fff;">${l.label}</a>`).join(" · ")}
+        </p>
         <p style="font-size:12px;color:#525252;line-height:1.6;margin:0;">
           Artispreneur — The Music Business Operating System<br>
           <a href="https://artispreneur.com/legal/terms" style="color:#525252;">Terms</a> · 
