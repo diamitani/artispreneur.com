@@ -6,7 +6,7 @@ import { pageMetadata } from "@/lib/seo/site";
 
 export const metadata: Metadata = pageMetadata({
   title: "Choose your first move",
-  description: "Start with a press kit, a release plan, or a business setup checklist with Artie.",
+  description: "Start your music business, prepare your EPK and research, or grow through targeted outreach.",
   path: "/first-session",
 });
 
@@ -24,7 +24,7 @@ export default function FirstSessionPage() {
       <p className="mb-8 rounded-ap border border-line bg-elevated px-4 py-3 text-sm leading-relaxed text-ink-soft">
         New here?{" "}
         <Link href="/intake" className="font-semibold text-brand hover:underline">
-        Tell us about your music
+          Tell us about your music
         </Link>{" "}
         so your team has context, or choose a starting point below.
       </p>
