@@ -949,7 +949,7 @@ export function generateBios(inputs: EpkSubmissionInputs, theme: { styleSummary:
     ? [draft, [tieBack, influenceLine].filter(Boolean).join(" ")].filter(Boolean).join("\n\n")
     : [standardBio, influenceLine].filter(Boolean).join("\n\n");
 
-  const pressPitch = [`${name} — ${heroTagline(inputs).replace(/\.$/, "")}.`, latestLine, `Booking and press: ${inputs.emailAddress}.`].filter(Boolean).join(" ");
+  const pressPitch = [`${name} — ${heroTagline(inputs).replace(/\.$/, "")}.`, latestLine, inputs.emailAddress ? `Booking and press: ${inputs.emailAddress}.` : ""].filter(Boolean).join(" ");
 
   return {
     tagline: heroTagline(inputs),
