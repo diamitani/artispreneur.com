@@ -209,19 +209,6 @@ export async function ServicePurchaseActions({
           Run it
         </Link>
       );
-      // EPK Builder owners: the first kit is included; updates are $5.99 each.
-      if (ownPurchase && product.slug === "create-an-epk") {
-        primary = (
-          <>
-            {primary}
-            <CheckoutButton
-              slug="epk-update"
-              label={`Buy an update — ${formatPrice(599, "usd")}`}
-              className={s.secondary}
-            />
-          </>
-        );
-      }
     } else {
       const previewsLeft = await getPreviewsLeft(supabase, user.id, product.slug);
       primary =
