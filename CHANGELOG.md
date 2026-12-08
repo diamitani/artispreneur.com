@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-07 - EIN plan follows the IRS third-party rule
+
+**What changed**
+- The EIN portal plan no longer types the artist's SSN/ITIN. The IRS says the responsible party applies, and a third party needs a signed SS-4 and authorization on file (irs.gov EIN glossary). The artist now types their own number in the live browser, then confirms before submit as before.
+- The plan note states the IRS 15-minute idle limit and the tool's hours (Taxpayer Advocate Service page, last updated Apr 22 2026).
+
 ## 2026-12-07 - LLC playbook now saves its deliverables
 
 **What changed**

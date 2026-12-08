@@ -141,8 +141,8 @@ export const DESTINATIONS: Destination[] = [
     signupUrl: "https://sa.www4.irs.gov/modiein/individual/index.jsp",
     inviteOnly: false,
     api: { status: "none", notes: "No API. The IRS online assistant is free and has session time limits; paid 'EIN services' are unnecessary." },
-    needsTaxId: true,
-    feeNote: "Free from the IRS.",
+    needsTaxId: false,
+    feeNote: "Free from the IRS. The responsible party applies in one sitting (15 minutes idle ends the session) and types their own SSN/ITIN. A third party filing for someone needs a signed SS-4 and authorization kept on file, so the runner does not type the SSN for you.",
     runner: "assisted_only",
   },
 ];

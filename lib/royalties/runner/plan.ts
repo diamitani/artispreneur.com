@@ -100,8 +100,10 @@ export function buildPlan(input: PlanInput): FormFillPlan {
   } else if (input.purpose === "ein") {
     steps.push({ op: "pause", reason: "review", note: "Start the IRS EIN assistant; answer the entity questions with the agent's answer sheet." });
     steps.push(...profileFills(["legalFirstName", "legalLastName"], { legalFirstName: "First name", legalLastName: "Last name" }));
-    steps.push(...taxStep(input, "SSN/ITIN"));
-    steps.push({ op: "screenshot", note: "Responsible party (masked)" });
+    // IRS rule: the responsible party applies for themselves; a third party needs a signed SS-4 and
+    // authorization on file. So the runner never types the SSN/ITIN: the artist enters it in the live browser.
+    steps.push({ op: "pause", reason: "identity_check", note: "Enter your own SSN or ITIN in the IRS form yourself, then press Done. Do this in one sitting: the IRS ends the session after 15 minutes idle. The online tool runs Mon-Fri 6am-1am ET, Sat 6am-9pm ET, Sun 6pm-midnight ET." });
+    steps.push({ op: "screenshot", note: "Responsible party (nothing typed by the runner)" });
     steps.push({ op: "submit", target: { role: "button", name: "Submit" }, note: "Submit EIN application" });
   }
 
