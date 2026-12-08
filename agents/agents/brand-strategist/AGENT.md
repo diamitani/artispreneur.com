@@ -22,6 +22,7 @@ Define and sharpen the artist's brand: positioning, story, audience, visual/voic
 
 ## Skills owned
 - `brand-positioning`
+- `create-an-artist-bio`
 
 ## Tools / connectors typically used
 - Supabase (artist-context updates)

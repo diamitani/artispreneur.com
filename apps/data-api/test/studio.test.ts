@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { HUMAN_REVIEW_CRITERION } from "@/lib/rostr/pal";
 import { compile, render, sanitize, UNVERIFIED_COUNT, validate, LABEL_RENAMES } from "../scripts/build-studio-agents";
+import { getSkills } from "@/lib/skills/catalog";
 import { createStudioApi, DEV_USER } from "../src/studio/api";
 import { getStudioAgent, STUDIO_AGENTS } from "../src/studio/catalog";
 import { authorizeAgentRoute } from "../src/studio/gate";
@@ -28,6 +29,12 @@ test("all 54 agents are rebuilt to one standard and the committed file is fresh"
   const generated = readFileSync(join(import.meta.dirname, "..", "src", "studio", "agents.generated.ts"), "utf8");
   assert.equal(generated, render(agents), "run npm run studio:build");
   assert.equal(STUDIO_AGENTS.length, 54);
+});
+
+test("every skill in the public guide is reachable by at least one Studio agent", () => {
+  const reachable = new Set(STUDIO_AGENTS.flatMap((a) => a.skills.map((s) => s.name)));
+  const orphaned = getSkills().map((s) => s.slug).filter((slug) => !reachable.has(slug));
+  assert.deepEqual(orphaned, [], "attach these in the owning agent's AGENT.md under '## Skills owned'");
 });
 
 test("every agent has a soul, skills, and hand-offs that resolve", () => {
