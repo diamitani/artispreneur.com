@@ -765,7 +765,7 @@ export async function POST(req: NextRequest) {
     const images: string[] = [];
     if (isSupabaseConfigured()) {
       const sbx = createServiceClient();
-      for (const a of attachmentRows.values()) {
+      for (const a of Array.from(attachmentRows.values())) {
         if (a.kind !== "image" || !(lastUserTurn?.attachmentIds ?? []).includes(a.id)) continue;
         try {
           const { data } = await sbx.storage.from("chat-uploads").createSignedUrl(a.storagePath, 60 * 60 * 24 * 365);
