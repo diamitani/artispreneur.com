@@ -60,7 +60,7 @@ test("sniffs real bytes, not names", () => {
 
 test("per-plan limits fail closed to Free", () => {
   assert.deepEqual(attachmentLimitsFor(undefined), ATTACHMENT_LIMITS.free);
-  assert.deepEqual([...ATTACHMENT_LIMITS.free.kinds], ["image", "pdf"]);
+  assert.deepEqual([...ATTACHMENT_LIMITS.free.kinds], ["image", "pdf", "docx", "csv", "text"]);
   assert.ok(ATTACHMENT_LIMITS.free.maxBytes < ATTACHMENT_LIMITS.all_access.maxBytes);
   assert.ok(ATTACHMENT_LIMITS.all_access.maxBytes < ATTACHMENT_LIMITS.pro.maxBytes);
   assert.ok(ATTACHMENT_LIMITS.pro.kinds.includes("docx"));
