@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-07 - Contract reviews read like a teammate
+
+**What changed**
+- Contract reviews now use short paragraphs instead of tables, end with one next step instead of a menu, and always carry the attorney-review line.
+
 ## 2026-12-07 - Artie works like a collaborator, contracts included
 
 **What changed**
