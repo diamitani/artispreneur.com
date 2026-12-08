@@ -250,7 +250,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       artistType: z.array(z.string()).optional().describe("Roles: Producer, Songwriter, Vocalist/Singer, Emcee/Rapper, DJ, Instrumentalist, Engineer"),
       currentCity: z.string().optional().describe("City and territory, e.g. 'Chicago, IL'"),
       yearStarted: z.string().optional().describe("Four-digit year they started releasing music"),
-      emailAddress: z.string().describe("Official booking/contact email (must be the artist's real address)"),
+      emailAddress: z.string().optional().describe("Official booking/contact email, the artist's real address. Omit it when not yet known: the EPK still builds with the booking email marked pending (never a placeholder) and you ask for it afterward."),
       template: z.enum(["kit", "one_sheeter", "general", "booking", "media", "brand"]).default("kit")
         .describe("kit=default (one file with General, Booking, Media and Brand views), or a single view: general, booking=venues/promoters, media=press, brand=sponsors, one_sheeter=quick send"),
       creativeBrief: z.object({
@@ -334,10 +334,14 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       const { template, ...fields } = inputs;
       const normalized = normalizeEpkInputs(fields);
       const missing = missingRequiredFields(normalized);
-      if (missing.length) {
-        return { saved: false, missing,
-          note: `Ask the artist for: ${missing.join(", ")}. A real booking email is required — never use a placeholder.` };
+      // A missing booking email no longer stops the build: the kit is built with the email
+      // pending (no mailto, QA and gate G1 flag it) and the agent asks for it afterward.
+      const blocking = missing.filter((f) => f !== "emailAddress");
+      if (blocking.length) {
+        return { saved: false, missing: blocking,
+          note: `Look these up with web_search first; ask the artist only if no source shows them: ${blocking.join(", ")}.` };
       }
+      const bookingEmailPending = missing.includes("emailAddress");
       const epkPackage = await executeEpkKitPipeline(normalized, template);
 
       // Jev System One quality gate on the compiled dossier (falls back to
@@ -397,6 +401,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
 
       return {
         saved: true,
+        ...(bookingEmailPending ? { booking_email_pending: true, ask_next: "Ask the artist for their booking email in one short question. Never invent or placeholder one. The kit shows the booking email as pending until it is rebuilt with the real address." } : {}),
         epk_id: epkPackage.id,
         press_pdf: { ...pressPdf, export_mode: "on_demand" },
         template: inputs.template,
