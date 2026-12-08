@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-07 - EIN chat copy stays accurate
+
+**What changed**
+- Artie no longer tells artists to log in to an IRS account for the EIN, and no longer promises the EIN is issued immediately.
+
 ## 2026-12-07 - Contract reviews read like a teammate
 
 **What changed**
