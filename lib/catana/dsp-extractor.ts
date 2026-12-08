@@ -155,12 +155,39 @@ async function extractSpotify(url: string, diag?: string[]): Promise<ExtractedDs
     const trackMatch = /track\/([a-zA-Z0-9]+)/.exec(url);
     const platformTrackId = trackMatch ? trackMatch[1] : undefined;
 
+    // Spotify's public page carries the real artist, duration and release date in its meta tags.
+    let pageArtist = "";
+    let durationSeconds: number | undefined;
+    let description: string | undefined;
+    if (/\/track\//.test(url)) {
+      try {
+        const res = await safeRemoteFetch(url, {
+          headers: { "User-Agent": "Mozilla/5.0 (compatible; facebookexternalhit/1.1; +http://www.facebook.com/externalhit_uatext.php)" },
+          maxBytes: 600 * 1024, maxRedirects: 0, allowedHost: allowedDspHost,
+        });
+        if (res.status < 200 || res.status >= 300) throw new Error("page unavailable");
+        const html = res.body.toString("utf8");
+        const meta = (n: string) => {
+          const m = new RegExp(`<meta[^>]+(?:name|property)=["']${n}["'][^>]+content=["']([^"']*)["']`, "i").exec(html);
+          return m ? m[1].replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").trim() : "";
+        };
+        pageArtist = meta("music:musician_description");
+        const dur = Number(meta("music:duration"));
+        if (dur > 0 && dur < 7200) durationSeconds = Math.round(dur);
+        const rd = meta("music:release_date");
+        const og = meta("og:description");
+        description = [og, rd ? `Released ${rd}` : ""].filter(Boolean).join(" · ") || undefined;
+      } catch { /* oEmbed values still stand */ }
+    }
+
     return {
       platform: "spotify",
       url,
       title,
-      artist,
+      artist: artist || pageArtist,
       coverArtUrl: data.thumbnail_url || undefined,
+      durationSeconds,
+      description,
       platformTrackId,
       embedHtml: data.html || undefined,
     };
