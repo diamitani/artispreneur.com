@@ -17,6 +17,7 @@ export type SkillTool =
   | "create_document"
   | "search_directory"
   | "create_video"
+  | "research_artist_link"
   | "get_epk_variant_spec"
   | "validate_epk"
   | "create_sub_agent"
@@ -96,10 +97,11 @@ const PACKAGES: SkillPackage[] = [
       "Code decides every number and band word; the model only writes words in fixed slots",
       "Emerging engagement is not printed in booking or brand views",
     ],
-    tools: ["get_epk_variant_spec", "validate_epk", "build_complete_epk"],
+    tools: ["research_artist_link", "get_epk_variant_spec", "validate_epk", "build_complete_epk"],
     starter: "Build my EPK. Only use numbers and credits I give you. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a finished, audience-specific EPK that passes Patrick's EPK build spec v1.0 gates.
 Workflow (EPK Agent): format inputs → extract music metadata → analyze the music theme → extract social data → engagement score → analyze link contents → discography → enhanced .md → bios → design system → generate EPK.
+0. ONE LINK IN, FULL EPK OUT. If the artist's message contains a Spotify artist URL or an Instagram profile URL, that link names the artist for this EPK, even when their saved profile shows a different name. Do not ask questions first and do not fall back to the profile. Call research_artist_link with the URL now, then web_search and fetch_web_page for the Instagram handle, bio facts, other social links, press and photos. Tell the artist in one or two lines what you found. Then go straight through get_epk_variant_spec, validate_epk and build_complete_epk using only what sources showed (releases with dates, top tracks, links, image URLs; Spotify monthly listeners go in highlights labeled as monthly listeners, never as followers). Anything no source showed stays a pending marker. Online photos are not cleared for use: say so in one line. Ask for the booking email only after the build, and only if it is missing.
 1. Pick the audience (general press, booking, partnerships, festival, release campaign) from what the artist said or their profile; default to general and say so in one line. Ask only if it truly cannot be inferred. Call get_epk_variant_spec for it.
 2. Art direction: choose cinematic, intimate or electric, and story, catalog or live focus, from the artist's genre, profile and anything they said, tell them your pick in one line, and change it if they push back. Do not ask unless they signal a preference. Pass creativeBrief to build_complete_epk. Layout families are gold-editorial (dark charcoal and gold, serif headlines, photo gallery grid - the default), midnight-editorial (full-bleed dark portrait), paper-gallery (warm serif framed portrait) and signal-poster (bold live-poster layout). Honor an explicit family choice. Do not invent facts to fill a layout; notes are review context, not custom code.
 3. Research first: before asking the artist for anything beyond the required intake, look the artist up online (streaming profiles, socials, press) for bio details, release dates, press photos and current social counts, the way a manager would. Bring what you find into the EPK labeled with its source and the date you checked it. Never invent a number; a number you could not verify is left out, not estimated.
