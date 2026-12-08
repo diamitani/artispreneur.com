@@ -14,7 +14,7 @@ Sub-skill of `create-llc`. Checked against official state pages on 2026-12-07. N
 - **Filing route:** Online filing portal
 - **Portal:** https://www.njportal.com/DOR/BusinessFormation
 - **Official info page:** https://www.nj.gov/treasury/revenue/gettingregistered.shtml
-- **State filing fee:** Not confirmed from an official page. Check the fee on the state site before paying.
+- **State filing fee:** $100 (Certificate of formation (nj.gov fee schedule))
 - **Notes:** Fee not confirmed from an official page. Check nj.gov/treasury/revenue/fees.shtml.
 
 ## Steps

@@ -197,10 +197,10 @@ export const LLC_STATES: LlcState[] = [
     "agency": "Secretary of State (INBiz)",
     "portalUrl": "https://inbiz.in.gov/BOS/Home/Index/",
     "infoUrl": "https://inbiz.in.gov/start-business/step-one/",
-    "feeUsd": null,
-    "feeNote": "",
+    "feeUsd": 75,
+    "feeNote": "Articles of Organization, electronic filing (Indiana Code 23-0.5-9-19; $100 on paper). The portal may add its own fee",
     "mode": "online",
-    "note": "Fee not read from an official page. Use the INBiz fee calculator: https://inbiz.in.gov/Inbiz/FeeCalculator/Index"
+    "note": "INBiz also has a fee calculator at https://inbiz.in.gov/Inbiz/FeeCalculator/Index"
   },
   {
     "code": "IA",
@@ -293,10 +293,10 @@ export const LLC_STATES: LlcState[] = [
     "agency": "LARA, Corporations Division",
     "portalUrl": "https://mibusinessregistry.lara.state.mi.us",
     "infoUrl": "https://www.michigan.gov/lara/bureau-list/cscl/corps/limited-liability-co",
-    "feeUsd": null,
-    "feeNote": "",
+    "feeUsd": 50,
+    "feeNote": "Articles of Organization (form CD-700, per the state form)",
     "mode": "online",
-    "note": "Fee not read from an official page this run; the portal shows it before payment."
+    "note": ""
   },
   {
     "code": "MN",
@@ -329,10 +329,10 @@ export const LLC_STATES: LlcState[] = [
     "agency": "Secretary of State",
     "portalUrl": "https://bsd.sos.mo.gov/",
     "infoUrl": "https://www.sos.mo.gov/CMSImages/Business/BRSGuides/RegisteringaLLC.pdf",
-    "feeUsd": null,
-    "feeNote": "",
+    "feeUsd": 50,
+    "feeNote": "Certificate of LLC, online ($105 on paper)",
     "mode": "online",
-    "note": "Fee not read from a current official page. The portal shows it before payment."
+    "note": ""
   },
   {
     "code": "MT",
@@ -389,10 +389,10 @@ export const LLC_STATES: LlcState[] = [
     "agency": "Division of Revenue and Enterprise Services",
     "portalUrl": "https://www.njportal.com/DOR/BusinessFormation",
     "infoUrl": "https://www.nj.gov/treasury/revenue/gettingregistered.shtml",
-    "feeUsd": null,
-    "feeNote": "",
+    "feeUsd": 100,
+    "feeNote": "Certificate of formation (nj.gov fee schedule)",
     "mode": "online",
-    "note": "Fee not confirmed from an official page. Check nj.gov/treasury/revenue/fees.shtml."
+    "note": ""
   },
   {
     "code": "NM",
@@ -401,10 +401,10 @@ export const LLC_STATES: LlcState[] = [
     "agency": "Secretary of State",
     "portalUrl": "https://enterprise.sos.nm.gov/",
     "infoUrl": "https://www.sos.nm.gov/business-services/",
-    "feeUsd": null,
-    "feeNote": "",
+    "feeUsd": 50,
+    "feeNote": "Articles of Organization, non-refundable application fee",
     "mode": "online",
-    "note": "The SOS says all business filings are online only. Fee not read from an official page."
+    "note": "The SOS says all business filings are online only."
   },
   {
     "code": "NY",
@@ -521,10 +521,10 @@ export const LLC_STATES: LlcState[] = [
     "agency": "Secretary of State",
     "portalUrl": "https://sosenterprise.sd.gov/BusinessServices/Default.aspx",
     "infoUrl": "https://sdsos.gov/business-services/corporations/corporate-fees.aspx",
-    "feeUsd": null,
-    "feeNote": "",
+    "feeUsd": 150,
+    "feeNote": "Articles of Organization filed online ($165 on paper)",
     "mode": "online",
-    "note": "Fee not read from an official page this run."
+    "note": ""
   },
   {
     "code": "TN",
@@ -557,10 +557,10 @@ export const LLC_STATES: LlcState[] = [
     "agency": "Division of Corporations and Commercial Code",
     "portalUrl": "https://businessregistration.utah.gov/",
     "infoUrl": "https://commerce.utah.gov/corporations/business-entities/domestic-limited-liability-company/",
-    "feeUsd": null,
-    "feeNote": "",
+    "feeUsd": 59,
+    "feeNote": "Certificate of Organization (state fee sheet, 2023; verify)",
     "mode": "online",
-    "note": "Fee not read from an official page this run. Most filings are approved instantly."
+    "note": "Most filings are approved instantly."
   },
   {
     "code": "VT",

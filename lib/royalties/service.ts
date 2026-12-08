@@ -35,11 +35,12 @@ export const ProfileSchema = z
   .partial();
 
 export const CreateRunSchema = z.object({
-  destination: z.enum(["bmi", "ascap", "sesac", "gmr", "mlc", "soundexchange", "songtrust", "irs-ein"]),
-  purpose: z.enum(["writer_registration", "publisher_registration", "work_registration", "claim", "ein"]),
+  destination: z.enum(["bmi", "ascap", "sesac", "gmr", "mlc", "soundexchange", "songtrust", "irs-ein", "state-sos"]),
+  purpose: z.enum(["writer_registration", "publisher_registration", "work_registration", "claim", "ein", "llc_formation"]),
   profile: ProfileSchema.default({}),
   /** Token from the secure form. The token is a reference, not the number. */
   taxIdToken: z.string().regex(/^tok_[a-f0-9]{32}$/).optional(),
+  llc: z.object({ state: text(40).pipe(z.string().min(2)), name: text(120).pipe(z.string().min(1)), registeredAgent: text(120).optional() }).optional(),
   work: z
     .object({
       title: text(200).pipe(z.string().min(1)),
@@ -98,11 +99,14 @@ export async function createRun(sb: SupabaseClient, userId: string, input: Creat
   }
   let plan: FormFillPlan;
   try {
-    plan = buildPlan({ userId, destination: input.destination, purpose: input.purpose, profile: input.profile, taxId, work: input.work });
+    plan = buildPlan({ userId, destination: input.destination, purpose: input.purpose, profile: input.profile, taxId, work: input.work, llc: input.llc });
   } catch (e) {
     const code = e instanceof Error ? e.message : "plan_failed";
     const messages: Record<string, string> = {
       invite_only_destination: `${d.name} is invitation-only. The agent can draft an inquiry instead.`,
+      llc_state_required: "Pick a state from the 50 states or DC for the LLC filing.",
+      llc_name_required: "Give the LLC name you want to file.",
+      llc_needs_state_destination: "LLC formation uses the state-sos destination.",
       tax_id_required: "This application needs your SSN/ITIN/EIN. Add it in the secure form first (the agent never sees it).",
       work_details_required: "Add the song title and writers first.",
       splits_must_total_100: "Writer shares must total 100%.",

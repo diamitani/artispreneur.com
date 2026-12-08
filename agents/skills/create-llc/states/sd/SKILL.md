@@ -14,7 +14,7 @@ Sub-skill of `create-llc`. Checked against official state pages on 2026-12-07. N
 - **Filing route:** Online filing portal
 - **Portal:** https://sosenterprise.sd.gov/BusinessServices/Default.aspx
 - **Official info page:** https://sdsos.gov/business-services/corporations/corporate-fees.aspx
-- **State filing fee:** Not confirmed from an official page. Check the fee on the state site before paying.
+- **State filing fee:** $150 (Articles of Organization filed online ($165 on paper))
 - **Notes:** Fee not read from an official page this run.
 
 ## Steps

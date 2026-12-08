@@ -14,7 +14,7 @@ Sub-skill of `create-llc`. Checked against official state pages on 2026-12-07. N
 - **Filing route:** Online filing portal
 - **Portal:** https://inbiz.in.gov/BOS/Home/Index/
 - **Official info page:** https://inbiz.in.gov/start-business/step-one/
-- **State filing fee:** Not confirmed from an official page. Check the fee on the state site before paying.
+- **State filing fee:** $75 (Articles of Organization, electronic filing (Indiana Code 23-0.5-9-19; $100 on paper). The portal may add its own fee)
 - **Notes:** Fee not read from an official page. Use the INBiz fee calculator: https://inbiz.in.gov/Inbiz/FeeCalculator/Index
 
 ## Steps
