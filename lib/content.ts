@@ -573,7 +573,7 @@ export const START_PATH_LINE_ITEMS: StartPathLineItem[] = [
     costLabel: "$0",
     inSoftwareCeiling: true,
     detail:
-      "Apply at IRS.gov — the IRS charges nothing for an EIN. Guided walkthrough on the Free Package; paid agent assist is optional and labeled on Services / All-Access.",
+      "Apply at IRS.gov — the IRS charges nothing for an EIN. Guided walkthrough on the Free Package.",
   },
   {
     id: "llc",
@@ -581,7 +581,7 @@ export const START_PATH_LINE_ITEMS: StartPathLineItem[] = [
     costLabel: "State fee only",
     inSoftwareCeiling: false,
     detail:
-      "You pay your Secretary of State directly — filing fees vary by state. Artispreneur does not add a middleman admin fee. Guided setup is free; paid LLC filing assist is labeled separately.",
+      "You pay your Secretary of State directly — filing fees vary by state. Artispreneur does not add a middleman admin fee. Guided setup is free.",
   },
   {
     id: "all-access",
@@ -597,6 +597,6 @@ export const START_PATH_LINE_ITEMS: StartPathLineItem[] = [
     costLabel: "Guide free",
     inSoftwareCeiling: true,
     detail:
-      "Walkthroughs are free. You file with ASCAP, BMI, or SESAC yourself — their membership terms apply. Paid PRO setup as a billed agent service is optional and labeled on Pricing / Services.",
+      "Walkthroughs are free. You file with ASCAP, BMI, or SESAC yourself — their membership terms apply.",
   },
 ];

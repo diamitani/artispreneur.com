@@ -32,16 +32,11 @@ export default function StartHundredPathPage() {
         <Link href="/free" className="font-semibold text-brand hover:underline">
           /free
         </Link>{" "}
-        is free. Paid agent runs (EIN/LLC filing assist, PRO setup as a billed
-        service) are labeled on{" "}
+        is free, and so is every playbook on{" "}
         <Link href="/services" className="font-semibold text-brand hover:underline">
           Services
         </Link>{" "}
-        and included with All-Access on{" "}
-        <Link href="/pricing" className="font-semibold text-brand hover:underline">
-          Pricing
-        </Link>
-        . Free includes 20 assistant messages/day on free models. Bring
+        for signed-in members. Free includes 20 assistant messages/day on free models. Bring
         your own free AI key for unlimited.
       </p>
 
@@ -121,7 +116,7 @@ export default function StartHundredPathPage() {
             "A 7-agent AI team: Manager, Business Manager, Publicist, Release Manager, Booking Agent, Content Director and Outreach Manager",
             "Free Package guided setup — EIN, LLC, bank checklist, PRO, track claiming",
             `${DIRECTORY_TOTAL_LABEL}-contact industry directory (browse free; contacts/CSV with All-Access)`,
-            "Flagship team skills on All-Access — paid agent runs labeled; guided setup stays free",
+            "All 48 playbooks free for signed-in members; All-Access adds the full team, directory CSV and Academy",
             "First Session: pick EIN, EPK, or Release plan → Library artifact on the right team",
           ].map((line) => (
             <li key={line} className="flex gap-3">
