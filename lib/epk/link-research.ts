@@ -223,3 +223,25 @@ export function researchBrief(r: LinkResearch): string {
   };
   return `\n[LINK RESEARCH ALREADY DONE BY THE SERVER, real data from the sources listed]\n${JSON.stringify(data)}\nDo not call research_artist_link again. Pass these values straight into build_complete_epk exactly (releases with date, url and coverUrl; links as spotifyLink or instagramLink; heroImageUrl; topTracks as popularTracks; draftBio as draftBio, you may extend it only with facts a web search showed; monthly listeners as a highlight labeled monthly listeners). At most one web_search for genre (Wikipedia) then build. Reply in two or three lines naming what you found (listeners, top tracks, latest releases) and the kit links.`;
 }
+
+/** Research the server ran for this user's pasted link; the build tool fills gaps the model left out. */
+export const pendingLinkResearch: { [userId: string]: { at: number; r: LinkResearch } } = {};
+
+export function fillFromResearch<T extends { [k: string]: unknown }>(userId: string, f: T): T {
+  const hit = pendingLinkResearch[userId];
+  if (!hit || Date.now() - hit.at > 15 * 60 * 1000) return f;
+  const r = hit.r;
+  const nm = String(f.artistName ?? "").trim().toLowerCase();
+  if (!r.name || (nm && nm !== r.name.trim().toLowerCase())) return f;
+  const out: { [k: string]: unknown } = { ...f };
+  const empty = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0);
+  if (empty(out.releases) && r.releases.length) out.releases = r.releases.slice(0, 12).map((x) => ({ title: x.title, type: x.type, year: x.year, date: x.date, trackCount: x.trackCount, url: x.url, coverUrl: x.coverUrl }));
+  if (empty(out.popularTracks) && r.topTracks.length) out.popularTracks = r.topTracks;
+  if (empty(out.spotifyLink) && r.links.spotifyLink) out.spotifyLink = r.links.spotifyLink;
+  if (empty(out.instagramLink) && r.links.instagramLink) out.instagramLink = r.links.instagramLink;
+  if (empty(out.heroImageUrl) && r.images[0]) out.heroImageUrl = r.images[0];
+  if (empty(out.highlights) && r.monthlyListeners) out.highlights = [{ value: r.monthlyListeners.toLocaleString("en-US"), label: "Spotify monthly listeners" }];
+  const bio = draftBioFromResearch(r);
+  if (bio && String(out.draftBio ?? "").split(/\s+/).length < bio.split(/\s+/).length) out.draftBio = bio;
+  return out as T;
+}

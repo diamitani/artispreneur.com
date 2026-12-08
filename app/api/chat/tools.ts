@@ -332,7 +332,9 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       }
       const { missingRequiredFields, normalizeEpkInputs } = await import("@/lib/epk/epk-builder-engine");
       const { executeEpkKitPipeline } = await import("@/lib/epk/epk-kit");
-      const { template, updateEpkId, ...fields } = inputs;
+      const { template, updateEpkId, ...rawFields } = inputs;
+      const { fillFromResearch } = await import("@/lib/epk/link-research");
+      const fields = fillFromResearch(gate.userId, rawFields);
       let baseFields: Record<string, unknown> = fields;
       let reuseId: string | null = null;
       if (updateEpkId) {
