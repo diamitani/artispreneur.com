@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createServerAuthClient } from "@/lib/supabase/server";
+import { createServerAuthClient, createServiceClient } from "@/lib/supabase/server";
 import { getTier } from "@/lib/entitlements";
 import { tierDisplayName } from "@/lib/tiers";
 import { SignOutButton } from "@/components/auth/SignOutButton";
@@ -26,7 +26,7 @@ export default async function SettingsPage({ searchParams }: { searchParams?: { 
     data: { user },
   } = await supabase.auth.getUser();
 
-  const tier = user ? await getTier(supabase, user.id) : "free";
+  const tier = user ? await getTier(createServiceClient(), user.id) : "free";
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
