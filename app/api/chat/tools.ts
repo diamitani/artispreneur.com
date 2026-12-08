@@ -240,7 +240,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
     description:
       "Build and save the artist's full Electronic Press Kit (EPK Design System v2: hero, stats, bio, release cards, discography, press, shows, rider, listen links, booking CTA; standalone HTML + print-ready 3-page layout (use Save as PDF) + master/enhanced markdown + discography CSV). " +
       "Use when the artist asks to build, compile, or generate their EPK. Pass ONLY facts the artist gave or that are in their profile — never invent releases, numbers, quotes or shows. " +
-      "After it runs, give the readiness stage/score, then the top readiness.nextActions and qa.warnings in plain language (what to add or confirm). Include the exact returned live_preview_url and press_pdf.download_url as clickable markdown links, plus epk_id so the saved history can recover the deliverable. Never claim the on-demand PDF has already been rendered or stored. " +
+      "After it runs, give the readiness stage/score, then the top readiness.nextActions and qa.warnings in plain language (what to add or confirm). Your reply MUST contain the returned reply_links_markdown line verbatim (two clickable links) and one sentence saying the kit is saved under Profile > EPKs in the left menu, every time you build or rebuild. Also include the exact returned live_preview_url and press_pdf.download_url as clickable markdown links, plus epk_id so the saved history can recover the deliverable. Never claim the on-demand PDF has already been rendered or stored. " +
       "Follow Patrick's EPK workflow: report run_status and any failed gates (G1 intake … G7 render) and the workflow steps still needing input. The Engagement Score and Sound Summary are computed by code; never restate them with different numbers.",
     inputSchema: z.object({
       artistName: z.string().describe("The artist or stage name"),
@@ -401,6 +401,8 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         saved: true,
         ...(bookingEmailPending ? { booking_email_pending: true, ask_next: "Ask the artist for their booking email in one short question. Never invent or placeholder one. The kit shows the booking email as pending until it is rebuilt with the real address." } : {}),
         epk_id: epkPackage.id,
+        where_to_find: "Profile > EPKs in the left menu (https://www.artispreneur.com/app/epk)",
+        reply_links_markdown: `[Open your designed EPK](/app/epk?epk=${encodeURIComponent(epkPackage.id)}) · [Download the PDF](/api/epk/packages/${encodeURIComponent(epkPackage.id)}/pdf?view=general)`,
         press_pdf: { ...pressPdf, export_mode: "on_demand" },
         template: inputs.template,
         artist: inputs.artistName,
