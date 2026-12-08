@@ -3,7 +3,7 @@ export function finalAnswerStep(stepNumber: number, maxSteps: number): boolean {
   return stepNumber >= Math.max(0, maxSteps - 1);
 }
 
-const SINGLE_DOCUMENT_SKILLS = new Set(['analyze-social-media-engagement','create-content-calendar','generate-social-media-content','create-split-sheet-agreement','create-brand-logo','write-brand-guidelines','license-music']);
+const SINGLE_DOCUMENT_SKILLS = new Set(['analyze-social-media-engagement','create-content-calendar','generate-social-media-content','create-split-sheet-agreement','create-brand-logo','write-brand-guidelines','license-music','create-llc']);
 
 /** These skills deliver a single document containing their requested sections.
  * A receipt must contain a real persisted item, never just generated text. */
