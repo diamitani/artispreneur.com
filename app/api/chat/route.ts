@@ -1,4 +1,5 @@
-import { artistLinkDirective, findArtistLink } from "@/lib/epk/link-research";
+import { artistLinkDirective, findArtistLink, researchArtistLink, researchBrief } from "@/lib/epk/link-research";
+import { safeRemoteFetch } from "@/lib/catana/safe-remote-fetch";
 import {boundedDraftKind,buildBoundedDraft} from "@/lib/agent/bounded-drafts";
 import {catalogReadFile,sourceBoundCatalogRead} from "@/lib/catana/source-bound-read";
 import {buildEinChecklist,isEinChecklistRequest} from "@/lib/agent/ein-checklist";
@@ -740,7 +741,19 @@ export async function POST(req: NextRequest) {
     }
   }
   if (restrictedByok) system = RESTRICTED_GEMINI_SYSTEM;
-  { const pasted = findArtistLink(lastUserText ?? ""); if (pasted && !restrictedByok) system += artistLinkDirective(pasted); }
+  {
+    const pasted = findArtistLink(lastUserText ?? "");
+    if (pasted && !restrictedByok) {
+      system += artistLinkDirective(pasted);
+      try {
+        const researched = await Promise.race([
+          researchArtistLink(pasted, (u, o) => safeRemoteFetch(u, { maxBytes: o?.maxBytes, headers: o?.headers })),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 9000)),
+        ]);
+        if (researched) system += researchBrief(researched);
+      } catch { /* the model still has research_artist_link as a fallback */ }
+    }
+  }
   const onOwnKey = Boolean(credential || byokSecret);
   convHeaders["Server-Timing"] = `context;dur=${routeStarted - requestStarted}, routing;dur=${Date.now() - routeStarted}`;
   console.log(JSON.stringify({ event: "chat_setup_timing", contextMs: routeStarted - requestStarted, routingMs: Date.now() - routeStarted, route: freeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: modelId }));
