@@ -65,7 +65,7 @@ export function parseSpotifyEmbed(html: string): { name?: string; tracks: string
   try {
     const e = JSON.parse(m[1])?.props?.pageProps?.state?.data?.entity;
     const tracks = Array.isArray(e?.trackList) ? e.trackList.map((t: { title?: string }) => String(t?.title ?? "")).filter(Boolean) : [];
-    return { name: typeof e?.name === "string" ? e.name : undefined, tracks: [...new Set<string>(tracks)].slice(0, 10) };
+    return { name: typeof e?.name === "string" ? e.name : undefined, tracks: Array.from(new Set<string>(tracks)).slice(0, 10) };
   } catch { return { tracks: [] }; }
 }
 
