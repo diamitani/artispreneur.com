@@ -159,9 +159,9 @@ export function auditEpkClaims(
     findings.push({ level: "warn", rule: "name-in-short-bio", detail: "The short bio does not name the artist." });
   }
 
-  // 5. Bio lengths (targets 50 / 150 / 300 words, ±40%).
+  // 5. Bio lengths (targets 25 / 150 / 300 words, ±40%).
   const within = (text: string | undefined, target: number) => { const w = wordCount(text || ""); return w >= target * 0.6 && w <= target * 1.4; };
-  for (const [label, text, target] of [["short bio", b.shortBio, 50], ["standard bio", b.standardBio, 150], ["long bio", b.longBio, 300]] as const) {
+  for (const [label, text, target] of [["short bio", b.shortBio, 25], ["standard bio", b.standardBio, 150], ["long bio", b.longBio, 300]] as const) {
     if (!within(text, target)) findings.push({ level: "warn", rule: "bio-length", detail: `The ${label} is ${wordCount(text || "")} words (target about ${target}). Add facts rather than filler.` });
   }
 
@@ -215,7 +215,7 @@ export function generateEpkBrief(pkg: EpkCompiledPackage, audit: EpkClaimsAudit,
   lines.push(`**Tagline:** ${pkg.bios.tagline}`, "");
   if (pkg.bios.headline) lines.push(`**Headline:** ${pkg.bios.headline}`, "");
   lines.push(
-    `### Short (${wordCount(pkg.bios.shortBio)} words, target 50)`, "", pkg.bios.shortBio, "",
+    `### Short (${wordCount(pkg.bios.shortBio)} words, target 25)`, "", pkg.bios.shortBio, "",
     `### Standard (${wordCount(pkg.bios.standardBio || "")} words, target 150)`, "", pkg.bios.standardBio || "", "",
     `### Long (${wordCount(pkg.bios.longBio || "")} words, target 300)`, "", pkg.bios.longBio || "",
   );

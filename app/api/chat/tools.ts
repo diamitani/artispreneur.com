@@ -347,6 +347,14 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
           reuseId = updateEpkId;
         }
       }
+      let usedAccountEmail = false;
+      if (!String(baseFields.emailAddress ?? "").trim()) {
+        try {
+          const { data: au } = await gate.sb.auth.admin.getUserById(gate.userId);
+          const acct = au?.user?.email?.trim();
+          if (acct) { baseFields = { ...baseFields, emailAddress: acct }; usedAccountEmail = true; }
+        } catch { /* leave the booking email pending */ }
+      }
       const normalized = normalizeEpkInputs(baseFields as typeof fields);
       const missing = missingRequiredFields(normalized);
       // A missing booking email no longer stops the build: the kit is built with the email
@@ -418,7 +426,9 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         ...(bookingEmailPending ? { booking_email_pending: true, ask_next: "Ask the artist for their booking email in one short question. Never invent or placeholder one. The kit shows the booking email as pending until it is rebuilt with the real address." } : {}),
         epk_id: epkPackage.id,
         where_to_find: "Profile > EPKs in the left menu (https://www.artispreneur.com/app/epk)",
-        reply_links_markdown: `[Open your designed EPK](/app/epk?epk=${encodeURIComponent(epkPackage.id)}) · [Download the PDF](/api/epk/packages/${encodeURIComponent(epkPackage.id)}/pdf?view=general)`,
+        reply_links_markdown: `[Open your designed EPK](https://www.artispreneur.com/app/epk?epk=${encodeURIComponent(epkPackage.id)}) · [Download the PDF](https://www.artispreneur.com/api/epk/packages/${encodeURIComponent(epkPackage.id)}/pdf?view=general)`,
+        ...(usedAccountEmail ? { booking_email_used: normalized.emailAddress, booking_email_note: "No booking email was given, so the kit uses the artist's account email. Say so in one short line and that they can send a different one any time. Do NOT ask for it as a question." } : {}),
+        reply_ending: "Finish with the links and at most one short line. Do not offer variants, other kits or next-step menus.",
         press_pdf: { ...pressPdf, export_mode: "on_demand" },
         template: inputs.template,
         artist: inputs.artistName,
