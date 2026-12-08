@@ -250,6 +250,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       artistType: z.array(z.string()).optional().describe("Roles: Producer, Songwriter, Vocalist/Singer, Emcee/Rapper, DJ, Instrumentalist, Engineer"),
       currentCity: z.string().optional().describe("City and territory, e.g. 'Chicago, IL'"),
       yearStarted: z.string().optional().describe("Four-digit year they started releasing music"),
+      updateEpkId: z.string().regex(/^epk-\d+-[a-z0-9]+$/).optional().describe("The epk_id of a kit already built in this chat or in My EPKs. Pass it whenever the artist adds info, a booking email, or uploaded files after a build: the same kit is rebuilt in place with the old facts kept and the new ones merged, no second kit."),
       emailAddress: z.string().optional().describe("Official booking/contact email, the artist's real address. Omit it when not yet known: the EPK still builds with the booking email marked pending (never a placeholder) and you ask for it afterward."),
       template: z.enum(["kit", "one_sheeter", "general", "booking", "media", "brand"]).default("kit")
         .describe("kit=default (one file with General, Booking, Media and Brand views), or a single view: general, booking=venues/promoters, media=press, brand=sponsors, one_sheeter=quick send"),
@@ -331,8 +332,20 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       }
       const { missingRequiredFields, normalizeEpkInputs } = await import("@/lib/epk/epk-builder-engine");
       const { executeEpkKitPipeline } = await import("@/lib/epk/epk-kit");
-      const { template, ...fields } = inputs;
-      const normalized = normalizeEpkInputs(fields);
+      const { template, updateEpkId, ...fields } = inputs;
+      let baseFields: Record<string, unknown> = fields;
+      let reuseId: string | null = null;
+      if (updateEpkId) {
+        const { data: prior } = await gate.sb.from("epk_packages").select("package").eq("user_id", gate.userId).eq("id", updateEpkId).maybeSingle();
+        const priorInputs = (prior as { package?: { inputs?: Record<string, unknown> } } | null)?.package?.inputs;
+        if (priorInputs) {
+          const given: Record<string, unknown> = {};
+          for (const [k, v] of Object.entries(fields)) if (v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && v.length === 0)) given[k] = v;
+          baseFields = { ...priorInputs, ...given };
+          reuseId = updateEpkId;
+        }
+      }
+      const normalized = normalizeEpkInputs(baseFields as typeof fields);
       const missing = missingRequiredFields(normalized);
       // A missing booking email no longer stops the build: the kit is built with the email
       // pending (no mailto, QA and gate G1 flag it) and the agent asks for it afterward.
@@ -343,6 +356,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       }
       const bookingEmailPending = missing.includes("emailAddress");
       const epkPackage = await executeEpkKitPipeline(normalized, template);
+      if (reuseId) epkPackage.id = reuseId;
 
       // Jev System One quality gate on the compiled dossier (falls back to
       // deterministic checks without TYPESAFE_API_KEY). Advisory: never blocks a save.
