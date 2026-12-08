@@ -18,7 +18,7 @@ const WAYS = [
   {
     icon: Lightning,
     title: "Run it free",
-    body: "Every playbook is free for signed-in members. Artie runs it with you and saves the finished deliverable to your Artist Vault.",
+    body: "Every playbook except the EPK Builder is free for signed-in members. Artie runs it with you and saves the finished deliverable to your Artist Vault.",
     foot: "Free · for members",
   },
   {

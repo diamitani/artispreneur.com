@@ -299,7 +299,7 @@ export default function MarketingHome() {
             chip="The marketplace"
             title="Pick a playbook."
             accent="Get the job done."
-            body="Contracts, catalog, business plan, outreach, booking and more. Real deliverables Artie builds with you and saves to your Vault. Every playbook is free for signed-in members, and each one comes with a download you can take to whatever AI you already use."
+            body="Contracts, catalog, business plan, outreach, booking and more. Real deliverables Artie builds with you and saves to your Vault. Every playbook except the EPK Builder is free for signed-in members, and each one comes with a download you can take to whatever AI you already use."
           />
           <div className="mt-12">
             <SkillShop skills={shopSkills} pageSize={12} />
