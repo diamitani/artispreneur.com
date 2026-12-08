@@ -1,3 +1,4 @@
+import { artistLinkDirective, findArtistLink } from "@/lib/epk/link-research";
 import {boundedDraftKind,buildBoundedDraft} from "@/lib/agent/bounded-drafts";
 import {catalogReadFile,sourceBoundCatalogRead} from "@/lib/catana/source-bound-read";
 import {buildEinChecklist,isEinChecklistRequest} from "@/lib/agent/ein-checklist";
@@ -739,6 +740,7 @@ export async function POST(req: NextRequest) {
     }
   }
   if (restrictedByok) system = RESTRICTED_GEMINI_SYSTEM;
+  { const pasted = findArtistLink(lastUserText ?? ""); if (pasted && !restrictedByok) system += artistLinkDirective(pasted); }
   const onOwnKey = Boolean(credential || byokSecret);
   convHeaders["Server-Timing"] = `context;dur=${routeStarted - requestStarted}, routing;dur=${Date.now() - routeStarted}`;
   console.log(JSON.stringify({ event: "chat_setup_timing", contextMs: routeStarted - requestStarted, routingMs: Date.now() - routeStarted, route: freeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: modelId }));

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { instagramHandle, parseCount, parseInstagramCard, parseSpotifyEmbed, releasesFromItunes, researchArtistLink, spotifyArtistId } from "../lib/epk/link-research";
+import { findArtistLink, instagramHandle, parseCount, parseInstagramCard, parseSpotifyEmbed, releasesFromItunes, researchArtistLink, spotifyArtistId } from "../lib/epk/link-research";
 
 test("ids and handles come only from the right hosts", () => {
   assert.equal(spotifyArtistId("https://open.spotify.com/artist/06HL4z0CvFAxyc27GXpf02?si=x"), "06HL4z0CvFAxyc27GXpf02");
@@ -34,4 +34,9 @@ test("research returns only what the sources showed", async () => {
   };
   const r = await researchArtistLink("https://open.spotify.com/artist/06HL4z0CvFAxyc27GXpf02", fetcher);
   assert.equal(r.ok, true); assert.equal(r.name, "Jay"); assert.equal(r.monthlyListeners, 1500); assert.deepEqual(r.topTracks, ["Song"]); assert.equal(r.bio, undefined); assert.equal(r.followers, undefined);
+});
+test("findArtistLink picks the artist link out of text", () => {
+  assert.equal(findArtistLink("check https://open.spotify.com/artist/06HL4z0CvFAxyc27GXpf02, thanks"), "https://open.spotify.com/artist/06HL4z0CvFAxyc27GXpf02");
+  assert.equal(findArtistLink("https://example.com/x"), null);
+  assert.equal(findArtistLink("no link"), null);
 });
