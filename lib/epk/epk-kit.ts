@@ -159,6 +159,18 @@ export function auditEpkClaims(
     findings.push({ level: "warn", rule: "name-in-short-bio", detail: "The short bio does not name the artist." });
   }
 
+  // 4b. Generic tagline or headline: filler that could describe any artist.
+  const GENERIC = /\b(rising star|unique sound|next big thing|taking the (music )?world by storm|one to watch|breaking boundaries|redefin\w+|like no other|sound of the future|musical journey)\b/i;
+  const anchors = [inputs.artistName, (inputs as { genreMain?: string }).genreMain, (inputs as { city?: string }).city, ...releases.map((r) => r.title)]
+    .filter(Boolean).flatMap((v) => String(v).toLowerCase().split(/[^a-z0-9]+/)).filter((w) => w.length >= 4);
+  for (const [label, text] of [["tagline", b.tagline], ["headline", b.headline]] as const) {
+    if (!text) continue;
+    const lower = text.toLowerCase();
+    if (GENERIC.test(text) || (anchors.length > 0 && !anchors.some((w) => lower.includes(w)))) {
+      findings.push({ level: "warn", rule: "generic-" + label, detail: `The ${label} could describe almost any artist. Name something specific: a release, a place, a sound or a number from the facts.` });
+    }
+  }
+
   // 5. Bio lengths (targets 25 / 150 / 300 words, ±40%).
   const within = (text: string | undefined, target: number) => { const w = wordCount(text || ""); return w >= target * 0.6 && w <= target * 1.4; };
   for (const [label, text, target] of [["short bio", b.shortBio, 25], ["standard bio", b.standardBio, 150], ["long bio", b.longBio, 300]] as const) {
@@ -168,7 +180,7 @@ export function auditEpkClaims(
   // 6. Storyline beats without enough facts.
   for (const m of storylineMissing) findings.push({ level: "warn", rule: "storyline-proof", detail: m });
 
-  const checked = ["numbers trace to facts", "banned phrases", "placeholders", "valid email", "name in short bio", "bio lengths", "storyline proof"];
+  const checked = ["numbers trace to facts", "banned phrases", "placeholders", "valid email", "name in short bio", "generic tagline", "bio lengths", "storyline proof"];
   const verdict: EpkClaimsAudit["verdict"] = findings.some((f) => f.level === "fail") ? "BLOCK"
     : findings.length ? "WARN"
     : "UNADJUDICATED";
