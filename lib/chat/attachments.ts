@@ -40,7 +40,7 @@ const ALL_KINDS: readonly AttachmentKind[] = ["image", "pdf", "docx", "csv", "te
 
 /** Per-plan upload limits (Agent Standard §3.5). Every gate fails closed to Free. */
 export const ATTACHMENT_LIMITS: Record<Tier, AttachmentLimits> = {
-  free: { maxBytes: 10 * MB, perDay: 5, kinds: ["image", "pdf"] },
+  free: { maxBytes: 10 * MB, perDay: 5, kinds: ALL_KINDS },
   all_access: { maxBytes: 25 * MB, perDay: 50, kinds: ALL_KINDS },
   pro: { maxBytes: 100 * MB, perDay: 300, kinds: ALL_KINDS },
   label: { maxBytes: 100 * MB, perDay: 300, kinds: ALL_KINDS },

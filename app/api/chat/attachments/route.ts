@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
   const plan = tierDisplayName(tier);
   if (!limits.kinds.includes(type.kind)) {
     return NextResponse.json(
-      { error: `${plan} can attach images and PDFs. Word, CSV and text files need All-Access or Pro.`, code: "attachment_plan", upgradeUrl: "/pricing" },
+      { error: `${plan} cannot attach this file type.`, code: "attachment_plan", upgradeUrl: "/pricing" },
       { status: 403 },
     );
   }
