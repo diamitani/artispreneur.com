@@ -30,10 +30,9 @@ export default function FreePackagePage() {
         className="mb-6"
       />
       <p className="mb-6 max-w-2xl text-sm leading-relaxed text-ink-soft">
-        Guided setup on this page is free. Paid agent runs (EIN/LLC filing assist, PRO setup as a billed service) are labeled on{" "}
-        <a href="/services" className="font-semibold text-brand hover:underline">Services</a>
-        {" "}and included with All-Access on{" "}
-        <a href="/pricing" className="font-semibold text-brand hover:underline">Pricing</a>.
+        Guided setup on this page is free, and so is every playbook on{" "}
+        <a href="/services" className="font-semibold text-brand hover:underline">Services</a>{" "}
+        for signed-in members.
       </p>
       <p className="mb-6 max-w-2xl rounded-ap border border-line bg-elevated px-4 py-3 text-sm leading-relaxed text-ink-soft">
         Cost ceiling: software + federal EIN stays under $100; state LLC filing is separate. See the honest checklist on{" "}
