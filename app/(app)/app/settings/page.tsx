@@ -1,4 +1,3 @@
-import { ComputerPricing } from "@/components/billing/ComputerPricing";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { createServerAuthClient } from "@/lib/supabase/server";
@@ -37,7 +36,6 @@ export default async function SettingsPage({ searchParams }: { searchParams?: { 
 
       <div className="space-y-4">
         <ArtieAccessChoices />
-        <ComputerPricing />
         <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
           <h2 className="font-display text-lg">Account</h2>
           <dl className="mt-3 space-y-2 text-sm">

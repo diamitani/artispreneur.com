@@ -93,12 +93,12 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
   }, []);
   const [modelOptions, setModelOptions] = useState<{ id: string; label: string; available: boolean }[]>([{ id: "auto", label: "Auto (recommended)", available: true }]);
   const [modelNote, setModelNote] = useState("Loading model options...");
-  const [creditLabel, setCreditLabel] = useState("Loading credits...");
+  const [creditLabel, setCreditLabel] = useState("");
   const refreshCredits = useCallback(async () => {
     try {
       const res = await fetch("/api/credits", { cache: "no-store" });
       const data = await res.json();
-      setCreditLabel(!res.ok ? "Credit balance unavailable" : !data.enabled ? "Credits not enabled yet" : data.wallet ? `${data.wallet.total.toLocaleString()} credits` : "Credit balance unavailable");
+      setCreditLabel(!res.ok ? "Credit balance unavailable" : !data.enabled ? "" : data.wallet ? `${data.wallet.total.toLocaleString()} credits` : "Credit balance unavailable");
     } catch { setCreditLabel("Credit balance unavailable"); }
   }, []);
   useEffect(() => {
@@ -388,7 +388,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
             {modelOptions.map((model) => <option key={model.id} value={model.id} disabled={!model.available}>{model.label}{model.available ? "" : " - not enabled"}</option>)}
           </select>
         </label>
-        <a className="hidden text-[11px] font-semibold text-brand hover:underline md:inline" href="/app/settings#credits">{creditLabel}</a>
+        {creditLabel && <a className="hidden text-[11px] font-semibold text-brand hover:underline md:inline" href="/app/settings#credits">{creditLabel}</a>}
         <button
           type="button"
           onClick={() => startNew()}
