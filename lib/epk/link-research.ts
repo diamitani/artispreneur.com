@@ -60,7 +60,7 @@ export function instagramHandle(raw: string): string | null {
 }
 
 export function parseSpotifyEmbed(html: string): { name?: string; tracks: string[] } {
-  const m = /<script id="__NEXT_DATA__"[^>]*>(.*?)<\/script>/s.exec(html);
+  const m = /<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(html);
   if (!m) return { tracks: [] };
   try {
     const e = JSON.parse(m[1])?.props?.pageProps?.state?.data?.entity;
@@ -73,7 +73,7 @@ export function parseInstagramCard(html: string): { name?: string; followers?: n
   const desc = metaContent(html, "og:description") ?? "";
   const title = metaContent(html, "og:title") ?? "";
   const followers = /([\d.,]+[KMB]?)\s+Followers/i.exec(desc)?.[1];
-  const bio = /on Instagram:\s*["“]?(.+?)["”]?\s*$/s.exec(desc)?.[1];
+  const bio = /on Instagram:\s*["“]?([\s\S]+?)["”]?\s*$/.exec(desc)?.[1];
   const name = /^(.*?)\s*\(@/.exec(title)?.[1]?.trim();
   return { name: name || undefined, followers: followers ? parseCount(followers) : undefined, bio: bio?.trim() || undefined, image: metaContent(html, "og:image") };
 }
