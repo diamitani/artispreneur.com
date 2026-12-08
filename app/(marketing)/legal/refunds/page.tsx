@@ -12,7 +12,7 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
   {
     heading: "Free skills",
     body: [
-      "All Artist Shop skills are free for signed-in members, so there's nothing to refund on them. If a skill fails to run because of a problem on our end, tell us anyway. It helps us fix it for everyone.",
+      "All Artist Shop skills except the paid EPK Builder are free for signed-in members, so there's nothing to refund on them. For the EPK Builder, tell us anyway if it fails to run because of a problem on our end. If a skill fails to run because of a problem on our end, tell us anyway. It helps us fix it for everyone.",
       "The one-time directory download ($19.99) is refundable within 7 days of purchase, as long as you haven't exported the CSV yet. Once the export is downloaded, the purchase is final.",
     ],
   },
