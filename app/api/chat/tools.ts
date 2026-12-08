@@ -428,6 +428,7 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         where_to_find: "Profile > EPKs in the left menu (https://www.artispreneur.com/app/epk)",
         reply_links_markdown: `[Open your designed EPK](https://www.artispreneur.com/app/epk?epk=${encodeURIComponent(epkPackage.id)}) · [Download the PDF](https://www.artispreneur.com/api/epk/packages/${encodeURIComponent(epkPackage.id)}/pdf?view=general)`,
         ...(usedAccountEmail ? { booking_email_used: normalized.emailAddress, booking_email_note: "No booking email was given, so the kit uses the artist's account email. Say so in one short line and that they can send a different one any time. Do NOT ask for it as a question." } : {}),
+        reply_must_state: "Say in one plain line that Spotify and Apple give no bio text, so the bios use only the real facts found (listeners, tracks, release dates), and that adding facts or a file grows them.",
         reply_ending: "Finish with the links and at most one short line. Do not offer variants, other kits or next-step menus.",
         press_pdf: { ...pressPdf, export_mode: "on_demand" },
         template: inputs.template,
