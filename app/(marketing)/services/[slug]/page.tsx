@@ -173,8 +173,7 @@ function EpkCampaignSections() {
         <ul className="space-y-3 text-sm leading-relaxed text-ink-soft">
           <li>
             <strong className="text-ink">What does it cost?</strong> The EPK
-            Builder is a one-time $19.99 purchase that includes your first
-            kit. Each further kit is a $5.99 EPK Update. The full
+            Builder is free for every signed-in member, including updates. The full
             Artispreneur platform, All-Access, is $20 per month, billed
             monthly, and includes the EPK Builder. See{" "}
             <Link href="/pricing" className="font-semibold text-brand hover:underline">
@@ -235,7 +234,7 @@ function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: bo
 
       {lockedDownload && (
         <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Skill packages download free for signed-in members, except the EPK Builder.
+          Skill packages download free for signed-in members.
         </p>
       )}
 
@@ -343,9 +342,7 @@ function SkillPage({ skill, lockedDownload }: { skill: Skill; lockedDownload: bo
           <p className="mt-3 px-1 text-xs leading-relaxed text-ink-faint">
             {skillIsFree
               ? "Free for every signed-in member — no purchase, no preview limits. Run it from your workspace."
-              : skill.slug === "create-an-epk"
-                ? "Your first kit is included. Updates after that are $5.99 each — new photos, stats, dates, links."
-                : "One-time purchase. Run it from your workspace whenever you like."}
+              : "One-time purchase. Run it from your workspace whenever you like."}
           </p>
         </aside>
       </div>

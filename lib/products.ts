@@ -141,8 +141,7 @@ export const LABEL_MONTHLY_PRICE_CENTS = LABEL_PRICE_CENTS;
 
 /** One-time full directory CSV / verified contact export (founder: $19.99). */
 export const DIRECTORY_DOWNLOAD_SLUG = "directory-download";
-/** $5.99 refresh of an already-built EPK — purchasable, but not a shop skill. */
-export const EPK_UPDATE_SLUG = "epk-update";
+
 export const DIRECTORY_DOWNLOAD_PRICE_CENTS = 1999;
 
 const ALL_ACCESS: Product = {
@@ -260,8 +259,7 @@ const DIRECTORY_DOWNLOAD: Product = {
 export const PRODUCTS: Product[] = [
   ...Object.entries(process.env.ARTISPRENEUR_AI_PLANS_ENABLED === "true" ? AI_PLANS : {}).map(([slug, plan]) => ({ slug, name: plan.name, group: "Subscriptions", department: "Subscriptions", blurb: slug === "ai-unlimited" ? "Unlimited AI for personal interactive use, subject to disclosed fair-use safeguards." : "Regular AI with Artispreneur credits.", billingModel: "subscription" as const, amountCents: plan.amountCents, currency: "usd", stripePriceId: null })),
   // Studio
-  { slug: "create-an-epk", name: "EPK Builder", group: "Studio", department: "Studio", blurb: "Full media kit: bio, focus track + links, photos, tech rider stub, one-sheet.", billingModel: "one-time", amountCents: 1999, currency: "usd", stripePriceId: null },
-  { slug: EPK_UPDATE_SLUG, name: "EPK Update", group: "Studio", department: "Studio", blurb: "Refresh an EPK you already built — new photos, stats, dates, links. The $19.99 builder includes your first kit; each update after that is $5.99.", billingModel: "one-time", amountCents: 599, currency: "usd", stripePriceId: null },
+  { slug: "create-an-epk", name: "EPK Builder", group: "Studio", department: "Studio", blurb: "Full media kit: bio, focus track + links, photos, tech rider stub, one-sheet. Free for signed-in members.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
   { slug: "create-an-artist-bio", name: "Artist Bio Writer", group: "Studio", department: "Studio", blurb: "50, 150, and 400-word bios — one story, every format.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
   { slug: "create-brand-logo", name: "Brand Logo", group: "Studio", department: "Studio", blurb: "Wordmark and lockup brief for your artist brand.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
   { slug: "write-brand-guidelines", name: "Brand Guidelines", group: "Studio", department: "Studio", blurb: "Voice, palette, type, and merch rules — your brand bible.", billingModel: "one-time", amountCents: 0, currency: "usd", stripePriceId: null },
@@ -340,7 +338,7 @@ export function isMarketplaceSkillProduct(p: Product): boolean {
   // pricing architecture only: it has no skill package and is not a
   // marketplace skill until Patrick launches it. Excluding planned keeps
   // the products <-> skills 1:1 the catalog join enforces.
-  return p.billingModel === "one-time" && p.slug !== DIRECTORY_DOWNLOAD_SLUG && p.slug !== EPK_UPDATE_SLUG && p.availability !== "planned";
+  return p.billingModel === "one-time" && p.slug !== DIRECTORY_DOWNLOAD_SLUG && p.availability !== "planned";
 }
 
 /** True when a marketplace skill costs nothing — free for signed-in members. */
