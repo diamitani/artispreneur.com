@@ -64,3 +64,12 @@ grant execute on function expire_code_trials() to service_role;
 insert into redeem_codes(code, days, max_uses, note)
 values ('FIRSTEPK', 30, 1000, 'Pat EPK outreach, Dec 8 2026: free All-Access for 30 days')
 on conflict do nothing;
+
+-- Read-only stats for reports: select * from redeem_code_stats;
+create or replace view redeem_code_stats as
+select c.code, c.uses, c.max_uses, c.active,
+  (select count(*) from code_redemptions r where r.code = c.code and r.redeemed_at > now() - interval '24 hours') as last_24h,
+  (select count(*) from code_redemptions r join profiles p on p.user_id = r.user_id
+     where r.code = c.code and p.subscription_status = 'code_trial') as active_trials
+from redeem_codes c;
+revoke all on redeem_code_stats from public, anon, authenticated;
