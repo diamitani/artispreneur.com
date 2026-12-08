@@ -1,4 +1,4 @@
-import { artistLinkDirective, findArtistLink, researchArtistLink, researchBrief } from "@/lib/epk/link-research";
+import { artistLinkDirective, findArtistLink, pendingLinkResearch, researchArtistLink, researchBrief } from "@/lib/epk/link-research";
 import { safeRemoteFetch } from "@/lib/catana/safe-remote-fetch";
 import {boundedDraftKind,buildBoundedDraft} from "@/lib/agent/bounded-drafts";
 import {catalogReadFile,sourceBoundCatalogRead} from "@/lib/catana/source-bound-read";
@@ -750,7 +750,7 @@ export async function POST(req: NextRequest) {
           researchArtistLink(pasted, (u, o) => safeRemoteFetch(u, { maxBytes: o?.maxBytes, headers: o?.headers })),
           new Promise<null>((resolve) => setTimeout(() => resolve(null), 9000)),
         ]);
-        if (researched) system += researchBrief(researched);
+        if (researched) { system += researchBrief(researched); if (researched.ok) pendingLinkResearch[user.id] = { at: Date.now(), r: researched }; }
       } catch { /* the model still has research_artist_link as a fallback */ }
     }
   }
