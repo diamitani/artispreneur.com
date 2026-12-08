@@ -33,7 +33,7 @@ function allAccessIncludes(courseCount: number) {
     "Every skill and every download included while you are a member",
     "AI on your own key is free; or use credits at model cost plus 30%",
     `${DIRECTORY_TOTAL_LABEL}-contact industry directory with CSV export`,
-    `Full Academy (${courseCount} courses), 30 contracts, PRO setup, and EPK builder`,
+    `Full Academy (${courseCount} courses), 30 contracts and PRO setup`,
     "Connected apps with approval before sharing",
     "Cancel anytime, keep access until the end of your billing period",
   ];
@@ -148,7 +148,7 @@ export default function PricingPage() {
                 "Public artist profile & handle",
                 "Business registration wizard (EIN, LLC, bank checklist)",
                 "Directory browsing & Academy previews",
-                "One free preview of every service",
+                "Every Artist Shop playbook, including the EPK Builder",
               ].map((item) => (
                 <li key={item} className="flex items-start gap-2.5">
                   <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-success" weight="fill" />
