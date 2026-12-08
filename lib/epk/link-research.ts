@@ -167,12 +167,29 @@ export async function researchArtistLink(rawUrl: string, fetcher: Fetcher): Prom
       if (r.status === 200) {
         const card = parseInstagramCard(r.body.toString("utf8"));
         out.name = card.name; out.followers = card.followers; out.bio = card.bio;
-        if (card.image) out.images.push(card.image);
+        if (card.image && card.image.indexOf("rsrc.php") < 0) out.images.push(card.image);
         if (card.name || card.followers) { out.sources.push(page); out.ok = true; }
       }
     } catch { /* login wall */ }
     if (!out.ok) out.notes.push(`Instagram shows no public card (login wall); that is normal and not a dead end. The handle "${ig}" is your search term: run web_search for "${ig} Spotify artist" and "${ig} official site press", take the name, Spotify artist URL (then call research_artist_link on it), bio and links from results, and never ask the artist for their stage name or anything a search can answer.`);
     else if (out.name) await itunesReleases(fetcher, out.name, out);
+    if (!out.name) {
+      // Login wall: Apple's public catalog can still name the artist when the handle matches the name letter for letter.
+      try {
+        const flat = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, "");
+        const q = `https://itunes.apple.com/search?term=${encodeURIComponent(ig.replace(/[._]+/g, " "))}&entity=musicArtist&limit=5`;
+        const res = await fetcher(q, { maxBytes: 200000 });
+        if (res.status === 200) {
+          const hit = (JSON.parse(res.body.toString("utf8")).results ?? []).find((x: { artistName?: string }) => x.artistName && flat(x.artistName) === flat(ig));
+          if (hit?.artistName) {
+            out.name = String(hit.artistName);
+            out.sources.push(q);
+            out.notes.push(`Name "${out.name}" matched the Instagram handle exactly in Apple's public catalog. Confirm it is the same artist before presenting.`);
+            await itunesReleases(fetcher, out.name, out);
+          }
+        }
+      } catch { /* leave the handle as the search term */ }
+    }
     out.ok = out.ok || Boolean(ig);
   } else {
     out.notes.push("Only Spotify artist URLs and Instagram profile URLs are read directly. For anything else use fetch_web_page on the link.");
