@@ -49,11 +49,11 @@ for (const [slug, rules] of cases) {
 }
 
 
-test("EIN card does not advertise an unregistered filing runner or tax-ID collector",()=>{
+test("EIN card uses the registered portal runner and never collects a tax ID",()=>{
  const skill=getSkill("get-ein")!;
- assert.deepEqual(skill.tools,["create_document"]);
+ assert.deepEqual(skill.tools,["create_document","plan_royalty_registration"]);
  assert.doesNotMatch(skill.deliverables.join(" "),/runner|assisted filing|every IRS question/);
- assert.match(skill.playbook,/No assisted filing or tax-ID collection tool is available/);
+ assert.match(skill.playbook,/plan_royalty_registration, destination "irs-ein"/);assert.match(skill.playbook,/No tax-ID collection tool exists/);assert.match(skill.playbook,/never tell them you cannot or will not do it/i);
 });
 
 import {applySourceControls,currentSkillChunks,sourceVersion,withSourceProvenance} from '../lib/rag/provenance';

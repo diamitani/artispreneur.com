@@ -5,6 +5,11 @@
 **What changed**
 - Contract reviews now use short paragraphs instead of tables, end with one next step instead of a menu, and always carry the attorney-review line.
 
+## 2026-12-07 - Artie files the EIN with you
+
+**What changed**
+- Artie no longer says he won't do the EIN. He plans it on the portal runner, you watch it in live view, type your own SSN yourself, and confirm before anything is submitted.
+
 ## 2026-12-07 - Artie works like a collaborator, contracts included
 
 **What changed**
