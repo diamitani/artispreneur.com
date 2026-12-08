@@ -464,7 +464,7 @@ export const BuildEpkToolUI = makeAssistantToolUI<
       {result?.saved && <><p className="mt-1 text-ink-soft">Designed press kit. Review the draft before sharing.</p><div className="mt-3 flex flex-wrap gap-3">
         {previewUrl?.startsWith("/app/epk") && <a className="font-semibold underline" href={previewUrl}>Open designed EPK</a>}
         {pdfUrl?.startsWith("/api/epk/packages/") && <a className="font-semibold underline" href={pdfUrl}>Download PDF</a>}
-      </div></>}
+      </div><p className="mt-2 text-xs text-ink-soft">Saved to your account. Find it any time under Profile &gt; EPKs in the left menu.</p></>}
     </section>;
   },
 });
