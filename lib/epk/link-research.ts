@@ -1,0 +1,160 @@
+/**
+ * One public link in, real artist facts out. Free public sources only, nothing invented.
+ * Spotify artist pages (name, monthly listeners, image, top tracks), Instagram profile pages
+ * (when the page shows its public card) and Apple's public iTunes catalog for dated releases.
+ * Every value carries its source URL. Callers must treat the result as untrusted source data.
+ */
+export type Fetcher = (url: string, opts?: { maxBytes?: number; headers?: Record<string, string> }) => Promise<{ status: number; body: Buffer }>;
+
+export interface LinkResearchRelease { title: string; type: string; date: string; year: string; trackCount?: number; coverUrl?: string; url?: string }
+export interface LinkResearch {
+  ok: boolean;
+  platform: "spotify" | "instagram" | "other";
+  sourceUrl: string;
+  name?: string;
+  handle?: string;
+  monthlyListeners?: number;
+  followers?: number;
+  bio?: string;
+  images: string[];
+  topTracks: string[];
+  releases: LinkResearchRelease[];
+  links: { spotifyLink?: string; instagramLink?: string };
+  sources: string[];
+  notes: string[];
+}
+
+const CRAWLER_UA = "Mozilla/5.0 (compatible; facebookexternalhit/1.1; +http://www.facebook.com/externalhit_uatext.php)";
+
+export function parseCount(text: string): number | undefined {
+  const m = /([\d][\d.,]*)\s*([KMB])?/i.exec(text);
+  if (!m) return undefined;
+  const n = Number(m[1].replace(/,/g, ""));
+  if (!Number.isFinite(n)) return undefined;
+  const mult = { K: 1e3, M: 1e6, B: 1e9 }[(m[2] ?? "").toUpperCase() as "K" | "M" | "B"] ?? 1;
+  return Math.round(n * mult);
+}
+
+export function metaContent(html: string, prop: string): string | undefined {
+  const re = new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]*content=["']([^"']*)["']`, "i");
+  const alt = new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${prop}["']`, "i");
+  const v = re.exec(html)?.[1] ?? alt.exec(html)?.[1];
+  return v ? v.replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"') : undefined;
+}
+
+export function spotifyArtistId(raw: string): string | null {
+  try {
+    const u = new URL(raw);
+    if (!/(^|\.)spotify\.com$/.test(u.hostname)) return null;
+    return /\/artist\/([A-Za-z0-9]{22})/.exec(u.pathname)?.[1] ?? null;
+  } catch { return null; }
+}
+
+export function instagramHandle(raw: string): string | null {
+  try {
+    const u = new URL(raw);
+    if (!/(^|\.)instagram\.com$/.test(u.hostname)) return null;
+    const seg = u.pathname.split("/").filter(Boolean)[0];
+    return seg && /^[A-Za-z0-9._]{1,30}$/.test(seg) && !["p", "reel", "explore", "accounts"].includes(seg) ? seg : null;
+  } catch { return null; }
+}
+
+export function parseSpotifyEmbed(html: string): { name?: string; tracks: string[] } {
+  const m = /<script id="__NEXT_DATA__"[^>]*>(.*?)<\/script>/s.exec(html);
+  if (!m) return { tracks: [] };
+  try {
+    const e = JSON.parse(m[1])?.props?.pageProps?.state?.data?.entity;
+    const tracks = Array.isArray(e?.trackList) ? e.trackList.map((t: { title?: string }) => String(t?.title ?? "")).filter(Boolean) : [];
+    return { name: typeof e?.name === "string" ? e.name : undefined, tracks: [...new Set<string>(tracks)].slice(0, 10) };
+  } catch { return { tracks: [] }; }
+}
+
+export function parseInstagramCard(html: string): { name?: string; followers?: number; bio?: string; image?: string } {
+  const desc = metaContent(html, "og:description") ?? "";
+  const title = metaContent(html, "og:title") ?? "";
+  const followers = /([\d.,]+[KMB]?)\s+Followers/i.exec(desc)?.[1];
+  const bio = /on Instagram:\s*["“]?(.+?)["”]?\s*$/s.exec(desc)?.[1];
+  const name = /^(.*?)\s*\(@/.exec(title)?.[1]?.trim();
+  return { name: name || undefined, followers: followers ? parseCount(followers) : undefined, bio: bio?.trim() || undefined, image: metaContent(html, "og:image") };
+}
+
+export function releasesFromItunes(results: unknown[], artistName: string): LinkResearchRelease[] {
+  const want = artistName.trim().toLowerCase();
+  const seen = new Set<string>();
+  return (results as Record<string, unknown>[])
+    .filter((r) => r.wrapperType === "collection" && String(r.artistName ?? "").trim().toLowerCase() === want && r.releaseDate)
+    .map((r) => {
+      const title = String(r.collectionName ?? "").replace(/\s*-\s*(Single|EP)$/i, "");
+      const trackCount = Number(r.trackCount) || undefined;
+      const type = /- Single$/i.test(String(r.collectionName)) ? "Single" : /- EP$/i.test(String(r.collectionName)) ? "EP" : "Album";
+      const date = String(r.releaseDate).slice(0, 10);
+      return { title, type, date, year: date.slice(0, 4), trackCount, coverUrl: typeof r.artworkUrl100 === "string" ? r.artworkUrl100.replace("100x100bb", "600x600bb") : undefined, url: typeof r.collectionViewUrl === "string" ? r.collectionViewUrl : undefined } as LinkResearchRelease;
+    })
+    .filter((r) => { const k = `${r.title}|${r.date}`.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 12);
+}
+
+async function itunesReleases(fetcher: Fetcher, name: string, out: LinkResearch) {
+  try {
+    const url = `https://itunes.apple.com/search?term=${encodeURIComponent(name)}&entity=album&attribute=allArtistTerm&limit=50`;
+    const res = await fetcher(url, { maxBytes: 600000 });
+    if (res.status !== 200) return;
+    const rel = releasesFromItunes(JSON.parse(res.body.toString("utf8")).results ?? [], name);
+    if (rel.length) {
+      out.releases = rel;
+      out.sources.push(url);
+      out.notes.push("Releases come from Apple's public catalog, matched by exact artist name. Confirm they are this artist's before presenting.");
+    }
+  } catch { /* leave releases empty */ }
+}
+
+export async function researchArtistLink(rawUrl: string, fetcher: Fetcher): Promise<LinkResearch> {
+  const out: LinkResearch = { ok: false, platform: "other", sourceUrl: rawUrl, images: [], topTracks: [], releases: [], links: {}, sources: [], notes: [] };
+  const sid = spotifyArtistId(rawUrl);
+  const ig = instagramHandle(rawUrl);
+  if (sid) {
+    out.platform = "spotify";
+    const page = `https://open.spotify.com/artist/${sid}`;
+    out.links.spotifyLink = page;
+    const [p, e] = await Promise.allSettled([fetcher(page, { maxBytes: 600000, headers: { "user-agent": CRAWLER_UA } }), fetcher(`https://open.spotify.com/embed/artist/${sid}`, { maxBytes: 900000 })]);
+    if (p.status === "fulfilled" && p.value.status === 200) {
+      const html = p.value.body.toString("utf8");
+      out.name = metaContent(html, "og:title");
+      const listeners = /([\d.,]+[KMB]?)\s+monthly listeners/i.exec(metaContent(html, "og:description") ?? "")?.[1];
+      if (listeners) out.monthlyListeners = parseCount(listeners);
+      const img = metaContent(html, "og:image");
+      if (img) out.images.push(img);
+      out.sources.push(page);
+    }
+    if (e.status === "fulfilled" && e.value.status === 200) {
+      const emb = parseSpotifyEmbed(e.value.body.toString("utf8"));
+      out.name ||= emb.name;
+      out.topTracks = emb.tracks;
+      if (emb.tracks.length) out.sources.push(`https://open.spotify.com/embed/artist/${sid}`);
+    }
+    out.ok = Boolean(out.name);
+    if (out.name) await itunesReleases(fetcher, out.name, out);
+    out.notes.push("Spotify's public page gives name, monthly listeners (a reach number, not followers), one image and top tracks. No bio, no social stats. Use web_search for the Instagram handle and press, and never invent the rest.");
+  } else if (ig) {
+    out.platform = "instagram";
+    out.handle = ig;
+    const page = `https://www.instagram.com/${ig}/`;
+    out.links.instagramLink = page;
+    try {
+      const r = await fetcher(page, { maxBytes: 600000, headers: { "user-agent": CRAWLER_UA } });
+      if (r.status === 200) {
+        const card = parseInstagramCard(r.body.toString("utf8"));
+        out.name = card.name; out.followers = card.followers; out.bio = card.bio;
+        if (card.image) out.images.push(card.image);
+        if (card.name || card.followers) { out.sources.push(page); out.ok = true; }
+      }
+    } catch { /* login wall */ }
+    if (!out.ok) out.notes.push("Instagram did not show a public card (login wall). Say so, then use web_search for the artist's name, Spotify page and press, and ask for nothing the search can answer.");
+    else if (out.name) await itunesReleases(fetcher, out.name, out);
+    out.ok = out.ok || Boolean(ig);
+  } else {
+    out.notes.push("Only Spotify artist URLs and Instagram profile URLs are read directly. For anything else use fetch_web_page on the link.");
+  }
+  return out;
+}
