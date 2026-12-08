@@ -173,9 +173,10 @@ function EpkCampaignSections() {
         <ul className="space-y-3 text-sm leading-relaxed text-ink-soft">
           <li>
             <strong className="text-ink">What does it cost?</strong> The EPK
-            Builder runs free for signed-in members from the card on this
-            page. The full Artispreneur platform, All-Access, is $20 per
-            month, billed monthly. See{" "}
+            Builder is a one-time $19.99 purchase that includes your first
+            kit. Each further kit is a $5.99 EPK Update. The full
+            Artispreneur platform, All-Access, is $20 per month, billed
+            monthly, and includes the EPK Builder. See{" "}
             <Link href="/pricing" className="font-semibold text-brand hover:underline">
               Pricing
             </Link>
