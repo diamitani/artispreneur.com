@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 - LLC formation directory for all 50 states + DC
+
+**What changed**
+- New `lib/llc/states.ts`: each state's filing agency, official portal, fee and filing route (online, online upload, or mail), read from state pages on 2026-12-07.
+- One sub-skill per state under `agents/skills/create-llc/states/<code>/SKILL.md`. Each stops before submit and before any state fee.
+- Fees not read from an official page are left empty and shown as "verify on the state site". Nebraska (online filing paused by the state) and Maine (paper form only found) are marked mail only.
+
 ## 2026-12-07 - EIN plan follows the IRS third-party rule
 
 **What changed**
