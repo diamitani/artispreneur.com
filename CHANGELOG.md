@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-07 - Artie works like a co-worker
+
+**What changed**
+- New "Work like a co-worker" rules in Artie's prompt: one question at a time, never re-ask what the profile or chat already answers, act first and show the draft, short natural replies.
+- Starter prompts no longer tell Artie to "ask me X, Y and Z first". They tell him to use what he knows and ask only what is missing.
+- EPK flow: audience and art direction are picked from the profile and stated in one line instead of asked. Intake asks for one missing item at a time, not a list.
+- Filing and legal flows still ask one fact at a time and still keep the final review before anything is submitted.
+
 ## 2026-12-07 - LLC filing plans for every state, and more state fees confirmed
 
 **What changed**

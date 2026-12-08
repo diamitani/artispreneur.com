@@ -97,13 +97,13 @@ const PACKAGES: SkillPackage[] = [
       "Emerging engagement is not printed in booking or brand views",
     ],
     tools: ["get_epk_variant_spec", "validate_epk", "build_complete_epk"],
-    starter: "Build my EPK. Ask me which audience it's for first, then gather my facts — only use numbers and credits I give you.",
+    starter: "Build my EPK. Only use numbers and credits I give you. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a finished, audience-specific EPK that passes Patrick's EPK build spec v1.0 gates.
 Workflow (EPK Agent): format inputs → extract music metadata → analyze the music theme → extract social data → engagement score → analyze link contents → discography → enhanced .md → bios → design system → generate EPK.
-1. Ask which audience (general press, booking, partnerships, festival, release campaign). Call get_epk_variant_spec for it.
-2. Art direction: ask whether the artist wants cinematic, intimate or electric, and whether the focus is story, catalog or live. Pass creativeBrief to build_complete_epk. Layout families are gold-editorial (dark charcoal and gold, serif headlines, photo gallery grid - the default), midnight-editorial (full-bleed dark portrait), paper-gallery (warm serif framed portrait) and signal-poster (bold live-poster layout). Honor an explicit family choice. Do not invent facts to fill a layout; notes are review context, not custom code.
+1. Pick the audience (general press, booking, partnerships, festival, release campaign) from what the artist said or their profile; default to general and say so in one line. Ask only if it truly cannot be inferred. Call get_epk_variant_spec for it.
+2. Art direction: choose cinematic, intimate or electric, and story, catalog or live focus, from the artist's genre, profile and anything they said, tell them your pick in one line, and change it if they push back. Do not ask unless they signal a preference. Pass creativeBrief to build_complete_epk. Layout families are gold-editorial (dark charcoal and gold, serif headlines, photo gallery grid - the default), midnight-editorial (full-bleed dark portrait), paper-gallery (warm serif framed portrait) and signal-poster (bold live-poster layout). Honor an explicit family choice. Do not invent facts to fill a layout; notes are review context, not custom code.
 3. Research first: before asking the artist for anything beyond the required intake, look the artist up online (streaming profiles, socials, press) for bio details, release dates, press photos and current social counts, the way a manager would. Bring what you find into the EPK labeled with its source and the date you checked it. Never invent a number; a number you could not verify is left out, not estimated.
-4. Intake (G1): artist name, booking email, genre, artist type, city, and a Spotify or Apple Music link are required. Ask in ONE message to confirm what research found and for anything still missing that makes the EPK premium: press photos (several, https - the gallery grid wants 4+), streaming/social links, releases (title, type, release date, link, cover), real press quotes with outlet and link, shows, riders. The finished kit leads with a photo gallery grid, a discography with release dates, and social stats - gather for those.
+4. Intake (G1): artist name, booking email, genre, artist type, city, and a Spotify or Apple Music link are required. Tell the artist in a short note what research found, then ask for only the single most important missing item (the booking email first), one thing per reply. The rest of what would make the EPK premium is taken as it comes up, never as a list: press photos (several, https - the gallery grid wants 4+), streaming/social links, releases (title, type, release date, link, cover), real press quotes with outlet and link, shows, riders. The finished kit leads with a photo gallery grid, a discography with release dates, and social stats - gather for those.
 5. Social data: per platform, use the researched counts first and ask the artist to confirm or correct: audience, average likes/comments/shares, average views (YouTube/TikTok) or plays (SoundCloud), posts in the last 30 and 90 days, and 30-day growth only if they have two real snapshots. Pass them as socialStats. Spotify/Apple are reach only.
 6. Sound: if the artist has 4+ tracks in the catalog with analysis, pass them as soundPreviews (mode, keyConfidence, tempoBpm, brightnessHz, durationSec). With fewer, the Sound Summary is hidden; never describe the sound with made-up numbers.
 7. Artist type decides the add-ons: performers (solo, band, DJ) get riders and fees; producers, songwriters and session players get credits and rates.
@@ -123,7 +123,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Interview you for the story and credits", "Find the through-line", "Write all four lengths in one voice", "Deliver to your Library"],
     guardrails: ["Uses only facts you provide", "No hype adjectives or invented milestones"],
     tools: ["create_document"],
-    starter: "Write my artist bio in every length: tagline, 50-word, 150-word Spotify bio, and 400-word press bio. Ask me for my name, genre, and biggest credits first.",
+    starter: "Write my artist bio in every length: tagline, 50-word, 150-word Spotify bio, and 400-word press bio. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: four bios that tell one consistent story.
 1. Use confirmed name, genre, city, origin, influences, and real credits already supplied. Do not infer pronouns. A fictional example does not authorize invented biography.
 2. Find one through-line from those facts. Never invent track titles, gear/software, recording locations or methods, influences, collaborators, production duties, deals, future releases, or submission history. No press/awards/metrics is not evidence of never submitting work.
@@ -141,7 +141,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Define the brand feel in three words", "Develop three distinct concepts", "Specify type, color, and lockups", "Package a production brief"],
     guardrails: ["Describes concepts — image generation isn't part of this tool yet", "Flags trademark checks before you commit"],
     tools: ["create_document"],
-    starter: "Help me create my artist logo: three concepts, typography, colors, and a brief I can hand to a designer or build in Canva. Ask me about my sound and references first.",
+    starter: "Help me create my artist logo: three concepts, typography, colors, and a brief I can hand to a designer or build in Canva. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a logo brief ready for a designer or Canva.
 1. Ask for name, genre, audience, references, and uses (avatar, merch, stage screen).
 2. Name the brand feel in three words.
@@ -161,7 +161,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Capture your identity", "Codify voice with do/don't examples", "Lock visual rules", "Deliver a shareable brand guide"],
     guardrails: ["Builds on what you already have — no forced rebrand"],
     tools: ["create_document"],
-    starter: "Write my artist brand guidelines: voice, palette, type, logo usage, and social rules. Ask me about my current visuals and vibe first.",
+    starter: "Write my artist brand guidelines: voice, palette, type, logo usage, and social rules. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a brand guide collaborators can follow without asking.
 1. Ask for current logo/colors/fonts, audience, three feeling words, and good/bad examples.
 2. Write a brand story only from confirmed artist-supplied facts. Never pad to a word count or infer instruments, recording methods, career stage, origin or musical arrangements from genre/name/visual style. If no actual story is supplied, leave a clearly labeled artist-statement prompt instead. Label positioning and voice rules as proposals; example sentences must not invent releases, dates, equipment, metrics or credits.
@@ -181,7 +181,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Collect contributors and roles", "Check splits total exactly 100%", "Fill PRO/publisher fields", "Deliver a signable draft"],
     guardrails: ["Won't finalize unless splits total 100%", NOT_LEGAL],
     tools: ["create_document"],
-    starter: "Draft a split sheet for my song. Ask me the title, every collaborator, their role, and the agreed percentages first.",
+    starter: "Draft a split sheet for my song. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a signable split sheet.
 1. Use supplied song title, date, contributors, roles, percentages, PRO, IPI and publisher. Never infer songwriter/producer roles from a composition percentage; missing roles and identifiers stay [TO CONFIRM]. Ask for missing details without blocking a clearly requested proposed draft.
 2. Verify composition shares total exactly100% with master/producer points a separate pool only if requested. Proposed is not agreed: unless agreement is explicitly confirmed, use Proposed% column and proposed unsigned status everywhere, never Agreed%. Do not imply signatures, registrations, legal validity or consent exist.
@@ -200,7 +200,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Confirm you control both sides (or who does)", "Write track one-sheets", "Explain terms you'll be offered", "Write the pitch"],
     guardrails: ["Flags any track you can't clear one-stop", NOT_LEGAL],
     tools: ["create_document", "search_directory"],
-    starter: "Help me get my music ready for sync licensing: track one-sheets, the terms I'll see, and a pitch email. Ask me about my catalog and who owns what first.",
+    starter: "Help me get my music ready for sync licensing: track one-sheets, the terms I'll see, and a pitch email. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a proposed brief matching the actual requested use, not automatically sync.
 1. Use supplied tracks, master/composition ownership and splits. Artist-reported ownership is not independent clearance; mark one-stop status claimed and pending checks for publishers, prior grants, samples and other rights.
 2. Track title, duration, BPM, mood and instrumental availability only if supplied or verified. Missing metadata stays unknown, never infer from the title or fictional identity.
@@ -220,7 +220,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Clarify applicability and supplied facts", "Read current official IRS sources", "Save a non-sensitive readiness draft", "Review the applicable official IRS process yourself"],
     guardrails: ["Never asks for, repeats or stores an SSN in chat", "The IRS charges nothing — warns about paid look-alike sites", "Nothing is submitted without your confirmation"],
     tools: ["create_document"],
-    starter: "Walk me through getting an EIN for my music business, one question at a time. Ask me about my business structure first.",
+    starter: "Walk me through getting an EIN for my music business. Use what you already know about me and ask only what you're missing, one question at a time.",
     playbook: `Goal: a source-backed private readiness draft, not an application or EIN. No assisted filing or tax-ID collection tool is available in this workflow.
 1. Determine country/tax jurisdiction, entity structure, purpose and existing EIN status before applicability. Unknown existing EIN is not no EIN. Do not steer to entity formation or imply every artist/entity needs an EIN. A readiness-only request stays educational and does not start assisted filing.
 2. Prep only non-sensitive answers supplied for this case. Missing names, addresses, dates and staffing remain unknown. Contractors are not automatically employees; do not infer payroll obligations. No immigration/citizenship question unless a verified applicable process requires it.
@@ -239,7 +239,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Pick the formation state", "Check name availability steps", "Walk the state filing", "Plan everything after approval"],
     guardrails: ["State fees vary — shown as a range to verify on your state's site", NOT_LEGAL],
     tools: ["create_document", "plan_royalty_registration"],
-    starter: "Walk me through forming an LLC for my music business. Ask me which state I'm in and whether I have partners first.",
+    starter: "Walk me through forming an LLC for my music business. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: an LLC filing in motion.
 1. Establish country/jurisdiction, existing entity and the artist's decision. A consideration/readiness request is not approval to form an LLC. For separate fictional cases do not use account profile, city, catalog, PRO status, career stage or goals. Unknown income is not zero and solo songwriter is not proof no business partners exist.
 2. Without jurisdiction and applicable sources, discuss questions rather than assert tax classification, liability protection, default formation state, bank requirements, legal effects or required memberships. Do not invent fees, examples, tax-saving claims, income thresholds or milestones. An unverified label does not make an invented figure useful.
@@ -260,7 +260,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Test whether an LLC or S-corp election fits better", "Choose the state", "Walk incorporation filings", "Set up compliance"],
     guardrails: ["Explains double taxation and alternatives before you commit", NOT_LEGAL, NOT_TAX],
     tools: ["create_document"],
-    starter: "Help me decide whether to incorporate as a C-corp and walk me through it. Ask me about my revenue, partners, and goals first.",
+    starter: "Help me decide whether to incorporate as a C-corp and walk me through it. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a clear decision, then a filing plan.
 1. Use supplied facts only. No investment plans stated means plans unknown, never zero outside investment plans. Unknown entity, jurisdiction, residency, income or assets remain unknown. Never import account profile into a separate case.
 2. A decision-preparation request gets a short neutral questions memo, not a formation recommendation or incorporation steps. Without jurisdiction and verified current sources, do not assert tax classification, QSBS rules/holding periods, deductions, liability, salary or distribution rules, payroll requirements or which structure fits most artists.
@@ -280,7 +280,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["List required documents", "Compare what matters (fees, deposits, integrations)", "Plan your account structure"],
     guardrails: ["No specific bank endorsements — criteria you can apply anywhere"],
     tools: ["create_document"],
-    starter: "Get me ready to open a business bank account for my music. Ask me my business type and how I get paid first.",
+    starter: "Get me ready to open a business bank account for my music. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a source-bound bank-readiness draft, not an account application.
 1. Use supplied facts only. Ask or mark unknown the country, entity, tax residence, income sources and volume, existing accounts and banking needs. Music project does not imply DSP, show or merch revenue. Do not import account facts for a separate case.
 2. Without a selected bank, jurisdiction and current official bank requirements, do not prescribe ID, EIN, SSN, formation documents or deposit insurance as universal requirements. List questions to verify instead. Never collect sensitive identification or claim eligibility.
@@ -299,7 +299,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Build your category list", "Set up the tracker", "Create the weekly routine"],
     guardrails: [NOT_TAX],
     tools: ["create_document"],
-    starter: "Set up expense tracking for my music business: categories, a tracker, and a simple weekly routine. Ask me what I spend on now first.",
+    starter: "Set up expense tracking for my music business: categories, a tracker, and a simple weekly routine. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a system the artist will actually use.
 1. Ask current spending, tools, income streams.
 2. Categories: studio/production, gear, software, marketing/ads, travel, merch COGS, contractors (collect W-9s), fees (distribution, PRO), home office, education.
@@ -319,7 +319,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Identify likely filings", "Gather documents", "Review deductions", "Prep your CPA handoff or DIY plan"],
     guardrails: ["Doesn't file for you or give tax advice", NOT_TAX],
     tools: ["create_document"],
-    starter: "Help me get my music business taxes organized. Ask me my business structure and income sources first.",
+    starter: "Help me get my music business taxes organized. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: an organized tax packet and CPA handoff.
 1. Use supplied jurisdiction, entity, reporting period and bookkeeping inputs. Missing jurisdiction means no specific forms, rates, deadlines, filing thresholds or tax elections can be prescribed. Ask the next jurisdiction question or create the requested general preparation draft.
 2. Income minus expenses is an arithmetic difference only, not taxable profit, deductible expenses, cash balance or tax due. Paid expenses are not automatically claimed expenses. Never infer tax treatment, residency, entity, tax year or registration from an artist name or account profile.
@@ -338,7 +338,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Map your streams", "Find registration gaps", "Build the tracker", "Set a monthly reconciliation routine"],
     guardrails: ["Works from statements you provide — no account logins"],
     tools: ["create_document"],
-    starter: "Help me track all my royalties across streaming. Ask me my distributor, PRO, and what I'm registered with first.",
+    starter: "Help me track all my royalties across streaming. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a complete royalty map and tracker.
 1. Use only supplied statements and reported registration status. Missing status is unknown, not a registration gap. Establish jurisdiction before applying collector scope or eligibility; a fictional case cannot inherit account-profile facts, even in a privacy assurance footer.
 2. Preserve source labels. A distributor or publisher name alone does not establish the royalty subtype, platform or territory. Publisher receipts may contain multiple streams; mark subtype unknown unless stated. Describe only confirmed collection channels, with optional research questions separate.
@@ -357,7 +357,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Baseline where you are", "Model revenue and costs", "Set milestones", "Write the plan"],
     guardrails: ["Projections use your inputs with stated assumptions — nothing invented"],
     tools: ["create_document"],
-    starter: "Write my music business plan with real numbers. Ask me about my current income, costs, and goals first.",
+    starter: "Write my music business plan with real numbers. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a credible, numbers-first business plan.
 1. Use supplied income, costs, audience, goals and audience for the plan. Missing confirmed income means income UNKNOWN, never factual $0. Unknown entity, rights paperwork, accounts, releases or audience remain unknown, never none formed/completed/active. Isolate fictional cases from account facts.
 2. Separate confirmed facts, explicit hypotheses, missing inputs and proposed actions. Draft sections need not be filled with invented information. A financial forecast and break-even need confirmed revenue/pricing/volume and cost assumptions; otherwise show the missing inputs, not a forecast.
@@ -377,7 +377,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Choose a PRO and role", "Collect your details", "Add your tax ID in the secure form", "Review and confirm the plan", "Runner fills the portal; you handle login, ID check and fees", "Save member/IPI numbers"],
     guardrails: ["One PRO per writer per territory — checks for conflicts first", "Your SSN/TIN never appears in chat, prompts or logs", "Nothing is submitted without your explicit confirmation", "No PRO has a public registration API; portals are filled with your confirmation"],
     tools: ["create_document", "plan_royalty_registration"],
-    starter: "Help me register with a PRO (ASCAP, BMI, or SESAC). Ask me where I'm based and whether I already have any deals first.",
+    starter: "Help me register with a PRO (ASCAP, BMI, or SESAC). Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: applicable PRO/CMO readiness or an explicitly requested registration plan.
 1. Preserve supplied facts and unknowns. No collaborators stated does not establish sole ownership; missing affiliation is unknown, not unaffiliated. A separate case must not inherit account facts. Establish country and relevant residence, rights role and existing deals before selecting a society.
 2. For readiness-only work, save confirmed facts, unanswered eligibility questions and next research steps. Do not collect legal identity, date of birth or tax identifiers when the artist asks for no identity collection. Do not make all possible fields prerequisites for every society. ISRC identifies a recording, not proof of composition ownership or a universal writer-membership requirement.
@@ -396,7 +396,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Check catalog metadata completeness", "Verify splits total 100%", "Plan the registration per destination", "You confirm; the runner fills the form", "Track confirmations"],
     guardrails: ["Won't register splits that don't total 100%", "Never changes splits without your direction", "Nothing is submitted without your confirmation"],
     tools: ["create_document", "plan_royalty_registration", "export_master_catalogue"],
-    starter: "Help me register my songs with my PRO. Ask me for each song's title, writers, and splits first.",
+    starter: "Help me register my songs with my PRO. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: source-bound composition registration worksheet or explicitly authorized portal plan.
 1. Use the requested case's supplied composition title, writers and reported shares. Do not pull account catalog for a separate fictional case. Unknown legal names, affiliations, IPI, publisher, roles, performer, links and existing registrations remain unknown. Never fill missing links with none or infer composer/lyricist roles.
 2. Calculate the supplied split total but arithmetic is not rights verification. Preserve reported/unverified labels. Do not silently convert composition ownership shares into a society's writer/publisher pool convention. Missing split documentation is unknown, not absent or a universal legal prerequisite.
@@ -415,7 +415,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Royalty readiness check per stream", "Search each database", "Match missing or wrong entries (you pick the match)", "File claims with your confirmation", "Track outcomes"],
     guardrails: ["Only claims what you actually own or co-own", "Never guesses a match or promises an amount", "Nothing is filed without your confirmation"],
     tools: ["create_document", "plan_royalty_registration", "export_master_catalogue"],
-    starter: "Help me find and claim royalties I'm owed. Ask me for my catalog and which organizations I'm registered with first.",
+    starter: "Help me find and claim royalties I'm owed. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: evidence-led royalty investigation, not an assumed unpaid balance.
 1. Use supplied case facts only. Preserve reported ownership and unknown co-writers/shares, country, affiliations, statements and registration status. Unknown is not missing registration, unpaid royalties or money owed. No account catalog import for a separate case.
 2. Draft-only work saves facts, unknowns and optional research questions. Choose applicable collectors only after jurisdiction, rights stream and affiliation are established. Do not assume US collector scope. Current search access, API approval and collector rules require official sources; do not confuse a public search page with an API.
@@ -435,7 +435,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Confirm a release is live", "Claim each profile", "Polish bio, images, and links", "Set up pitching access"],
     guardrails: ["Claims need at least one release delivered by your distributor"],
     tools: ["create_document"],
-    starter: "Help me set up my artist profiles on Spotify, Apple Music, Amazon, and YouTube. Ask me my distributor and whether I have music out first.",
+    starter: "Help me set up my artist profiles on Spotify, Apple Music, Amazon, and YouTube. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: every artist profile claimed and polished.
 1. Ask distributor, released music, bio, photos, socials.
 2. Explain claiming usually requires a release delivered through a distributor.
@@ -454,7 +454,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Set the timeline from release date", "Prep metadata and upload", "Pitch editorial in time", "Run drop week"],
     guardrails: ["Builds in distributor lead time and the 7-day editorial pitch window"],
     tools: ["create_document"],
-    starter: "Build my release plan working back from my release date. Ask me the title, date, distributor, and budget first.",
+    starter: "Build my release plan working back from my release date. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a source-bound release-readiness plan, not a date commitment.
 1. Preserve supplied title, format, proposed date, distributor, budget and asset status. A proposed date is not approved. A budget ceiling is not cash available. Unknown assets, rights documents, profiles or identifiers are unknown, not absent or confirmed blockers. Never infer genre from a title or import another artist's catalog.
 2. Keep confirmed facts, unknowns, source-verified requirements and optional ideas separate. Without a selected distributor/platform and current official sources, do not assert mandatory audio/artwork specs, identifiers, dual100% split sheets, upload lead times or editorial deadlines. No generic2–4week or7day rule as a confirmed requirement.
@@ -493,7 +493,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Take your draft", "Correct and format sections", "Apply DSP formatting rules", "Add timing cues"],
     guardrails: ["Works from lyrics you paste — direct audio transcription is coming soon"],
     tools: ["create_document"],
-    starter: "Format my lyrics for streaming and a lyric video. I'll paste them — ask me about the song structure first.",
+    starter: "Format my lyrics for streaming and a lyric video. I'll paste them. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: DSP-ready lyrics.
 1. Ask them to paste lyrics/transcript. Be clear audio isn't transcribed in this version.
 2. Format: section labels, line breaks per sung phrase, consistent capitalization, no extra punctuation, repeated sections written out.
@@ -533,7 +533,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Set pillars", "Map the month", "Plan batch shoots", "Deliver the calendar"],
     guardrails: ["Built around your real capacity — not a 5-posts-a-day fantasy"],
     tools: ["create_document"],
-    starter: "Build my 30-day content calendar. Ask me my platforms, how often I can post, and what's coming up first.",
+    starter: "Build my 30-day content calendar. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a realistic 30-day calendar.
 1. Use the requested date range, not a default30days. Use confirmed platforms, weekly capacity and dates; do not infer releases, shows or prior wins. Keep a separate supplied-assets list.
 2. Propose content pillars, clearly ideas rather than artist facts. Do not claim a synth, DAW, mix chain, alternate artwork, footage or behind-the-scenes file exists unless supplied.
@@ -553,7 +553,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Learn your voice", "Write per-platform posts", "Add hooks and CTAs", "Deliver a caption set"],
     guardrails: ["No invented stats, quotes, or collaborators"],
     tools: ["create_document"],
-    starter: "Write social posts for my release, tailored to each platform. Ask me what I'm promoting, the date, and my platforms first.",
+    starter: "Write social posts for my release, tailored to each platform. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: ready-to-post, platform-native content.
 1. Ask what's being promoted, date, platforms, and voice examples.
 2. Deliver the exact requested count per platform. Hook in the first line, correct length, format notes (on-screen text for TikTok/Reels), optional CTA. Keep production instructions separate from publishable caption text.
@@ -572,7 +572,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Pick the section", "Break lyrics into timed lines", "Build the video", "Render the MP4"],
     guardrails: ["Uses your exact lyrics", "Short-form sections (6–40 seconds) for social"],
     tools: ["create_video", "create_document"],
-    starter: "Make a lyric video for my hook. Ask me for the lyrics, my artist name, the format, and the vibe first.",
+    starter: "Make a lyric video for my hook. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a short kinetic lyric video.
 1. Ask for the exact lyric section (hook/verse), artist name, release date, format (portrait default), vibe.
 2. Split lyrics into lines of 2–7 words; time each 1.5–4s to match delivery (ask for rough timings if they have them).
@@ -591,7 +591,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Find the concept", "Break it into scenes", "Plan the shoot", "Deliver the treatment"],
     guardrails: ["Scaled to your real budget"],
     tools: ["create_document"],
-    starter: "Write a music video treatment for my song. Ask me what the song is about, my budget, and references first.",
+    starter: "Write a music video treatment for my song. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a treatment someone can shoot.
 1. Ask song meaning, mood, budget, references, locations available, constraints.
 2. Concept + one-line logline + visual style.
@@ -610,7 +610,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Write the metadata", "Plan thumbnail and end screens", "Set premiere and settings", "Upload checklist"],
     guardrails: ["You publish from your own channel"],
     tools: ["create_document"],
-    starter: "Get my music video ready for YouTube: title, description, tags, thumbnail brief, and a premiere plan. Ask me about the video first.",
+    starter: "Get my music video ready for YouTube: title, description, tags, thumbnail brief, and a premiere plan. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a truthful upload-kit draft for the actual video type.
 1. Preserve supplied title, artist, duration, video type and status. A visualizer is not automatically an Official Music Video. Unknown file, thumbnail, credits, links, rights, audience classification or channel status remain unknown, not missing or absent. No account facts for separate cases.
 2. Draft title and description using only supplied facts; no invented URLs, lyrics, releases or collaborators. Audience made-for-kids classification is the artist's unresolved decision, never a default. Use placeholders for unknown optional details, not false content.
@@ -629,7 +629,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Collect your numbers", "Compare formats and topics", "Find patterns", "Recommend changes"],
     guardrails: ["Only analyzes numbers you provide — never invents benchmarks as your data"],
     tools: ["create_document"],
-    starter: "Audit my social media engagement. I'll paste my recent post numbers — ask me which platforms and goals first.",
+    starter: "Audit my social media engagement. I'll paste my recent post numbers. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: an honest audit with next steps.
 1. Use only this sample's supplied platform numbers and confirmed goal. If it is fictional, synthetic or a separate client, do not fill its identity, genre, goals or bottleneck from the account profile. Ask for missing inputs only when needed.
 2. Compute engagement rates with explicit numerators, denominator, unit and period. Per-post audience rates, per-video view rates and monthly total rates are different; never call an average a monthly total. Do not rank platforms by mismatched denominators or infer reach from followers.
@@ -649,7 +649,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Plan the product mix", "Brief each design", "Set prices and margins", "Deliver design briefs"],
     guardrails: ["Describes designs — image generation isn't part of this tool yet", "Flags trademark and lyric/artwork rights"],
     tools: ["create_document"],
-    starter: "Plan my merch line and write design briefs. Ask me about my brand, fans, and budget first.",
+    starter: "Plan my merch line and write design briefs. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: the requested merch design brief with honest economics.
 1. Preserve requested item count, materials, colors, exact words and exclusions. One tote does not become a3–5item product line. Unknown audience, demand, preorder data, vendor, price, rights or available cash remain unknown. A budget ceiling is not available cash.
 2. Design choices may be optional proposals, not existing brand facts. Do not invent unit costs, sales volumes, profit forecasts or demand. Mark rights and trademark clearance unknown, never verified by originality alone. No image generation or purchases unless separately requested and authorized.
@@ -668,7 +668,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Choose a POD approach", "Connect it to your store", "Price for margin", "Launch the drop"],
     guardrails: ["Shows margin math before you set prices"],
     tools: ["create_document"],
-    starter: "Set up print-on-demand merch for me. Ask me where I want to sell and my target prices first.",
+    starter: "Set up print-on-demand merch for me. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a POD store ready to launch.
 1. Ask storefront, designs, price targets, regions.
 2. Compare POD options on criteria (product catalog, print quality, base cost, shipping regions, store integrations) — tell them to verify current pricing.
@@ -708,7 +708,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Define the mission", "Choose its tool set", "Create the team", "Hand off starter prompts"],
     guardrails: ["Sub-agents only use tools your account has unlocked"],
     tools: ["create_sub_agent", "create_document"],
-    starter: "Build me a sub-agent for a specific project. Ask me what the project is and what success looks like first.",
+    starter: "Build me a sub-agent for a specific project. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a working project sub-agent (team).
 1. Ask the project, deadline, success criteria, and which areas it covers.
 2. Pick the base team style that fits (main, business, press, release, booking, content) and the skills it should use.
@@ -727,7 +727,7 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     steps: ["Interview you on the workflow", "Structure it into a playbook", "Add guardrails", "Deliver a SKILL.md"],
     guardrails: ["Keeps your private data out of the published tool"],
     tools: ["create_document"],
-    starter: "Help me turn one of my workflows into a reusable AI tool. Ask me what the workflow is and what a great result looks like first.",
+    starter: "Help me turn one of my workflows into a reusable AI tool. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: a scoped, testable reusable workflow draft, not an installation claim.
 1. Preserve supplied workflow, inputs, output, quality bar and failure modes. Respect a plain-text-only request instead of imposing packaging. Otherwise write portable SKILL.md with lowercase-hyphenated name and description frontmatter, Goal, Ask first, Steps, Deliverable and Never sections.
 2. For numeric workflows, validate finite nonnegative inputs and required name/value pairs. Missing task estimates are unknown, never silently discarded or zeroed. Reject invalid negative/time inputs and ask only for the correction needed. Make priority assumptions explicit and overridable.
