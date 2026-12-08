@@ -40,3 +40,19 @@ test("findArtistLink picks the artist link out of text", () => {
   assert.equal(findArtistLink("https://example.com/x"), null);
   assert.equal(findArtistLink("no link"), null);
 });
+
+import { classifyOtherLinks, findArtistLinks, fillFromResearch, pendingExtras } from "../lib/epk/link-research";
+test("multiple links and uploaded photos merge into one build", () => {
+  const t = "https://open.spotify.com/artist/06HL4z0CvFAxyc27GXpf02 https://www.instagram.com/taylorswift/ https://www.youtube.com/@taylorswift https://taylorswift.com https://www.rollingstone.com/music/review-1";
+  assert.equal(findArtistLinks(t).length, 2);
+  const o = classifyOtherLinks(t);
+  assert.equal(o.youtubeLink, "https://www.youtube.com/@taylorswift");
+  assert.equal(o.website, "https://taylorswift.com");
+  assert.deepEqual(o.pressLinks, ["https://www.rollingstone.com/music/review-1"]);
+  pendingExtras["u1"] = { at: Date.now(), fields: o, images: ["https://x/a.png", "https://x/b.png"] };
+  const f = fillFromResearch("u1", { artistName: "A" }) as Record<string, unknown>;
+  assert.equal(f.heroImageUrl, "https://x/a.png");
+  assert.equal(f.bioImageUrl, "https://x/b.png");
+  assert.equal((f.photoUrls as string[]).length, 2);
+  assert.equal(f.youtubeLink, "https://www.youtube.com/@taylorswift");
+});
