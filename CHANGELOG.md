@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-07 - Artie works like a collaborator, contracts included
+
+**What changed**
+- Artie now narrates what he is doing, takes the task on himself, shows the result and offers the next step, instead of running a question form.
+- Contract chats: Artie asks only for the contract text first, then reads it, explains the clauses and flags red flags with quoted lines. Known profile facts are never re-asked.
+- EPK chats: Artie no longer lists the required details as three questions; missing items are marked pending and he asks only for the booking email.
+
 ## 2026-12-07 - Artie stops re-confirming what the profile shows
 
 **What changed**
