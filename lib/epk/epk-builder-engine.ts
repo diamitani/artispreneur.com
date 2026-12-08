@@ -936,9 +936,9 @@ export function generateBios(inputs: EpkSubmissionInputs, theme: { styleSummary:
 
   const draft = inputs.draftBio?.trim();
   const factShort = [who, latestLine || since].filter(Boolean).join(" ");
-  const shortBio = truncateWords(draft || factShort, 50);
+  const shortBio = truncateWords(draft || factShort, 30);
 
-  const standardBio = draft || [
+  const standardBio = draft ? truncateWords(draft, 150) : [
     [who, themeLine].filter(Boolean).join(" "),
     [since, catalogLine, collabLine, perfLine].filter(Boolean).join(" "),
     [latestLine, identityLine].filter(Boolean).join(" "),
@@ -946,7 +946,7 @@ export function generateBios(inputs: EpkSubmissionInputs, theme: { styleSummary:
 
   const tieBack = catalogTieBack(inputs, releases, draft || "");
   const longBio = draft
-    ? [draft, [tieBack, influenceLine].filter(Boolean).join(" ")].filter(Boolean).join("\n\n")
+    ? [draft, [catalogLine, collabLine, perfLine].filter(Boolean).join(" "), [tieBack, influenceLine].filter(Boolean).join(" ")].filter(Boolean).join("\n\n")
     : [standardBio, influenceLine].filter(Boolean).join("\n\n");
 
   const pressPitch = [`${name} — ${heroTagline(inputs).replace(/\.$/, "")}.`, latestLine, inputs.emailAddress ? `Booking and press: ${inputs.emailAddress}.` : ""].filter(Boolean).join(" ");
@@ -1870,7 +1870,7 @@ export function compileEnhancedData(
       "## BIOS",
       `**Tagline:** ${b.tagline}`,
       b.headline ? `**Headline:** ${b.headline}` : "",
-      `### Short (≤50 words)\n${b.shortBio}`,
+      `### Short (about 25 words)\n${b.shortBio}`,
       b.standardBio ? `### Standard\n${b.standardBio}` : "",
       b.longBio ? `### Long\n${b.longBio}` : "",
       b.pressPitch ? `### Press pitch\n${b.pressPitch}` : "",
