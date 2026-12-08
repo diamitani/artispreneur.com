@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-07 - Artie stops re-confirming what the profile shows
+
+**What changed**
+- Artie now treats a city in the profile as the state too, and no longer asks the artist to confirm location, name, genre or goals the profile already shows.
+
 ## 2026-12-07 - Artie works like a co-worker
 
 **What changed**
