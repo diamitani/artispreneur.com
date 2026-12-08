@@ -55,7 +55,7 @@ export interface FormFillPlan {
   version: 1;
   userId: string;
   destination: string;
-  purpose: "writer_registration" | "publisher_registration" | "work_registration" | "claim" | "ein";
+  purpose: "writer_registration" | "publisher_registration" | "work_registration" | "claim" | "ein" | "llc_formation";
   title: string;
   steps: PlanStep[];
   /** What the artist reviews before confirming: field → display value (secrets masked). */

@@ -31,7 +31,8 @@ export const ROYALTIES_TOOLS = [
       required: ["destination", "purpose"],
       properties: {
         destination: { type: "string", enum: DESTINATIONS.map((d) => d.id) },
-        purpose: { type: "string", enum: ["writer_registration", "publisher_registration", "work_registration", "claim", "ein"] },
+        purpose: { type: "string", enum: ["writer_registration", "publisher_registration", "work_registration", "claim", "ein", "llc_formation"] },
+        llc: { type: "object", additionalProperties: false, properties: { state: { type: "string", maxLength: 40 }, name: { type: "string", maxLength: 120 }, registeredAgent: { type: "string", maxLength: 120 } } },
         profile: { type: "object", additionalProperties: { type: "string", maxLength: 200 } },
         work: { type: "object" },
       },

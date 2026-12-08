@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-07 - LLC filing plans for every state, and more state fees confirmed
+
+**What changed**
+- New runner purpose `llc_formation` with destination `state-sos`. It builds a reviewed plan on the chosen state's own filing site, from `lib/llc/states.ts`. The plan pauses for login, review and payment. The artist pays the state and confirms before submit. Templates are label-based and marked unverified.
+- Artie's LLC playbook now carries the state table (portal, route, fee as of the check date) and can prepare the plan after the filing-plan document is saved and the artist says yes. Mail-only states do not get a portal run.
+- State fees now read from official pages: IN $75 (electronic, per statute), MI $50, MO $50, NJ $100, NM $50, SD $150, UT $59. SC is still unconfirmed.
+- The runner stays off in production until a browser backend is configured.
+
 ## 2026-12-07 - LLC formation directory for all 50 states + DC
 
 **What changed**

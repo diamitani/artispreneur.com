@@ -19,8 +19,8 @@ export function createRoyaltiesPlanTool(ctx: { sb: SupabaseClient; userId: strin
       "Use after the artist chose a destination and gave their non-sensitive details. NEVER ask for, repeat or pass an SSN, ITIN, EIN or card number: tell the artist to add it in the secure form on the review page. " +
       "Most PROs have no public registration API, so this builds a reviewed portal plan; nothing is submitted until the artist confirms it in the app. Give them the review_url.",
     inputSchema: z.object({
-      destination: z.enum(["bmi", "ascap", "sesac", "gmr", "mlc", "soundexchange", "songtrust", "irs-ein"]),
-      purpose: z.enum(["writer_registration", "publisher_registration", "work_registration", "claim", "ein"]),
+      destination: z.enum(["bmi", "ascap", "sesac", "gmr", "mlc", "soundexchange", "songtrust", "irs-ein", "state-sos"]),
+      purpose: z.enum(["writer_registration", "publisher_registration", "work_registration", "claim", "ein", "llc_formation"]),
       profile: z
         .object({
           legalFirstName: z.string().optional(),
@@ -38,6 +38,7 @@ export function createRoyaltiesPlanTool(ctx: { sb: SupabaseClient; userId: strin
         })
         .optional()
         .describe("Only what the artist said. Date of birth and tax IDs are entered by the artist on the review page."),
+      llc: z.object({ state: z.string().describe("State name or 2-letter code"), name: z.string().describe("Proposed LLC name"), registeredAgent: z.string().optional() }).optional().describe("For llc_formation with destination state-sos."),
       work: z
         .object({ title: z.string(), isrc: z.string().optional(), writers: z.array(z.object({ name: z.string(), share: z.number(), ipi: z.string().optional() })) })
         .optional(),

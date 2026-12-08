@@ -14,7 +14,7 @@ Sub-skill of `create-llc`. Checked against official state pages on 2026-12-07. N
 - **Filing route:** Online filing portal
 - **Portal:** https://enterprise.sos.nm.gov/
 - **Official info page:** https://www.sos.nm.gov/business-services/
-- **State filing fee:** Not confirmed from an official page. Check the fee on the state site before paying.
+- **State filing fee:** $50 (Articles of Organization, non-refundable application fee)
 - **Notes:** The SOS says all business filings are online only. Fee not read from an official page.
 
 ## Steps

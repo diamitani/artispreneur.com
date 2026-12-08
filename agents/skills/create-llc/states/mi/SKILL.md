@@ -14,7 +14,7 @@ Sub-skill of `create-llc`. Checked against official state pages on 2026-12-07. N
 - **Filing route:** Online filing portal
 - **Portal:** https://mibusinessregistry.lara.state.mi.us
 - **Official info page:** https://www.michigan.gov/lara/bureau-list/cscl/corps/limited-liability-co
-- **State filing fee:** Not confirmed from an official page. Check the fee on the state site before paying.
+- **State filing fee:** $50 (Articles of Organization (form CD-700, per the state form))
 - **Notes:** Fee not read from an official page this run; the portal shows it before payment.
 
 ## Steps

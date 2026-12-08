@@ -14,7 +14,7 @@ Sub-skill of `create-llc`. Checked against official state pages on 2026-12-07. N
 - **Filing route:** Online filing portal
 - **Portal:** https://businessregistration.utah.gov/
 - **Official info page:** https://commerce.utah.gov/corporations/business-entities/domestic-limited-liability-company/
-- **State filing fee:** Not confirmed from an official page. Check the fee on the state site before paying.
+- **State filing fee:** $59 (Certificate of Organization (state fee sheet, 2023; verify))
 - **Notes:** Fee not read from an official page this run. Most filings are approved instantly.
 
 ## Steps

@@ -8,6 +8,7 @@
  */
 import { createHash } from "node:crypto";
 import { destination } from "../destinations";
+import { llcState, llcFeeLabel } from "../../llc/states";
 import { maskTaxId, type TaxIdKind } from "../../secure/tax-id";
 import type { ArtistProfile, FormFillPlan, PlanStep, ProfileField, Target, ValueRef } from "./types";
 
@@ -18,6 +19,8 @@ export interface PlanInput {
   profile: ArtistProfile;
   taxId?: { token: string; kind: TaxIdKind; last4: string };
   /** Work registration / claims: catalog facts (never guessed). */
+  /** LLC formation: the state, the proposed name and the registered agent the artist chose. */
+  llc?: { state: string; name: string; registeredAgent?: string };
   work?: { title: string; isrc?: string; iswc?: string; writers: { name: string; share: number; ipi?: string; pro?: string }[] };
 }
 
@@ -58,7 +61,17 @@ export function buildPlan(input: PlanInput): FormFillPlan {
   if (d.inviteOnly) throw new Error("invite_only_destination");
   if (d.needsTaxId && !input.taxId && input.purpose !== "work_registration" && input.purpose !== "claim") throw new Error("tax_id_required");
 
-  const steps: PlanStep[] = [{ op: "goto", url: d.signupUrl }];
+  let startUrl = d.signupUrl;
+  let titleOverride: string | undefined;
+  if (input.purpose === "llc_formation") {
+    if (d.id !== "state-sos") throw new Error("llc_needs_state_destination");
+    const st = input.llc ? llcState(input.llc.state) : undefined;
+    if (!st) throw new Error("llc_state_required");
+    if (!input.llc?.name.trim()) throw new Error("llc_name_required");
+    startUrl = st.portalUrl;
+    titleOverride = `${st.name} LLC filing (${st.agency}) - state fee ${llcFeeLabel(st)}`;
+  }
+  const steps: PlanStep[] = [{ op: "goto", url: startUrl }];
   let templateId = `${d.id}:${input.purpose}`;
   const notes = "Label-based template; needs one recorded run on the live portal before it is enabled.";
 
@@ -107,6 +120,21 @@ export function buildPlan(input: PlanInput): FormFillPlan {
     steps.push({ op: "submit", target: { role: "button", name: "Submit" }, note: "Submit EIN application" });
   }
 
+  if (input.purpose === "llc_formation" && input.llc) {
+    const st = llcState(input.llc.state)!;
+    steps.push({ op: "pause", reason: "login", note: `Sign in or create your ${st.agency} filing account in the live browser. Your password is never stored.` });
+    steps.push({ op: "pause", reason: "review", note: `Check the LLC name is available on the ${st.name} site and start the LLC formation filing. ${st.note}`.trim() });
+    steps.push({ op: "fill", target: L("LLC name"), field: "LLC name", value: { kind: "literal", value: input.llc.name } });
+    if (input.llc.registeredAgent) steps.push({ op: "fill", target: L("Registered agent"), field: "Registered agent", value: { kind: "literal", value: input.llc.registeredAgent } });
+    steps.push(...profileFills(["legalFirstName", "legalLastName", "email", "phone", "addressLine1", "city", "region", "postalCode"], { legalFirstName: "First name", legalLastName: "Last name" }));
+    steps.push({ op: "screenshot", note: "Filled formation form" });
+    steps.push({ op: "pause", reason: "review", note: `Review everything on the ${st.name} site. State fee: ${llcFeeLabel(st)}${st.feeNote ? ` (${st.feeNote})` : ""}.` });
+    steps.push({ op: "pause", reason: "payment", note: "Pay the state fee yourself. Artispreneur never types card numbers or pays for you." });
+    steps.push({ op: "submit", target: { role: "button", name: "Submit" }, note: "Submit the LLC filing" });
+    steps.push({ op: "screenshot", note: "Confirmation page" });
+    templateId = `state-sos:${st.code}:llc_formation`;
+  }
+
   const review = steps.flatMap((s) => {
     if (s.op !== "fill" && s.op !== "select") return [];
     if (s.value.kind === "secret") return [{ field: s.field, value: input.taxId ? maskTaxId(input.taxId.kind, input.taxId.last4) : "•••" }];
@@ -119,7 +147,7 @@ export function buildPlan(input: PlanInput): FormFillPlan {
     userId: input.userId,
     destination: d.id,
     purpose: input.purpose,
-    title: `${d.name} — ${input.purpose.replace(/_/g, " ")}`,
+    title: titleOverride ?? `${d.name} — ${input.purpose.replace(/_/g, " ")}`,
     steps,
     review,
     template: { id: templateId, verified: false, notes },

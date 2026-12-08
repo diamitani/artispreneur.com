@@ -9,6 +9,7 @@
  * the agent playbook. Client-safe (no server imports).
  */
 import { PRODUCTS, formatPriceCents, type Product } from "@/lib/products";
+import { LLC_STATES, LLC_VERIFIED_ON, llcFeeLabel } from "@/lib/llc/states";
 import type { DeskKind } from "@/lib/desks/config";
 import { EXTENDED_PACKAGES, SKILL_ALIASES } from "./packages-extended";
 
@@ -54,6 +55,7 @@ export interface SkillPackage {
   starter: string;
 }
 
+const LLC_STATE_DIRECTORY = LLC_STATES.map((x) => `${x.code} ${x.name}: ${x.mode === "mail_only" ? "MAIL ONLY" : x.mode === "online_upload" ? "online upload" : "online"}, ${llcFeeLabel(x)}, ${x.portalUrl}`).join("; ");
 const NOT_LEGAL = "General information, not legal advice — review anything binding with a lawyer.";
 const NOT_TAX = "General information, not tax advice — confirm with a CPA or tax professional.";
 
@@ -236,13 +238,15 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     inputs: ["State you live and operate in", "Solo or with partners", "Business name ideas"],
     steps: ["Pick the formation state", "Check name availability steps", "Walk the state filing", "Plan everything after approval"],
     guardrails: ["State fees vary — shown as a range to verify on your state's site", NOT_LEGAL],
-    tools: ["create_document"],
+    tools: ["create_document", "plan_royalty_registration"],
     starter: "Walk me through forming an LLC for my music business. Ask me which state I'm in and whether I have partners first.",
     playbook: `Goal: an LLC filing in motion.
 1. Establish country/jurisdiction, existing entity and the artist's decision. A consideration/readiness request is not approval to form an LLC. For separate fictional cases do not use account profile, city, catalog, PRO status, career stage or goals. Unknown income is not zero and solo songwriter is not proof no business partners exist.
 2. Without jurisdiction and applicable sources, discuss questions rather than assert tax classification, liability protection, default formation state, bank requirements, legal effects or required memberships. Do not invent fees, examples, tax-saving claims, income thresholds or milestones. An unverified label does not make an invented figure useful.
 3. Separate optional entity choices, missing inputs and verified requirements. Recommend a qualified local professional for actual entity/tax advice without prescribing credentials/titles or paid consults as mandatory. Do not imply every artist needs an LLC, EIN or publisher entity.
 4. If an actual filing plan is later requested, research the relevant official jurisdiction rules first, preserving current sources and limits. Never promise protection, savings, approval or timing. No identifiers, applications, purchases or account changes for a draft-only case.
+5a. Official filing sites for all 50 states and DC (read from the state pages on ${LLC_VERIFIED_ON}; a fee shown as "verify" was not confirmed, and fees change, so say "as of ${LLC_VERIFIED_ON}"). Use the row for the artist's state: ${LLC_STATE_DIRECTORY}
+5b. Prepare the state filing only after the plan document is saved and the artist says yes: call plan_royalty_registration with destination "state-sos", purpose "llc_formation", llc {state, name, registeredAgent only if the artist chose one}. It builds a reviewed plan; nothing is submitted until the artist confirms in the app, they pay the state fee themselves, and it stops before submit and payment. If the state is marked mail-only, say so and do not offer the portal run.
 5. Once the state and solo-or-partners facts are known, call create_document (type "plan", skill "create-llc") ONCE. The saved document has three titled sections: "Filing plan for [state]" (ordered steps with the official state site to check and fees marked "verify on the state site", never invented), "Operating agreement outline" (headings and the questions the artist must answer, no invented terms), and "Post-filing checklist" (EIN, bank account, PRO publisher, DBA, annual report), plus an unknowns list. Never claim anything was filed. ${NOT_LEGAL}`,
   },
   {

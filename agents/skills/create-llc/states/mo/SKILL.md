@@ -14,7 +14,7 @@ Sub-skill of `create-llc`. Checked against official state pages on 2026-12-07. N
 - **Filing route:** Online filing portal
 - **Portal:** https://bsd.sos.mo.gov/
 - **Official info page:** https://www.sos.mo.gov/CMSImages/Business/BRSGuides/RegisteringaLLC.pdf
-- **State filing fee:** Not confirmed from an official page. Check the fee on the state site before paying.
+- **State filing fee:** $50 (Certificate of LLC, online ($105 on paper))
 - **Notes:** Fee not read from a current official page. The portal shows it before payment.
 
 ## Steps

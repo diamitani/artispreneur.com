@@ -9,7 +9,7 @@
  * fallback is the computer-use runner with the artist confirming every submit.
  */
 
-export type DestinationId = "bmi" | "ascap" | "sesac" | "gmr" | "mlc" | "soundexchange" | "songtrust" | "irs-ein";
+export type DestinationId = "bmi" | "ascap" | "sesac" | "gmr" | "mlc" | "soundexchange" | "songtrust" | "irs-ein" | "state-sos";
 
 export type ApiStatus =
   /** No public API: portal only. */
@@ -144,6 +144,20 @@ export const DESTINATIONS: Destination[] = [
     needsTaxId: false,
     feeNote: "Free from the IRS. The responsible party applies in one sitting (15 minutes idle ends the session) and types their own SSN/ITIN. A third party filing for someone needs a signed SS-4 and authorization kept on file, so the runner does not type the SSN for you.",
     runner: "assisted_only",
+  },
+  {
+    id: "state-sos",
+    name: "State Secretary of State (LLC filing)",
+    stream: "business",
+    roles: ["business"],
+    // The real portal comes from lib/llc/states.ts for the chosen state.
+    portalUrl: "https://www.usa.gov/state-business",
+    signupUrl: "https://www.usa.gov/state-business",
+    inviteOnly: false,
+    api: { status: "none", notes: "Each state runs its own filing site. No API; the runner fills the state form for review and stops before submit and payment." },
+    needsTaxId: false,
+    feeNote: "State filing fees vary. The plan shows the fee read from the state's own page; the artist pays the state themselves.",
+    runner: "template",
   },
 ];
 
