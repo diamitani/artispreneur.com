@@ -244,7 +244,24 @@ export function researchBrief(r: LinkResearch): string {
 /** Research the server ran for this user's pasted link; the build tool fills gaps the model left out. */
 export const pendingLinkResearch: { [userId: string]: { at: number; r: LinkResearch } } = {};
 
-export function fillFromResearch<T extends { [k: string]: unknown }>(userId: string, f: T): T {
+export function fillFromResearch<T extends { [k: string]: unknown }>(userId: string, f0: T): T {
+  let f: T = f0;
+  const ex = pendingExtras[userId];
+  if (ex && Date.now() - ex.at <= 15 * 60 * 1000) {
+    const o: { [k: string]: unknown } = { ...f };
+    const isEmpty = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && v.length === 0);
+    for (const [k, v] of Object.entries(ex.fields)) {
+      if (k === "pressLinks") o.pressLinks = Array.from(new Set([...(Array.isArray(o.pressLinks) ? (o.pressLinks as string[]) : []), ...(v as string[])]));
+      else if (isEmpty(o[k])) o[k] = v;
+    }
+    if (ex.images.length) {
+      const cur = Array.isArray(o.photoUrls) ? (o.photoUrls as string[]) : [];
+      o.photoUrls = Array.from(new Set([...cur, ...ex.images])).slice(0, 8);
+      if (isEmpty(o.heroImageUrl)) o.heroImageUrl = ex.images[0];
+      if (isEmpty(o.bioImageUrl) && ex.images[1]) o.bioImageUrl = ex.images[1];
+    }
+    f = o as T;
+  }
   const hit = pendingLinkResearch[userId];
   if (!hit || Date.now() - hit.at > 15 * 60 * 1000) return f;
   const r = hit.r;
@@ -262,3 +279,67 @@ export function fillFromResearch<T extends { [k: string]: unknown }>(userId: str
   if (bio && String(out.draftBio ?? "").split(/\s+/).length < bio.split(/\s+/).length) out.draftBio = bio;
   return out as T;
 }
+
+/** All Spotify artist/track and Instagram profile URLs in free text (first of each kind). */
+export function findArtistLinks(text: string): string[] {
+  const out: string[] = [];
+  let sp = false, ig = false;
+  for (const m of text.match(/https?:\/\/[^\s<>"')]+/gi) ?? []) {
+    const url = m.replace(/[.,;:!?]+$/, "");
+    if (!sp && (spotifyArtistId(url) || spotifyTrackOrAlbumUrl(url))) { sp = true; out.push(url); }
+    else if (!ig && instagramHandle(url)) { ig = true; out.push(url); }
+  }
+  return out;
+}
+
+/** Merge a second link's research (for example Instagram) into the first. The first source names the artist. */
+export function mergeResearch(a: LinkResearch, b: LinkResearch): LinkResearch {
+  if (!a.ok) return b;
+  if (!b.ok) return a;
+  return {
+    ...a,
+    name: a.name || b.name,
+    handle: a.handle || b.handle,
+    monthlyListeners: a.monthlyListeners ?? b.monthlyListeners,
+    followers: a.followers ?? b.followers,
+    bio: a.bio || b.bio,
+    images: Array.from(new Set([...a.images, ...b.images])),
+    topTracks: a.topTracks.length ? a.topTracks : b.topTracks,
+    releases: a.releases.length ? a.releases : b.releases,
+    links: { ...b.links, ...a.links },
+    sources: Array.from(new Set([...a.sources, ...b.sources])),
+    notes: [...a.notes, ...b.notes],
+  };
+}
+
+const SOCIAL_FIELDS: Array<[RegExp, string]> = [
+  [/(^|\.)youtube\.com$|(^|\.)youtu\.be$/, "youtubeLink"],
+  [/(^|\.)soundcloud\.com$/, "soundcloudLink"],
+  [/(^|\.)tiktok\.com$/, "tiktokLink"],
+  [/(^|\.)(x|twitter)\.com$/, "xLink"],
+  [/(^|\.)music\.apple\.com$/, "appleMusicLink"],
+  [/(^|\.)open\.spotify\.com$/, "spotifyLink"],
+  [/(^|\.)instagram\.com$/, "instagramLink"],
+];
+
+/** Other pasted links: socials go to their own fields, a bare domain is the website, deeper pages are press links. */
+export function classifyOtherLinks(text: string): { [field: string]: unknown } {
+  const out: { [field: string]: unknown } = {};
+  const press: string[] = [];
+  for (const m of text.match(/https?:\/\/[^\s<>"')]+/gi) ?? []) {
+    const url = m.replace(/[.,;:!?]+$/, "");
+    let u: URL;
+    try { u = new URL(url); } catch { continue; }
+    const host = u.hostname.toLowerCase();
+    const hit = SOCIAL_FIELDS.find(([re]) => re.test(host));
+    if (hit) { if (!out[hit[1]] && !["spotifyLink", "instagramLink"].includes(hit[1])) out[hit[1]] = url; continue; }
+    if (/(^|\.)artispreneur\.com$/.test(host)) continue;
+    if (u.pathname.replace(/\//g, "") === "" && !out.website) out.website = url;
+    else press.push(url);
+  }
+  if (press.length) out.pressLinks = press.slice(0, 8);
+  return out;
+}
+
+/** Links and uploaded photos from this user's latest message, merged into the build by fillFromResearch. */
+export const pendingExtras: { [userId: string]: { at: number; fields: { [k: string]: unknown }; images: string[] } } = {};
