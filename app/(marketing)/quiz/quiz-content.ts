@@ -137,7 +137,7 @@ export const PROFILES: Record<string, Profile> = {
     pattern:
       "Booking runs on relationships and follow-up — two things that die the moment you're busy making music.",
     moves: [
-      { team: "Booking", move: "Works the 78,000-contact industry directory for rooms that fit your act." },
+      { team: "Booking", move: "Works the 53,612-contact industry directory for rooms that fit your act." },
       { team: "Outreach", move: "Runs follow-up sequences so no venue inquiry dies in your inbox." },
       { team: "Press", move: "Builds the EPK that books the room before you walk in." },
     ],
