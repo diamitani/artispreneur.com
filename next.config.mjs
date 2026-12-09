@@ -53,6 +53,8 @@ const nextConfig = {
       { source: "/app/vault/contracts/:path*", destination: "/app/contracts/:path*" },
       { source: "/app/vault/identity", destination: "/app/contracts/identity" },
       { source: "/app/vault", destination: "/app/files" },
+      { source: "/app/directory", destination: "/app/shop/directory" },
+      { source: "/app/directory/:path*", destination: "/app/shop/directory/:path*" },
       { source: "/app/marketplace", destination: "/app/shop" },
       { source: "/app/marketplace/:path*", destination: "/app/shop/:path*" },
     ].map((r) => ({ ...r, permanent: false }));

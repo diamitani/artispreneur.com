@@ -104,8 +104,9 @@ export async function DirectoryView({ category, inApp = false }: { category?: st
   return (
     <div className={inApp ? "mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6" : "mx-auto max-w-7xl space-y-5 px-4 py-10 sm:px-6 sm:py-14"}>
       <DirectoryHero
+        compact={inApp}
         eyebrow="Industry directory"
-        title="Every door you could knock on — in one searchable list."
+        title={inApp ? "Directory" : "Every door you could knock on — in one searchable list."}
         sub={`${DIRECTORY_TOTAL_LABEL}+ venues, studios, curators, press, radio and blogs. Filter like a CRM, save the ones that fit, and ${
           signedIn ? "export contacts as CSV." : "sign in for contacts + CSV at no extra cost."
         }`}
@@ -118,22 +119,24 @@ export async function DirectoryView({ category, inApp = false }: { category?: st
         action={
           <Link
             href={signedIn ? "/app/desks" : "/signup?next=/directory"}
-            className="inline-flex items-center rounded-lg bg-gold px-4 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-white"
+            className={inApp ? "inline-flex items-center rounded-ap border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:bg-muted" : "inline-flex items-center rounded-lg bg-gold px-4 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-white"}
           >
-            {signedIn ? "Open Workspace teams →" : "Sign up free for contacts + CSV →"}
+            {signedIn ? (inApp ? "Open workspace teams" : "Open Workspace teams →") : "Sign up free for contacts + CSV →"}
           </Link>
         }
       />
 
-      <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-ink-soft" role="note">
+      <p className={inApp ? "rounded-ap border border-line bg-muted px-3 py-2 text-xs text-ink-soft" : "rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-ink-soft"} role="note">
         Imported leads, not verified recommendations. Some names, locations and website links may not match. Check the organization on its own website before outreach or export use.
       </p>
 
-      <DirectoryTabs
-        basePath={basePath}
-        active="contacts"
-        rosterHref={!inApp && ARTIST_DIRECTORY_LISTED ? "/artists" : undefined}
-      />
+      {!inApp && (
+        <DirectoryTabs
+          basePath={basePath}
+          active="contacts"
+          rosterHref={ARTIST_DIRECTORY_LISTED ? "/artists" : undefined}
+        />
+      )}
 
       {unavailable ? (
         <p className="rounded-2xl border border-line bg-card px-4 py-6 text-center text-sm text-ink-soft" role="status">
@@ -150,7 +153,7 @@ export async function DirectoryView({ category, inApp = false }: { category?: st
         />
       )}
 
-      <FreeResourcesStrip basePath={basePath} />
+      {!inApp && <FreeResourcesStrip basePath={basePath} />}
 
       <HumanServicesStub />
     </div>
