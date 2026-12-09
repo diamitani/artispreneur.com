@@ -112,7 +112,7 @@ export default function MarketingHome() {
         <div className="relative z-10 mx-auto flex w-full max-w-[1040px] flex-col items-center px-5 pb-16 pt-[120px] text-center sm:px-6 sm:pb-24 sm:pt-[140px] lg:px-8">
           <p className="inline-flex items-center gap-2 rounded-full border border-[color:var(--hv-line)] bg-white/90 px-4 py-1.5 text-xs font-semibold text-[color:var(--hv-ink-soft)] shadow-sm">
             <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-            Your label workspace &amp; your AI manager
+            Art means business
           </p>
           <h1 className="mt-6 max-w-[860px] font-sans text-[2.6rem] font-medium leading-[1.04] tracking-[-0.035em] text-[#27272a] sm:text-6xl lg:text-[4.5rem]">
             We help artists<br />become entrepreneurs
