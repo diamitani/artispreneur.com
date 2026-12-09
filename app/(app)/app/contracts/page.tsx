@@ -39,7 +39,7 @@ export default async function ContractsOverviewPage() {
   const sectionOptions = folders.map((f) => ({ id: f.id, name: f.name }));
 
   return (
-    <div className="mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
       <PageHeader
         eyebrow="Contracts"
         title="Your contracts"
@@ -75,8 +75,8 @@ export default async function ContractsOverviewPage() {
         </BoxGrid>
       </section>
 
-      <section aria-labelledby="how-heading" className="rounded-ap border border-line bg-card p-5 sm:p-6">
-        <h2 id="how-heading" className="font-display text-lg font-bold text-ink">How it works</h2>
+      <section aria-labelledby="how-heading" className="rounded-ap border border-line bg-white p-5 sm:p-6">
+        <h2 id="how-heading" className="font-display text-base font-semibold text-ink">How it works</h2>
         <ol className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             { title: "Pick or upload", body: "Choose one of the templates, or upload a deal you already have." },
@@ -85,7 +85,7 @@ export default async function ContractsOverviewPage() {
             { title: "Final, sent, signed", body: "Mark it final, send it, then upload the signed copy. File it in a section." },
           ].map((s, i) => (
             <li key={s.title} className="flex gap-3">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand font-display text-sm font-bold text-white">{i + 1}</span>
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-muted font-display text-sm font-semibold text-ink">{i + 1}</span>
               <span>
                 <span className="block text-sm font-semibold text-ink">{s.title}</span>
                 <span className="mt-0.5 block text-sm text-ink-soft">{s.body}</span>
@@ -135,7 +135,7 @@ export default async function ContractsOverviewPage() {
             }
           />
           {recent.length === 0 ? (
-            <p className="rounded-ap border border-dashed border-line bg-card px-5 py-8 text-center text-sm text-ink-soft">
+            <p className="rounded-ap border border-line bg-muted px-5 py-8 text-center text-sm text-ink-soft">
               No contracts yet. Start with a split sheet, or upload an agreement you already have.
             </p>
           ) : (

@@ -176,6 +176,11 @@ html { scroll-behavior: smooth; }
   letter-spacing: -0.015em;
 }
 
+.app-shell .ap-page-eyebrow { display: none; }
+.app-shell .ap-page-title { margin-top: 0; font-size: 1.625rem; line-height: 2rem; font-weight: 600; }
+.app-shell .ap-section-title { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.app-shell main .ap-card { box-shadow: none; }
+
 /* Adopted type utilities from the design-system bundles (signal-mapped). */
 .type-overline {
   font-size: var(--ap-text-xs);

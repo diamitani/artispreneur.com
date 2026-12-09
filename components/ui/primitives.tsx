@@ -66,8 +66,8 @@ export function PageHeader({
   return (
     <header className={cn("flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between", className)}>
       <div className="min-w-0">
-        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <h1 className="mt-2 font-display text-3xl font-bold leading-tight text-ink sm:text-[2.5rem]">{title}</h1>
+        {eyebrow && <div className="ap-page-eyebrow"><Eyebrow>{eyebrow}</Eyebrow></div>}
+        <h1 className="ap-page-title mt-2 font-display text-3xl font-bold leading-tight text-ink sm:text-[2.5rem]">{title}</h1>
         {description && <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-ink-soft">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
@@ -86,7 +86,7 @@ export function SectionTitle({
 }) {
   return (
     <div className={cn("mb-4 flex items-center justify-between gap-3", className)}>
-      <h2 className="font-display text-xl font-bold text-ink">{title}</h2>
+      <h2 className="ap-section-title font-display text-xl font-bold text-ink">{title}</h2>
       {action}
     </div>
   );
