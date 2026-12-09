@@ -15,7 +15,8 @@ export default function ConnectAiPage() {
         <p className="mt-3 max-w-2xl text-sm text-ink-soft">
           Artie needs an AI brain to work. You get 2 free runs to try it, then you connect a free
           key of your own so it keeps working with no cap. All three options below are free. Most
-          artists pick the first one and are done in two minutes.
+          artists pick the first one and are done in two minutes.{" "}
+          <a href="/app/docs/get-your-key" className="font-semibold text-brand hover:underline">Step-by-step guide</a>
         </p>
       </header>
       <ConnectAiClient />

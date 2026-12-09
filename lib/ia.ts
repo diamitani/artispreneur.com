@@ -38,6 +38,7 @@ export type SectionId =
   | "directory"
   | "shop"
   | "academy"
+  | "docs"
   | "settings";
 
 export interface IaLink {
@@ -188,6 +189,23 @@ export const IA_SECTIONS: IaSection[] = [
     links: [
       { href: "/academy/dashboard", label: "My learning", description: "Your progress, streak and certificates" },
       { href: "/academy", label: "Courses", description: "Browse every course and lesson" },
+    ],
+  },
+  {
+    id: "docs",
+    label: "Docs",
+    shortLabel: "Docs",
+    href: "/app/docs",
+    purpose: "How Artie works, the modules, skills, approvals and how to get your free AI key.",
+    owns: ["/app/docs"],
+    links: [
+      { href: "/app/docs", label: "Overview", description: "All guides" },
+      { href: "/app/docs/how-artie-works", label: "How Artie works", description: "The seven steps behind every request" },
+      { href: "/app/docs/modules", label: "Modules", description: "What each page in the menu does" },
+      { href: "/app/docs/sub-apps", label: "Sub apps", description: "Separate front doors on the same account" },
+      { href: "/app/docs/skills", label: "Skills", description: "One skill is one job Artie can do" },
+      { href: "/app/docs/approvals", label: "Approvals", description: "What Artie asks before doing" },
+      { href: "/app/docs/get-your-key", label: "Get your free AI key", description: "Google AI Studio, OpenRouter or Ollama" },
     ],
   },
   {
