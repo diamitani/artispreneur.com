@@ -12,6 +12,7 @@ import DeskChatPanel, { type ChatRequest } from "./DeskChatPanel";
 import DeskLibrary from "./DeskLibrary";
 import ItemEditor from "./ItemEditor";
 import { DeskTile, SetupRequired, Spinner, deskFetch, useDeskDetail } from "./ui";
+import { SegmentedControl } from "@/components/planes/SegmentedControl";
 
 type View = "canvas" | "library" | "chat";
 
@@ -174,14 +175,17 @@ export default function DeskWorkspace({ deskId, initialSkill = null, initialItem
     <div className="flex h-[calc(100dvh-7rem)] min-h-0 flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-line bg-bg px-4 py-2 text-xs sm:px-5">
         <span className="font-semibold text-ink">Starter prompts</span>
-        <div className="flex rounded-ap border border-line p-0.5" role="group" aria-label="Prompt audience">
-          {(["artist", "label"] as const).map((mode) => (
-            <button key={mode} type="button" aria-pressed={audience === mode} onClick={() => setAudience(mode)}
-              className={cn("rounded px-3 py-1.5 font-semibold", audience === mode ? "bg-brand text-white" : "text-ink-soft hover:bg-muted")}>
-              {mode === "artist" ? "Artist" : "Label / roster"}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          id="prompt-audience"
+          compact={false}
+          className="w-72 max-w-full"
+          options={[
+            { label: "Artist", value: "artist" },
+            { label: "Label / roster", value: "label" },
+          ]}
+          value={audience}
+          onChange={(v) => setAudience(v === "label" ? "label" : "artist")}
+        />
         {audience === "label" && <span className="text-ink-soft">Supply the artist and release brief in chat. Drafts need review; nothing is sent automatically.</span>}
       </div>
       {initialItem && data && !data.items.some(item => item.id === initialItem) && <p role="status" className="px-4 py-2 text-sm text-ink-soft">The requested saved output is not available in the loaded team library. No other output was opened.</p>}
