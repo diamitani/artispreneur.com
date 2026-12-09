@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getRequestUser, createServiceClient } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { getUserKey } from "@/lib/ai/user-key";
-import { listenAndPlan, workDeliverRemember, type PathStep } from "@/lib/artie/path";
+import { listenAndPlan, workDeliverRemember, isSharedFreeModel, type PathStep } from "@/lib/artie/path";
 
 export const dynamic = "force-dynamic";
 // One no-tool model call plus file render, inside the 60-second function cap.
@@ -45,6 +45,31 @@ export async function POST(req: NextRequest) {
   // degrades to the gateway/free chain rather than failing the run.
   let credential = null;
   try { credential = await getUserKey(user.id); } catch { /* degrade */ }
+
+  // Shared free pool trial: OpenRouter caps free models for the whole account
+  // (20 req/min, 50 req/day), so keyless artists get a small trial, then an
+  // honest prompt to add their own free key. BYOK artists are never gated.
+  if (!credential) {
+    const allowance = Math.max(0, Number(process.env.ARTIE_FREE_RUN_ALLOWANCE ?? "2") || 0);
+    let used = 0;
+    try {
+      const { data: priorRuns } = await sb
+        .from("agent_runs")
+        .select("output")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      used = (priorRuns ?? []).filter((r) => isSharedFreeModel((r as { output?: { model?: string } }).output?.model)).length;
+    } catch { /* count unavailable: allow, the chain still fails closed on 429 */ }
+    if (used >= allowance) {
+      return NextResponse.json({
+        error: "free_trial_exhausted",
+        reason: `Your ${allowance} free runs on the shared pool are used. Add your own free AI key (Google AI Studio or OpenRouter, both free) and Artie runs on your key with no trial cap.`,
+        add_key: "/app/settings/keys#add-key",
+        steps,
+      }, { status: 402 });
+    }
+  }
 
   let planned;
   try {
