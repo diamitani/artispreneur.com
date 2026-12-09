@@ -51,6 +51,10 @@ export async function handleRoyaltiesMcp(req: Request): Promise<Response> {
           return createRun(client, uid, parsed.data);
         },
         listRuns,
+        sweep: async (client, uid) => {
+          const { sweepCatalog } = await import("@/lib/royalties/sweep");
+          return sweepCatalog(client, uid);
+        },
       });
       return json({ jsonrpc: "2.0", id: m.id, result: out });
     } catch {
