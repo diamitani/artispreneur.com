@@ -34,7 +34,7 @@ export function ConnectedAppsCard() {
       {grants === null ? (
         <p className="mt-3 text-sm text-ink-soft">Loading…</p>
       ) : grants.length === 0 ? (
-        <p className="mt-3 text-sm text-ink-soft">No apps connected yet.</p>
+        <p className="mt-3 text-sm text-ink-soft">No outside apps are connected. When you connect Claude, ChatGPT or another AI app, it shows here and you can remove its access any time.</p>
       ) : (
         <ul className="mt-3 divide-y divide-line text-sm">
           {grants.map((g) => (
