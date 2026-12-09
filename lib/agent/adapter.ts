@@ -130,10 +130,13 @@ async function* runChat(
       }
       if (ares.status === 402) {
         const d = await ares.json().catch(() => ({}));
+        const reason = typeof d?.reason === "string" && d.reason
+          ? d.reason
+          : "Your free runs on the shared pool are used. Add your own free AI key and Artie runs on your key with no trial cap.";
         yield {
           content: [{
             type: "text",
-            text: `**Your free runs on the shared pool are used.** ${typeof d?.reason === "string" ? d.reason : "Add your own free AI key and Artie runs on your key with no trial cap."}\n\n- [Add your free key](/app/settings/keys#add-key)`,
+            text: `**${reason}**\n\n- [Add your free key](/app/settings/keys#add-key)`,
           } satisfies TextMessagePart],
         };
         return;

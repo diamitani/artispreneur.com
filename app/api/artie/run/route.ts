@@ -3,6 +3,7 @@ import { getRequestUser, createServiceClient } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { getUserKey } from "@/lib/ai/user-key";
 import { listenAndPlan, workDeliverRemember, isSharedFreeModel, type PathStep } from "@/lib/artie/path";
+import { ensureDefaultDesks, recordUserTurn, recordAssistantTurn } from "@/lib/desks/server";
 
 export const dynamic = "force-dynamic";
 // One no-tool model call plus file render, inside the 60-second function cap.
@@ -87,6 +88,21 @@ export async function POST(req: NextRequest) {
 
   try {
     const result = await workDeliverRemember(sb, user.id, message, planned.memory, planned.skill, [...planned.steps, ...steps], credential);
+    // Save the turn into the artist's chat history (main desk) so the run
+    // shows in the sidebar like any other chat. History is a convenience:
+    // a hiccup here never fails the run.
+    try {
+      await ensureDefaultDesks(sb, user.id);
+      const { data: desk } = await sb.from("desks").select("id").eq("user_id", user.id).eq("kind", "main").maybeSingle();
+      if (desk) {
+        const convId = await recordUserTurn(sb, user.id, desk.id as string, null, message);
+        const reply = [result.plan, result.document?.download_url ? `Your file is ready: ${result.document.download_url}` : ""]
+          .filter(Boolean).join("\n\n");
+        await recordAssistantTurn(sb, user.id, convId, reply);
+      }
+    } catch (historyErr) {
+      console.warn(JSON.stringify({ event: "artie_history_save_failed", reason: String(historyErr).slice(0, 120) }));
+    }
     return NextResponse.json(result, { status: 201 });
   } catch (err) {
     const message_ = err instanceof Error && err.message === "empty_model_output" ? "empty_model_output" : "worker_failed";
