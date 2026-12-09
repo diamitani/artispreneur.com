@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getRequestUser, createServiceClient } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
-import { listenAndPlan, workDeliverRemember } from "@/lib/artie/path";
+import { listenAndPlan, workDeliverRemember, type PathStep } from "@/lib/artie/path";
 
 export const dynamic = "force-dynamic";
 // One no-tool model call plus file render, inside the 60-second function cap.
@@ -14,7 +14,7 @@ const MAX_GOAL = 6000;
  * Step 3 (CHECK) lives here: authenticated, rate-limited, model configured.
  * Everything else is lib/artie/path.ts. */
 export async function POST(req: NextRequest) {
-  const steps: { step: string; detail: string }[] = [];
+  const steps: PathStep[] = [];
 
   const user = await getRequestUser();
   if (!user) return NextResponse.json({ error: "authentication_required" }, { status: 401 });
