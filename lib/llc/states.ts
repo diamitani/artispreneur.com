@@ -644,3 +644,58 @@ export function llcState(input: string): LlcState | undefined {
 export function llcFeeLabel(s: LlcState): string {
   return s.feeUsd == null ? "Verify on the state site" : `$${s.feeUsd}`;
 }
+
+export interface LlcAnswers {
+  state: string;
+  name: string;
+  registeredAgent?: string;
+  legalFirstName?: string;
+  legalLastName?: string;
+  email?: string;
+  phone?: string;
+  addressLine1?: string;
+  city?: string;
+  region?: string;
+  postalCode?: string;
+}
+
+/**
+ * Copy-ready hand-off for a state LLC filing. Some state portals (Illinois is
+ * confirmed) refuse the runner's datacenter browser, so LLC formation hands the
+ * artist the official link and every answer to paste. No SSN or tax ID is used:
+ * a state LLC filing does not need one. The state fee is paid by the artist.
+ */
+export function buildLlcHandoff(a: LlcAnswers) {
+  const st = llcState(a.state);
+  if (!st) return null;
+  const missing: string[] = [];
+  const row = (label: string, v?: string) => {
+    if (!v || !v.trim()) { missing.push(label); return `${label}: [add this]`; }
+    return `${label}: ${v.trim()}`;
+  };
+  const person = [a.legalFirstName, a.legalLastName].filter(Boolean).join(" ");
+  const address = [a.addressLine1, a.city, [a.region, a.postalCode].filter(Boolean).join(" ")].filter((x) => x && x.trim()).join(", ");
+  const lines = [
+    row("LLC name", a.name),
+    row("Registered agent", a.registeredAgent && a.registeredAgent !== "self" ? a.registeredAgent : person ? `${person} (yourself, at the address below)` : ""),
+    row("Your name (organizer)", person),
+    row("Address", address),
+    row("Email", a.email),
+    row("Phone", a.phone),
+  ];
+  const mail = st.mode === "mail_only";
+  const feeLabel = llcFeeLabel(st);
+  const reply = [
+    `Here is your ${st.name} LLC filing, ready to paste. I can't open this state's site for you from here, so you file it yourself. Everything you need is below.`,
+    "",
+    `1. Open the official site: ${st.portalUrl}`,
+    mail ? `   (${st.name} files by mail. Instructions: ${st.infoUrl})` : `   (${st.agency}. Instructions: ${st.infoUrl})`,
+    "2. Paste these answers:",
+    ...lines.map((l) => `   - ${l}`),
+    `3. Pay the state fee yourself on the state site: ${feeLabel}${st.feeNote ? ` (${st.feeNote})` : ""}. ${st.note}`.trim(),
+    "4. Save the confirmation they give you. Come back and I'll help with your EIN next.",
+    "",
+    "No Social Security number is needed for the state filing. The EIN comes after, on the IRS site, and you type that yourself.",
+  ].join("\n");
+  return { state: st.name, portal_url: st.portalUrl, info_url: st.infoUrl, fee: feeLabel, missing_fields: missing, reply_template: reply };
+}
