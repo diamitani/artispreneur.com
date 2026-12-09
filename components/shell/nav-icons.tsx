@@ -2,6 +2,7 @@
 
 import {
   AddressBook,
+  DotsThreeCircle,
   BookOpenText,
   FolderOpen,
   GearSix,
@@ -28,5 +29,6 @@ export const SECTION_ICONS: Record<SectionId, Icon> = {
   shop: Storefront,
   academy: GraduationCap,
   docs: BookOpenText,
+  more: DotsThreeCircle,
   settings: GearSix,
 };
