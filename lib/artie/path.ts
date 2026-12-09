@@ -16,7 +16,8 @@ import "server-only";
 import { generateText } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { paidModel } from "@/lib/ai/provider";
+import { paidModel, userModel } from "@/lib/ai/provider";
+import type { UserKey } from "@/lib/ai/user-key";
 import { renderFile } from "@/lib/files/render";
 import { storeAgentFile } from "@/lib/files/store";
 
@@ -90,10 +91,19 @@ export async function listenAndPlan(
 }
 
 /**
- * Model for the work step: the site's AI gateway first; if the gateway key is
- * missing or rejected, fall back to OpenRouter's free router (free only).
+ * Model chain for the work step, in order:
+ *   1. the artist's own key (BYOK) when one is stored - their key, their limits;
+ *   2. the site's AI gateway;
+ *   3. OpenRouter's free router plus a small list of free fallbacks
+ *      (free models flake and rate-limit, so each gets one slot in turn).
  */
-async function draftText(system: string, prompt: string): Promise<{ text: string; model: string; inputTokens: number; outputTokens: number }> {
+const FREE_MODELS = ["openrouter/free", "meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen3-32b:free"];
+
+async function draftText(
+  system: string,
+  prompt: string,
+  credential?: UserKey | null,
+): Promise<{ text: string; model: string; inputTokens: number; outputTokens: number }> {
   const attempt = async (model: Parameters<typeof generateText>[0]["model"], label: string) => {
     const result = await generateText({ model, maxOutputTokens: 1500, system, prompt });
     const text = result.text.trim().slice(0, 12000);
@@ -105,18 +115,45 @@ async function draftText(system: string, prompt: string): Promise<{ text: string
       outputTokens: Math.max(0, Math.round(result.usage?.outputTokens ?? 0)),
     };
   };
+  const isKeyProblem = (err: unknown) => {
+    const msg = err instanceof Error ? err.message : String(err);
+    return /unauth|invalid.*key|api.?key|401|403/i.test(msg);
+  };
+  const failures: string[] = [];
+
+  if (credential) {
+    try {
+      return await attempt(userModel(credential), `${credential.provider}/byok`);
+    } catch (err) {
+      failures.push(`byok: ${String(err).slice(0, 80)}`);
+      if (!isKeyProblem(err)) throw err;
+    }
+  }
   if (process.env.AI_GATEWAY_API_KEY) {
     try {
       return await attempt(paidModel(MODEL), MODEL);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (!/unauth|invalid.*key|api.?key/i.test(msg) || !process.env.OPENROUTER_API_KEY) throw err;
-      console.warn(JSON.stringify({ event: "artie_gateway_fallback", reason: msg.slice(0, 120) }));
+      failures.push(`gateway: ${String(err).slice(0, 80)}`);
+      if (!isKeyProblem(err) || !process.env.OPENROUTER_API_KEY) throw err;
+      console.warn(JSON.stringify({ event: "artie_gateway_fallback", reason: String(err).slice(0, 120) }));
     }
   }
   if (!process.env.OPENROUTER_API_KEY) throw new Error("model_not_configured");
   const openrouter = createOpenAI({ apiKey: process.env.OPENROUTER_API_KEY, baseURL: "https://openrouter.ai/api/v1" });
-  return attempt(openrouter.chat(process.env.ARTISPRENEUR_OPENROUTER_MODEL ?? "openrouter/free"), "openrouter/free");
+  const preferred = process.env.ARTISPRENEUR_OPENROUTER_MODEL;
+  const chain = preferred ? [preferred, ...FREE_MODELS.filter((m) => m !== preferred)] : FREE_MODELS;
+  let lastErr: unknown = new Error("model_not_configured");
+  for (const free of chain) {
+    try {
+      return await attempt(openrouter.chat(free), free);
+    } catch (err) {
+      lastErr = err;
+      failures.push(`${free}: ${String(err).slice(0, 80)}`);
+      console.warn(JSON.stringify({ event: "artie_free_model_retry", model: free, reason: String(err).slice(0, 120) }));
+    }
+  }
+  console.warn(JSON.stringify({ event: "artie_all_models_failed", failures }));
+  throw lastErr;
 }
 
 /** Steps 4-7: run the skill, deliver a document, write the receipt. */
@@ -127,6 +164,7 @@ export async function workDeliverRemember(
   memory: Record<string, unknown>[],
   skill: ArtieSkillRow,
   steps: PathStep[],
+  credential?: UserKey | null,
 ): Promise<ArtieResult> {
   // 4. WORK — tool-free by contract: one model call, no side effects.
   const memoryBlock = memory.length
@@ -138,7 +176,7 @@ export async function workDeliverRemember(
     memoryBlock,
     "Output clean Markdown for a document the artist keeps. No preamble, no sign-off.",
   ].join("\n\n");
-  const result = await draftText(system, message);
+  const result = await draftText(system, message, credential);
   const text = result.text;
   const tokensIn = result.inputTokens;
   const tokensOut = result.outputTokens;
