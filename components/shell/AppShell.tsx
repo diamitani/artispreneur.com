@@ -65,7 +65,7 @@ export function AppShell({
   useEffect(() => setDrawerOpen(false), [pathname, tab]);
 
   return (
-    <div className="min-h-screen bg-muted text-ink">
+    <div className="min-h-screen bg-white text-ink">
       {/* ---------------- Desktop rail ---------------- */}
       {!chatRoute ? (
         <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-line bg-card lg:flex" aria-label="Workspace">
@@ -106,7 +106,7 @@ export function AppShell({
           <div className="lg:hidden">
             <BrandLockup href="/app/home" size={28} showWordmark={false} />
           </div>
-          <p className="hidden truncate font-display text-lg font-bold text-ink lg:block">{active?.label ?? "Workspace"}</p>
+          <p className="hidden truncate font-sans text-base font-semibold text-ink lg:block">{active?.label ?? "Workspace"}</p>
           <div className="ml-auto flex items-center gap-2">
             <button
               type="button"
@@ -232,7 +232,7 @@ function SidebarBody({
                   aria-current={on && pathname === s.href ? "page" : undefined}
                   className={cn(
                     "flex h-10 items-center gap-3 rounded-[10px] px-3 text-sm font-semibold transition-colors",
-                    on ? "bg-muted text-ink" : "text-ink-soft hover:bg-muted hover:text-ink",
+                    on ? "bg-[#f6f9fc] text-ink" : "text-ink-soft hover:bg-[#f6f9fc] hover:text-ink",
                   )}
                 >
                   <Icon className={cn("h-5 w-5", on ? "text-brand" : "")} weight={on ? "fill" : "regular"} />
