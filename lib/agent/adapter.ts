@@ -103,6 +103,49 @@ async function* runChat(
 ) {
   const payload = threadMessagesToApi(messages as unknown as readonly ThreadMessageLite[]);
 
+  // The Artie 7-step path gets first try on plain text messages (no
+  // attachments). It plans against the artist's memory, runs one skill and
+  // delivers a file. General questions and anything with attachments fall
+  // through to the streaming /api/chat runtime below.
+  const lastUser = [...payload].reverse().find((m) => m.role === "user");
+  const hasAttachments = payload.some((m) => (m.attachments?.length ?? 0) > 0);
+  if (lastUser && !hasAttachments) {
+    try {
+      const ares = await fetch("/api/artie/run", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: lastUser.content }),
+        signal: abortSignal,
+      });
+      if (ares.status === 201) {
+        const r = await ares.json().catch(() => ({}));
+        const lines: string[] = [];
+        if (typeof r?.plan === "string" && r.plan) lines.push(r.plan);
+        if (r?.document?.download_url) {
+          lines.push(`**Your file is ready:** [${r.document.file_name ?? "Download"}](${r.document.download_url})`);
+        }
+        if (lines.length === 0) lines.push("Done. Check your Library for the result.");
+        yield { content: [{ type: "text", text: lines.join("\n\n") } satisfies TextMessagePart] };
+        return;
+      }
+      if (ares.status === 402) {
+        const d = await ares.json().catch(() => ({}));
+        yield {
+          content: [{
+            type: "text",
+            text: `**Your free runs on the shared pool are used.** ${typeof d?.reason === "string" ? d.reason : "Add your own free AI key and Artie runs on your key with no trial cap."}\n\n- [Add your free key](/app/settings/keys#add-key)`,
+          } satisfies TextMessagePart],
+        };
+        return;
+      }
+      // 404 (no matching skill = a general question) and anything else fall
+      // through to the full chat runtime.
+    } catch (err) {
+      if ((err as Error).name === "AbortError") return;
+      // Network hiccup on the Artie path: fall through to /api/chat.
+    }
+  }
+
   let res: Response;
   try {
     res = await fetch("/api/chat", {
