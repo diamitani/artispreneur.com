@@ -145,10 +145,10 @@ export default function CatalogClient({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-line pb-6">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
               Your music catalog
             </h1>
-            <span className="rounded-full bg-brand/10 px-2.5 py-0.5 text-xs font-semibold text-brand">
+            <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-ink-soft">
               {totalTracks} Tracks
             </span>
           </div>
@@ -158,11 +158,11 @@ export default function CatalogClient({
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
-          <a href="/app/catalog/import" className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3 py-2 text-xs font-semibold text-ink transition hover:border-brand/40 shadow-sm">Import CSV</a>
+          <a href="/app/catalog/import" className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:bg-muted">Import CSV</a>
           <a
             href="/api/catalog/export"
             download
-            className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3 py-2 text-xs font-semibold text-ink transition hover:border-brand/40 shadow-sm"
+            className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:bg-muted"
             title="Download Master Catalogue Spreadsheet (CSV)"
           >
             <DownloadSimple className="h-3.5 w-3.5" />
@@ -171,7 +171,7 @@ export default function CatalogClient({
 
           <Link
             href="/app?seed=Extract%20metadata%20from%20my%20latest%20tracks%20and%20run%20a%20PRO%20royalty%20audit."
-            className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-card px-3 py-2 text-xs font-semibold text-ink transition hover:border-brand/40 shadow-sm"
+            className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:bg-muted"
           >
             <Sparkle className="h-3.5 w-3.5 text-brand" />
             <span>AI Catalog Agent</span>
@@ -192,31 +192,31 @@ export default function CatalogClient({
 
       {/* Summary KPI Badges */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-ap border border-line bg-card p-3.5 shadow-sm">
+        <div className="rounded-ap border border-line bg-white p-4">
           <span className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
             Total Tracks
           </span>
-          <p className="mt-1 font-display text-2xl font-bold text-ink">{totalTracks}</p>
+          <p className="mt-1 font-display text-2xl font-semibold text-ink">{totalTracks}</p>
         </div>
-        <div className="rounded-ap border border-line bg-card p-3.5 shadow-sm">
+        <div className="rounded-ap border border-line bg-white p-4">
           <span className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
             Marked sync-ready
           </span>
-          <p className="mt-1 font-display text-2xl font-bold text-green-600 dark:text-green-400">
+          <p className="mt-1 font-display text-2xl font-semibold text-ink">
             {syncReadyCount}
           </p>
         </div>
-        <div className="rounded-ap border border-line bg-card p-3.5 shadow-sm">
+        <div className="rounded-ap border border-line bg-white p-4">
           <span className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
             Marked released
           </span>
-          <p className="mt-1 font-display text-2xl font-bold text-brand">{releasedCount}</p>
+          <p className="mt-1 font-display text-2xl font-semibold text-ink">{releasedCount}</p>
         </div>
-        <div className="rounded-ap border border-line bg-card p-3.5 shadow-sm">
+        <div className="rounded-ap border border-line bg-white p-4">
           <span className="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
             Est. Catalogue Valuation
           </span>
-          <p className="mt-1 font-display text-2xl font-bold text-green-700 dark:text-green-300">
+          <p className="mt-1 font-display text-2xl font-semibold text-ink">
             {totalEstimatedValuation === null ? "Unknown" : `$${totalEstimatedValuation.toLocaleString()}`}
           </p>
         </div>
@@ -238,11 +238,11 @@ export default function CatalogClient({
 
         {/* Filter Pills */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-ap border border-line bg-elevated p-0.5 text-xs">
+          <div className="flex rounded-ap border border-line bg-muted p-0.5 text-xs">
             <button
               onClick={() => setStatusFilter("all")}
               className={`rounded px-2.5 py-1 transition ${
-                statusFilter === "all" ? "bg-brand text-white font-medium" : "text-ink-soft hover:text-ink"
+                statusFilter === "all" ? "bg-white text-ink font-semibold shadow-sm" : "text-ink-soft hover:text-ink"
               }`}
             >
               All
@@ -250,7 +250,7 @@ export default function CatalogClient({
             <button
               onClick={() => setStatusFilter("released")}
               className={`rounded px-2.5 py-1 transition ${
-                statusFilter === "released" ? "bg-brand text-white font-medium" : "text-ink-soft hover:text-ink"
+                statusFilter === "released" ? "bg-white text-ink font-semibold shadow-sm" : "text-ink-soft hover:text-ink"
               }`}
             >
               Released
@@ -258,7 +258,7 @@ export default function CatalogClient({
             <button
               onClick={() => setStatusFilter("unreleased")}
               className={`rounded px-2.5 py-1 transition ${
-                statusFilter === "unreleased" ? "bg-brand text-white font-medium" : "text-ink-soft hover:text-ink"
+                statusFilter === "unreleased" ? "bg-white text-ink font-semibold shadow-sm" : "text-ink-soft hover:text-ink"
               }`}
             >
               Unreleased
@@ -266,7 +266,7 @@ export default function CatalogClient({
             <button
               onClick={() => setStatusFilter("draft")}
               className={`rounded px-2.5 py-1 transition ${
-                statusFilter === "draft" ? "bg-brand text-white font-medium" : "text-ink-soft hover:text-ink"
+                statusFilter === "draft" ? "bg-white text-ink font-semibold shadow-sm" : "text-ink-soft hover:text-ink"
               }`}
             >
               Drafts
@@ -287,12 +287,12 @@ export default function CatalogClient({
         </div>
 
         {/* View Switcher: Spreadsheet vs Grid */}
-        <div className="flex items-center rounded-ap border border-line bg-elevated p-0.5">
+        <div className="flex items-center rounded-ap border border-line bg-muted p-0.5">
           <button
             onClick={() => setViewMode("spreadsheet")}
             className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition ${
               viewMode === "spreadsheet"
-                ? "bg-brand text-white shadow-sm"
+                ? "bg-white text-ink shadow-sm"
                 : "text-ink-soft hover:text-ink"
             }`}
             title="Dense Spreadsheet Table View"
@@ -304,7 +304,7 @@ export default function CatalogClient({
             onClick={() => setViewMode("cards")}
             className={`inline-flex items-center gap-1.5 rounded px-3 py-1.5 text-xs font-semibold transition ${
               viewMode === "cards"
-                ? "bg-brand text-white shadow-sm"
+                ? "bg-white text-ink shadow-sm"
                 : "text-ink-soft hover:text-ink"
             }`}
             title="Card Grid Display View"
