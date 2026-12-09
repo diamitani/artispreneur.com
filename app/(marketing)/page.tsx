@@ -26,7 +26,6 @@ import { ProductTabs } from "@/components/marketing/home/ProductTabs";
 import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
 import { SectionIntro } from "@/components/marketing/home/visuals";
-import { HeroBackdrop } from "@/components/marketing/home/HeroBackdrop";
 import EpkExamples from "@/components/marketing/EpkExamples";
 import YouTubeFacade from "@/components/marketing/YouTubeFacade";
 import { pageMetadata } from "@/lib/seo/site";
@@ -99,41 +98,48 @@ export default function MarketingHome() {
 
   return (
     <div className="hv3 -mt-[58px] overflow-x-clip pb-6">
-      {/* 1. Hero: turntable video backdrop; title + description + CTA left, the film right */}
-      <section className="relative flex min-h-[100svh] items-center overflow-hidden bg-black">
-        <HeroBackdrop />
+      {/* 1. Hero: centered headline, description, CTAs, then the film (AIwork-style layout) */}
+      <section
+        className="relative overflow-hidden border-b border-[color:var(--hv-line)] bg-[#fafaf8]"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(28,25,23,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(28,25,23,0.045) 1px, transparent 1px)",
+          backgroundSize: "44px 44px",
+        }}
+      >
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#fafaf8]" aria-hidden="true" />
+        <div className="relative z-10 mx-auto flex w-full max-w-[1040px] flex-col items-center px-5 pb-16 pt-[120px] text-center sm:px-6 sm:pb-24 sm:pt-[140px] lg:px-8">
+          <p className="inline-flex items-center gap-2 rounded-full border border-[color:var(--hv-line)] bg-white/90 px-4 py-1.5 text-xs font-semibold text-[color:var(--hv-ink-soft)] shadow-sm">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
+            Your label workspace &amp; your AI manager
+          </p>
+          <h1 className="mt-6 max-w-[860px] font-sans text-[2.6rem] font-medium leading-[1.04] tracking-[-0.035em] text-[#27272a] sm:text-6xl lg:text-[4.5rem]">
+            We help artists become entrepreneurs
+          </h1>
+          <p className="mt-6 max-w-[640px] text-base leading-relaxed text-[color:var(--hv-ink-soft)] sm:text-lg">
+            Catalogue, contracts, splits, business setup and your press kit in one home, with Artie, your AI music business manager, doing the legwork. No spreadsheets scattered across drives. No guessing what a contract says.
+          </p>
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/intake"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-8 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+            >
+              Start free <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link href="#pricing" className="inline-flex h-12 items-center justify-center rounded-full border border-[color:var(--hv-line)] bg-white px-6 text-sm font-semibold text-[color:var(--hv-ink)] transition-colors hover:bg-[#f4f2ee]">
+              Browse products
+            </Link>
+          </div>
+          <p className="mt-4 text-sm text-[color:var(--hv-ink-soft)]">Free to start. For managers and labels, <Link href="/for-managers" className="underline">see the roster plan</Link>.</p>
 
-        <div className="relative z-10 mx-auto w-full max-w-[1120px] px-5 pb-24 pt-[110px] sm:px-6 lg:px-8">
-          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
-            {/* Left: title, description, CTA */}
-            <div className="text-center lg:text-left">
-              <p className="mb-5 text-xs font-bold uppercase tracking-[0.2em] text-gold">Your label workspace &amp; your agent</p>
-              <h1 className="font-display text-[2.5rem] font-medium leading-[1.06] tracking-[-0.02em] text-white drop-shadow-[0_2px_24px_rgba(0,0,0,0.45)] sm:text-5xl lg:text-[3.5rem]">
-                You make the music.{" "}
-                <em className="font-display italic text-gold">Artispreneur handles the business.</em>
-              </h1>
-
-              <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white drop-shadow-[0_1px_12px_rgba(0,0,0,0.6)] sm:text-lg lg:mx-0">
-                Catalogue, contracts, splits, business setup and your press kit in one home, with Artie, your AI music business manager, doing the legwork. No spreadsheets scattered across drives. No guessing what a contract says.
-              </p>
-
-              <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
-                <Link
-                  href="/intake"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-8 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-                >
-                  Start free <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link href="#pricing" className="inline-flex h-12 items-center justify-center rounded-full border border-white/60 px-6 text-sm font-semibold text-white transition-colors hover:bg-white/10">
-                  Browse products
-                </Link>
+          {/* Video: framed card with two stacked cards behind it */}
+          <div className="relative mt-14 w-full max-w-[900px] sm:mt-16">
+            <div className="absolute inset-x-6 -top-3 h-6 rounded-t-2xl border border-[color:var(--hv-line)] bg-white/70" aria-hidden="true" />
+            <div className="absolute inset-x-3 -top-1.5 h-6 rounded-t-2xl border border-[color:var(--hv-line)] bg-white/90" aria-hidden="true" />
+            <div className="relative overflow-hidden rounded-2xl border border-[color:var(--hv-line)] bg-white p-2 shadow-ap-xl">
+              <div className="overflow-hidden rounded-xl bg-[#14110b]">
+                <YouTubeFacade videoId="ffrRcZY8GoQ" title="Artispreneur: Art Means Business." />
               </div>
-              <p className="mt-4 text-sm text-white/80">Free to start. For managers and labels, <Link href="/for-managers" className="underline">see the roster plan</Link>.</p>
-            </div>
-
-            {/* Right: the Artispreneur film */}
-            <div className="overflow-hidden rounded-2xl border border-white/20 bg-[#14110b] shadow-ap-xl ring-1 ring-black/40">
-              <YouTubeFacade videoId="ffrRcZY8GoQ" title="Artispreneur: Art Means Business." />
             </div>
           </div>
         </div>
