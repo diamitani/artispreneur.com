@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getRequestUser, createServiceClient } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
+import { getUserKey } from "@/lib/ai/user-key";
 import { listenAndPlan, workDeliverRemember, type PathStep } from "@/lib/artie/path";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +41,11 @@ export async function POST(req: NextRequest) {
 
   const sb = createServiceClient({ fetchCache: "no-store" });
 
+  // The artist's own key comes first when one is stored; a BYOK store hiccup
+  // degrades to the gateway/free chain rather than failing the run.
+  let credential = null;
+  try { credential = await getUserKey(user.id); } catch { /* degrade */ }
+
   let planned;
   try {
     planned = await listenAndPlan(sb, user.id, message, typeof skill === "string" ? skill : undefined);
@@ -55,7 +61,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const result = await workDeliverRemember(sb, user.id, message, planned.memory, planned.skill, [...planned.steps, ...steps]);
+    const result = await workDeliverRemember(sb, user.id, message, planned.memory, planned.skill, [...planned.steps, ...steps], credential);
     return NextResponse.json(result, { status: 201 });
   } catch (err) {
     const message_ = err instanceof Error && err.message === "empty_model_output" ? "empty_model_output" : "worker_failed";
