@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
   if (!rate.allowed) return NextResponse.json({ error: "rate_limited" }, {
     status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) },
   });
-  if (!process.env.AI_GATEWAY_API_KEY) return NextResponse.json({ error: "model_not_configured" }, { status: 503 });
+  if (!process.env.AI_GATEWAY_API_KEY && !process.env.OPENROUTER_API_KEY) return NextResponse.json({ error: "model_not_configured" }, { status: 503 });
   steps.push({ step: "check", detail: "Signed in, within rate limits, model configured. Allowed." });
 
   const sb = createServiceClient({ fetchCache: "no-store" });

@@ -14,6 +14,7 @@
  */
 import "server-only";
 import { generateText } from "ai";
+import { createOpenAI } from "@ai-sdk/openai";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { paidModel } from "@/lib/ai/provider";
 import { renderFile } from "@/lib/files/render";
@@ -88,6 +89,36 @@ export async function listenAndPlan(
   return { memory, skill, plan, steps };
 }
 
+/**
+ * Model for the work step: the site's AI gateway first; if the gateway key is
+ * missing or rejected, fall back to OpenRouter's free router (free only).
+ */
+async function draftText(system: string, prompt: string): Promise<{ text: string; model: string; inputTokens: number; outputTokens: number }> {
+  const attempt = async (model: Parameters<typeof generateText>[0]["model"], label: string) => {
+    const result = await generateText({ model, maxOutputTokens: 1500, system, prompt });
+    const text = result.text.trim().slice(0, 12000);
+    if (!text) throw new Error("empty_model_output");
+    return {
+      text,
+      model: label,
+      inputTokens: Math.max(0, Math.round(result.usage?.inputTokens ?? 0)),
+      outputTokens: Math.max(0, Math.round(result.usage?.outputTokens ?? 0)),
+    };
+  };
+  if (process.env.AI_GATEWAY_API_KEY) {
+    try {
+      return await attempt(paidModel(MODEL), MODEL);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!/unauth|invalid.*key|api.?key/i.test(msg) || !process.env.OPENROUTER_API_KEY) throw err;
+      console.warn(JSON.stringify({ event: "artie_gateway_fallback", reason: msg.slice(0, 120) }));
+    }
+  }
+  if (!process.env.OPENROUTER_API_KEY) throw new Error("model_not_configured");
+  const openrouter = createOpenAI({ apiKey: process.env.OPENROUTER_API_KEY, baseURL: "https://openrouter.ai/api/v1" });
+  return attempt(openrouter.chat(process.env.ARTISPRENEUR_OPENROUTER_MODEL ?? "openrouter/free"), "openrouter/free");
+}
+
 /** Steps 4-7: run the skill, deliver a document, write the receipt. */
 export async function workDeliverRemember(
   sb: SupabaseClient,
@@ -102,21 +133,16 @@ export async function workDeliverRemember(
     ? "What you remember about this artist:\n" +
       memory.map((m) => `- ${String(m.key)}: ${JSON.stringify(m.value)}`).join("\n")
     : "You have no saved memories about this artist yet.";
-  const result = await generateText({
-    model: paidModel(MODEL),
-    maxOutputTokens: 1500,
-    system: [
-      skill.spec?.instructions ?? `You are Artie, the Artispreneur agent. Skill: ${skill.name}.`,
-      memoryBlock,
-      "Output clean Markdown for a document the artist keeps. No preamble, no sign-off.",
-    ].join("\n\n"),
-    prompt: message,
-  });
-  const text = result.text.trim().slice(0, 12000);
-  if (!text) throw new Error("empty_model_output");
-  const tokensIn = Math.max(0, Math.round(result.usage?.inputTokens ?? 0));
-  const tokensOut = Math.max(0, Math.round(result.usage?.outputTokens ?? 0));
-  steps.push({ step: "work", detail: `Draft complete (${MODEL}, ${tokensIn + tokensOut} tokens, no tools used).` });
+  const system = [
+    skill.spec?.instructions ?? `You are Artie, the Artispreneur agent. Skill: ${skill.name}.`,
+    memoryBlock,
+    "Output clean Markdown for a document the artist keeps. No preamble, no sign-off.",
+  ].join("\n\n");
+  const result = await draftText(system, message);
+  const text = result.text;
+  const tokensIn = result.inputTokens;
+  const tokensOut = result.outputTokens;
+  steps.push({ step: "work", detail: `Draft complete (${result.model}, ${tokensIn + tokensOut} tokens, no tools used).` });
 
   // 5. APPROVE — v1 skills only produce internal documents, so nothing here
   // leaves the building and no approval pause is needed. Recorded honestly.
@@ -150,7 +176,7 @@ export async function workDeliverRemember(
       thread_id: threadId,
       status: "succeeded",
       input: { message: message.slice(0, MAX_GOAL) },
-      output: { file_id: stored.file_id, format, tokens: { input: tokensIn, output: tokensOut } },
+      output: { file_id: stored.file_id, format, model: result.model, tokens: { input: tokensIn, output: tokensOut } },
       started_at: new Date().toISOString(),
       finished_at: new Date().toISOString(),
     })
@@ -166,7 +192,7 @@ export async function workDeliverRemember(
       currency: "credits",
       ref_type: "run",
       ref_id: runId,
-      note: `artie/${skill.slug} on ${MODEL}: ${tokensIn}+${tokensOut} tokens, 0 credits`,
+      note: `artie/${skill.slug} on ${result.model}: ${tokensIn}+${tokensOut} tokens, 0 credits`,
     });
   }
   if (threadId) {
@@ -195,7 +221,7 @@ export async function workDeliverRemember(
     plan: steps.find((s) => s.step === "plan")?.detail ?? "",
     steps,
     document: { file_id: stored.file_id, file_name: stored.file_name, download_url: stored.download_url },
-    model: MODEL,
+    model: result.model,
     tokens: { input: tokensIn, output: tokensOut },
   };
 }
