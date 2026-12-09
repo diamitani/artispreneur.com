@@ -186,7 +186,7 @@ export interface ExecutorDeps {
   listGmailAccounts: () => Promise<{ configured: boolean; accounts: { id: string; alias: string | null }[]; error?: string }>;
   contactOwned: (contactId: string) => Promise<boolean>;
   createPendingAction: (input: { toolSlug: string; toolkitSlug: string; summary: string; args: Record<string, unknown>; connectedAccountId: string; contactId: string | null }) => Promise<{ ok: true; id: string } | { ok: false; error: string }>;
-  royalties: { sb: SupabaseClient | null; createRun: RoyaltiesToolDeps["createRun"]; listRuns: RoyaltiesToolDeps["listRuns"] };
+  royalties: { sb: SupabaseClient | null; createRun: RoyaltiesToolDeps["createRun"]; listRuns: RoyaltiesToolDeps["listRuns"]; sweep: RoyaltiesToolDeps["sweep"] };
 }
 
 /* ------------------------------- arguments -------------------------------- */
