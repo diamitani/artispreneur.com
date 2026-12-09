@@ -118,7 +118,7 @@ export default function MarketingHome() {
             We help artists<br />become entrepreneurs
           </h1>
           <p className="mt-6 max-w-[640px] text-base leading-relaxed text-[color:var(--hv-ink-soft)] sm:text-lg">
-            Artispreneur helps independent artists start, manage and grow their music business. Catalogue, contracts, splits, business setup and your press kit in one home, with Artie, your AI music business manager, doing the legwork. No spreadsheets scattered across drives. No guessing what a contract says.
+            Your catalogue, contracts, splits, business setup and press kit in one place, with Artie, your AI music business manager, doing the legwork.
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <Link
@@ -328,8 +328,8 @@ export default function MarketingHome() {
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
           <SectionIntro
             chip="Directory"
-            title={DIRECTORY_TOTAL_LABEL + " real contacts."}
-            accent="Zero guesswork."
+            title={DIRECTORY_TOTAL_LABEL + " industry contacts,"}
+            accent="searchable in one place."
             body="Radio, venues, playlists, blogs, newspapers and podcasts — live listings with submission details, free for signed-in artists."
           />
           <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

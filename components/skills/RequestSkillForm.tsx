@@ -79,11 +79,10 @@ export default function RequestSkillForm({
       }
       aria-label="Request a tool"
     >
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-faint">Soft marketplace</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-ink-faint">Missing something?</p>
       <h2 className="mt-2 font-display text-xl font-bold text-ink sm:text-2xl">Request a tool</h2>
       <p className="mt-1 max-w-xl text-sm leading-relaxed text-ink-soft">
-        First-party only for weekend launch — no seller marketplace, uploads, payouts, or reviews.
-        Tell us what you need; we prioritize Lab drops and flagship expansions.
+        Tell us which playbook you wish existed. We read every request and build the most asked-for ones first.
       </p>
 
       <div className={`mt-5 grid gap-3 ${compact ? "" : "sm:grid-cols-2"}`}>
