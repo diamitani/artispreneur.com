@@ -39,6 +39,7 @@ export type SectionId =
   | "shop"
   | "academy"
   | "docs"
+  | "more"
   | "settings";
 
 export interface IaLink {
@@ -206,6 +207,18 @@ export const IA_SECTIONS: IaSection[] = [
       { href: "/app/docs/skills", label: "Skills", description: "One skill is one job Artie can do" },
       { href: "/app/docs/approvals", label: "Approvals", description: "What Artie asks before doing" },
       { href: "/app/docs/get-your-key", label: "Get your free AI key", description: "Google AI Studio, OpenRouter or Ollama" },
+    ],
+  },
+  {
+    id: "more",
+    label: "More",
+    shortLabel: "More",
+    href: "/app/worth",
+    purpose: "Extra tools: what your catalog may be worth, and royalty checks.",
+    owns: ["/app/worth", "/app/royalties"],
+    links: [
+      { href: "/app/worth", label: "Catalog worth", description: "See what your catalog may be worth" },
+      { href: "/app/royalties", label: "Royalty check", description: "Run a royalty check on your recordings" },
     ],
   },
   {
