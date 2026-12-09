@@ -250,7 +250,12 @@ export async function workDeliverRemember(
     },
     { onConflict: "user_id,kind,key" },
   );
-  steps.push({ step: "remember", detail: "Receipt written (run + ledger), thread saved, memory updated." });
+  steps.push({
+    step: "remember",
+    detail: threadId
+      ? "Receipt written (run + ledger), thread saved, memory updated."
+      : "Receipt written (run + ledger), memory updated. Thread storage unavailable for this account.",
+  });
 
   return {
     run_id: runId ?? "",
