@@ -33,6 +33,7 @@ import { cn } from "@/lib/utils";
 import { EMPTY_REPLY_NOTICE } from "@/lib/agent/empty-reply";
 import Markdown from "./Markdown";
 import AssistantText from "./AssistantText";
+import { ThinkingLoader } from "@/components/planes/ThinkingLoader";
 
 /* ------------------------------------------------------------------ */
 /*  Icons: one family (Phosphor) across the whole console               */
@@ -441,10 +442,8 @@ const ThinkingRow: FC = () => {
   });
   if (!show) return null;
   return (
-    <div className="animate-message-in flex items-center gap-2 py-4 text-sm text-ink-faint" role="status">
-      <Sparkle className="h-4 w-4 animate-pulse text-brand" aria-hidden />
-      Artie is thinking
-      <span className="animate-pulse">...</span>
+    <div className="animate-message-in py-4">
+      <ThinkingLoader phases={["Artie is thinking"]} />
     </div>
   );
 };
