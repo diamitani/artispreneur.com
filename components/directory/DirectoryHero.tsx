@@ -13,13 +13,27 @@ export function DirectoryHero({
   sub,
   stats,
   action,
+  compact = false,
 }: {
   eyebrow: string;
   title: string;
   sub: string;
   stats: HeroStat[];
   action?: ReactNode;
+  /** In-app: quiet page header, no dark banner or KPI tiles. */
+  compact?: boolean;
 }) {
+  if (compact) {
+    return (
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="max-w-2xl">
+          <h1 className="font-display text-2xl font-semibold text-ink sm:text-3xl">{title}</h1>
+          <p className="mt-1 text-sm leading-relaxed text-ink-soft">{sub}</p>
+        </div>
+        {action && <div className="shrink-0">{action}</div>}
+      </header>
+    );
+  }
   return (
     <header
       className="relative overflow-hidden rounded-2xl bg-ink text-white shadow-ap-lg"
