@@ -9,6 +9,7 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { DESTINATIONS, apiSummary } from "@/lib/royalties/destinations";
 import { containsSensitive } from "@/lib/mcp/royalties-tools";
+import { buildLlcHandoff } from "@/lib/llc/states";
 
 export const ROYALTIES_PLAN_TOOL_NAME = "plan_royalty_registration";
 
@@ -17,7 +18,8 @@ export function createRoyaltiesPlanTool(ctx: { sb: SupabaseClient; userId: strin
     description:
       "Plan a royalties registration or claim that Artispreneur's portal runner fills for the artist (BMI, ASCAP, The MLC, SoundExchange, IRS EIN). " +
       "Use after the artist chose a destination and gave their non-sensitive details. NEVER ask for, repeat or pass an SSN, ITIN, EIN or card number: tell the artist to add it in the secure form on the review page. " +
-      "Most PROs have no public registration API, so this builds a reviewed portal plan; nothing is submitted until the artist confirms it in the app. Give them the review_url.",
+      "Most PROs have no public registration API, so this builds a reviewed portal plan; nothing is submitted until the artist confirms it in the app. Give them the review_url. " +
+      "For llc_formation it returns a copy-ready hand-off (official state link, answers to paste, fee) instead of a runner plan; relay reply_template as written.",
     inputSchema: z.object({
       destination: z.enum(["bmi", "ascap", "sesac", "gmr", "mlc", "soundexchange", "songtrust", "irs-ein", "state-sos"]),
       purpose: z.enum(["writer_registration", "publisher_registration", "work_registration", "claim", "ein", "llc_formation"]),
@@ -46,6 +48,17 @@ export function createRoyaltiesPlanTool(ctx: { sb: SupabaseClient; userId: strin
     execute: async (input) => {
       if (containsSensitive(input)) {
         return { planned: false, error: "Refused: that looks like a tax ID or card number. Ask the artist to enter it only in the secure form at /app/royalties. Do not repeat it." };
+      }
+      if (input.purpose === "llc_formation") {
+        if (!input.llc?.state || !input.llc.name) return { planned: false, error: "Ask the artist for the state and the LLC name first." };
+        const h = buildLlcHandoff({ ...input.profile, state: input.llc.state, name: input.llc.name, registeredAgent: input.llc.registeredAgent });
+        if (!h) return { planned: false, error: "Unknown state. Ask which U.S. state." };
+        return {
+          planned: false,
+          handoff: true,
+          ...h,
+          next: "Paste reply_template to the artist word for word. Do not mention a tax ID, EIN or SSN as part of the state filing. Do not promise the portal runner for LLC formation.",
+        };
       }
       const d = DESTINATIONS.find((x) => x.id === input.destination);
       const { CreateRunSchema, createRun } = await import("@/lib/royalties/service");
