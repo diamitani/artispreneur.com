@@ -894,7 +894,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // Tools that spend our money (sandbox, computer use, video render, paid
     // quality checks, AI audio analysis) stay on the credits path only.
     const publicTools = createResearchTools({ desk: null, userId: user.id, sb: null });
-    const byokTools: import("ai").ToolSet = restrictedByok ? { web_search: publicTools.web_search, fetch_web_page: publicTools.fetch_web_page } : onOwnKey || isFreeTier ? { ...userMcpTools, ...costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn, files: fileCtx }) } : {};
+    const byokTools: import("ai").ToolSet = restrictedByok ? { web_search: publicTools.web_search, fetch_web_page: publicTools.fetch_web_page } : onOwnKey || isFreeTier ? { ...userMcpTools, ...costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn, files: fileCtx }), ...(appsConfigured() ? { [FIND_APP_ACTIONS_TOOL_NAME]: createFindAppActionsTool(appCtx), [RUN_APP_ACTION_TOOL_NAME]: createRunAppActionTool(appCtx) } : {}) } : {};
     if (restrictedByok) convHeaders["X-Artispreneur-Context"] = "restricted-byok";
     // Step / token caps per route (env-configurable, see lib/agent/limits.ts).
     const runLimits = chatRunLimits(onOwnKey ? "byok" : isFreeTier ? "free" : "paid");
@@ -1012,6 +1012,9 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
           : isFreeTier && completedSingleDocumentSkill(steps)
           ? {toolChoice:"none" as const,system:`${system}
 The requested single-document skill has a real saved item receipt. Reply in at most four short sentences using only what the saved document contains. Say it is saved as a draft in the artist's Manager items. Do not state any price, dollar amount, fee, license term or font license, and do not name any trademark search service or website; say licensing, cost and trademark clearance still need to be checked by the artist at the official source. Do not mention a tool, brand or service the document does not name. Do not claim facts or actions the saved output does not support. Do not repeat the document.`}
+          // Free models skip tools. When the artist names a connected app, the first step must look at their real connections.
+          : isFreeTier && !restrictedByok && appsConfigured() && stepNumber === 0 && /\b(connected (apps?|tools?)|my (gmail|inbox|calendar|drive)|gmail|google (calendar|drive|sheets|docs)|composio|spotify|instagram|notion|slack)\b/i.test(lastUserText)
+          ? { toolChoice: { type: "tool" as const, toolName: FIND_APP_ACTIONS_TOOL_NAME }, system: `${system}\nThe artist is asking about their connected apps. Call find_app_actions now with the task in plain words. Report only what it returns: which apps are connected and which actions exist. Never guess connection status.` }
           : finalAnswerStep(stepNumber, runLimits.maxSteps)
           ? { toolChoice: "none" as const, system: `${system}\nThis is the final step. Answer the artist using the tool results already available. State any missing results honestly. Do not claim an action succeeded without a successful tool result.` }
           // A selected single-document skill must reach its create_document call;
