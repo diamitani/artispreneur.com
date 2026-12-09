@@ -396,3 +396,6 @@ em.font-display,
     background: none;
   }
 }
+
+/* Mobile: long option labels must not widen the page. */
+.app-shell select { max-width: 100%; text-overflow: ellipsis; }
