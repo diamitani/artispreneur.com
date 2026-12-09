@@ -260,7 +260,7 @@ const ThreadEmpty: FC<{ opts: ThreadOptions }> = ({ opts }) => (
     <h2
       className={cn(
         "text-center font-display font-bold text-ink",
-        opts.compact ? "mt-4 text-xl" : "mt-6 text-3xl sm:text-4xl",
+        opts.compact ? "mt-4 text-xl" : "mt-5 text-2xl sm:text-3xl",
       )}
     >
       {opts.emptyTitle ?? "What can I help you build today?"}
@@ -275,8 +275,8 @@ const ThreadEmpty: FC<{ opts: ThreadOptions }> = ({ opts }) => (
     </div>
     <div
       className={cn(
-        "mt-5 flex gap-2",
-        opts.compact ? "w-full flex-col" : "flex-wrap items-center justify-center",
+        "mt-6 gap-2",
+        opts.compact ? "flex w-full flex-col" : "grid w-full grid-cols-1 gap-3 sm:grid-cols-2",
       )}
     >
       {(opts.starters ?? STARTERS).map((s, i) => (
@@ -285,11 +285,20 @@ const ThreadEmpty: FC<{ opts: ThreadOptions }> = ({ opts }) => (
           prompt={s.prompt}
           style={{ animationDelay: `${Math.min(i, 3) * 60}ms` }}
           className={cn(
-            "animate-message-in border border-line bg-elevated text-sm text-ink-soft transition hover:border-brand/60 hover:text-brand",
-            opts.compact ? "rounded-ap px-3.5 py-2.5 text-left" : "rounded-full px-4 py-2",
+            "animate-message-in border border-line bg-white text-sm text-ink-soft transition hover:border-brand/60 hover:shadow-ap",
+            opts.compact ? "rounded-ap px-3.5 py-2.5 text-left" : "rounded-ap px-4 py-3 text-left",
           )}
         >
-          {s.title}
+          {opts.compact ? (
+            s.title
+          ) : (
+            <>
+              <span className="block font-semibold text-ink">{s.title}</span>
+              <span className="mt-0.5 block text-xs leading-snug text-ink-faint">
+                {s.prompt.split(/[:?.]/)[0].slice(0, 90)}
+              </span>
+            </>
+          )}
         </ThreadPrimitive.Suggestion>
       ))}
     </div>
