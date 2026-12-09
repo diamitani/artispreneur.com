@@ -22,6 +22,7 @@ import { getFlagshipSkills, getLabSkills } from "@/lib/skills/flagship";
 import { getCourses } from "@/lib/content";
 import { productTabData } from "@/lib/home-products";
 import { SplitTry } from "@/components/marketing/home/SplitTry";
+import { StartRunGrow } from "@/components/marketing/home/StartRunGrow";
 import { ProductTabs } from "@/components/marketing/home/ProductTabs";
 import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
@@ -167,6 +168,8 @@ export default function MarketingHome() {
           </div>
         </div>
       </section>
+
+      <StartRunGrow />
 
       {/* 3. Back office: the workspace and the agent */}
       <section className="py-20 sm:py-24">
