@@ -2,6 +2,7 @@
 
 import {
   AddressBook,
+  BookOpenText,
   FolderOpen,
   GearSix,
   GraduationCap,
@@ -26,5 +27,6 @@ export const SECTION_ICONS: Record<SectionId, Icon> = {
   directory: AddressBook,
   shop: Storefront,
   academy: GraduationCap,
+  docs: BookOpenText,
   settings: GearSix,
 };
