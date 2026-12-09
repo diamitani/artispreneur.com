@@ -114,7 +114,7 @@ export default function MarketingHome() {
             <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
             Art means business
           </p>
-          <h1 className="mt-6 max-w-[860px] font-sans text-[2.6rem] font-medium leading-[1.04] tracking-[-0.035em] text-[#27272a] sm:text-6xl lg:text-[4.5rem]">
+          <h1 className="mt-6 max-w-[860px] font-sans text-[2.15rem] font-medium leading-[1.04] tracking-[-0.035em] text-[#27272a] sm:text-6xl lg:text-[4.5rem]">
             We help artists<br />become entrepreneurs
           </h1>
           <p className="mt-6 max-w-[640px] text-base leading-relaxed text-[color:var(--hv-ink-soft)] sm:text-lg">
