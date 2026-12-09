@@ -281,7 +281,7 @@ export default function AsanaProjectWorkspace() {
 
       {/* Navigation View Tabs */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-        <nav className="flex space-x-1 sm:space-x-2">
+        <nav className="flex max-w-full space-x-1 overflow-x-auto sm:space-x-2">
           <button
             type="button"
             onClick={() => setActiveTab("board")}

@@ -697,7 +697,7 @@ export function DirectoryClient({
           {view === "cards" ? (
             <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
               {results.map((r) => (
-                <li key={r.id}>
+                <li key={r.id} className="min-w-0">
                   <article className="group flex h-full flex-col overflow-hidden rounded-ap border border-line bg-white transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-ap-lg">
                     <div className={cn("h-1", tone(r.category).dot)} aria-hidden />
                     <div className="flex flex-1 flex-col p-4">
