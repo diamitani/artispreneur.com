@@ -97,7 +97,13 @@ export async function listenAndPlan(
  *   3. OpenRouter's free router plus a small list of free fallbacks
  *      (free models flake and rate-limit, so each gets one slot in turn).
  */
-const FREE_MODELS = ["openrouter/free", "meta-llama/llama-3.3-70b-instruct:free", "qwen/qwen3-32b:free"];
+export const FREE_MODELS = ["openrouter/free", "meta-llama/llama-3.3-70b-instruct:free", "google/gemma-4-31b-it:free"];
+
+/** True when a run burned the shared account-level OpenRouter free pool
+ * (capped for the whole account, unlike BYOK). Used for the trial allowance. */
+export function isSharedFreeModel(label: string | null | undefined): boolean {
+  return !!label && (FREE_MODELS.includes(label) || label.startsWith("openrouter/"));
+}
 
 async function draftText(
   system: string,
