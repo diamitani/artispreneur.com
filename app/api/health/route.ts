@@ -32,6 +32,7 @@ export async function GET() {
     supabaseProject: supabaseProjectRef(),
     checks: {
       aiGateway: Boolean(process.env.AI_GATEWAY_API_KEY),
+      openRouterSite: !process.env.AI_GATEWAY_API_KEY && Boolean(process.env.OPENROUTER_API_KEY),
       freePool: Boolean(
         process.env.OPENROUTER_API_KEY,
       ),
