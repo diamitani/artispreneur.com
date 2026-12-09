@@ -169,6 +169,13 @@ html { scroll-behavior: smooth; }
   font-feature-settings: "lnum" 1;
 }
 
+/* Signed-in workspace: one quiet UI sans for every heading, serif stays on marketing. */
+.app-shell .font-display,
+.app-shell .font-serif {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: -0.015em;
+}
+
 /* Adopted type utilities from the design-system bundles (signal-mapped). */
 .type-overline {
   font-size: var(--ap-text-xs);

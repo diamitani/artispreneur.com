@@ -65,7 +65,7 @@ export function AppShell({
   useEffect(() => setDrawerOpen(false), [pathname, tab]);
 
   return (
-    <div className="min-h-screen bg-white text-ink">
+    <div className="app-shell min-h-screen bg-white text-ink">
       {/* ---------------- Desktop rail ---------------- */}
       {!chatRoute ? (
         <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-line bg-card lg:flex" aria-label="Workspace">
