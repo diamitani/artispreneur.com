@@ -59,6 +59,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(result, { status: 201 });
   } catch (err) {
     const message_ = err instanceof Error && err.message === "empty_model_output" ? "empty_model_output" : "worker_failed";
-    return NextResponse.json({ error: message_, steps: [...planned.steps, ...steps] }, { status: 503 });
+    // Temporary diagnosis surface for the first live runs: error class only,
+    // truncated, authed callers only. Remove once the path is proven.
+    const debug = err instanceof Error ? `${err.name}: ${err.message}`.slice(0, 300) : String(err).slice(0, 300);
+    console.warn(JSON.stringify({ event: "artie_path_failed", debug }));
+    return NextResponse.json({ error: message_, debug, steps: [...planned.steps, ...steps] }, { status: 503 });
   }
 }
