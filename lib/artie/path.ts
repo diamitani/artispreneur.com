@@ -129,6 +129,20 @@ async function draftText(
       if (!isKeyProblem(err)) throw err;
     }
   }
+  // House model: Artispreneur's own Ollama VM behind HTTPS + a bearer token.
+  // Flag-gated and off by default; per-artist limits ride on the run
+  // allowance separately. Failure falls through to the shared free pool.
+  if (process.env.ARTIE_HOUSE_MODEL_ENABLED === "true" && process.env.ARTIE_HOUSE_MODEL_URL) {
+    try {
+      const houseBase = process.env.ARTIE_HOUSE_MODEL_URL.replace(/\/+$/, "") + "/v1";
+      const houseModel = process.env.ARTIE_HOUSE_MODEL?.trim() || "qwen3:8b";
+      const house = createOpenAI({ apiKey: process.env.ARTIE_HOUSE_MODEL_TOKEN ?? "house", baseURL: houseBase });
+      return await attempt(house.chat(houseModel), `house/${houseModel}`);
+    } catch (err) {
+      failures.push(`house: ${String(err).slice(0, 80)}`);
+      console.warn(JSON.stringify({ event: "artie_house_model_fallback", reason: String(err).slice(0, 120) }));
+    }
+  }
   if (process.env.AI_GATEWAY_API_KEY) {
     try {
       return await attempt(paidModel(MODEL), MODEL);
