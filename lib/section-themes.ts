@@ -17,6 +17,7 @@ export const SECTION_THEMES: Record<SectionId, { accent: string; label: string }
   directory: { accent: "#2e4057", label: "navy" },
   shop: { accent: "#7a3b6e", label: "plum" },
   academy: { accent: "#2f6f6b", label: "teal" },
+  docs: { accent: "#4b5563", label: "slate" },
   settings: { accent: "#6b665c", label: "warm gray" },
 };
 
