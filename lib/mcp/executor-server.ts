@@ -103,6 +103,10 @@ export async function executorDeps(userId: string): Promise<ExecutorDeps> {
         return createRun(client, uid, parsed.data);
       },
       listRuns,
+      sweep: async (client, uid) => {
+        const { sweepCatalog } = await import("@/lib/royalties/sweep");
+        return sweepCatalog(client, uid);
+      },
     },
   };
 }

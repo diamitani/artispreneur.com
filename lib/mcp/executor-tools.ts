@@ -142,6 +142,7 @@ const ROYALTY_OUTPUTS: Record<string, unknown> = {
   list_royalty_destinations: loose(["destinations"], { destinations: { type: "array", items: { type: "object" } } }),
   plan_royalty_registration: loose([], { run: { type: "object" }, missing: { type: "array", items: str }, next_step: str }),
   list_royalty_runs: loose(["runs"], { runs: { type: "array", items: { type: "object" } } }),
+  sweep_catalog: loose(["sweep"], { sweep: { type: "object" }, next_step: str }),
 };
 
 /** Signed-in tools: 4 executor writes + 3 royalties tools. */
@@ -151,7 +152,7 @@ export const EXECUTOR_TOOLS = [
 ].map((t) => ({ ...t, securitySchemes: oauth, _meta: { securitySchemes: oauth } }));
 
 export const EXECUTOR_TOOL_NAMES = EXECUTOR_TOOLS.map((t) => t.name);
-export const EXECUTOR_WRITE_NAMES = ["save_deliverable", "upsert_catalog_track", "build_epk", "queue_action_draft", "plan_royalty_registration"];
+export const EXECUTOR_WRITE_NAMES = ["save_deliverable", "upsert_catalog_track", "build_epk", "queue_action_draft", "plan_royalty_registration", "sweep_catalog"];
 
 /* --------------------------------- deps ---------------------------------- */
 
