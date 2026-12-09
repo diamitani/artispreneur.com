@@ -219,8 +219,8 @@ export default function SkillShop({
               </p>
               <h2 className="mt-2 font-display text-2xl font-bold text-ink">Coming next</h2>
               <p className="mt-1 max-w-xl text-sm text-ink-soft">
-                {labSkills.length} more skills stay in Lab for weekend launch — visible here, not in the primary shop,
-                and not runnable yet. Request one and we prioritize.
+                {labSkills.length} more playbooks are being built. You can see them here, but they are not runnable yet.
+                Request one and we build the most asked-for first.
               </p>
             </div>
             {!showLab && !q && (
