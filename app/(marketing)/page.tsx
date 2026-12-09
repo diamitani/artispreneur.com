@@ -114,10 +114,10 @@ export default function MarketingHome() {
             Your label workspace &amp; your AI manager
           </p>
           <h1 className="mt-6 max-w-[860px] font-sans text-[2.6rem] font-medium leading-[1.04] tracking-[-0.035em] text-[#27272a] sm:text-6xl lg:text-[4.5rem]">
-            We help artists become entrepreneurs
+            We help artists<br />become entrepreneurs
           </h1>
           <p className="mt-6 max-w-[640px] text-base leading-relaxed text-[color:var(--hv-ink-soft)] sm:text-lg">
-            Catalogue, contracts, splits, business setup and your press kit in one home, with Artie, your AI music business manager, doing the legwork. No spreadsheets scattered across drives. No guessing what a contract says.
+            Artispreneur helps independent artists start, manage and grow their music business. Catalogue, contracts, splits, business setup and your press kit in one home, with Artie, your AI music business manager, doing the legwork. No spreadsheets scattered across drives. No guessing what a contract says.
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <Link
