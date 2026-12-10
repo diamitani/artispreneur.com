@@ -3,6 +3,11 @@ import { z } from "zod";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { safeNext } from "@/lib/auth/safe-next";
+import {
+  ATTRIBUTION_COOKIE_NAME,
+  parseAttributionCookie,
+  persistSignupAttribution,
+} from "@/lib/attribution";
 
 /**
  * POST /api/auth/password — email + password sign-in / sign-up.
@@ -102,6 +107,21 @@ export async function POST(req: NextRequest) {
       // No session yet = email confirmation required by the project.
       if (!data.session) {
         return NextResponse.json({ ok: true, needsConfirmation: true });
+      }
+      // WS12 (append-only): instant password signups never pass through
+      // /auth/callback, so persist the first-touch entry attribution here
+      // from the ap_attr landing cookie. Fail-graceful (no-op until
+      // migration 040 lands) and never blocks or breaks the response.
+      if (data.user) {
+        const stored = parseAttributionCookie(
+          req.cookies.get(ATTRIBUTION_COOKIE_NAME)?.value ?? null,
+        );
+        if (stored) {
+          void persistSignupAttribution({
+            userId: data.user.id,
+            attribution: stored,
+          }).catch(() => {});
+        }
       }
       return NextResponse.json({ ok: true });
     }
