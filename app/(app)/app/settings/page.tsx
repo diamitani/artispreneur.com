@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createServerAuthClient } from "@/lib/supabase/server";
+import { createServerAuthClient, createServiceClient } from "@/lib/supabase/server";
 import { getTier } from "@/lib/entitlements";
 import { tierDisplayName } from "@/lib/tiers";
 import { SignOutButton } from "@/components/auth/SignOutButton";
@@ -12,6 +12,7 @@ import { CreditsCard } from "@/components/settings/CreditsCard";
 import { ConnectedAppsCard } from "@/components/settings/ConnectedAppsCard";
 import { GptConnectionCard } from "@/components/settings/GptConnectionCard";
 import { PortalButton } from "@/components/billing/PortalButton";
+import { RedeemCodeCard } from "@/components/settings/RedeemCodeCard";
 import { PointsReferralCard } from "@/components/settings/PointsReferralCard";
 
 export const metadata: Metadata = {
@@ -19,13 +20,13 @@ export const metadata: Metadata = {
   description: "Account settings for the Artispreneur agent console.",
 };
 
-export default async function SettingsPage({ searchParams }: { searchParams?: { purchase?: string } }) {
+export default async function SettingsPage({ searchParams }: { searchParams?: { purchase?: string; code?: string } }) {
   const supabase = createServerAuthClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const tier = user ? await getTier(supabase, user.id) : "free";
+  const tier = user ? await getTier(createServiceClient(), user.id) : "free";
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
@@ -73,6 +74,8 @@ export default async function SettingsPage({ searchParams }: { searchParams?: { 
             <PortalButton className="rounded-ap border border-brand px-4 py-2 text-sm font-semibold text-brand transition-colors hover:bg-brand hover:text-white" />
           </div>
         </section>
+
+        {user ? <RedeemCodeCard initialCode={(searchParams?.code ?? "").slice(0, 40)} tier={tier} /> : null}
 
         <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
           <h2 className="font-display text-lg">Take it with you</h2>

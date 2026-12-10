@@ -123,11 +123,11 @@ export function McpServersPanel({
       <p className="mt-1 text-sm text-ink-soft">Add these to Claude, ChatGPT, Cursor or any MCP client. You sign in with your Artispreneur account; each server only sees your own data.</p>
       <ul className="mt-3 grid gap-3 sm:grid-cols-2">
         {hosted.map((h) => (
-          <li key={h.url} className="rounded-ap border border-line bg-elevated p-4">
+          <li key={h.url} className="min-w-0 rounded-ap border border-line bg-elevated p-4">
             <p className="font-semibold text-ink">{h.name}</p>
             <p className="text-sm text-ink-soft">{h.description}</p>
             <div className="mt-2 flex items-center gap-2">
-              <code className="truncate rounded bg-canvas px-2 py-1 text-xs">{h.url}</code>
+              <code className="min-w-0 truncate rounded bg-canvas px-2 py-1 text-xs">{h.url}</code>
               <button type="button" className="text-xs font-semibold text-brand" onClick={() => { void navigator.clipboard?.writeText(h.url); setCopied(h.url); }}>
                 {copied === h.url ? "Copied" : "Copy"}
               </button>

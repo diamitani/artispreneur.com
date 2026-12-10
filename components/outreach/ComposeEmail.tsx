@@ -141,7 +141,7 @@ export function ComposeEmail({ initialTo = "", initialSubject = "" }: { initialT
       <section className="rounded-ap border border-line bg-elevated p-5 shadow-ap">
         <h2 className="font-display text-lg">Sent and attempted</h2>
         {sends.length === 0 ? (
-          <p className="mt-2 text-sm text-ink-soft">Nothing yet. Everything you send from here is tracked.</p>
+          <p className="mt-2 text-sm text-ink-soft">No emails sent yet. Once you send one, it shows here with its status.</p>
         ) : (
           <ul className="mt-3 space-y-2 text-sm">
             {sends.slice(0, 20).map((s) => (

@@ -58,7 +58,8 @@ export default function RootLayout({
         <Analytics />
         <TrackBeacon />
         <AttributionCapture />
-      </body>
+              <script defer src="https://diamitani-ops.vercel.app/beacon.js" data-site="artispreneur"></script>
+    </body>
     </html>
   );
 }

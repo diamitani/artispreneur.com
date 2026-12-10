@@ -503,7 +503,7 @@ export function DirectoryClient({
         </button>
         <div
           className={cn(
-            "rounded-2xl border border-line bg-card p-4 shadow-sm",
+            "rounded-ap border border-line bg-white p-4",
             filtersOpen ? "mt-3 block" : "hidden",
             "lg:mt-0 lg:block",
           )}
@@ -520,7 +520,7 @@ export function DirectoryClient({
           statuses may reflect DNS or website failures, not an actual email bounce.
         </p>
         {/* Toolbar */}
-        <div className="rounded-2xl border border-line bg-card p-3 shadow-sm">
+        <div className="rounded-ap border border-line bg-white p-3">
           <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
             <div className="relative min-w-0 flex-1">
               <label htmlFor="directory-search" className="sr-only">
@@ -697,8 +697,8 @@ export function DirectoryClient({
           {view === "cards" ? (
             <ul className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
               {results.map((r) => (
-                <li key={r.id}>
-                  <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card shadow-sm transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-ap-lg">
+                <li key={r.id} className="min-w-0">
+                  <article className="group flex h-full flex-col overflow-hidden rounded-ap border border-line bg-white transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-ap-lg">
                     <div className={cn("h-1", tone(r.category).dot)} aria-hidden />
                     <div className="flex flex-1 flex-col p-4">
                       <div className="flex items-start gap-3">
@@ -775,7 +775,7 @@ export function DirectoryClient({
               ))}
             </ul>
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-line bg-card shadow-sm">
+            <div className="overflow-hidden rounded-ap border border-line bg-white">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[620px] text-left text-sm">
                   <thead>
@@ -818,7 +818,7 @@ export function DirectoryClient({
                         <tr
                           key={r.id}
                           className={cn(
-                            "border-b border-line transition-colors last:border-0 hover:bg-gold-soft/40",
+                            "border-b border-line transition-colors last:border-0 hover:bg-muted",
                             isSel && "bg-brand/5 hover:bg-brand/10",
                           )}
                         >

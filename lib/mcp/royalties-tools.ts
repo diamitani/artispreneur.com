@@ -40,6 +40,13 @@ export const ROYALTIES_TOOLS = [
     annotations: { title: "Plan a registration", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
   {
+    name: "sweep_catalog",
+    title: "Sweep catalog for missing royalty claims",
+    description: "Check every track in the signed-in artist's catalog against free public sources (MusicBrainz live, no key). Returns per-work found / missing / no-ISRC status and saves findings for works not in the public database, with hand-check links for ASCAP/BMI Songview, The MLC and SoundExchange (no free public API). Never pass tax IDs or card numbers.",
+    inputSchema: { type: "object", additionalProperties: false, properties: {} },
+    annotations: { title: "Sweep catalog for missing royalty claims", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  },
+  {
     name: "list_royalty_runs",
     title: "My royalty registration runs",
     description: "The signed-in artist's planned, paused and completed royalty runs with status and review links. Secrets are never included.",
@@ -69,6 +76,7 @@ export interface RoyaltiesToolDeps {
   sb: SupabaseClient | null;
   createRun: (sb: SupabaseClient, userId: string, input: unknown) => Promise<{ ok: boolean; error?: string; run?: unknown; missing?: string[] }>;
   listRuns: (sb: SupabaseClient, userId: string) => Promise<unknown[]>;
+  sweep: (sb: SupabaseClient, userId: string) => Promise<unknown>;
 }
 
 export async function callRoyaltiesTool(userId: string, name: string, args: unknown, deps: RoyaltiesToolDeps) {
@@ -82,5 +90,6 @@ export async function callRoyaltiesTool(userId: string, name: string, args: unkn
     return r.ok ? result({ run: r.run, missing: r.missing ?? [], next_step: "Open the review link, add your tax ID in the secure form if asked, check every field and confirm. Nothing is submitted until you do." }) : result({ error: r.error ?? "Couldn't plan this." }, true);
   }
   if (name === "list_royalty_runs") return result({ runs: await deps.listRuns(deps.sb, userId) });
+  if (name === "sweep_catalog") return result({ sweep: await deps.sweep(deps.sb, userId), next_step: "Works marked missing need a hand check at the manual_checks links; those registries have no free public API." });
   throw new Error("unknown_tool");
 }

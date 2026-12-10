@@ -174,7 +174,7 @@ export default async function ContractPage({ params, searchParams }: { params: {
                 ))}
               </ol>
             ) : (
-              <p className="mt-2 text-sm text-ink-soft">No activity yet.</p>
+              <p className="mt-2 text-sm text-ink-soft">No activity yet. Views, edits and signatures will be listed here.</p>
             )}
           </div>
 

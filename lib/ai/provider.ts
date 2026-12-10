@@ -58,6 +58,14 @@ export function userModel(credential: UserKey) {
   }
 }
 
+/**
+ * Site-provided model. The Vercel AI Gateway is being retired: with no
+ * gateway key set, requests route through OpenRouter instead. Site-funded
+ * routing always uses the free router (ARTISPRENEUR_SITE_MODEL, default
+ * "openrouter/free") since the shared pool is free-only; artists wanting a
+ * specific paid model add their own key (BYOK), which bypasses this helper.
+ * The historical name "paidModel" is kept so call sites and tests are stable.
+ */
 export function paidModel(model: string) {
   const provider = process.env.AI_PROVIDER?.toLowerCase().trim();
   const key = process.env.AI_GATEWAY_API_KEY;
@@ -65,8 +73,11 @@ export function paidModel(model: string) {
     const localModelName = process.env.OLLAMA_MODEL?.trim() || "claude-coder";
     return createOllamaModel(localModelName);
   }
-  if (!key) throw new Error("model_not_configured");
-  return createGateway({ apiKey: key })(assertBuiltinModel(model));
+  if (key) return createGateway({ apiKey: key })(assertBuiltinModel(model));
+  const openrouterKey = process.env.OPENROUTER_API_KEY;
+  if (!openrouterKey) throw new Error("model_not_configured");
+  const siteModel = process.env.ARTISPRENEUR_SITE_MODEL?.trim() || "openrouter/free";
+  return createOpenAI({ apiKey: openrouterKey, baseURL: "https://openrouter.ai/api/v1" }).chat(siteModel);
 }
 /** Never echo SDK error messages/response bodies: they can contain key-bearing URLs. */
 export function providerError(error: unknown): { status: number; message: string } {

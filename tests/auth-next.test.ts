@@ -140,7 +140,7 @@ test("homepage Start free CTAs and the hero Get Started all go to /intake", () =
   const home = readFileSync("app/(marketing)/page.tsx", "utf8");
   assert.doesNotMatch(home, /href[=:]\s*"\/quiz"/);
   assert.ok((home.match(/href[=:]\s*"\/intake"/g) ?? []).length >= 2);
-  assert.match(home, /href="\/intake"[\s\S]{0,400}Get Started/);
+  assert.match(home, /href="\/intake"[\s\S]{0,400}Start free/);
   assert.doesNotMatch(home, /href="\/signup"/);
 });
 

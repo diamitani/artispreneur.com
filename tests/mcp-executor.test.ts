@@ -36,7 +36,7 @@ function fakeDeps(over: Partial<ExecutorDeps> = {}, state: { tracks?: CatalogRow
     listGmailAccounts: async () => ({ configured: true, accounts: state.gmail ?? [{ id: "ca_1", alias: "me@artist.com" }] }),
     contactOwned: async (id) => id === CONTACT_ID,
     createPendingAction: async (input) => { log("queue", input); return { ok: true, id: "act-1" }; },
-    royalties: { sb: {} as never, createRun: async (_sb, _u, input) => { log("run", input); return { ok: true, run: { id: "run-1" }, missing: [] }; }, listRuns: async () => [] },
+    royalties: { sb: {} as never, createRun: async (_sb, _u, input) => { log("run", input); return { ok: true, run: { id: "run-1" }, missing: [] }; }, listRuns: async () => [], sweep: async () => ({ ok: true }) as never },
     ...over,
   };
   return { deps, calls };
@@ -45,7 +45,7 @@ function fakeDeps(over: Partial<ExecutorDeps> = {}, state: { tracks?: CatalogRow
 const sc = (r: { structuredContent: Record<string, any> }) => r.structuredContent;
 
 test("executor tool definitions: oauth on every tool, strict inputs, output schemas, honest write hints", () => {
-  assert.deepEqual(EXECUTOR_TOOL_NAMES, ["save_deliverable", "upsert_catalog_track", "build_epk", "queue_action_draft", "list_royalty_destinations", "plan_royalty_registration", "list_royalty_runs"]);
+  assert.deepEqual(EXECUTOR_TOOL_NAMES, ["save_deliverable", "upsert_catalog_track", "build_epk", "queue_action_draft", "list_royalty_destinations", "plan_royalty_registration", "sweep_catalog", "list_royalty_runs"]);
   for (const t of EXECUTOR_TOOLS as any[]) {
     assert.deepEqual(t.securitySchemes, [{ type: "oauth2", scopes: ["openid", "email", "profile"] }], t.name);
     assert.deepEqual(t._meta.securitySchemes, t.securitySchemes, t.name);
@@ -54,7 +54,7 @@ test("executor tool definitions: oauth on every tool, strict inputs, output sche
     assert.equal(t.annotations.title, t.title, t.name);
     assert.equal(t.annotations.readOnlyHint, !EXECUTOR_WRITE_NAMES.includes(t.name), t.name);
     assert.equal(t.annotations.destructiveHint, false, t.name);
-    assert.equal(t.annotations.openWorldHint, false, t.name);
+    assert.equal(t.annotations.openWorldHint, t.name === "sweep_catalog", t.name);
   }
   const queue = (EXECUTOR_TOOLS as any[]).find((t) => t.name === "queue_action_draft");
   assert.match(queue.description, /nothing goes out until the artist/);

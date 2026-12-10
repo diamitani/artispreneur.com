@@ -15,7 +15,6 @@ import {
   Globe,
 } from "@phosphor-icons/react";
 import { CatalogTrack, StorageQuota } from "./types";
-import { parseFilenameHeuristics } from "@/lib/catana/audio-parser";
 import { identifyDspPlatform } from "@/lib/catana/dsp-platform";
 import { uploadCatalogAudio } from "@/lib/catana/client-upload";
 
@@ -67,9 +66,8 @@ export default function TrackUploadModal({
     setFile(selectedFile);
     setErrorMessage(null);
 
-    const heuristics = parseFilenameHeuristics(selectedFile.name);
-    if (!title && heuristics.title) setTitle(heuristics.title);
-    if (!artist && heuristics.artist) setArtist(heuristics.artist);
+    // Do not prefill from the file name: embedded tags (ID3, Vorbis, RIFF) win on the server,
+    // and the file name is only the last-resort fallback there.
   };
 
   const handleDrop = (e: React.DragEvent) => {
@@ -378,7 +376,7 @@ export default function TrackUploadModal({
                 <label className="block text-xs font-semibold text-ink">Track Title</label>
                 <input
                   type="text"
-                  placeholder="e.g. Moonlight Sonata"
+                  placeholder={file ? "Read from the file tags" : "e.g. Moonlight Sonata"}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="mt-1 w-full rounded-ap border border-line bg-card px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"
@@ -389,7 +387,7 @@ export default function TrackUploadModal({
                 <label className="block text-xs font-semibold text-ink">Primary Artist / Producer</label>
                 <input
                   type="text"
-                  placeholder="e.g. Your Artist Name"
+                  placeholder={file ? "Read from the file tags" : "e.g. Your Artist Name"}
                   value={artist}
                   onChange={(e) => setArtist(e.target.value)}
                   className="mt-1 w-full rounded-ap border border-line bg-card px-3 py-2 text-xs text-ink focus:border-brand focus:outline-none"

@@ -169,6 +169,18 @@ html { scroll-behavior: smooth; }
   font-feature-settings: "lnum" 1;
 }
 
+/* Signed-in workspace: one quiet UI sans for every heading, serif stays on marketing. */
+.app-shell .font-display,
+.app-shell .font-serif {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.app-shell .ap-page-eyebrow { display: none; }
+.app-shell .ap-page-title { margin-top: 0; font-size: 1.625rem; line-height: 2rem; font-weight: 600; }
+.app-shell .ap-section-title { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+.app-shell main .ap-card { box-shadow: none; }
+
 /* Adopted type utilities from the design-system bundles (signal-mapped). */
 .type-overline {
   font-size: var(--ap-text-xs);
@@ -384,3 +396,6 @@ em.font-display,
     background: none;
   }
 }
+
+/* Mobile: long option labels must not widen the page. */
+.app-shell select { max-width: 100%; text-overflow: ellipsis; }

@@ -18,15 +18,15 @@ export function BoxGrid({ children, className }: { children: ReactNode; classNam
 }
 
 export const ADD_BOX_CLASS =
-  "group flex min-h-[11rem] w-full flex-col items-center justify-center gap-2 rounded-ap border-2 border-dashed border-line bg-card p-5 text-center transition-colors hover:border-brand hover:bg-gold-soft/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2";
+  "group flex min-h-[9.5rem] w-full flex-col items-center justify-center gap-2 rounded-ap border border-line bg-white p-5 text-center transition-colors hover:border-ink/30 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2";
 
 export function AddBoxContent({ icon: Icon = Plus, title, body }: { icon?: IconType; title: string; body?: string }) {
   return (
     <>
-      <span className="grid h-12 w-12 place-items-center rounded-full bg-muted text-brand transition-colors group-hover:bg-brand group-hover:text-white">
+      <span className="grid h-10 w-10 place-items-center rounded-full bg-muted text-ink-soft transition-colors group-hover:bg-white group-hover:text-brand">
         <Icon className="h-6 w-6" weight="bold" />
       </span>
-      <span className="font-display text-base font-bold text-ink">{title}</span>
+      <span className="font-display text-sm font-semibold text-ink">{title}</span>
       {body && <span className="max-w-[16rem] text-xs leading-relaxed text-ink-soft">{body}</span>}
     </>
   );

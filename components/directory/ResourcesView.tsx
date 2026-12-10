@@ -16,8 +16,9 @@ export function ResourcesView({ basePath, inApp = false }: { basePath: string; i
   return (
     <div className={inApp ? "mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6" : "mx-auto max-w-7xl space-y-5 px-4 py-10 sm:px-6 sm:py-14"}>
       <DirectoryHero
+        compact={inApp}
         eyebrow="Free artist resources"
-        title="Tools you can use today — without paying first."
+        title={inApp ? "Free resources" : "Tools you can use today — without paying first."}
         sub="Royalty collection, recording software, funding, networking and more. We checked every link on the company's own site, and we say plainly what is free and what isn't."
         stats={[
           { label: "Free or free to start", value: String(FREE_RESOURCES.length) },
@@ -28,17 +29,19 @@ export function ResourcesView({ basePath, inApp = false }: { basePath: string; i
         action={
           <Link
             href={basePath}
-            className="inline-flex items-center rounded-lg bg-gold px-4 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-white"
+            className={inApp ? "inline-flex items-center rounded-ap border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:bg-muted" : "inline-flex items-center rounded-lg bg-gold px-4 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-white"}
           >
-            Browse industry contacts →
+            {inApp ? "Browse industry contacts" : "Browse industry contacts →"}
           </Link>
         }
       />
-      <DirectoryTabs
-        basePath={basePath}
-        active="resources"
-        rosterHref={!inApp && ARTIST_DIRECTORY_LISTED ? "/artists" : undefined}
-      />
+      {!inApp && (
+        <DirectoryTabs
+          basePath={basePath}
+          active="resources"
+          rosterHref={ARTIST_DIRECTORY_LISTED ? "/artists" : undefined}
+        />
+      )}
       <ResourcesClient />
       <p className="px-1 text-xs leading-relaxed text-ink-faint">
         Last checked {RESOURCES_VERIFIED_ON}. “Free to start” means there is a free plan, trial-free tier or no upfront cost, with

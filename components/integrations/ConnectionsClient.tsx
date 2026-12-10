@@ -456,7 +456,7 @@ function AllApps({ busySlug, onConnect }: { busySlug: string | null; onConnect: 
       {apps && apps.length > 0 && (
         <ul className="mt-4 grid gap-2 sm:grid-cols-2">
           {apps.map((a) => (
-            <li key={a.slug} className="flex items-center gap-3 rounded-ap border border-line bg-card p-3">
+            <li key={a.slug} className="flex min-w-0 items-center gap-3 rounded-ap border border-line bg-card p-3">
               {a.logo ? (
                 // External logo from the provider's CDN; small and lazy.
                 // eslint-disable-next-line @next/next/no-img-element
