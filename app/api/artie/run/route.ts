@@ -7,6 +7,11 @@ import { ensureDefaultDesks, recordUserTurn, recordAssistantTurn } from "@/lib/d
 import { selectLongRunBackend } from "@/lib/agent/long-run";
 import { backgroundReason, backgroundEligible, jobTitle, appBaseUrl, BACKGROUND_SYSTEM_NOTE } from "@/lib/agent/background";
 import { jobRunLimits } from "@/lib/agent/limits";
+import { getTier } from "@/lib/entitlements";
+import { messageLimitFor } from "@/lib/agent/usage";
+import { creditsEnabled } from "@/lib/credits/server";
+import { reservePaidAi } from "@/lib/ai/paid-budget";
+import { CHAT_RESERVE_TOKENS } from "@/lib/budgets";
 import { createHash } from "node:crypto";
 
 export const dynamic = "force-dynamic";
@@ -99,9 +104,13 @@ export async function POST(req: NextRequest) {
     // continues inline exactly as before.
     const longRun = selectLongRunBackend();
     const bgReason = longRun.durable ? backgroundReason(message) : null;
+    // Same paid gate as /api/chat: free-plan artists (daily message limit, no
+    // credits) and BYOK keys never touch the paid gateway, inline or queued.
+    const tier = await getTier(sb, user.id).catch(() => "free" as const);
+    const isFreeTier = Boolean(messageLimitFor(tier)) && !creditsEnabled();
     if (bgReason && backgroundEligible({
       durableBackend: longRun.durable,
-      paidGateway: !credential && !!process.env.AI_GATEWAY_API_KEY,
+      paidGateway: !credential && !isFreeTier && !!process.env.AI_GATEWAY_API_KEY,
       needsVision: false,
       signedIn: true,
     })) {
@@ -109,6 +118,16 @@ export async function POST(req: NextRequest) {
       const title = jobTitle(bgReason, team.name);
       try {
         const limits = jobRunLimits();
+        // Gates before queueing, same shape as /api/chat: a paid budget
+        // reservation the completion callback settles at real cost, and a
+        // main-desk conversation for the finished reply to land in. No
+        // reservation, no job - the run falls back to the inline path.
+        const budget = await reservePaidAi(user.id, CHAT_RESERVE_TOKENS, {});
+        if (!budget.allowed) throw new Error("budget_not_allowed");
+        await ensureDefaultDesks(sb, user.id);
+        const { data: mainDesk } = await sb.from("desks").select("id").eq("user_id", user.id).eq("kind", "main").maybeSingle();
+        let conversationId: string | null = null;
+        if (mainDesk) conversationId = await recordUserTurn(sb, user.id, mainDesk.id as string, null, message);
         const { jobId } = await longRun.start({
           userId: user.id,
           agentKind: team.desk,
@@ -124,8 +143,20 @@ export async function POST(req: NextRequest) {
             tools: [],
             appBaseUrl: appBaseUrl(process.env, req.url),
           },
-          meta: { title, deskId: null, conversationId: null, skillSlug: planned.skill.slug, team: team.id },
+          meta: {
+            title,
+            deskId: mainDesk ? (mainDesk.id as string) : null,
+            conversationId,
+            skillSlug: planned.skill.slug,
+            team: team.id,
+            billing: budget.credits && budget.reservationId
+              ? { mode: "credits" as const, reservationId: budget.reservationId, reserved: budget.credits.reserved }
+              : { mode: "tokens" as const, reservedTokens: CHAT_RESERVE_TOKENS, ...(budget.reservationId ? { reservationId: budget.reservationId } : {}) },
+          },
         });
+        if (conversationId) {
+          await recordAssistantTurn(sb, user.id, conversationId, `${title} queued. I'll post the finished result here. (Job ${jobId})`).catch(() => {});
+        }
         const queuedSteps: PathStep[] = [...planned.steps, ...steps, {
           step: "work",
           detail: `${team.name} is running it as a background job (${bgReason.replace("_", " ")}). Progress lands under Jobs; the finished document saves to Files.`,
