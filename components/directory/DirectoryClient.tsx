@@ -319,7 +319,7 @@ export function DirectoryClient({
     try {
       const res = await fetch(`/api/directory/export?${params.toString()}`);
       if (res.status === 401) {
-        setExportMsg("Sign in to export directory contacts.");
+        setExportMsg("Create a free account to export directory contacts.");
         return;
       }
       if (!res.ok) throw new Error("Export failed — try again.");
@@ -759,7 +759,7 @@ export function DirectoryClient({
                           </span>
                         ) : (
                           <Link href="/signup?next=/directory" className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline">
-                            <Lock className="h-3.5 w-3.5" aria-hidden /> Sign in for contacts
+                            <Lock className="h-3.5 w-3.5" aria-hidden /> Sign up free for contacts
                           </Link>
                         )}
                         <Link
@@ -885,7 +885,7 @@ export function DirectoryClient({
                               </span>
                             ) : (
                               <Link href="/signup?next=/directory" className="inline-flex items-center gap-1.5 font-semibold text-brand hover:underline">
-                                <Lock className="h-3.5 w-3.5" aria-hidden /> Sign in
+                                <Lock className="h-3.5 w-3.5" aria-hidden /> Sign up free
                               </Link>
                             )}
                           </td>
