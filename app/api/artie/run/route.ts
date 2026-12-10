@@ -9,8 +9,8 @@ import { backgroundReason, backgroundEligible, jobTitle, appBaseUrl, BACKGROUND_
 import { jobRunLimits } from "@/lib/agent/limits";
 import { getTier } from "@/lib/entitlements";
 import { messageLimitFor } from "@/lib/agent/usage";
-import { creditsEnabled } from "@/lib/credits/server";
-import { reservePaidAi } from "@/lib/ai/paid-budget";
+import { creditsEnabled, settleRunCredits } from "@/lib/credits/server";
+import { reservePaidAi, settlePaidAi } from "@/lib/ai/paid-budget";
 import { CHAT_RESERVE_TOKENS } from "@/lib/budgets";
 import { createHash } from "node:crypto";
 
@@ -116,13 +116,14 @@ export async function POST(req: NextRequest) {
     })) {
       const team = planned.team!;
       const title = jobTitle(bgReason, team.name);
+      let budget: Awaited<ReturnType<typeof reservePaidAi>> | null = null;
       try {
         const limits = jobRunLimits();
         // Gates before queueing, same shape as /api/chat: a paid budget
         // reservation the completion callback settles at real cost, and a
         // main-desk conversation for the finished reply to land in. No
         // reservation, no job - the run falls back to the inline path.
-        const budget = await reservePaidAi(user.id, CHAT_RESERVE_TOKENS, {});
+        budget = await reservePaidAi(user.id, CHAT_RESERVE_TOKENS, {});
         if (!budget.allowed) throw new Error("budget_not_allowed");
         await ensureDefaultDesks(sb, user.id);
         const { data: mainDesk } = await sb.from("desks").select("id").eq("user_id", user.id).eq("kind", "main").maybeSingle();
@@ -164,6 +165,14 @@ export async function POST(req: NextRequest) {
         console.log(JSON.stringify({ event: "artie_job_queued", jobId, reason: bgReason, team: team.id }));
         return NextResponse.json({ job_id: jobId, state: "queued", title, skill: planned.skill.slug, team, plan: planned.plan, steps: queuedSteps }, { status: 202 });
       } catch (jobErr) {
+        // Queueing failed after a reservation may have been taken: release it
+        // in full (actual cost 0) before the inline fallback spends anything.
+        if (budget?.allowed && (budget.reservationId || budget.credits)) {
+          const release = budget.credits && budget.reservationId
+            ? settleRunCredits(user.id, budget.reservationId, budget.credits.reserved, 0, "agent-job")
+            : settlePaidAi(user.id, CHAT_RESERVE_TOKENS, 0, budget.reservationId);
+          await release.catch((e) => console.warn(JSON.stringify({ event: "artie_job_reservation_release_failed", reason: String(e).slice(0, 120) })));
+        }
         console.warn(JSON.stringify({ event: "artie_job_start_failed", reason: String(jobErr).slice(0, 120) }));
         // fall through to the inline path
       }
