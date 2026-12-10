@@ -5,14 +5,11 @@ import { getUserKey } from "@/lib/ai/user-key";
 import { listenAndPlan, workDeliverRemember, isSharedFreeModel, teamSystemPrompt, ARTIE_MODEL, type PathStep } from "@/lib/artie/path";
 import { ensureDefaultDesks, recordUserTurn, recordAssistantTurn } from "@/lib/desks/server";
 import { selectLongRunBackend } from "@/lib/agent/long-run";
-import { backgroundReason, backgroundEligible, jobTitle, appBaseUrl, BACKGROUND_SYSTEM_NOTE } from "@/lib/agent/background";
-import { jobRunLimits } from "@/lib/agent/limits";
+import { backgroundReason, jobTitle, appBaseUrl } from "@/lib/agent/background";
 import { getTier } from "@/lib/entitlements";
-import { messageLimitFor } from "@/lib/agent/usage";
-import { creditsEnabled, settleRunCredits } from "@/lib/credits/server";
-import { reservePaidAi, settlePaidAi } from "@/lib/ai/paid-budget";
-import { CHAT_RESERVE_TOKENS } from "@/lib/budgets";
-import { createHash } from "node:crypto";
+import { creditsEnabled, reserveRunCredits, settleRunCredits } from "@/lib/credits/server";
+import { randomUUID } from "node:crypto";
+import { canQueueArtie, enqueueArtieJob } from "@/lib/artie/queue";
 
 export const dynamic = "force-dynamic";
 // One no-tool model call plus file render, inside the 60-second function cap.
@@ -33,7 +30,7 @@ export async function POST(req: NextRequest) {
   let body: unknown;
   try { body = await req.json(); } catch { return NextResponse.json({ error: "invalid_json" }, { status: 400 }); }
   if (!body || typeof body !== "object") return NextResponse.json({ error: "invalid_request" }, { status: 400 });
-  const { message, skill } = body as Record<string, unknown>;
+  const { message, skill, background } = body as Record<string, unknown>;
   if (typeof message !== "string" || !message.trim() || message.length > MAX_GOAL ||
       (skill !== undefined && (typeof skill !== "string" || !/^[a-z0-9-]{1,80}$/.test(skill)))) {
     return NextResponse.json({ error: "invalid_request" }, { status: 400 });
@@ -51,10 +48,11 @@ export async function POST(req: NextRequest) {
 
   const sb = createServiceClient({ fetchCache: "no-store" });
 
-  // The artist's own key comes first when one is stored; a BYOK store hiccup
-  // degrades to the gateway/free chain rather than failing the run.
+  // A failed BYOK lookup is not proof the artist has no key.
   let credential = null;
-  try { credential = await getUserKey(user.id); } catch { /* degrade */ }
+  try { credential = await getUserKey(user.id); } catch {
+    return NextResponse.json({ error: "byok_store_unavailable" }, { status: 503 });
+  }
 
   // Shared free pool trial: OpenRouter caps free models for the whole account
   // (20 req/min, 50 req/day), so keyless artists get a small trial, then an
@@ -96,86 +94,62 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    // Long work (EPK builds, file generation, multi-step asks, explicit
-    // "background job") leaves the 60-second request: the same team member
-    // runs it on the durable backend with their soul + workflow brief, paid
-    // gateway only (BYOK keys and the free pool never leave the app). When
-    // no durable backend is configured, or the runtime is down, the run
-    // continues inline exactly as before.
-    const longRun = selectLongRunBackend();
-    const bgReason = longRun.durable ? backgroundReason(message) : null;
-    // Same paid gate as /api/chat: free-plan artists (daily message limit, no
-    // credits) and BYOK keys never touch the paid gateway, inline or queued.
-    const tier = await getTier(sb, user.id).catch(() => "free" as const);
-    const isFreeTier = Boolean(messageLimitFor(tier)) && !creditsEnabled();
-    if (bgReason && backgroundEligible({
-      durableBackend: longRun.durable,
-      paidGateway: !credential && !isFreeTier && !!process.env.AI_GATEWAY_API_KEY,
-      needsVision: false,
-      signedIn: true,
-    })) {
-      const team = planned.team!;
-      const title = jobTitle(bgReason, team.name);
-      let budget: Awaited<ReturnType<typeof reservePaidAi>> | null = null;
-      try {
-        const limits = jobRunLimits();
-        // Gates before queueing, same shape as /api/chat: a paid budget
-        // reservation the completion callback settles at real cost, and a
-        // main-desk conversation for the finished reply to land in. No
-        // reservation, no job - the run falls back to the inline path.
-        budget = await reservePaidAi(user.id, CHAT_RESERVE_TOKENS, {});
-        if (!budget.allowed) throw new Error("budget_not_allowed");
-        await ensureDefaultDesks(sb, user.id);
-        const { data: mainDesk } = await sb.from("desks").select("id").eq("user_id", user.id).eq("kind", "main").maybeSingle();
-        let conversationId: string | null = null;
-        if (mainDesk) conversationId = await recordUserTurn(sb, user.id, mainDesk.id as string, null, message);
-        const { jobId } = await longRun.start({
-          userId: user.id,
-          agentKind: team.desk,
-          skillSlug: planned.skill.slug,
-          input: { prompt: message },
-          idempotencyKey: `artie:${createHash("sha256").update(`${user.id}:${planned.skill.slug}:${message}`).digest("hex").slice(0, 32)}`,
-          run: {
-            system: teamSystemPrompt(planned.skill, team, planned.memory) + BACKGROUND_SYSTEM_NOTE,
-            messages: [{ role: "user", content: message }],
-            model: ARTIE_MODEL,
-            maxSteps: limits.maxSteps,
-            maxOutputTokens: limits.maxOutputTokens,
-            tools: [],
-            appBaseUrl: appBaseUrl(process.env, req.url),
-          },
-          meta: {
-            title,
-            deskId: mainDesk ? (mainDesk.id as string) : null,
-            conversationId,
-            skillSlug: planned.skill.slug,
-            team: team.id,
-            billing: budget.credits && budget.reservationId
-              ? { mode: "credits" as const, reservationId: budget.reservationId, reserved: budget.credits.reserved }
-              : { mode: "tokens" as const, reservedTokens: CHAT_RESERVE_TOKENS, ...(budget.reservationId ? { reservationId: budget.reservationId } : {}) },
-          },
-        });
-        if (conversationId) {
-          await recordAssistantTurn(sb, user.id, conversationId, `${title} queued. I'll post the finished result here. (Job ${jobId})`).catch(() => {});
-        }
-        const queuedSteps: PathStep[] = [...planned.steps, ...steps, {
-          step: "work",
-          detail: `${team.name} is running it as a background job (${bgReason.replace("_", " ")}). Progress lands under Jobs; the finished document saves to Files.`,
-        }];
-        console.log(JSON.stringify({ event: "artie_job_queued", jobId, reason: bgReason, team: team.id }));
-        return NextResponse.json({ job_id: jobId, state: "queued", title, skill: planned.skill.slug, team, plan: planned.plan, steps: queuedSteps }, { status: 202 });
-      } catch (jobErr) {
-        // Queueing failed after a reservation may have been taken: release it
-        // in full (actual cost 0) before the inline fallback spends anything.
-        if (budget?.allowed && (budget.reservationId || budget.credits)) {
-          const release = budget.credits && budget.reservationId
-            ? settleRunCredits(user.id, budget.reservationId, budget.credits.reserved, 0, "agent-job")
-            : settlePaidAi(user.id, CHAT_RESERVE_TOKENS, 0, budget.reservationId);
-          await release.catch((e) => console.warn(JSON.stringify({ event: "artie_job_reservation_release_failed", reason: String(e).slice(0, 120) })));
-        }
-        console.warn(JSON.stringify({ event: "artie_job_start_failed", reason: String(jobErr).slice(0, 120) }));
-        // fall through to the inline path
+    // Running a paid job requires a separate rollout switch, a paid tier,
+    // credits, and an explicit request field. The regular chat does not opt in.
+    if (background === true) {
+      const worker = selectLongRunBackend();
+      const reason = backgroundReason(message) ?? "explicit";
+      const tier = await getTier(sb, user.id).catch(() => "free" as const);
+      if (!canQueueArtie({
+        enabled: process.env.ARTIE_BACKGROUND_JOBS_ENABLED === "true",
+        creditsEnabled: creditsEnabled(), optedIn: true, keyKnownAbsent: credential === null,
+        tier, durable: worker.durable, gateway: !!process.env.AI_GATEWAY_API_KEY,
+      })) {
+        return NextResponse.json({ error: "artie_background_unavailable" }, { status: 409 });
       }
+      const team = planned.team!;
+      const title = jobTitle(reason, team.name);
+      // Finish all preparation before reserving. Never enqueue without a
+      // real, individually identifiable reservation and a result destination.
+      await ensureDefaultDesks(sb, user.id);
+      const { data: desk } = await sb.from("desks").select("id").eq("user_id", user.id).eq("kind", "main").maybeSingle();
+      if (!desk) return NextResponse.json({ error: "artie_history_unavailable" }, { status: 503 });
+      const conversationId = await recordUserTurn(sb, user.id, desk.id as string, null, message);
+      if (!conversationId) return NextResponse.json({ error: "artie_history_unavailable" }, { status: 503 });
+      const run = {
+        system: teamSystemPrompt(planned.skill, team, planned.memory),
+        messages: [{ role: "user" as const, content: message }],
+        model: ARTIE_MODEL, maxSteps: 1, maxOutputTokens: 1500, tools: [],
+        appBaseUrl: appBaseUrl(process.env, req.url),
+      };
+      const idempotencyKey = `artie:${randomUUID()}`;
+      const reserve = await reserveRunCredits(user.id);
+      if (!reserve.allowed) {
+        return NextResponse.json({ error: "artie_budget_unavailable" }, { status: reserve.reason === "store_error" ? 503 : 402 });
+      }
+      if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(reserve.reservationId) || !Number.isSafeInteger(reserve.reserved) || reserve.reserved <= 0) {
+        return NextResponse.json({ error: "artie_invalid_reservation" }, { status: 503 });
+      }
+      const dispatch = await enqueueArtieJob(worker, {
+        userId: user.id, agentKind: team.desk, skillSlug: planned.skill.slug, input: { prompt: message },
+        idempotencyKey, run,
+        meta: {
+          title, deskId: desk.id as string, conversationId, skillSlug: planned.skill.slug, team: team.id,
+          billing: { mode: "credits", reservationId: reserve.reservationId, reserved: reserve.reserved },
+        },
+      });
+      if (dispatch.state === "rejected") {
+        await settleRunCredits(user.id, reserve.reservationId, reserve.reserved, 0, "agent-job");
+        return NextResponse.json({ error: "artie_job_rejected" }, { status: 503 });
+      }
+      const accepted = dispatch.state === "accepted";
+      const jobId = dispatch.jobId;
+      if (!accepted) console.warn(JSON.stringify({ event: "artie_job_enqueue_unconfirmed", jobId, reservationId: reserve.reservationId }));
+      // Don't race the completion callback with a second history write.
+      return NextResponse.json({
+        job_id: jobId, state: accepted ? "queued" : "unconfirmed", title, skill: planned.skill.slug, team,
+        status_url: `/api/agent-jobs/${jobId}`,
+      }, { status: 202, headers: { "Cache-Control": "no-store" } });
     }
     const result = await workDeliverRemember(sb, user.id, message, planned.memory, planned.skill, planned.team!, [...planned.steps, ...steps], credential);
     // Save the turn into the artist's chat history (main desk) so the run

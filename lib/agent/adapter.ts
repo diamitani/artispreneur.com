@@ -128,6 +128,25 @@ async function* runChat(
         yield { content: [{ type: "text", text: lines.join("\n\n") } satisfies TextMessagePart] };
         return;
       }
+      // A job may have been accepted even if the acknowledgement is missing.
+      // Never turn an Artie 202 into a second request to the chat runtime.
+      if (ares.status === 202) {
+        const data = await ares.json().catch(() => ({}));
+        const id = typeof data.job_id === "string" && /^job_[a-f0-9]{32}$/.test(data.job_id) ? data.job_id : null;
+        const text = data.state === "unconfirmed"
+          ? `I couldn't confirm whether the background job started. ${id ? `[Check its status](/api/agent-jobs/${id})` : "Check its status"} before retrying.`
+          : "The background job was accepted. Check its status for the result.";
+        const part = { type: "text", text } satisfies TextMessagePart;
+        const parts: ThreadAssistantMessagePart[] = [part];
+        if (id && data.state !== "unconfirmed") {
+          parts.push({ type: "tool-call", toolCallId: `bg_${id}`, toolName: "background_job",
+            args: { jobId: id, title: data.title ?? "Background job", agent: data.team?.name ?? "Artie" },
+            argsText: JSON.stringify({ jobId: id }), result: { jobId: id, state: "queued", status_url: `/api/agent-jobs/${id}` },
+          } as unknown as ThreadAssistantMessagePart);
+        }
+        yield { content: parts };
+        return;
+      }
       if (ares.status === 402) {
         const d = await ares.json().catch(() => ({}));
         const reason = typeof d?.reason === "string" && d.reason
