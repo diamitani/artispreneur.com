@@ -1,4 +1,4 @@
-import test, { mock } from "node:test";
+import test, { after, mock } from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
 import { PDFDocument, StandardFonts } from "pdf-lib";
@@ -67,7 +67,7 @@ let analysisOverride: Row = {};
 const CONTRACT = `PRODUCER AGREEMENT. This Producer Agreement is made on December 2, 2026 between Jordan Lee ("Artist") and Sam Beats ("Producer"). 1. Fee. Artist shall pay Producer a flat fee of $500 for the track "Night Drive". 2. Ownership. Producer hereby assigns all right, title and interest in the master recording to Artist in perpetuity. 3. Governing law. This Agreement is governed by the laws of Georgia. Both parties have read and understood this entire agreement before signing.`;
 mock.module("ai", {
   namedExports: {
-    generateText: async (a: any) => { modelCalls.push({ fn: "text", system: a.system, prompt: a.prompt }); return { text: draftText }; },
+    generateText: async (a: any) => { if (a.prompt === "Reply with: ok") return { text: "ok" }; modelCalls.push({ fn: "text", system: a.system, prompt: a.prompt }); return { text: draftText }; },
     generateObject: async (a: any) => {
       modelCalls.push({ fn: "object", system: a.system, prompt: a.prompt });
       if (/Pick the closest template/.test(a.system)) return { object: { templateId: "producer-composer-agreement", title: "Producer agreement with Sam Beats", counterparty: "Sam Beats" } };
@@ -75,7 +75,21 @@ mock.module("ai", {
     },
   },
 });
-mock.module("@ai-sdk/gateway", { namedExports: { createGateway: () => (id: string) => ({ id }) } });
+// Free-plan routes now use OpenRouter's allowlisted pool. Supply an offline
+// fixture key and exercise the real router with mocked model calls above.
+const priorOpenRouterKey = process.env.OPENROUTER_API_KEY;
+const priorGatewayKey = process.env.AI_GATEWAY_API_KEY;
+delete process.env.OPENROUTER_API_KEY;
+after(() => {
+  if (priorOpenRouterKey === undefined) delete process.env.OPENROUTER_API_KEY;
+  else process.env.OPENROUTER_API_KEY = priorOpenRouterKey;
+  if (priorGatewayKey === undefined) delete process.env.AI_GATEWAY_API_KEY;
+  else process.env.AI_GATEWAY_API_KEY = priorGatewayKey;
+});
+let gatewayCalls = 0;
+mock.module("@ai-sdk/gateway", {
+  namedExports: { createGateway: () => { gatewayCalls++; return (id: string) => ({ id }); } },
+});
 
 const gen = await import("../app/api/vault/contracts/generate/route.ts");
 const ana = await import("../app/api/vault/contracts/analyze/route.ts");
@@ -116,6 +130,21 @@ test("generate: needs sign-in, AI configured and a real request", async () => {
   assert.equal((await post(gen.POST, "/api/vault/contracts/generate", form({ prompt: "A producer agreement with Sam Beats for Night Drive." }))).status, 503);
   process.env.AI_GATEWAY_API_KEY = "test-key";
   assert.equal(db.artist_contracts.length, 0, "nothing is saved when it can't run");
+});
+
+test("free plan: unavailable free pool never falls back to the paid gateway", async () => {
+  const modelCallsBefore = modelCalls.length;
+  const gatewayCallsBefore = gatewayCalls;
+  const draftsBefore = db.artist_contracts.length;
+  try {
+    const result = await post(gen.POST, "/api/vault/contracts/generate", form({ prompt: "A producer agreement with Sam Beats for Night Drive." }));
+    assert.equal(result.status, 503);
+    assert.equal(modelCalls.length, modelCallsBefore);
+    assert.equal(gatewayCalls, gatewayCallsBefore);
+    assert.equal(db.artist_contracts.length, draftsBefore);
+  } finally {
+    process.env.OPENROUTER_API_KEY = "test-free-pool-key";
+  }
 });
 
 test("generate: a prompt becomes a saved DRAFT with its PAL manifest and checks, owned by the artist", async () => {
