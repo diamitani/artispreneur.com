@@ -2,8 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { getRequestUser, createServiceClient } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { getUserKey } from "@/lib/ai/user-key";
-import { listenAndPlan, workDeliverRemember, isSharedFreeModel, type PathStep } from "@/lib/artie/path";
+import { listenAndPlan, workDeliverRemember, isSharedFreeModel, teamSystemPrompt, ARTIE_MODEL, type PathStep } from "@/lib/artie/path";
 import { ensureDefaultDesks, recordUserTurn, recordAssistantTurn } from "@/lib/desks/server";
+import { selectLongRunBackend } from "@/lib/agent/long-run";
+import { backgroundReason, backgroundEligible, jobTitle, appBaseUrl, BACKGROUND_SYSTEM_NOTE } from "@/lib/agent/background";
+import { jobRunLimits } from "@/lib/agent/limits";
+import { createHash } from "node:crypto";
 
 export const dynamic = "force-dynamic";
 // One no-tool model call plus file render, inside the 60-second function cap.
@@ -87,6 +91,52 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    // Long work (EPK builds, file generation, multi-step asks, explicit
+    // "background job") leaves the 60-second request: the same team member
+    // runs it on the durable backend with their soul + workflow brief, paid
+    // gateway only (BYOK keys and the free pool never leave the app). When
+    // no durable backend is configured, or the runtime is down, the run
+    // continues inline exactly as before.
+    const longRun = selectLongRunBackend();
+    const bgReason = longRun.durable ? backgroundReason(message) : null;
+    if (bgReason && backgroundEligible({
+      durableBackend: longRun.durable,
+      paidGateway: !credential && !!process.env.AI_GATEWAY_API_KEY,
+      needsVision: false,
+      signedIn: true,
+    })) {
+      const team = planned.team!;
+      const title = jobTitle(bgReason, team.name);
+      try {
+        const limits = jobRunLimits();
+        const { jobId } = await longRun.start({
+          userId: user.id,
+          agentKind: team.desk,
+          skillSlug: planned.skill.slug,
+          input: { prompt: message },
+          idempotencyKey: `artie:${createHash("sha256").update(`${user.id}:${planned.skill.slug}:${message}`).digest("hex").slice(0, 32)}`,
+          run: {
+            system: teamSystemPrompt(planned.skill, team, planned.memory) + BACKGROUND_SYSTEM_NOTE,
+            messages: [{ role: "user", content: message }],
+            model: ARTIE_MODEL,
+            maxSteps: limits.maxSteps,
+            maxOutputTokens: limits.maxOutputTokens,
+            tools: [],
+            appBaseUrl: appBaseUrl(process.env, req.url),
+          },
+          meta: { title, deskId: null, conversationId: null, skillSlug: planned.skill.slug, team: team.id },
+        });
+        const queuedSteps: PathStep[] = [...planned.steps, ...steps, {
+          step: "work",
+          detail: `${team.name} is running it as a background job (${bgReason.replace("_", " ")}). Progress lands under Jobs; the finished document saves to Files.`,
+        }];
+        console.log(JSON.stringify({ event: "artie_job_queued", jobId, reason: bgReason, team: team.id }));
+        return NextResponse.json({ job_id: jobId, state: "queued", title, skill: planned.skill.slug, team, plan: planned.plan, steps: queuedSteps }, { status: 202 });
+      } catch (jobErr) {
+        console.warn(JSON.stringify({ event: "artie_job_start_failed", reason: String(jobErr).slice(0, 120) }));
+        // fall through to the inline path
+      }
+    }
     const result = await workDeliverRemember(sb, user.id, message, planned.memory, planned.skill, planned.team!, [...planned.steps, ...steps], credential);
     // Save the turn into the artist's chat history (main desk) so the run
     // shows in the sidebar like any other chat. History is a convenience:
