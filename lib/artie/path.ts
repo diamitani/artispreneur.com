@@ -258,7 +258,10 @@ export async function workDeliverRemember(
 ): Promise<ArtieResult> {
   // 4. WORK: a single draft by default, or three bounded tool-free handoffs in the pilot.
   const system = teamSystemPrompt(skill, team, memory);
-  const teamResult = handoffRunner ? await executeHandoffs(team.id, message, system, handoffRunner) : null;
+  const handoffSystem = team.id === "epk-builder-agent"
+    ? [skill.spec?.instructions, "Saved artist facts, if relevant: " + JSON.stringify(memory).slice(0, 4500)].filter(Boolean).join("\n\n")
+    : system;
+  const teamResult = handoffRunner ? await executeHandoffs(team.id, message, handoffSystem, handoffRunner) : null;
   const result = teamResult ?? await draftText(system, message, credential);
   const handoffs = teamResult?.receipt;
   if (handoffs) {

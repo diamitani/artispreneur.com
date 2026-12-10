@@ -56,3 +56,14 @@ template=booking; artistName='Solis'; genreMain='Indie R&B'; emailAddress='solis
 - Never perform irreversible side effects without user confirmation.
 - Always include relevant professional disclaimers where applicable.
 
+
+## Executable private kit workflow
+
+Use this path after conversational intake when the artist wants comparable design drafts without a hosted model call. It is the local execution path, not a public publishing tool.
+
+1. Normalize one artist-approved brief to the strict schema in `lib/epk/executable-skill.ts`. Choose the audience, artist facts and one or more existing render families. Never infer a streaming URL or a contact.
+2. Execute `npm run epk:skill -- <brief.json> <new private output directory>`. If needed, set `CHROMIUM_PATH` to an installed Chromium executable. The command validates the brief, runs the existing EPK engine and claims audit, then renders each variant with the same facts.
+3. Open each HTML at mobile and desktop widths and inspect every PDF page. Read `receipt.json` for G1–G7 and warnings. A PDF can render successfully while the kit still needs input. Call out the missing link, photo or live-show details before any publish or share decision.
+4. Compare variants by composition and audience fit, not only color. Keep the same names, release dates, facts and contact across layouts. Report which artifacts rendered and what the user must verify or approve.
+
+See [ArtistEPKs and Presenton implementation notes](references/artist-epks-and-presenton.md).
