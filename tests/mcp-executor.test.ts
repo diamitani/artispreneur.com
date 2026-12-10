@@ -36,7 +36,7 @@ function fakeDeps(over: Partial<ExecutorDeps> = {}, state: { tracks?: CatalogRow
     listGmailAccounts: async () => ({ configured: true, accounts: state.gmail ?? [{ id: "ca_1", alias: "me@artist.com" }] }),
     contactOwned: async (id) => id === CONTACT_ID,
     createPendingAction: async (input) => { log("queue", input); return { ok: true, id: "act-1" }; },
-    royalties: { sb: {} as never, createRun: async (_sb, _u, input) => { log("run", input); return { ok: true, run: { id: "run-1" }, missing: [] }; }, listRuns: async () => [] },
+    royalties: { sb: {} as never, createRun: async (_sb, _u, input) => { log("run", input); return { ok: true, run: { id: "run-1" }, missing: [] }; }, listRuns: async () => [], sweep: async () => ({ ok: true }) as never },
     ...over,
   };
   return { deps, calls };
