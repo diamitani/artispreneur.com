@@ -60,11 +60,11 @@ export async function renderEpkPdf(html: string, view: EpkPdfView = "general", o
     await page.setViewportSize({ width: 816, height: 1056 });
     await page.emulateMedia({ media: "print" });
     if (opts.offlineEditorial) {
-      const issues = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".sheet")].flatMap((sheet, idx) => {
+      const issues = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>(".sheet")).flatMap((sheet, idx) => {
         const el = sheet.getBoundingClientRect();
         const footer = sheet.querySelector("footer")?.getBoundingClientRect();
-        const kids = [...sheet.children].filter(c => !c.matches("footer,img"));
-        const broken = [...sheet.querySelectorAll("img")].some(img => !img.complete || img.naturalWidth < 430 || img.naturalHeight < 280);
+        const kids = Array.from(sheet.children).filter(c => !c.matches("footer,img"));
+        const broken = Array.from(sheet.querySelectorAll("img")).some(img => !img.complete || img.naturalWidth < 430 || img.naturalHeight < 280);
         return broken || sheet.scrollWidth > sheet.clientWidth + 1 || kids.some(c => c.getBoundingClientRect().bottom > (footer?.top ?? el.bottom) - (footer ? 8 : -1)) ? [idx+1] : [];
       }));
       if (issues.length) throw new Error(`Editorial print QA did not pass on page(s): ${issues.join(", ")}`);

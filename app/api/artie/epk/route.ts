@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
   } catch { return reply({ error: "invalid_brief" }, 400); }
   const parsed = premiumBrief.safeParse(body);
-  if (!parsed.success) return reply({ error: "invalid_brief", fields: [...new Set(parsed.error.issues.map(i => i.path.join(".")))] }, 422);
+  if (!parsed.success) return reply({ error: "invalid_brief", fields: Array.from(new Set(parsed.error.issues.map(i => i.path.join(".")))) }, 422);
   const rate = await takeToken({ key: `artie-epk-preview:${user.id}`, capacity: 2, refillPerSecond: 1 / 120 });
   if (!rate.allowed) return reply({ error: "rate_limited" }, 429);
   try {
