@@ -1,3 +1,5 @@
+import { ArtiePremiumEpkForm } from "@/components/agent/ArtiePremiumEpkForm";
+import { epkSkillPreviewEnabled } from "@/lib/artie/epk-preview";
 import { ArtistSpecialistGrid } from "@/components/agent/ArtistSpecialistGrid";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -173,6 +175,7 @@ export default async function AgentsPage() {
         </section>
       )}
 
+      {epkSkillPreviewEnabled() && <ArtiePremiumEpkForm />}
       <ArtistSpecialistGrid />
       <details className="rounded-xl border border-line p-5"><summary className="cursor-pointer font-semibold text-ink">Your existing team chats and saved work</summary>
       <section aria-labelledby="teams-title" className="mt-5">
