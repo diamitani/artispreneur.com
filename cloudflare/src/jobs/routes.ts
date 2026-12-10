@@ -84,7 +84,13 @@ export async function handleJobs(request: Request, env: Env): Promise<Response> 
     }
     const jobId = await jobIdFor(v.job.userId, v.job.idempotencyKey);
     const agent = await agentFor(env, v.job.userId);
-    const started = await agent.startJob({ jobId, ...v.job });
+    let started;
+    try {
+      started = await agent.startJob({ jobId, ...v.job });
+    } catch (err) {
+      if (err instanceof Error && err.message === "artie_enqueue_deadline_expired") return json({ error: "enqueue deadline expired" }, 400);
+      throw err;
+    }
     console.log(JSON.stringify({ event: "job_start", jobId, agentKind: v.job.agentKind, created: started.created, tools: v.job.run.tools.length }));
     return json(started, started.created ? 202 : 200);
   }
@@ -102,7 +108,7 @@ export async function handleJobs(request: Request, env: Env): Promise<Response> 
   if (!/^job_[a-f0-9]{32}$/.test(jobId)) return json({ error: "not found" }, 404);
   if (request.method === "GET") {
     const job = await agent.getJob(jobId);
-    if (!job || job.userId !== userId) return json({ error: "not found" }, 404);
+    if (!job || job.userId !== userId) return json({ error: "not found", artieEnqueueDeadlineEnforced: true }, 404);
     return json(toStatus(job));
   }
   if (request.method === "DELETE") {

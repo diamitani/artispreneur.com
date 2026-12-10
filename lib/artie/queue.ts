@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import { LongRunRejectedError, type LongRunBackend, type LongRunJob } from "../agent/long-run";
 import { asTier, tierAtLeast } from "../tiers";
 
+export const ARTIE_JOB_MAX_CREDITS = 3;
+
 /** The shared chat runner flag is not authorization to enable Artie jobs. */
 export function canQueueArtie(ctx: {
   enabled: boolean; creditsEnabled: boolean; optedIn: boolean;

@@ -73,3 +73,20 @@ test("chat adapter never starts a second request for an acknowledged or uncertai
     globalThis.fetch = originalFetch;
   }
 });
+
+test("reconciliation refunds only confirmed absence from a deadline-aware Worker", async () => {
+  const { reconcileArtieIntent } = await import("../lib/artie/reconcile");
+  const now = Date.UTC(2026, 11, 10, 22, 45, 0);
+  const row = { user_id: job.userId, job_id: artieJobId(job.userId, job.idempotencyKey), enqueue_by: new Date(now - 600_000).toISOString() };
+  for (const [body, status, expected] of [
+    [{ error: "not found" }, 404, "pending"],
+    [{ artieEnqueueDeadlineEnforced: true }, 404, "refund"],
+    [{}, 503, "pending"],
+    [{ jobId: row.job_id, state: "queued" }, 200, "pending"],
+    [{ jobId: row.job_id, state: "succeeded", result: { generationIds: ["fixture"], model: "fixture" } }, 200, "settle"],
+  ] as const) {
+    const worker = cloudflareBackend({ baseUrl: "https://fixture.example", secret: "fixture-".padEnd(32, "x"), fetchImpl: async () => Response.json(body, { status }) });
+    assert.equal((await reconcileArtieIntent(worker, row, now)).state, expected);
+    assert.equal((await reconcileArtieIntent(worker, { ...row, enqueue_by: new Date(now).toISOString() }, now)).state, "pending");
+  }
+});

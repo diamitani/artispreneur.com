@@ -36,12 +36,13 @@ export async function POST(req: NextRequest) {
   try {
     const billing = meta.billing;
     if (billing?.mode === "credits" && billing.reservationId && typeof billing.reserved === "number") {
-      const cost = result?.generationIds?.length ? await gatewayCostUsd(result.generationIds) : (usageTotal === 0 ? 0 : undefined);
-      await settleRunCredits(b.userId, billing.reservationId, billing.reserved, cost, result?.model ?? "agent-job");
+      const cost = result?.generationIds?.length ? await gatewayCostUsd(result.generationIds) : (usageTotal === 0 && !billing.capAtReserve ? 0 : undefined);
+      await settleRunCredits(b.userId, billing.reservationId, billing.reserved, cost, result?.model ?? "agent-job", billing.capAtReserve ? { capAtReserve: true, requireSettlement: true } : undefined);
     } else if (billing?.mode === "tokens" && typeof billing.reservedTokens === "number") {
       await settlePaidAi(b.userId, billing.reservedTokens, usageTotal, billing.reservationId);
     }
   } catch (err) {
+    if (meta.billing?.capAtReserve) return NextResponse.json({ error: "retry_credit_settlement" }, { status: 503 });
     console.error("[agent-jobs/callback] settle:", err instanceof Error ? err.message : err);
   }
 

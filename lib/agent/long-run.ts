@@ -76,6 +76,7 @@ export interface LongRunBackend {
 export class LongRunUnavailableError extends Error {}
 /** The Worker rejects these statuses before it starts any job. */
 export class LongRunRejectedError extends LongRunUnavailableError {}
+export class ArtieJobAbsentError extends LongRunUnavailableError {}
 
 /** The current behaviour: the work happens inside the chat request itself. */
 export const inlineBackend: LongRunBackend = {
@@ -114,6 +115,10 @@ export function cloudflareBackend(opts: { baseUrl: string; secret: string; fetch
     });
     if (method === "POST" && [400, 401, 413].includes(res.status)) {
       throw new LongRunRejectedError(`Cloudflare job backend rejected the request (HTTP ${res.status}).`);
+    }
+    if (method === "GET" && res.status === 404) {
+      const payload = await res.clone().json().catch(() => null);
+      if (payload?.artieEnqueueDeadlineEnforced === true) throw new ArtieJobAbsentError("Artie job absent (HTTP 404).");
     }
     if (!res.ok) throw new LongRunUnavailableError(`Cloudflare job backend returned HTTP ${res.status}.`);
     return res;

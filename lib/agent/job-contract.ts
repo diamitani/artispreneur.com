@@ -45,6 +45,8 @@ export interface JobRun {
 
 /** Opaque to the runtime: echoed back on tool calls and the callback. */
 export interface JobMeta {
+  /** Artie only: the Worker must not create a job after this UNIX ms deadline. */
+  enqueueBy?: number;
   title?: string;
   deskId?: string | null;
   conversationId?: string | null;
@@ -57,6 +59,7 @@ export interface JobMeta {
     reservationId?: string;
     reserved?: number;
     reservedTokens?: number;
+    capAtReserve?: boolean;
   };
 }
 

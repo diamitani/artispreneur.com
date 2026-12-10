@@ -17,6 +17,7 @@ import { jobsSecret } from "./secret";
 export type JobWorkflowParams = { jobId: string; userId: string };
 
 const MODEL_STEP = { retries: { limit: 4, delay: "10 seconds", backoff: "exponential" }, timeout: "10 minutes" } as const;
+const ARTIE_MODEL_STEP = { retries: { limit: 0, delay: "10 seconds", backoff: "exponential" }, timeout: "2 minutes" } as const;
 const TOOL_STEP = { retries: { limit: 3, delay: "5 seconds", backoff: "exponential" }, timeout: "6 minutes" } as const;
 const QUICK_STEP = { retries: { limit: 5, delay: "2 seconds", backoff: "exponential" }, timeout: "30 seconds" } as const;
 const CALLBACK_STEP = { retries: { limit: 8, delay: "15 seconds", backoff: "exponential" }, timeout: "1 minute" } as const;
@@ -51,7 +52,7 @@ export class AgentJobWorkflow extends AgentWorkflow<JobAgent, JobWorkflowParams>
 
     const deps: LoopDeps = {
       // Loop step results are plain JSON (ModelReply, ToolOutcome, void); the cast only bridges generics.
-      step: { do: <T,>(name: string, fn: () => Promise<T>) => step.do(name, stepConfig(name), fn as never) as Promise<T> },
+      step: { do: <T,>(name: string, fn: () => Promise<T>) => step.do(name, payload.meta.enqueueBy && name.startsWith("model-") ? ARTIE_MODEL_STEP : stepConfig(name), fn as never) as Promise<T> },
       callModel: async (req) => {
         if (!modelCfg) throw new NonRetryableError("No model gateway is configured on the agents Worker");
         try {

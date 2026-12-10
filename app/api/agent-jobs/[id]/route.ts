@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 const JOB_ID = /^job_[a-f0-9]{32}$/;
 const noStore = { "Cache-Control": "no-store" };
 
-async function guard(id: string) {
+async function guard(id: string): Promise<{ error: NextResponse } | { user: NonNullable<Awaited<ReturnType<typeof getRequestUser>>>; backend: ReturnType<typeof selectLongRunBackend> }> {
   const user = await getRequestUser();
   if (!user) return { error: NextResponse.json({ error: "Sign in to see this job." }, { status: 401, headers: noStore }) };
   if (!JOB_ID.test(id)) return { error: NextResponse.json({ error: "Job not found." }, { status: 404, headers: noStore }) };

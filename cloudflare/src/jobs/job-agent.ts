@@ -98,6 +98,9 @@ export class JobAgent extends Agent<Env> {
     this.ensureSchema();
     const existing = this.sql<Row>`SELECT * FROM jobs WHERE idem = ${input.idempotencyKey} OR id = ${input.jobId}`[0];
     if (existing) return { jobId: existing.id, state: existing.state as JobState, created: false };
+    if (input.idempotencyKey.startsWith("artie:") && (!Number.isSafeInteger(input.meta.enqueueBy) || input.meta.enqueueBy! < Date.now())) {
+      throw new Error("artie_enqueue_deadline_expired");
+    }
     const now = new Date().toISOString();
     const payload: JobPayload = { jobId: input.jobId, userId: input.userId, agentKind: input.agentKind, run: input.run, meta: input.meta };
     this.sql`INSERT INTO jobs (id, user_id, agent_kind, idem, state, max_steps, label, title, payload, created_at, updated_at)
@@ -109,6 +112,11 @@ export class JobAgent extends Agent<Env> {
         metadata: { userId: input.userId, agentKind: input.agentKind },
       });
     } catch (err) {
+      if (input.idempotencyKey.startsWith("artie:")) {
+        // A workflow start may have succeeded despite a lost acknowledgement.
+        // Preserve the row for late completion or operator reconciliation.
+        throw err;
+      }
       this.sql`DELETE FROM jobs WHERE id = ${input.jobId}`;
       throw err;
     }

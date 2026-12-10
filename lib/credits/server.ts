@@ -134,9 +134,10 @@ export async function gatewayCostUsd(generationIds: readonly string[]): Promise<
  * Never throws: a failed settle leaves the conservative reservation in place.
  */
 export async function settleRunCredits(
-  userId: string, reservationId: string, reserved: number, costUsd: number | undefined, model: string,
+  userId: string, reservationId: string, reserved: number, costUsd: number | undefined, model: string, options?: { capAtReserve?: boolean; requireSettlement?: boolean },
 ): Promise<void> {
-  const charge = costUsd === undefined ? reserved : creditsForCost(costUsd);
+  const actual = costUsd === undefined ? reserved : creditsForCost(costUsd);
+  const charge = options?.capAtReserve ? Math.min(reserved, actual) : actual;
   try {
     const { data, error } = await createServiceClient().rpc("credits_settle", {
       p_user_id: userId, p_reservation_id: reservationId, p_charge: charge,
@@ -147,6 +148,7 @@ export async function settleRunCredits(
     if (Number(data?.uncovered ?? 0) > 0) console.warn(`[credits] ${reservationId} overran its reserve by ${data.uncovered} credits.`);
   } catch (err) {
     console.error("[credits] settle failed; reservation stands:", err instanceof Error ? err.message : err);
+    if (options?.requireSettlement) throw new Error("credit_settlement_unavailable");
   }
 }
 
