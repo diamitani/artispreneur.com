@@ -23,6 +23,7 @@ import { storeAgentFile } from "@/lib/files/store";
 import { ARTIST_SPECIALISTS, CANONICAL_PRO_SKILLS } from "@/lib/agents/specialists";
 import { deskSoul } from "@/lib/desks/soul";
 import { workflowBrief } from "@/lib/agents/workflows";
+import { executeHandoffs, handoffRoles, type HandoffReceipt, type HandoffRunner } from "@/lib/artie/handoffs";
 
 export const ARTIE_AGENT_ID = "artie";
 const MODEL = "openai/gpt-4o-mini";
@@ -93,6 +94,7 @@ export interface ArtieResult {
   skill: string;
   team: ArtieTeamMember;
   plan: string;
+  handoffs?: HandoffReceipt[];
   steps: PathStep[];
   document: { file_id: string; file_name: string; download_url: string } | null;
   model: string;
@@ -222,6 +224,26 @@ async function draftText(
   throw lastErr;
 }
 
+/** Select an explicitly configured house model only. No paid/BYOK fallback or SDK retries. */
+export function handoffPreviewEnabled() {
+  return process.env.VERCEL_ENV !== "production" && process.env.ARTIE_TEAM_HANDOFFS_ENABLED === "true" && process.env.ARTIE_HOUSE_MODEL_ENABLED === "true";
+}
+export function houseHandoffRunner(): HandoffRunner | null {
+  if (!handoffPreviewEnabled()) return null;
+  const rawUrl = process.env.ARTIE_HOUSE_MODEL_URL;
+  if (!rawUrl) return null;
+  let url: URL;
+  try { url = new URL(rawUrl); } catch { return null; }
+  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) return null;
+  const modelName = process.env.ARTIE_HOUSE_MODEL?.trim() || "qwen3:8b";
+  const provider = createOpenAI({ apiKey: process.env.ARTIE_HOUSE_MODEL_TOKEN ?? "house", baseURL: url.href.replace(/\/+$/, "") + "/v1" });
+  const model = provider.chat(modelName);
+  return async ({ system, prompt }) => {
+    const result = await generateText({ model, system, prompt, maxOutputTokens: 1000, maxRetries: 0, abortSignal: AbortSignal.timeout(12_000) });
+    return { text: result.text, model: `house/${modelName}`, inputTokens: result.usage?.inputTokens ?? 0, outputTokens: result.usage?.outputTokens ?? 0 };
+  };
+}
+
 /** Steps 4-7: run the skill, deliver a document, write the receipt. */
 export async function workDeliverRemember(
   sb: SupabaseClient,
@@ -232,15 +254,23 @@ export async function workDeliverRemember(
   team: ArtieTeamMember,
   steps: PathStep[],
   credential?: UserKey | null,
+  handoffRunner?: HandoffRunner,
 ): Promise<ArtieResult> {
-  // 4. WORK — tool-free by contract: one model call, no side effects. The
-  // team member's soul and workflow brief shape the draft; nothing else runs.
+  // 4. WORK: a single draft by default, or three bounded tool-free handoffs in the pilot.
   const system = teamSystemPrompt(skill, team, memory);
-  const result = await draftText(system, message, credential);
+  const teamResult = handoffRunner ? await executeHandoffs(team.id, message, system, handoffRunner) : null;
+  const result = teamResult ?? await draftText(system, message, credential);
+  const handoffs = teamResult?.receipt;
+  if (handoffs) {
+    const plan = steps.find((step) => step.step === "plan");
+    const roles = handoffRoles(team.id)!;
+    if (plan) plan.detail = `${roles.lead.name} drafts, ${roles.reviewer.name} reviews, and Artie combines their work into one private file.`;
+  }
   const text = result.text;
   const tokensIn = result.inputTokens;
   const tokensOut = result.outputTokens;
-  steps.push({ step: "work", detail: `${team.name} drafted it (${result.model}, ${tokensIn + tokensOut} tokens, team soul applied, no tools used).` });
+  if (handoffs) steps.push({ step: "work", detail: handoffs.map((pass) => `${pass.name}: ${pass.stage}`).join("; ") + ". No external tools used." });
+  else steps.push({ step: "work", detail: `${team.name} drafted it (${result.model}, ${tokensIn + tokensOut} tokens, team soul applied, no tools used).` });
 
   // 5. APPROVE — v1 skills only produce internal documents, so nothing here
   // leaves the building and no approval pause is needed. Recorded honestly.
@@ -274,7 +304,7 @@ export async function workDeliverRemember(
       thread_id: threadId,
       status: "succeeded",
       input: { message: message.slice(0, MAX_GOAL) },
-      output: { file_id: stored.file_id, format, model: result.model, team: { id: team.id, name: team.name, desk: team.desk }, tokens: { input: tokensIn, output: tokensOut } },
+      output: { file_id: stored.file_id, format, model: result.model, ...(handoffs ? { handoffs } : {}), team: { id: team.id, name: team.name, desk: team.desk }, tokens: { input: tokensIn, output: tokensOut } },
       started_at: new Date().toISOString(),
       finished_at: new Date().toISOString(),
     })
@@ -322,6 +352,7 @@ export async function workDeliverRemember(
     thread_id: threadId ?? "",
     skill: skill.slug,
     team,
+    ...(handoffs ? { handoffs } : {}),
     plan: steps.find((s) => s.step === "plan")?.detail ?? "",
     steps,
     document: { file_id: stored.file_id, file_name: stored.file_name, download_url: stored.download_url },

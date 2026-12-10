@@ -2,17 +2,19 @@ import { NextRequest, NextResponse } from "next/server";
 import { getRequestUser, createServiceClient } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { getUserKey } from "@/lib/ai/user-key";
-import { listenAndPlan, workDeliverRemember, isSharedFreeModel, type PathStep } from "@/lib/artie/path";
+import { listenAndPlan, workDeliverRemember, isSharedFreeModel, houseHandoffRunner, type PathStep } from "@/lib/artie/path";
 import { ensureDefaultDesks, recordUserTurn, recordAssistantTurn } from "@/lib/desks/server";
 
+import { handoffRoles } from "@/lib/artie/handoffs";
+
 export const dynamic = "force-dynamic";
-// One no-tool model call plus file render, inside the 60-second function cap.
+// The preview limits each of its three model passes to 12s, plus file render.
 export const maxDuration = 60;
 
 const MAX_GOAL = 6000;
 
 /** POST /api/artie/run — walk the Artie path for one message.
- * Body: { message: string, skill?: string }
+ * Body: { message: string, skill?: string, teamHandoffs?: boolean }
  * Step 3 (CHECK) lives here: authenticated, rate-limited, model configured.
  * Everything else is lib/artie/path.ts. */
 export async function POST(req: NextRequest) {
@@ -24,8 +26,9 @@ export async function POST(req: NextRequest) {
   let body: unknown;
   try { body = await req.json(); } catch { return NextResponse.json({ error: "invalid_json" }, { status: 400 }); }
   if (!body || typeof body !== "object") return NextResponse.json({ error: "invalid_request" }, { status: 400 });
-  const { message, skill } = body as Record<string, unknown>;
+  const { message, skill, teamHandoffs } = body as Record<string, unknown>;
   if (typeof message !== "string" || !message.trim() || message.length > MAX_GOAL ||
+      (teamHandoffs !== undefined && typeof teamHandoffs !== "boolean") ||
       (skill !== undefined && (typeof skill !== "string" || !/^[a-z0-9-]{1,80}$/.test(skill)))) {
     return NextResponse.json({ error: "invalid_request" }, { status: 400 });
   }
@@ -37,7 +40,10 @@ export async function POST(req: NextRequest) {
   if (!rate.allowed) return NextResponse.json({ error: "rate_limited" }, {
     status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) },
   });
-  if (!process.env.AI_GATEWAY_API_KEY && !process.env.OPENROUTER_API_KEY) return NextResponse.json({ error: "model_not_configured" }, { status: 503 });
+  const requestedHandoffs = teamHandoffs === true;
+  const handoffRunner = requestedHandoffs ? houseHandoffRunner() : null;
+  if (requestedHandoffs && !handoffRunner) return NextResponse.json({ error: "artie_team_preview_unavailable" }, { status: 409 });
+  if (!requestedHandoffs && !process.env.AI_GATEWAY_API_KEY && !process.env.OPENROUTER_API_KEY) return NextResponse.json({ error: "model_not_configured" }, { status: 503 });
   steps.push({ step: "check", detail: "Signed in, within rate limits, model configured. Allowed." });
 
   const sb = createServiceClient({ fetchCache: "no-store" });
@@ -45,12 +51,14 @@ export async function POST(req: NextRequest) {
   // The artist's own key comes first when one is stored; a BYOK store hiccup
   // degrades to the gateway/free chain rather than failing the run.
   let credential = null;
-  try { credential = await getUserKey(user.id); } catch { /* degrade */ }
+  if (!requestedHandoffs) {
+    try { credential = await getUserKey(user.id); } catch { /* legacy single-pass fallback */ }
+  }
 
   // Shared free pool trial: OpenRouter caps free models for the whole account
   // (20 req/min, 50 req/day), so keyless artists get a small trial, then an
   // honest prompt to add their own free key. BYOK artists are never gated.
-  if (!credential) {
+  if (!credential && !requestedHandoffs) {
     const allowance = Math.max(0, Number(process.env.ARTIE_FREE_RUN_ALLOWANCE ?? "2") || 0);
     let used = 0;
     try {
@@ -86,8 +94,9 @@ export async function POST(req: NextRequest) {
     }, { status: 404 });
   }
 
+  if (requestedHandoffs && !handoffRoles(planned.team!.id)) return NextResponse.json({ error: "artie_team_skill_not_supported" }, { status: 409 });
   try {
-    const result = await workDeliverRemember(sb, user.id, message, planned.memory, planned.skill, planned.team!, [...planned.steps, ...steps], credential);
+    const result = await workDeliverRemember(sb, user.id, message, planned.memory, planned.skill, planned.team!, [...planned.steps, ...steps], credential, handoffRunner ?? undefined);
     // Save the turn into the artist's chat history (main desk) so the run
     // shows in the sidebar like any other chat. History is a convenience:
     // a hiccup here never fails the run.
@@ -105,6 +114,7 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json(result, { status: 201 });
   } catch (err) {
+    if (requestedHandoffs) return NextResponse.json({ error: "artie_team_draft_failed" }, { status: 503 });
     const message_ = err instanceof Error && err.message === "empty_model_output" ? "empty_model_output" : "worker_failed";
     // Temporary diagnosis surface for the first live runs: error class only,
     // truncated, authed callers only. Remove once the path is proven.
