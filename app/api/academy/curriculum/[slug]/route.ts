@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurriculum, publicCurriculum } from "@/lib/academy";
 import { getCourse } from "@/lib/content";
+import { academyCourseTitle } from "@/lib/academy-course-title";
 
 /**
  * GET /api/academy/curriculum/[slug]
@@ -18,7 +19,7 @@ export async function GET(
   const meta = getCourse(params.slug);
   return NextResponse.json({
     ...publicCurriculum(course),
-    title: meta?.title ?? params.slug,
+    title: academyCourseTitle(params.slug) ?? params.slug,
     excerpt: meta?.excerpt ?? "",
     youtubeId: meta?.youtube_id ?? null,
   });

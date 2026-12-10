@@ -5,7 +5,7 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/server";
 import { ACADEMY_CURRICULUM, SECTION_ORDER, badgeDef, levelForXp } from "@/lib/academy";
-import { getCourse } from "@/lib/content";
+import { academyCourseTitle } from "@/lib/academy-course-title";
 
 /**
  * GET /api/academy/dashboard
@@ -46,12 +46,11 @@ export async function GET() {
   }
 
   const courses = ACADEMY_CURRICULUM.map((c) => {
-    const meta = getCourse(c.slug);
     const passed = passedByCourse.get(c.slug)?.size ?? 0;
     const cert = (certs ?? []).find((x) => x.course_slug === c.slug);
     return {
       slug: c.slug,
-      title: meta?.title ?? c.slug,
+      title: academyCourseTitle(c.slug) ?? c.slug,
       passedSections: passed,
       totalSections: SECTION_ORDER.length,
       completionPct: Math.round((passed / SECTION_ORDER.length) * 100),
@@ -82,7 +81,7 @@ export async function GET() {
     },
     certificates: (certs ?? []).map((c) => ({
       courseSlug: c.course_slug,
-      title: getCourse(c.course_slug)?.title ?? c.course_slug,
+      title: academyCourseTitle(c.course_slug) ?? c.course_slug,
       code: c.code,
       issuedAt: c.issued_at,
     })),
