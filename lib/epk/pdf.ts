@@ -34,14 +34,14 @@ async function publicImage(raw: string): Promise<{ body: Buffer; contentType: st
 }
 
 /** Original designed HTML, not its markdown transcript. No page scripts or unrestricted network. */
-export async function renderEpkPdf(html: string, view: EpkPdfView = "general"): Promise<Buffer> {
-  if (!html || html.length > 500_000) throw new Error("Invalid EPK HTML");
+export async function renderEpkPdf(html: string, view: EpkPdfView = "general", opts: { offlineEditorial?: boolean } = {}): Promise<Buffer> {
+  if (!html || html.length > (opts.offlineEditorial ? 1_250_000 : 500_000)) throw new Error("Invalid EPK HTML");
   const browser = await launchPdfBrowser();
   try {
     const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 1280, height: 900 } });
     let imageCount = 0;
     await page.route("**/*", async (route) => {
-      if (route.request().resourceType() === "image" && imageCount++ < 16) {
+      if (!opts.offlineEditorial && route.request().resourceType() === "image" && imageCount++ < 16) {
         const image = await publicImage(route.request().url());
         if (image) { await route.fulfill({ status: 200, ...image }); return; }
       }
@@ -59,7 +59,16 @@ export async function renderEpkPdf(html: string, view: EpkPdfView = "general"): 
     }, view);
     await page.setViewportSize({ width: 816, height: 1056 });
     await page.emulateMedia({ media: "print" });
-    await fitEpkLayout(page);
+    if (opts.offlineEditorial) {
+      const issues = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".sheet")].flatMap((sheet, idx) => {
+        const el = sheet.getBoundingClientRect();
+        const footer = sheet.querySelector("footer")?.getBoundingClientRect();
+        const kids = [...sheet.children].filter(c => !c.matches("footer,img"));
+        const broken = [...sheet.querySelectorAll("img")].some(img => !img.complete || img.naturalWidth < 430 || img.naturalHeight < 280);
+        return broken || sheet.scrollWidth > sheet.clientWidth + 1 || kids.some(c => c.getBoundingClientRect().bottom > (footer?.top ?? el.bottom) - (footer ? 8 : -1)) ? [idx+1] : [];
+      }));
+      if (issues.length) throw new Error(`Editorial print QA did not pass on page(s): ${issues.join(", ")}`);
+    } else await fitEpkLayout(page);
     return await page.pdf({ format: "Letter", printBackground: true, preferCSSPageSize: true });
   } finally { await browser.close(); }
 }

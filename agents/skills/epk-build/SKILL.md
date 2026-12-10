@@ -67,3 +67,25 @@ Use this path after conversational intake when the artist wants comparable desig
 4. Compare variants by composition and audience fit, not only color. Keep the same names, release dates, facts and contact across layouts. Report which artifacts rendered and what the user must verify or approve.
 
 See [ArtistEPKs and Presenton implementation notes](references/artist-epks-and-presenton.md).
+
+## Default Artie premium kit (Meriwether workflow)
+
+Run `npm run epk:skill -- <premium-brief.json> <new-private-output-directory>`.
+The executable contract is `premiumBrief` in `lib/epk/premium-epk.ts`. Start with
+artist-approved bio and press assets, then research the official platform
+catalog, dated audience evidence or attributable press, and official links.
+Attach the source for every release, press item, metric and photo; use only a
+confirmed booking contact. Public availability does not give permission to
+reuse a photo. Use sourced, locally embedded JPEG files, not remote image URLs
+or stock substitutions. Mark artwork separately. Keep any metric's observation
+date, and show unknown dates only at the precision established by evidence.
+
+The default uses the Meriwether print-first composition: full-bleed artist
+cover, editorial bio and second portrait, asymmetrical gallery with dated
+catalog, then sourced proof, links and booking. The same design renders as
+responsive HTML and a four-page Letter PDF. A thin brief writes only a
+`needs_input` receipt, never an empty kit that looks final. Chromium checks
+image decode and size, horizontal overflow and print/footer collisions. Then
+inspect all four rendered pages, the mobile cover and the gallery. The output
+stays `review_required` and private until that review and the separate
+publication step. Do not offer variants as a substitute for a passing master.
