@@ -6,3 +6,7 @@
 - Offline proof: `node --experimental-test-module-mocks --conditions=react-server --import tsx --test tests/artie-handoffs.test.mts`. It runs the real route, three independent injected model calls, real DOCX rendering, private storage contract, receipt and history writes and signed download authorization. This does not verify a live model or production configuration.
 
 The EPK draft instructions in `lib/artie/epk-draft-context.ts` draw from the existing `create-an-epk` skill, `epk-build` and the Pat Dia design reference notes. Only reusable structure and checks were carried over, never the reference artist’s facts. This DOCX pilot is not the full designed My EPKs workflow: no links verified, no analytics computed, no audio analyzed, and no press kit published.
+
+## Premium kit path
+
+The gated `POST /api/artie/epk` is the structured, deterministic team path. The EPK desk selects the featured release and catalog order, Outreach independently checks the source-bearing brief, and Artie invokes offline Chromium and the owner-bound storage write only if the review passes. The review checks the supplied brief for completeness; it does not research links or infer new artist facts. These are executable specialist functions with explicit handoffs, not independent language-model calls. The legacy text-only house-model pilot above is separate and does not deliver or publish a premium kit. No provider, queue, or billing path is invoked by this endpoint.

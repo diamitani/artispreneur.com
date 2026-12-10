@@ -19,11 +19,20 @@ const pretty = (d: string) => new Intl.DateTimeFormat("en-US", {dateStyle:"mediu
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 const distinctPhotos = (photos: z.infer<typeof photo>[]) => new Set(photos.map(p => createHash("sha256").update(Buffer.from(p.data.split(",")[1], "base64")).digest("hex"))).size;
 
-export async function runPremiumEpk(raw: unknown, render: (html: string) => Promise<Buffer>) {
-  const brief = premiumBrief.parse(raw);
-  const { artist: a, photos, links, proof, press } = brief;
+type PremiumBrief = z.infer<typeof premiumBrief>;
+
+/** EPK specialist: prepare the sourced editorial order and eligible cover release. */
+export function planPremiumEpk(brief: PremiumBrief) {
   const releases = [...brief.releases].sort((x,y) => (y.date ?? `${y.year}-00-00`).localeCompare(x.date ?? `${x.year}-00-00`));
   const latest = releases.find(r => r.date && r.date <= brief.asOf);
+  return { brief, releases, latest };
+}
+
+type PremiumPlan = ReturnType<typeof planPremiumEpk>;
+
+/** Outreach reviewer: check whether the package can be used by its intended reader. */
+export function reviewPremiumEpk({ brief, releases, latest }: PremiumPlan) {
+  const { artist: a, photos, links, proof, press } = brief;
   const pending: string[] = [];
   if (photos.length < 4 || photos.filter(p => p.kind === "press-photo").length < 2 || distinctPhotos(photos) !== photos.length || photos[0]?.kind !== "press-photo" || photos[1]?.kind !== "press-photo") pending.push("Provide at least four different approved images, with an artist cover photograph first and a different artist portrait second. Release artwork is supplemental, not a press portrait.");
   if (a.bio.length < 2 || words(a.bio.join(" ")) < 75) pending.push("Add an artist-approved, sourced bio with at least two paragraphs and 75 words.");
@@ -31,8 +40,14 @@ export async function runPremiumEpk(raw: unknown, render: (html: string) => Prom
   if (!links.some(l => l.kind === "music")) pending.push("Confirm at least one official music platform link.");
   if (!proof.length && !press.length) pending.push("Supply dated audience proof or attributed press; never fill the gap with estimates.");
   if (proof.some(p => p.date > brief.asOf) || press.some(p => p.date > brief.asOf)) pending.push("Remove audience or press evidence dated after the kit snapshot.");
-  if (pending.length) return { status:"needs_input" as const, pending, visualReview:"required" as const, published:false as const };
-  const lead = latest!;
+  return pending;
+}
+
+/** Render only from the reviewed plan. Keep source facts immutable across handoffs. */
+async function compilePremiumEpk({ brief, releases, latest }: PremiumPlan, render: (html: string) => Promise<Buffer>) {
+  const { artist: a, photos, links, proof, press } = brief;
+  if (!latest) throw new Error("EPK plan has no released feature");
+  const lead = latest;
   const image = (i: number, crop = photos[i].crop) => `<img src="${photos[i].data}" alt="${e(photos[i].alt)}" style="object-position:center ${crop}%">`;
   const label = (title: string) => `<h2>${title}</h2>`;
   const foot = (n: string) => `<footer><span>${e(a.name)} · EPK</span><span>${e(pretty(brief.asOf))} · ${e(brief.audience)}</span><span>${n}</span></footer>`;
@@ -48,5 +63,30 @@ export async function runPremiumEpk(raw: unknown, render: (html: string) => Prom
   </main></body></html>`;
   const pdf = await render(html);
   if (pdf.length < 1000 || pdf.subarray(0,5).toString() !== "%PDF-") throw new Error("EPK PDF was not rendered");
-  return { status:"review_required" as const, pending, visualReview:"required" as const, published:false as const, html, pdf };
+  return { status:"review_required" as const, pending: [] as string[], visualReview:"required" as const, published:false as const, html, pdf };
+}
+
+export async function runPremiumEpk(raw: unknown, render: (html: string) => Promise<Buffer>) {
+  const plan = planPremiumEpk(premiumBrief.parse(raw));
+  const pending = reviewPremiumEpk(plan);
+  if (pending.length) return { status:"needs_input" as const, pending, visualReview:"required" as const, published:false as const };
+  return compilePremiumEpk(plan, render);
+}
+
+export async function executePremiumEpkTeam(brief: PremiumBrief, tools: {
+  render: (html: string) => Promise<Buffer>;
+  savePrivate: (kit: { html: string; pdf: Buffer }) => Promise<{ htmlUrl: string; pdfUrl: string }>;
+}) {
+  const plan = planPremiumEpk(brief);
+  const pending = reviewPremiumEpk(plan);
+  const handoffs = [
+    { specialistId: "epk-builder-agent", operation: "plan_sourced_kit", outcome: "completed" },
+    { specialistId: "outreach-agent", operation: "review_evidence", outcome: pending.length ? "needs_input" : "passed" },
+  ];
+  if (pending.length) return { status: "needs_input" as const, pending, handoffs, visualReview: "required" as const, published: false as const };
+  const kit = await compilePremiumEpk(plan, tools.render);
+  const links = await tools.savePrivate({ html: kit.html, pdf: kit.pdf });
+  return { status: kit.status, handoffs: [...handoffs,
+    { specialistId: "day-to-day-manager", operation: "render_and_save_private_pair", outcome: "completed" },
+  ], visualReview: kit.visualReview, published: kit.published, ...links };
 }

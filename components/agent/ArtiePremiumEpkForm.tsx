@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 const endpoint = "/api/artie/epk";
 const urlShape = /^\/api\/artie\/epk\/[a-f0-9-]{36}\/(html|pdf)$/i;
 const fieldClass = "block w-full rounded-lg border border-current/25 bg-transparent p-2 text-sm";
-type Result = { htmlUrl: string; pdfUrl: string };
+type Result = { htmlUrl: string; pdfUrl: string; teamComplete: boolean };
 
 async function preparePhoto(file: File) {
   if (file.type !== "image/jpeg" || file.size === 0 || file.size > 15_000_000) throw new Error("invalid JPEG");
@@ -51,7 +51,7 @@ export function ArtiePremiumEpkForm() {
       const response = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(brief) });
       const payload = await response.json();
       if (response.status === 201 && payload.status === "review_required" && urlShape.test(payload.htmlUrl) && urlShape.test(payload.pdfUrl)) {
-        setResult({ htmlUrl: payload.htmlUrl, pdfUrl: payload.pdfUrl });
+        setResult({ htmlUrl: payload.htmlUrl, pdfUrl: payload.pdfUrl, teamComplete: Array.isArray(payload.handoffs) && payload.handoffs.some((stage: { specialistId?: string; operation?: string }) => stage.specialistId === "day-to-day-manager" && stage.operation === "render_and_save_private_pair") });
       } else if (payload.status === "needs_input" && Array.isArray(payload.pending)) {
         setIssues(payload.pending);
       } else if (payload.error === "invalid_brief" && Array.isArray(payload.fields)) {
@@ -127,7 +127,7 @@ export function ArtiePremiumEpkForm() {
     </form>
     <div aria-live="polite" className="space-y-2 text-sm">
       {!!issues.length && <ul role="alert" className="list-disc pl-5">{issues.map(issue => <li key={issue}>{issue}</li>)}</ul>}
-      {result && <div className="space-y-2"><p className="font-semibold">Review required. Nothing was published.</p><p>Check facts and image crops before sharing. These private links expire after seven days.</p><p className="flex gap-5"><a className="underline" href={result.pdfUrl}>Download PDF</a><a className="underline" href={result.htmlUrl}>Download HTML</a></p></div>}
+      {result && <div className="space-y-2"><p className="font-semibold">Review required. Nothing was published.</p>{result.teamComplete && <p>The EPK desk organized the brief, Outreach checked the evidence, and Artie saved the private pair.</p>}<p>Check facts and image crops before sharing. These private links expire after seven days.</p><p className="flex gap-5"><a className="underline" href={result.pdfUrl}>Download PDF</a><a className="underline" href={result.htmlUrl}>Download HTML</a></p></div>}
     </div>
   </section>;
 }
