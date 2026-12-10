@@ -67,7 +67,7 @@ let analysisOverride: Row = {};
 const CONTRACT = `PRODUCER AGREEMENT. This Producer Agreement is made on December 2, 2026 between Jordan Lee ("Artist") and Sam Beats ("Producer"). 1. Fee. Artist shall pay Producer a flat fee of $500 for the track "Night Drive". 2. Ownership. Producer hereby assigns all right, title and interest in the master recording to Artist in perpetuity. 3. Governing law. This Agreement is governed by the laws of Georgia. Both parties have read and understood this entire agreement before signing.`;
 mock.module("ai", {
   namedExports: {
-    generateText: async (a: any) => { modelCalls.push({ fn: "text", system: a.system, prompt: a.prompt }); return { text: draftText }; },
+    generateText: async (a: any) => { if (a.prompt === "Reply with: ok") return { text: "ok" }; modelCalls.push({ fn: "text", system: a.system, prompt: a.prompt }); return { text: draftText }; },
     generateObject: async (a: any) => {
       modelCalls.push({ fn: "object", system: a.system, prompt: a.prompt });
       if (/Pick the closest template/.test(a.system)) return { object: { templateId: "producer-composer-agreement", title: "Producer agreement with Sam Beats", counterparty: "Sam Beats" } };
@@ -76,6 +76,10 @@ mock.module("ai", {
   },
 });
 mock.module("@ai-sdk/gateway", { namedExports: { createGateway: () => (id: string) => ({ id }) } });
+
+// Keep free-tier routing real, but use inert credentials with the mocked SDK above.
+// The existing configuration-failure test must clear both providers.
+process.env.OPENROUTER_API_KEY = "fixture-openrouter-no-network";
 
 const gen = await import("../app/api/vault/contracts/generate/route.ts");
 const ana = await import("../app/api/vault/contracts/analyze/route.ts");
@@ -113,8 +117,10 @@ test("generate: needs sign-in, AI configured and a real request", async () => {
   const short = await post(gen.POST, "/api/vault/contracts/generate", form({ prompt: "contract" }));
   assert.equal(short.status, 422);
   delete process.env.AI_GATEWAY_API_KEY;
+  delete process.env.OPENROUTER_API_KEY;
   assert.equal((await post(gen.POST, "/api/vault/contracts/generate", form({ prompt: "A producer agreement with Sam Beats for Night Drive." }))).status, 503);
   process.env.AI_GATEWAY_API_KEY = "test-key";
+  process.env.OPENROUTER_API_KEY = "fixture-openrouter-no-network";
   assert.equal(db.artist_contracts.length, 0, "nothing is saved when it can't run");
 });
 
