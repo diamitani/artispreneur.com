@@ -42,6 +42,7 @@ export async function POST(req: NextRequest) {
   });
   const requestedHandoffs = teamHandoffs === true;
   const handoffRunner = requestedHandoffs ? houseHandoffRunner() : null;
+  if (requestedHandoffs && skill !== "create-an-epk") return NextResponse.json({ error: "artie_team_skill_not_supported" }, { status: 409 });
   if (requestedHandoffs && !handoffRunner) return NextResponse.json({ error: "artie_team_preview_unavailable" }, { status: 409 });
   if (!requestedHandoffs && !process.env.AI_GATEWAY_API_KEY && !process.env.OPENROUTER_API_KEY) return NextResponse.json({ error: "model_not_configured" }, { status: 503 });
   steps.push({ step: "check", detail: "Signed in, within rate limits, model configured. Allowed." });
