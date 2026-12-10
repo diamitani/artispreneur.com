@@ -6,7 +6,7 @@ import { CATALOG_LINKS, activeNavigationHref, navigationSection } from '../lib/s
 test('the core areas are top-level sections, not tucked inside another', () => {
   assert.deepEqual(
     IA_SECTIONS.map((s) => s.label).sort(),
-    ['Academy', 'Agent', 'Artist Shop', 'Catalog', 'Contracts', 'Directory', 'Docs', 'Files', 'Home', 'Profile', 'Settings'].sort(),
+    ['Academy', 'Agent', 'Artist Shop', 'Catalog', 'Contracts', 'Directory', 'Docs', 'Files', 'Home', 'More', 'Profile', 'Settings'].sort(),
   );
   assert.equal(new Set(IA_SECTIONS.map((s) => s.id)).size, IA_SECTIONS.length);
 });
