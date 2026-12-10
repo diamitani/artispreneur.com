@@ -87,7 +87,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const result = await workDeliverRemember(sb, user.id, message, planned.memory, planned.skill, [...planned.steps, ...steps], credential);
+    const result = await workDeliverRemember(sb, user.id, message, planned.memory, planned.skill, planned.team!, [...planned.steps, ...steps], credential);
     // Save the turn into the artist's chat history (main desk) so the run
     // shows in the sidebar like any other chat. History is a convenience:
     // a hiccup here never fails the run.

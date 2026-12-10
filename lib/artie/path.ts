@@ -20,6 +20,9 @@ import { paidModel, userModel } from "@/lib/ai/provider";
 import type { UserKey } from "@/lib/ai/user-key";
 import { renderFile } from "@/lib/files/render";
 import { storeAgentFile } from "@/lib/files/store";
+import { ARTIST_SPECIALISTS, CANONICAL_PRO_SKILLS } from "@/lib/agents/specialists";
+import { deskSoul } from "@/lib/desks/soul";
+import { workflowBrief } from "@/lib/agents/workflows";
 
 export const ARTIE_AGENT_ID = "artie";
 const MODEL = "openai/gpt-4o-mini";
@@ -43,10 +46,52 @@ export interface PathStep {
   detail: string;
 }
 
+/** The team member who executes a run behind the Artie front door. */
+export interface ArtieTeamMember {
+  id: string;
+  name: string;
+  desk: string;
+  mission: string;
+}
+
+/**
+ * Which team member runs a skill: the specialist whose skill list carries the
+ * slug (canonical P.R.O. aliases applied). No specialist match means the
+ * Manager (main desk) runs it, so every skill always has exactly one owner.
+ */
+export function teamForSkill(skillSlug: string): ArtieTeamMember {
+  const canonical = CANONICAL_PRO_SKILLS[skillSlug] ?? skillSlug;
+  const hit = ARTIST_SPECIALISTS.find((s) => s.skills.includes(canonical) || s.skills.includes(skillSlug));
+  const member = hit ?? ARTIST_SPECIALISTS.find((s) => s.desk === "main") ?? ARTIST_SPECIALISTS[0];
+  return { id: member.id, name: member.name, desk: member.desk, mission: member.mission };
+}
+
+/**
+ * System prompt for the work step: the skill's own instructions first (they
+ * win on conflict), then the executing team member's desk soul and workflow
+ * brief, then the artist's memory and the output contract.
+ */
+export function teamSystemPrompt(skill: ArtieSkillRow, team: ArtieTeamMember, memory: Record<string, unknown>[]): string {
+  const memoryBlock = memory.length
+    ? "What you remember about this artist:\n" +
+      memory.map((m) => `- ${String(m.key)}: ${JSON.stringify(m.value)}`).join("\n")
+    : "You have no saved memories about this artist yet.";
+  const teamBlock =
+    `\n\nAGENT SOUL (you are "${team.name}" on the artist's AI agent team; the rules above still win on any conflict):\n` +
+    `${deskSoul(team.desk)}\n${workflowBrief(team.desk)}`;
+  return [
+    skill.spec?.instructions ?? `You are Artie, the Artispreneur agent. Skill: ${skill.name}.`,
+    teamBlock,
+    memoryBlock,
+    "Output clean Markdown for a document the artist keeps. No preamble, no sign-off.",
+  ].join("\n\n");
+}
+
 export interface ArtieResult {
   run_id: string;
   thread_id: string;
   skill: string;
+  team: ArtieTeamMember;
   plan: string;
   steps: PathStep[];
   document: { file_id: string; file_name: string; download_url: string } | null;
@@ -60,7 +105,7 @@ export async function listenAndPlan(
   userId: string,
   message: string,
   explicitSkill?: string,
-): Promise<{ memory: Record<string, unknown>[]; skill: ArtieSkillRow | null; plan: string; steps: PathStep[] }> {
+): Promise<{ memory: Record<string, unknown>[]; skill: ArtieSkillRow | null; team: ArtieTeamMember | null; plan: string; steps: PathStep[] }> {
   const steps: PathStep[] = [];
 
   const { data: memRows } = await sb
@@ -82,12 +127,13 @@ export async function listenAndPlan(
     skill = skills.find((s) => (s.spec?.keywords ?? []).some((k) => text.includes(k))) ?? null;
   }
   if (!skill) {
-    return { memory, skill: null, plan: "", steps };
+    return { memory, skill: null, team: null, plan: "", steps };
   }
+  const team = teamForSkill(skill.slug);
   const plan = `I'll use the "${skill.name}" skill: ${skill.description ?? "produce a document for your workspace"}. ` +
-    `It runs one draft pass with your memory attached and saves the result as a file. Nothing leaves your account.`;
+    `${team.name} on your AI agent team runs it: one draft pass with your memory attached, saved as a file. Nothing leaves your account.`;
   steps.push({ step: "plan", detail: plan });
-  return { memory, skill, plan, steps };
+  return { memory, skill, team, plan, steps };
 }
 
 /**
@@ -183,24 +229,18 @@ export async function workDeliverRemember(
   message: string,
   memory: Record<string, unknown>[],
   skill: ArtieSkillRow,
+  team: ArtieTeamMember,
   steps: PathStep[],
   credential?: UserKey | null,
 ): Promise<ArtieResult> {
-  // 4. WORK — tool-free by contract: one model call, no side effects.
-  const memoryBlock = memory.length
-    ? "What you remember about this artist:\n" +
-      memory.map((m) => `- ${String(m.key)}: ${JSON.stringify(m.value)}`).join("\n")
-    : "You have no saved memories about this artist yet.";
-  const system = [
-    skill.spec?.instructions ?? `You are Artie, the Artispreneur agent. Skill: ${skill.name}.`,
-    memoryBlock,
-    "Output clean Markdown for a document the artist keeps. No preamble, no sign-off.",
-  ].join("\n\n");
+  // 4. WORK — tool-free by contract: one model call, no side effects. The
+  // team member's soul and workflow brief shape the draft; nothing else runs.
+  const system = teamSystemPrompt(skill, team, memory);
   const result = await draftText(system, message, credential);
   const text = result.text;
   const tokensIn = result.inputTokens;
   const tokensOut = result.outputTokens;
-  steps.push({ step: "work", detail: `Draft complete (${result.model}, ${tokensIn + tokensOut} tokens, no tools used).` });
+  steps.push({ step: "work", detail: `${team.name} drafted it (${result.model}, ${tokensIn + tokensOut} tokens, team soul applied, no tools used).` });
 
   // 5. APPROVE — v1 skills only produce internal documents, so nothing here
   // leaves the building and no approval pause is needed. Recorded honestly.
@@ -234,7 +274,7 @@ export async function workDeliverRemember(
       thread_id: threadId,
       status: "succeeded",
       input: { message: message.slice(0, MAX_GOAL) },
-      output: { file_id: stored.file_id, format, model: result.model, tokens: { input: tokensIn, output: tokensOut } },
+      output: { file_id: stored.file_id, format, model: result.model, team: { id: team.id, name: team.name, desk: team.desk }, tokens: { input: tokensIn, output: tokensOut } },
       started_at: new Date().toISOString(),
       finished_at: new Date().toISOString(),
     })
@@ -250,7 +290,7 @@ export async function workDeliverRemember(
       currency: "credits",
       ref_type: "run",
       ref_id: runId,
-      note: `artie/${skill.slug} on ${result.model}: ${tokensIn}+${tokensOut} tokens, 0 credits`,
+      note: `artie/${skill.slug} via ${team.id} on ${result.model}: ${tokensIn}+${tokensOut} tokens, 0 credits`,
     });
   }
   if (threadId) {
@@ -264,7 +304,7 @@ export async function workDeliverRemember(
       user_id: userId,
       kind: "fact",
       key: `skill:${skill.slug}:last_run`,
-      value: { at: new Date().toISOString(), run_id: runId, file_id: stored.file_id },
+      value: { at: new Date().toISOString(), run_id: runId, file_id: stored.file_id, team: team.id },
       source: "artie",
       updated_at: new Date().toISOString(),
     },
@@ -281,6 +321,7 @@ export async function workDeliverRemember(
     run_id: runId ?? "",
     thread_id: threadId ?? "",
     skill: skill.slug,
+    team,
     plan: steps.find((s) => s.step === "plan")?.detail ?? "",
     steps,
     document: { file_id: stored.file_id, file_name: stored.file_name, download_url: stored.download_url },
