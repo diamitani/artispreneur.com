@@ -14,7 +14,7 @@ import { PitchListEntry } from "./PitchListEntry";
 
 export const metadata = {
   title: `Industry Directory: ${DIRECTORY_TOTAL_LABEL}+ venues & contacts`,
-  description: `One of the largest music-industry directories an independent artist can search: ${DIRECTORY_TOTAL_LABEL}+ venues, studios, curators, press, radio, and blogs. Browse free; sign in for contacts and CSV at no extra cost.`,
+  description: `One of the largest music-industry directories an independent artist can search: ${DIRECTORY_TOTAL_LABEL}+ venues, studios, curators, press, radio, and blogs. Browse free; sign up free for contacts and CSV at no extra cost.`,
   alternates: { canonical: absoluteUrl("/directory") },
 };
 

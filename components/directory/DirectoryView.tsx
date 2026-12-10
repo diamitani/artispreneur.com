@@ -108,13 +108,13 @@ export async function DirectoryView({ category, inApp = false }: { category?: st
         eyebrow="Industry directory"
         title={inApp ? "Directory" : "Every door you could knock on — in one searchable list."}
         sub={`${DIRECTORY_TOTAL_LABEL}+ venues, studios, curators, press, radio and blogs. Filter like a CRM, save the ones that fit, and ${
-          signedIn ? "export contacts as CSV." : "sign in for contacts + CSV at no extra cost."
+          signedIn ? "export contacts as CSV." : "sign up free for contacts + CSV at no extra cost."
         }`}
         stats={[
           { label: "Industry listings", value: `${DIRECTORY_TOTAL_LABEL}+` },
           { label: "Featured categories", value: String(DIRECTORY_CATEGORY_CARDS.length) },
           { label: "Free resources", value: String(FREE_RESOURCES.length), hint: "Free or free to start" },
-          { label: "Your access", value: signedIn ? "Full" : "Browse", hint: signedIn ? "Contacts + CSV included" : "Sign in for contacts + CSV" },
+          { label: "Your access", value: signedIn ? "Full" : "Browse", hint: signedIn ? "Contacts + CSV included" : "Sign up free for contacts + CSV" },
         ]}
         action={
           <Link
