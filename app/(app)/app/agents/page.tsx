@@ -25,54 +25,6 @@ interface DeskRow {
   tagline: string | null;
 }
 
-interface ActivityRow {
-  id: string;
-  teamName: string;
-  skillName: string;
-  status: string;
-  at: string;
-  fileId: string | null;
-}
-
-/** The artist's latest Artie runs, with the team member who executed each. */
-async function loadTeamActivity(): Promise<ActivityRow[]> {
-  if (!isSupabaseConfigured()) return [];
-  try {
-    const {
-      data: { user },
-    } = await createServerAuthClient().auth.getUser();
-    if (!user) return [];
-    const sb = createServiceClient();
-    const { data: runs } = await sb
-      .from("agent_runs")
-      .select("id, status, skill_id, output, created_at")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(8);
-    const rows = (runs ?? []) as { id: string; status: string | null; skill_id: string | null; output: Record<string, unknown> | null; created_at: string | null }[];
-    if (rows.length === 0) return [];
-    const skillIds = Array.from(new Set(rows.map((r) => r.skill_id).filter((v): v is string => !!v)));
-    const skillNames = new Map<string, string>();
-    if (skillIds.length > 0) {
-      const { data: skills } = await sb.from("agent_skills").select("id, name").in("id", skillIds);
-      for (const s of (skills ?? []) as { id: string; name: string | null }[]) skillNames.set(s.id, s.name ?? "Skill");
-    }
-    return rows.map((r) => {
-      const out = (r.output ?? {}) as { team?: { name?: string }; file_id?: string };
-      return {
-        id: r.id,
-        teamName: out.team?.name ?? "Artie",
-        skillName: (r.skill_id && skillNames.get(r.skill_id)) || "Skill",
-        status: r.status ?? "unknown",
-        at: r.created_at ?? "",
-        fileId: typeof out.file_id === "string" ? out.file_id : null,
-      };
-    });
-  } catch {
-    return [];
-  }
-}
-
 async function loadDesks(): Promise<{ desks: DeskRow[]; error: string | null }> {
   if (!isSupabaseConfigured()) return { desks: [], error: "Your AI agent team isn’t configured in this environment." };
   try {
@@ -96,7 +48,6 @@ async function loadDesks(): Promise<{ desks: DeskRow[]; error: string | null }> 
 
 export default async function AgentsPage() {
   const { desks, error } = await loadDesks();
-  const activity = await loadTeamActivity();
   const section = getSection("agents");
   // Fall back to the built-in definitions so the page always explains the team.
   const rows =
@@ -147,31 +98,6 @@ export default async function AgentsPage() {
       </section>
 
       {error && <Notice tone="warn">{error}</Notice>}
-
-      {activity.length > 0 && (
-        <section aria-labelledby="activity-title">
-          <h2 id="activity-title" className="mb-4 font-display text-xl font-bold text-ink">Recent team activity</h2>
-          <ul className="space-y-2">
-            {activity.map((a) => (
-              <li key={a.id} className="ap-card flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm">
-                <span className="font-semibold text-ink">{a.teamName}</span>
-                <span className="text-ink-soft">{a.skillName}</span>
-                <Badge>{a.status}</Badge>
-                {a.at && (
-                  <span className="text-ink-soft">
-                    {new Date(a.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
-                  </span>
-                )}
-                {a.fileId && (
-                  <Link href={`/api/files/${a.fileId}`} className="ml-auto inline-flex items-center gap-1 font-semibold text-brand">
-                    Open file <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <ArtistSpecialistGrid />
       <details className="rounded-xl border border-line p-5"><summary className="cursor-pointer font-semibold text-ink">Your existing team chats and saved work</summary>

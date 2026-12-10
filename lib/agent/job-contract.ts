@@ -49,8 +49,6 @@ export interface JobMeta {
   deskId?: string | null;
   conversationId?: string | null;
   skillSlug?: string | null;
-  /** Team member id from lib/agents/specialists that owns the job (echoed back, never trusted for authz). */
-  team?: string | null;
   /** How the app settles spend when the job ends. */
   billing?: {
     mode: "credits" | "tokens" | "none";
