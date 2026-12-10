@@ -1,3 +1,5 @@
+import { ArtiePremiumEpkForm } from "@/components/agent/ArtiePremiumEpkForm";
+import { epkSkillPreviewEnabled } from "@/lib/artie/epk-preview";
 import { ArtieTeamPreview } from "@/components/agent/ArtieTeamPreview";
 import { handoffPreviewEnabled } from "@/lib/artie/path";
 import { ArtistSpecialistGrid } from "@/components/agent/ArtistSpecialistGrid";
@@ -100,7 +102,7 @@ export default async function AgentsPage() {
       </section>
 
       {error && <Notice tone="warn">{error}</Notice>}
-      {handoffPreviewEnabled() && <ArtieTeamPreview />}
+      {epkSkillPreviewEnabled() ? <ArtiePremiumEpkForm /> : handoffPreviewEnabled() && <ArtieTeamPreview />}
 
       <ArtistSpecialistGrid />
       <details className="rounded-xl border border-line p-5"><summary className="cursor-pointer font-semibold text-ink">Your existing team chats and saved work</summary>

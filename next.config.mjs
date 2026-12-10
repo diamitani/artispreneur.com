@@ -21,6 +21,7 @@ const nextConfig = {
     // Paid downloads zip these repo folders at request time (lib/downloads/package.ts).
     outputFileTracingIncludes: {
       "/api/epk/packages/[id]/pdf": ["./node_modules/@sparticuz/chromium/bin/**/*"],
+      "/api/artie/epk": ["./node_modules/@sparticuz/chromium/bin/**/*"],
       "/api/downloads/[sku]": ["./agents/agents/**/*", "./artispreneur-epk-agent/**/*", "./agents/skills/**/*"],
     },
   },
@@ -84,6 +85,11 @@ const nextConfig = {
     return [...services, ...console, ...epk, ...campaign, ...forwards];
   },
   webpack: (config, { isServer, webpack }) => {
+    if (isServer) {
+      // The PDF routes invoke Playwright in Node. Do not bundle its optional
+      // browser transports into the server chunk.
+      config.externals.push({ "playwright-core": "commonjs playwright-core", "@sparticuz/chromium": "commonjs @sparticuz/chromium" });
+    }
     if (!isServer) {
       // pptxgenjs (browser .pptx export) imports "node:fs"/"node:https" in code
       // paths the browser never runs; strip the scheme so its `browser: false`
