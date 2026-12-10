@@ -3,13 +3,19 @@ import assert from "node:assert/strict";
 mock.module("server-only", { namedExports: {} });
 const { gateDeliverable } = await import("../app/api/chat/tools");
 const { getProduct, isFreeSkillProduct } = await import("../lib/products");
+const { getSkills } = await import("../lib/skills/catalog");
 
 // Entitlements fail closed: when the artist's access could not be loaded,
 // a paid skill's deliverable must not save for free.
-test("paid skill does not save when entitlements are unavailable", async () => {
-  const product = getProduct("create-an-epk");
-  assert.ok(product && !isFreeSkillProduct(product), "create-an-epk is a paid skill");
-  const blocked = await gateDeliverable(undefined, "create-an-epk");
+// Every skill is free right now, so there is no paid skill to test. This runs
+// again automatically if a paid skill returns to the catalog.
+const paidSkill = getSkills().find((sk) => {
+  const product = getProduct(sk.slug);
+  return product && !isFreeSkillProduct(product);
+});
+test("paid skill does not save when entitlements are unavailable", { skip: !paidSkill && "no paid skills in the catalog" }, async () => {
+  const slug = paidSkill!.slug;
+  const blocked = await gateDeliverable(undefined, slug);
   assert.ok(blocked, "save is refused");
   assert.equal(blocked!.locked, true);
   assert.match(blocked!.note, /Nothing was charged/);

@@ -171,9 +171,9 @@ test("MCP + chat inputs: secrets refused, tools never confirm or execute", async
   assert.equal(containsSensitive({ profile: { city: "Chicago" } }), false);
   const names = ROYALTIES_TOOLS.map((t) => t.name);
   assert.ok(!names.some((n) => /confirm|execute|submit/.test(n)));
-  const refused = await callRoyaltiesTool(USER, "plan_royalty_registration", { destination: "bmi", purpose: "writer_registration", profile: { legalFirstName: "4242424242424242" } }, { sb: null, createRun: async () => ({ ok: true }), listRuns: async () => [] });
+  const refused = await callRoyaltiesTool(USER, "plan_royalty_registration", { destination: "bmi", purpose: "writer_registration", profile: { legalFirstName: "4242424242424242" } }, { sb: null, createRun: async () => ({ ok: true }), listRuns: async () => [], sweep: async () => ({ ok: true }) as never });
   assert.equal(refused.isError, true);
   assert.match(String(refused.structuredContent.error), /secure form/);
-  const listed = await callRoyaltiesTool(USER, "list_royalty_destinations", {}, { sb: null, createRun: async () => ({ ok: true }), listRuns: async () => [] });
+  const listed = await callRoyaltiesTool(USER, "list_royalty_destinations", {}, { sb: null, createRun: async () => ({ ok: true }), listRuns: async () => [], sweep: async () => ({ ok: true }) as never });
   assert.ok(Array.isArray(listed.structuredContent.destinations));
 });
