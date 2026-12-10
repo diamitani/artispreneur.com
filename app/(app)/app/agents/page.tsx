@@ -51,7 +51,7 @@ async function loadTeamActivity(): Promise<ActivityRow[]> {
       .limit(8);
     const rows = (runs ?? []) as { id: string; status: string | null; skill_id: string | null; output: Record<string, unknown> | null; created_at: string | null }[];
     if (rows.length === 0) return [];
-    const skillIds = [...new Set(rows.map((r) => r.skill_id).filter((v): v is string => !!v))];
+    const skillIds = Array.from(new Set(rows.map((r) => r.skill_id).filter((v): v is string => !!v)));
     const skillNames = new Map<string, string>();
     if (skillIds.length > 0) {
       const { data: skills } = await sb.from("agent_skills").select("id, name").in("id", skillIds);
