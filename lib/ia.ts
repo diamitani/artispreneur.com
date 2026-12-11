@@ -159,7 +159,7 @@ export const IA_SECTIONS: IaSection[] = [
     href: "/app/shop/directory",
     purpose: "Industry contacts to pitch, plus free resources every artist can use.",
     // Longest prefix wins, so this beats "/app/shop" for directory pages.
-    owns: ["/app/shop/directory", "/app/stagecraft"],
+    owns: ["/app/shop/directory", "/app/stagecraft", "/app/crm", "/app/outreach"],
     links: [
       { href: "/app/shop/directory", label: "Industry contacts", description: "Venues, press, radio, curators and more" },
       { href: "/app/stagecraft", label: "Stagecraft", description: "Book venues, or list your own and take bookings" },
@@ -215,10 +215,11 @@ export const IA_SECTIONS: IaSection[] = [
     shortLabel: "More",
     href: "/app/worth",
     purpose: "Extra tools: what your catalog may be worth, and royalty checks.",
-    owns: ["/app/worth", "/app/royalties"],
+    owns: ["/app/worth", "/app/royalties", "/app/label-os"],
     links: [
       { href: "/app/worth", label: "Catalog worth", description: "See what your catalog may be worth" },
       { href: "/app/royalties", label: "Royalty check", description: "Run a royalty check on your recordings" },
+      { href: "/app/label-os", label: "Label roster", description: "Manage a label's artist roster" },
     ],
   },
   {
@@ -227,12 +228,13 @@ export const IA_SECTIONS: IaSection[] = [
     shortLabel: "Settings",
     href: "/app/settings",
     purpose: "Account, plan, billing, AI keys and connected tools.",
-    owns: ["/app/settings", "/app/connections"],
+    owns: ["/app/settings", "/app/connections", "/app/connect-ai"],
     links: [
       { href: "/app/settings", label: "Account & preferences", description: "Account, plan and billing" },
       { href: "/app/settings/keys", label: "AI keys", description: "Manage your own AI keys" },
       { href: "/app/settings/memory", label: "Artist memory", description: "Review facts Artie remembers" },
       { href: "/app/connections", label: "Connected tools", description: "Apps and MCP servers your team can use" },
+      { href: "/app/connect-ai", label: "Connect your AI", description: "Connect a free AI key so Artie can work" },
     ],
   },
 ];
