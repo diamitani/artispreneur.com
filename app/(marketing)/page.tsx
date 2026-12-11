@@ -23,6 +23,7 @@ import { getCourses } from "@/lib/content";
 import { productTabData } from "@/lib/home-products";
 import { SplitTry } from "@/components/marketing/home/SplitTry";
 import { StartRunGrow } from "@/components/marketing/home/StartRunGrow";
+import { ArtistReadinessChecklist } from "@/components/marketing/home/ArtistReadinessChecklist";
 import { ProductTabs } from "@/components/marketing/home/ProductTabs";
 import { StickyConversionBar } from "@/components/marketing/ConversionEngines";
 import SkillShop, { type ShopSkill } from "@/components/skills/SkillShop";
@@ -207,6 +208,8 @@ export default function MarketingHome() {
           </div>
         </div>
       </section>
+
+      <ArtistReadinessChecklist />
 
       <section aria-labelledby="first-move-heading" className="border-t border-[color:var(--hv-line)] bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
