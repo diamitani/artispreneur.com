@@ -66,10 +66,11 @@ function emit(type: string, meta: Record<string, string | number | boolean> = {}
   }
 }
 
-// Auth pages (/signup, /login) are conversion surfaces, not browsing: never
-// show unsolicited acquisition nudges there. The card would sit on top of the
-// form on small screens, so suppression is the honest fix.
-const AUTH_PATH_PREFIXES = ["/signup", "/login"];
+// Auth and account-creation pages (/signup, /login, /intake) are conversion
+// surfaces, not browsing: never show unsolicited acquisition nudges there. The
+// card would sit on top of the form on small screens, so suppression is the
+// honest fix. /intake hosts the wizard whose final step is account creation.
+const AUTH_PATH_PREFIXES = ["/signup", "/login", "/intake"];
 
 /** True once this browser has seen the personalized quiz plan. */
 function quizPlanSeen(): boolean {

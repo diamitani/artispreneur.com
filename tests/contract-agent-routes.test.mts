@@ -91,6 +91,10 @@ mock.module("@ai-sdk/gateway", {
   namedExports: { createGateway: () => { gatewayCalls++; return (id: string) => ({ id }); } },
 });
 
+// Keep free-tier routing real, but use inert credentials with the mocked SDK above.
+// The existing configuration-failure test must clear both providers.
+process.env.OPENROUTER_API_KEY = "fixture-openrouter-no-network";
+
 const gen = await import("../app/api/vault/contracts/generate/route.ts");
 const ana = await import("../app/api/vault/contracts/analyze/route.ts");
 
@@ -127,8 +131,10 @@ test("generate: needs sign-in, AI configured and a real request", async () => {
   const short = await post(gen.POST, "/api/vault/contracts/generate", form({ prompt: "contract" }));
   assert.equal(short.status, 422);
   delete process.env.AI_GATEWAY_API_KEY;
+  delete process.env.OPENROUTER_API_KEY;
   assert.equal((await post(gen.POST, "/api/vault/contracts/generate", form({ prompt: "A producer agreement with Sam Beats for Night Drive." }))).status, 503);
   process.env.AI_GATEWAY_API_KEY = "test-key";
+  process.env.OPENROUTER_API_KEY = "fixture-openrouter-no-network";
   assert.equal(db.artist_contracts.length, 0, "nothing is saved when it can't run");
 });
 
