@@ -1,5 +1,5 @@
 /** Default off. Hosted preview must point every Supabase client at the separately verified project. */
-export function epkSkillPreviewEnabled(env: NodeJS.ProcessEnv = process.env) {
+export function epkSkillPreviewEnabled(env: Readonly<Record<string, string | undefined>> = process.env) {
   if (env.ARTIE_EPK_SKILL_PREVIEW !== "true" || env.VERCEL_ENV === "production") return false;
   const isolated = env.ARTIE_EPK_ISOLATED_SUPABASE_URL?.replace(/\/$/, "");
   if (!isolated || !env.NEXT_PUBLIC_SUPABASE_URL) return false;

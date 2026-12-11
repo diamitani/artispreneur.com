@@ -25,7 +25,7 @@ import { deskSoul } from "@/lib/desks/soul";
 import { workflowBrief } from "@/lib/agents/workflows";
 
 export const ARTIE_AGENT_ID = "artie";
-export const ARTIE_MODEL = "openai/gpt-4o-mini";
+const MODEL = "openai/gpt-4o-mini";
 const MAX_GOAL = 6000;
 
 export interface ArtieSkillRow {
@@ -197,7 +197,7 @@ async function draftText(
   }
   if (process.env.AI_GATEWAY_API_KEY) {
     try {
-      return await attempt(paidModel(ARTIE_MODEL), ARTIE_MODEL);
+      return await attempt(paidModel(MODEL), MODEL);
     } catch (err) {
       failures.push(`gateway: ${String(err).slice(0, 80)}`);
       if (!isKeyProblem(err) || !process.env.OPENROUTER_API_KEY) throw err;
