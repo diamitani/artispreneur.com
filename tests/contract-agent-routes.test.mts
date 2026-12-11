@@ -142,6 +142,7 @@ test("free plan: unavailable free pool never falls back to the paid gateway", as
   const modelCallsBefore = modelCalls.length;
   const gatewayCallsBefore = gatewayCalls;
   const draftsBefore = db.artist_contracts.length;
+  delete process.env.OPENROUTER_API_KEY;
   try {
     const result = await post(gen.POST, "/api/vault/contracts/generate", form({ prompt: "A producer agreement with Sam Beats for Night Drive." }));
     assert.equal(result.status, 503);
