@@ -1191,7 +1191,7 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
 .gallery__img{aspect-ratio:1;background-size:cover;background-position:center 25%;border:1px solid var(--c-line);border-radius:var(--r-md)}
 .gallery__img--lead{grid-column:span 2;grid-row:span 2}
 @media screen and (max-width:820px){.gallery{grid-template-columns:repeat(2,1fr)}}
-@media print{.gallery{grid-template-columns:repeat(4,1fr);gap:8px}}
+@media print{.gallery{grid-template-columns:repeat(4,1fr);gap:8px}.gallery__img{max-height:1.42in}.gallery__img--lead{max-height:2.92in}}
 .credits{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
 .credit{border-left:var(--bw-accent) solid var(--c-accent);padding-left:var(--s4)}
 .credit__label{display:block;font-size:var(--fs-nano);letter-spacing:.2em;text-transform:uppercase;color:var(--c-muted);font-weight:600}
@@ -1224,15 +1224,15 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
  .nav,.skip{display:none}
  .ticker__track{animation:none;padding-left:0}
  .hero{min-height:auto;height:4.4in;padding-top:0}.hero__mark{font-size:300px}.hero .wrap{padding-bottom:36px}.hero__name{font-size:92px}.hero__name--long{font-size:64px}.hero__tag{font-size:16px}.btn-row{margin-top:var(--s4)}.btn{padding:11px 18px}
- .section{padding:26px 0}.section--tight{padding-top:4px}.stats{gap:10px;margin-top:-6px}.stat{padding:var(--s4)}.stat__label{font-size:9px;margin-top:6px}
+ .section{padding:20px 0}.section--tight{padding-top:4px}.stats{gap:10px;margin-top:-6px}.stat{padding:10px}.stat__label{font-size:9px;margin-top:6px}
  .facts{padding:16px}.facts dl{gap:10px;margin-top:10px}.facts dd{font-size:12.5px}.booking__asks{margin:12px auto 16px;gap:10px}.booking__asks span{font-size:10.5px}#facts{page-break-inside:avoid;break-inside:avoid}
  .bio{gap:28px}.bio p{margin-bottom:9px;line-height:1.5}.bio__img{max-width:2.6in}.bio .bio__pull{margin-bottom:var(--s3)}.chips--bio{display:none}.section__title{margin-bottom:var(--s4)}
  .page-1{page-break-after:always}.page-break{page-break-before:always;padding-top:.45in}
  .bio p,.card,.bio .bio__pull,.quote,.rider__item,.disco__row,.credits,.credit{page-break-inside:avoid;break-inside:avoid}
- .card__art{aspect-ratio:1.25}.card__art--empty{font-size:40px}.card__body{padding:var(--s3)}.disco__row{padding:var(--s2) 0;font-size:12px}
+ .card__art{aspect-ratio:1.9}.card__art--empty{font-size:36px}.card__body{padding:10px}.card__text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.disco__row{padding:5px 0;font-size:11.5px}
  .chip--solid{padding:5px 11px;font-size:10px}.chips{margin-top:var(--s3)}.credits{margin-top:var(--s4)}.sub{margin-top:var(--s5)}
- .tile{padding:14px}#listen,#shows,#press,#rider,#audience,#glance,#bios,#fit{page-break-inside:avoid}.booking{padding:30px 0;page-break-inside:avoid}.footer{padding:14px 0}
- .quote__text{font-size:16px}
+ .tile{padding:10px}.tiles{grid-template-columns:repeat(5,1fr);gap:8px}#listen,#shows,#press,#rider,#audience,#glance,#bios,#fit{page-break-inside:avoid}.booking{padding:16px 0;page-break-inside:avoid}.booking__title{font-size:29px;margin:8px 0}.footer{padding:8px 0}
+ .quote{padding:var(--s1) 0 var(--s1) var(--s4)}.quote__text{font-size:14px}
 }`;
 }
 
@@ -1241,7 +1241,7 @@ type SectionId = "stats" | "about" | "gallery" | "facts" | "glance" | "bios" | "
 const TEMPLATE_ORDER: Record<EpkTemplateType, SectionId[]> = {
   kit: ["stats", "about", "gallery", "music", "press", "shows", "rider", "listen", "facts"],
   general: ["stats", "about", "gallery", "music", "press", "shows", "rider", "listen", "facts"],
-  booking: ["stats", "about", "gallery", "glance", "shows", "rider", "music", "press", "listen"],
+  booking: ["stats", "about", "gallery", "music", "glance", "shows", "rider", "press", "listen"],
   media: ["stats", "about", "gallery", "bios", "press", "music", "shows", "listen"],
   brand: ["stats", "about", "gallery", "fit", "social", "music", "press", "listen", "facts"],
   one_sheeter: ["stats", "about", "music", "listen"],

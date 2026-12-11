@@ -22,6 +22,6 @@ export const goldEditorialCss = `
 .chip{border-color:var(--c-line)}
 .disco__row{font-size:15.5px}
 .btn--primary{background:var(--c-accent);color:var(--c-on-accent)}
-.booking{background:var(--c-ink-2);border-top:1px solid var(--c-line)}
+.booking{background:var(--c-ink-2);border-top:1px solid var(--c-line);color:var(--c-body)}.booking .kicker{color:var(--c-accent)}.booking__title{color:var(--c-body)}.booking__meta{color:var(--c-muted)}.booking .btn--dark{background:var(--c-accent);color:var(--c-on-accent)}
 .gallery__img{border-color:var(--c-line);border-radius:2px}
 `;
