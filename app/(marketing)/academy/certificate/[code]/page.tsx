@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { getCourse } from "@/lib/content";
+import { academyCourseTitle } from "@/lib/academy-course-title";
 import { pageMetadata } from "@/lib/seo/site";
 
 export async function generateMetadata({ params }: { params: { code: string } }) {
@@ -30,7 +30,7 @@ export default async function CertificatePage({ params }: { params: { code: stri
     .maybeSingle();
   if (!cert) notFound();
 
-  const course = getCourse(cert.course_slug);
+  const courseTitle = academyCourseTitle(cert.course_slug);
   const issued = new Date(cert.issued_at).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
@@ -44,7 +44,7 @@ export default async function CertificatePage({ params }: { params: { code: stri
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold">
             Artispreneur Academy
           </p>
-          <h1 className="mt-2 font-display text-3xl font-bold text-gold-soft">
+          <h1 className="mt-2 font-display text-3xl font-bold text-white">
             Certificate of Completion
           </h1>
         </div>
@@ -53,7 +53,7 @@ export default async function CertificatePage({ params }: { params: { code: stri
             This certifies completion of
           </p>
           <p className="mt-3 font-display text-2xl font-bold text-ink sm:text-3xl">
-            {course?.title ?? cert.course_slug}
+            {courseTitle ?? cert.course_slug}
           </p>
           <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-ink-soft">
             The earner completed all guided sections and passed every knowledge

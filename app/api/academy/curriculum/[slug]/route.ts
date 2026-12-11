@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getCurriculum, publicCurriculum } from "@/lib/academy";
 import { getCourse } from "@/lib/content";
+import { academyCourseTitle } from "@/lib/academy-course-title";
 
 /**
  * GET /api/academy/curriculum/[slug]
@@ -16,9 +17,20 @@ export async function GET(
     return NextResponse.json({ error: "Course not found" }, { status: 404 });
   }
   const meta = getCourse(params.slug);
+  const curriculum = publicCurriculum(course);
+  if (!meta) {
+    curriculum.sections = curriculum.sections.map((section) => section.kind === "video"
+      ? {
+          ...section,
+          kind: "lesson",
+          title: "Read the Lesson",
+          body: section.body.replace("Watch the lesson, lock the takeaways.", "Read the lesson, then try the knowledge check."),
+        }
+      : section);
+  }
   return NextResponse.json({
-    ...publicCurriculum(course),
-    title: meta?.title ?? params.slug,
+    ...curriculum,
+    title: academyCourseTitle(params.slug) ?? params.slug,
     excerpt: meta?.excerpt ?? "",
     youtubeId: meta?.youtube_id ?? null,
   });

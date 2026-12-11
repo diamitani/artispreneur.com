@@ -139,11 +139,11 @@ export const ACADEMY_CURRICULUM: CourseCurriculum[] = [
         title: "Do It Now",
         kind: "action",
         eyebrow: "Section 3 of 3",
-        body: `Time to build. Work this checklist in order — don't skip ahead.\n\n- [ ] Write your 3 brand words (e.g. "raw, triumphant, late-night")\n- [ ] Write a 2-sentence artist story: where you're from, what you stand for\n- [ ] Audit your profiles: same photo style, same bio core, same link everywhere\n- [ ] Pick 2 content pillars (e.g. studio process + city life) and plan 6 posts\n- [ ] Update your bio on every platform to match your story in your own words\n- [ ] Ask 3 honest friends: "what 3 words describe my music?" Compare with yours\n\nWhen the checklist is done, take the scenario quiz to prove you can apply it.`,
+        body: `Time to build. Use this checklist to put the lesson into practice.\n\n- [ ] Write your 3 brand words (e.g. "raw, triumphant, late-night")\n- [ ] Write a 2-sentence artist story: where you're from, what you stand for\n- [ ] Audit your profiles: same photo style, same bio core, same link everywhere\n- [ ] Pick 2 content pillars (e.g. studio process + city life) and plan 6 posts\n- [ ] Update your bio on every platform to match your story in your own words\n- [ ] Ask 3 honest friends: "what 3 words describe my music?" Compare with yours\n\nThe checklist is recommended practice. Pass the scenario quiz to complete the course.`,
         takeaways: [
           "3 brand words → 2-sentence story → profile audit → content pillars.",
           "Outsider feedback reveals the gap between intended and perceived brand.",
-          "Finish the checklist before the quiz — the scenarios assume you've done it.",
+          "Try the checklist to prepare for the scenario quiz.",
         ],
         quiz: [
           {
