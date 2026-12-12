@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
@@ -25,6 +25,16 @@ const display = localFont({
 });
 
 export const metadata: Metadata = ROOT_METADATA;
+
+/* Mobile Safari keeps the layout viewport at full height when the keyboard
+ * opens, which pans the chat page and floats the composer over messages.
+ * resizes-content shrinks the layout viewport with the keyboard instead, so
+ * the chat composer stays pinned above it with no overlap. */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
+};
 
 export default function RootLayout({
   children,

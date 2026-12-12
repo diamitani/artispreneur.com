@@ -210,3 +210,15 @@ test("revoke after grant stops the session and clears cookies", () => {
   assert.deepEqual(calls.clarity, [["stop"]]);
   assert.equal(calls.cookies.length, 2);
 });
+
+// ------------------------------------ mobile chat viewport regression locks
+
+test("mobile chat: keyboard resizes the layout viewport and the page cannot pan sideways", () => {
+  const layout = readFileSync("app/layout.tsx", "utf8");
+  assert.match(layout, /interactiveWidget: "resizes-content"/, "keyboard must shrink the layout viewport, not pan the page");
+  const css = readFileSync("app/globals.css", "utf8");
+  assert.match(css, /overflow-x: clip/, "body must be immune to horizontal pan (left-edge clipping on iOS)");
+  const thread = readFileSync("components/agent/ArtispreneurThread.tsx", "utf8");
+  assert.match(thread, /overflow-x-clip/, "the message viewport clips sideways content");
+  assert.match(thread, /scroll-pb-20/, "scroll padding keeps the last message clear of the composer");
+});

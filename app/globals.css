@@ -105,6 +105,11 @@ body {
   color: var(--ap-ink);
   font-family: var(--ap-font-sans);
   -webkit-font-smoothing: antialiased;
+  /* Never let any element make the page horizontally pannable: mobile Safari
+   * preserves the pan and clips the left edge of full-width chat content.
+   * clip (not hidden) avoids creating a scroll container, so sticky keeps
+   * working everywhere. */
+  overflow-x: clip;
 }
 
 html { scroll-behavior: smooth; }

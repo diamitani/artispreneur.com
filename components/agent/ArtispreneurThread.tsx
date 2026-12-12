@@ -474,7 +474,7 @@ const ArtispreneurThread: FC<{ className?: string; options?: ThreadOptions }> = 
 
     <ThreadPrimitive.If empty={false}>
       <ThreadPrimitive.Viewport
-        className={cn("relative flex-1 overflow-y-auto", options.compact ? "px-4" : "px-4 sm:px-8")}
+        className={cn("relative flex-1 overflow-y-auto overflow-x-clip scroll-pb-20", options.compact ? "px-4" : "px-4 sm:px-8")}
       >
         <div className={cn("mx-auto w-full py-6", options.compact ? "max-w-full" : "max-w-3xl")}>
           <ThreadPrimitive.Messages
