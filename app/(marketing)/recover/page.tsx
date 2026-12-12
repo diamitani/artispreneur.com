@@ -120,7 +120,7 @@ export default function RecoverPage() {
                 <label htmlFor="recover-artist" className={labelClass}>
                   Artist name
                 </label>
-                <input
+                <input data-clarity-mask="true"
                   id="recover-artist"
                   name="artist"
                   type="text"
@@ -133,7 +133,7 @@ export default function RecoverPage() {
                 <label htmlFor="recover-email" className={labelClass}>
                   Email
                 </label>
-                <input
+                <input data-clarity-mask="true"
                   id="recover-email"
                   name="email"
                   type="email"

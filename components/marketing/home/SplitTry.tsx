@@ -14,7 +14,7 @@ export function SplitTry() {
       <label className="text-sm font-semibold text-[color:var(--hv-ink)]">{label}</label>
       <span className="text-sm font-bold tabular-nums text-brand">{value}%</span>
       {onChange ? (
-        <input type="range" min={0} max={limit ?? 100} value={value} onChange={(e) => onChange(Number(e.target.value))} aria-label={label} className="col-span-2 w-full accent-[#c0272d]" />
+        <input data-clarity-mask="true" type="range" min={0} max={limit ?? 100} value={value} onChange={(e) => onChange(Number(e.target.value))} aria-label={label} className="col-span-2 w-full accent-[#c0272d]" />
       ) : (
         <div className="col-span-2 h-1.5 rounded-full bg-[color:var(--hv-line)]"><div className="h-full rounded-full bg-gold" style={{ width: `${value}%` }} /></div>
       )}

@@ -99,7 +99,7 @@ export function PitchListEntry() {
                 <label htmlFor="pitch-release-name" className={labelClass}>
                   Release name
                 </label>
-                <input
+                <input data-clarity-mask="true"
                   id="pitch-release-name"
                   type="text"
                   required
@@ -113,7 +113,7 @@ export function PitchListEntry() {
                 <label htmlFor="pitch-release-date" className={labelClass}>
                   Release date
                 </label>
-                <input
+                <input data-clarity-mask="true"
                   id="pitch-release-date"
                   type="date"
                   value={releaseDate}

@@ -100,7 +100,7 @@ export function RoyaltyAndReadinessAudit() {
                     {tracks} tracks
                   </span>
                 </div>
-                <input
+                <input data-clarity-mask="true"
                   id="audit-tracks"
                   type="range"
                   min={1}
@@ -118,7 +118,7 @@ export function RoyaltyAndReadinessAudit() {
                     {collaborators} per track
                   </span>
                 </div>
-                <input
+                <input data-clarity-mask="true"
                   id="audit-collabs"
                   type="range"
                   min={1}
@@ -359,7 +359,7 @@ export function InteractiveDeliverableLab({ skills }: { skills: PreviewSkillItem
                       <span>Composition Pool (Songwriter vs. Co-writer)</span>
                       <span className="text-success">100.00% Locked</span>
                     </div>
-                    <input
+                    <input data-clarity-mask="true"
                       type="range"
                       min={0}
                       max={100}
@@ -379,7 +379,7 @@ export function InteractiveDeliverableLab({ skills }: { skills: PreviewSkillItem
                       <span>Sound Recording Pool (Artist vs. Producer)</span>
                       <span className="text-success">100.00% Locked</span>
                     </div>
-                    <input
+                    <input data-clarity-mask="true"
                       type="range"
                       min={0}
                       max={100}

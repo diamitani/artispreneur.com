@@ -31,7 +31,7 @@ export function CourseBrowser({ courses, categories }: CourseBrowserProps) {
   return (
     <div>
       <div className="flex flex-col gap-4 sm:flex-row">
-        <input
+        <input data-clarity-mask="true"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}

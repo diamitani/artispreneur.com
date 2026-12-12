@@ -4,6 +4,7 @@ import { CONTACT_EMAIL } from "@/lib/contact";
 import { BrandLockup } from "@/components/ui/primitives";
 import { SOCIAL_FOLLOW_LINE, SOCIAL_LINKS } from "@/lib/social";
 import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
+import CookieSettingsLink from "./CookieSettingsLink";
 
 const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: string }> }> = [
   {
@@ -106,9 +107,12 @@ export function SiteFooter() {
           <p>
             © {new Date().getFullYear()} Artispreneur, Inc. {TAGLINE}
           </p>
+          <span className="flex items-center gap-4">
+            <CookieSettingsLink />
           <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-ink-soft hover:text-brand">
             {CONTACT_EMAIL}
           </a>
+          </span>
         </div>
       </div>
     </footer>

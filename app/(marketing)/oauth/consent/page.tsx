@@ -58,7 +58,7 @@ export default async function ConsentPage({ searchParams }: { searchParams: { au
         </section>
       </div>
       <form method="post" action="/api/oauth/decision" className="mt-6 flex flex-wrap gap-3">
-        <input type="hidden" name="authorization_id" value={id} />
+        <input data-clarity-mask="true" type="hidden" name="authorization_id" value={id} />
         <button name="decision" value="approve" className="rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep">Allow access</button>
         <button name="decision" value="deny" className="rounded-ap border border-line px-5 py-2.5 text-sm font-semibold text-ink hover:bg-muted">Deny</button>
       </form>

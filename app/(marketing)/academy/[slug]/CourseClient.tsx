@@ -96,7 +96,7 @@ export function CourseClient({ course, guide, ebookHref }: CourseClientProps) {
               {course.modules.map((m) => (
                 <li key={m.n} className="flex items-start gap-1">
                   <label className="flex flex-1 cursor-pointer items-start gap-3 rounded-ap px-2 py-2 transition-colors hover:bg-muted">
-                    <input
+                    <input data-clarity-mask="true"
                       type="checkbox"
                       className="mt-1 size-4 accent-[var(--ap-brand)]"
                       checked={checked.includes(m.n)}

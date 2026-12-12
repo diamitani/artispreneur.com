@@ -195,7 +195,7 @@ export function TryArtie() {
               void send(input);
             }}
           >
-            <input
+            <input data-clarity-mask="true"
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}

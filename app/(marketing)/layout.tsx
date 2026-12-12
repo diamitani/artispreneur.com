@@ -3,6 +3,8 @@ import { SiteHeader } from "@/components/marketing/SiteHeader";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { ArtieNudges } from "@/components/nudges/ArtieNudges";
 import { AgentNudges } from "@/components/agent/AgentNudges";
+import ClarityTag from "@/components/marketing/ClarityTag";
+import AnalyticsConsentBanner from "@/components/marketing/AnalyticsConsentBanner";
 
 export default function MarketingLayout({
   children,
@@ -14,6 +16,8 @@ export default function MarketingLayout({
       <SiteFooter />
       <ArtieNudges />
       <AgentNudges />
+      <ClarityTag />
+      <AnalyticsConsentBanner />
     </div></MarketingPresentation>
   );
 }

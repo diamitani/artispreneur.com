@@ -268,7 +268,7 @@ export function LiveArtieAssistantPanel() {
           }}
           className="mt-4 flex items-center gap-2 rounded-xl border border-line bg-white px-3 py-2 focus-within:border-brand"
         >
-          <input
+          <input data-clarity-mask="true"
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}

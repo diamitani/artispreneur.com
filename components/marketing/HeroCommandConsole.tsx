@@ -115,7 +115,7 @@ export function HeroCommandConsole({
             <label htmlFor="hero-artie-input" className="sr-only">
               Ask Artie AI about your music career or roster
             </label>
-            <input
+            <input data-clarity-mask="true"
               id="hero-artie-input"
               type="text"
               value={prompt}

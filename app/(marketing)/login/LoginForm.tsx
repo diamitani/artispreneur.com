@@ -234,7 +234,7 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Exclude<Mo
         >
           Email address
         </label>
-        <input
+        <input data-clarity-mask="true"
           id="login-email"
           type="email"
           required
@@ -253,7 +253,7 @@ export function LoginForm({ defaultMode = "signin" }: { defaultMode?: Exclude<Mo
             >
               Password
             </label>
-            <input
+            <input data-clarity-mask="true"
               id="login-password"
               type="password"
               required

@@ -56,7 +56,7 @@ export function RosterReviewForm() {
           <label htmlFor="roster-email" className={labelClass}>
             Work email
           </label>
-          <input
+          <input data-clarity-mask="true"
             id="roster-email"
             type="email"
             required
@@ -71,7 +71,7 @@ export function RosterReviewForm() {
           <label htmlFor="roster-company" className={labelClass}>
             Company
           </label>
-          <input
+          <input data-clarity-mask="true"
             id="roster-company"
             type="text"
             required

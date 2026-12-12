@@ -151,11 +151,11 @@ export default function WorthPage() {
             method="get"
             className="mt-8 flex max-w-md gap-2"
           >
-            <input type="hidden" name="next" value="/app/worth" />
+            <input data-clarity-mask="true" type="hidden" name="next" value="/app/worth" />
             <label htmlFor="worth-email" className="sr-only">
               Email address
             </label>
-            <input
+            <input data-clarity-mask="true"
               id="worth-email"
               name="email"
               type="email"

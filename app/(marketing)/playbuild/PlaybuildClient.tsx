@@ -27,7 +27,7 @@ export function PlaybuildClient({
   return (
     <section className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <input
+        <input data-clarity-mask="true"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}

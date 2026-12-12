@@ -53,7 +53,7 @@ export function NewsletterSignup() {
           <label htmlFor="newsletter-email" className="sr-only">
             Email address
           </label>
-          <input
+          <input data-clarity-mask="true"
             id="newsletter-email"
             type="email"
             required
