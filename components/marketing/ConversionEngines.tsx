@@ -618,12 +618,21 @@ export function StickyConversionBar() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      setVisible(window.scrollY > 720);
+    const checklist = document.getElementById("artist-readiness-heading")?.closest("section");
+    const updateVisibility = () => {
+      const bounds = checklist?.getBoundingClientRect();
+      // Leave the space the floating CTA can occupy clear while readers use
+      // the checklist. The header and in-page signup links remain available.
+      const blocksChecklist = bounds && bounds.bottom > 0 && bounds.top < window.innerHeight;
+      setVisible(window.scrollY > 720 && !blocksChecklist);
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    updateVisibility();
+    window.addEventListener("scroll", updateVisibility, { passive: true });
+    window.addEventListener("resize", updateVisibility);
+    return () => {
+      window.removeEventListener("scroll", updateVisibility);
+      window.removeEventListener("resize", updateVisibility);
+    };
   }, []);
 
   if (!visible) return null;
