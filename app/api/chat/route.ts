@@ -9,7 +9,7 @@ import { restrictedGemini, RESTRICTED_GEMINI_SYSTEM } from "@/lib/ai/byok-consen
 import { createArtistMemoryTools } from "./memory-tools";
 import { loadArtistMemory, formatArtistMemory } from "@/lib/agent/artist-memory";
 import { createResearchTools } from "./research-tools";
-import { finalAnswerStep, completedSingleDocumentSkill, pendingSingleDocumentSkill, firstContactSingleDocumentSkill } from "@/lib/agent/final-step";
+import { finalAnswerStep, stopWhenAnswered, completedSingleDocumentSkill, pendingSingleDocumentSkill, firstContactSingleDocumentSkill } from "@/lib/agent/final-step";
 import { buildUserMcpTools, userMcpToolsEnabled } from "@/lib/mcp-client/tools";
 import { createRoyaltiesPlanTool, ROYALTIES_PLAN_TOOL_NAME } from "./royalties-tool";
 import { randomUUID } from "node:crypto";
@@ -1001,7 +1001,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
         system: onOwnKey ? `${system}\nBYOK mode: you are running on the artist's own AI key. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : isFreeTier ? `${system}\nFree plan: you are running on a free model. Use only the tools you have. Never claim to send, publish, pay or perform an action you did not complete with a tool. Never invent facts. Ask for missing facts.` : dynamicSystemPrompt,
         messages: modelTurns.messages,
         tools: bioCompletion ? bioTools : onOwnKey || isFreeTier ? byokTools : tools,
-        stopWhen: stepCountIs(runLimits.maxSteps),
+        stopWhen: stopWhenAnswered(runLimits.maxSteps),
         // Keep completed tools intact when a free provider drops its stream.
         ...(isFreeTier ? { streamRetries: 2 } : {}),
         // A tool loop must leave one step for a user-visible conclusion.

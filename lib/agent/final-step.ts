@@ -63,3 +63,17 @@ export function firstContactSingleDocumentSkill(
  }
  return selected;
 }
+
+/** Stop a tool loop at its step cap, but grant ONE grace step when the run
+ * reaches the cap with no visible text in any step. prepareStep forces
+ * toolChoice:"none" from finalAnswerStep onward, so the grace step is
+ * text-only: a model that answers its forced final step with empty content
+ * gets one more chance instead of ending the run in silence. Runs that
+ * already produced text stop at the cap exactly as before. */
+export function stopWhenAnswered(maxSteps: number) {
+  return ({ steps }: { steps: readonly { text?: string }[] }): boolean => {
+    if (steps.length < maxSteps) return false;
+    if (steps.length >= maxSteps + 1) return true;
+    return steps.some((s) => (s.text ?? "").trim().length > 0);
+  };
+}
