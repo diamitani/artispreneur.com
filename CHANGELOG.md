@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-11 (evening) - Artie finishes multi-step jobs, free models repaired, campaign pages, installable app
+
+**What changed**
+- Multi-step requests now complete end to end: a request like "research curators, then save a tracking sheet" routes to the full agent loop, runs both steps and saves the file, instead of stopping after one document. Verified live with the exact two-step repro.
+- Skill routing is now decided by a classifier that reads every skill's description; the old keyword match (which shipped a Release plan for a playlist-curator request) only serves single-step messages, and never runs when the classifier is unreachable.
+- Repaired the free model chain: two of the three free model IDs were retired or erroring (all free-tier Artie runs were failing). The chain now leads with models verified answering today.
+- A run that hits its step limit with nothing written now gets one final text-only step to answer, instead of ending in silence.
+- Five campaign landing pages: /release-campaign, /all-access, /epk-builder, /directory-download and the first four Artist Shop department pages (/artist-shop/d/studio, contracts, legal-entity, finance). Every claim is labeled Live or Planned, campaign UTM tags carry through to signup, and views and CTA taps are measured.
+- The site is installable as an app (PWA): manifest, home-screen icons, an install prompt on marketing pages, and the iOS Add-to-Home-Screen path. The service worker caches only static build assets - chat, account and signed-in pages are never cached (verified against a signed-in session).
+
+**Known issues**
+- First-signup intake page crashed once in three test signups (client-side, intermittent); the two signups since tonight's fixes were clean. Watch-only.
+- Studio agents run only on paid plans, so the QA sweep could not exercise them with free accounts.
+- Tier 5 integration checks remain on hold pending a scoped QA connection decision.
+- Each push still builds twice on the primary Vercel project (duplicate same-SHA deployments) - build spend to fix.
+- The standing GitHub release token is still the classic broad-scope one; the fine-grained repo-only replacement is pending.
+
 ## 2026-12-11 - Homepage checklist stays clear, analytics get consent, mobile chat fixed
 
 **What changed**
