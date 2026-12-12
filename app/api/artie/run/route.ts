@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getRequestUser, createServiceClient } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { getUserKey } from "@/lib/ai/user-key";
-import { listenAndPlan, workDeliverRemember, isSharedFreeModel, type PathStep } from "@/lib/artie/path";
+import { listenAndPlan, workDeliverRemember, isSharedFreeModel, classifySkillFreeChain, type PathStep } from "@/lib/artie/path";
 import { ensureDefaultDesks, recordUserTurn, recordAssistantTurn } from "@/lib/desks/server";
 
 export const dynamic = "force-dynamic";
@@ -74,9 +74,22 @@ export async function POST(req: NextRequest) {
 
   let planned;
   try {
-    planned = await listenAndPlan(sb, user.id, message, typeof skill === "string" ? skill : undefined);
+    planned = await listenAndPlan(
+      sb, user.id, message, typeof skill === "string" ? skill : undefined,
+      (msg, skills) => classifySkillFreeChain(msg, skills, credential),
+    );
   } catch {
     return NextResponse.json({ error: "artie_storage_unavailable" }, { status: 503 });
+  }
+  // Multi-step or tool-requiring requests (research, web search, several
+  // deliverables) exceed the single-shot path: fall through so the adapter
+  // sends them to the full /api/chat agent loop, which runs to completion.
+  if (planned.multi) {
+    return NextResponse.json({
+      error: "multi_step_routed_to_chat",
+      reason: "That request has more than one step or needs tools; the full agent loop handles it.",
+      steps: [...planned.steps, ...steps],
+    }, { status: 404 });
   }
   if (!planned.skill) {
     return NextResponse.json({

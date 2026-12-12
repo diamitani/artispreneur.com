@@ -41,6 +41,74 @@ export interface ArtieSkillRow {
   enabled: boolean;
 }
 
+/** Model-first skill routing result: the slug the model picked, and whether
+ * the message needs more than the single-shot document path (multiple
+ * deliverables, or tools like web research that the tool-free path cannot run). */
+export interface SkillClassification {
+  slug: string | null;
+  multi: boolean;
+}
+
+/** Parse the classifier's reply strictly: first JSON object only, slug must be
+ * in the registry, anything unparseable returns null so the keyword fallback runs. */
+export function parseSkillClassification(raw: string, validSlugs: Set<string>): SkillClassification | null {
+  const m = /\{[\s\S]*?\}/.exec(raw);
+  if (!m) return null;
+  try {
+    const j = JSON.parse(m[0]) as { skill?: unknown; multi?: unknown };
+    const slug = typeof j.skill === "string" && validSlugs.has(j.skill) ? j.skill : null;
+    return { slug, multi: j.multi === true };
+  } catch {
+    return null;
+  }
+}
+
+export const CLASSIFIER_PROMPT = `You route one artist message to at most one skill.
+The single-skill runner can only draft ONE internal document from memory: no web search, no tools, no multi-step work.
+Reply with ONLY compact JSON: {"skill": "<slug or null>", "multi": <true|false>}.
+skill: the slug that best matches, or null if no skill fits.
+multi: true when the message asks for more than one distinct deliverable, or needs research/web search/tools, or says to do several steps.`;
+
+/** Runs the classifier over the free model chain only - never the paid
+ * gateway - so routing stays no-spend. Returns null on any failure and the
+ * caller falls back to keyword matching. */
+export async function classifySkillFreeChain(
+  message: string,
+  skills: { slug: string; name: string; description: string | null }[],
+  credential?: UserKey | null,
+): Promise<SkillClassification | null> {
+  const list = skills.map((s) => `- ${s.slug}: ${s.name}. ${s.description ?? ""}`.slice(0, 220)).join("\n");
+  const prompt = `${CLASSIFIER_PROMPT}\n\nSkills:\n${list}\n\nMessage:\n${message.slice(0, MAX_GOAL)}`;
+  const attempt = async (model: Parameters<typeof generateText>[0]["model"]): Promise<string> => {
+    const result = await generateText({ model, maxOutputTokens: 150, prompt, abortSignal: AbortSignal.timeout(12000) });
+    return result.text;
+  };
+  try {
+    if (credential) {
+      try { return parseSkillClassification(await attempt(userModel(credential)), new Set(skills.map((s) => s.slug))); } catch { /* fall to free chain */ }
+    }
+    if (process.env.ARTIE_HOUSE_MODEL_ENABLED === "true" && process.env.ARTIE_HOUSE_MODEL_URL) {
+      try {
+        const houseBase = process.env.ARTIE_HOUSE_MODEL_URL.replace(/\/+$/, "") + "/v1";
+        const house = createOpenAI({ apiKey: process.env.ARTIE_HOUSE_MODEL_TOKEN ?? "house", baseURL: houseBase });
+        return parseSkillClassification(await attempt(house.chat(process.env.ARTIE_HOUSE_MODEL?.trim() || "qwen3:8b")), new Set(skills.map((s) => s.slug)));
+      } catch { /* fall to free chain */ }
+    }
+    if (!process.env.OPENROUTER_API_KEY) return null;
+    const openrouter = createOpenAI({ apiKey: process.env.OPENROUTER_API_KEY, baseURL: "https://openrouter.ai/api/v1" });
+    const preferred = process.env.ARTISPRENEUR_OPENROUTER_MODEL;
+    const chain = preferred ? [preferred, ...FREE_MODELS.filter((m) => m !== preferred)] : FREE_MODELS;
+    for (const free of chain) {
+      try {
+        return parseSkillClassification(await attempt(openrouter.chat(free)), new Set(skills.map((s) => s.slug)));
+      } catch { /* next free model */ }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export interface PathStep {
   step: "listen" | "plan" | "check" | "work" | "approve" | "deliver" | "remember";
   detail: string;
@@ -105,7 +173,8 @@ export async function listenAndPlan(
   userId: string,
   message: string,
   explicitSkill?: string,
-): Promise<{ memory: Record<string, unknown>[]; skill: ArtieSkillRow | null; team: ArtieTeamMember | null; plan: string; steps: PathStep[] }> {
+  classify?: (msg: string, skills: ArtieSkillRow[]) => Promise<SkillClassification | null>,
+): Promise<{ memory: Record<string, unknown>[]; skill: ArtieSkillRow | null; team: ArtieTeamMember | null; plan: string; steps: PathStep[]; multi: boolean }> {
   const steps: PathStep[] = [];
 
   const { data: memRows } = await sb
@@ -120,20 +189,34 @@ export async function listenAndPlan(
   const { data: skillRows } = await sb.from("agent_skills").select("id, slug, name, description, spec").eq("enabled", true);
   const skills = (skillRows ?? []) as ArtieSkillRow[];
   let skill: ArtieSkillRow | null = null;
+  let multi = false;
   if (explicitSkill) {
     skill = skills.find((s) => s.slug === explicitSkill) ?? null;
   } else {
-    const text = message.toLowerCase();
-    skill = skills.find((s) => (s.spec?.keywords ?? []).some((k) => text.includes(k))) ?? null;
+    // Model-first routing: the classifier sees every skill's name and
+    // description, so near-misses no longer hijack the run ("playlist
+    // curators" routed to Release plan on a keyword substring). It also flags
+    // messages the tool-free single-shot path cannot serve (research, web
+    // search, several steps) - those fall through to the agent loop instead
+    // of stopping after one document. Any failure falls back to keywords.
+    const classified = classify ? await classify(message, skills).catch(() => null) : null;
+    if (classified) {
+      multi = classified.multi;
+      if (classified.slug) skill = skills.find((s) => s.slug === classified.slug!) ?? null;
+    }
+    if (!skill && !multi) {
+      const text = message.toLowerCase();
+      skill = skills.find((s) => (s.spec?.keywords ?? []).some((k) => text.includes(k.toLowerCase()))) ?? null;
+    }
   }
   if (!skill) {
-    return { memory, skill: null, team: null, plan: "", steps };
+    return { memory, skill: null, team: null, plan: "", steps, multi: false };
   }
   const team = teamForSkill(skill.slug);
   const plan = `I'll use the "${skill.name}" skill: ${skill.description ?? "produce a document for your workspace"}. ` +
     `${team.name} on your AI agent team runs it: one draft pass with your memory attached, saved as a file. Nothing leaves your account.`;
   steps.push({ step: "plan", detail: plan });
-  return { memory, skill, team, plan, steps };
+  return { memory, skill, team, plan, steps, multi };
 }
 
 /**
