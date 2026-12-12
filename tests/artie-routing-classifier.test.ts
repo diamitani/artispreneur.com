@@ -70,3 +70,17 @@ test("route falls multi-step requests through to the agent loop, and the classif
   assert.doesNotMatch(classifier, /paidModel|AI_GATEWAY/, "classifier is free-chain only: no spend");
   assert.match(classifier, /AbortSignal\.timeout/, "classifier must not hang the reply path");
 });
+
+test("classifier down + multi-step message: never the keyword misroute, goes to the loop", async () => {
+  const boom = async (): Promise<SkillClassification | null> => { throw new Error("pool down"); };
+  const planned = await listenAndPlan(stubSb(), "u1", MSG, undefined, boom);
+  assert.equal(planned.skill, null, "no keyword hijack on multi-step messages");
+  assert.equal(planned.multi, true);
+});
+
+test("classifier down + simple single-skill message: keyword routing still serves it", async () => {
+  const boom = async (): Promise<SkillClassification | null> => { throw new Error("pool down"); };
+  const planned = await listenAndPlan(stubSb(), "u1", "make me a release plan for my track", undefined, boom);
+  assert.equal(planned.skill?.slug, "release-music-with-dsp");
+  assert.equal(planned.multi, false);
+});

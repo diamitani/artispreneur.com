@@ -63,6 +63,17 @@ export function parseSkillClassification(raw: string, validSlugs: Set<string>): 
   }
 }
 
+/** No-model heuristic for "this needs the agent loop": several requested
+ * steps, or work the tool-free path cannot do (research, web search). Only
+ * consulted when the classifier is unreachable - then a multi-step-looking
+ * message must NOT fall back to keyword routing, which misroutes it. */
+export function looksMultiStep(message: string): boolean {
+  const t = message.toLowerCase();
+  if (/\b(?:and then|then |, then|after that|without stopping|do both|both steps|step 2|second step)/i.test(t)) return true;
+  if (/\b(?:research|search the web|web search|look up|google|browse)\b/i.test(t)) return true;
+  return false;
+}
+
 export const CLASSIFIER_PROMPT = `You route one artist message to at most one skill.
 The single-skill runner can only draft ONE internal document from memory: no web search, no tools, no multi-step work.
 Reply with ONLY compact JSON: {"skill": "<slug or null>", "multi": <true|false>}.
@@ -203,6 +214,11 @@ export async function listenAndPlan(
     if (classified) {
       multi = classified.multi;
       if (classified.slug) skill = skills.find((s) => s.slug === classified.slug!) ?? null;
+    } else if (looksMultiStep(message)) {
+      // Classifier unreachable: never let a multi-step or tool-needing
+      // message fall into keyword routing - that is the misroute that shipped
+      // a Release plan for a playlist-curator request. Send it to the loop.
+      multi = true;
     }
     if (!skill && !multi) {
       const text = message.toLowerCase();
@@ -210,7 +226,9 @@ export async function listenAndPlan(
     }
   }
   if (!skill) {
-    return { memory, skill: null, team: null, plan: "", steps, multi: false };
+    // multi must survive: a multi-step request with no skill match still goes
+    // to the agent loop, never to a keyword-shot document.
+    return { memory, skill: null, team: null, plan: "", steps, multi };
   }
   const team = teamForSkill(skill.slug);
   const plan = `I'll use the "${skill.name}" skill: ${skill.description ?? "produce a document for your workspace"}. ` +
