@@ -222,3 +222,10 @@ test("mobile chat: keyboard resizes the layout viewport and the page cannot pan 
   assert.match(thread, /overflow-x-clip/, "the message viewport clips sideways content");
   assert.match(thread, /scroll-pb-20/, "scroll padding keeps the last message clear of the composer");
 });
+
+test("an unresolved route fails closed (hydration race on /login leaked the tag before)", () => {
+  assert.equal(clarityAllowed(null, "granted"), false, "null pathname: no Clarity, even with consent");
+  const { calls, win, doc } = fakeDom();
+  assert.equal(applyClarityState(win, doc, null, "granted"), "stopped");
+  assert.equal(calls.appended.length, 0, "no injection while the route is unknown");
+});

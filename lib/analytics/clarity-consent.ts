@@ -61,9 +61,11 @@ export function isClarityAllowedPath(pathname: string): boolean {
   return !CLARITY_DENIED_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
 }
 
-/** The single decision every Clarity effect must go through. */
-export function clarityAllowed(pathname: string, consent: AnalyticsConsent): boolean {
-  return consent === "granted" && isClarityAllowedPath(pathname);
+/** The single decision every Clarity effect must go through.
+ * A null pathname (Next.js has not resolved the route during hydration)
+ * fails closed: unknown route means no Clarity. */
+export function clarityAllowed(pathname: string | null, consent: AnalyticsConsent): boolean {
+  return consent === "granted" && pathname !== null && isClarityAllowedPath(pathname);
 }
 
 // ------------------------------------------------------ runtime (injectable)
@@ -114,7 +116,7 @@ export function stopClarity(win: ClarityWin, doc: ClarityDoc): void {
 export function applyClarityState(
   win: ClarityWin,
   doc: ClarityDoc,
-  pathname: string,
+  pathname: string | null,
   consent: AnalyticsConsent,
 ): "started" | "resumed" | "stopped" | "idle" {
   if (clarityAllowed(pathname, consent)) {

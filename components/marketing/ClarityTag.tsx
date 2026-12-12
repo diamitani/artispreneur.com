@@ -18,7 +18,7 @@ import {
 } from "@/lib/analytics/clarity-consent";
 
 export default function ClarityTag() {
-  const pathname = usePathname() ?? "/";
+  const pathname = usePathname();
 
   useEffect(() => {
     const apply = (consent: AnalyticsConsent) =>
