@@ -26,7 +26,7 @@ export default function ReleaseCampaignPage({
         { text: "Proposed price: $29 one time per release. Not on sale yet; pricing is finalized before checkout opens.", status: "planned" },
         { text: "The Release plan playbook runs free today inside a free workspace.", status: "live" },
       ]}
-      primaryCta={{ label: "Join the waitlist", href: "/signup?c=release_campaign" }}
+      primaryCta={{ label: "Join the waitlist", href: "/signup?utm_campaign=release_campaign&utm_medium=landing" }}
       secondaryCta={{ label: "Run the free release plan", href: "/signup" }}
       footnote="Waitlist interest only: this campaign is planned, not yet purchasable. Joining creates a free account; nothing is charged."
       searchParams={searchParams}
