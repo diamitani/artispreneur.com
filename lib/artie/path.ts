@@ -80,7 +80,9 @@ export async function classifySkillFreeChain(
   const list = skills.map((s) => `- ${s.slug}: ${s.name}. ${s.description ?? ""}`.slice(0, 220)).join("\n");
   const prompt = `${CLASSIFIER_PROMPT}\n\nSkills:\n${list}\n\nMessage:\n${message.slice(0, MAX_GOAL)}`;
   const attempt = async (model: Parameters<typeof generateText>[0]["model"]): Promise<string> => {
-    const result = await generateText({ model, maxOutputTokens: 150, prompt, abortSignal: AbortSignal.timeout(12000) });
+    // Hard cap: this route has a 60s function limit and the draft call still
+    // has to run after routing, so the classifier gets ONE shot, 8 seconds.
+    const result = await generateText({ model, maxOutputTokens: 150, prompt, abortSignal: AbortSignal.timeout(8000) });
     return result.text;
   };
   try {
@@ -96,14 +98,12 @@ export async function classifySkillFreeChain(
     }
     if (!process.env.OPENROUTER_API_KEY) return null;
     const openrouter = createOpenAI({ apiKey: process.env.OPENROUTER_API_KEY, baseURL: "https://openrouter.ai/api/v1" });
-    const preferred = process.env.ARTISPRENEUR_OPENROUTER_MODEL;
-    const chain = preferred ? [preferred, ...FREE_MODELS.filter((m) => m !== preferred)] : FREE_MODELS;
-    for (const free of chain) {
-      try {
-        return parseSkillClassification(await attempt(openrouter.chat(free)), new Set(skills.map((s) => s.slug)));
-      } catch { /* next free model */ }
+    const first = process.env.ARTISPRENEUR_OPENROUTER_MODEL ?? FREE_MODELS[0];
+    try {
+      return parseSkillClassification(await attempt(openrouter.chat(first)), new Set(skills.map((s) => s.slug)));
+    } catch {
+      return null; // slow or capped free pool: keyword fallback, never stall the reply
     }
-    return null;
   } catch {
     return null;
   }
