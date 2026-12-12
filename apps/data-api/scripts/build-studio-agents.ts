@@ -106,7 +106,12 @@ function oneLine(text: string, max = 240): string {
 // ---------------------------------------------------------- shared skills
 
 function sharedSkill(name: string): StudioSkill | null {
-  const file = join(SKILLS_DIR, name, "SKILL.md");
+  // A skill whose live SKILL.md is gated to isolated/preview runtimes keeps
+  // its last production-verified text in SKILL.production.md. Studio (the
+  // production agent runtime) compiles the pinned variant; the live source
+  // stays free to iterate until its release is verified.
+  const pinned = join(SKILLS_DIR, name, "SKILL.production.md");
+  const file = existsSync(pinned) ? pinned : join(SKILLS_DIR, name, "SKILL.md");
   if (!existsSync(file)) return null;
   return skillFromFile(name, read(file));
 }
