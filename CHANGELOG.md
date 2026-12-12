@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-11 - Homepage checklist stays clear, analytics get consent, mobile chat fixed
+
+**What changed**
+- The sticky signup bar no longer covers the artist readiness checklist: it hides while the checklist is on screen and returns after. Verified live at phone, tablet and desktop widths.
+- Analytics consent: the public site now asks before loading Microsoft Clarity. Accept turns it on, Decline keeps it off, and Cookie settings in the footer changes the choice later. Login, signup, billing, intake and all signed-in pages never send analytics requests. Verified live, including decline and revoke.
+- Mobile chat on phones: the keyboard no longer floats the composer over messages (the layout viewport now resizes with the keyboard), and the page can no longer pan sideways, which had clipped the left edge of Artie's replies. iPhone keyboard behavior gets its final confirmation on a real device.
+- The data service's automated check is green again. Studio agent prompts are byte-for-byte what they were - the fix pins the production variant of two skills whose newer text is still gated to preview.
+- Morning release: the artist readiness checklist is live on the homepage (four checkboxes, tap to check off; checks currently reset on reload) and the EPK PDF export route is deployed.
+
+**Known issues**
+- Artie stalling mid-run until nudged (reported from Pat's phone): not yet reproduced in three QA runs. Top of the agent-runtime sweep.
+- Fresh signed-in production EPK PDF export still outstanding; the export was verified locally on a synthetic kit.
+- The full-app verification sweep (every page, skill, tool call and workflow as a real user) is in progress.
+- Each push currently builds twice on the primary Vercel project (duplicate same-SHA deployments) - flagged as build spend to fix.
+- The standing GitHub release token is a classic broad-scope token; a repo-only fine-grained replacement is being set up.
+
+
 ## 2026-12-07 - EIN chat copy stays accurate
 
 **What changed**
