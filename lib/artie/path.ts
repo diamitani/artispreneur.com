@@ -244,7 +244,17 @@ export async function listenAndPlan(
  *   3. OpenRouter's free router plus a small list of free fallbacks
  *      (free models flake and rate-limit, so each gets one slot in turn).
  */
-export const FREE_MODELS = ["openrouter/free", "meta-llama/llama-3.3-70b-instruct:free", "google/gemma-4-31b-it:free"];
+// Verified live Dec 11 2026 (OpenRouter models API + probe completions):
+// llama-3.3-70b was retired from the free tier; openrouter/free returns empty
+// content and gemma-4-31b errors. The first three answer real content today;
+// the last two stay only as tail fallbacks.
+export const FREE_MODELS = [
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "recursive/flint-v1.1:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "openrouter/free",
+  "google/gemma-4-31b-it:free",
+];
 
 /** True when a run burned the shared account-level OpenRouter free pool
  * (capped for the whole account, unlike BYOK). Used for the trial allowance. */
