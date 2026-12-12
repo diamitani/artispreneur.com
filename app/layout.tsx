@@ -24,7 +24,10 @@ const display = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = ROOT_METADATA;
+export const metadata: Metadata = {
+  ...ROOT_METADATA,
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Artispreneur" },
+};
 
 /* Mobile Safari keeps the layout viewport at full height when the keyboard
  * opens, which pans the chat page and floats the composer over messages.
@@ -34,6 +37,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   interactiveWidget: "resizes-content",
+  themeColor: "#c0272d",
 };
 
 export default function RootLayout({

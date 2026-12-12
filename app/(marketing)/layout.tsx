@@ -5,6 +5,7 @@ import { ArtieNudges } from "@/components/nudges/ArtieNudges";
 import { AgentNudges } from "@/components/agent/AgentNudges";
 import ClarityTag from "@/components/marketing/ClarityTag";
 import AnalyticsConsentBanner from "@/components/marketing/AnalyticsConsentBanner";
+import PwaInstall from "@/components/pwa/PwaInstall";
 
 export default function MarketingLayout({
   children,
@@ -18,6 +19,7 @@ export default function MarketingLayout({
       <AgentNudges />
       <ClarityTag />
       <AnalyticsConsentBanner />
+      <PwaInstall />
     </div></MarketingPresentation>
   );
 }
