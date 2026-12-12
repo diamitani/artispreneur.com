@@ -36,6 +36,8 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "playbuild", "press", "pricing", "privacy", "prompts", "quiz", "recover", "resources", "royalty-check", "royalty-calculator",
   "services", "signup", "sites", "split-sheets", "stagecraft", "start", "support", "terms", "tools",
   "venues", "worth", "journey",
+  // Campaign landing pages (Dec 2026)
+  "release-campaign", "all-access", "epk-builder", "directory-download",
 ]);
 
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-_]*$/;
