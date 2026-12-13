@@ -37,6 +37,8 @@ declare global {
       HOUSE_MODEL_BASE_URL?: string;
       /** House pool model name, e.g. "gpt-oss:120b-cloud". */
       HOUSE_MODEL?: string;
+  /** "off" turns the house model's long thinking off (gateway reasoning.enabled=false). */
+  HOUSE_MODEL_REASONING?: string;
       /** Secret: bearer token the house endpoint's proxy checks. */
       HOUSE_MODEL_API_KEY?: string;
       /** Cloudflare AI Gateway token (MODEL_PROVIDER=cloudflare). */

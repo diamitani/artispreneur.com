@@ -5,7 +5,7 @@
  * MODEL_PROVIDER=ollama → your own OpenAI-compatible endpoint (MODEL_BASE_URL + MODEL_API_KEY),
  * anything else → Cloudflare AI Gateway's OpenAI-compatible /compat endpoint.
  */
-import { VERCEL_AI_GATEWAY_URL, houseEndpoint, modelConfigured, modelProvider, type ModelEnv } from "../core/model";
+import { VERCEL_AI_GATEWAY_URL, houseEndpoint, houseExtraBody, modelConfigured, modelProvider, type ModelEnv } from "../core/model";
 import type { ModelConfig } from "./model";
 
 export function jobModelConfig(env: ModelEnv, fetchImpl?: typeof fetch): ModelConfig | null {
@@ -30,5 +30,6 @@ export function jobModelConfig(env: ModelEnv, fetchImpl?: typeof fetch): ModelCo
 /** The "house" pool (see houseEndpoint), for jobs whose run asks for pool "house". */
 export function houseJobModelConfig(env: ModelEnv, fetchImpl?: typeof fetch): ModelConfig | null {
   const ep = houseEndpoint(env);
-  return ep ? { ...ep, fetchImpl } : null;
+  const extraBody = houseExtraBody(env);
+  return ep ? { ...ep, fetchImpl, ...(extraBody ? { extraBody } : {}) } : null;
 }

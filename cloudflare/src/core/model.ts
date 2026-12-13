@@ -22,6 +22,8 @@ function createOpenAICompatClient(opts: {
   headers: (req: ModelRequest) => Record<string, string>;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  /** Extra request fields, e.g. the gateway's { reasoning: { enabled: false } }. */
+  extraBody?: Record<string, unknown>;
 }): ModelClient {
   const doFetch = opts.fetchImpl ?? fetch;
   return async (req: ModelRequest): Promise<ModelResult> => {
@@ -33,6 +35,7 @@ function createOpenAICompatClient(opts: {
         signal: controller.signal,
         headers: { "content-type": "application/json", ...opts.headers(req) },
         body: JSON.stringify({
+          ...(opts.extraBody ?? {}),
           model: req.model,
           max_tokens: 4096,
           messages: [
@@ -88,6 +91,7 @@ export interface VercelGatewayConfig {
   baseUrl?: string;
   timeoutMs?: number;
   fetchImpl?: typeof fetch;
+  extraBody?: Record<string, unknown>;
 }
 
 /**
@@ -102,6 +106,7 @@ export function createVercelGatewayClient(cfg: VercelGatewayConfig): ModelClient
     timeoutMs: cfg.timeoutMs,
     fetchImpl: cfg.fetchImpl,
     headers: () => ({ authorization: `Bearer ${cfg.apiKey}` }),
+    ...(cfg.extraBody ? { extraBody: cfg.extraBody } : {}),
   });
 }
 
@@ -116,6 +121,8 @@ export interface ModelEnv {
   HOUSE_MODEL_BASE_URL?: string;
   HOUSE_MODEL_API_KEY?: string;
   HOUSE_MODEL?: string;
+  /** "off": ask the gateway to turn the house model's long thinking off, so runs finish in time. */
+  HOUSE_MODEL_REASONING?: string;
   AI_GATEWAY_API_KEY?: string;
   CF_ACCOUNT_ID?: string;
   AI_GATEWAY_ID?: string;
@@ -176,13 +183,19 @@ export function houseEndpoint(env: ModelEnv): { baseUrl: string; apiKey: string 
   return null; // the Cloudflare AI Gateway provider has no house pool
 }
 
+/** Extra request fields for the house pool: reasoning off when HOUSE_MODEL_REASONING is "off". */
+export function houseExtraBody(env: ModelEnv): Record<string, unknown> | undefined {
+  return env.HOUSE_MODEL_REASONING?.trim().toLowerCase() === "off" ? { reasoning: { enabled: false } } : undefined;
+}
+
 export function houseConfigured(env: ModelEnv): boolean {
   return houseEndpoint(env) !== null;
 }
 
 export function houseModelClient(env: ModelEnv, opts: { fetchImpl?: typeof fetch; timeoutMs?: number } = {}): ModelClient {
   const ep = houseEndpoint(env);
-  return createVercelGatewayClient({ apiKey: ep?.apiKey ?? "", baseUrl: ep?.baseUrl, ...opts });
+  const extraBody = houseExtraBody(env);
+  return createVercelGatewayClient({ apiKey: ep?.apiKey ?? "", baseUrl: ep?.baseUrl, ...(extraBody ? { extraBody } : {}), ...opts });
 }
 
 /** Own endpoints (ollama) serve only DEFAULT_MODEL, so per-agent and per-job model choices are pinned to it. */

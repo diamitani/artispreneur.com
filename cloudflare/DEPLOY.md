@@ -112,11 +112,11 @@ Artie (`/api/artie/run`) can draft on this Worker instead of in the app. One Ver
 | `paid` | All Access, Pro and Label artists without their own key, on the main model (the gateway). They skip the free-run trial. |
 | `all` | paid as above, plus free artists on the **house pool** (below) |
 
-Artie's two skills map to `artist-bio/create-an-artist-bio` and `distribution-manager/release-plan`. Artists using their own key never leave the app. Any Worker failure falls back to the in-app draft, except a free artist past the shared-pool trial, who gets `house_model_unavailable` instead of the shared free pool.
+Artie's two skills map to `artist-bio/create-an-artist-bio` and `distribution-manager/release-plan`. Artists using their own key never leave the app. Any Worker failure falls back to the in-app draft (OpenRouter free models as backup).
 
 ### House pool: the cheaper model for free artists
 
-A run with `"pool": "house"` (Artie for free artists, or a background job whose `run.pool` is `house`) runs on `HOUSE_MODEL`. By default that is `anthropic/claude-haiku-5.5` (set in `wrangler.jsonc`) on the same Vercel AI Gateway and key as everything else; no extra secret. Haiku is not in the AI Gateway free tier, so the team needs purchased AI Gateway credits. Without `HOUSE_MODEL` the Worker answers `503 house_unconfigured` and the app falls back.
+A run with `"pool": "house"` (Artie for free artists, or a background job whose `run.pool` is `house`) runs on `HOUSE_MODEL`. By default that is `nvidia/nemotron-3.5-lightning-free` (set in `wrangler.jsonc`, $0 on the Vercel AI Gateway free tier) on the same gateway and key as everything else; no extra secret, no credits. `HOUSE_MODEL_REASONING=off` asks the gateway to turn its long thinking off so runs finish in time. Free-tier requests are rate limited; a 429 falls back to the app's OpenRouter free models. AI Gateway BYOK (for example your own NVIDIA key) needs purchased gateway credits, so it isn't used here. Without `HOUSE_MODEL` the Worker answers `503 house_unconfigured` and the app falls back.
 
 To point the house pool at your own endpoint instead (for example Ollama on a VM), set all three:
 

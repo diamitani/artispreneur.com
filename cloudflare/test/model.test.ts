@@ -113,3 +113,13 @@ test("house pool without its own URL: the main gateway and key, with HOUSE_MODEL
   assert.equal(seen!.url, "https://ai-gateway.vercel.sh/v1/chat/completions");
   assert.equal((seen!.init.headers as Record<string, string>).authorization, "Bearer gk");
 });
+
+test("house pool can turn the model's long thinking off", async () => {
+  const env = { MODEL_PROVIDER: "vercel", AI_GATEWAY_API_KEY: "gk", HOUSE_MODEL: "nvidia/nemotron-3.5-lightning-free", HOUSE_MODEL_REASONING: "off" };
+  let body: Record<string, unknown> = {};
+  const f = (async (_url: string, init: RequestInit) => { body = JSON.parse(String(init.body)); return new Response(JSON.stringify({ choices: [{ message: { content: "x" } }] })); }) as unknown as typeof fetch;
+  await houseModelClient(env, { fetchImpl: f })(req);
+  assert.deepEqual(body.reasoning, { enabled: false });
+  await houseModelClient({ ...env, HOUSE_MODEL_REASONING: undefined }, { fetchImpl: f })(req);
+  assert.equal("reasoning" in body, false);
+});

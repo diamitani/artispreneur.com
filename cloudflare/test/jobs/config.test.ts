@@ -49,3 +49,8 @@ test("jobs: house pool on the main gateway when it has no URL of its own", () =>
   assert.equal(cfg.baseUrl, "https://ai-gateway.vercel.sh/v1");
   assert.equal(cfg.apiKey, "gk");
 });
+
+test("jobs: house pool carries reasoning off when asked", () => {
+  const cfg = houseJobModelConfig({ MODEL_PROVIDER: "vercel", AI_GATEWAY_API_KEY: "gk", HOUSE_MODEL: "m", HOUSE_MODEL_REASONING: "off" })!;
+  assert.deepEqual(cfg.extraBody, { reasoning: { enabled: false } });
+});

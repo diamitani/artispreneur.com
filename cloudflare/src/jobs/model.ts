@@ -34,6 +34,8 @@ export interface ModelConfig {
   /** Extra headers, e.g. cf-aig-authorization for an authenticated Cloudflare AI Gateway. */
   headers?: Record<string, string>;
   fetchImpl?: typeof fetch;
+  /** Extra request fields, e.g. { reasoning: { enabled: false } } for the house pool. */
+  extraBody?: Record<string, unknown>;
 }
 
 /** Thrown for HTTP failures. `retryable` is false for 4xx other than 408/409/429. */
@@ -54,6 +56,7 @@ export async function callChatCompletions(
 ): Promise<ModelReply> {
   const f = cfg.fetchImpl ?? fetch;
   const body: Record<string, unknown> = {
+    ...(cfg.extraBody ?? {}),
     model: req.model,
     messages: req.messages,
     max_tokens: req.maxOutputTokens,
