@@ -11,6 +11,7 @@ import { DAILY_ITEMS, DAILY_TOPICS, getDailyByTopic } from "@/lib/daily/news";
 import { ALL_DIRECTORY_HUBS, hubPath } from "@/lib/seo/directory-hubs";
 import { SITE_URL } from "@/lib/seo/site";
 import { PRESS_ARTICLES } from "@/lib/press/articles";
+import { LATEST_BRIEF } from "@/lib/press/brief";
 
 export interface SitemapEntry {
   url: string;
@@ -92,6 +93,12 @@ export function pressSitemapEntries(): SitemapEntry[] {
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
+    {
+      url: `${SITE_URL}${LATEST_BRIEF.path}`,
+      lastModified: new Date(`${LATEST_BRIEF.date}T12:00:00Z`),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    },
   ];
 }
 

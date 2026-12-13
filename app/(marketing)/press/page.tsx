@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { NewsletterBlock } from "@/components/content/NewsletterBlock";
 import { Breadcrumbs, EntitySchema } from "@/components/content/blocks";
 import {
   PRESS_BOILERPLATE,
@@ -8,13 +9,14 @@ import {
   formatPressDate,
   pressArticlesByDate,
 } from "@/lib/press/articles";
+import { LATEST_BRIEF, briefReleaseHref } from "@/lib/press/brief";
 import { MCP_DEMO_VIDEO_URL } from "@/lib/integrations";
 import { absoluteUrl, pageMetadata } from "@/lib/seo/site";
 
 export const metadata = pageMetadata({
   title: "Press | Artispreneur News, Announcements and Press Kit",
   description:
-    "Artispreneur announcements and product updates for independent artists, plus our press kit: company boilerplate, logo, demo video and press contact.",
+    "Press releases and The Artispreneur Brief from the premier business platform for musicians, plus the press kit: boilerplate, logo, and press contact.",
   path: "/press",
 });
 
@@ -40,7 +42,11 @@ export default function PressIndex() {
       <Breadcrumbs items={[{ name: "Press", path: "/press" }]} />
       <h1 className="font-display text-4xl font-bold leading-tight text-ink sm:text-5xl">Press</h1>
       <p className="mt-4 max-w-2xl text-lg text-ink-soft">
-        Announcements and product updates from Artispreneur, written for the independent artists who use it.
+        Announcements from Artispreneur, the premier business platform for musicians. Read the releases, or subscribe to The Artispreneur Brief for press updates by email.
+      </p>
+      <p className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold">
+        <a href="#newsletter" className="text-brand hover:underline">The Artispreneur Brief</a>
+        <a href="#press-kit" className="text-brand hover:underline">Press kit</a>
       </p>
 
       <section aria-labelledby="press-articles" className="mt-10">
@@ -64,6 +70,38 @@ export default function PressIndex() {
           ))}
         </ul>
       </section>
+
+      <section id="newsletter" aria-labelledby="brief-heading" className="ap-card mt-14 scroll-mt-20 p-6 sm:p-8">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">The Artispreneur Brief</p>
+        <h2 id="brief-heading" className="mt-2 font-display text-3xl font-bold text-ink">Newsletter and press updates</h2>
+        <p className="mt-3 max-w-2xl leading-relaxed text-ink-soft">
+          The Brief is how musicians and journalists follow Artispreneur, the premier business platform for musicians. Each issue carries a company announcement. The latest one is the December 12, 2026 press release.
+        </p>
+        <article className="mt-6 rounded-ap border border-line bg-elevated p-5 sm:p-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">
+            Latest issue · <time dateTime={LATEST_BRIEF.date}>{formatPressDate(LATEST_BRIEF.date)}</time>
+          </p>
+          <h3 className="mt-2 font-display text-2xl font-bold text-ink">
+            <Link href={LATEST_BRIEF.path} className="hover:text-brand">
+              {LATEST_BRIEF.title}
+            </Link>
+          </h3>
+          <p className="mt-2 leading-relaxed text-ink-soft">{LATEST_BRIEF.description}</p>
+          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+            <Link href={LATEST_BRIEF.path} className="font-semibold text-brand hover:underline">
+              Read this issue
+            </Link>
+            <Link href={briefReleaseHref()} className="font-semibold text-brand hover:underline">
+              Read the press release
+            </Link>
+          </div>
+        </article>
+      </section>
+
+      <NewsletterBlock
+        heading="Subscribe to The Artispreneur Brief"
+        body="Press releases and product updates from Artispreneur, the premier business platform for musicians. One email when a new issue ships. Unsubscribe any time."
+      />
 
       <section id="press-kit" aria-labelledby="press-kit-heading" className="ap-card mt-14 scroll-mt-20 p-6 sm:p-8">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brand">For journalists and partners</p>

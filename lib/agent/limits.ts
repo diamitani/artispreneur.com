@@ -29,6 +29,18 @@ export const CHAT_MAX_DURATION_SECONDS = 300;
  */
 export const CHAT_STREAM_BUDGET_MS = 280_000;
 
+/**
+ * Free-pool turns run on Vercel Hobby, which kills the function at 60s even
+ * when maxDuration asks for 300. One candidate must fail inside this window
+ * so the next :free model can start, and the watchdog below can still persist
+ * a partial reply or refund the message. The SDK default is two retries
+ * (three attempts of the same model); free turns set maxRetries to 0 so a
+ * provider error fails over instead of repeating "Failed after 3 attempts".
+ */
+export const FREE_CHAT_TIMEOUT = { totalMs: 18_000, stepMs: 15_000, chunkMs: 8_000 } as const;
+export const FREE_CHAT_STREAM_BUDGET_MS = 45_000;
+export const FREE_CHAT_MAX_RETRIES = 0;
+
 function intEnv(name: string, fallback: number, min: number, max: number): number {
   const raw = process.env[name]?.trim();
   const n = raw ? Number.parseInt(raw, 10) : NaN;

@@ -168,7 +168,7 @@ test("chat route: background path is env-gated, falls back inline, and default b
   assert.match(route, /running inline/, "an enqueue failure falls through to the inline run");
   assert.match(route, /paidGateway: !onOwnKey && !isFreeTier && !freeRoute/);
   assert.match(route, /return backgroundJobStream\(/);
-  assert.match(route, /stopWhen: stepCountIs\(runLimits\.maxSteps\)/, "the inline loop is unchanged");
+  assert.match(route, /stopWhen: stopWhenAnswered\(runLimits\.maxSteps\)/, "the inline loop is unchanged");
   const bridge = readFileSync("app/api/agent-jobs/tools/route.ts", "utf8");
   assert.match(bridge, /readSignedJobRequest/);
   assert.match(bridge, /isBackgroundTool\(b\.toolName\)/);

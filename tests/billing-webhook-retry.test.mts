@@ -132,3 +132,18 @@ test("subscription.deleted write failure is retried too", async () => {
   assert.equal((await POST(req())).status, 500);
   assert.equal(state.events.has("evt_cancel"), false);
 });
+
+test("card setup, connect charges, and creator subscriptions are not product checkouts", async () => {
+  const cases = [
+    { id: "evt_setup", type: "checkout.session.completed", data: { object: { id: "cs_setup", mode: "setup", metadata: { purpose: "artispreneur_saved_card", supabase_user_id: "11111111-1111-1111-1111-111111111111" } } } },
+    { id: "evt_direct", type: "checkout.session.completed", account: "acct_123", data: { object: { id: "cs_direct", mode: "payment", metadata: { kind: "connect_direct_charge", stripe_account_id: "acct_123" } } } },
+    { id: "evt_creator", type: "checkout.session.completed", data: { object: { id: "cs_creator", mode: "subscription", metadata: { kind: "connect_platform_subscription", user_id: "11111111-1111-1111-1111-111111111111" } } } },
+  ];
+  for (const event of cases) {
+    nextEvent = event;
+    const res = await POST(req());
+    assert.equal(res.status, 200, event.id);
+  }
+  assert.equal(state.profileUpdates.length, 0);
+  assert.equal(state.purchases.length, 0);
+});

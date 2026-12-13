@@ -17,7 +17,7 @@ test("chat maxDuration matches vercel.json and the shared constant", () => {
   assert.equal(vercel.functions["app/api/chat/route.ts"].maxDuration, CHAT_MAX_DURATION_SECONDS);
   const route = readFileSync("app/api/chat/route.ts", "utf8");
   assert.match(route, new RegExp(`export const maxDuration = ${CHAT_MAX_DURATION_SECONDS};`));
-  assert.match(route, /stopWhen: stepCountIs\(runLimits\.maxSteps\)/);
+  assert.match(route, /stopWhen: stopWhenAnswered\(runLimits\.maxSteps\)/);
   assert.doesNotMatch(route, /stepCountIs\(10\)/);
 });
 
