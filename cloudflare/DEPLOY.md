@@ -1,7 +1,37 @@
 # Deploying the agents Worker
 
-Deployed 2026-11-30 with Patrick's approval: Worker `artispreneur-agents` at https://artispreneur-agents.patrick-diamitani.workers.dev (58 agents, Vercel AI Gateway). Redeploys still wait for Patrick's word (AGENTS.md).
+Deployed 2026-11-30 with Patrick's approval: Worker `artispreneur-agents` at https://artispreneur-agents.patrick-diamitani.workers.dev (58 agents, Vercel AI Gateway).
 CI only bundles (`deploy:dry-run`) and smoke-tests locally; it never deploys.
+
+## Redeploys: Workers Builds (Git-connected, connected 2026-12-13)
+
+Patrick connected this existing Worker to GitHub in the Cloudflare dashboard
+(Workers & Pages -> `artispreneur-agents` -> Settings -> Builds -> Connect), so
+redeploys no longer need a Cloudflare API token copied into GitHub, CI, or chat:
+Cloudflare generates and holds the build token itself. Runtime secrets already
+set on the Worker (`AI_GATEWAY_API_KEY`, `AGENTS_TICKET_SECRET`, optional
+`AGENTS_SHARED_SECRET` / `CF_AIG_TOKEN`) are not build variables and stay in place.
+
+Build settings:
+
+- Repository: `diamitani/artispreneur.com`, production branch `main`
+- Root directory: `/cloudflare`
+- Build command: `npm ci --prefix .. && npm ci && npm run verify`
+  (the root install is required because the Worker imports shared code from
+  `../../../lib/*`; `verify` is the pre-deploy gate because Workers Builds
+  does not wait for GitHub CI)
+- Deploy command: `npx wrangler deploy`
+- Preview builds: off until Durable Object / Workflow preview bindings are
+  configured deliberately
+- Build watch paths (include): `cloudflare/*`, `lib/rostr/verification.ts`,
+  `lib/rostr/pal.ts`, `lib/agent/job-*.ts`, `lib/agent/long-run.ts`,
+  `lib/desks/souls.generated.ts`, `lib/epk/variants.ts`, `package.json`,
+  `package-lock.json` (mirrors `.github/workflows/cloudflare-agents.yml`, so
+  unrelated site pushes do not redeploy the Worker)
+
+A push to `main` touching a watch path builds and deploys. After a deploy,
+check `GET /healthz` shows `"jobs_configured": true`. `apps/data-api` is
+deliberately not connected this way; it is not production-approved yet.
 
 ## One-time Cloudflare setup (dashboard, about 10 minutes)
 
