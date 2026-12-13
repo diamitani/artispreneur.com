@@ -71,7 +71,7 @@ Put the same `AGENTS_TICKET_SECRET` in the Next app's environment (Vercel) so it
 
 ## Deploy
 
-From GitHub (no laptop needed): add the repository secret `CLOUDFLARE_API_TOKEN`, then push to the `deploy/agents-worker` branch or run **Deploy Cloudflare agents Worker** from the Actions tab. It verifies, deploys and checks `/healthz`. By hand:
+Backup route if Workers Builds is ever disconnected: add the repository secret `CLOUDFLARE_API_TOKEN`, then run **Deploy Cloudflare agents Worker** from the Actions tab. It verifies, deploys and checks `/healthz`. By hand:
 
 ```bash
 npm run verify && npm run smoke
