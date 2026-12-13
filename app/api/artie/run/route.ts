@@ -6,6 +6,7 @@ import { listenAndPlan, workDeliverRemember, isSharedFreeModel, classifySkillFre
 import { ensureDefaultDesks, recordUserTurn, recordAssistantTurn } from "@/lib/desks/server";
 import { getTier } from "@/lib/entitlements";
 import { artieWorkerMode, artieWorkerRoute, cfAgentsWorkerConfig } from "@/lib/agents/cf-agents-worker";
+import { cacheSession, contextReceipt, loadArtistContext } from "@/lib/agent/context-engine";
 
 export const dynamic = "force-dynamic";
 // One no-tool model call plus file render, inside the 60-second function cap.
@@ -115,6 +116,12 @@ export async function POST(req: NextRequest) {
     }, { status: 404 });
   }
 
+  // Artist context engine (ARTIE_CONTEXT_ENGINE=on): this artist's approved
+  // notes, last sessions and past sessions that match this message. Null when
+  // off or unavailable; the run goes on without it.
+  const context = await loadArtistContext(sb, user.id, message);
+  if (context) planned.steps.push({ step: "listen", detail: contextReceipt(context) });
+
   try {
     const route = artieWorkerRoute({ mode: workerMode, tier, ownKey: !!credential, skillSlug: planned.skill.slug, cfg: workerCfg });
     if (freeOnHouse && pastFreeTrial && !route) {
@@ -123,7 +130,7 @@ export async function POST(req: NextRequest) {
     }
     // Any Worker failure falls back to the in-app draft (OpenRouter free models as backup).
     const worker = route && workerCfg ? { cfg: workerCfg, ...route } : null;
-    const result = await workDeliverRemember(sb, user.id, message, planned.memory, planned.skill, planned.team!, [...planned.steps, ...steps], credential, worker);
+    const result = await workDeliverRemember(sb, user.id, message, planned.memory, planned.skill, planned.team!, [...planned.steps, ...steps], credential, worker, context);
     // Save the turn into the artist's chat history (main desk) so the run
     // shows in the sidebar like any other chat. History is a convenience:
     // a hiccup here never fails the run.
@@ -134,7 +141,12 @@ export async function POST(req: NextRequest) {
         const convId = await recordUserTurn(sb, user.id, desk.id as string, null, message);
         const reply = [result.plan, result.document?.download_url ? `Your file is ready: ${result.document.download_url}` : ""]
           .filter(Boolean).join("\n\n");
-        await recordAssistantTurn(sb, user.id, convId, reply);
+        await recordAssistantTurn(sb, user.id, convId, reply, {
+          source: "artie_run",
+          summary: `Artie ran ${planned.skill.name} with ${planned.team!.name}${result.document ? ` and saved ${result.document.file_name}` : ""}`,
+          tags: [planned.skill.slug, planned.team!.desk, "artie"],
+          whatWorked: [`${planned.skill.name} delivered${result.document ? `: ${result.document.file_name}` : ""} (${result.model})`],
+        });
       }
     } catch (historyErr) {
       console.warn(JSON.stringify({ event: "artie_history_save_failed", reason: String(historyErr).slice(0, 120) }));
@@ -146,6 +158,13 @@ export async function POST(req: NextRequest) {
     // truncated, authed callers only. Remove once the path is proven.
     const debug = err instanceof Error ? `${err.name}: ${err.message}`.slice(0, 300) : String(err).slice(0, 300);
     console.warn(JSON.stringify({ event: "artie_path_failed", debug }));
+    if (context) {
+      await cacheSession(sb, {
+        userId: user.id, workspaceId: context.workspaceId, source: "artie_run",
+        summary: `Artie could not finish ${planned.skill.name}`, artistSaid: message,
+        result: "failed", whatFailed: [message_], tags: [planned.skill.slug, "artie", message_],
+      });
+    }
     return NextResponse.json({ error: message_, debug, steps: [...planned.steps, ...steps] }, { status: 503 });
   }
 }

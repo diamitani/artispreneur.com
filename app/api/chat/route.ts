@@ -8,6 +8,7 @@ import { loadReviewedWebsiteContext } from "@/lib/onboarding/website-context";
 import { restrictedGemini, RESTRICTED_GEMINI_SYSTEM } from "@/lib/ai/byok-consent";
 import { createArtistMemoryTools } from "./memory-tools";
 import { loadArtistMemory, formatArtistMemory } from "@/lib/agent/artist-memory";
+import { formatArtistContext, loadArtistContext } from "@/lib/agent/context-engine";
 import { createResearchTools } from "./research-tools";
 import { finalAnswerStep, stopWhenAnswered, completedSingleDocumentSkill, pendingSingleDocumentSkill, firstContactSingleDocumentSkill } from "@/lib/agent/final-step";
 import { buildUserMcpTools, userMcpToolsEnabled } from "@/lib/mcp-client/tools";
@@ -576,6 +577,9 @@ export async function POST(req: NextRequest) {
     try { system += await loadReviewedWebsiteContext(desk?.sb ?? createServiceClient(), user.id); } catch { /* sources are optional context, never a reason to stop chat */ }
     try { system += formatArtistMemory(await loadArtistMemory(desk?.sb ?? createServiceClient(), user.id)); }
     catch { system += "\nSaved artist memory is unavailable. Never pretend to recall notes."; }
+    // Artist context engine (ARTIE_CONTEXT_ENGINE=on): last sessions and past
+    // sessions matching this message, for this artist workspace only.
+    system += formatArtistContext(await loadArtistContext(desk?.sb ?? createServiceClient(), user.id, lastUserText));
   }
   system += "\nArtist memory: only save facts/preferences when the artist asks you to remember them. Use save_artist_memory, show the exact note, and wait for their later yes. Never save secrets, permissions, source-file instructions, or private facts about others. read_artist_memory lists notes; review/delete at /app/settings/memory.";
 
