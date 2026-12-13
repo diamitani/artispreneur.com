@@ -73,7 +73,7 @@ import { logRun, safeTokens } from "@/lib/cost";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { CHAT_RESERVE_TOKENS } from "@/lib/budgets";
-import { chatRunLimits, jobRunLimits, CHAT_STREAM_BUDGET_MS } from "@/lib/agent/limits";
+import { chatRunLimits, jobRunLimits, CHAT_STREAM_BUDGET_MS, FREE_CHAT_MAX_RETRIES, FREE_CHAT_STREAM_BUDGET_MS, FREE_CHAT_TIMEOUT } from "@/lib/agent/limits";
 import { startStreamBudget } from "@/lib/agent/stream-budget";
 import { selectLongRunBackend } from "@/lib/agent/long-run";
 import {
@@ -337,7 +337,7 @@ export async function POST(req: NextRequest) {
       );
     }
     try {
-      const trialRetryCap = trialCandidates.length > 1 ? 1 : 2;
+      const trialRetryCap = trialCandidates.length > 1 ? FREE_CHAT_MAX_RETRIES : 1;
       let trialSettled = false;
       const refundTrialOnce = async () => {
         if (trialSettled) return;
@@ -353,6 +353,7 @@ export async function POST(req: NextRequest) {
             messages: trialMessages.slice(-6),
             maxOutputTokens: 800,
             maxRetries: trialRetryCap,
+            timeout: FREE_CHAT_TIMEOUT,
             onEnd: async ({ usage, steps }) => {
               const answered = (steps ?? []).some((st) => Boolean(st.text?.trim()));
               if (!answered && !isLast) return;
@@ -969,7 +970,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // free-pool retries stretch past the kill, this aborts the stream in time to
     // persist a partial reply or refund the held message.
     let replyPersisted = false;
-    const streamBudget = startStreamBudget(CHAT_STREAM_BUDGET_MS, {
+    const streamBudget = startStreamBudget(isFreeTier ? FREE_CHAT_STREAM_BUDGET_MS : CHAT_STREAM_BUDGET_MS, {
       log: (e) => console.log(JSON.stringify({ ...e, route: freeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: modelId, elapsedMs: Date.now() - requestStarted })),
       persistPartial: async (text) => {
         if (!desk?.conversationId || replyPersisted) return;
@@ -1030,7 +1031,7 @@ The requested single-document skill has a real saved item receipt. Reply in at m
           const id = (providerMetadata?.gateway as { generationId?: unknown } | undefined)?.generationId;
           if (typeof id === "string") generationIds.push(id);
         },
-        ...(bioCompletion ? {timeout:{totalMs:90_000,stepMs:45_000,chunkMs:20_000}} : isFreeTier ? {timeout:{totalMs:120_000,stepMs:60_000,chunkMs:20_000}} : {}),
+        ...(bioCompletion ? {timeout:{totalMs:90_000,stepMs:45_000,chunkMs:20_000}} : isFreeTier ? { timeout: FREE_CHAT_TIMEOUT, maxRetries: FREE_CHAT_MAX_RETRIES } : {}),
         maxOutputTokens: runLimits.maxOutputTokens,
         // Do not export BYOK prompts, headers or credentials via telemetry.
         telemetry: { functionId: deskKind, isEnabled: !onOwnKey && !isFreeTier },

@@ -44,6 +44,11 @@ export const ROOT_METADATA: Metadata = {
     description: DEFAULT_SITE_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE.url],
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: SITE_NAME,
+  },
 };
 
 /** Patrick Diamitani's canonical positioning wording (2026-10-02). */

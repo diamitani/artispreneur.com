@@ -402,9 +402,13 @@ export async function createDirectChargeCheckoutSession(
       mode: "payment",
       line_items: [lineItem],
       customer_email: customerEmail,
+      // Not an Artispreneur product purchase. The billing webhook grants
+      // tiers only from user_id + product_slug; this kind tells it to skip.
+      metadata: { kind: "connect_direct_charge", stripe_account_id: accountId },
       payment_intent_data: {
         // Platform application fee collected on this transaction
         application_fee_amount: applicationFeeAmountCents > 0 ? applicationFeeAmountCents : undefined,
+        metadata: { kind: "connect_direct_charge", stripe_account_id: accountId },
       },
       success_url: successUrl,
       cancel_url: cancelUrl,
@@ -423,6 +427,8 @@ export async function createDirectChargeCheckoutSession(
 
 export interface CreatorSubscriptionCheckoutParams {
   accountId: string; // The connected account ID (e.g. acct_123)
+  /** Authenticated owner. Required so the webhook can tell this apart from a product checkout. */
+  userId: string;
   priceId?: string;
   successUrl: string;
   cancelUrl: string;
@@ -443,7 +449,11 @@ export async function createCreatorSubscriptionCheckoutSession(
   const stripeClient = getStripeClient(true);
   if (!stripeClient) throw new Error("Stripe client could not be initialized");
 
-  const { accountId, priceId = STRIPE_SUBSCRIPTION_PRICE_ID, successUrl, cancelUrl } = params;
+  const { accountId, userId, priceId = STRIPE_SUBSCRIPTION_PRICE_ID, successUrl, cancelUrl } = params;
+  // Platform charge to the connected account, not an All-Access/Pro/Label
+  // product. user_id is the owner; kind keeps the billing webhook from
+  // treating a missing product_slug as a broken product checkout.
+  const metadata = { kind: "connect_platform_subscription", user_id: userId };
 
   // Create hosted subscription checkout session at the platform level
   // using customer_account to charge the connected account
@@ -457,6 +467,8 @@ export async function createCreatorSubscriptionCheckoutSession(
         quantity: 1,
       },
     ],
+    metadata,
+    subscription_data: { metadata },
     success_url: successUrl,
     cancel_url: cancelUrl,
   });

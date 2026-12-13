@@ -117,11 +117,22 @@ export async function resolveFreePoolCandidates(
 async function probeFreePoolRoute(complexity: Complexity): Promise<FreePoolRoute | null> {
   const orKey = openRouterKey();
   if (!orKey) return null;
+  // Two probes, not the whole allowlist. A cold walk of five 8s failures
+  // used up the Hobby 60s kill before the chat stream started.
+  const deadline = Date.now() + 16_000;
   for (const modelId of openRouterFreeCandidatesFor(complexity)) {
+    const left = deadline - Date.now();
+    if (left < 1_000) break;
     if (!isFreeModel(modelId)) continue;
     const route = openRouterRoute(orKey, modelId);
     try {
-      await generateText({ model: route.model, prompt: "Reply with: ok", maxOutputTokens: 4, maxRetries: 0, abortSignal: AbortSignal.timeout(8000) });
+      await generateText({
+        model: route.model,
+        prompt: "Reply with: ok",
+        maxOutputTokens: 4,
+        maxRetries: 0,
+        abortSignal: AbortSignal.timeout(Math.min(8_000, left)),
+      });
       return route;
     } catch { /* Next allowlisted free model; no hidden paid fallback. */ }
   }
