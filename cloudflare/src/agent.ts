@@ -5,7 +5,7 @@
  */
 import { Agent } from "agents";
 import type { Env } from "./env";
-import { modelClientFromEnv } from "./core/model";
+import { houseModelClient, modelClientFromEnv, pinsDefaultModel } from "./core/model";
 import { analyticsSink, consoleSink, createEmitter } from "./core/observability";
 import { approveRun, executeRun, readRun, type RunContext } from "./core/run";
 import { STATE_NAMESPACES, createTableSql } from "./core/state-schema";
@@ -64,16 +64,20 @@ export class ArtispreneurAgent extends Agent<Env> {
     };
   }
 
-  private deps(slug: string) {
+  private deps(slug: string, pool?: "house") {
     const agent = getAgent(slug);
     if (!agent) throw new Error(`unknown agent ${slug}`);
-    const model = agent.model ?? this.env.DEFAULT_MODEL;
+    const house = pool === "house";
+    // The house endpoint and own (ollama) endpoints serve only their one model.
+    const defaultModel = house ? (this.env.HOUSE_MODEL ?? "").trim() : this.env.DEFAULT_MODEL;
+    const pinModel = house || pinsDefaultModel(this.env);
+    const model = pinModel ? defaultModel : (agent.model ?? defaultModel);
     return {
       agent,
       store: this.store(),
-      model: modelClientFromEnv(this.env),
+      model: house ? houseModelClient(this.env) : modelClientFromEnv(this.env),
       emit: createEmitter(agent.id, [consoleSink, analyticsSink(this.env.AGENT_EVENTS, { population: agent.population, model })]),
-      env: { defaultModel: this.env.DEFAULT_MODEL },
+      env: { defaultModel, pinModel },
       now: () => Date.now(),
       uuid: () => crypto.randomUUID(),
     };
@@ -82,7 +86,7 @@ export class ArtispreneurAgent extends Agent<Env> {
   /** RPC entry points. Called only by src/index.ts after the ticket is verified. */
   async handleRun(slug: string, ctx: RunContext, body: RunRequest): Promise<EngineResult> {
     this.prune(Date.now());
-    return executeRun(this.deps(slug), body, ctx);
+    return executeRun(this.deps(slug, body.pool === "house" ? "house" : undefined), body, ctx);
   }
   async handleApprove(slug: string, runId: string, ctx: RunContext): Promise<EngineResult> {
     return approveRun(this.deps(slug), runId, ctx);

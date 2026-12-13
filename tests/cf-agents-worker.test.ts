@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   ROSTR_SKILL_TO_WORKER_AGENT, TICKET_HEADER, WorkerAgentError, approveWorkerRun, cfAgentsWorkerConfig,
   mintTicket, readWorkerRun, runWorkerAgent, workerAgentForSkill,
+  ARTIE_SKILL_TO_WORKER, artieWorkerMode, artieWorkerRoute,
 } from "../lib/agents/cf-agents-worker";
 import { AGENTS } from "../cloudflare/src/registry.generated";
 
@@ -97,4 +98,41 @@ test("errors carry only the Worker's safe code, never the body", async () => {
   await assert.rejects(runWorkerAgent(cfg, input, fail(500, "<html>boom</html>")), (e: unknown) => e instanceof WorkerAgentError && e.code === "http_error");
   await assert.rejects(runWorkerAgent(cfg, input, fail(201, JSON.stringify({ ok: true }))), (e: unknown) => e instanceof WorkerAgentError && e.code === "bad_response");
   await assert.rejects(runWorkerAgent(cfg, input, async () => { throw new TypeError("fetch failed"); }), (e: unknown) => e instanceof WorkerAgentError && e.status === 0 && e.code === "unreachable");
+});
+
+test("pool \"house\" goes in the run body only when asked", async () => {
+  const cfg = cfAgentsWorkerConfig(ON)!;
+  const bodies: string[] = [];
+  const f = async (_url: string, init: RequestInit) => {
+    bodies.push(String(init.body));
+    return new Response(JSON.stringify({ run_id: "r", agent: "artist-bio", skill: "create-an-artist-bio", status: "draft_pending_review", draft: "x", receipt: {} }), { status: 201 });
+  };
+  await runWorkerAgent(cfg, { agent: "artist-bio", skill: "create-an-artist-bio", artistId: "u1", facts: "f", pool: "house" }, f);
+  await runWorkerAgent(cfg, { agent: "artist-bio", skill: "create-an-artist-bio", artistId: "u1", facts: "f" }, f);
+  assert.equal(JSON.parse(bodies[0]).pool, "house");
+  assert.equal("pool" in JSON.parse(bodies[1]), false);
+});
+
+test("Artie routing: paid to the main model, free to the house pool only on \"all\", BYOK never", () => {
+  const cfg = cfAgentsWorkerConfig(ON)!;
+  assert.equal(artieWorkerMode({}), "off");
+  assert.equal(artieWorkerMode({ ARTIE_VIA_AGENTS_WORKER: "Paid" }), "paid");
+  assert.equal(artieWorkerMode({ ARTIE_VIA_AGENTS_WORKER: "yes" }), "off");
+  const base = { cfg, skillSlug: "artist-bio", ownKey: false };
+  assert.equal(artieWorkerRoute({ ...base, mode: "off", tier: "pro" }), null);
+  assert.deepEqual(artieWorkerRoute({ ...base, mode: "paid", tier: "pro" }), { agent: "artist-bio", skill: "create-an-artist-bio" });
+  assert.equal(artieWorkerRoute({ ...base, mode: "paid", tier: "free" }), null);
+  assert.deepEqual(artieWorkerRoute({ ...base, mode: "all", tier: "free" }), { agent: "artist-bio", skill: "create-an-artist-bio", pool: "house" });
+  assert.deepEqual(artieWorkerRoute({ ...base, mode: "all", tier: undefined }), { agent: "artist-bio", skill: "create-an-artist-bio", pool: "house" }, "unknown tier is free");
+  assert.equal(artieWorkerRoute({ ...base, mode: "all", tier: "label", ownKey: true }), null, "BYOK stays in the app");
+  assert.equal(artieWorkerRoute({ ...base, mode: "all", tier: "pro", cfg: null }), null);
+  assert.equal(artieWorkerRoute({ ...base, mode: "all", tier: "pro", skillSlug: "unknown-skill" }), null);
+});
+
+test("every Artie skill maps to a real Worker agent and skill", () => {
+  for (const [slug, t] of Object.entries(ARTIE_SKILL_TO_WORKER)) {
+    const agent = AGENTS.find((a) => a.id === t.agent);
+    assert.ok(agent, `${slug}: agent ${t.agent} exists`);
+    assert.equal(agent!.skills.find((s) => s.id === t.skill)?.maturity, "playbook", `${slug}: ${t.agent}/${t.skill} is a runnable playbook`);
+  }
 });

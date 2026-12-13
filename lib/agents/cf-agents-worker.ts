@@ -152,12 +152,51 @@ async function call(cfg: CfAgentsWorkerConfig, f: FetchLike, method: "GET" | "PO
   };
 }
 
-/** POST /v1/agents/<agent>/runs. Call only after the app's entitlement check passed. */
-export async function runWorkerAgent(cfg: CfAgentsWorkerConfig, input: { agent: string; skill: string; artistId: string; facts: string; goal?: string }, f: FetchLike = fetch): Promise<WorkerRun> {
+/**
+ * POST /v1/agents/<agent>/runs. Call only after the app's entitlement check passed.
+ * pool "house" runs on the Worker's own model endpoint (HOUSE_MODEL_* on the
+ * Worker, e.g. Ollama on the Oracle VM) instead of the paid gateway. The app
+ * decides the pool; the Worker refuses "house" when it isn't configured.
+ */
+export async function runWorkerAgent(cfg: CfAgentsWorkerConfig, input: { agent: string; skill: string; artistId: string; facts: string; goal?: string; pool?: "house" }, f: FetchLike = fetch): Promise<WorkerRun> {
   const ticket = await mintTicket(cfg.secret, { agent: input.agent, artistId: input.artistId, scope: "run", subject: input.skill });
   return call(cfg, f, "POST", `/v1/agents/${encodeURIComponent(input.agent)}/runs`, ticket, {
-    skill: input.skill, facts: input.facts, ...(input.goal ? { goal: input.goal } : {}),
+    skill: input.skill, facts: input.facts, ...(input.goal ? { goal: input.goal } : {}), ...(input.pool === "house" ? { pool: "house" } : {}),
   });
+}
+
+/**
+ * Artie skill slug (agent_skills) → the Worker agent and skill that run it.
+ * Artie only offers these two today; both are "playbook" on the Worker.
+ */
+export const ARTIE_SKILL_TO_WORKER: Readonly<Record<string, { agent: string; skill: string }>> = {
+  "artist-bio": { agent: "artist-bio", skill: "create-an-artist-bio" },
+  "release-plan": { agent: "distribution-manager", skill: "release-plan" },
+};
+
+/**
+ * ARTIE_VIA_AGENTS_WORKER decides who Artie sends to the Worker:
+ *   unset/off  nobody (Artie drafts in the app, as before)
+ *   "paid"     paid tiers, on the Worker's main model (the gateway)
+ *   "all"      paid tiers as above, plus free tier on the Worker's house pool
+ */
+export type ArtieWorkerMode = "off" | "paid" | "all";
+export function artieWorkerMode(env: Record<string, string | undefined> = process.env): ArtieWorkerMode {
+  const v = env.ARTIE_VIA_AGENTS_WORKER?.trim().toLowerCase();
+  return v === "paid" || v === "all" ? v : "off";
+}
+
+/**
+ * Where one Artie run goes. null means "draft in the app". The artist's own
+ * key (BYOK) never leaves the app; an unknown tier is treated as free.
+ */
+export function artieWorkerRoute(input: { mode: ArtieWorkerMode; tier: string | null | undefined; ownKey: boolean; skillSlug: string; cfg: CfAgentsWorkerConfig | null }): { agent: string; skill: string; pool?: "house" } | null {
+  if (input.ownKey || input.mode === "off" || !input.cfg) return null;
+  const target = ARTIE_SKILL_TO_WORKER[input.skillSlug];
+  if (!target) return null;
+  const paid = input.tier === "all_access" || input.tier === "pro" || input.tier === "label";
+  if (paid) return { ...target };
+  return input.mode === "all" ? { ...target, pool: "house" } : null;
 }
 
 /** GET /v1/agents/<agent>/runs/<runId> (the artist's own run only: the ticket names the artist). */
