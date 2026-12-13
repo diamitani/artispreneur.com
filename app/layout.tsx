@@ -5,7 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import TrackBeacon from "@/components/TrackBeacon";
 import AttributionCapture from "@/components/attribution/AttributionCapture";
 import { PostHogProvider } from "@/lib/analytics/posthog-provider";
-import { DEFAULT_OG_IMAGE, ROOT_METADATA, SITE_NAME, SITE_URL } from "@/lib/seo/site";
+import { ROOT_METADATA } from "@/lib/seo/site";
 import "./globals.css";
 
 /* Ledgerly-style design system: Geist for UI/body, Playfair Display kept as the Artispreneur brand display face (wordmark, headlines). */
@@ -24,10 +24,7 @@ const display = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  ...ROOT_METADATA,
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "Artispreneur" },
-};
+export const metadata: Metadata = ROOT_METADATA;
 
 /* Mobile Safari keeps the layout viewport at full height when the keyboard
  * opens, which pans the chat page and floats the composer over messages.

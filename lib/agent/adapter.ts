@@ -6,6 +6,7 @@ import type {
 import { EMPTY_REPLY_NOTICE } from "./empty-reply";
 import { formatReset } from "./usage";
 import { attachmentIdsOf } from "./attachment-adapter";
+import { artieCheckpointFrom } from "@/lib/artie/budget";
 
 interface ApiMessage {
   role: "user" | "assistant" | "system";
@@ -111,35 +112,49 @@ async function* runChat(
   const hasAttachments = payload.some((m) => (m.attachments?.length ?? 0) > 0);
   if (lastUser && !hasAttachments) {
     try {
-      const ares = await fetch("/api/artie/run", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: lastUser.content }),
-        signal: abortSignal,
-      });
-      if (ares.status === 201) {
-        const r = await ares.json().catch(() => ({}));
-        const lines: string[] = [];
-        if (typeof r?.plan === "string" && r.plan) lines.push(r.plan);
-        if (r?.document?.download_url) {
-          lines.push(`**Your file is ready:** [${r.document.file_name ?? "Download"}](${r.document.download_url})`);
+      // One continuation: a 202 checkpoint names the skill and the models
+      // already tried, so the second request spends its budget on the rest
+      // instead of starting the chain over. A second 202 falls through to chat.
+      let artieBody: Record<string, unknown> = { message: lastUser.content };
+      for (let hop = 0; hop < 2; hop++) {
+        const ares = await fetch("/api/artie/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(artieBody),
+          signal: abortSignal,
+        });
+        if (ares.status === 201) {
+          const r = await ares.json().catch(() => ({}));
+          const lines: string[] = [];
+          if (typeof r?.plan === "string" && r.plan) lines.push(r.plan);
+          if (r?.document?.download_url) {
+            lines.push(`**Your file is ready:** [${r.document.file_name ?? "Download"}](${r.document.download_url})`);
+          }
+          if (lines.length === 0) lines.push("Done. Check your Library for the result.");
+          yield { content: [{ type: "text", text: lines.join("\n\n") } satisfies TextMessagePart] };
+          return;
         }
-        if (lines.length === 0) lines.push("Done. Check your Library for the result.");
-        yield { content: [{ type: "text", text: lines.join("\n\n") } satisfies TextMessagePart] };
-        return;
-      }
-      if (ares.status === 402) {
-        const d = await ares.json().catch(() => ({}));
-        const reason = typeof d?.reason === "string" && d.reason
-          ? d.reason
-          : "Your free runs on the shared pool are used. Add your own free AI key and Artie runs on your key with no trial cap.";
-        yield {
-          content: [{
-            type: "text",
-            text: `**${reason}**\n\n- [Add your free key](/app/settings/keys#add-key)`,
-          } satisfies TextMessagePart],
-        };
-        return;
+        if (ares.status === 402) {
+          const d = await ares.json().catch(() => ({}));
+          const reason = typeof d?.reason === "string" && d.reason
+            ? d.reason
+            : "Your free runs on the shared pool are used. Add your own free AI key and Artie runs on your key with no trial cap.";
+          yield {
+            content: [{
+              type: "text",
+              text: `**${reason}**\n\n- [Add your free key](/app/settings/keys#add-key)`,
+            } satisfies TextMessagePart],
+          };
+          return;
+        }
+        if (ares.status === 202 && hop === 0) {
+          const next = artieCheckpointFrom(202, await ares.json().catch(() => null));
+          if (next) {
+            artieBody = { message: lastUser.content, skill: next.skill, skipModels: next.skipModels, skipProviders: next.skipProviders };
+            continue;
+          }
+        }
+        break;
       }
       // 404 (no matching skill = a general question) and anything else fall
       // through to the full chat runtime.
