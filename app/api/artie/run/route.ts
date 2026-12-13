@@ -121,7 +121,8 @@ export async function POST(req: NextRequest) {
       // This skill has no Worker agent and the shared-pool trial is used.
       return NextResponse.json({ error: "free_trial_exhausted", add_key: "/app/settings/keys#add-key", steps: [...planned.steps, ...steps] }, { status: 402 });
     }
-    const worker = route && workerCfg ? { cfg: workerCfg, ...route, noFallback: route.pool === "house" && pastFreeTrial } : null;
+    // Any Worker failure falls back to the in-app draft (OpenRouter free models as backup).
+    const worker = route && workerCfg ? { cfg: workerCfg, ...route } : null;
     const result = await workDeliverRemember(sb, user.id, message, planned.memory, planned.skill, planned.team!, [...planned.steps, ...steps], credential, worker);
     // Save the turn into the artist's chat history (main desk) so the run
     // shows in the sidebar like any other chat. History is a convenience:
