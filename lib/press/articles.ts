@@ -13,12 +13,26 @@ import {
   PUBLIC_MCP_URL,
   PUBLIC_MCP_VERSION,
 } from "@/lib/integrations";
+import {
+  PRESS_ACADEMY_AND_DIRECTORY,
+  PRESS_INTEGRATIONS,
+  PRESS_LEAD,
+  PRESS_PLAYBOOKS,
+  PRESS_PRICING,
+  PRESS_QUOTE,
+  PRESS_QUOTE_ATTRIBUTION,
+  PRESS_RELEASE_DATE,
+  PRESS_RELEASE_LINKS,
+  PRESS_RELEASE_SLUG,
+  PRESS_WORKSPACE,
+} from "@/lib/press/facts";
 
 export type PressBlock =
   | { type: "p"; text: string }
   | { type: "h2"; text: string }
   | { type: "ul"; items: string[] }
-  | { type: "code"; text: string };
+  | { type: "code"; text: string }
+  | { type: "quote"; text: string; attribution: string };
 
 export interface PressArticle {
   slug: string;
@@ -38,9 +52,33 @@ export const PRESS_CONTACT_EMAIL = "pat@artispreneur.com";
 export const PRESS_LOGO_PATH = "/artispreneur_logo_primary.png";
 
 export const PRESS_BOILERPLATE =
-  "Artispreneur is the business workspace for independent artists, producers and songwriters: contracts, press kits, industry contacts, short business lessons, and AI assistants that write first drafts the artist reviews and approves. Artispreneur, Inc. is an Iowa corporation founded by Patrick Diamitani.";
+  "Artispreneur is the premier business platform for musicians, independent artists, producers, and songwriters: contracts, press kits, industry contacts, short business lessons, and AI assistants that write first drafts the artist reviews and approves. Artispreneur is the Agent of Record for independent artists, labels, and managers: one place where the business of music is organized, executed, and owned. Artispreneur, Inc. is an Iowa corporation founded by Patrick Diamitani.";
 
 export const PRESS_ARTICLES: PressArticle[] = [
+  {
+    slug: PRESS_RELEASE_SLUG,
+    title: "Artispreneur is the premier business platform for musicians",
+    description:
+      "Artispreneur is the premier business platform for musicians. One workspace for catalog, contracts, press kits, and Artie. Free to start.",
+    kind: "Announcement",
+    date: PRESS_RELEASE_DATE,
+    summary:
+      "As of December 12, 2026, Artispreneur is the premier business platform for musicians. Independent artists, producers, managers, and music teams run catalog, contracts, splits, business setup, and press kits in one workspace. Artie, the AI music business manager, drafts the work. The artist reviews and approves every step before anything is sent or published. It is free to start.",
+    blocks: [
+      { type: "p", text: PRESS_LEAD },
+      { type: "h2", text: "One workspace for the business of music" },
+      { type: "p", text: PRESS_WORKSPACE },
+      { type: "h2", text: "Playbooks, the Academy, and the directory" },
+      { type: "p", text: PRESS_PLAYBOOKS },
+      { type: "p", text: PRESS_ACADEMY_AND_DIRECTORY },
+      { type: "h2", text: "Free to start" },
+      { type: "p", text: PRESS_PRICING },
+      { type: "h2", text: "In ChatGPT, Claude, and other AI assistants" },
+      { type: "p", text: PRESS_INTEGRATIONS },
+      { type: "quote", text: PRESS_QUOTE, attribution: PRESS_QUOTE_ATTRIBUTION },
+    ],
+    links: PRESS_RELEASE_LINKS,
+  },
   {
     slug: "artispreneur-now-in-chatgpt-plugin-directory",
     title: "Artispreneur is now in ChatGPT",

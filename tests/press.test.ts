@@ -2,7 +2,20 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { INTEGRATIONS, PUBLIC_MCP_TOOLS } from "../lib/integrations";
-import { PRESS_ARTICLES, getPressArticle, pressArticlesByDate } from "../lib/press/articles";
+import { PRESS_ARTICLES, PRESS_BOILERPLATE, getPressArticle, pressArticlesByDate } from "../lib/press/articles";
+import { LATEST_BRIEF, briefReleaseHref } from "../lib/press/brief";
+import { PRESS_POSITIONING, PRESS_RELEASE_SLUG } from "../lib/press/facts";
+import { DIRECTORY_TOTAL_LABEL } from "../lib/directory-stats";
+import { CONTRACT_COUNT } from "../lib/contracts/library";
+import { PROMPT_COUNT } from "../lib/prompts";
+import { getCourses } from "../lib/content";
+import { getSkillCategories } from "../lib/skills/catalog";
+import {
+  ALL_ACCESS_MONTHLY_PRICE_CENTS,
+  MARKETPLACE_SKILL_COUNT,
+  PRO_MONTHLY_PRICE_CENTS,
+  formatPriceCents,
+} from "../lib/products";
 import { pressSitemapEntries } from "../lib/seo/sitemaps";
 import { RESERVED_SLUGS } from "../lib/vanity";
 
@@ -53,13 +66,71 @@ test("press articles are well formed and dated", () => {
 
 test("articles never call in-review platforms available", () => {
   for (const a of PRESS_ARTICLES) {
-    const text = [a.title, a.description, a.summary, ...a.blocks.flatMap((b) => ("items" in b ? b.items : [b.text]))].join("\n");
+    const text = [a.title, a.description, a.summary, ...a.blocks.flatMap((b) => ("items" in b ? b.items : [b.text, "attribution" in b ? b.attribution : ""]))].join("\n");
     for (const sentence of text.split(/(?<=[.!?])\s+/)) {
       if (/Grok Bot/.test(sentence) && /\b(available|now live|is live|listed)\b/i.test(sentence)) {
         assert.fail(`${a.slug}: overstated status: ${sentence}`);
       }
     }
   }
+});
+
+function articleText(slug: string): string {
+  const article = getPressArticle(slug);
+  assert.ok(article, slug);
+  return [
+    article.title,
+    article.description,
+    article.summary,
+    ...article.blocks.flatMap((b) => ("items" in b ? b.items : [b.text])),
+  ].join("\n");
+}
+
+test("December 12 2026 release is the newest press article and uses sourced facts", () => {
+  const newest = pressArticlesByDate()[0];
+  assert.equal(newest.slug, PRESS_RELEASE_SLUG);
+  assert.equal(newest.date, "2026-12-12");
+  assert.equal(newest.kind, "Announcement");
+  assert.ok(newest.description.length <= 160, `description length ${newest.description.length}`);
+  const words = newest.summary.trim().split(/\s+/);
+  assert.ok(words.length >= 40 && words.length <= 60, `summary words ${words.length}`);
+  const text = articleText(PRESS_RELEASE_SLUG);
+  assert.match(text, new RegExp(PRESS_POSITIONING, "i"));
+  assert.match(PRESS_BOILERPLATE, /premier business platform for musicians/);
+  for (const fact of [
+    DIRECTORY_TOTAL_LABEL,
+    String(PROMPT_COUNT),
+    String(CONTRACT_COUNT),
+    String(getCourses().length),
+    String(MARKETPLACE_SKILL_COUNT),
+    String(getSkillCategories().length),
+    formatPriceCents(ALL_ACCESS_MONTHLY_PRICE_CENTS),
+    formatPriceCents(PRO_MONTHLY_PRICE_CENTS),
+  ]) {
+    assert.ok(text.includes(fact), `release includes ${fact}`);
+  }
+});
+
+test("The Artispreneur Brief carries the release and is in the press sitemap", () => {
+  assert.equal(LATEST_BRIEF.date, "2026-12-12");
+  assert.equal(LATEST_BRIEF.pressReleaseSlug, PRESS_RELEASE_SLUG);
+  assert.equal(briefReleaseHref(), `/press/${PRESS_RELEASE_SLUG}`);
+  assert.match(LATEST_BRIEF.description, /premier business platform for musicians/);
+  assert.ok(LATEST_BRIEF.description.length <= 200);
+  const briefText = [LATEST_BRIEF.title, LATEST_BRIEF.summary, ...LATEST_BRIEF.blocks.flatMap((b) => ("items" in b ? b.items : [b.text]))].join("\n");
+  assert.match(briefText, /premier business platform for musicians/);
+  assert.ok(briefText.includes(DIRECTORY_TOTAL_LABEL));
+  const urls = pressSitemapEntries().map((e) => e.url);
+  assert.ok(urls.some((u) => u.endsWith(LATEST_BRIEF.path)));
+  const index = readFileSync(new URL("../app/(marketing)/press/page.tsx", import.meta.url), "utf8");
+  const issue = readFileSync(new URL("../app/(marketing)/press/newsletter/page.tsx", import.meta.url), "utf8");
+  const articlePage = readFileSync(new URL("../app/(marketing)/press/[slug]/page.tsx", import.meta.url), "utf8");
+  assert.match(index, /id="newsletter"/);
+  assert.match(index, /LATEST_BRIEF/);
+  assert.match(issue, /pageMetadata\(/);
+  assert.match(issue, /\["NewsArticle", "Article"\]/);
+  assert.match(articlePage, /\["NewsArticle", "Article"\]/);
+  assert.match(articlePage, /path: `\/press\/\$\{article\.slug\}`/);
 });
 
 test("press is routed, reserved from vanity slugs and in the sitemap", () => {
