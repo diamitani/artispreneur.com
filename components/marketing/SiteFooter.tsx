@@ -49,6 +49,7 @@ const COLUMNS: Array<{ heading: string; links: Array<{ label: string; href: stri
       { label: "Careers", href: "/careers" },
       { label: "Investors", href: "/investors" },
       { label: "News & press", href: "/press" },
+      { label: "The Artispreneur Brief", href: "/press/newsletter" },
       { label: "Security & trust", href: "/about#security" },
       { label: "Terms", href: "/legal/terms" },
       { label: "Privacy", href: "/legal/privacy" },
