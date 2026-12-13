@@ -97,7 +97,19 @@ test("house pool: needs https base, key and model; calls its own endpoint with i
   assert.equal(houseConfigured({ HOUSE_MODEL_BASE_URL: "https://vm.example/v1", HOUSE_MODEL_API_KEY: "k", HOUSE_MODEL: "m" }), true);
   let seen: { url: string; init: RequestInit } | null = null;
   const f = (async (url: string, init: RequestInit) => { seen = { url, init }; return new Response(JSON.stringify({ choices: [{ message: { content: "x" } }] })); }) as unknown as typeof fetch;
-  await houseModelClient({ HOUSE_MODEL_BASE_URL: "https://vm.example/v1", HOUSE_MODEL_API_KEY: "house-key", AI_GATEWAY_API_KEY: "gateway-key" }, { fetchImpl: f })(req);
+  await houseModelClient({ HOUSE_MODEL_BASE_URL: "https://vm.example/v1", HOUSE_MODEL_API_KEY: "house-key", HOUSE_MODEL: "m", MODEL_PROVIDER: "vercel", AI_GATEWAY_API_KEY: "gateway-key" }, { fetchImpl: f })(req);
   assert.equal(seen!.url, "https://vm.example/v1/chat/completions");
   assert.equal((seen!.init.headers as Record<string, string>).authorization, "Bearer house-key", "never the gateway key");
+});
+
+test("house pool without its own URL: the main gateway and key, with HOUSE_MODEL (e.g. Haiku)", async () => {
+  assert.equal(houseConfigured({ MODEL_PROVIDER: "vercel", AI_GATEWAY_API_KEY: "gk" }), false, "HOUSE_MODEL is required");
+  assert.equal(houseConfigured({ MODEL_PROVIDER: "vercel", HOUSE_MODEL: "anthropic/claude-haiku-5.5" }), false, "no main key");
+  const env = { MODEL_PROVIDER: "vercel", AI_GATEWAY_API_KEY: "gk", HOUSE_MODEL: "anthropic/claude-haiku-5.5" };
+  assert.equal(houseConfigured(env), true);
+  let seen: { url: string; init: RequestInit } | null = null;
+  const f = (async (url: string, init: RequestInit) => { seen = { url, init }; return new Response(JSON.stringify({ choices: [{ message: { content: "x" } }] })); }) as unknown as typeof fetch;
+  await houseModelClient(env, { fetchImpl: f })(req);
+  assert.equal(seen!.url, "https://ai-gateway.vercel.sh/v1/chat/completions");
+  assert.equal((seen!.init.headers as Record<string, string>).authorization, "Bearer gk");
 });

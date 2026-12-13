@@ -43,3 +43,9 @@ test("jobs: own endpoint and house pool configs fail closed and use their own ke
   assert.equal(house.baseUrl, "https://vm.example/v1");
   assert.equal(house.apiKey, "hk");
 });
+
+test("jobs: house pool on the main gateway when it has no URL of its own", () => {
+  const cfg = houseJobModelConfig({ MODEL_PROVIDER: "vercel", AI_GATEWAY_API_KEY: "gk", HOUSE_MODEL: "anthropic/claude-haiku-5.5" })!;
+  assert.equal(cfg.baseUrl, "https://ai-gateway.vercel.sh/v1");
+  assert.equal(cfg.apiKey, "gk");
+});
