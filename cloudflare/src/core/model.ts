@@ -123,6 +123,10 @@ export interface ModelEnv {
   HOUSE_MODEL?: string;
   /** "off": ask the gateway to turn the house model's long thinking off, so runs finish in time. */
   HOUSE_MODEL_REASONING?: string;
+  /** "off": ask the gateway to turn the main model's long thinking off. */
+  MODEL_REASONING?: string;
+  /** "true": every run and job uses DEFAULT_MODEL, whatever model the agent or the app asked for. */
+  PIN_DEFAULT_MODEL?: string;
   AI_GATEWAY_API_KEY?: string;
   CF_ACCOUNT_ID?: string;
   AI_GATEWAY_ID?: string;
@@ -198,18 +202,29 @@ export function houseModelClient(env: ModelEnv, opts: { fetchImpl?: typeof fetch
   return createVercelGatewayClient({ apiKey: ep?.apiKey ?? "", baseUrl: ep?.baseUrl, ...(extraBody ? { extraBody } : {}), ...opts });
 }
 
-/** Own endpoints (ollama) serve only DEFAULT_MODEL, so per-agent and per-job model choices are pinned to it. */
+/**
+ * Per-agent and per-job model choices are pinned to DEFAULT_MODEL for own endpoints (ollama),
+ * which serve only that model, and when PIN_DEFAULT_MODEL is "true" (e.g. while the gateway
+ * account has no purchased credits and only its free models answer).
+ */
 export function pinsDefaultModel(env: ModelEnv): boolean {
-  return modelProvider(env) === "ollama";
+  return modelProvider(env) === "ollama" || env.PIN_DEFAULT_MODEL?.trim().toLowerCase() === "true";
+}
+
+/** Extra request fields for the main model: reasoning off when MODEL_REASONING is "off". */
+export function mainExtraBody(env: ModelEnv): Record<string, unknown> | undefined {
+  return env.MODEL_REASONING?.trim().toLowerCase() === "off" ? { reasoning: { enabled: false } } : undefined;
 }
 
 export function modelClientFromEnv(env: ModelEnv, opts: { fetchImpl?: typeof fetch; timeoutMs?: number } = {}): ModelClient {
+  const extraBody = mainExtraBody(env);
+  const extra = extraBody ? { extraBody } : {};
   if (modelProvider(env) === "vercel") {
-    return createVercelGatewayClient({ apiKey: env.AI_GATEWAY_API_KEY ?? "", baseUrl: env.MODEL_BASE_URL, ...opts });
+    return createVercelGatewayClient({ apiKey: env.AI_GATEWAY_API_KEY ?? "", baseUrl: env.MODEL_BASE_URL, ...extra, ...opts });
   }
   if (modelProvider(env) === "ollama") {
     // Same OpenAI-compatible /chat/completions call, aimed at your own endpoint.
-    return createVercelGatewayClient({ apiKey: env.MODEL_API_KEY ?? "", baseUrl: env.MODEL_BASE_URL, ...opts });
+    return createVercelGatewayClient({ apiKey: env.MODEL_API_KEY ?? "", baseUrl: env.MODEL_BASE_URL, ...extra, ...opts });
   }
   return createGatewayClient({
     accountId: env.CF_ACCOUNT_ID ?? "", gatewayId: env.AI_GATEWAY_ID ?? "", token: env.CF_AIG_TOKEN ?? "",

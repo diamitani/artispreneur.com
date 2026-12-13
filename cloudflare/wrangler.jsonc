@@ -45,7 +45,12 @@
     "MODEL_PROVIDER": "vercel",
     "MODEL_BASE_URL": "https://ai-gateway.vercel.sh/v1",
     // Vercel AI Gateway free tier: OpenAI/Google models work; Anthropic needs credits or an Anthropic BYOK key on the team.
-    "DEFAULT_MODEL": "openai/gpt-4.1-mini",
+    // Until the Vercel team buys AI Gateway credits, only the gateway's free models answer, so every
+    // run and job is pinned to the free NVIDIA model with long thinking off. After buying credits:
+    // DEFAULT_MODEL "openai/gpt-4.1-mini", PIN_DEFAULT_MODEL "false", MODEL_REASONING "on".
+    "DEFAULT_MODEL": "nvidia/nemotron-3.5-lightning-free",
+    "PIN_DEFAULT_MODEL": "true",
+    "MODEL_REASONING": "off",
     // Free-plan artists (pool "house"): same gateway and key, the gateway's free NVIDIA model,
     // long thinking off so runs finish in time. The app falls back to OpenRouter free models.
     "HOUSE_MODEL": "nvidia/nemotron-3.5-lightning-free",
