@@ -3,13 +3,14 @@ import { getRequestUser, createServiceClient } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { getUserKey } from "@/lib/ai/user-key";
 import { listenAndPlan, workDeliverRemember, isSharedFreeModel, classifySkillFreeChain, type PathStep } from "@/lib/artie/path";
+import { ARTIE_RUN_BUDGET_MS, ArtieContinue, readArtieResume } from "@/lib/artie/budget";
 import { ensureDefaultDesks, recordUserTurn, recordAssistantTurn } from "@/lib/desks/server";
 import { getTier } from "@/lib/entitlements";
 import { artieWorkerMode, artieWorkerRoute, cfAgentsWorkerConfig } from "@/lib/agents/cf-agents-worker";
-import { cacheSession, contextReceipt, loadArtistContext } from "@/lib/agent/context-engine";
 
 export const dynamic = "force-dynamic";
-// One no-tool model call plus file render, inside the 60-second function cap.
+// Hobby kills the isolate at 60s. The handler budgets ARTIE_RUN_BUDGET_MS so
+// it can still return a draft, a 202 checkpoint, or a clean error.
 export const maxDuration = 60;
 
 const MAX_GOAL = 6000;
@@ -42,6 +43,9 @@ export async function POST(req: NextRequest) {
   });
   if (!process.env.AI_GATEWAY_API_KEY && !process.env.OPENROUTER_API_KEY) return NextResponse.json({ error: "model_not_configured" }, { status: 503 });
   steps.push({ step: "check", detail: "Signed in, within rate limits, model configured. Allowed." });
+  const deadline = Date.now() + ARTIE_RUN_BUDGET_MS;
+  // Continuation only: a 202 checkpoint names the skill and the models already tried.
+  const resume = typeof skill === "string" ? readArtieResume(body as Record<string, unknown>) : { skipModels: [], skipProviders: [] };
 
   const sb = createServiceClient({ fetchCache: "no-store" });
 
@@ -93,7 +97,7 @@ export async function POST(req: NextRequest) {
   try {
     planned = await listenAndPlan(
       sb, user.id, message, typeof skill === "string" ? skill : undefined,
-      (msg, skills) => classifySkillFreeChain(msg, skills, credential),
+      (msg, skills) => classifySkillFreeChain(msg, skills, credential, deadline),
     );
   } catch {
     return NextResponse.json({ error: "artie_storage_unavailable" }, { status: 503 });
@@ -116,12 +120,6 @@ export async function POST(req: NextRequest) {
     }, { status: 404 });
   }
 
-  // Artist context engine (ARTIE_CONTEXT_ENGINE=on): this artist's approved
-  // notes, last sessions and past sessions that match this message. Null when
-  // off or unavailable; the run goes on without it.
-  const context = await loadArtistContext(sb, user.id, message);
-  if (context) planned.steps.push({ step: "listen", detail: contextReceipt(context) });
-
   try {
     const route = artieWorkerRoute({ mode: workerMode, tier, ownKey: !!credential, skillSlug: planned.skill.slug, cfg: workerCfg });
     if (freeOnHouse && pastFreeTrial && !route) {
@@ -130,7 +128,11 @@ export async function POST(req: NextRequest) {
     }
     // Any Worker failure falls back to the in-app draft (OpenRouter free models as backup).
     const worker = route && workerCfg ? { cfg: workerCfg, ...route } : null;
-    const result = await workDeliverRemember(sb, user.id, message, planned.memory, planned.skill, planned.team!, [...planned.steps, ...steps], credential, worker, context);
+    const result = await workDeliverRemember(sb, user.id, message, planned.memory, planned.skill, planned.team!, [...planned.steps, ...steps], credential, {
+      deadline,
+      skipModels: resume.skipModels,
+      skipProviders: resume.skipProviders,
+    }, worker);
     // Save the turn into the artist's chat history (main desk) so the run
     // shows in the sidebar like any other chat. History is a convenience:
     // a hiccup here never fails the run.
@@ -141,30 +143,28 @@ export async function POST(req: NextRequest) {
         const convId = await recordUserTurn(sb, user.id, desk.id as string, null, message);
         const reply = [result.plan, result.document?.download_url ? `Your file is ready: ${result.document.download_url}` : ""]
           .filter(Boolean).join("\n\n");
-        await recordAssistantTurn(sb, user.id, convId, reply, {
-          source: "artie_run",
-          summary: `Artie ran ${planned.skill.name} with ${planned.team!.name}${result.document ? ` and saved ${result.document.file_name}` : ""}`,
-          tags: [planned.skill.slug, planned.team!.desk, "artie"],
-          whatWorked: [`${planned.skill.name} delivered${result.document ? `: ${result.document.file_name}` : ""} (${result.model})`],
-        });
+        await recordAssistantTurn(sb, user.id, convId, reply);
       }
     } catch (historyErr) {
       console.warn(JSON.stringify({ event: "artie_history_save_failed", reason: String(historyErr).slice(0, 120) }));
     }
     return NextResponse.json(result, { status: 201 });
   } catch (err) {
-    const message_ = err instanceof Error && (err.message === "empty_model_output" || err.message === "house_model_unavailable") ? err.message : "worker_failed";
+    if (err instanceof ArtieContinue && planned.skill) {
+      return NextResponse.json({
+        continue: true,
+        skill: planned.skill.slug,
+        skipModels: err.skipModels,
+        skipProviders: err.skipProviders,
+        reason: "The draft did not finish inside this request. Continuing with the next model.",
+        steps: [...planned.steps, ...steps],
+      }, { status: 202 });
+    }
+    const message_ = err instanceof Error && err.message === "empty_model_output" ? "empty_model_output" : "worker_failed";
     // Temporary diagnosis surface for the first live runs: error class only,
     // truncated, authed callers only. Remove once the path is proven.
     const debug = err instanceof Error ? `${err.name}: ${err.message}`.slice(0, 300) : String(err).slice(0, 300);
     console.warn(JSON.stringify({ event: "artie_path_failed", debug }));
-    if (context) {
-      await cacheSession(sb, {
-        userId: user.id, workspaceId: context.workspaceId, source: "artie_run",
-        summary: `Artie could not finish ${planned.skill.name}`, artistSaid: message,
-        result: "failed", whatFailed: [message_], tags: [planned.skill.slug, "artie", message_],
-      });
-    }
     return NextResponse.json({ error: message_, debug, steps: [...planned.steps, ...steps] }, { status: 503 });
   }
 }

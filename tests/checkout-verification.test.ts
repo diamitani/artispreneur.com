@@ -59,6 +59,20 @@ test("return pages verify server-side and carry no mock defaults", () => {
   }
 });
 
+test("product checkouts carry user_id and product_slug; other checkouts are tagged so the webhook can tell them apart", () => {
+  const billing = readFileSync("app/api/billing/checkout/route.ts", "utf8");
+  assert.match(billing, /metadata: \{ user_id: user\.id, product_slug: product\.slug/);
+  assert.match(billing, /subscription_data: \{ metadata: \{ user_id: user\.id, product_slug: product\.slug/);
+  const connect = readFileSync("lib/stripe-connect.ts", "utf8");
+  assert.match(connect, /kind: "connect_direct_charge"/);
+  assert.match(connect, /kind: "connect_platform_subscription", user_id: userId/);
+  const subscribe = readFileSync("app/api/connect/accounts/[accountId]/subscribe/route.ts", "utf8");
+  assert.match(subscribe, /userId: user\.id/);
+  const webhook = readFileSync("app/api/billing/webhook/route.ts", "utf8");
+  assert.match(webhook, /isOutsideProductCheckout/);
+  assert.match(webhook, /session\.mode === "setup"/);
+});
+
 test("payment APIs never answer with mock checkouts or demo products", () => {
   for (const file of [
     "app/api/connect/checkout/route.ts",

@@ -1,6 +1,7 @@
 import { requireConnectOwner } from "@/lib/stripe-connect-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { createCreatorSubscriptionCheckoutSession, getStripeClient } from "@/lib/stripe-connect";
+import { getRequestUser } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,8 +53,12 @@ export async function POST(req: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: "Creator subscription pricing is not configured." }, { status: 503 });
     }
 
+    const user = await getRequestUser();
+    if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+
     const session = await createCreatorSubscriptionCheckoutSession({
       accountId,
+      userId: user.id,
       priceId: targetPriceId,
       successUrl,
       cancelUrl,

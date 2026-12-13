@@ -10,6 +10,7 @@ import {
   getPressArticle,
   type PressBlock,
 } from "@/lib/press/articles";
+import { NewsletterBlock } from "@/components/content/NewsletterBlock";
 import { absoluteUrl, pageMetadata, SITE_URL } from "@/lib/seo/site";
 
 export const dynamicParams = false;
@@ -33,6 +34,13 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
 
 function Block({ block }: { block: PressBlock }) {
   if (block.type === "h2") return <h2 className="mt-10 font-display text-2xl font-bold text-ink">{block.text}</h2>;
+  if (block.type === "quote")
+    return (
+      <blockquote className="mt-8 border-l-4 border-gold bg-gold-soft/40 px-6 py-5">
+        <p className="font-display text-xl leading-relaxed text-ink">&ldquo;{block.text}&rdquo;</p>
+        <footer className="mt-3 text-sm text-ink-soft">&mdash; {block.attribution}</footer>
+      </blockquote>
+    );
   if (block.type === "ul")
     return (
       <ul className="mt-4 list-disc space-y-2 pl-6 text-ink-soft">
@@ -63,14 +71,26 @@ export default function PressArticlePage({ params }: { params: { slug: string } 
       <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@type": "NewsArticle",
+          "@type": ["NewsArticle", "Article"],
           headline: article.title,
           description: article.description,
           datePublished: article.date,
           dateModified: article.date,
-          mainEntityOfPage: url,
+          mainEntityOfPage: { "@type": "WebPage", "@id": url },
+          url,
+          image: [absoluteUrl("/og-default.png")],
+          inLanguage: "en-US",
+          articleSection: article.kind,
           author: { "@id": `${SITE_URL}/#patrick-diamitani` },
-          publisher: { "@id": `${SITE_URL}/#organization` },
+          publisher: {
+            "@id": `${SITE_URL}/#organization`,
+            "@type": "Organization",
+            name: "Artispreneur",
+            logo: {
+              "@type": "ImageObject",
+              url: absoluteUrl("/artispreneur_logo_primary.png"),
+            },
+          },
         }}
       />
       <Breadcrumbs
@@ -115,6 +135,11 @@ export default function PressArticlePage({ params }: { params: { slug: string } 
           </ul>
         </section>
       )}
+
+      <NewsletterBlock
+        heading="Get press updates in the Brief"
+        body="The Artispreneur Brief emails company announcements from Artispreneur, the premier business platform for musicians. One note when a new issue ships. Unsubscribe any time."
+      />
 
       <MoneyCta
         eyebrow="For independent artists"

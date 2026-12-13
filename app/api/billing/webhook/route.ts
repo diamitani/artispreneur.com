@@ -54,6 +54,23 @@ function failWrite(context: string, message: string | undefined): never {
   throw new WebhookWriteError(`${context}: ${message ?? "unknown error"}`);
 }
 
+const NON_PRODUCT_CHECKOUT_KINDS = new Set(["connect_direct_charge", "connect_platform_subscription"]);
+
+/**
+ * Checkouts that are not Artispreneur product entitlements. Card setup,
+ * connected-account direct charges, and the creator platform subscription
+ * do not carry product_slug. They must not be logged as broken product
+ * checkouts, and they must not grant a tier.
+ */
+function isOutsideProductCheckout(event: Stripe.Event, session: Stripe.Checkout.Session): boolean {
+  if (session.mode === "setup") return true;
+  if (event.account) return true;
+  const kind = session.metadata?.kind;
+  if (typeof kind === "string" && NON_PRODUCT_CHECKOUT_KINDS.has(kind)) return true;
+  if (session.metadata?.purpose === "artispreneur_saved_card") return true;
+  return false;
+}
+
 export async function POST(req: NextRequest) {
   const stripe = getStripe();
   const secret = getWebhookSecret();
@@ -205,6 +222,7 @@ export async function POST(req: NextRequest) {
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
+        if (isOutsideProductCheckout(event, session)) break;
         const userId = session.metadata?.user_id;
         const productSlug = session.metadata?.product_slug;
         if (!userId || !productSlug) {
