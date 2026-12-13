@@ -24,7 +24,7 @@
 
   // One Workflow instance per background job; each model call and tool call is a retried step.
   "workflows": [
-    { "name": "artispreneur-agent-job", "binding": "AGENT_JOB_WORKFLOW", "class_name": "AgentJobWorkflow" }
+    { "name": "artispreneur-agents-job", "binding": "AGENT_JOB_WORKFLOW", "class_name": "AgentJobWorkflow" }
   ],
 
   // Observability contract: contracts/platform-observability.v1.json
