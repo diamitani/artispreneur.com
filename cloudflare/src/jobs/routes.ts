@@ -19,6 +19,7 @@ import { MAX_JOB_BODY_BYTES, jobIdFor, validateJob } from "./validate";
 import { isAllowedAppOrigin, parseAllowedOrigins } from "./app-bridge";
 import { isJobsPath } from "./paths";
 import { jobsSecret } from "./secret";
+import { houseConfigured, pinsDefaultModel } from "../core/model";
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
@@ -82,10 +83,14 @@ export async function handleJobs(request: Request, env: Env): Promise<Response> 
     if (v.job.run.appBaseUrl && !isAllowedAppOrigin(v.job.run.appBaseUrl, parseAllowedOrigins(env.ALLOWED_APP_ORIGINS))) {
       return json({ error: "appBaseUrl is not an allowed origin" }, 400);
     }
-    const jobId = await jobIdFor(v.job.userId, v.job.idempotencyKey);
-    const agent = await agentFor(env, v.job.userId);
-    const started = await agent.startJob({ jobId, ...v.job });
-    console.log(JSON.stringify({ event: "job_start", jobId, agentKind: v.job.agentKind, created: started.created, tools: v.job.run.tools.length }));
+    // House pool jobs run on HOUSE_MODEL; own endpoints (MODEL_PROVIDER=ollama) serve only DEFAULT_MODEL.
+    if (v.job.run.pool === "house" && !houseConfigured(env)) return json({ error: "house model not configured" }, 503);
+    const pinned = v.job.run.pool === "house" ? (env.HOUSE_MODEL ?? "").trim() : pinsDefaultModel(env) ? env.DEFAULT_MODEL : null;
+    const job = pinned ? { ...v.job, run: { ...v.job.run, model: pinned } } : v.job;
+    const jobId = await jobIdFor(job.userId, job.idempotencyKey);
+    const agent = await agentFor(env, job.userId);
+    const started = await agent.startJob({ jobId, ...job });
+    console.log(JSON.stringify({ event: "job_start", jobId, agentKind: job.agentKind, created: started.created, tools: job.run.tools.length }));
     return json(started, started.created ? 202 : 200);
   }
 

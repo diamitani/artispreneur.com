@@ -74,3 +74,15 @@ test("a model failure is recorded as a failed run with nothing drafted", async (
   assert.equal(run.draft, "");
   assert.ok(events.includes("agent.run.failed"));
 });
+
+test("pinModel: own endpoints run every agent on the default model", async () => {
+  const def = structuredClone(loadAgent("artist-bio").def);
+  (def as { model?: string }).model = "anthropic/some-agent-model";
+  const seen: string[] = [];
+  await executeRun({
+    agent: def, store: new MemoryRunStore(), emit: createEmitter("artist-bio", []),
+    env: { defaultModel: "gpt-oss:120b-cloud", pinModel: true }, now: Date.now, uuid: () => "22222222-2222-4222-8222-222222222222",
+    model: async (r) => { seen.push(r.model); return { text: "Luna Ray makes alt-R&B.", promptTokens: 1, completionTokens: 1 }; },
+  }, { skill: "create-an-artist-bio", facts: "Artist name: Luna Ray. Genre: alt-R&B." }, { artistHash: "h", traceId: "t", nonce: "n" });
+  assert.deepEqual(seen, ["gpt-oss:120b-cloud"]);
+});

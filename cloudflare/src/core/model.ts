@@ -105,11 +105,17 @@ export function createVercelGatewayClient(cfg: VercelGatewayConfig): ModelClient
   });
 }
 
-export type ModelProvider = "vercel" | "cloudflare";
+export type ModelProvider = "vercel" | "cloudflare" | "ollama";
 
 export interface ModelEnv {
   MODEL_PROVIDER?: string;
   MODEL_BASE_URL?: string;
+  /** Bearer token for MODEL_PROVIDER=ollama (the token your VM's HTTPS proxy checks). */
+  MODEL_API_KEY?: string;
+  /** Optional second endpoint, the "house" pool (e.g. Ollama on your own VM), used only when a run or job asks for it. */
+  HOUSE_MODEL_BASE_URL?: string;
+  HOUSE_MODEL_API_KEY?: string;
+  HOUSE_MODEL?: string;
   AI_GATEWAY_API_KEY?: string;
   CF_ACCOUNT_ID?: string;
   AI_GATEWAY_ID?: string;
@@ -118,23 +124,63 @@ export interface ModelEnv {
 }
 
 /**
- * Which gateway the Worker uses. MODEL_PROVIDER="vercel" → Vercel AI Gateway
- * (secret AI_GATEWAY_API_KEY, optional MODEL_BASE_URL). Anything else, or
- * unset → Cloudflare AI Gateway (CF_ACCOUNT_ID + AI_GATEWAY_ID + secret CF_AIG_TOKEN).
+ * Which model endpoint the Worker uses.
+ *   MODEL_PROVIDER="vercel" → Vercel AI Gateway (secret AI_GATEWAY_API_KEY, optional MODEL_BASE_URL).
+ *   MODEL_PROVIDER="ollama" (or "openai-compatible") → your own OpenAI-compatible
+ *     endpoint, e.g. Ollama on a VM behind HTTPS: MODEL_BASE_URL (https, ending in /v1)
+ *     plus secret MODEL_API_KEY. Every run uses DEFAULT_MODEL, because that endpoint
+ *     only serves the models installed on it.
+ *   Anything else, or unset → Cloudflare AI Gateway (CF_ACCOUNT_ID + AI_GATEWAY_ID + secret CF_AIG_TOKEN).
  */
 export function modelProvider(env: ModelEnv): ModelProvider {
-  return env.MODEL_PROVIDER?.trim().toLowerCase() === "vercel" ? "vercel" : "cloudflare";
+  const p = env.MODEL_PROVIDER?.trim().toLowerCase();
+  if (p === "vercel") return "vercel";
+  if (p === "ollama" || p === "openai-compatible" || p === "openai_compatible") return "ollama";
+  return "cloudflare";
+}
+
+/** True when MODEL_BASE_URL is an https URL (own endpoints must not be called over plain http). */
+function httpsBase(raw: string | undefined): boolean {
+  if (!raw?.trim()) return false;
+  try { return new URL(raw.trim()).protocol === "https:"; } catch { return false; }
 }
 
 export function modelConfigured(env: ModelEnv): boolean {
-  return modelProvider(env) === "vercel"
-    ? Boolean(env.AI_GATEWAY_API_KEY)
-    : Boolean(env.CF_AIG_TOKEN && env.CF_ACCOUNT_ID && env.AI_GATEWAY_ID);
+  const provider = modelProvider(env);
+  if (provider === "vercel") return Boolean(env.AI_GATEWAY_API_KEY);
+  if (provider === "ollama") return httpsBase(env.MODEL_BASE_URL) && Boolean(env.MODEL_API_KEY);
+  return Boolean(env.CF_AIG_TOKEN && env.CF_ACCOUNT_ID && env.AI_GATEWAY_ID);
+}
+
+/**
+ * The "house" pool: an OpenAI-compatible endpoint you run yourself (Ollama on a
+ * VM behind an HTTPS proxy that checks a bearer token). The app sends free-plan
+ * runs here by asking for pool "house"; everything else uses the main provider.
+ * Needs HOUSE_MODEL_BASE_URL (https, ending in /v1), secret HOUSE_MODEL_API_KEY
+ * and HOUSE_MODEL (the model name installed there, e.g. "gpt-oss:120b-cloud").
+ */
+export type ModelPool = "main" | "house";
+
+export function houseConfigured(env: ModelEnv): boolean {
+  return httpsBase(env.HOUSE_MODEL_BASE_URL) && Boolean(env.HOUSE_MODEL_API_KEY) && Boolean(env.HOUSE_MODEL?.trim());
+}
+
+export function houseModelClient(env: ModelEnv, opts: { fetchImpl?: typeof fetch; timeoutMs?: number } = {}): ModelClient {
+  return createVercelGatewayClient({ apiKey: env.HOUSE_MODEL_API_KEY ?? "", baseUrl: env.HOUSE_MODEL_BASE_URL, ...opts });
+}
+
+/** Own endpoints (ollama) serve only DEFAULT_MODEL, so per-agent and per-job model choices are pinned to it. */
+export function pinsDefaultModel(env: ModelEnv): boolean {
+  return modelProvider(env) === "ollama";
 }
 
 export function modelClientFromEnv(env: ModelEnv, opts: { fetchImpl?: typeof fetch; timeoutMs?: number } = {}): ModelClient {
   if (modelProvider(env) === "vercel") {
     return createVercelGatewayClient({ apiKey: env.AI_GATEWAY_API_KEY ?? "", baseUrl: env.MODEL_BASE_URL, ...opts });
+  }
+  if (modelProvider(env) === "ollama") {
+    // Same OpenAI-compatible /chat/completions call, aimed at your own endpoint.
+    return createVercelGatewayClient({ apiKey: env.MODEL_API_KEY ?? "", baseUrl: env.MODEL_BASE_URL, ...opts });
   }
   return createGatewayClient({
     accountId: env.CF_ACCOUNT_ID ?? "", gatewayId: env.AI_GATEWAY_ID ?? "", token: env.CF_AIG_TOKEN ?? "",

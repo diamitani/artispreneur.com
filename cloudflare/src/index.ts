@@ -14,7 +14,7 @@ import { createEmitter, consoleSink } from "./core/observability";
 import { hashArtistId, verifyTicket, type TicketScope } from "./core/ticket";
 import type { EngineResult, RunRequest } from "./core/types";
 import { getAgent, listAgents } from "./registry";
-import { modelConfigured, modelProvider } from "./core/model";
+import { houseConfigured, modelConfigured, modelProvider } from "./core/model";
 import { isJobsPath } from "./jobs/paths";
 import { handleJobs } from "./jobs/routes";
 import { jobsSecret } from "./jobs/secret";
@@ -50,6 +50,7 @@ export default {
       return json({
         ok: true, agents: listAgents().length, configured: Boolean(env.AGENTS_TICKET_SECRET) && modelConfigured(env), model_provider: modelProvider(env),
         jobs_configured: Boolean(jobsSecret(env)) && modelConfigured(env),
+        house_configured: houseConfigured(env),
       });
     }
     if (isJobsPath(path)) {
@@ -79,7 +80,7 @@ export default {
       return fail(status, reason, message, traceId);
     };
     if (!agent) return rejected(404, "unknown_agent", `Unknown agent "${slug}".`);
-    if (!env.AGENTS_TICKET_SECRET || !modelConfigured(env)) {
+    if (!env.AGENTS_TICKET_SECRET) {
       return rejected(503, "service_unconfigured", "Agent backend is not configured.");
     }
 
@@ -90,6 +91,7 @@ export default {
       scope = "run";
       try { body = (await request.json()) as RunRequest; } catch { return rejected(400, "bad_request", "Body must be JSON."); }
       if (!body || typeof body.skill !== "string") return rejected(400, "bad_request", "skill is required.");
+      if (body.pool !== undefined && body.pool !== "house") return rejected(400, "bad_request", "pool must be \"house\" or left out.");
       subject = body.skill;
     } else if (runId && approveSuffix && request.method === "POST") {
       scope = "approve"; subject = runId;
@@ -103,6 +105,10 @@ export default {
       agent: slug, scope, subject, nowSeconds: Math.floor(Date.now() / 1000),
     });
     if (!checked.ok) return rejected(401, `ticket_${checked.reason}`, "A valid entitlement ticket is required.");
+    // The model endpoint this run needs must be configured (reads and approvals call no model).
+    if (scope === "run" && !(body?.pool === "house" ? houseConfigured(env) : modelConfigured(env))) {
+      return rejected(503, body?.pool === "house" ? "house_unconfigured" : "service_unconfigured", "Agent backend is not configured.");
+    }
 
     const artistHash = await hashArtistId(checked.payload.artistId);
     const ctx = { artistHash, traceId, nonce: checked.payload.nonce };

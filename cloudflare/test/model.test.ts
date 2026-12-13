@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ModelError, createGatewayClient, createVercelGatewayClient, modelClientFromEnv, modelConfigured, modelProvider } from "../src/core/model";
+import { ModelError, createGatewayClient, createVercelGatewayClient, houseConfigured, houseModelClient, modelClientFromEnv, modelConfigured, modelProvider, pinsDefaultModel } from "../src/core/model";
 
 const req = { model: "openai/gpt-4.1-mini", system: "SYS", user: "USER", metadata: { agent: "a", skill: "s", run_id: "r" } };
 const cfg = { accountId: "acct", gatewayId: "gw", token: "tok" };
@@ -74,4 +74,30 @@ test("provider selection from env: vercel needs its key, cloudflare stays the de
   await modelClientFromEnv({ MODEL_PROVIDER: "vercel", AI_GATEWAY_API_KEY: "k", MODEL_BASE_URL: "https://gw.example/v1/" }, { fetchImpl: f })(req);
   await modelClientFromEnv({ CF_AIG_TOKEN: "t", CF_ACCOUNT_ID: "a", AI_GATEWAY_ID: "g" }, { fetchImpl: f })(req);
   assert.deepEqual(urls, ["https://gw.example/v1/chat/completions", "https://gateway.ai.cloudflare.com/v1/a/g/compat/chat/completions"]);
+});
+
+test("own endpoint (ollama): https base and a bearer key required, model pinned", async () => {
+  for (const name of ["ollama", "OpenAI-Compatible", "openai_compatible"]) assert.equal(modelProvider({ MODEL_PROVIDER: name }), "ollama");
+  assert.equal(modelConfigured({ MODEL_PROVIDER: "ollama", MODEL_BASE_URL: "https://vm.example/v1" }), false, "no key: fails closed");
+  assert.equal(modelConfigured({ MODEL_PROVIDER: "ollama", MODEL_BASE_URL: "http://vm.example/v1", MODEL_API_KEY: "k" }), false, "plain http refused");
+  assert.equal(modelConfigured({ MODEL_PROVIDER: "ollama", MODEL_BASE_URL: "https://vm.example/v1", MODEL_API_KEY: "k" }), true);
+  assert.equal(pinsDefaultModel({ MODEL_PROVIDER: "ollama" }), true);
+  assert.equal(pinsDefaultModel({ MODEL_PROVIDER: "vercel" }), false);
+  let seen: { url: string; init: RequestInit } | null = null;
+  const f = (async (url: string, init: RequestInit) => { seen = { url, init }; return new Response(JSON.stringify({ choices: [{ message: { content: "x" } }] })); }) as unknown as typeof fetch;
+  await modelClientFromEnv({ MODEL_PROVIDER: "ollama", MODEL_BASE_URL: "https://vm.example/v1/", MODEL_API_KEY: "secret" }, { fetchImpl: f })(req);
+  assert.equal(seen!.url, "https://vm.example/v1/chat/completions");
+  assert.equal((seen!.init.headers as Record<string, string>).authorization, "Bearer secret");
+});
+
+test("house pool: needs https base, key and model; calls its own endpoint with its own key", async () => {
+  assert.equal(houseConfigured({}), false);
+  assert.equal(houseConfigured({ HOUSE_MODEL_BASE_URL: "https://vm.example/v1", HOUSE_MODEL_API_KEY: "k" }), false, "no model name");
+  assert.equal(houseConfigured({ HOUSE_MODEL_BASE_URL: "http://vm.example/v1", HOUSE_MODEL_API_KEY: "k", HOUSE_MODEL: "m" }), false);
+  assert.equal(houseConfigured({ HOUSE_MODEL_BASE_URL: "https://vm.example/v1", HOUSE_MODEL_API_KEY: "k", HOUSE_MODEL: "m" }), true);
+  let seen: { url: string; init: RequestInit } | null = null;
+  const f = (async (url: string, init: RequestInit) => { seen = { url, init }; return new Response(JSON.stringify({ choices: [{ message: { content: "x" } }] })); }) as unknown as typeof fetch;
+  await houseModelClient({ HOUSE_MODEL_BASE_URL: "https://vm.example/v1", HOUSE_MODEL_API_KEY: "house-key", AI_GATEWAY_API_KEY: "gateway-key" }, { fetchImpl: f })(req);
+  assert.equal(seen!.url, "https://vm.example/v1/chat/completions");
+  assert.equal((seen!.init.headers as Record<string, string>).authorization, "Bearer house-key", "never the gateway key");
 });

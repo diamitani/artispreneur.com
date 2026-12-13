@@ -82,6 +82,7 @@ export function validateJob(body: unknown, defaults: { model: string; maxSteps: 
       maxOutputTokens: Math.min(16_000, Math.max(256, Number(rawRun.maxOutputTokens) || defaults.maxOutputTokens)),
       tools: specs,
       ...(appBaseUrl ? { appBaseUrl } : {}),
+      ...(rawRun.pool === "house" ? { pool: "house" as const } : {}),
     };
   } else {
     if (!prompt.trim()) return { ok: false, error: "input.prompt (or run) is required" };

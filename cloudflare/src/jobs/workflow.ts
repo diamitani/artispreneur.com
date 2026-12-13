@@ -8,7 +8,7 @@ import { NonRetryableError } from "cloudflare:workflows";
 import type { JobCallbackBody, JobResult } from "../../../lib/agent/job-contract";
 import { AppBridgeError, callAppTool, isAllowedAppOrigin, parseAllowedOrigins, postCallback } from "./app-bridge";
 import type { JobAgent, JobPayload } from "./job-agent";
-import { jobModelConfig } from "./model-config";
+import { houseJobModelConfig, jobModelConfig } from "./model-config";
 import { runToolLoop, type LoopDeps, type ToolOutcome } from "./loop";
 import { callChatCompletions, ModelHttpError } from "./model";
 import { isNativeTool, runNativeTool } from "./native-tools";
@@ -47,7 +47,7 @@ export class AgentJobWorkflow extends AgentWorkflow<JobAgent, JobWorkflowParams>
     const base = payload.run.appBaseUrl?.replace(/\/+$/, "");
     const appOk = Boolean(base && isAllowedAppOrigin(base, parseAllowedOrigins(env.ALLOWED_APP_ORIGINS)));
     const secret = jobsSecret(env);
-    const modelCfg = jobModelConfig(env);
+    const modelCfg = payload.run.pool === "house" ? houseJobModelConfig(env) : jobModelConfig(env);
 
     const deps: LoopDeps = {
       // Loop step results are plain JSON (ModelReply, ToolOutcome, void); the cast only bridges generics.

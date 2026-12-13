@@ -5,6 +5,8 @@ import { getUserKey } from "@/lib/ai/user-key";
 import { listenAndPlan, workDeliverRemember, isSharedFreeModel, classifySkillFreeChain, type PathStep } from "@/lib/artie/path";
 import { ARTIE_RUN_BUDGET_MS, ArtieContinue, readArtieResume } from "@/lib/artie/budget";
 import { ensureDefaultDesks, recordUserTurn, recordAssistantTurn } from "@/lib/desks/server";
+import { getTier } from "@/lib/entitlements";
+import { artieWorkerMode, artieWorkerRoute, cfAgentsWorkerConfig } from "@/lib/agents/cf-agents-worker";
 
 export const dynamic = "force-dynamic";
 // Hobby kills the isolate at 60s. The handler budgets ARTIE_RUN_BUDGET_MS so
@@ -52,10 +54,23 @@ export async function POST(req: NextRequest) {
   let credential = null;
   try { credential = await getUserKey(user.id); } catch { /* degrade */ }
 
+  // Who goes to the agents Worker (ARTIE_VIA_AGENTS_WORKER): paid tiers on
+  // its main model, free tier on its house pool when set to "all". BYOK
+  // never leaves the app. The tier read fails closed to "free".
+  const workerMode = artieWorkerMode();
+  const workerCfg = credential || workerMode === "off" ? null : cfAgentsWorkerConfig();
+  let tier: string = "free";
+  if (workerCfg) { try { tier = await getTier(sb, user.id); } catch { /* free */ } }
+  const paidOnWorker = !!workerCfg && tier !== "free";
+  const freeOnHouse = !!workerCfg && tier === "free" && workerMode === "all";
+  let pastFreeTrial = false;
+
   // Shared free pool trial: OpenRouter caps free models for the whole account
   // (20 req/min, 50 req/day), so keyless artists get a small trial, then an
-  // honest prompt to add their own free key. BYOK artists are never gated.
-  if (!credential) {
+  // honest prompt to add their own free key. BYOK artists are never gated, and
+  // neither are paid artists or free artists the Worker's house pool serves
+  // (the house pool is not the shared pool; past the trial it gets no fallback).
+  if (!credential && !paidOnWorker) {
     const allowance = Math.max(0, Number(process.env.ARTIE_FREE_RUN_ALLOWANCE ?? "2") || 0);
     let used = 0;
     try {
@@ -67,7 +82,8 @@ export async function POST(req: NextRequest) {
         .limit(100);
       used = (priorRuns ?? []).filter((r) => isSharedFreeModel((r as { output?: { model?: string } }).output?.model)).length;
     } catch { /* count unavailable: allow, the chain still fails closed on 429 */ }
-    if (used >= allowance) {
+    pastFreeTrial = used >= allowance;
+    if (pastFreeTrial && !freeOnHouse) {
       return NextResponse.json({
         error: "free_trial_exhausted",
         reason: `Your ${allowance} free runs on the shared pool are used. Add your own free AI key (Google AI Studio or OpenRouter, both free) and Artie runs on your key with no trial cap.`,
@@ -105,11 +121,17 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    const route = artieWorkerRoute({ mode: workerMode, tier, ownKey: !!credential, skillSlug: planned.skill.slug, cfg: workerCfg });
+    if (freeOnHouse && pastFreeTrial && !route) {
+      // This skill has no Worker agent and the shared-pool trial is used.
+      return NextResponse.json({ error: "free_trial_exhausted", add_key: "/app/settings/keys#add-key", steps: [...planned.steps, ...steps] }, { status: 402 });
+    }
+    const worker = route && workerCfg ? { cfg: workerCfg, ...route, noFallback: route.pool === "house" && pastFreeTrial } : null;
     const result = await workDeliverRemember(sb, user.id, message, planned.memory, planned.skill, planned.team!, [...planned.steps, ...steps], credential, {
       deadline,
       skipModels: resume.skipModels,
       skipProviders: resume.skipProviders,
-    });
+    }, worker);
     // Save the turn into the artist's chat history (main desk) so the run
     // shows in the sidebar like any other chat. History is a convenience:
     // a hiccup here never fails the run.
@@ -137,7 +159,7 @@ export async function POST(req: NextRequest) {
         steps: [...planned.steps, ...steps],
       }, { status: 202 });
     }
-    const message_ = err instanceof Error && err.message === "empty_model_output" ? "empty_model_output" : "worker_failed";
+    const message_ = err instanceof Error && (err.message === "empty_model_output" || err.message === "house_model_unavailable") ? err.message : "worker_failed";
     // Temporary diagnosis surface for the first live runs: error class only,
     // truncated, authed callers only. Remove once the path is proven.
     const debug = err instanceof Error ? `${err.name}: ${err.message}`.slice(0, 300) : String(err).slice(0, 300);

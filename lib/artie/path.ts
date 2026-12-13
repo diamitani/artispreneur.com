@@ -13,6 +13,7 @@
  * from migration 055 plus agent_threads / agent_messages / agent_files.
  */
 import "server-only";
+import { runWorkerAgent, WorkerAgentError, type CfAgentsWorkerConfig } from "@/lib/agents/cf-agents-worker";
 import { generateText } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -386,6 +387,16 @@ async function draftText(
   throw lastErr;
 }
 
+/** The agents Worker run for one Artie turn (see artieWorkerRoute). */
+export interface ArtieWorkerTarget {
+  cfg: CfAgentsWorkerConfig;
+  agent: string;
+  skill: string;
+  pool?: "house";
+  /** true: a Worker failure fails the run instead of drafting on the shared free pool. */
+  noFallback?: boolean;
+}
+
 /** Steps 4-7: run the skill, deliver a document, write the receipt. */
 export async function workDeliverRemember(
   sb: SupabaseClient,
@@ -397,11 +408,35 @@ export async function workDeliverRemember(
   steps: PathStep[],
   credential?: UserKey | null,
   budget?: { deadline?: number; skipModels?: readonly string[]; skipProviders?: readonly ArtieProvider[] },
+  worker?: ArtieWorkerTarget | null,
 ): Promise<ArtieResult> {
   // 4. WORK — tool-free by contract: one model call, no side effects. The
   // team member's soul and workflow brief shape the draft; nothing else runs.
+  // When the route picked the agents Worker (the one agent runtime), it drafts
+  // first; any Worker failure falls back to the in-app draft unless the
+  // caller said no fallback (a free artist past the shared-pool trial).
   const system = teamSystemPrompt(skill, team, memory);
-  const result = await draftText(system, message, credential, budget);
+  let result: Awaited<ReturnType<typeof draftText>> | null = null;
+  if (worker) {
+    // Leave the in-app fallback enough of the request budget to still answer.
+    const left = budget?.deadline ? budget.deadline - Date.now() - 15_000 : worker.cfg.timeoutMs;
+    if (left >= 5_000) {
+      try {
+        const facts = [message, ...memory.map((m) => `${String(m.key)}: ${JSON.stringify(m.value)}`)].join("\n").slice(0, 8000);
+        const cfg = { ...worker.cfg, timeoutMs: Math.min(worker.cfg.timeoutMs, left) };
+        const w = await runWorkerAgent(cfg, { agent: worker.agent, skill: worker.skill, artistId: userId, facts, goal: message, ...(worker.pool ? { pool: worker.pool } : {}) });
+        const text = w.draft.trim().slice(0, 12000);
+        if (!text) throw new WorkerAgentError(200, "empty_draft");
+        // The Worker does not report token usage yet: recorded as 0.
+        result = { text, model: `${worker.pool === "house" ? "cloudflare-house" : "cloudflare"}/${w.model || worker.agent}`, inputTokens: 0, outputTokens: 0 };
+      } catch (err) {
+        const code = err instanceof WorkerAgentError ? `${err.status} ${err.code}` : "client_error";
+        console.warn(JSON.stringify({ event: "artie_agents_worker_fallback", agent: worker.agent, pool: worker.pool ?? "main", code }));
+        if (worker.noFallback) throw new Error("house_model_unavailable");
+      }
+    }
+  }
+  if (!result) result = await draftText(system, message, credential, budget);
   const text = result.text;
   const tokensIn = result.inputTokens;
   const tokensOut = result.outputTokens;
