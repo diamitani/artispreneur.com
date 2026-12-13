@@ -668,6 +668,8 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opt
         : null;
       return {
         ...(itemId ? { item_id: itemId, desk_id: desk?.deskId, desk_name: desk?.deskName } : {}),
+        // A generated chat card is not proof the draft persisted.
+        saved: Boolean(itemId),
         document_id: `doc-${Date.now().toString(36)}`,
         title: cleanTitle,
         format: outputFormat,
@@ -684,9 +686,13 @@ export function createDocumentTool(desk?: DeskSaveContext, gate?: SkillGate, opt
           },
         } : {}),
                 available_formats: ["markdown", "html"],
-        note: factCheck?.state === "needs_review"
-          ? `Rendered in chat as a download card. This draft contains details the artist never gave you: ${factCheck.unsourced.join("; ")}. Tell the artist plainly, list them, and ask them to confirm or correct each one before using the draft. Do NOT paste the whole document into chat.`
-          : "Rendered in chat as a download card. Summarize what you made in one or two sentences — do NOT paste the whole document into chat. If the quality gate flagged improvements, mention the top one briefly.",
+        note: [
+          itemId ? "Saved as a draft in the Library." : "Available in this chat only. No Library save was confirmed; do not claim it was saved.",
+          factCheck?.state === "needs_review"
+            ? `This draft contains details the artist never gave you: ${factCheck.unsourced.join("; ")}. Ask them to confirm or correct each one before using it.`
+            : "Summarize what you made in one or two sentences. Mention the top quality improvement if flagged.",
+          "Do not paste the whole document into chat.",
+        ].join(" "),
       };
     },
   });

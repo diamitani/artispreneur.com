@@ -1,4 +1,5 @@
 import CampaignPage from "@/components/marketing/campaign/CampaignPage";
+import { EPK_SIGNUP_HREF } from "@/lib/auth/epk-signup-intent";
 import { pageMetadata } from "@/lib/seo/site";
 
 export const metadata = pageMetadata({
@@ -25,7 +26,7 @@ export default function EpkBuilderPage({
         { text: "Free for signed-in members; PDF export verified working today.", status: "live" },
         { text: "Real example EPKs from Meriwether, Luh Kel and Pat Dia are readable on the examples page.", status: "live" },
       ]}
-      primaryCta={{ label: "Build your EPK free", href: "/signup" }}
+      primaryCta={{ label: "Build your EPK free", href: EPK_SIGNUP_HREF }}
       secondaryCta={{ label: "Read real example EPKs", href: "/epks" }}
       searchParams={searchParams}
     />

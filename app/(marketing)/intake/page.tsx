@@ -10,10 +10,10 @@ export const metadata: Metadata = pageMetadata({
   path: "/intake",
 });
 
-export default function IntakePage() {
+export default function IntakePage({ searchParams }: { searchParams?: { continue?: string | string[] } }) {
   return (
     <div className="min-h-screen bg-bg">
-      <IntakeWizard />
+      <IntakeWizard intent={searchParams?.continue} />
     </div>
   );
 }
