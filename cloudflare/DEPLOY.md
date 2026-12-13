@@ -41,6 +41,8 @@ Put the same `AGENTS_TICKET_SECRET` in the Next app's environment (Vercel) so it
 
 ## Deploy
 
+From GitHub (no laptop needed): add the repository secret `CLOUDFLARE_API_TOKEN`, then push to the `deploy/agents-worker` branch or run **Deploy Cloudflare agents Worker** from the Actions tab. It verifies, deploys and checks `/healthz`. By hand:
+
 ```bash
 npm run verify && npm run smoke
 npx wrangler deploy
@@ -82,9 +84,11 @@ Artie (`/api/artie/run`) can draft on this Worker instead of in the app. One Ver
 
 Artie's two skills map to `artist-bio/create-an-artist-bio` and `distribution-manager/release-plan`. Artists using their own key never leave the app. Any Worker failure falls back to the in-app draft, except a free artist past the shared-pool trial, who gets `house_model_unavailable` instead of the shared free pool.
 
-### House pool: your own model endpoint (Ollama on the Oracle VM)
+### House pool: the cheaper model for free artists
 
-A run with `"pool": "house"` (Artie for free artists, or a background job whose `run.pool` is `house`) uses these instead of the gateway. All three are required, or the Worker answers `503 house_unconfigured` and the app falls back:
+A run with `"pool": "house"` (Artie for free artists, or a background job whose `run.pool` is `house`) runs on `HOUSE_MODEL`. By default that is `anthropic/claude-haiku-5.5` (set in `wrangler.jsonc`) on the same Vercel AI Gateway and key as everything else; no extra secret. Haiku is not in the AI Gateway free tier, so the team needs purchased AI Gateway credits. Without `HOUSE_MODEL` the Worker answers `503 house_unconfigured` and the app falls back.
+
+To point the house pool at your own endpoint instead (for example Ollama on a VM), set all three:
 
 ```bash
 npx wrangler secret put HOUSE_MODEL_API_KEY   # the bearer token your VM's proxy checks

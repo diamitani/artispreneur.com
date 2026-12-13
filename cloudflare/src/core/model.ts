@@ -153,20 +153,36 @@ export function modelConfigured(env: ModelEnv): boolean {
 }
 
 /**
- * The "house" pool: an OpenAI-compatible endpoint you run yourself (Ollama on a
- * VM behind an HTTPS proxy that checks a bearer token). The app sends free-plan
- * runs here by asking for pool "house"; everything else uses the main provider.
- * Needs HOUSE_MODEL_BASE_URL (https, ending in /v1), secret HOUSE_MODEL_API_KEY
- * and HOUSE_MODEL (the model name installed there, e.g. "gpt-oss:120b-cloud").
+ * The "house" pool: a second, cheaper model the app picks per run with pool
+ * "house" (free-plan artists). HOUSE_MODEL names the model and is required.
+ *  - Without HOUSE_MODEL_BASE_URL it uses the main endpoint and key, e.g.
+ *    HOUSE_MODEL="anthropic/claude-haiku-5.5" on the Vercel AI Gateway.
+ *  - With HOUSE_MODEL_BASE_URL (https, OpenAI-compatible, e.g. Ollama behind a
+ *    proxy) it needs its own secret HOUSE_MODEL_API_KEY; the main key is never
+ *    sent to another endpoint.
  */
 export type ModelPool = "main" | "house";
 
+export function houseEndpoint(env: ModelEnv): { baseUrl: string; apiKey: string } | null {
+  if (!env.HOUSE_MODEL?.trim()) return null;
+  if (env.HOUSE_MODEL_BASE_URL?.trim()) {
+    if (!httpsBase(env.HOUSE_MODEL_BASE_URL) || !env.HOUSE_MODEL_API_KEY) return null;
+    return { baseUrl: env.HOUSE_MODEL_BASE_URL.trim().replace(/\/+$/, ""), apiKey: env.HOUSE_MODEL_API_KEY };
+  }
+  if (!modelConfigured(env)) return null;
+  const provider = modelProvider(env);
+  if (provider === "vercel") return { baseUrl: (env.MODEL_BASE_URL?.trim() || VERCEL_AI_GATEWAY_URL).replace(/\/+$/, ""), apiKey: env.AI_GATEWAY_API_KEY! };
+  if (provider === "ollama") return { baseUrl: env.MODEL_BASE_URL!.trim().replace(/\/+$/, ""), apiKey: env.MODEL_API_KEY! };
+  return null; // the Cloudflare AI Gateway provider has no house pool
+}
+
 export function houseConfigured(env: ModelEnv): boolean {
-  return httpsBase(env.HOUSE_MODEL_BASE_URL) && Boolean(env.HOUSE_MODEL_API_KEY) && Boolean(env.HOUSE_MODEL?.trim());
+  return houseEndpoint(env) !== null;
 }
 
 export function houseModelClient(env: ModelEnv, opts: { fetchImpl?: typeof fetch; timeoutMs?: number } = {}): ModelClient {
-  return createVercelGatewayClient({ apiKey: env.HOUSE_MODEL_API_KEY ?? "", baseUrl: env.HOUSE_MODEL_BASE_URL, ...opts });
+  const ep = houseEndpoint(env);
+  return createVercelGatewayClient({ apiKey: ep?.apiKey ?? "", baseUrl: ep?.baseUrl, ...opts });
 }
 
 /** Own endpoints (ollama) serve only DEFAULT_MODEL, so per-agent and per-job model choices are pinned to it. */

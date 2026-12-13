@@ -1,0 +1,81 @@
+name: Deploy Cloudflare agents Worker
+# Deploys the one agents runtime (cloudflare/, Worker "artispreneur-agents").
+# Runs only when started by hand (Actions → this workflow → Run workflow) or
+# when commits are pushed to the deploy/agents-worker branch. Never on main.
+#
+# Needs one repository secret: CLOUDFLARE_API_TOKEN (Cloudflare → My Profile →
+# API Tokens → "Edit Cloudflare Workers" template). The Worker's own secrets
+# (AI_GATEWAY_API_KEY, AGENTS_TICKET_SECRET) stay on Cloudflare and are kept by
+# every deploy. A deploy that needs a paid Cloudflare plan fails; nothing here
+# upgrades a plan or deletes another Worker.
+on:
+  workflow_dispatch:
+  push:
+    branches: [deploy/agents-worker]
+
+concurrency:
+  group: cloudflare-agents-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Verify, deploy, check /healthz
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_ACCOUNT_ID: 516839e28e1779a49ceafe5d62baf36b
+      HEALTHZ_URL: https://artispreneur-agents.patrick-diamitani.workers.dev/healthz
+    steps:
+      - name: Check the Cloudflare token is set
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add the repository secret CLOUDFLARE_API_TOKEN (Settings → Secrets and variables → Actions), then run this again."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: |
+            package-lock.json
+            cloudflare/package-lock.json
+
+      - name: Install root dependencies (shared code imports zod)
+        run: npm ci
+
+      - name: Install Worker dependencies
+        run: npm ci
+        working-directory: cloudflare
+
+      - name: Registry fresh, agents valid, typecheck, tests, offline evals
+        run: npm run verify
+        working-directory: cloudflare
+
+      - name: End-to-end smoke on workerd
+        run: npm run smoke
+        working-directory: cloudflare
+
+      - name: Deploy
+        run: npx wrangler deploy
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+      - name: Check /healthz
+        run: |
+          sleep 10
+          body=$(curl -fsS "$HEALTHZ_URL")
+          echo "$body"
+          echo "### /healthz" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          echo "$body" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "$body" | jq -e '.agents == 58 and .configured == true and .jobs_configured == true' > /dev/null || { echo "::error::healthz is not ready (needs agents 58, configured true, jobs_configured true)"; exit 1; }

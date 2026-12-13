@@ -46,6 +46,8 @@
     "MODEL_BASE_URL": "https://ai-gateway.vercel.sh/v1",
     // Vercel AI Gateway free tier: OpenAI/Google models work; Anthropic needs credits or an Anthropic BYOK key on the team.
     "DEFAULT_MODEL": "openai/gpt-4.1-mini",
+    // Free-plan artists (pool "house"): same gateway and key, cheaper model.
+    "HOUSE_MODEL": "anthropic/claude-haiku-5.5",
     // Background jobs: where the Worker may call tools and completion callbacks (https origins only).
     "ALLOWED_APP_ORIGINS": "https://www.artispreneur.com,https://artispreneur.com",
     "MAX_STEPS": "25",
