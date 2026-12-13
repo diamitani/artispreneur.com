@@ -72,7 +72,7 @@ function parseChecklist(body: string): { items: string[]; rest: string } {
 
 // ----------------------------------------------------------------- client
 
-export function LearnClient({ slug }: { slug: string }) {
+export function LearnClient({ slug, hasOverview }: { slug: string; hasOverview: boolean }) {
   const [curriculum, setCurriculum] = useState<CurriculumData | null>(null);
   const [progress, setProgress] = useState<ProgressSection[] | null>(null);
   const [courseCompleted, setCourseCompleted] = useState(false);
@@ -175,8 +175,8 @@ export function LearnClient({ slug }: { slug: string }) {
       )}
 
       {/* Header */}
-      <Link href={`/academy/${slug}`} className="text-sm text-ink-faint hover:text-brand">
-        ← Course overview
+      <Link href={hasOverview ? `/academy/${slug}` : "/academy/dashboard"} className="text-sm text-ink-faint hover:text-brand">
+        {hasOverview ? "← Course overview" : "← My learning"}
       </Link>
       <p className="mt-4 text-xs font-semibold uppercase tracking-[0.24em] text-brand">
         Interactive course

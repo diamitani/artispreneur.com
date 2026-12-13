@@ -2,11 +2,12 @@ import { redirect } from "next/navigation";
 import { getRequestUser } from "@/lib/supabase/server";
 import { getCourse } from "@/lib/content";
 import { getCurriculum } from "@/lib/academy";
+import { academyCourseTitle } from "@/lib/academy-course-title";
 import { LearnClient } from "./LearnClient";
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
-  const course = getCourse(params.slug);
-  return { title: course ? `Learn: ${course.title}` : "Learn" };
+  const title = academyCourseTitle(params.slug);
+  return { title: title ? `Learn: ${title}` : "Learn" };
 }
 
 /**
@@ -20,8 +21,8 @@ export default async function LearnPage({ params }: { params: { slug: string } }
   }
   const course = getCourse(params.slug);
   const curriculum = getCurriculum(params.slug);
-  if (!course || !curriculum) {
+  if (!curriculum) {
     redirect("/academy");
   }
-  return <LearnClient slug={params.slug} />;
+  return <LearnClient slug={params.slug} hasOverview={Boolean(course)} />;
 }
