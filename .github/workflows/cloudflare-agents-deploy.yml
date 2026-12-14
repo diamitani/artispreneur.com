@@ -1,7 +1,8 @@
 name: Deploy Cloudflare agents Worker
 # Deploys the one agents runtime (cloudflare/, Worker "artispreneur-agents").
-# Runs only when started by hand (Actions → this workflow → Run workflow) or
-# when commits are pushed to the deploy/agents-worker branch. Never on main.
+# Runs only when started by hand (Actions → this workflow → Run workflow).
+# Normal deploys come from Cloudflare Workers Builds on the deploy/agents-worker
+# branch; this is the backup route if that connection is ever removed.
 #
 # Needs one repository secret: CLOUDFLARE_API_TOKEN (Cloudflare → My Profile →
 # API Tokens → "Edit Cloudflare Workers" template). The Worker's own secrets
@@ -10,8 +11,6 @@ name: Deploy Cloudflare agents Worker
 # upgrades a plan or deletes another Worker.
 on:
   workflow_dispatch:
-  push:
-    branches: [deploy/agents-worker]
 
 concurrency:
   group: cloudflare-agents-deploy
