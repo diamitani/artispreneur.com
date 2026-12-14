@@ -71,6 +71,8 @@ Put the same `AGENTS_TICKET_SECRET` in the Next app's environment (Vercel) so it
 
 ## Deploy
 
+From GitHub (no laptop needed): add the repository secret `CLOUDFLARE_API_TOKEN`, then push to the `deploy/agents-worker` branch or run **Deploy Cloudflare agents Worker** from the Actions tab. It verifies, deploys and checks `/healthz`. By hand:
+
 ```bash
 npm run verify && npm run smoke
 npx wrangler deploy
@@ -99,6 +101,37 @@ Turn it on (Vercel → artispreneur-com → Production env vars, then redeploy):
 | `CF_AGENTS_WORKER_AGENTS` | optional, default `artist-bio`; later `artist-bio,social-content,video-treatment` |
 
 Start with `artist-bio`, compare against the in-app drafts, then widen. To turn it off: remove `CF_AGENTS_WORKER_ENABLED` (or set it to anything but `true`) and redeploy.
+
+## Artie on the Worker, and the house pool for free artists (off by default)
+
+Artie (`/api/artie/run`) can draft on this Worker instead of in the app. One Vercel env var decides who:
+
+| `ARTIE_VIA_AGENTS_WORKER` | Who goes to the Worker |
+| --- | --- |
+| unset | nobody (Artie drafts in the app, as before) |
+| `paid` | All Access, Pro and Label artists without their own key, on the main model (the gateway). They skip the free-run trial. |
+| `all` | paid as above, plus free artists on the **house pool** (below) |
+
+Artie's two skills map to `artist-bio/create-an-artist-bio` and `distribution-manager/release-plan`. Artists using their own key never leave the app. Any Worker failure falls back to the in-app draft (OpenRouter free models as backup).
+
+### House pool: the cheaper model for free artists
+
+A run with `"pool": "house"` (Artie for free artists, or a background job whose `run.pool` is `house`) runs on `HOUSE_MODEL`. By default that is `nvidia/nemotron-3.5-lightning-free` (set in `wrangler.jsonc`, $0 on the Vercel AI Gateway free tier) on the same gateway and key as everything else; no extra secret, no credits. `HOUSE_MODEL_REASONING=off` asks the gateway to turn its long thinking off so runs finish in time. Free-tier requests are rate limited; a 429 falls back to the app's OpenRouter free models. AI Gateway BYOK (for example your own NVIDIA key) needs purchased gateway credits, so it isn't used here. Without `HOUSE_MODEL` the Worker answers `503 house_unconfigured` and the app falls back.
+
+To point the house pool at your own endpoint instead (for example Ollama on a VM), set all three:
+
+```bash
+npx wrangler secret put HOUSE_MODEL_API_KEY   # the bearer token your VM's proxy checks
+# in wrangler.jsonc "vars", or the dashboard:
+#   HOUSE_MODEL_BASE_URL  https://<your-vm-domain>/v1   (https only)
+#   HOUSE_MODEL           the model name Ollama serves, e.g. gpt-oss:120b-cloud or qwen3:8b
+```
+
+`/healthz` gains `house_configured`. The house pool pins every agent to `HOUSE_MODEL`.
+
+What the VM needs: Ollama running (signed in to ollama.com for `-cloud` models), the model pulled, and an HTTPS reverse proxy (for example Caddy with a domain) that checks `Authorization: Bearer <HOUSE_MODEL_API_KEY>` and forwards `/v1/*` to `127.0.0.1:11434`. Open ports 80 and 443 in the Oracle security list and the VM firewall. Never expose port 11434 directly.
+
+`MODEL_PROVIDER=ollama` (aliases `openai-compatible`) is also accepted for the **main** model, with `MODEL_BASE_URL` (https) and the secret `MODEL_API_KEY`; it pins every agent to `DEFAULT_MODEL`.
 
 ## Watching it
 

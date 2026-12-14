@@ -73,7 +73,7 @@ export async function executeRun(deps: EngineDeps, req: RunRequest, ctx: RunCont
 
   const runId = deps.uuid();
   const goal = (req.goal ?? "").trim() || `Run the ${skill.name} skill.`;
-  const model = agent.model ?? deps.env.defaultModel;
+  const model = deps.env.pinModel ? deps.env.defaultModel : (agent.model ?? deps.env.defaultModel);
   const base = {
     runId, agent: agent.id, skill: skill.id, artistHash: ctx.artistHash, goal, facts: req.facts,
     traceId: ctx.traceId, model, createdAt: started,

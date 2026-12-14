@@ -19,7 +19,7 @@ declare global {
       CF_ACCOUNT_ID: string;
       AI_GATEWAY_ID: string;
       DEFAULT_MODEL: string;
-      /** "vercel" = Vercel AI Gateway; anything else = Cloudflare AI Gateway (src/core/model.ts). */
+      /** "vercel" = Vercel AI Gateway; "ollama" = your own OpenAI-compatible endpoint (MODEL_BASE_URL + MODEL_API_KEY); anything else = Cloudflare AI Gateway (src/core/model.ts). */
       MODEL_PROVIDER?: string;
       /** Optional OpenAI-compatible base for the Vercel provider (default https://ai-gateway.vercel.sh/v1). */
       MODEL_BASE_URL?: string;
@@ -31,6 +31,16 @@ declare global {
       /** Secrets (wrangler secret put). */
       /** Vercel AI Gateway API key (MODEL_PROVIDER=vercel). */
       AI_GATEWAY_API_KEY?: string;
+      /** Bearer token for MODEL_PROVIDER=ollama (checked by your endpoint's HTTPS proxy). */
+      MODEL_API_KEY?: string;
+      /** House pool (free-plan runs): your own OpenAI-compatible endpoint, e.g. Ollama on a VM. https, ending in /v1. */
+      HOUSE_MODEL_BASE_URL?: string;
+      /** House pool model name, e.g. "gpt-oss:120b-cloud". */
+      HOUSE_MODEL?: string;
+  /** "off" turns the house model's long thinking off (gateway reasoning.enabled=false). */
+  HOUSE_MODEL_REASONING?: string;
+      /** Secret: bearer token the house endpoint's proxy checks. */
+      HOUSE_MODEL_API_KEY?: string;
       /** Cloudflare AI Gateway token (MODEL_PROVIDER=cloudflare). */
       CF_AIG_TOKEN?: string;
       /** HMAC secret shared with the Artispreneur app. Signs entitlement tickets and, unless AGENTS_SHARED_SECRET is set, background-job requests. */

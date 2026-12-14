@@ -41,6 +41,8 @@ export interface JobRun {
   tools: JobToolSpec[];
   /** Origin of the Next app for tool calls and the completion callback, e.g. "https://www.artispreneur.com". */
   appBaseUrl?: string;
+  /** "house": run on the Worker's house model endpoint (free plan). Left out: the main provider. */
+  pool?: "house";
 }
 
 /** Opaque to the runtime: echoed back on tool calls and the callback. */

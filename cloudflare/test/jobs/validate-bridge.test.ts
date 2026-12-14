@@ -88,3 +88,12 @@ test("tool bridge and callback are signed for the app audience and map HTTP erro
   await postCallback({ secret: SECRET, baseUrl: "https://www.artispreneur.com", fetchImpl }, { jobId: "j", userId: "u", agentKind: "main", state: "succeeded", meta: {} });
   assert.equal(seen[seen.length - 1].url, "https://www.artispreneur.com/api/agent-jobs/callback");
 });
+
+test("validateJob keeps pool \"house\" and drops any other pool value", () => {
+  const defaults = { model: "openai/gpt-4.1-mini", maxSteps: 25, maxOutputTokens: 4096 };
+  const base = { userId: "u1", agentKind: "main", idempotencyKey: "k", run: { system: "S", messages: [{ role: "user", content: "hi" }], tools: [] } };
+  const house = validateJob({ ...base, run: { ...base.run, pool: "house" } }, defaults);
+  assert.ok(house.ok && house.job.run.pool === "house");
+  const other = validateJob({ ...base, run: { ...base.run, pool: "gpu-farm" } }, defaults);
+  assert.ok(other.ok && other.job.run.pool === undefined);
+});

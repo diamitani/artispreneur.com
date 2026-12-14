@@ -69,6 +69,8 @@ export interface RunRequest {
   goal?: string;
   /** Free text exactly as the artist supplied it. The only source of facts. */
   facts: string;
+  /** "house" runs on the house model endpoint (HOUSE_MODEL_*); anything else uses the main provider. */
+  pool?: "house";
 }
 
 export type RunStatus = "draft_pending_review" | "verification_failed" | "approved" | "failed";
@@ -124,6 +126,8 @@ export type ModelClient = (req: ModelRequest) => Promise<ModelResult>;
 
 export interface EngineEnv {
   defaultModel: string;
+  /** When true every run uses defaultModel (own endpoints serve only that model). */
+  pinModel?: boolean;
 }
 
 export interface EngineDeps {
