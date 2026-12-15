@@ -8,7 +8,14 @@
  */
 import { z } from "zod";
 
-export const VALID_AUDIO_EXTENSIONS = ["mp3", "wav", "flac", "aiff", "aif", "m4a", "ogg", "aac"];
+export const VALID_AUDIO_EXTENSIONS = ["mp3", "wav", "flac", "aiff", "aif", "m4a", "ogg", "aac", "opus"];
+
+/** Music videos and performance clips: the deep scan reads their soundtrack and video facts. */
+export const VALID_VIDEO_EXTENSIONS = ["mp4", "mov", "m4v", "webm"];
+
+export function isVideoFileName(fileName: string): boolean {
+  return VALID_VIDEO_EXTENSIONS.includes(extensionOf(fileName));
+}
 
 /** Matches the 150 MB limit on the catalog-audio bucket. */
 export const MAX_AUDIO_UPLOAD_BYTES = 150 * 1024 * 1024;
@@ -40,7 +47,8 @@ export function extensionOf(fileName: string): string {
 }
 
 export function isSupportedAudioFile(fileName: string, mimeType: string | undefined, allowedMimes: string[]): boolean {
-  return VALID_AUDIO_EXTENSIONS.includes(extensionOf(fileName)) || (!!mimeType && allowedMimes.includes(mimeType));
+  const ext = extensionOf(fileName);
+  return VALID_AUDIO_EXTENSIONS.includes(ext) || VALID_VIDEO_EXTENSIONS.includes(ext) || (!!mimeType && allowedMimes.includes(mimeType));
 }
 
 /** A storage path is only acceptable if it lives inside the caller's own folder. */

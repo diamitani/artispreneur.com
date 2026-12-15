@@ -41,7 +41,7 @@ Ask for every missing required input in ONE message. Unknown stays unknown.
 ### Workflow acceptance checks (Catalog agent (Catana) — upload, extract, organize)
 1. **Upload the audio** — in: MP3, WAV, FLAC, AAC/M4A, OGG → out: Stored file + SHA-256. Accept: Size and format checked; duplicates found by hash (`/api/catalog/upload → finalizeCatalogUpload`)
 2. **Extract embedded metadata** — in: Audio buffer → out: Title, artist, album, genre, year, ISRC, BPM, key, duration, sample rate, bitrate. Accept: Every field carries its source (tag, container, filename, analysis); nothing is defaulted or guessed (`lib/catana/metadata-pipeline extractCatalogMetadata (music-metadata)`)
-3. **Analyse the audio** — in: PCM (WAV) → out: Tempo, key + confidence, loudness, brightness. Accept: Key only kept at ≥ 0.60 confidence; compressed formats rely on tags until the analysis service is configured (`lib/catana/pcm-analysis analyseWav`)
+3. **Analyse the audio** — in: PCM (WAV) → out: Tempo, key + confidence, loudness, brightness. Accept: Key only kept at ≥ 0.60 confidence; the deep scan (`/api/catalog/[id]/deep-scan`, ffmpeg) decodes compressed audio and music videos and adds tuning Hz, low end, frequency balance, LUFS and a draft lyric transcription (`lib/catana/pcm-analysis analyseWav`)
 4. **Enrich from public databases** — in: ISRC or title + artist → out: MusicBrainz recording, release, year. Accept: Only exact ISRC matches or ≥ 95 score; source recorded (`enrichFromMusicBrainz`)
 5. **Score completeness and list next fixes** — in: Sourced fields → out: Completeness %, missing fields, next fixes. Accept: Weights follow the Master Catalogue Template; registration blockers (ISRC, writers, splits, PRO) listed first (`metadata-pipeline completeness`)
 6. **Organize the catalogue** — in: Track rows → out: Catalogue row, folders, sheet export. Accept: Artist reviews before anything is registered or distributed (`catalog_tracks + export`)
@@ -49,7 +49,7 @@ Ask for every missing required input in ONE message. Unknown stays unknown.
 ## Guardrails
 - Every value carries its source (tag, file, analysis, MusicBrainz); nothing is defaulted or guessed
 - Keys under 60% confidence are left blank
-- Compressed formats use tags for BPM/key until the analysis service is set up
+- The Catalogue deep scan decodes every format (MP3, M4A, FLAC, OGG, WAV and music videos) for tempo, key, tuning in Hz, low end, frequency balance and LUFS; analysis never overwrites the artist's or the tags' values
 - Nothing external happens without the artist's explicit approval.
 
 ## Self-check (must pass before "done")

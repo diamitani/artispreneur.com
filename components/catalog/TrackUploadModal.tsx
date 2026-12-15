@@ -17,11 +17,14 @@ import {
 import { CatalogTrack, StorageQuota } from "./types";
 import { identifyDspPlatform } from "@/lib/catana/dsp-platform";
 import { uploadCatalogAudio } from "@/lib/catana/client-upload";
+import { requestDeepScan, type DeepScanResponse } from "@/lib/catana/client-deep-scan";
 
 interface TrackUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
   onUploadSuccess: (track: CatalogTrack, storage: StorageQuota) => void;
+  /** Called after a streaming-link import adds or links tracks, so the list can reload. */
+  onCatalogChanged?: () => void;
   storageQuota: StorageQuota | null;
 }
 
@@ -39,6 +42,7 @@ export default function TrackUploadModal({
   isOpen,
   onClose,
   onUploadSuccess,
+  onCatalogChanged,
   storageQuota,
 }: TrackUploadModalProps) {
   const [tab, setTab] = useState<"file" | "url" | "dsp">("file");
@@ -55,6 +59,10 @@ export default function TrackUploadModal({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [uploadedTrack, setUploadedTrack] = useState<CatalogTrack | null>(null);
+  // Deep scan (tempo, key, Hz, LUFS, lyrics) runs right after the upload.
+  const [scanState, setScanState] = useState<"idle" | "running" | "done" | "error">("idle");
+  const [scanResult, setScanResult] = useState<DeepScanResponse<CatalogTrack> | null>(null);
+  const [scanError, setScanError] = useState<string | null>(null);
 
   // DSP Link State
   const [dspUrl, setDspUrl] = useState("");
@@ -84,7 +92,7 @@ export default function TrackUploadModal({
   const handleFileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!file) {
-      setErrorMessage("Please select an audio file to upload.");
+      setErrorMessage("Please select an audio or music video file to upload.");
       return;
     }
 
@@ -113,14 +121,32 @@ export default function TrackUploadModal({
         }
       );
 
-      setUploadedTrack(data.track as unknown as CatalogTrack);
+      const saved = data.track as unknown as CatalogTrack;
+      const storage = data.storage as unknown as StorageQuota;
+      setUploadedTrack(saved);
       setStep("success");
-      onUploadSuccess(data.track as unknown as CatalogTrack, data.storage as unknown as StorageQuota);
+      onUploadSuccess(saved, storage);
+      void runScan(saved, storage);
     } catch (err) {
       setStep("error");
       setErrorMessage(err instanceof Error ? err.message : "Upload and extraction failed.");
     } finally {
       timers.forEach(clearTimeout);
+    }
+  };
+
+  const runScan = async (saved: CatalogTrack, storage: StorageQuota | null) => {
+    setScanState("running");
+    setScanError(null);
+    try {
+      const res = await requestDeepScan<CatalogTrack>(saved.id);
+      setScanResult(res);
+      setUploadedTrack(res.track);
+      setScanState("done");
+      if (storage) onUploadSuccess(res.track, storage);
+    } catch (err) {
+      setScanState("error");
+      setScanError(err instanceof Error ? err.message : "Deep scan failed.");
     }
   };
 
@@ -166,6 +192,7 @@ export default function TrackUploadModal({
       if (storageQuota) {
         onUploadSuccess(data.track, storageQuota);
       }
+      if (data.track?.id && data.track?.audio_file_url) void runScan(data.track, storageQuota);
     } catch (err) {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -186,6 +213,9 @@ export default function TrackUploadModal({
     setStep("idle");
     setErrorMessage(null);
     setUploadedTrack(null);
+    setScanState("idle");
+    setScanResult(null);
+    setScanError(null);
   };
 
   return (
@@ -299,6 +329,38 @@ export default function TrackUploadModal({
               )}
             </div>
 
+            <div className="rounded-ap border border-line bg-card p-3 text-left text-xs">
+              {scanState === "running" && (
+                <p className="flex items-center gap-2 text-ink-soft">
+                  <Waveform className="h-4 w-4 animate-pulse text-brand" />
+                  Deep scan running: tempo, key, tuning (Hz), loudness (LUFS) and lyrics. This can take up to a minute; you can close this window.
+                </p>
+              )}
+              {scanState === "error" && (
+                <p className="flex items-start gap-2 text-amber-900">
+                  <WarningCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>The track is saved, but the deep scan did not finish: {scanError} You can run it again from the track page.</span>
+                </p>
+              )}
+              {scanState === "done" && scanResult && (
+                <div className="space-y-1.5 text-ink-soft">
+                  <p className="flex items-center gap-1.5 font-semibold text-ink"><Sparkle className="h-3.5 w-3.5 text-brand" /> Deep scan complete</p>
+                  <p>
+                    {[
+                      scanResult.scan.analysis?.feltBpm ? `${scanResult.scan.analysis.feltBpm} BPM` : null,
+                      scanResult.scan.analysis?.key && (scanResult.scan.analysis.keyConfidence ?? 0) >= 0.6 ? `${scanResult.scan.analysis.key} ${scanResult.scan.analysis.mode}${scanResult.scan.camelot ? ` (${scanResult.scan.camelot})` : ""}` : null,
+                      scanResult.scan.sound?.tuningHz ? `A4 = ${scanResult.scan.sound.tuningHz} Hz` : null,
+                      scanResult.scan.sound?.lowEndHz ? `low end ${scanResult.scan.sound.lowEndHz} Hz` : null,
+                      scanResult.scan.loudness?.integratedLufs != null ? `${scanResult.scan.loudness.integratedLufs} LUFS` : null,
+                    ].filter(Boolean).join(" · ") || "No tempo, key or loudness could be measured from this file."}
+                  </p>
+                  <p>Lyrics: {scanResult.scan.lyrics.status === "transcribed" ? `transcribed (${scanResult.scan.lyrics.languageName ?? "language unknown"}) and saved as a draft in your Files.` : scanResult.scan.lyrics.note}</p>
+                  {scanResult.applied.title && <p>Title set to &ldquo;{scanResult.track.title}&rdquo;. {scanResult.scan.title.reason}</p>}
+                  {scanResult.scan.semantic?.genre && <p>Genre idea: {scanResult.scan.semantic.genre} (AI suggestion, confirm on the track page).</p>}
+                </div>
+              )}
+            </div>
+
             <div className="flex justify-center gap-3 pt-4">
               <button
                 onClick={resetForm}
@@ -339,7 +401,7 @@ export default function TrackUploadModal({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="audio/*,.wav,.mp3,.flac,.aiff,.m4a"
+                accept="audio/*,video/mp4,video/quicktime,video/webm,.wav,.mp3,.flac,.aiff,.m4a,.ogg,.opus,.mp4,.mov,.m4v,.webm"
                 className="hidden"
                 onChange={(e) => {
                   if (e.target.files && e.target.files[0]) {
@@ -365,7 +427,7 @@ export default function TrackUploadModal({
                     Drop your master audio file here
                   </p>
                   <p className="text-xs text-ink-soft">
-                    WAV, MP3, FLAC, AIFF up to 150 MB (Adjusted for 5.0 GB free vault)
+                    WAV, MP3, FLAC, AIFF, M4A or a music video (MP4, MOV) up to 150 MB (Adjusted for 5.0 GB free vault)
                   </p>
                 </div>
               )}
@@ -557,7 +619,7 @@ export default function TrackUploadModal({
             </div>
           </form>
         ) : (
-          <DspLinkImport />
+          <DspLinkImport onImported={onCatalogChanged} />
         )}
       </div>
     </div>

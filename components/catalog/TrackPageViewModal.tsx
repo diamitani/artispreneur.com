@@ -23,6 +23,7 @@ import {
 } from "@phosphor-icons/react";
 import { CatalogTrack } from "./types";
 import CatalogChecklist from "./CatalogChecklist";
+import DeepScanPanel from "./DeepScanPanel";
 import {catalogEditorSplits} from "@/lib/catana/editor-splits";
 import { estimateTrackValuation } from "@/lib/catana/export-spreadsheet";
 
@@ -106,6 +107,14 @@ export default function TrackPageViewModal({
   }, [track, isOpen]);
 
   if (!isOpen || !track) return null;
+
+  // A scan or a one-click save from the scan panel changes the saved row.
+  // Re-read the edit fields from it (unless the artist has unsaved edits),
+  // so a later Save never writes the old values back.
+  const handleScanUpdate = (updated: CatalogTrack) => {
+    if (!hasUnsavedChanges) hydratedTrackId.current = null;
+    onTrackUpdated?.(updated);
+  };
 
   const copyIsrc = () => {
     if (track.isrc) {
@@ -377,6 +386,7 @@ export default function TrackPageViewModal({
           {activeTab === "metadata" && (
             <div className="space-y-6">
               <CatalogChecklist value={metadata.metadata_checklist} score={track.completeness_score} />
+              <DeepScanPanel track={track} onTrackUpdated={handleScanUpdate} />
               <div className="rounded-ap border border-line bg-card p-5 space-y-4">
                 <h4 className="font-display text-xs font-bold uppercase tracking-wider text-ink">
                   Song details

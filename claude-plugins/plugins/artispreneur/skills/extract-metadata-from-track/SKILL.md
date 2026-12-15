@@ -35,7 +35,7 @@ Artispreneur skill `extract-metadata-from-track` · Catalogue · Release Manager
 
 - Every value carries its source (tag, file, analysis, MusicBrainz); nothing is defaulted or guessed
 - Keys under 60% confidence are left blank
-- Compressed formats use tags for BPM/key until the analysis service is set up
+- The Catalogue deep scan decodes every format (MP3, M4A, FLAC, OGG, WAV and music videos) for tempo, key, tuning in Hz, low end, frequency balance and LUFS; analysis never overwrites the artist's or the tags' values
 
 ## Playbook
 

@@ -151,6 +151,21 @@ export async function PATCH(
   if (parsed.data.master_splits !== undefined) updatedMetadata.master_splits = parsed.data.master_splits;
   if (parsed.data.agreements !== undefined) updatedMetadata.agreements = parsed.data.agreements;
 
+  // Values the artist typed now outrank anything a deep scan finds later:
+  // record them as the artist's, so a rescan never replaces them.
+  const artistFields: [unknown, string][] = [
+    [parsed.data.title, "title"], [parsed.data.bpm, "bpm"], [parsed.data.musical_key, "musicalKey"],
+    [parsed.data.primary_genre, "genre"], [parsed.data.lyrics, "lyrics"],
+  ];
+  if (artistFields.some(([v]) => v !== undefined)) {
+    const extraction = { ...((currentMetadata.extraction as Record<string, any>) ?? {}) };
+    const sources = { ...((extraction.sources as Record<string, string>) ?? {}) };
+    for (const [v, k] of artistFields) if (v !== undefined) sources[k] = "artist";
+    extraction.sources = sources;
+    updatedMetadata.extraction = extraction;
+    if (parsed.data.lyrics !== undefined) updatedMetadata.lyrics_review = "artist_reviewed";
+  }
+
   updates.metadata = updatedMetadata;
 
   const { data: updated, error: updateErr } = await sb

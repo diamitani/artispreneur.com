@@ -13,6 +13,7 @@
 
 import { safeRemoteFetch } from "./safe-remote-fetch";
 import { identifyDspPlatform, allowedDspHost, type DspPlatform } from "./dsp-platform";
+import { mapItunesSongs } from "./dsp-collection-parse";
 
 // Re-export for backwards compatibility with existing imports
 export { identifyDspPlatform, type DspPlatform };
@@ -199,6 +200,32 @@ async function extractSpotify(url: string, diag?: string[]): Promise<ExtractedDs
 }
 
 /**
+ * Apple Music single song (music.apple.com/cc/song/ID) via Apple's public iTunes Lookup API.
+ * The song page itself redirects and is script-rendered, so the API is the reliable source.
+ */
+async function extractAppleSong(url: string, diag?: string[]): Promise<ExtractedDspMetadata | null> {
+  const m = /^https:\/\/music\.apple\.com\/([a-z]{2})\/song\/(?:[^/]+\/)?(\d{3,15})$/.exec(url);
+  if (!m) return null;
+  try {
+    const res = await safeRemoteFetch(`https://itunes.apple.com/lookup?id=${m[2]}&country=${m[1]}`, {
+      headers: { Accept: "application/json", "User-Agent": "Artispreneur-Catalog/1.0" },
+      maxBytes: 256 * 1024, maxRedirects: 0, allowedHost: (h) => h === "itunes.apple.com",
+    });
+    if (res.status !== 200) { note(diag, `Apple lookup returned HTTP ${res.status}`); return null; }
+    const song = mapItunesSongs(JSON.parse(res.body.toString("utf8")), m[1])[0];
+    if (!song) { note(diag, "Apple lookup found no song with that id"); return null; }
+    return {
+      platform: "apple_music", url, title: song.title, artist: song.artist,
+      coverArtUrl: song.coverArtUrl, durationSeconds: song.durationSeconds, platformTrackId: song.platformTrackId,
+      description: [song.albumTitle, song.genre, song.releaseDate ? `Released ${song.releaseDate}` : ""].filter(Boolean).join(" · ") || undefined,
+    };
+  } catch (err) {
+    note(diag, `Apple lookup failed: ${err instanceof Error ? err.message : "unknown error"}`);
+    return null;
+  }
+}
+
+/**
  * Generic OpenGraph fallback for any link
  */
 async function extractOpenGraph(url: string, platform: DspPlatform, diag?: string[]): Promise<ExtractedDspMetadata | null> {
@@ -271,6 +298,11 @@ export async function extractDspMetadata(url: string, diag?: string[]): Promise<
       const result = await extractSpotify(url, diag);
       if (result) return result;
       return extractOpenGraph(url, "spotify", diag);
+    }
+    case "apple_music": {
+      const result = await extractAppleSong(url, diag);
+      if (result) return result;
+      return extractOpenGraph(url, "apple_music", diag);
     }
     default:
       return extractOpenGraph(url, platform, diag);

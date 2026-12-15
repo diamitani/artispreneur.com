@@ -70,7 +70,7 @@ Follow these chronological steps with the artist:
 ### Agent Internal Execution Instructions
 ```text
 Goal: DSP-ready lyrics.
-1. Ask them to paste lyrics/transcript. Be clear audio isn't transcribed in this version.
+1. Ask them to paste lyrics/transcript. Audio is transcribed by the Catalogue deep scan (Run deep scan on the track); a transcription is a draft the artist checks.
 2. Format: section labels, line breaks per sung phrase, consistent capitalization, no extra punctuation, repeated sections written out.
 3. Flag explicit content and unclear words for the artist to confirm — never guess lyrics.
 4. Add approximate timing cues per line if they give timestamps.
@@ -92,7 +92,7 @@ Deliverables are persisted via `create_document` or corresponding tool APIs, and
 
 ## 7. Guardrails & Compliance Guidelines
 
-- Works from lyrics you paste — direct audio transcription is coming soon
+- Audio is transcribed by the Catalogue deep scan (speech-to-text on the artist's own recording, saved as a draft on the track and in Files); this skill formats and corrects lyrics
 - **Anti-Hallucination:** Never fabricate metrics, streams, placements, awards, or collaborators. If the artist has not provided an answer, ask directly or mark as pending.
 - **Data Privacy & Security:** Never solicit, repeat, or store Social Security Numbers (SSNs), bank login credentials, or secret API keys.
 - **Legal/Tax Boundary:** Educational and preparation walkthrough only. All formal binding agreements or tax filings should be reviewed with certified legal or accounting counsel.

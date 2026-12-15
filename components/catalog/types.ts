@@ -17,6 +17,9 @@ export interface CatalogTrack {
   copyright_alert: boolean | null;
   cover_art_url?: string | null;
   dsp_links?: Record<string, string> | null;
+  lyrics?: string | null;
+  /** Measured features; `deep_scan` holds the latest Catana deep scan (lib/catana/deep-scan.ts). */
+  audio_features?: Record<string, unknown> | null;
   metadata?: {
     artist?: string;
     album?: string;
