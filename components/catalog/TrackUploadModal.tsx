@@ -23,6 +23,8 @@ interface TrackUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
   onUploadSuccess: (track: CatalogTrack, storage: StorageQuota) => void;
+  /** Called after a streaming-link import adds or links tracks, so the list can reload. */
+  onCatalogChanged?: () => void;
   storageQuota: StorageQuota | null;
 }
 
@@ -40,6 +42,7 @@ export default function TrackUploadModal({
   isOpen,
   onClose,
   onUploadSuccess,
+  onCatalogChanged,
   storageQuota,
 }: TrackUploadModalProps) {
   const [tab, setTab] = useState<"file" | "url" | "dsp">("file");
@@ -616,7 +619,7 @@ export default function TrackUploadModal({
             </div>
           </form>
         ) : (
-          <DspLinkImport />
+          <DspLinkImport onImported={onCatalogChanged} />
         )}
       </div>
     </div>

@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-15 (later) - Streaming-link import: confirm works, whole albums and artist profiles
+
+**What changed**
+- Fixed: confirming a link that matches a track already in the catalogue did nothing. It now adds the platform link and platform id to that track and fills empty cover art, length, ISRC and release date. Title, genre, status and rights are never changed. The confirm step is a single button (no separate tick box), and the catalogue list reloads after an import.
+- New: paste a Spotify album, artist profile or playlist, or an Apple Music album or artist page. Every track is listed with New / In catalog / Check first, pre-ticked where it is safe; the artist unticks what they don't want and imports in one click. Repeat listings (single + album + deluxe) are folded together, compilations by other artists are left out, and re-running the same import adds nothing.
+- Apple Music imports carry genre, release date, track and disc numbers and full-size art. Spotify uses the official Web API when SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET are set (full discography, ISRC, UPC, label); without keys it reads Spotify's public page.
+- Single Apple Music song links now resolve through Apple's lookup (they used to fail on a redirect), and song links inside an album are no longer mistaken for the album.
+
+**Known issues**
+- Without Spotify keys an artist profile lists its top 10 tracks only; the preview says so and suggests pasting each album link.
+- YouTube channels/playlists and SoundCloud profiles still import one track at a time.
+- Imports are metadata only: no audio, rights or royalties verified.
+
 ## 2026-12-15 - Catalogue deep scan: sound, frequency (Hz), loudness, lyrics and music videos
 
 **What changed**

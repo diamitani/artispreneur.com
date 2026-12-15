@@ -63,6 +63,17 @@ export default function CatalogClient({
     setQuota(updatedQuota);
   };
 
+  // Streaming-link imports can add or update many tracks at once: reload the list.
+  const reloadCatalog = async () => {
+    try {
+      const res = await fetch("/api/catalog", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data.tracks)) setTracks(data.tracks);
+      if (data.storageQuota) setQuota(data.storageQuota);
+    } catch { /* the list stays as it was; the success message links to the catalog */ }
+  };
+
   // Bulk deep scan: one track at a time (each reads the whole file and may
   // transcribe lyrics), only tracks with a file that have not been scanned.
   const [bulkScan, setBulkScan] = useState<{ running: boolean; done: number; total: number; failed: string[]; current?: string } | null>(null);
@@ -436,6 +447,7 @@ export default function CatalogClient({
         isOpen={isUploadOpen}
         onClose={() => setIsUploadOpen(false)}
         onUploadSuccess={handleUploadSuccess}
+        onCatalogChanged={() => void reloadCatalog()}
         storageQuota={quota}
       />
 
