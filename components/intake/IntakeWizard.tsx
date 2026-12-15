@@ -27,6 +27,8 @@ import {
   Ticket,
 } from "@phosphor-icons/react";
 import { DarkSignupOnboarding } from "@/components/auth/DarkSignupOnboarding";
+import { intakeReturnHrefs } from "@/lib/auth/epk-signup-intent";
+import { loginHrefFor } from "@/lib/auth/safe-next";
 import { trackFunnel } from "@/lib/analytics/funnel";
 import {
   INTAKE_FIELDS,
