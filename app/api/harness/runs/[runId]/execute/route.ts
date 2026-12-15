@@ -1,4 +1,3 @@
-import { sharedModelPrivacyHold } from "@/lib/ai/shared-model-hold";
 import { NextRequest, NextResponse } from "next/server";
 import { getRequestUser, createServiceClient } from "@/lib/supabase/server";
 import { hubForUser, type CheckpointPhase, type ClaimState } from "@/lib/rostr/hub";
@@ -57,7 +56,6 @@ export async function POST(_req: NextRequest, { params }: { params: { runId: str
 
   let credential;
   try { credential = await getUserKey(user.id); } catch { return NextResponse.json({ error: "byok_store_unavailable" }, { status: 503 }); }
-  if (!credential) return sharedModelPrivacyHold();
   if (!credential && process.env.ARTISPRENEUR_BYOK_ENABLED === "true") {
     try { if (!(await aiAllowance(user.id))) return NextResponse.json({ error: "Free AI needs your own key in Settings." }, { status: 402 }); }
     catch { return NextResponse.json({ error: "ai_entitlement_unavailable" }, { status: 503 }); }

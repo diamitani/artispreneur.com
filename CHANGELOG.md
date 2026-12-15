@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-15 - Shared AI hold removed
+
+**What changed**
+- Removed the "shared AI is paused" privacy hold (added 2026-12-14, 46a9021) at the owner's request. Chat, Artie, agent runs, contract AI (analyze, generate, draft), the agent-jobs tool bridge, attachment reading, the public preview and the router API run again as before the hold, including on the shared model for artists without their own key.
+- Deleted `lib/ai/shared-model-hold.ts` and its two test files. The EPK signup handoff from the same commit is kept.
+
+**Known issues**
+- Artist data (including private contracts) goes to the shared model provider again whenever an artist has no key of their own. That was the reason the hold was added; the owner chose to remove it.
+
 ## 2026-12-15 - A2A agent cards and inbound tasks (off by default)
 
 **What changed**
@@ -10,7 +19,6 @@
 - Off unless `A2A_ENABLED=true` and `ARTISPRENEUR_HARNESS_ENABLED=true`. Not enabled in production; that waits for Patrick.
 
 **Known issues**
-- While the shared-AI privacy hold is on (main, 46a9021), A2A runs only for artists who saved their own AI key; others get a clear "add your own key in Settings" reply and nothing runs.
 - No streaming, push notifications, task cancel or follow-up messages (runs are single-pass); the cards say so. Outbound team handoffs (our agents calling other A2A agents) and long jobs are the next phases.
 - Free-plan artists can use A2A (decided 2026-12-15): access is whatever the harness already allows, so free skills run for any signed-in artist and paid skills follow the same plan and preview rules as in the app.
 

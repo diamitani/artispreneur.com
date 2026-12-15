@@ -143,8 +143,6 @@ function call(method: string, params: unknown, auth = true) {
 }
 const msg = (skill = "generate-social-media-content") => ({ message: { messageId: "m1", role: "ROLE_USER", parts: [{ text: GOAL }], metadata: { skill } } });
 
-beforeEach(() => { db.byok = true; }); // shared AI is on a privacy hold: runs need the artist's own key
-
 test("SendMessage runs the real harness: draft artifact, receipt says unreviewed, run is the artist's", async () => {
   db.modelText = DRAFT;
   const res = await call("SendMessage", msg());
@@ -175,13 +173,19 @@ test("a task id from another agent's skill is not visible through this agent", a
   assert.equal(res.error.code, -32001);
 });
 
-test("no own key: the privacy hold is an agent message, no run is stored and no model is called", async () => {
-  db.byok = false;
-  const res = await (await call("SendMessage", msg())).json() as any;
-  assert.equal(res.result.message.metadata.reason, "own_key_required");
-  assert.equal(res.result.task, undefined);
-  assert.equal(db.modelCalls.length, 0);
-  assert.equal(db.runs.size, 0);
+test("unpaid skill: refused as an agent message, no model call, no run executed", async () => {
+  const products = await import("../../lib/products");
+  const product = products.getProduct("generate-social-media-content")!;
+  const original = product.amountCents;
+  product.amountCents = 1200;
+  db.previewsUsed = products.DEFAULT_PREVIEW_QUOTA;
+  try {
+    const res = await (await call("SendMessage", msg())).json() as any;
+    assert.equal(res.result.message.metadata.reason, "skill_not_entitled");
+    assert.equal(res.result.task, undefined);
+    assert.equal(db.modelCalls.length, 0);
+    assert.equal(db.ledger.length, 0);
+  } finally { product.amountCents = original; }
 });
 
 test("a model failure is a JSON-RPC error with no draft and no provider text", async () => {
