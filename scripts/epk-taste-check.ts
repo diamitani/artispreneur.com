@@ -19,6 +19,7 @@ import type { EpkSubmissionInputs, EpkTemplateType } from "../lib/epk/epk-builde
 import { executeEpkKitPipeline } from "../lib/epk/epk-kit";
 import { DESIGN_FAMILIES, type EpkDesignFamily } from "../lib/epk/creative/direction";
 import { runTasteAudit, type TasteFinding } from "../lib/epk/creative/taste-audit";
+import { lintCopy } from "../lib/epk/creative/copy-tells";
 import { FULL_ARTIST, SPARSE_ARTIST } from "../tests/epk/fixtures";
 
 const require = createRequire(import.meta.url);
@@ -81,6 +82,10 @@ async function main() {
         writeFileSync(join(out, `${id}.pdf`), pdf);
         const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length;
         await page.close();
+        // Copy pass on the generated prose (bios, tagline, headline), not on list separators.
+        for (const tell of lintCopy(Object.values(epk.bios || {}).filter((v) => typeof v === "string").join("\n")))
+          report.findings.push({ id: `copy-${tell.id}` as TasteFinding["id"], level: tell.level, width: 0, detail: `Copy: "${tell.match}"` });
+        if (report.findings.some((f) => f.level === "fail")) report.status = "failed";
         const fails = report.findings.filter((f) => f.level === "fail");
         failures.push(...fails);
         rows.push(`| ${family} | ${name} | ${epk.creativeDirection?.density} | ${pages} | ${report.status} | ${report.findings.map((f) => `${f.level.toUpperCase()} ${f.id} @${f.width}: ${f.detail}`).join("<br>") || "none"} |`);

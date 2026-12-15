@@ -29,7 +29,7 @@
 | [digital-marketing-manager](agents/digital-marketing-manager/covenant.md) | Digital Marketing Manager | label-team | head-of-marketing | 8 | 0 | 4 |
 | [distribution-manager](agents/distribution-manager/covenant.md) | Distribution Manager | vertical | artist-success-orchestrator | 4 | 2 | 5 |
 | [dsp-partnerships-manager](agents/dsp-partnerships-manager/covenant.md) | DSP & Commercial Partnerships Manager | label-team | label-manager | 7 | 0 | 0 |
-| [epk-builder](agents/epk-builder/covenant.md) | Artispreneur EPK Agent | vertical | artist-success-orchestrator | 11 | 0 | 11 |
+| [epk-builder](agents/epk-builder/covenant.md) | Artispreneur EPK Agent | vertical | artist-success-orchestrator | 15 | 0 | 11 |
 | [fan-crm-manager](agents/fan-crm-manager/covenant.md) | Fan CRM & Audience Development Manager | label-team | digital-marketing-manager | 6 | 0 | 0 |
 | [finance-manager](agents/finance-manager/covenant.md) | Finance Manager | vertical | artist-success-orchestrator | 4 | 0 | 5 |
 | [head-of-marketing](agents/head-of-marketing/covenant.md) | Head of Marketing | label-team | label-manager | 6 | 0 | 8 |
