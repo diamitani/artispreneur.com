@@ -1,6 +1,6 @@
 {
   "name": "artispreneur",
-  "description": "Artispreneur for Claude: one bundle with every Artispreneur skill and desk, plus each of the 48 skills and 7 desks as its own plugin, for independent musicians and artist managers.",
+  "description": "Artispreneur for Claude: one bundle with every Artispreneur skill and desk, plus each of the 49 skills and 7 desks as its own plugin, for independent musicians and artist managers.",
   "owner": {
     "name": "Artispreneur Inc.",
     "email": "pat@artispreneur.com",
@@ -11,7 +11,7 @@
       "name": "artispreneur",
       "source": "./plugins/artispreneur",
       "displayName": "Artispreneur",
-      "description": "All 48 Artispreneur music business skills and all 7 Artispreneur desks as agents, plus the read-only Artispreneur MCP server, for independent musicians and artist managers: EPKs and bios, LLC, EIN and taxes, split sheets and contracts, PRO and royalty registration, release planning and distribution, content, merch, playlist, press and booking outreach. Drafts only; nothing is filed, sent, published or paid.",
+      "description": "All 49 Artispreneur music business skills and all 7 Artispreneur desks as agents, plus the read-only Artispreneur MCP server, for independent musicians and artist managers: EPKs and bios, LLC, EIN and taxes, split sheets and contracts, PRO and royalty registration, release planning and distribution, content, merch, playlist, press and booking outreach. Drafts only; nothing is filed, sent, published or paid.",
       "category": "music-business",
       "tags": [
         "music",
@@ -1371,6 +1371,36 @@
       ]
     },
     {
+      "name": "artispreneur-music-contract-agent",
+      "source": "./plugins/artispreneur-music-contract-agent",
+      "displayName": "Artispreneur Contract Agent",
+      "description": "Contract Agent for independent musicians: One agent for every music contract: draft a deal from your terms, review and negotiate one you were sent, or explain any clause. Draft-first Artispreneur skill; nothing is filed, sent, published or paid.",
+      "category": "contracts",
+      "tags": [
+        "music",
+        "independent-artist",
+        "skill",
+        "contracts",
+        "business-team",
+        "music-contract-agent",
+        "contract-drafting",
+        "contract-negotiation"
+      ],
+      "keywords": [
+        "music contract agent",
+        "contract drafting",
+        "contract negotiation",
+        "contract agent",
+        "contracts",
+        "business manager",
+        "music business",
+        "independent artists",
+        "musicians",
+        "artist manager",
+        "artispreneur"
+      ]
+    },
+    {
       "name": "artispreneur-legal-business-checklist",
       "source": "./plugins/artispreneur-legal-business-checklist",
       "displayName": "Artispreneur Business Setup Checklist",
@@ -1559,6 +1589,7 @@
         "royalty readiness",
         "budget & runway",
         "contract explainer",
+        "contract agent",
         "business setup checklist",
         "music business",
         "independent artists",

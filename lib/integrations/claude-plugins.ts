@@ -148,6 +148,7 @@ const EXTRA_KEYWORDS: Record<string, string[]> = {
   "royalty-readiness": ["royalties", "publishing admin", "SoundExchange"],
   "budget-planning": ["budget", "runway", "tour budget", "release budget"],
   "contract-intake": ["music contract", "record deal", "contract review"],
+  "music-contract-agent": ["music contract agent", "contract drafting", "contract negotiation"],
   "legal-business-checklist": ["legal checklist", "copyright", "trademark"],
   "knowledge-ingestion": ["documents", "facts", "artist knowledge base"],
   "build-an-agent": ["AI agent", "subagent", "agent design"],

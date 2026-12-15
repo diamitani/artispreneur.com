@@ -21,6 +21,7 @@ Help the artist understand and prepare for common music-industry contracts: inta
 
 ## Skills owned
 - `contract-intake`
+- `music-contract-agent`
 
 ## Tools / connectors typically used
 - Supabase (Project record: contract type, status)

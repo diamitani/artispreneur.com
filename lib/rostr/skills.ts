@@ -34,6 +34,10 @@ const CRITERIA: Record<string, readonly string[]> = {
     "Classify and explain the supplied contract, identify red flags and unknowns",
     "Recommend a licensed entertainment attorney review before signing; do not present legal advice",
   ],
+  "music-contract-agent": [
+    "Route to draft, review or explain from the request; use only the artist's facts and mark unknowns [TO CONFIRM]",
+    "Quote the clause for every flag, keep split pools at exactly 100%, and include the attorney-review notice; nothing is signed or sent",
+  ],
   "create-split-sheet-agreement": [
     "Require contributor names, roles, and agreed writer percentages summing exactly to 100 before drafting",
     "A draft is not signed or legally reviewed; recommend an entertainment attorney before signing",

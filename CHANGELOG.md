@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-15 - A2A agent cards and inbound tasks (off by default)
+
+**What changed**
+- Other AI agents can now discover and call Artispreneur agents using the open A2A (Agent2Agent) protocol 1.0. `GET /a2a/agents` lists the agents, `GET /a2a/agents/<agent>/agent-card.json` is each agent's public card, and `POST /a2a/agents/<agent>` takes `SendMessage` and `GetTask` calls (JSON-RPC).
+- It is a thin layer over the existing run harness, so plans, free previews, token budgets, verification receipts and the Cloudflare Worker routing behave exactly as in the app. No second agent runtime was added.
+- Today it exposes only what the harness can run: Brand Strategist (artist bio) and Content Producer (social content pack, video treatment). New runnable skills appear automatically.
+- Callers sign in with the artist's own access token. Output is always a draft: a remote agent cannot approve, send, file or publish anything, and the receipt says a person has not reviewed it.
+- Off unless `A2A_ENABLED=true` and `ARTISPRENEUR_HARNESS_ENABLED=true`. Not enabled in production; that waits for Patrick.
+
+**Known issues**
+- No streaming, push notifications, task cancel or follow-up messages (runs are single-pass); the cards say so. Outbound team handoffs (our agents calling other A2A agents) and long jobs are the next phases.
+- Free-plan artists can use A2A (decided 2026-12-15): access is whatever the harness already allows, so free skills run for any signed-in artist and paid skills follow the same plan and preview rules as in the app.
+
 ## 2026-12-11 (evening) - Artie finishes multi-step jobs, free models repaired, campaign pages, installable app
 
 **What changed**

@@ -52,4 +52,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Get my music video ready for YouTube: title, description, tags, thumbnail brief, and a premiere plan. Ask me about the video first.
+> Get my music video ready for YouTube: title, description, tags, thumbnail brief, and a premiere plan. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

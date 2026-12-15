@@ -53,4 +53,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Help me decide whether to incorporate as a C-corp and walk me through it. Ask me about my revenue, partners, and goals first.
+> Help me decide whether to incorporate as a C-corp and walk me through it. Use what you already know about me, start working, and ask only what you're missing, one question at a time.
