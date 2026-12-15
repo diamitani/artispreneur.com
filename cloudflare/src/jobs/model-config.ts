@@ -5,17 +5,19 @@
  * MODEL_PROVIDER=ollama → your own OpenAI-compatible endpoint (MODEL_BASE_URL + MODEL_API_KEY),
  * anything else → Cloudflare AI Gateway's OpenAI-compatible /compat endpoint.
  */
-import { VERCEL_AI_GATEWAY_URL, houseEndpoint, houseExtraBody, modelConfigured, modelProvider, type ModelEnv } from "../core/model";
+import { VERCEL_AI_GATEWAY_URL, houseEndpoint, houseExtraBody, mainExtraBody, modelConfigured, modelProvider, type ModelEnv } from "../core/model";
 import type { ModelConfig } from "./model";
 
 export function jobModelConfig(env: ModelEnv, fetchImpl?: typeof fetch): ModelConfig | null {
+  const extraBody = mainExtraBody(env);
+  const extra = extraBody ? { extraBody } : {};
   if (modelProvider(env) === "vercel") {
     if (!env.AI_GATEWAY_API_KEY) return null;
-    return { baseUrl: (env.MODEL_BASE_URL || VERCEL_AI_GATEWAY_URL).replace(/\/+$/, ""), apiKey: env.AI_GATEWAY_API_KEY, fetchImpl };
+    return { baseUrl: (env.MODEL_BASE_URL || VERCEL_AI_GATEWAY_URL).replace(/\/+$/, ""), apiKey: env.AI_GATEWAY_API_KEY, fetchImpl, ...extra };
   }
   if (modelProvider(env) === "ollama") {
     if (!modelConfigured(env)) return null;
-    return { baseUrl: env.MODEL_BASE_URL!.trim().replace(/\/+$/, ""), apiKey: env.MODEL_API_KEY!, fetchImpl };
+    return { baseUrl: env.MODEL_BASE_URL!.trim().replace(/\/+$/, ""), apiKey: env.MODEL_API_KEY!, fetchImpl, ...extra };
   }
   if (!env.CF_AIG_TOKEN || !env.CF_ACCOUNT_ID || !env.AI_GATEWAY_ID) return null;
   const host = (env.AI_GATEWAY_BASE_URL || "https://gateway.ai.cloudflare.com").replace(/\/+$/, "");

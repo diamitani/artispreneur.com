@@ -123,3 +123,14 @@ test("house pool can turn the model's long thinking off", async () => {
   await houseModelClient({ ...env, HOUSE_MODEL_REASONING: undefined }, { fetchImpl: f })(req);
   assert.equal("reasoning" in body, false);
 });
+
+test("main model: PIN_DEFAULT_MODEL pins, MODEL_REASONING off is sent", async () => {
+  assert.equal(pinsDefaultModel({ MODEL_PROVIDER: "vercel", PIN_DEFAULT_MODEL: "true" }), true);
+  assert.equal(pinsDefaultModel({ MODEL_PROVIDER: "vercel", PIN_DEFAULT_MODEL: "false" }), false);
+  let body: Record<string, unknown> = {};
+  const f = (async (_url: string, init: RequestInit) => { body = JSON.parse(String(init.body)); return new Response(JSON.stringify({ choices: [{ message: { content: "x" } }] })); }) as unknown as typeof fetch;
+  await modelClientFromEnv({ MODEL_PROVIDER: "vercel", AI_GATEWAY_API_KEY: "gk", MODEL_REASONING: "off" }, { fetchImpl: f })(req);
+  assert.deepEqual(body.reasoning, { enabled: false });
+  await modelClientFromEnv({ MODEL_PROVIDER: "vercel", AI_GATEWAY_API_KEY: "gk" }, { fetchImpl: f })(req);
+  assert.equal("reasoning" in body, false);
+});

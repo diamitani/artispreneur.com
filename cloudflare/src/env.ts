@@ -39,6 +39,10 @@ declare global {
       HOUSE_MODEL?: string;
   /** "off" turns the house model's long thinking off (gateway reasoning.enabled=false). */
   HOUSE_MODEL_REASONING?: string;
+  /** "off" turns the main model's long thinking off. */
+  MODEL_REASONING?: string;
+  /** "true" pins every run and job to DEFAULT_MODEL. */
+  PIN_DEFAULT_MODEL?: string;
       /** Secret: bearer token the house endpoint's proxy checks. */
       HOUSE_MODEL_API_KEY?: string;
       /** Cloudflare AI Gateway token (MODEL_PROVIDER=cloudflare). */
