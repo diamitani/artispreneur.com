@@ -52,4 +52,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Write my music business plan with real numbers. Ask me about my current income, costs, and goals first.
+> Write my music business plan with real numbers. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

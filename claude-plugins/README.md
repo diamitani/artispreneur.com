@@ -77,6 +77,7 @@ Install any single skill or desk the same way, for example `/plugin install arti
 | `artispreneur-royalty-readiness` | Royalty Readiness | publishing-and-pro |
 | `artispreneur-budget-planning` | Budget & Runway | finance |
 | `artispreneur-contract-intake` | Contract Explainer | contracts |
+| `artispreneur-music-contract-agent` | Contract Agent | contracts |
 | `artispreneur-legal-business-checklist` | Business Setup Checklist | legal-entity |
 | `artispreneur-knowledge-ingestion` | Teach Your Agent | meta |
 | `artispreneur-build-an-agent` | Build an Agent | meta |

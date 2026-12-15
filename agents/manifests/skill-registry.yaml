@@ -268,6 +268,11 @@ skills:
     output_schema: schemas/agent-output.schema.json
     desk: business
     owner_agent: contracts-agent
+  - id: music-contract-agent
+    path: skills/music-contract-agent/SKILL.md
+    output_schema: schemas/agent-output.schema.json
+    desk: business
+    owner_agent: contracts-agent
   - id: legal-business-checklist
     path: skills/legal-business-checklist/SKILL.md
     output_schema: schemas/agent-output.schema.json

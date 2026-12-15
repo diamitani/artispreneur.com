@@ -33,6 +33,7 @@ skills:
   - contract-intake
   - create-split-sheet-agreement
   - license-music
+  - music-contract-agent
 sub_agents:
   - agreement-generator
   - clause-explainer
@@ -111,6 +112,7 @@ Store durable, user-approved facts by `tenant_id/artist_id` with provenance, con
 - Plain-language clause explanation
 - Red-flag checklist
 - Template selection guidance
+- The consolidated Contract Agent skill (`music-contract-agent`): draft, review and negotiate, or explain, routed from the request through the six sub-agents (draft for review, never final)
 
 ### Out of scope (hand back to orchestrator)
 - Drafting a final legally binding agreement without review

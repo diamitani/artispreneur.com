@@ -54,4 +54,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Help me create my artist logo: three concepts, typography, colors, and a brief I can hand to a designer or build in Canva. Ask me about my sound and references first.
+> Help me create my artist logo: three concepts, typography, colors, and a brief I can hand to a designer or build in Canva. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

@@ -52,4 +52,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Build me a sub-agent for a specific project. Ask me what the project is and what success looks like first.
+> Build me a sub-agent for a specific project. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

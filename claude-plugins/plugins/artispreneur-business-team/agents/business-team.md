@@ -29,6 +29,7 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 - Royalty Readiness (plugin `artispreneur-royalty-readiness`, or `get_skill` with slug `royalty-readiness`): Make sure every royalty stream you're owed has somewhere to land.
 - Budget & Runway (plugin `artispreneur-budget-planning`, or `get_skill` with slug `budget-planning`): A plain-language budget and runway for your release, tour, or year.
 - Contract Explainer (plugin `artispreneur-contract-intake`, or `get_skill` with slug `contract-intake`): Understand any music contract in plain English before you sign.
+- Contract Agent (plugin `artispreneur-music-contract-agent`, or `get_skill` with slug `music-contract-agent`): One agent for every music contract: draft a deal from your terms, review and negotiate one you were sent, or explain any clause.
 - Business Setup Checklist (plugin `artispreneur-legal-business-checklist`, or `get_skill` with slug `legal-business-checklist`): The business basics — entity, copyright, licensing, PRO — in the right order.
 
 ## Starter prompts

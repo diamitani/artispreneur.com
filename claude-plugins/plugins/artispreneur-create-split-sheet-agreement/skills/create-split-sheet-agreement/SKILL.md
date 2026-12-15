@@ -53,4 +53,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Draft a split sheet for my song. Ask me the title, every collaborator, their role, and the agreed percentages first.
+> Draft a split sheet for my song. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

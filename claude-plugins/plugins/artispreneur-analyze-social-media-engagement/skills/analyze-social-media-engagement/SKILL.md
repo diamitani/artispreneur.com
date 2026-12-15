@@ -51,4 +51,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Audit my social media engagement. I'll paste my recent post numbers — ask me which platforms and goals first.
+> Audit my social media engagement. I'll paste my recent post numbers. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

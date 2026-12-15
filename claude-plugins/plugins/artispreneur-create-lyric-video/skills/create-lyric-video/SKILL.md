@@ -53,4 +53,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Make a lyric video for my hook. Ask me for the lyrics, my artist name, the format, and the vibe first.
+> Make a lyric video for my hook. Use what you already know about me, start working, and ask only what you're missing, one question at a time.
