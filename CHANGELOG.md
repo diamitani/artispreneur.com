@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-15 - Shared AI hold removed
+
+**What changed**
+- Removed the "shared AI is paused" privacy hold (added 2026-12-14, 46a9021) at the owner's request. Chat, Artie, agent runs, contract AI (analyze, generate, draft), the agent-jobs tool bridge, attachment reading, the public preview and the router API run again as before the hold, including on the shared model for artists without their own key.
+- Deleted `lib/ai/shared-model-hold.ts` and its two test files. The EPK signup handoff from the same commit is kept.
+
+**Known issues**
+- Artist data (including private contracts) goes to the shared model provider again whenever an artist has no key of their own. That was the reason the hold was added; the owner chose to remove it.
+
 ## 2026-12-15 - A2A agent cards and inbound tasks (off by default)
 
 **What changed**
