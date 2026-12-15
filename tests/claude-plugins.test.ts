@@ -18,13 +18,13 @@ const frontmatter = (md: string) => {
 
 test("covers every public skill and desk", () => {
   assert.equal(publicSkills().length, PUBLIC_SKILL_SLUGS.length);
-  assert.equal(PUBLIC_SKILL_SLUGS.length, 48);
+  assert.equal(PUBLIC_SKILL_SLUGS.length, 49);
   assert.equal(DESK_KINDS.length, 7);
   const specs = pluginSpecs();
-  assert.equal(specs.length, 1 + 48 + 7);
+  assert.equal(specs.length, 1 + 49 + 7);
   const bundleSkills = Array.from(files.keys()).filter((p) => p.startsWith(`${root}/${BUNDLE_NAME}/skills/`));
   const bundleAgents = Array.from(files.keys()).filter((p) => p.startsWith(`${root}/${BUNDLE_NAME}/agents/`));
-  assert.equal(bundleSkills.length, 48 + 7);
+  assert.equal(bundleSkills.length, 49 + 7);
   assert.equal(bundleAgents.length, 7);
   for (const slug of PUBLIC_SKILL_SLUGS) {
     assert.ok(files.has(`${root}/${BUNDLE_NAME}/skills/${slug}/SKILL.md`), slug);

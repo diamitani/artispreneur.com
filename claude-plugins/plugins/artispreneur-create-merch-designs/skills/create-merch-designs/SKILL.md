@@ -52,4 +52,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Plan my merch line and write design briefs. Ask me about my brand, fans, and budget first.
+> Plan my merch line and write design briefs. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

@@ -53,4 +53,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Help me get my music business taxes organized. Ask me my business structure and income sources first.
+> Help me get my music business taxes organized. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

@@ -29,6 +29,7 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 - Royalty Readiness (`/artispreneur:royalty-readiness`): Make sure every royalty stream you're owed has somewhere to land.
 - Budget & Runway (`/artispreneur:budget-planning`): A plain-language budget and runway for your release, tour, or year.
 - Contract Explainer (`/artispreneur:contract-intake`): Understand any music contract in plain English before you sign.
+- Contract Agent (`/artispreneur:music-contract-agent`): One agent for every music contract: draft a deal from your terms, review and negotiate one you were sent, or explain any clause.
 - Business Setup Checklist (`/artispreneur:legal-business-checklist`): The business basics — entity, copyright, licensing, PRO — in the right order.
 
 ## Starter prompts

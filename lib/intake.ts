@@ -17,6 +17,7 @@ export const INTAKE_FIELDS = [
   "dayToDayManager",
   "priorityAreas",
   "currentTools",
+  "artistType",
 ] as const;
 
 export type IntakeField = (typeof INTAKE_FIELDS)[number];
@@ -41,6 +42,7 @@ export const INTAKE_LABELS: Record<IntakeField, string> = {
   dayToDayManager: "Day-to-day manager",
   priorityAreas: "Top 3 priority areas (90 days)",
   currentTools: "Current tools & platforms",
+  artistType: "Role (artist, producer, songwriter...)",
 };
 
 export function emptyIntakeAnswers(): IntakeAnswers {
@@ -56,6 +58,7 @@ export function emptyIntakeAnswers(): IntakeAnswers {
     dayToDayManager: "",
     priorityAreas: "",
     currentTools: "",
+    artistType: "",
   };
 }
 
@@ -176,6 +179,10 @@ export const INTAKE_USED_BY: Record<IntakeField, IntakeConsumer[]> = {
     { kind: "chatContext" },
     { kind: "profileAttr", attr: "currentTools" },
   ],
+  artistType: [
+    { kind: "chatContext" },
+    { kind: "profileAttr", attr: "artistType" },
+  ],
 };
 
 /** Fields with no downstream consumer — dead questions. Must be empty. */
@@ -221,6 +228,13 @@ export function toIntakeDocument(profile: IntakeProfile): IntakeDocument {
 
 /** localStorage key the intake wizard persists ordered answers under. */
 export const INTAKE_WIZARD_STORAGE_KEY = "artispreneur.intake.v1";
+
+/**
+ * Set while answers typed before sign-up wait to be saved to the new account
+ * (the intake wizard and the /signup onboarding both set it). /intake adopts
+ * this device's answers only when it is set.
+ */
+export const INTAKE_PENDING_SAVE_KEY = "artispreneur.intake.pendingSave.v1";
 
 /**
  * The intake asks four basics up front (artist name, sound, career stage,

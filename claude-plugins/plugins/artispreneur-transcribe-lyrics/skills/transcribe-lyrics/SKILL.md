@@ -51,4 +51,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Format my lyrics for streaming and a lyric video. I'll paste them — ask me about the song structure first.
+> Format my lyrics for streaming and a lyric video. I'll paste them. Use what you already know about me, start working, and ask only what you're missing, one question at a time.
