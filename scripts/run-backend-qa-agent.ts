@@ -2,7 +2,7 @@
  * Artispreneur Backend Autonomous QA Testing Agent
  * 
  * Author: Patrick Diamitani · Diamitani Industries, Inc.
- * Framework: ROSTR Agent OS · One Must Act · Diagrid Catalyst · Calibrated Truth Guard
+ * Framework: ROSTR Agent OS · One Must Act · Calibrated Truth Guard
  * 
  * Executes full-spectrum autonomous audit on the Artispreneur backend.
  */

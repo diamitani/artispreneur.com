@@ -24,7 +24,7 @@ const nextConfig = {
       "/api/artie/epk": ["./node_modules/@sparticuz/chromium/bin/**/*"],
       // Catana deep scan decodes MP3/M4A/FLAC/video with the bundled ffmpeg binary.
       "/api/catalog/[id]/deep-scan": ["./node_modules/ffmpeg-static/ffmpeg"],
-      "/api/downloads/[sku]": ["./agents/agents/**/*", "./artispreneur-epk-agent/**/*", "./agents/skills/**/*"],
+      "/api/downloads/[sku]": ["./cloudflare/agents/**/*", "./agents/skills/**/*"],
     },
   },
   // Old department pages that are the same deliverable as a shop skill

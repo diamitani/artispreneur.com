@@ -24,16 +24,6 @@
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
   "exclude": [
     "node_modules",
-    "ops",
-    "irs-ein-registration",
-    "irs-ein-registration-main",
-    "jev-backend-qa-main",
-    "artispreneur-music-contract-skill",
-    "agents/agents",
-    "artispreneur-epk-agent",
-    "cloudflare",
-    "apps",
-    "OpenMontage",
-    "template-rostr-agent-harness"
+    "cloudflare"
   ]
 }

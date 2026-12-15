@@ -11,7 +11,7 @@
  * 2. DAG Action Folding: Collapses sequential multi-turn round-trips into atomic,
  *    parallel execution waves.
  * 3. Latency Budget Watchdog: If execution approaches the serverless ceiling (>8000ms),
- *    the watchdog seamlessly hands off execution state to Diagrid Durable Virtual Actors.
+ *    the watchdog seamlessly hands off execution state to the Cloudflare durable job runtime (cloudflare/src/jobs).
  */
 
 export interface ActionNode {
@@ -115,7 +115,7 @@ export class ActionCompressor {
 
   /**
    * Executes a compressed workflow with active Latency Watchdog monitoring.
-   * If latency crosses 85% of budget, it safely interrupts and yields to Diagrid Durable execution.
+   * If latency crosses 85% of budget, it safely interrupts and yields to the Cloudflare durable job runtime.
    */
   public async executeCompressedWorkflow(
     nodes: ActionNode[],
@@ -146,7 +146,7 @@ export class ActionCompressor {
           context,
           elapsedMs: Date.now() - startTime,
           handedOffToDurable: true,
-          durableHandoffReason: `Latency threshold exceeded (${elapsed}ms >= ${this.latencyBudgetMs * 0.85}ms). Handed off to Diagrid Virtual Actor.`,
+          durableHandoffReason: `Latency threshold exceeded (${elapsed}ms >= ${this.latencyBudgetMs * 0.85}ms). Handed off to the Cloudflare durable job runtime.`,
         };
       }
 

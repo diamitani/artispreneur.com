@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-15 (cleanup) - One agent path, one form-filling path, API-key setup guide
+
+**What changed**
+- Removed old, broken and unused files so there is one way to do each job: the 33 MB `archive/`, `.sprint/`, the second "Agent Studio" Worker (`apps/data-api`, `lib/studio`), the LangChain and Grok pilot agents, the intent router, old agent copies (`agents/agents`, `agents/label-team`, `artispreneur-epk-agent/`, `plugins/`), the Python IRS EIN bot that asked for SSNs, ~60 unused components and scripts, and tests that could no longer run.
+- The one agent runtime is the Cloudflare Worker in `cloudflare/`; Ask Artie chat, tool calling, A2A and MCP stay in the Next app. Downloads now ship the Cloudflare agent packages.
+- Reading official pages (IRS, BMI, ASCAP) now falls back to Firecrawl, then Apify, when a site blocks a plain fetch, and says which tool read it. `/api/health` shows which automation tools are switched on (true/false only).
+- The portal runner (Playwright on Cloudflare Browser Run) is the one form-filling path for BMI, ASCAP, IRS EIN and state LLC sign-ups. A new test drives a real headless browser through the BMI plan and proves it fills every field, stops before submit, and submits only after the artist confirms.
+- The EIN checklist now quotes the IRS online-tool hours, the 1-EIN-per-day limit and the 15-minute timeout only when it read them on the IRS page.
+- New beginner guide `docs/automation-setup.md`: how to get the Firecrawl, Apify, Composio and Cloudflare keys and where to put them.
+
+**Known issues**
+- No portal template has a recorded live run yet, so the runner refuses them until one is verified (see the guide).
+- The IRS blocks many cloud servers; if it refuses the cloud browser the artist applies in their own browser with the checklist.
+- The old Agent Studio Worker may still be deployed on Cloudflare; deleting the code does not take it down.
+
 ## 2026-12-15 (later) - Streaming-link import: confirm works, whole albums and artist profiles
 
 **What changed**

@@ -5,7 +5,6 @@ import { getTier } from "@/lib/entitlements";
 import { tierDisplayName } from "@/lib/tiers";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { AiPlansCard } from "@/components/settings/AiPlansCard";
-import { AgentPilot } from "@/components/AgentPilot";
 import { ByokCard } from "@/components/settings/ByokCard";
 import { ArtieAccessChoices } from "@/components/settings/ArtieAccessChoices";
 import { CreditsCard } from "@/components/settings/CreditsCard";
@@ -118,7 +117,7 @@ export default async function SettingsPage({ searchParams }: { searchParams?: { 
         {user ? <PointsReferralCard userId={user.id} /> : null}
         <CreditsCard justPurchased={searchParams?.purchase === "success"} />
         {process.env.ARTISPRENEUR_AI_PLANS_ENABLED === "true" && process.env.ARTISPRENEUR_CREDITS_ENABLED !== "true" && <AiPlansCard />}
-        {process.env.ARTISPRENEUR_BYOK_ENABLED === "true" && <div id="byok"><ByokCard /><AgentPilot /></div>}
+        {process.env.ARTISPRENEUR_BYOK_ENABLED === "true" && <div id="byok"><ByokCard /></div>}
         <ConnectedAppsCard />
         <GptConnectionCard />
 

@@ -3,7 +3,7 @@ node_modules/
 *.log
 .DS_Store
 next-env.d.ts
-tsconfig.tsbuildinfo
+*.tsbuildinfo
 
 # Environment & Supabase
 .env.local

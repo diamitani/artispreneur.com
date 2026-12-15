@@ -259,7 +259,7 @@ All functional, security, and performance constraints consolidated into executab
 
 ## D2: Development & Wave Assembly
 - [ ] **Task 2.1 [N]** Wire Wave 1 parallel ingest processors. *Done when:* Wave executes under 50ms.
-- [ ] **Task 2.2 [A]** Wire Diagrid Durable Catalyst watchdog handoff. *Done when:* Workflows resume cleanly from suspend.
+- [ ] **Task 2.2 [A]** Wire the watchdog handoff to the Cloudflare durable job runtime. *Done when:* Workflows resume cleanly from suspend.
 - [ ] **Task 2.3 [P]** Compile 11-artifact POP production bundle. *Done when:* All 11 files written to disk.
 
 ## D3: Deployment & Verification
