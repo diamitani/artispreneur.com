@@ -153,6 +153,15 @@ test("not entitled (402) is an agent message with an upgrade path, and nothing e
   assert.deepEqual(h.calls, []);
 });
 
+test("shared AI paused (no own key) is an agent message pointing to Settings, never a raw error", async () => {
+  const hold = { status: 503, body: { error: "Shared AI is paused to protect artist data. Use your own AI key in Settings to continue.", code: "SHARED_MODEL_PRIVACY_HOLD" } };
+  const h = harness({ create: async () => hold });
+  const body = await json(await handleA2A(rpc("SendMessage", send()), deps(h)));
+  assert.equal(body.result.message.metadata.reason, "own_key_required");
+  assert.equal(body.result.task, undefined);
+  assert.deepEqual(h.calls, []);
+});
+
 test("preview used up at execute time (402) is the same refusal, not a task", async () => {
   const h = harness({ execute: async () => ({ status: 402, body: { error: "skill_not_entitled" } }) });
   const body = await json(await handleA2A(rpc("SendMessage", send()), deps(h)));

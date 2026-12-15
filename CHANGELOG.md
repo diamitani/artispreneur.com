@@ -10,6 +10,7 @@
 - Off unless `A2A_ENABLED=true` and `ARTISPRENEUR_HARNESS_ENABLED=true`. Not enabled in production; that waits for Patrick.
 
 **Known issues**
+- While the shared-AI privacy hold is on (main, 46a9021), A2A runs only for artists who saved their own AI key; others get a clear "add your own key in Settings" reply and nothing runs.
 - No streaming, push notifications, task cancel or follow-up messages (runs are single-pass); the cards say so. Outbound team handoffs (our agents calling other A2A agents) and long jobs are the next phases.
 - Free-plan artists can use A2A (decided 2026-12-15): access is whatever the harness already allows, so free skills run for any signed-in artist and paid skills follow the same plan and preview rules as in the app.
 

@@ -13,8 +13,8 @@ import {
 
 export interface HarnessResult<T = Record<string, unknown>> { status: number; body: T; retryAfter?: string | null }
 export interface Harness {
-  create(input: { goal: string; skill: string }): Promise<HarnessResult<{ run_id?: string; execution?: string; error?: string }>>;
-  execute(runId: string): Promise<HarnessResult<{ error?: string }>>;
+  create(input: { goal: string; skill: string }): Promise<HarnessResult<{ run_id?: string; execution?: string; error?: string; code?: string }>>;
+  execute(runId: string): Promise<HarnessResult<{ error?: string; code?: string }>>;
   get(runId: string): Promise<HarnessResult<HarnessRun & { error?: string }>>;
 }
 export interface GatewayDeps {
@@ -126,9 +126,13 @@ async function sendMessage(params: unknown, deps: GatewayDeps) {
 }
 
 /** Entitlement, rate and validation outcomes from the harness, in A2A terms. Null when the call was fine. */
-function refusalFor(res: HarnessResult<{ error?: string }>, skill: string) {
+function refusalFor(res: HarnessResult<{ error?: string; code?: string }>, skill: string) {
   if (res.status >= 200 && res.status < 300) return null;
   const code = typeof res.body?.error === "string" ? res.body.error : "";
+  if (res.body?.code === "SHARED_MODEL_PRIVACY_HOLD") {
+    // Shared AI is paused site-wide to protect artist data; only runs on the artist's own key go through.
+    return { message: agentMessage("Shared AI is paused to protect artist data. The signed-in artist can add their own AI key in Artispreneur Settings, then send this again. Nothing was run.", { metadata: { reason: "own_key_required", skill, settingsUrl: "/app/settings" } }) };
+  }
   if (res.status === 402) {
     // Not a failure of the protocol: the artist's plan does not include this run.
     return { message: agentMessage("The signed-in artist's plan does not include this skill (or the free previews are used up). Nothing was run or charged. The artist can upgrade at /pricing.", { metadata: { reason: "skill_not_entitled", skill, upgradeUrl: "/pricing" } }) };
