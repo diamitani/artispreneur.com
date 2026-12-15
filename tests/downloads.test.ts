@@ -38,8 +38,8 @@ test("flagship zip carries the agent, an install guide and a license stamped wit
   const names = Object.keys(files);
   const top = "artispreneur-agent-epk-agent-pro";
   assert.ok(names.includes(`${top}/INSTALL.md`));
-  assert.ok(names.includes(`${top}/soul.md`));
-  assert.ok(names.some((n) => n.startsWith(`${top}/subagents/`)));
+  assert.ok(names.includes(`${top}/covenant.md`));
+  assert.ok(names.some((n) => n.startsWith(`${top}/sub-agents/`)));
   assert.match(strFromU8(files[`${top}/LICENSE.txt`]), /Licensed to: buyer@example\.com/);
   assert.ok(!names.some((n) => /\/\.env$/.test(n)));
 });

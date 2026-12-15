@@ -12,13 +12,13 @@ Artispreneur skill `upload-track-to-catalogue` · Catalogue · Release Manager �
 ## What the artist gets
 
 - Catalog entry per track (metadata with sources, credits, splits, status)
-- Audio analysis (tempo, key, loudness, brightness) for WAV files
+- Deep scan after upload: tempo, key, tuning Hz, low end, frequency balance, LUFS loudness, and a draft lyric transcription saved to the track and your Files
 - Rights and registration status
 - Next actions per track
 
 ## Ask first
 
-- The audio file (MP3, WAV, FLAC, AAC/M4A, OGG)
+- The audio file (MP3, WAV, FLAC, AIFF, AAC/M4A, OGG) or music video (MP4, MOV, WEBM)
 - Credits and splits
 - Registration status (PRO, MLC, SoundExchange)
 

@@ -45,19 +45,19 @@ instructions, skills or agents. Pick yours:
 
 ## Claude Code
 Copy the \`skills/\` folders into \`~/.claude/skills/\` (or your project's \`.claude/skills/\`).
-For agents, also copy \`AGENT.md\` / \`soul.md\` into your project and reference them from \`CLAUDE.md\`.
+For agents, also copy \`covenant.md\` (the agent's instructions) into your project and reference them from \`CLAUDE.md\`.
 
 ## Claude (claude.ai) and Claude Cowork
 Settings → Capabilities → Skills → Upload, and choose a skill folder zipped on its own.
 
 ## ChatGPT (Custom GPT or Project)
-Paste \`AGENT.md\` (or a skill's \`SKILL.md\`) into Instructions and upload the rest as Knowledge.
+Paste \`covenant.md\` (or a skill's \`SKILL.md\`) into Instructions and upload the rest as Knowledge.
 
 ## Cursor, Codex, Windsurf and other coding agents
-Copy \`AGENT.md\` to your repo root as \`AGENTS.md\` and the skills into your rules or skills folder.
+Copy \`covenant.md\` to your repo root as \`AGENTS.md\` and the skills into your rules or skills folder.
 
 ## Grok and other chat tools
-Paste \`AGENT.md\` or \`SKILL.md\` into the custom instructions or project instructions.
+Paste \`covenant.md\` or \`SKILL.md\` into the custom instructions or project instructions.
 
 ## Live tools (optional): connect the Artispreneur MCP server
 Add \`${SITE}/mcp\` as a remote MCP connector in Claude, ChatGPT, Grok, Cursor or any MCP client

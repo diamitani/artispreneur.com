@@ -8,7 +8,6 @@
     "agents:build": "tsx scripts/build-registry.ts",
     "agents:check": "tsx scripts/build-registry.ts --check",
     "agents:validate": "tsx scripts/validate-agents.ts",
-    "agents:migrate": "tsx scripts/migrate-agents.ts",
     "agent:new": "tsx scripts/new-agent.ts",
     "evals": "tsx scripts/run-evals.ts",
     "evals:live": "tsx scripts/run-evals.ts --live",

@@ -65,7 +65,7 @@ graph TD
 - **Checkout Security:** `app/api/billing/checkout/route.ts` runs strictly server-side; mode is `'subscription'` for All-Access/Label and `'payment'` for one-time skills.
 - **Webhook Verifier:** `app/api/billing/webhook/route.ts` verifies raw cryptographic signature via `stripe.webhooks.constructEvent(rawBody, sigHeader, secret)`.
 - **Deduplication:** Inserts `event.id` into `stripe_events` before processing; duplicate events return 200 immediately.
-- **Catalog Sync:** `scripts/sync-stripe-products.ts` idempotently registers Stripe Products and Prices, accurately applying `"year"` interval to All-Access and `"month"` to Label.
+- **Catalog Sync:** `scripts/stripe/sync-products.ts (npm run stripe:sync)` idempotently registers Stripe Products and Prices, accurately applying `"year"` interval to All-Access and `"month"` to Label.
 
 ### Gate 4: Catana Music Catalog & Asset Ingestion
 - **Audio Metadata Extraction:** `lib/catana/audio-parser.ts` parses ID3v2 tags (TIT2, TPE1, TBPM, TKEY, TSRC, TCON) and 24-bit 48kHz WAV PCM headers with duration calculation.
