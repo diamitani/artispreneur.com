@@ -17,6 +17,8 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { intakeReturnHrefs } from "@/lib/auth/epk-signup-intent";
+import { loginHrefFor } from "@/lib/auth/safe-next";
 import {
   ArrowLeft,
   ArrowRight,

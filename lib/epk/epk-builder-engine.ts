@@ -25,7 +25,7 @@ import {ONE_SHEET_PRINT_CSS} from "./one-sheet-print";
  */
 
 import { normalizeCreativeBrief, selectArtDirection, type EpkCreativeBrief, type EpkDesignFamily } from "./creative/direction";
-import { familyStyles, familyHero } from "./designs/render";
+import { familyStyles, familyHero, densityStyles } from "./designs/render";
 
 import {
   computeEngagementV1,
@@ -1009,7 +1009,8 @@ export function contrastRatio(a: string, b: string): number {
   return (l1 + 0.05) / (l2 + 0.05);
 }
 
-export function generateDesignSystem(template: EpkTemplateType, _genre: string, accentOverride?: string, family: EpkDesignFamily = "midnight-editorial") {
+export interface EpkDesignTokens { primaryColor: string; secondaryColor: string; accentColor: string; onAccentColor: string; bgStyle: string; fontDisplay: string; fontBody: string }
+export function generateDesignSystem(template: EpkTemplateType, _genre: string, accentOverride?: string, family: EpkDesignFamily = "midnight-editorial"): EpkDesignTokens {
   if (family === "gold-editorial") {
     let accent = "#C9A24B";
     // A custom brand accent is used only if it stays legible on the dark page (>= 3:1 for large UI).
@@ -1018,6 +1019,12 @@ export function generateDesignSystem(template: EpkTemplateType, _genre: string, 
     }
     return { primaryColor: accent, secondaryColor: "#121212", accentColor: accent, onAccentColor: "#121212", bgStyle: "dark", fontDisplay: "Georgia,'Times New Roman',serif", fontBody: "'Helvetica Neue',Helvetica,Arial,sans-serif" };
   }
+  const FRAME_PALETTES: Partial<Record<EpkDesignFamily, EpkDesignTokens>> = {
+    "swiss-grid": { primaryColor: "#C8321A", secondaryColor: "#F6F5F1", accentColor: "#C8321A", onAccentColor: "#FFFFFF", bgStyle: "light", fontDisplay: "'Helvetica Neue',Helvetica,Arial,sans-serif · 700", fontBody: "'Helvetica Neue',Helvetica,Arial,sans-serif" },
+    "bento-studio": { primaryColor: "#2F45E0", secondaryColor: "#ECEBE7", accentColor: "#2F45E0", onAccentColor: "#FFFFFF", bgStyle: "light", fontDisplay: "'Helvetica Neue',Helvetica,Arial,sans-serif · 800", fontBody: "'Helvetica Neue',Helvetica,Arial,sans-serif" },
+    "neon-club": { primaryColor: "#C6FF3D", secondaryColor: "#07070A", accentColor: "#C6FF3D", onAccentColor: "#07070A", bgStyle: "dark", fontDisplay: "'Arial Narrow',Impact,Arial,sans-serif · 900 condensed", fontBody: "'Helvetica Neue',Helvetica,Arial,sans-serif; mono details" },
+  };
+  if (FRAME_PALETTES[family]) return FRAME_PALETTES[family]!;
   if (family !== "midnight-editorial") {
     const paper = family === "paper-gallery";
     return { primaryColor: paper ? "#355840" : "#151515", secondaryColor: paper ? "#F4F0E7" : "#F5F534", accentColor: paper ? "#355840" : "#151515", onAccentColor: paper ? "#FFFFFF" : "#F5F534", bgStyle: "light", fontDisplay: paper ? "Georgia, serif" : "Impact, Arial Narrow, Arial, sans-serif", fontBody: paper ? "Georgia, serif" : "Arial, sans-serif" };
@@ -1159,18 +1166,18 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
 .facts__head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .facts__mono{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--c-accent);color:var(--c-on-accent);font-weight:800;letter-spacing:.04em;font-size:15px}
 .facts--strip dl{grid-template-columns:repeat(4,minmax(0,1fr))}
-.booking__asks{list-style:none;padding:0;margin:22px auto 26px;max-width:980px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;text-align:left}
+.booking__asks{list-style:none;padding:0;margin:22px auto 26px;max-width:980px;display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:14px;text-align:left}
 .booking__asks li{border-top:2px solid currentColor;padding-top:8px;display:grid;gap:4px}
 .booking__asks b{font-size:var(--fs-nano);letter-spacing:.2em;text-transform:uppercase}
 .booking__asks span{font-size:13px;line-height:1.45;opacity:.85}
-@media (max-width:760px){.facts--strip dl{grid-template-columns:1fr 1fr}.booking__asks{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.facts--strip dl{grid-template-columns:1fr 1fr}.booking__asks{grid-template-columns:repeat(var(--cols-sm,2),minmax(0,1fr))}}
 .bio .bio__pull{color:var(--c-paper);font-size:var(--fs-pull);font-weight:var(--fw-heavy);line-height:1.2;letter-spacing:-.01em;margin:var(--s4) 0 26px}
 .bio p{color:var(--c-body);margin-bottom:var(--s4);font-size:var(--fs-body)}
 .bio .kicker + p{margin-top:var(--s4)}
 .chips{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:22px}
 .chip{border:var(--bw) solid var(--c-line);padding:6px 14px;border-radius:var(--r-pill);font-size:var(--fs-micro);letter-spacing:.08em;color:var(--c-muted)}
 .chip--solid{background:var(--c-ink-2);color:var(--c-paper);font-size:13px;letter-spacing:0;padding:var(--s2) var(--s4)}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.cards{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:20px}
 .card{background:var(--c-ink-2);border:var(--bw) solid var(--c-line);border-radius:var(--r-md);overflow:hidden;transition:border-color var(--t-fast)}
 .card:hover,.card:focus-within{border-color:var(--c-accent)}
 .card__art{width:100%;aspect-ratio:1;display:block;position:relative}
@@ -1190,9 +1197,12 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
 .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
 .gallery__img{aspect-ratio:1;background-size:cover;background-position:center 25%;border:1px solid var(--c-line);border-radius:var(--r-md)}
 .gallery__img--lead{grid-column:span 2;grid-row:span 2}
+.gallery[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery[data-count="2"] .gallery__img--lead,.gallery[data-count="6"] .gallery__img--lead{grid-column:auto;grid-row:auto}
+.gallery[data-count="3"],.gallery[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gallery[data-count="4"] .gallery__img:last-child,.gallery[data-count="7"] .gallery__img:nth-last-child(-n+2),.gallery[data-count="8"] .gallery__img:last-child{grid-column:span 2;aspect-ratio:2/1}
 @media screen and (max-width:820px){.gallery{grid-template-columns:repeat(2,1fr)}}
-@media print{.gallery{grid-template-columns:repeat(4,1fr);gap:8px}.gallery__img{max-height:1.42in}.gallery__img--lead{max-height:2.92in}}
-.credits{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+@media print{.gallery{grid-template-columns:repeat(4,1fr);grid-auto-rows:1.3in;gap:8px}.gallery[data-count="3"],.gallery[data-count="6"]{grid-template-columns:repeat(3,1fr)}.gallery[data-count="2"]{grid-template-columns:repeat(2,1fr);grid-auto-rows:2.2in}.gallery__img{aspect-ratio:auto!important;height:100%;max-height:none}}
+.credits{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:14px;margin-top:30px}
 .credit{border-left:var(--bw-accent) solid var(--c-accent);padding-left:var(--s4)}
 .credit__label{display:block;font-size:var(--fs-nano);letter-spacing:.2em;text-transform:uppercase;color:var(--c-muted);font-weight:600}
 .sub{margin-top:var(--s7);margin-bottom:var(--s3)}
@@ -1201,10 +1211,10 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
 .quote__text{font-size:var(--fs-pull);font-weight:var(--fw-heavy);line-height:1.25;letter-spacing:-.01em}
 .quote__src{display:block;margin-top:var(--s3);font-size:var(--fs-micro);letter-spacing:var(--tr-label);text-transform:uppercase;color:var(--c-muted)}
 .quote__src a:hover{color:var(--c-accent)}
-.rider{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rider{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:14px}
 .rider--stack{grid-template-columns:1fr}
 .rider__item{background:var(--c-ink-2);border:var(--bw) solid var(--c-line);padding:var(--s5);border-radius:var(--r-md);font-size:var(--fs-small);color:var(--c-body);white-space:pre-line}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:14px}
 .tile{background:var(--c-ink-2);border:var(--bw) solid var(--c-line);padding:26px 20px;border-radius:var(--r-md);transition:border-color var(--t-fast),transform var(--t-fast)}
 .tile:hover,.tile:focus-visible{border-color:var(--c-accent);transform:translateY(-3px)}
 .tile__name{display:block;font-size:17px;font-weight:var(--fw-bold)}
@@ -1216,7 +1226,7 @@ a:focus-visible{outline:none;box-shadow:var(--focus);border-radius:var(--r-sm)}
 .booking__meta{margin-top:var(--s5);font-size:var(--fs-small)}
 .footer{padding:36px 0;font-size:var(--fs-micro);color:var(--c-muted);letter-spacing:.08em}
 .footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
-@media screen and (max-width:820px){.stats,.tiles{grid-template-columns:1fr 1fr}.bio,.cards,.credits,.quotes,.rider{grid-template-columns:1fr}.nav__links{display:none}:root{--gutter:16px}.btn{padding:14px 18px}}
+@media screen and (max-width:820px){.stat{padding:22px 16px}.stat__value{font-size:clamp(34px,10.5vw,54px)}.stats,.tiles{grid-template-columns:1fr 1fr}.bio,.cards,.credits,.quotes,.rider{grid-template-columns:1fr}.nav__links{display:none}:root{--gutter:16px}.btn{padding:14px 18px}}
 @media print{
  @page{size:Letter;margin:0}
  :root{--gutter:.5in;--fs-stat:34px;--fs-body:11.5px;--fs-pull:19px;--fs-h3:15px;--fs-small:10.5px}
@@ -1339,6 +1349,21 @@ function buildTicker(inputs: EpkSubmissionInputs, releases: EpkRelease[]): strin
   return items.length >= 3 ? items : [];
 }
 
+/**
+ * Dynamic grid spacing: pick the column count that leaves no orphan in the
+ * last row (5 links -> 5 columns, 4 credits -> 4, one rider -> full width).
+ */
+export function balancedColumns(count: number, max: number): number {
+  if (count <= max) return Math.max(1, count);
+  let best = max, bestEmpty = Infinity;
+  for (let c = max; c >= 2; c--) {
+    const empty = (c - (count % c)) % c;
+    if (empty < bestEmpty) { best = c; bestEmpty = empty; }
+    if (empty === 0) break;
+  }
+  return best;
+}
+
 export function generateEpkHtml(
   inputs: EpkSubmissionInputs,
   template: EpkTemplateType,
@@ -1414,7 +1439,7 @@ ${chips.length ? `<div class="chips chips--bio">${chips.map((c) => `<span class=
   if (galleryPhotos.length >= 2) {
     sections.gallery = `<section class="section section--tight" id="gallery"><div class="wrap">
 <h2 class="kicker section__title">Gallery</h2>
-<div class="gallery">${galleryPhotos.slice(0, 8).map((src, i) => `<div class="gallery__img${i === 0 ? " gallery__img--lead" : ""}" role="img" aria-label="${e(nameText)}, press photo ${i + 1}" style="background-image:url('${cssUrl(src)}')"></div>`).join("")}</div>
+<div class="gallery" data-count="${Math.min(galleryPhotos.length, 8)}">${galleryPhotos.slice(0, 8).map((src, i) => `<div class="gallery__img${i === 0 ? " gallery__img--lead" : ""}" role="img" aria-label="${e(nameText)}, press photo ${i + 1}" style="background-image:url('${cssUrl(src)}')"></div>`).join("")}</div>
 </div></section>`;
     navItems.push(["gallery", "Gallery"]);
   }
@@ -1509,7 +1534,7 @@ ${factGrid(rows.slice(0, 6))}
   const musicParts: string[] = [];
   if (featured.length) {
     musicParts.push(`<h2 class="kicker section__title">${featured.length > 1 ? "Featured releases" : "Latest release"}</h2>
-<div class="cards">
+<div class="cards" style="--cols:${balancedColumns(featured.length, 3)}">
 ${featured.map((r, i) => {
       const cover = safeHttpsHref(r.coverUrl);
       const href = safeHttpsHref(r.url);
@@ -1537,7 +1562,7 @@ ${rest.map((r) => {
 <div class="chips" style="margin-top:0">${inputs.popularTracks.map((t) => `<span class="chip chip--solid">${e(t)}</span>`).join("")}</div>`);
   }
   if (credits.length > 1) {
-    musicParts.push(`<div class="credits">
+    musicParts.push(`<div class="credits" style="--cols:${balancedColumns(Math.min(credits.length, 6), 4)}">
 ${credits.slice(0, 6).map((c) => `<div class="credit"><span class="credit__label">${e(c.label)}</span>${e(c.value)}</div>`).join("")}
 </div>`);
   }
@@ -1583,7 +1608,7 @@ ${coverage.length ? `<ul class="disco"${quotes.length ? ' style="margin-top:var(
   if (riders.length) {
     sections.rider = `<section class="section" id="rider"><div class="wrap">
 <h2 class="kicker section__title">Live show &amp; rider</h2>
-<div class="rider">${riders.map(([k, v]) => `<div class="rider__item"><span class="credit__label">${k}</span>${e(v!)}</div>`).join("")}</div>
+<div class="rider" style="--cols:${riders.length}">${riders.map(([k, v]) => `<div class="rider__item"><span class="credit__label">${k}</span>${e(v!)}</div>`).join("")}</div>
 </div></section>`;
     navItems.push(["rider", "Rider"]);
   }
@@ -1613,7 +1638,7 @@ ${engagement.inputs.slice(0, 3).map((r) => `<div class="stat"><b class="stat__va
   if (tiles.length) {
     sections.listen = `<section class="section" id="listen"><div class="wrap">
 <h2 class="kicker section__title">Listen &amp; follow</h2>
-<div class="tiles">
+<div class="tiles" style="--cols:${balancedColumns(tiles.length, 5)}">
 ${tiles.join("\n")}
 </div></div></section>`;
     navItems.push(["listen", "Listen"]);
@@ -1665,7 +1690,7 @@ ${tiles.join("\n")}
 <meta property="og:title" content="${name} — ${e(label)}">
 <meta property="og:description" content="${e(bios.tagline)}">
 <meta property="og:type" content="website">${ogImage}
-<style>${buildCss(ds.accentColor, ds.onAccentColor || "#111111")}${familyStyles(direction.family)}${template === "one_sheeter" ? ONE_SHEET_PRINT_CSS : ""}</style></head><body data-epk-template="${template}" data-epk-family="${direction.family}">
+<style>${buildCss(ds.accentColor, ds.onAccentColor || "#111111")}${familyStyles(direction.family)}${densityStyles(direction.density)}${template === "one_sheeter" ? ONE_SHEET_PRINT_CSS : ""}</style></head><body data-epk-template="${template}" data-epk-family="${direction.family}" data-epk-density="${direction.density}">
 <a class="skip" href="#main">Skip to content</a>
 <nav class="nav" id="nav" aria-label="Primary"><div class="wrap"><div class="nav__logo">${nameMarkup(nameText, "b")}</div><ul class="nav__links">${navOrder.map(([id, text]) => `<li><a href="#${id}">${text}</a></li>`).join("")}</ul></div></nav>
 
@@ -1692,7 +1717,7 @@ ${after.map((id) => sections[id] || "").join("\n")}
 <h2 class="kicker">${audience ? e(audience.kicker) : "Booking &amp; contact"}</h2>
 <p class="booking__title">${audience ? e(audience.title(nameText)) : `Book ${name}`}</p>
 <p class="booking__text">${audience ? e(audience.text(bookingWork)) : `For ${e(bookingWork)}, email with the date, city and budget.`}</p>
-${bookingAsks.length ? `<ul class="booking__asks" aria-label="What to include">${bookingAsks.map(([k, v]) => `<li><b>${e(k)}</b><span>${e(v)}</span></li>`).join("")}</ul>` : ""}
+${bookingAsks.length ? `<ul class="booking__asks" aria-label="What to include" style="--cols:${bookingAsks.length};--cols-sm:${bookingAsks.length % 2 ? 1 : 2}">${bookingAsks.map(([k, v]) => `<li><b>${e(k)}</b><span>${e(v)}</span></li>`).join("")}</ul>` : ""}
 ${mailto ? `<a class="btn btn--dark" href="${mailto}">Email ${e(inputs.emailAddress)}</a>` : ""}
 ${inputs.managerName || inputs.managerContact ? `<p class="booking__meta">Management: ${e([inputs.managerName, inputs.managerContact].filter(Boolean).join(" · "))}</p>` : ""}
 ${inputs.labelContact ? `<p class="booking__meta">Label: ${e([inputs.labelName, inputs.labelContact].filter(Boolean).join(" · "))}</p>` : ""}
