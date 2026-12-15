@@ -1,0 +1,14 @@
+{
+  "projectId": "artispreneur",
+  "allowedTools": [],
+  "maxSteps": 12,
+  "needsApproval": [],
+  "skillName": "create-split-sheet-agreement",
+  "completionCriteria": [
+    "Draft is non-empty and within the 12,000-character limit",
+    "Draft claims no sent, saved, published or verified action",
+    "Writer shares total exactly 100, or the draft stops and asks which figure is wrong",
+    "Draft states it is general information and recommends attorney review before signing",
+    "Artist reviews and approves the draft before using it"
+  ]
+}
