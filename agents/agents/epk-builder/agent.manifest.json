@@ -54,6 +54,7 @@
   },
   "skills": [
     "format-inputs",
+    "choose-kit-type",
     "extract-music-metadata",
     "analyze-music-theme",
     "extract-social-data",
@@ -62,8 +63,11 @@
     "create-discography",
     "compile-data",
     "generate-bio",
+    "choose-template-frame",
     "generate-design-system",
-    "generate-epk"
+    "generate-epk",
+    "taste-review",
+    "build-press-deck"
   ],
   "subagents": [
     "intake-compiler",

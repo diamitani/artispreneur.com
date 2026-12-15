@@ -1,3 +1,4 @@
+import { DESIGN_FAMILIES, DENSITIES, MOODS } from "@/lib/epk/creative/direction";
 import {auditLogoBrief} from "@/lib/agent/logo-claims";
 import {catalogScopeError} from "@/lib/catana/workspace-safety";
 import {bioFactsSchema,buildSourceBoundBio} from "@/lib/agent/bio-completion";
@@ -255,9 +256,10 @@ export function createEpkBuildTool(desk?: DeskSaveContext, gate?: SkillGate, opt
       template: z.enum(["kit", "one_sheeter", "general", "booking", "media", "brand"]).default("kit")
         .describe("kit=default (one file with General, Booking, Media and Brand views), or a single view: general, booking=venues/promoters, media=press, brand=sponsors, one_sheeter=quick send"),
       creativeBrief: z.object({
-        family: z.enum(["auto", "gold-editorial", "midnight-editorial", "paper-gallery", "signal-poster"]).optional(),
-        mood: z.enum(["cinematic", "intimate", "electric"]).optional(),
+        family: z.enum(["auto", ...DESIGN_FAMILIES]).optional().describe("Template frame. gold-editorial (default), midnight-editorial, paper-gallery, signal-poster, swiss-grid (clean white grid, red accent), bento-studio (rounded tiles, modern), neon-club (black + acid lime, DJ/club)."),
+        mood: z.enum(MOODS).optional(),
         focus: z.enum(["story", "catalog", "live"]).optional(),
+        density: z.enum(["auto", ...DENSITIES]).optional().describe("Spacing. auto picks airy for a light kit and compact for a full one."),
         notes: z.string().max(700).optional(),
       }).optional().describe("Artist's design brief. Ask for desired mood/focus; honor explicit layout choice. Auto selects a distinct design family from the brief without changing facts. Never claim visual review is complete before inspecting rendered pages."),
       tagline: z.string().optional(),

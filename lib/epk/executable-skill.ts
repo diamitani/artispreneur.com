@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { executeEpkKitPipeline } from "./epk-kit";
+import { DESIGN_FAMILIES } from "./creative/direction";
 import type { EpkPdfView } from "./pdf";
 
-const family = z.enum(["midnight-editorial", "paper-gallery", "signal-poster"]);
+const family = z.enum(DESIGN_FAMILIES);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
   const d = new Date(`${value}T00:00:00Z`);
   return Number.isFinite(d.valueOf()) && d.toISOString().slice(0, 10) === value;
@@ -14,7 +15,7 @@ const musicUrl = z.string().url().refine(u => {
 const text = z.string().trim().min(1).max(160);
 export const epkSkillInput = z.object({
   audience: z.enum(["general", "booking", "brand", "media"]),
-  variants: z.array(family).min(1).max(3).refine(v => new Set(v).size === v.length),
+  variants: z.array(family).min(1).max(4).refine(v => new Set(v).size === v.length),
   artist: z.object({
     artistName: text, currentCity: text, genreMain: text, artistType: z.array(text).min(1).max(4),
     emailAddress: z.string().trim().email(), musicTheme: text.optional(),
