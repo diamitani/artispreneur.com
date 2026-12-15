@@ -121,8 +121,6 @@ import { scoreRequest } from "@/lib/model-router";
 import { getFreePoolRoute, resolveFreePoolCandidates, invalidateFreePoolRoute } from "@/lib/ai/free-pool";
 import { createFallbackUIMessageStream } from "@/lib/ai/free-stream-fallback";
 import { buildByokModel, getPreferredByokKey } from "@/lib/byok";
-import { anonIdFor, refundAnonTrial, reserveAnonTrial } from "@/lib/chat-quota";
-import { takeToken } from "@/lib/rate-limit";
 import { creditsEnabled } from "@/lib/credits/server";
 import { tierDisplayName } from "@/lib/tiers";
 import {
@@ -242,7 +240,13 @@ function freePoolUnavailableResponse() {
   );
 }
 
-const TRIAL_SYSTEM = `You are Artie, the Artispreneur assistant for independent music artists. This is a short no-signup trial, so you have no tools and no access to the artist's account. Be specific and useful: real steps, real numbers, platform-aware advice. Never invent facts about this artist; ask for anything material you do not know. Keep it tight. At the end, add one short line noting that a free Artispreneur account saves this work and includes 20 free messages a day.`;
+function sharedModelPrivacyHold() {
+  return NextResponse.json({
+    error: "Shared AI chat is paused to protect artist data. Use your own AI key in Settings to continue.",
+    code: "SHARED_MODEL_PRIVACY_HOLD",
+    byokUrl: "/app/settings/keys",
+  }, { status: 503, headers: { "Cache-Control": "no-store" } });
+}
 
 // Fluid compute: up to 300 s on this team's plan. Must be a
 // literal; vercel.json and CHAT_MAX_DURATION_SECONDS (lib/agent/limits.ts) match it.
@@ -273,132 +277,8 @@ export async function POST(req: NextRequest) {
   // --- Phase 0 hardening: auth + rate limits + per-user budget ---
   const user = await getRequestUser();
   if (!user) {
-    // Anonymous trial: 3 messages/day per hashed IP, free pool ONLY, no
-    // tools, no account data. Anything else still requires sign-in.
-    if (body.anonTrial !== true) {
-      return NextResponse.json(
-        { error: "Authentication required. Sign in to use Artispreneur chat." },
-        { status: 401 },
-      );
-    }
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-    const bucket = await takeToken({ key: `anon-chat:${ip}`, capacity: 10, refillPerSecond: 10 / 3600 });
-    if (!bucket.allowed) {
-      return NextResponse.json({ error: "Trial rate limit. Try again in a little while." }, { status: 429, headers: { "Retry-After": String(bucket.retryAfterSeconds) } });
-    }
-    // The no-signup trial is text only: attachments need an account.
-    const trialMessages = cleanMessages
-      .filter((m) => m.content.trim())
-      .map((m) => ({ role: m.role, content: m.content }));
-    if (trialMessages.length === 0) {
-      return NextResponse.json({ error: "At least one message is required." }, { status: 400 });
-    }
-    const anonId = anonIdFor(ip, req.headers.get("user-agent") ?? "");
-    const trial = await reserveAnonTrial(anonId);
-    if (!trial.storeOk) {
-      return NextResponse.json(
-        {
-          error: "The free trial is not available right now. Create a free account to use the assistant: 20 free messages a day, no card needed.",
-          code: "FREE_POOL_UNAVAILABLE",
-          signupUrl: "/signup?next=/app/home",
-          guideUrl: "/free-ai-key",
-        },
-        { status: 503, headers: { "Cache-Control": "no-store" } },
-      );
-    }
-    if (!trial.allowed) {
-      return NextResponse.json(
-        {
-          error: "That was your 3 free trial messages for today. Create a free account to keep going: 20 free messages a day, and your work is saved.",
-          code: "ANON_TRIAL_CAP",
-          limit: trial.limit,
-          used: trial.used,
-          signupUrl: "/signup?next=/app/home",
-          guideUrl: "/free-ai-key",
-        },
-        { status: 429 },
-      );
-    }
-    const trialScore = scoreRequest({
-      lastUserText: [...trialMessages].reverse().find((m) => m.role === "user")?.content ?? "",
-      messageCount: trialMessages.length,
-    });
-    const trialCandidates = await resolveFreePoolCandidates(trialScore.complexity, 2);
-    const trialRoute = trialCandidates[0] ?? null;
-    if (!trialRoute) {
-      await refundAnonTrial(anonId);
-      return NextResponse.json(
-        {
-          error: "The free trial is paused because no free model is configured right now. A free account plus your own free AI key works any time.",
-          code: "FREE_POOL_UNAVAILABLE",
-          signupUrl: "/signup?next=/app/home",
-          guideUrl: "/free-ai-key",
-        },
-        { status: 503, headers: { "Cache-Control": "no-store" } },
-      );
-    }
-    try {
-      const trialRetryCap = trialCandidates.length > 1 ? FREE_CHAT_MAX_RETRIES : 1;
-      let trialSettled = false;
-      const refundTrialOnce = async () => {
-        if (trialSettled) return;
-        trialSettled = true;
-        await refundAnonTrial(anonId);
-      };
-      const trialStream = createFallbackUIMessageStream({
-        candidates: trialCandidates,
-        startStream: (candidate, _idx, isLast) => {
-          const trialResult = streamText({
-            model: candidate.model,
-            system: TRIAL_SYSTEM,
-            messages: trialMessages.slice(-6),
-            maxOutputTokens: 800,
-            maxRetries: trialRetryCap,
-            timeout: FREE_CHAT_TIMEOUT,
-            onEnd: async ({ usage, steps }) => {
-              const answered = (steps ?? []).some((st) => Boolean(st.text?.trim()));
-              if (!answered && !isLast) return;
-              if (!answered && isLast) await refundTrialOnce();
-              await logRun({
-                endpoint: "/api/chat",
-                service: "chat-anon-trial",
-                model: candidate.modelId,
-                userId: null,
-                tokensIn: safeTokens(usage?.inputTokens),
-                tokensOut: safeTokens(usage?.outputTokens),
-                status: answered ? "complete" : "failed",
-                inputSummary: { route: candidate.provider, costUsd: 0, complexity: trialScore.complexity },
-              });
-            },
-            onError: ({ error }) => {
-              invalidateFreePoolRoute(candidate.modelId);
-              console.error("anon trial stream error", candidate.modelId, error);
-            },
-          });
-          return trialResult.toUIMessageStream({
-            sendReasoning: true,
-            onError: (error) => {
-              console.error("anon trial ui stream error", candidate.modelId, error);
-              return error instanceof Error ? error.message : "The free trial model hit an error.";
-            },
-          });
-        },
-        onCandidateFailed: (candidate, errorText) => {
-          invalidateFreePoolRoute(candidate.modelId);
-          console.warn("[api/chat] anon trial candidate failed:", candidate.modelId, errorText);
-        },
-        onTerminalError: async () => {
-          await refundTrialOnce();
-          return "The free trial models are busy right now. Try again in a moment.";
-        },
-      });
-      return createUIMessageStreamResponse({
-        stream: trialStream.pipeThrough(withPlainHeadings()),
-      });
-    } catch {
-      await refundAnonTrial(anonId);
-      return NextResponse.json({ error: "The trial could not answer just now. Try again in a moment." }, { status: 502 });
-    }
+    if (body.anonTrial === true) return sharedModelPrivacyHold();
+    return NextResponse.json({ error: "Authentication required. Sign in to use Artispreneur chat." }, { status: 401, headers: { "Cache-Control": "no-store" } });
   }
   const rate = await checkEndpointRateLimit(user.id, "chat");
   if (!rate.allowed) {
@@ -417,6 +297,9 @@ export async function POST(req: NextRequest) {
   try { byokSecret = await getPreferredByokKey(user.id); } catch { return NextResponse.json({ error: "Your key settings are unavailable. No fallback model was called. Try again later." }, { status: 503 }); }
   const restrictedByok = restrictedGemini(byokSecret ?? credential);
   const hasOwnKey = Boolean(credential || byokSecret);
+  // Stop before loading saved artist context, attachments, or model tools.
+  // A free model is still a shared external provider.
+  if (!hasOwnKey) return sharedModelPrivacyHold();
   let selectedModel: string | null;
   try { selectedModel = selectedChatModel(body.modelId); }
   catch { return NextResponse.json({ error: "Unknown model. Choose a model from the picker." }, { status: 400 }); }

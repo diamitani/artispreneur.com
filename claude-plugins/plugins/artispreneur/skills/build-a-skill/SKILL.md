@@ -51,4 +51,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Help me turn one of my workflows into a reusable AI tool. Ask me what the workflow is and what a great result looks like first.
+> Help me turn one of my workflows into a reusable AI tool. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

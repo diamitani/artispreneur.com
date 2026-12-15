@@ -52,4 +52,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Set up print-on-demand merch for me. Ask me where I want to sell and my target prices first.
+> Set up print-on-demand merch for me. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

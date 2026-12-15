@@ -148,5 +148,9 @@ test("login <-> signup switch links carry a safe next", () => {
   const sw = readFileSync("components/auth/AuthSwitchLink.tsx", "utf8");
   assert.match(sw, /safeNext\(raw, ""\)/);
   assert.match(readFileSync("app/(marketing)/login/page.tsx", "utf8"), /<AuthSwitchLink to="\/signup"/);
-  assert.match(readFileSync("app/(marketing)/signup/page.tsx", "utf8"), /<AuthSwitchLink to="\/login"/);
+  // /signup renders the dark onboarding; its "Sign in" link lives there.
+  assert.match(readFileSync("app/(marketing)/signup/page.tsx", "utf8"), /<DarkSignupOnboarding \/>/);
+  const onboarding = readFileSync("components/auth/DarkSignupOnboarding.tsx", "utf8");
+  assert.match(onboarding, /<AuthSwitchLink to="\/login"/);
+  assert.match(onboarding, /from "@\/lib\/auth\/safe-next"/);
 });

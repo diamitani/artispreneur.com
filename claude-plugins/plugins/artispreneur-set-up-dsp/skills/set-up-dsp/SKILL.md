@@ -51,4 +51,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Help me set up my artist profiles on Spotify, Apple Music, Amazon, and YouTube. Ask me my distributor and whether I have music out first.
+> Help me set up my artist profiles on Spotify, Apple Music, Amazon, and YouTube. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { generateText } from "ai";
-import { paidModel } from "@/lib/ai/provider";
 import { getSkills } from "@/lib/skills/catalog";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 
@@ -74,30 +72,7 @@ export async function POST(req: NextRequest) {
   const matched = matchRelevantSkills(prompt, track);
 
   let summary = "";
-  let modelUsed = "deterministic-pal";
-
-  if (process.env.AI_GATEWAY_API_KEY) {
-    try {
-      const model = paidModel(process.env.AI_MODEL?.trim() || "openai/gpt-4o-mini");
-      const skillSummary = matched.map((s) => `- ${s.name} (${s.slug}): ${s.tagline}`).join("\n");
-      const { text } = await generateText({
-        model,
-        maxOutputTokens: 280,
-        system: `You are Artie, the Artispreneur AI Music Operating Partner ("Art Means Business.").
-Mode: ${track === "enterprise" ? "Enterprise / Label / Management Roster" : "Independent Artist / Producer / Songwriter"}.
-Focus filter: ${focus}.
-Matched music business skills available:
-${skillSummary}
-
-Give a sharp, practical 3-step action plan in plain English (under 90 words total, no em-dashes, no invented stream numbers, emails, or venue addresses). End with one concrete next step inside Artispreneur. Use artist-facing language only, not internal product or vendor names. Never claim a lookup, sync, filing or send happened in this preview. Multi-artist shared workspaces are still developing.`,
-        prompt,
-      });
-      summary = text.trim();
-      modelUsed = process.env.AI_MODEL?.trim() || "openai/gpt-4o-mini";
-    } catch {
-      summary = "";
-    }
-  }
+  const modelUsed = "deterministic-pal";
 
   if (!summary) {
     summary =

@@ -11,7 +11,7 @@ const facts = { hasProfile: true, trackCount: 0, contractCount: 0, epkCount: 0, 
 const profile: IntakeProfile = {
   artistName: "Test Artist", genre: "Pop", city: "Chicago", careerStage: "Emerging", proStatus: "Not registered",
   epkStatus: "No EPK", primaryGoal: "Release a debut single", bottleneck: "Marketing", dayToDayManager: "",
-  priorityAreas: "", currentTools: "", completedAt: "2026-10-01T00:00:00Z", version: 1,
+  priorityAreas: "", currentTools: "", artistType: "", completedAt: "2026-10-01T00:00:00Z", version: 1,
 };
 
 test("roadmap: 5 steps, step 1 done, next is the first master track", () => {

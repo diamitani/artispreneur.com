@@ -53,4 +53,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Help me get my music ready for sync licensing: track one-sheets, the terms I'll see, and a pitch email. Ask me about my catalog and who owns what first.
+> Help me get my music ready for sync licensing: track one-sheets, the terms I'll see, and a pitch email. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

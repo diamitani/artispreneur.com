@@ -1,12 +1,12 @@
 # Artispreneur
 
-All 48 Artispreneur music business skills and all 7 Artispreneur desks as agents, plus the read-only Artispreneur MCP server, for independent musicians and artist managers: EPKs and bios, LLC, EIN and taxes, split sheets and contracts, PRO and royalty registration, release planning and distribution, content, merch, playlist, press and booking outreach. Drafts only; nothing is filed, sent, published or paid.
+All 49 Artispreneur music business skills and all 7 Artispreneur desks as agents, plus the read-only Artispreneur MCP server, for independent musicians and artist managers: EPKs and bios, LLC, EIN and taxes, split sheets and contracts, PRO and royalty registration, release planning and distribution, content, merch, playlist, press and booking outreach. Drafts only; nothing is filed, sent, published or paid.
 
 Published by Artispreneur Inc. (https://www.artispreneur.com). Version 1.1.1.
 
 ## What's inside
 
-- 48 skills in `skills/`, one per Artispreneur skill, each loaded by its description or run as `/artispreneur:<skill>`.
+- 49 skills in `skills/`, one per Artispreneur skill, each loaded by its description or run as `/artispreneur:<skill>`.
 - 7 desk agents in `agents/` (Claude Code and Cowork) and the same 7 desks as `<desk>-desk` skills, so they also work in claude.ai chat, which ignores agents.
 - `.mcp.json` pointing at the public, read-only Artispreneur MCP server.
 
@@ -56,6 +56,7 @@ Skills:
 - `royalty-readiness`: Royalty Readiness
 - `budget-planning`: Budget & Runway
 - `contract-intake`: Contract Explainer
+- `music-contract-agent`: Contract Agent
 - `legal-business-checklist`: Business Setup Checklist
 - `knowledge-ingestion`: Teach Your Agent
 - `build-an-agent`: Build an Agent

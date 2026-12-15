@@ -100,6 +100,15 @@ export function goalTask(a: Answers): ChecklistTask {
         href: "/services/release-music-with-dsp",
         cta: "Plan a release",
       };
+    case "Get my contracts in order":
+      return {
+        id: "goal-contracts",
+        kind: "task",
+        title: "Draft or review your first contract",
+        why: "Your #1 goal is protecting your work. Describe the deal and the Contract Agent drafts it from your own facts, or paste one you were sent for a red-flag review.",
+        href: "/app/contracts/new",
+        cta: "Open contracts",
+      };
     default:
       return {
         id: "goal-custom",

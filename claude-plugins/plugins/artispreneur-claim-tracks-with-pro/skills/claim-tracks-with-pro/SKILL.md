@@ -55,4 +55,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Help me find and claim royalties I'm owed. Ask me for my catalog and which organizations I'm registered with first.
+> Help me find and claim royalties I'm owed. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

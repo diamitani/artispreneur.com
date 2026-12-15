@@ -58,4 +58,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Help me register with a PRO (ASCAP, BMI, or SESAC). Ask me where I'm based and whether I already have any deals first.
+> Help me register with a PRO (ASCAP, BMI, or SESAC). Use what you already know about me, start working, and ask only what you're missing, one question at a time.

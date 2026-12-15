@@ -20,7 +20,7 @@
 | [catalog-marketing-manager](agents/catalog-marketing-manager/covenant.md) | Catalog Marketing Manager | label-team | head-of-marketing | 6 | 0 | 0 |
 | [content-producer](agents/content-producer/covenant.md) | Content Producer | vertical | artist-success-orchestrator | 5 | 2 | 5 |
 | [content-protection-specialist](agents/content-protection-specialist/covenant.md) | Content Protection Specialist | label-team | rights-administrator | 6 | 0 | 0 |
-| [contracts-agent](agents/contracts-agent/covenant.md) | Contracts Agent | vertical | artist-success-orchestrator | 3 | 0 | 6 |
+| [contracts-agent](agents/contracts-agent/covenant.md) | Contracts Agent | vertical | artist-success-orchestrator | 4 | 0 | 6 |
 | [creative-director](agents/creative-director/covenant.md) | Creative Director | label-team | head-of-marketing | 6 | 0 | 0 |
 | [creator-viral-marketer](agents/creator-viral-marketer/covenant.md) | Creator & Viral Marketing Manager | label-team | head-of-marketing | 7 | 0 | 0 |
 | [d2c-ecommerce-manager](agents/d2c-ecommerce-manager/covenant.md) | D2C & E-Commerce Manager | label-team | label-manager | 6 | 0 | 1 |
