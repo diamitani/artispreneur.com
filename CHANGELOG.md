@@ -1,16 +1,5 @@
 # Changelog
 
-## 2026-12-15 (later still) - Contracts agent can run, and shows up in A2A
-
-**What changed**
-- New: three contract skills now run through the app's normal run harness: the split sheet writer (`create-split-sheet-agreement`), the licensing brief writer (`license-music`) and the consolidated Contract Agent (`music-contract-agent`, which drafts, reviews or explains one agreement).
-- Because they run in the harness, they pick up the same checks as every other skill: plan entitlement, previews, budgets, a receipt, and review in the app. They also now appear as a `contracts-agent` card at `/a2a/agents`.
-- Every output is a draft for the artist to review. Each one ends with a notice to have an entertainment attorney review before signing. Anything the artist did not supply is marked [TO CONFIRM], never guessed.
-
-**What stays the same**
-- Agents still have no tools (`allowed_tools` is empty). Nothing is sent, signed, filed or saved by the agent.
-- The deterministic number and name checks are left off for these three skills on purpose: they would wrongly flag "100%" split totals and normal contract wording. The split-total and sourcing rules are written into the playbooks and shown as unchecked ("unverified") items on the receipt.
-
 ## 2026-12-15 (later) - Streaming-link import: confirm works, whole albums and artist profiles
 
 **What changed**
