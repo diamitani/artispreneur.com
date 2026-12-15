@@ -11,6 +11,10 @@ import {
   Radio,
   Robot,
   Sparkle,
+  ArrowUpRight,
+  CheckCircle,
+  Play,
+  ShieldCheck,
 } from "@phosphor-icons/react/dist/ssr";
 import { ALL_ACCESS_PRICE_CENTS, LABEL_PRICE_CENTS, PRO_PRICE_CENTS } from "@/lib/products";
 import { formatPrice } from "@/components/billing/format";
@@ -100,49 +104,103 @@ export default function MarketingHome() {
 
   return (
     <div className="hv3 -mt-[58px] overflow-x-clip pb-6">
-      {/* 1. Hero: centered headline, description, CTAs, then the film (AIwork-style layout) */}
+      {/* 1. The operating system: a real product-first landing, anchored in the supplied film. */}
       <section
-        className="relative overflow-hidden border-b border-[color:var(--hv-line)] bg-[#fafaf8]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, rgba(28,25,23,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(28,25,23,0.045) 1px, transparent 1px)",
-          backgroundSize: "44px 44px",
-        }}
+        className="ap-launch-hero relative isolate overflow-hidden bg-[#100d0b] text-white"
       >
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#fafaf8]" aria-hidden="true" />
-        <div className="relative z-10 mx-auto flex w-full max-w-[1040px] flex-col items-center px-5 pb-16 pt-[120px] text-center sm:px-6 sm:pb-24 sm:pt-[140px] lg:px-8">
-          <p className="inline-flex items-center gap-2 rounded-full border border-[color:var(--hv-line)] bg-white/90 px-4 py-1.5 text-xs font-semibold text-[color:var(--hv-ink-soft)] shadow-sm">
-            <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
-            Art means business
-          </p>
-          <h1 className="mt-6 max-w-[860px] font-sans text-[2.15rem] font-medium leading-[1.04] tracking-[-0.035em] text-[#27272a] sm:text-6xl lg:text-[4.5rem]">
-            We help artists<br />become entrepreneurs
-          </h1>
-          <p className="mt-6 max-w-[640px] text-base leading-relaxed text-[color:var(--hv-ink-soft)] sm:text-lg">
-            Your catalogue, contracts, splits, business setup and press kit in one place, with Artie, your AI music business manager, doing the legwork.
-          </p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <Link
-              href="/intake"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-8 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-            >
-              Start free <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link href="#pricing" className="inline-flex h-12 items-center justify-center rounded-full border border-[color:var(--hv-line)] bg-white px-6 text-sm font-semibold text-[color:var(--hv-ink)] transition-colors hover:bg-[#f4f2ee]">
-              Browse products
-            </Link>
-          </div>
-          <p className="mt-4 text-sm text-[color:var(--hv-ink-soft)]">Free to start. For managers and labels, <Link href="/for-managers" className="underline">see the roster plan</Link>.</p>
-
-          {/* Video: framed card with two stacked cards behind it */}
-          <div className="relative mt-14 w-full max-w-[900px] sm:mt-16">
-            <div className="absolute inset-x-6 -top-3 h-6 rounded-t-2xl border border-[color:var(--hv-line)] bg-white/70" aria-hidden="true" />
-            <div className="absolute inset-x-3 -top-1.5 h-6 rounded-t-2xl border border-[color:var(--hv-line)] bg-white/90" aria-hidden="true" />
-            <div className="relative overflow-hidden rounded-2xl border border-[color:var(--hv-line)] bg-white p-2 shadow-ap-xl">
-              <div className="overflow-hidden rounded-xl bg-[#14110b]">
-                <YouTubeFacade videoId="ffrRcZY8GoQ" title="Artispreneur: Art Means Business." />
+        <div className="ap-launch-hero-video absolute inset-0" aria-hidden="true">
+          <video className="h-full w-full object-cover" autoPlay muted loop playsInline poster="/videos/hero-turntable-poster.jpg">
+            <source src="/videos/hero-turntable.webm" type="video/webm" />
+            <source src="/videos/hero-turntable.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div className="ap-launch-hero-shade absolute inset-0" aria-hidden="true" />
+        <div className="relative z-10 mx-auto max-w-[1160px] px-5 pb-14 pt-[110px] sm:px-6 sm:pb-20 sm:pt-[138px] lg:px-8">
+          <div className="grid items-end gap-12 lg:grid-cols-[1.08fr_.92fr] lg:gap-16">
+            <div className="max-w-[690px]">
+              <p className="ap-live-pill">
+                <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
+                THE OPERATING SYSTEM FOR INDEPENDENT MUSIC
+              </p>
+              <h1 className="mt-7 font-sans text-[2.8rem] font-medium leading-[.98] tracking-[-0.055em] text-white sm:text-6xl lg:text-[5.35rem]">
+                Own the work<br />behind the music.
+              </h1>
+              <p className="mt-7 max-w-[590px] text-base leading-relaxed text-white/72 sm:text-lg">
+                Artispreneur brings your catalogue, contracts, release planning, outreach and artist record into one intelligent workspace — with agents that prepare the work and keep you in control.
+              </p>
+              <div className="mt-9 flex flex-wrap gap-3">
+                <Link
+                  href="/intake"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-semibold text-[#1b1512] transition-transform hover:-translate-y-0.5"
+                >
+                  Build your workspace <ArrowRight className="h-4 w-4" />
+                </Link>
+                <a href="#film" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 text-sm font-semibold text-white backdrop-blur transition-colors hover:bg-white/18">
+                  <Play className="h-4 w-4" weight="fill" /> Watch the film
+                </a>
+              </div>
+              <div className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-sm text-white/70">
+                <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-gold" weight="fill" /> You approve external actions</span>
+                <span className="inline-flex items-center gap-2"><CheckCircle className="h-4 w-4 text-gold" weight="fill" /> Start with your own facts</span>
               </div>
             </div>
+
+            <div className="ap-agent-glass rounded-[28px] p-3 shadow-2xl shadow-black/25 lg:mb-1">
+              <div className="rounded-[20px] border border-white/10 bg-[#161210]/90 p-5 sm:p-6">
+                <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-5">
+                  <div>
+                    <p className="text-[10px] font-bold tracking-[.16em] text-gold">ARTIE · MUSIC BUSINESS AGENT</p>
+                    <p className="mt-1 font-display text-2xl text-white">What are we moving forward?</p>
+                  </div>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-gold"><Sparkle className="h-4 w-4" weight="fill" /></span>
+                </div>
+                <div className="mt-5 space-y-3">
+                  {[
+                    ["Release", "Build the plan, lock metadata and prepare your campaign."],
+                    ["Rights", "Create the split sheet and keep agreements with the track."],
+                    ["Career", "Set up the business basics and a press-ready artist record."],
+                  ].map(([title, body], index) => (
+                    <div key={title} className="group flex gap-3 rounded-2xl border border-white/10 bg-white/[.045] p-4 transition-colors hover:bg-white/[.08]">
+                      <span className="font-mono text-xs text-gold/80">0{index + 1}</span>
+                      <div>
+                        <p className="text-sm font-semibold text-white">{title}</p>
+                        <p className="mt-1 text-sm leading-5 text-white/57">{body}</p>
+                      </div>
+                      <ArrowUpRight className="ml-auto h-4 w-4 shrink-0 text-white/40 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-5 rounded-xl border border-gold/20 bg-gold/[.07] px-4 py-3 text-xs leading-5 text-white/70">
+                  <span className="font-semibold text-gold">Human in the loop:</span> Artie can prepare, organize and draft. You review before anything gets sent, published or filed.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-14 grid gap-3 border-t border-white/15 pt-6 sm:grid-cols-3">
+            {[
+              ["Your record", "One source of truth for your music business."],
+              ["Agentic workflows", "A focused plan for the task in front of you."],
+              ["Real deliverables", "Work you can review, save and take with you."],
+            ].map(([title, body]) => (
+              <div key={title} className="pr-4 sm:border-r sm:border-white/15 last:border-0">
+                <p className="font-display text-xl text-white">{title}</p>
+                <p className="mt-1 text-sm leading-5 text-white/58">{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="film" className="scroll-mt-20 border-b border-[color:var(--hv-line)] bg-[#faf8f4] py-10 sm:py-14">
+        <div className="mx-auto grid max-w-[1120px] items-center gap-8 px-4 sm:px-6 lg:grid-cols-[.7fr_1.3fr] lg:px-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">See the point of view</p>
+            <h2 className="mt-3 font-display text-3xl leading-tight text-[color:var(--hv-ink)] sm:text-4xl">Art means business.</h2>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-[color:var(--hv-ink-soft)]">A quick look at why independent artists deserve infrastructure built around ownership, not noise.</p>
+          </div>
+          <div className="overflow-hidden rounded-[22px] border border-[color:var(--hv-line)] bg-[#14110b] p-1.5 shadow-ap-xl">
+            <YouTubeFacade videoId="ffrRcZY8GoQ" title="Artispreneur: Art Means Business." />
           </div>
         </div>
       </section>
@@ -171,6 +229,40 @@ export default function MarketingHome() {
       </section>
 
       <StartRunGrow />
+
+      {/* A distinct buying path for the people responsible for more than one career. */}
+      <section className="border-y border-[color:var(--hv-line)] bg-[#f8f6f2] py-20 sm:py-24">
+        <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-10 lg:grid-cols-[.92fr_1.08fr] lg:gap-16">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">For teams behind the artist</p>
+              <h2 className="mt-3 max-w-lg font-display text-4xl leading-[1.05] text-[color:var(--hv-ink)] sm:text-5xl">One standard of care,<br /><em>across every artist.</em></h2>
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-[color:var(--hv-ink-soft)]">Managers and labels get a clearer operating rhythm: individual artist records, repeatable workflows and a place for every deliverable to live — without asking artists to give up control.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link href="/for-managers" className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-6 text-sm font-semibold text-white transition-colors hover:bg-brand-deep">For managers <ArrowRight className="h-4 w-4" /></Link>
+                <Link href="/label" className="inline-flex h-11 items-center gap-2 rounded-full border border-[color:var(--hv-line)] bg-white px-6 text-sm font-semibold text-[color:var(--hv-ink)] transition-colors hover:bg-[#f4f2ee]">For labels <ArrowRight className="h-4 w-4" /></Link>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <article className="ap-team-card rounded-[24px] p-6 sm:p-7">
+                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand text-white"><ChatCircleText className="h-5 w-5" weight="duotone" /></span>
+                <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-brand">Manager mode</p>
+                <h3 className="mt-2 font-display text-2xl text-[color:var(--hv-ink)]">Run the next move, not the chase.</h3>
+                <p className="mt-3 text-sm leading-relaxed text-[color:var(--hv-ink-soft)]">Keep releases, outreach, readiness and shared documents organized around the artists you represent.</p>
+                <Link href="/for-managers" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-brand hover:underline">Explore manager workflows <ArrowRight className="h-4 w-4" /></Link>
+              </article>
+              <article className="ap-team-card ap-team-card-dark rounded-[24px] p-6 sm:p-7">
+                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-gold text-[#251d08]"><Disc className="h-5 w-5" weight="duotone" /></span>
+                <p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-gold">Label mode</p>
+                <h3 className="mt-2 font-display text-2xl text-white">Build a roster operation that holds up.</h3>
+                <p className="mt-3 text-sm leading-relaxed text-white/62">Create an organized foundation for catalog, documentation and artist services as your roster grows.</p>
+                <Link href="/label" className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-gold hover:underline">Explore label tools <ArrowRight className="h-4 w-4" /></Link>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* 3. Back office: the workspace and the agent */}
       <section className="py-20 sm:py-24">
