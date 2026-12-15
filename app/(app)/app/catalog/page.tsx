@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 const COLUMNS =
-  "id,user_id,title,isrc,status,duration_seconds,bpm,musical_key,primary_genre,sub_genres,audio_file_url,audio_file_size,audio_format,completeness_score,sync_ready,copyright_alert,metadata,created_at";
+  "id,user_id,title,isrc,status,duration_seconds,bpm,musical_key,primary_genre,sub_genres,audio_file_url,audio_file_size,audio_format,completeness_score,sync_ready,copyright_alert,lyrics,audio_features,metadata,created_at";
 
 export default async function CatalogPage() {
   let tracks: CatalogTrack[] = [];

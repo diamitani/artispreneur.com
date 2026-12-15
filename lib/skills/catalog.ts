@@ -472,10 +472,10 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     desk: "release",
     tagline: "Clean, complete metadata for every track in your catalog.",
     minutes: 10,
-    deliverables: ["Metadata read from the file (tags, format, duration, sample rate) with the source of every field", "Tempo and key from audio analysis (WAV) with confidence", "Completeness score and missing-field report", "Distributor-ready metadata sheet"],
-    inputs: ["The audio file (MP3, WAV, FLAC, AAC/M4A, OGG) or a link", "Credits and splits", "Release details (ISRC, UPC, date) if not in the tags"],
-    steps: ["Upload or ingest the track", "Read embedded tags and the container", "Analyse tempo and key (WAV)", "Look up the ISRC on MusicBrainz", "Score completeness and list fixes", "Deliver the sheet"],
-    guardrails: ["Every value carries its source (tag, file, analysis, MusicBrainz); nothing is defaulted or guessed", "Keys under 60% confidence are left blank", "Compressed formats use tags for BPM/key until the analysis service is set up"],
+    deliverables: ["Metadata read from the file (tags, format, duration, sample rate) with the source of every field", "Deep scan of any audio or music video: tempo with half/double readings, key + Camelot code with confidence, tuning (A4 in Hz), low-end and dominant frequency in Hz, frequency balance, EBU R128 loudness (LUFS, true peak)", "Lyrics transcribed from the recording (draft) with language and an explicit-word check, plus a title fix when the stored title is only a working filename", "AI genre, mood, theme and sync suggestions, labelled as suggestions", "Completeness score and missing-field report", "Distributor-ready metadata sheet"],
+    inputs: ["The audio file (MP3, WAV, FLAC, AIFF, AAC/M4A, OGG/Opus) or a music video (MP4, MOV, WEBM), or a link", "Credits and splits", "Release details (ISRC, UPC, date) if not in the tags"],
+    steps: ["Upload or ingest the track or music video", "Read embedded tags and the container", "Run the deep scan: tempo, key, tuning Hz, low end, frequency balance, LUFS", "Transcribe the lyrics and check the title", "Look up the ISRC on MusicBrainz", "Score completeness and list fixes", "Deliver the sheet"],
+    guardrails: ["Every value carries its source (tag, container, filename, analysis, transcript, AI suggestion, MusicBrainz); nothing is defaulted or guessed", "Keys under 60% confidence are left blank", "Analysis and AI values never overwrite what the artist typed or the file's tags", "Transcribed lyrics are a draft the artist must review; genre and mood are suggestions until the artist accepts them"],
     tools: ["ingest_catalog_audio", "export_master_catalogue", "create_document"],
     starter: "Extract the metadata from my track. I'll upload it or send a link — tell me what's missing after.",
     playbook: `Goal: source-labeled metadata from an actual file or saved owned catalog record.
@@ -491,14 +491,14 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     desk: "content",
     tagline: "Clean, formatted lyrics ready for DSPs, videos, and liner notes.",
     minutes: 10,
-    deliverables: ["Formatted lyric sheet with sections", "DSP lyric-guideline pass", "Timing cues for lyric videos"],
-    inputs: ["Your rough lyrics or a transcript", "Song structure (verses, hooks)", "Explicit content flags"],
-    steps: ["Take your draft", "Correct and format sections", "Apply DSP formatting rules", "Add timing cues"],
-    guardrails: ["Works from lyrics you paste — direct audio transcription is coming soon"],
+    deliverables: ["Formatted lyric sheet with sections", "DSP lyric-guideline pass", "Timing cues for lyric videos (synced .lrc when transcribed from audio)"],
+    inputs: ["Your rough lyrics or a transcript, or a catalogue track whose audio was transcribed by the deep scan", "Song structure (verses, hooks)", "Explicit content flags"],
+    steps: ["Take your draft or the deep-scan transcription", "Correct and format sections", "Apply DSP formatting rules", "Add timing cues"],
+    guardrails: ["Audio transcription runs in the Catalogue deep scan (speech-to-text on your own recording); here we format and correct the words", "A machine transcription is a draft: unclear words are flagged, never guessed"],
     tools: ["create_document"],
     starter: "Format my lyrics for streaming and a lyric video. I'll paste them. Use what you already know about me, start working, and ask only what you're missing, one question at a time.",
     playbook: `Goal: DSP-ready lyrics.
-1. Ask them to paste lyrics/transcript. Be clear audio isn't transcribed in this version.
+1. Ask them to paste lyrics or the draft the Catalogue deep scan transcribed from their recording (shown on the track and saved in Files). Audio is transcribed there, not in this chat; a transcription is a draft the artist checks.
 2. Format: section labels, line breaks per sung phrase, consistent capitalization, no extra punctuation, repeated sections written out.
 3. Flag explicit content and unclear words for the artist to confirm — never guess lyrics.
 4. Add approximate timing cues per line if they give timestamps.
@@ -510,8 +510,8 @@ Workflow (EPK Agent): format inputs → extract music metadata → analyze the m
     desk: "release",
     tagline: "Every track logged once, reused by every other tool.",
     minutes: 10,
-    deliverables: ["Catalog entry per track (metadata with sources, credits, splits, status)", "Audio analysis (tempo, key, loudness, brightness) for WAV files", "Rights and registration status", "Next actions per track"],
-    inputs: ["The audio file (MP3, WAV, FLAC, AAC/M4A, OGG)", "Credits and splits", "Registration status (PRO, MLC, SoundExchange)"],
+    deliverables: ["Catalog entry per track (metadata with sources, credits, splits, status)", "Deep scan after upload: tempo, key, tuning Hz, low end, frequency balance, LUFS loudness, and a draft lyric transcription saved to the track and your Files", "Rights and registration status", "Next actions per track"],
+    inputs: ["The audio file (MP3, WAV, FLAC, AIFF, AAC/M4A, OGG) or music video (MP4, MOV, WEBM)", "Credits and splits", "Registration status (PRO, MLC, SoundExchange)"],
     steps: ["Upload the audio", "Extract metadata and analyse", "Record rights and splits", "Log registration status", "List next actions"],
     guardrails: ["Your catalog is private to your account", "Duplicate detection depends on the upload path and an actual hash comparison; never guarantee it without a returned match", "No invented genre, artist or year"],
     tools: ["ingest_catalog_audio", "export_master_catalogue", "create_document"],

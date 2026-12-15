@@ -98,7 +98,7 @@ export function decodeWavPcm(buf: Buffer, maxSeconds = 60): DecodedPcm | null {
 }
 
 /** Iterative radix-2 FFT, in place. Returns magnitudes for bins 0..n/2. */
-function fftMagnitudes(input: Float32Array): Float32Array {
+export function fftMagnitudes(input: Float32Array): Float32Array {
   const n = input.length;
   const re = new Float64Array(n);
   const im = new Float64Array(n);

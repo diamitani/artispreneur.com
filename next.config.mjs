@@ -17,11 +17,13 @@ const nextConfig = {
     instrumentationHook: true,
     // The royalties portal runner connects to a remote browser over CDP
     // (lib/royalties/runner/drivers/playwright-cdp.ts); keep playwright-core out of the bundle.
-    serverComponentsExternalPackages: ["playwright-core", "@sparticuz/chromium"],
+    serverComponentsExternalPackages: ["playwright-core", "@sparticuz/chromium", "ffmpeg-static"],
     // Paid downloads zip these repo folders at request time (lib/downloads/package.ts).
     outputFileTracingIncludes: {
       "/api/epk/packages/[id]/pdf": ["./node_modules/@sparticuz/chromium/bin/**/*"],
       "/api/artie/epk": ["./node_modules/@sparticuz/chromium/bin/**/*"],
+      // Catana deep scan decodes MP3/M4A/FLAC/video with the bundled ffmpeg binary.
+      "/api/catalog/[id]/deep-scan": ["./node_modules/ffmpeg-static/ffmpeg"],
       "/api/downloads/[sku]": ["./agents/agents/**/*", "./artispreneur-epk-agent/**/*", "./agents/skills/**/*"],
     },
   },

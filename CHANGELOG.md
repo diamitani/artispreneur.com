@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-15 - Catalogue deep scan: sound, frequency (Hz), loudness, lyrics and music videos
+
+**What changed**
+- New "Run deep scan" on every catalogue track, automatic after each upload, and "Deep scan N tracks" for the whole catalogue. It reads the full file, audio or music video (MP3, WAV, FLAC, AIFF, M4A, OGG, MP4, MOV, WEBM), through ffmpeg.
+- Measures tempo (with half/double readings), key + Camelot code, tuning (A4 in Hz, flags 432 Hz), the low-end/808 frequency and dominant frequency in Hz with the nearest note, brightness and roll-off, energy per frequency band, peak, crest factor, dynamic range, and EBU R128 loudness (integrated LUFS, loudness range, true peak). Video resolution, fps and codec are recorded.
+- Lyrics are transcribed from the artist's recording (their own OpenAI/Groq key, else the site's Groq or OpenAI key), cleaned of speech-to-text hallucinations, saved on the track as a draft (only when the lyrics field is empty) and as a lyric sheet in Files, with language, an explicit-word check and synced .lrc download.
+- Working-filename titles ("Final_Mix_v3", "IMG_4421") are replaced by the file's own title tag or the sung hook; the old title is kept and the source recorded. Titles, BPM, key, genre and lyrics the artist typed are never overwritten.
+- AI genre / mood / theme / sync-use suggestions from the lyrics and measured features, limited to the DSP genre list and labelled as suggestions until the artist accepts them.
+
+**Known issues**
+- Needs GROQ_API_KEY or OPENAI_API_KEY (or an artist key) for lyrics; without one the scan says speech-to-text is not set up and writes no lyrics.
+- Scans run inside the 60-second function limit; very long files may need a rerun.
+
 ## 2026-12-11 (evening) - Artie finishes multi-step jobs, free models repaired, campaign pages, installable app
 
 **What changed**

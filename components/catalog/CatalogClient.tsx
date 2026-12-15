@@ -14,7 +14,9 @@ import {
   Disc,
   DownloadSimple,
   TrendUp,
+  Waveform,
 } from "@phosphor-icons/react";
+import { requestDeepScan, storedDeepScan } from "@/lib/catana/client-deep-scan";
 import { CatalogTrack, StorageQuota } from "./types";
 import { estimateTrackValuation } from "@/lib/catana/export-spreadsheet";
 import StorageQuotaGauge from "./StorageQuotaGauge";
@@ -59,6 +61,40 @@ export default function CatalogClient({
   const handleUploadSuccess = (newTrack: CatalogTrack, updatedQuota: StorageQuota) => {
     setTracks((prev) => [newTrack, ...prev.filter((track) => track.id !== newTrack.id)]);
     setQuota(updatedQuota);
+  };
+
+  // Bulk deep scan: one track at a time (each reads the whole file and may
+  // transcribe lyrics), only tracks with a file that have not been scanned.
+  const [bulkScan, setBulkScan] = useState<{ running: boolean; done: number; total: number; failed: string[]; current?: string } | null>(null);
+  const unscanned = useMemo(() => tracks.filter((t) => t.audio_file_url && !storedDeepScan(t)), [tracks]);
+  const runBulkScan = async () => {
+    const queue = [...unscanned];
+    if (!queue.length) return;
+    const failed: string[] = [];
+    setBulkScan({ running: true, done: 0, total: queue.length, failed });
+    for (let i = 0; i < queue.length; i++) {
+      const t = queue[i];
+      setBulkScan({ running: true, done: i, total: queue.length, failed: [...failed], current: t.title });
+      let attempt = 0;
+      for (;;) {
+        try {
+          const res = await requestDeepScan<CatalogTrack>(t.id);
+          setTracks((prev) => prev.map((x) => (x.id === res.track.id ? res.track : x)));
+          break;
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : "failed";
+          // Rate limit: wait, then retry once.
+          if (attempt === 0 && /too many scans/i.test(msg)) {
+            attempt++;
+            await new Promise((r) => setTimeout(r, 20_000));
+            continue;
+          }
+          failed.push(`${t.title}: ${msg}`);
+          break;
+        }
+      }
+    }
+    setBulkScan({ running: false, done: queue.length, total: queue.length, failed });
   };
 
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -169,6 +205,22 @@ export default function CatalogClient({
             <span>Export CSV</span>
           </a>
 
+          <button
+            onClick={runBulkScan}
+            disabled={Boolean(bulkScan?.running) || unscanned.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:bg-muted disabled:opacity-50"
+            title="Measure tempo, key, tuning (Hz), loudness and transcribe lyrics for every track not scanned yet"
+          >
+            <Waveform className="h-3.5 w-3.5 text-brand" />
+            <span>
+              {bulkScan?.running
+                ? `Scanning ${bulkScan.done + 1}/${bulkScan.total}…`
+                : unscanned.length
+                ? `Deep scan ${unscanned.length} track${unscanned.length === 1 ? "" : "s"}`
+                : "All tracks scanned"}
+            </span>
+          </button>
+
           <Link
             href="/app?seed=Extract%20metadata%20from%20my%20latest%20tracks%20and%20run%20a%20PRO%20royalty%20audit."
             className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:bg-muted"
@@ -186,6 +238,19 @@ export default function CatalogClient({
           </button>
         </div>
       </div>
+
+      {bulkScan && (
+        <div role="status" className="rounded-ap border border-line bg-card px-4 py-3 text-xs text-ink-soft">
+          {bulkScan.running ? (
+            <span>Deep scanning &ldquo;{bulkScan.current}&rdquo; ({bulkScan.done + 1} of {bulkScan.total}). Keep this page open; each track can take up to a minute.</span>
+          ) : (
+            <span>
+              Deep scan finished: {bulkScan.total - bulkScan.failed.length} of {bulkScan.total} tracks scanned. Lyrics drafts are on each track and in your Files.
+              {bulkScan.failed.length > 0 && <span className="mt-1 block text-amber-900">Not scanned: {bulkScan.failed.join(" · ")}</span>}
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Storage Quota Gauge (5GB Free Tier Adjusted) */}
       <StorageQuotaGauge quota={quota} />
