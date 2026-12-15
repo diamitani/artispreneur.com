@@ -171,6 +171,7 @@ export async function recordAssistantTurn(
   userId: string,
   conversationId: string,
   text: string,
+  session?: ContextSessionMeta,
 ): Promise<void> {
   if (!text.trim()) return;
   await sb.from("desk_messages").insert({
@@ -180,6 +181,41 @@ export async function recordAssistantTurn(
     content: text,
   });
   await bumpConversation(sb, conversationId);
+  await logContextSession(sb, userId, conversationId, text, session);
+}
+
+/** What an Artie run adds to its context-engine record (chat turns need none). */
+export interface ContextSessionMeta {
+  source?: "chat" | "artie_run";
+  summary?: string;
+  tags?: string[];
+  whatWorked?: string[];
+}
+
+/**
+ * Artist context engine CACHE step: every saved reply also lands in the
+ * artist's session log (lib/agent/context-engine.ts). Off unless
+ * ARTIE_CONTEXT_ENGINE=on; loaded lazily so desk routes and tests that never
+ * turn it on don't pull in the workspace registry. Never fails the turn.
+ */
+async function logContextSession(sb: SupabaseClient, userId: string, conversationId: string, reply: string, meta?: ContextSessionMeta) {
+  if ((process.env.ARTIE_CONTEXT_ENGINE ?? "").trim().toLowerCase() !== "on") return;
+  try {
+    const { data } = await sb
+      .from("desk_messages")
+      .select("content")
+      .eq("conversation_id", conversationId)
+      .eq("user_id", userId)
+      .eq("role", "user")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const artistSaid = typeof (data as { content?: unknown } | null)?.content === "string" ? (data as { content: string }).content : "";
+    const { cacheChatTurn } = await import("@/lib/agent/context-engine");
+    await cacheChatTurn(sb, { userId, conversationId, artistSaid, reply, ...meta });
+  } catch (err) {
+    console.warn(JSON.stringify({ event: "context_engine_log_failed", reason: String(err).slice(0, 120) }));
+  }
 }
 
 async function bumpConversation(sb: SupabaseClient, conversationId: string) {
