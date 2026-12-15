@@ -51,4 +51,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Write social posts for my release, tailored to each platform. Ask me what I'm promoting, the date, and my platforms first.
+> Write social posts for my release, tailored to each platform. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

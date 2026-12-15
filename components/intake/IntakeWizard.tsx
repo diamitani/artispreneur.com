@@ -15,7 +15,7 @@
  *   artist; tasks are ticked by the artist, on this device.
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -26,8 +26,16 @@ import {
   Newspaper,
   Ticket,
 } from "@phosphor-icons/react";
+import { DarkSignupOnboarding } from "@/components/auth/DarkSignupOnboarding";
+import { intakeReturnHrefs } from "@/lib/auth/epk-signup-intent";
+import { loginHrefFor } from "@/lib/auth/safe-next";
 import { trackFunnel } from "@/lib/analytics/funnel";
-import { INTAKE_FIELDS, INTAKE_WIZARD_STORAGE_KEY, allIntakeAskedAnswered } from "@/lib/intake";
+import {
+  INTAKE_FIELDS,
+  INTAKE_PENDING_SAVE_KEY,
+  INTAKE_WIZARD_STORAGE_KEY,
+  allIntakeAskedAnswered,
+} from "@/lib/intake";
 import {
   WIZARD_FIELDS,
   answersFromOrdered,
@@ -36,14 +44,19 @@ import {
   type ChecklistTask,
   type WizardField,
 } from "@/lib/intake-checklist";
+import {
+  clearSignupExtras,
+  intakeFieldsFromExtras,
+  readSignupExtras,
+  saveSignupIdentity,
+} from "@/lib/onboarding/signup-extras";
 import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = INTAKE_WIZARD_STORAGE_KEY;
-const PENDING_KEY = "artispreneur.intake.pendingSave.v1";
+const PENDING_KEY = INTAKE_PENDING_SAVE_KEY;
 const TICKS_KEY = "artispreneur.intake.checklist.v1";
-const WORKSPACE_HREF = "/app/home";
 
-type Stage = "loading" | "basics" | "account" | "checklist";
+type Stage = "loading" | "onboarding" | "basics" | "account" | "checklist";
 type AuthMode = "signup" | "signin" | "magic";
 type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -198,6 +211,10 @@ async function saveToAccount(
   }
   const fresh = answersFromOrdered(ordered);
   for (const [k, v] of Object.entries(fresh)) if (v) merged[k] = v;
+  // Extras from the /signup onboarding (role, top goals) that wait on this
+  // device until the account exists. Never overwrite what the account holds.
+  const extras = isPending() ? readSignupExtras() : null;
+  for (const [k, v] of Object.entries(intakeFieldsFromExtras(extras))) if (!merged[k]) merged[k] = v;
   try {
     const res = await fetch("/api/intake", {
       method: "POST",
@@ -205,7 +222,10 @@ async function saveToAccount(
       body: JSON.stringify(merged),
     });
     const body = (await res.json().catch(() => ({}))) as { stored?: boolean };
-    return { ok: res.ok && body.stored === true };
+    const ok = res.ok && body.stored === true;
+    // Name and city from signup fill empty contract business details.
+    if (ok && extras && (await saveSignupIdentity(extras.identity))) clearSignupExtras();
+    return { ok };
   } catch {
     return { ok: false };
   }
@@ -228,7 +248,8 @@ function ProgressBar({ step }: { step: number }) {
   );
 }
 
-export default function IntakeWizard() {
+export default function IntakeWizard({ intent }: { intent?: string | string[] }) {
+  const returns = intakeReturnHrefs(intent);
   const [stage, setStage] = useState<Stage>("loading");
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<string[]>(emptyOrdered);
@@ -273,6 +294,7 @@ export default function IntakeWizard() {
     let cancelled = false;
     void (async () => {
       const local = readLocal();
+      let startingAnswers = local;
       const account = await readAccount();
       if (cancelled) return;
       if (account.kind === "unavailable") setAccountsOff(true);
@@ -293,6 +315,7 @@ export default function IntakeWizard() {
         // flag); otherwise a different person's leftovers would be saved into
         // this account.
         const mine = isPending() ? local : emptyOrdered();
+        startingAnswers = mine;
         if (mine !== local) writeLocal(mine);
         setAnswers(mine);
         if (allIntakeAskedAnswered(mine)) {
@@ -302,13 +325,21 @@ export default function IntakeWizard() {
         }
       } else {
         setAnswers(local);
+        if (account.kind === "signed-out") {
+          // New visitors get the dark three-step onboarding (account, artist
+          // profile, goals). It saves to the same storage and profile fields,
+          // prefilled with anything typed here before.
+          setStage("onboarding");
+          trackFunnel("intake_start", { flow: "onboarding" });
+          return;
+        }
         if (allIntakeAskedAnswered(local)) {
           setStep(BASIC_STEPS.length);
           setStage("account");
           return;
         }
       }
-      setStep(firstOpenStep(local));
+      setStep(firstOpenStep(startingAnswers));
       setStage("basics");
       trackFunnel("intake_start");
     })();
@@ -381,6 +412,15 @@ export default function IntakeWizard() {
       <div className="mx-auto max-w-2xl px-4 py-24 text-center text-sm text-ink-faint" role="status">
         Loading your setup…
       </div>
+    );
+  }
+
+  /* ---------------------------- ONBOARDING ----------------------------- */
+  if (stage === "onboarding") {
+    return (
+      <Suspense fallback={null}>
+        <DarkSignupOnboarding initialOrdered={answers} />
+      </Suspense>
     );
   }
 
@@ -500,7 +540,7 @@ export default function IntakeWizard() {
             <span />
           )}
           {!signedIn && (
-            <Link href="/login?next=/intake" className="text-ink-faint hover:text-ink">
+            <Link href={loginHrefFor(returns.intake)} className="text-ink-faint hover:text-ink">
               Already have an account? Sign in
             </Link>
           )}
@@ -528,6 +568,7 @@ export default function IntakeWizard() {
       <AccountStep
         answers={answers}
         accountsOff={accountsOff}
+        intakeHref={returns.intake}
         onBack={back}
         onSignedIn={async () => {
           setSignedIn(true);
@@ -544,6 +585,7 @@ export default function IntakeWizard() {
       answers={answers}
       saveState={saveState}
       keptExisting={keptExisting}
+      returns={returns}
       onRetry={() => void saveBasics(answers, true)}
       onAnswer={async (field, value) => {
         const idx = WIZARD_FIELDS.indexOf(field);
@@ -569,11 +611,13 @@ export default function IntakeWizard() {
 function AccountStep({
   answers,
   accountsOff,
+  intakeHref,
   onBack,
   onSignedIn,
 }: {
   answers: string[];
   accountsOff: boolean;
+  intakeHref: string;
   onBack: () => void;
   onSignedIn: () => Promise<void>;
 }) {
@@ -603,7 +647,7 @@ function AccountStep({
       const res = await fetch("/api/auth/google", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ next: "/intake" }),
+        body: JSON.stringify({ next: intakeHref }),
       });
       const body = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
       if (!res.ok || !body.url) throw new Error(body.error ?? "Google sign-in is not available right now. Use email below.");
@@ -626,7 +670,7 @@ function AccountStep({
       const res = await fetch("/api/auth/password", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, password: mode === "magic" ? undefined : password, mode, next: "/intake" }),
+        body: JSON.stringify({ email, password: mode === "magic" ? undefined : password, mode, next: intakeHref }),
       });
       const body = (await res.json().catch(() => ({}))) as {
         error?: string;
@@ -826,6 +870,7 @@ function ChecklistView({
   answers,
   saveState,
   keptExisting,
+  returns,
   onRetry,
   onAnswer,
   onEditBasics,
@@ -833,6 +878,7 @@ function ChecklistView({
   answers: string[];
   saveState: SaveState;
   keptExisting: boolean;
+  returns: ReturnType<typeof intakeReturnHrefs>;
   onRetry: () => void;
   onAnswer: (field: WizardField, value: string) => Promise<boolean>;
   onEditBasics: () => void;
@@ -861,11 +907,11 @@ function ChecklistView({
 
   const skip = (
     <Link
-      href={WORKSPACE_HREF}
+      href={returns.workspace}
       onClick={() => trackFunnel("intake_checklist_skip", { done, total })}
       className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink"
     >
-      Skip to my workspace <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      {returns.epk ? "Skip to EPK Builder" : "Skip to my workspace"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
     </Link>
   );
 
@@ -932,10 +978,10 @@ function ChecklistView({
 
       <div className="mt-12 flex flex-col items-start gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
         <Link
-          href={WORKSPACE_HREF}
+          href={returns.workspace}
           className="inline-flex items-center gap-2 rounded-ap bg-brand px-7 py-3.5 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
         >
-          Go to my workspace <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          {returns.epk ? "Open EPK Builder" : "Go to my workspace"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
         <p className="text-sm text-ink-faint">You can come back to this checklist anytime at /intake.</p>
       </div>

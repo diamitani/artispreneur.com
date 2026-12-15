@@ -51,4 +51,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Help me track all my royalties across streaming. Ask me my distributor, PRO, and what I'm registered with first.
+> Help me track all my royalties across streaming. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

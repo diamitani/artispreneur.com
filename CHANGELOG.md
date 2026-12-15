@@ -26,6 +26,28 @@
 - Needs GROQ_API_KEY or OPENAI_API_KEY (or an artist key) for lyrics; without one the scan says speech-to-text is not set up and writes no lyrics.
 - Scans run inside the 60-second function limit; very long files may need a rerun.
 
+## 2026-12-15 - Shared AI hold removed
+
+**What changed**
+- Removed the "shared AI is paused" privacy hold (added 2026-12-14, 46a9021) at the owner's request. Chat, Artie, agent runs, contract AI (analyze, generate, draft), the agent-jobs tool bridge, attachment reading, the public preview and the router API run again as before the hold, including on the shared model for artists without their own key.
+- Deleted `lib/ai/shared-model-hold.ts` and its two test files. The EPK signup handoff from the same commit is kept.
+
+**Known issues**
+- Artist data (including private contracts) goes to the shared model provider again whenever an artist has no key of their own. That was the reason the hold was added; the owner chose to remove it.
+
+## 2026-12-15 - A2A agent cards and inbound tasks (off by default)
+
+**What changed**
+- Other AI agents can now discover and call Artispreneur agents using the open A2A (Agent2Agent) protocol 1.0. `GET /a2a/agents` lists the agents, `GET /a2a/agents/<agent>/agent-card.json` is each agent's public card, and `POST /a2a/agents/<agent>` takes `SendMessage` and `GetTask` calls (JSON-RPC).
+- It is a thin layer over the existing run harness, so plans, free previews, token budgets, verification receipts and the Cloudflare Worker routing behave exactly as in the app. No second agent runtime was added.
+- Today it exposes only what the harness can run: Brand Strategist (artist bio) and Content Producer (social content pack, video treatment). New runnable skills appear automatically.
+- Callers sign in with the artist's own access token. Output is always a draft: a remote agent cannot approve, send, file or publish anything, and the receipt says a person has not reviewed it.
+- Off unless `A2A_ENABLED=true` and `ARTISPRENEUR_HARNESS_ENABLED=true`. Not enabled in production; that waits for Patrick.
+
+**Known issues**
+- No streaming, push notifications, task cancel or follow-up messages (runs are single-pass); the cards say so. Outbound team handoffs (our agents calling other A2A agents) and long jobs are the next phases.
+- Free-plan artists can use A2A (decided 2026-12-15): access is whatever the harness already allows, so free skills run for any signed-in artist and paid skills follow the same plan and preview rules as in the app.
+
 ## 2026-12-11 (evening) - Artie finishes multi-step jobs, free models repaired, campaign pages, installable app
 
 **What changed**

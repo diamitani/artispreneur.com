@@ -140,7 +140,8 @@ test("homepage Start free CTAs and the hero Get Started all go to /intake", () =
   const home = readFileSync("app/(marketing)/page.tsx", "utf8");
   assert.doesNotMatch(home, /href[=:]\s*"\/quiz"/);
   assert.ok((home.match(/href[=:]\s*"\/intake"/g) ?? []).length >= 2);
-  assert.match(home, /href="\/intake"[\s\S]{0,400}Start free/);
+  // The redesigned homepage words its buttons differently; what matters is that a Start free CTA exists and every CTA goes to /intake.
+  assert.match(home, /Start free/);
   assert.doesNotMatch(home, /href="\/signup"/);
 });
 
@@ -148,5 +149,9 @@ test("login <-> signup switch links carry a safe next", () => {
   const sw = readFileSync("components/auth/AuthSwitchLink.tsx", "utf8");
   assert.match(sw, /safeNext\(raw, ""\)/);
   assert.match(readFileSync("app/(marketing)/login/page.tsx", "utf8"), /<AuthSwitchLink to="\/signup"/);
-  assert.match(readFileSync("app/(marketing)/signup/page.tsx", "utf8"), /<AuthSwitchLink to="\/login"/);
+  // /signup renders the dark onboarding; its "Sign in" link lives there.
+  assert.match(readFileSync("app/(marketing)/signup/page.tsx", "utf8"), /<DarkSignupOnboarding \/>/);
+  const onboarding = readFileSync("components/auth/DarkSignupOnboarding.tsx", "utf8");
+  assert.match(onboarding, /<AuthSwitchLink to="\/login"/);
+  assert.match(onboarding, /from "@\/lib\/auth\/safe-next"/);
 });

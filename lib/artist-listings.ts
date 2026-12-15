@@ -71,20 +71,35 @@ function db() {
 // Public reads
 // ---------------------------------------------------------------------------
 
-/** Published artists for the /artists directory. Empty list if the DB isn't configured. */
-export async function listPublicArtists(limit = 500): Promise<ArtistListing[]> {
+/**
+ * Published artists for the /artists directory. The public roster is imported
+ * in batches and can exceed the old 500-row preview cap, so keep the default
+ * comfortably above the import tool's current batch sizes. The client only
+ * mounts a small page of cards at a time.
+ */
+export async function listPublicArtists(limit = 20_000): Promise<ArtistListing[]> {
   if (!isSupabaseConfigured()) return [];
-  const { data, error } = await createServiceClient()
-    .from("artist_listings")
-    .select(PUBLIC_COLUMNS)
-    .eq("is_published", true)
-    .order("name", { ascending: true })
-    .limit(limit);
-  if (error) {
-    console.error("[artist-listings] list failed", error.message);
-    return [];
+  const client = createServiceClient();
+  const artists: ArtistListing[] = [];
+  const pageSize = 1000;
+  while (artists.length < limit) {
+    const start = artists.length;
+    const { data, error } = await client
+      .from("artist_listings")
+      .select(PUBLIC_COLUMNS)
+      .eq("is_published", true)
+      .order("name", { ascending: true })
+      .order("id", { ascending: true })
+      .range(start, Math.min(start + pageSize, limit) - 1);
+    if (error) {
+      console.error("[artist-listings] list failed", error.message);
+      return [];
+    }
+    const page = (data as ListingRow[]).map(toListing);
+    artists.push(...page);
+    if (page.length < Math.min(pageSize, limit - start)) break;
   }
-  return (data as ListingRow[]).map(toListing);
+  return artists;
 }
 
 /** One artist by slug. Unpublished pages are only returned to their owner. */

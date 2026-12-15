@@ -23,11 +23,11 @@ test("reject invalid, missing, duplicate or unsupported rights streams and unsaf
 test("CSV preserves assumptions, each month, formula and limitations", () => {
  const csv=royaltyProjectionCsv(projectRoyalties(input()));assert.match(csv,/Monthly eligible uses/);assert.match(csv,/Month n = sum/);assert.match(csv,/"12","5.00","5.00","5.00","5.00","20.00"/);assert.match(csv,/"Total USD","240.00"/);assert.match(csv,/not royalties owed/);
 });
-test("seven named roles resolve real skills without duplicating the48-product catalog", () => {
+test("seven named roles resolve real skills without duplicating the 49-product catalog", () => {
  assert.equal(ARTIST_SPECIALISTS.length,7);assert.equal(new Set(ARTIST_SPECIALISTS.map(s=>s.id)).size,7);
  for(const s of ARTIST_SPECIALISTS){assert.ok(s.href.startsWith('/'));assert.ok(s.limit);for(const slug of s.skills)assert.ok(getSkill(slug),slug);}
  for(const [alias,slug] of Object.entries(CANONICAL_PRO_SKILLS)) assert.equal(getSkill(alias)?.slug,slug);
- assert.equal(getSkills().length,48);
+ assert.equal(getSkills().length,49);
 });
 test("specialist role guidance never claims list length means execution or overrides approval", () => {
  const brief=specialistBrief('release');assert.match(brief,/step count is never evidence/);assert.match(brief,/signed split evidence/);assert.match(brief,/fully AI-generated/);assert.match(brief,/tool confirms/);

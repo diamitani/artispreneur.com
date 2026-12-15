@@ -50,4 +50,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Get me ready to open a business bank account for my music. Ask me my business type and how I get paid first.
+> Get me ready to open a business bank account for my music. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

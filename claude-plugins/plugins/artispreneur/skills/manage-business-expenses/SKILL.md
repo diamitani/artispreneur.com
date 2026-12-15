@@ -51,4 +51,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Set up expense tracking for my music business: categories, a tracker, and a simple weekly routine. Ask me what I spend on now first.
+> Set up expense tracking for my music business: categories, a tracker, and a simple weekly routine. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

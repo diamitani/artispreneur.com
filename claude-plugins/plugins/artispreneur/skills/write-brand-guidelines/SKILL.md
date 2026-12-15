@@ -52,4 +52,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Write my artist brand guidelines: voice, palette, type, logo usage, and social rules. Ask me about my current visuals and vibe first.
+> Write my artist brand guidelines: voice, palette, type, logo usage, and social rules. Use what you already know about me, start working, and ask only what you're missing, one question at a time.
