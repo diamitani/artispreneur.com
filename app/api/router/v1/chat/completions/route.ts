@@ -140,6 +140,7 @@ export async function POST(req: NextRequest) {
     byokSecret = null;
   }
 
+  if (!byokSecret) return openAiError(503, "Shared AI is paused to protect artist data.", "SHARED_MODEL_PRIVACY_HOLD");
   const decision = resolveRouterRoute({
     tier,
     requestedModel,
