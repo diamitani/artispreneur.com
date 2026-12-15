@@ -5,10 +5,8 @@ import { getTier } from "@/lib/entitlements";
 import { CHAT_UPLOADS_BUCKET, attachmentLimitsFor, sniffMatches, type AttachmentKind } from "@/lib/chat/attachments";
 import { downloadAttachment } from "@/lib/chat/attachments-server";
 import { extractAttachmentText } from "@/lib/chat/extract";
-import { ocrAttachment, ocrEnabled, wantsOcr } from "@/lib/chat/ocr";
 import { getUserStorageQuota } from "@/lib/catana/storage";
 import { checkStorageFits } from "@/lib/storage/plans";
-import { listByokKeys } from "@/lib/byok";
 
 export const runtime = "nodejs";
 // Extracting a long PDF plus OCR of a scan can take a while; within the Fluid ceiling.
@@ -77,16 +75,8 @@ export async function POST(_req: NextRequest, { params }: { params: { id: string
     return reject(422, `${row.file_name} couldn't be read. If it's password-protected or damaged, export a fresh copy and try again.`);
   }
 
-  // OCR images and scanned PDFs once, so the text is saved with the file.
-  let ocr = false;
-  if (ocrEnabled() && wantsOcr(row.kind, extraction.ocrStatus, bytes.length) && !(await usesOwnKey(sb, user.id))) {
-    const text = await ocrAttachment({ kind: row.kind, mediaType: row.media_type, bytes, fileName: row.file_name });
-    if (text) {
-      // Scanned PDF keeps needs_vision so the current turn still gets the file itself.
-      extraction = { ...extraction, text };
-      ocr = true;
-    }
-  }
+  // Shared OCR is paused; no uploaded file leaves this route.
+  const ocr = false;
   const { error } = await sb.from("chat_attachments").update({
     status: "ready",
     bytes: bytes.length,
@@ -105,24 +95,6 @@ export async function POST(_req: NextRequest, { params }: { params: { id: string
     readAs: extraction.ocrStatus === "text" ? "text" : extraction.ocrStatus === "needs_vision" ? "vision" : "none",
     ocr,
   });
-}
-
-/**
- * Artists on their own AI key: their files don't go to our model provider.
- * Metadata only (no key is decrypted). A failed read counts as "own key", so
- * OCR is skipped rather than sending a file somewhere the artist didn't choose.
- */
-async function usesOwnKey(sb: ReturnType<typeof createServiceClient>, userId: string): Promise<boolean> {
-  try {
-    if (process.env.ARTISPRENEUR_BYOK_ENABLED === "true") {
-      const { data, error } = await sb.from("user_ai_keys").select("user_id").eq("user_id", userId).maybeSingle();
-      if (error) return true;
-      if (data) return true;
-    }
-    return (await listByokKeys(userId)).length > 0;
-  } catch {
-    return true;
-  }
 }
 
 /** GET /api/chat/attachments/[id]: download an uploaded file (owner check, 60-second signed URL). */
