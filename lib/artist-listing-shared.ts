@@ -198,6 +198,7 @@ export function parseCsv(text: string): string[][] {
 /** Column-name variants we accept, so the operator's spreadsheet doesn't have to match exactly. */
 const HEADER_ALIASES: Record<string, string> = {
   name: "name", artist: "name", artistname: "name", stagename: "name",
+  slug: "slug", handle: "slug", username: "slug",
   genre: "genre", genres: "genre", style: "genre",
   city: "city", location: "city", hometown: "city",
   bio: "bio", description: "bio", about: "bio",
@@ -261,6 +262,7 @@ export function parseImportCsv(text: string): ParsedImport {
     if (email && !normalizeEmail(email)) dropped.push("bookingEmail");
     const cleaned = cleanListingInput({
       name: record.name,
+      slug: record.slug,
       genre: record.genre,
       city: record.city,
       bio: record.bio,

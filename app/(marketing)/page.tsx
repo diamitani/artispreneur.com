@@ -172,6 +172,32 @@ export default function MarketingHome() {
 
       <StartRunGrow />
 
+      <section className="border-t border-[color:var(--hv-line)] bg-[#fbfaf7] py-16 sm:py-20">
+        <div className="mx-auto grid max-w-[1120px] items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.05fr_.95fr] lg:px-8">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Artist profiles</p>
+            <h2 className="mt-3 font-display text-3xl text-[color:var(--hv-ink)] sm:text-4xl">One page for the work you want people to find.</h2>
+            <p className="mt-4 max-w-xl text-base leading-relaxed text-[color:var(--hv-ink-soft)]">A public home for your sound, identity, press kit and booking path. Browse the community, then claim your listing or create one when you are ready.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/artists" className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white shadow-ap transition hover:bg-brand-deep">Browse artist profiles <ArrowRight className="h-4 w-4" /></Link>
+              <Link href="/intake" className="inline-flex h-11 items-center rounded-full border border-[color:var(--hv-line)] bg-white px-5 text-sm font-semibold text-[color:var(--hv-ink)] transition hover:border-brand">Claim or create yours</Link>
+            </div>
+          </div>
+          <div className="overflow-hidden rounded-[24px] border border-line bg-white shadow-ap-xl">
+            <div className="relative h-28 bg-gradient-to-br from-brand-deep via-brand to-gold">
+              <div className="absolute inset-0 opacity-30 [background-image:radial-gradient(circle_at_15%_20%,white_0,transparent_30%),radial-gradient(circle_at_85%_75%,white_0,transparent_25%)]" />
+              <span className="absolute bottom-3 right-4 rounded-full bg-black/20 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur">Public artist page</span>
+            </div>
+            <div className="relative p-5">
+              <div className="-mt-12 grid h-20 w-20 place-items-center rounded-2xl border-4 border-white bg-[#f3ede2] shadow-ap"><IdentificationCard className="h-9 w-9 text-brand" weight="duotone" /></div>
+              <p className="mt-4 font-display text-2xl font-bold text-ink">Your public artist profile</p>
+              <p className="mt-1 text-sm text-ink-soft">A clear home for the work, links, and contact path you choose to publish.</p>
+              <div className="mt-5 grid grid-cols-3 gap-2 border-t border-line pt-4 text-center text-xs font-semibold text-ink-soft"><span>Music</span><span>About</span><span>Booking</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 3. Back office: the workspace and the agent */}
       <section className="py-20 sm:py-24">
         <div className="mx-auto max-w-[1120px] px-4 sm:px-6 lg:px-8">

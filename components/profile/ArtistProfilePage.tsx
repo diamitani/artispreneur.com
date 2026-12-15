@@ -59,6 +59,7 @@ export default function ArtistProfilePage({
   const proof = proofFacts(view);
   const credits = view.tracks.filter((t) => t.credit);
   const subtypeModules = modulesForSubtypes(view.musicSubtypes);
+  const hasBookingSection = Boolean(view.bookingEmail || isOwner);
 
   const renderModule = (key: ProfileModuleKey) => {
     switch (key) {
@@ -169,8 +170,9 @@ export default function ArtistProfilePage({
         </p>
       ) : null}
 
-      <header className="mt-6 overflow-hidden rounded-ap border border-line bg-card shadow-ap">
-        <div className="relative h-32 bg-gradient-to-br from-brand-deep via-brand to-gold sm:h-44" aria-hidden="true">
+      <header id="overview" className="mt-6 overflow-hidden rounded-ap border border-line bg-card shadow-ap">
+        <div className="relative h-32 bg-gradient-to-br from-brand-deep via-brand to-gold bg-cover bg-center sm:h-44" style={view.imageUrl ? { backgroundImage: `url(${view.imageUrl})` } : undefined} aria-hidden="true">
+          <div className="absolute inset-0 bg-gradient-to-br from-brand-deep/85 via-brand/60 to-gold/70" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(255,255,255,0.35),transparent_45%),radial-gradient(circle_at_85%_80%,rgba(255,255,255,0.25),transparent_40%)]" />
         </div>
         <div className="px-5 pb-6 sm:px-8">
@@ -220,6 +222,12 @@ export default function ArtistProfilePage({
             </div>
           </div>
         </div>
+        <nav className="flex overflow-x-auto border-t border-line bg-[#fcfbf8] px-5 sm:px-8" aria-label="Artist profile sections">
+          <a href="#overview" className="shrink-0 border-b-2 border-brand px-3 py-3 text-xs font-bold text-brand">Overview</a>
+          <a href="#music-heading" className="shrink-0 border-b-2 border-transparent px-3 py-3 text-xs font-semibold text-ink-soft hover:text-brand">Music</a>
+          <a href="#about-heading" className="shrink-0 border-b-2 border-transparent px-3 py-3 text-xs font-semibold text-ink-soft hover:text-brand">About</a>
+          {hasBookingSection ? <a href="#booking-heading" className="shrink-0 border-b-2 border-transparent px-3 py-3 text-xs font-semibold text-ink-soft hover:text-brand">Booking</a> : null}
+        </nav>
       </header>
 
       {proof.length > 0 ? (

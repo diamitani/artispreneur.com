@@ -71,8 +71,13 @@ function db() {
 // Public reads
 // ---------------------------------------------------------------------------
 
-/** Published artists for the /artists directory. Empty list if the DB isn't configured. */
-export async function listPublicArtists(limit = 500): Promise<ArtistListing[]> {
+/**
+ * Published artists for the /artists directory. The public roster is imported
+ * in batches and can exceed the old 500-row preview cap, so keep the default
+ * comfortably above the import tool's current batch sizes. The client only
+ * mounts a small page of cards at a time.
+ */
+export async function listPublicArtists(limit = 20_000): Promise<ArtistListing[]> {
   if (!isSupabaseConfigured()) return [];
   const { data, error } = await createServiceClient()
     .from("artist_listings")
