@@ -160,7 +160,7 @@ export async function POST(req: NextRequest) {
         steps: [...planned.steps, ...steps],
       }, { status: 202 });
     }
-    const message_ = err instanceof Error && (err.message === "empty_model_output" || err.message === "house_model_unavailable") ? err.message : "worker_failed";
+    const message_ = err instanceof Error && err.message === "empty_model_output" ? "empty_model_output" : "worker_failed";
     // Temporary diagnosis surface for the first live runs: error class only,
     // truncated, authed callers only. Remove once the path is proven.
     const debug = err instanceof Error ? `${err.name}: ${err.message}`.slice(0, 300) : String(err).slice(0, 300);

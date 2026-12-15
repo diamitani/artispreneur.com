@@ -416,24 +416,19 @@ export async function workDeliverRemember(
   // first; any Worker failure falls back to the in-app draft unless the
   // caller said no fallback (a free artist past the shared-pool trial).
   const system = teamSystemPrompt(skill, team, memory);
-  let result: Awaited<ReturnType<typeof draftText>> | null = null;
+let result: Awaited<ReturnType<typeof draftText>> | null = null;
   if (worker) {
-    // Leave the in-app fallback enough of the request budget to still answer.
-    const left = budget?.deadline ? budget.deadline - Date.now() - 15_000 : worker.cfg.timeoutMs;
-    if (left >= 5_000) {
-      try {
-        const facts = [message, ...memory.map((m) => `${String(m.key)}: ${JSON.stringify(m.value)}`)].join("\n").slice(0, 8000);
-        const cfg = { ...worker.cfg, timeoutMs: Math.min(worker.cfg.timeoutMs, left) };
-        const w = await runWorkerAgent(cfg, { agent: worker.agent, skill: worker.skill, artistId: userId, facts, goal: message, ...(worker.pool ? { pool: worker.pool } : {}) });
-        const text = w.draft.trim().slice(0, 12000);
-        if (!text) throw new WorkerAgentError(200, "empty_draft");
-        // The Worker does not report token usage yet: recorded as 0.
-        result = { text, model: `${worker.pool === "house" ? "cloudflare-house" : "cloudflare"}/${w.model || worker.agent}`, inputTokens: 0, outputTokens: 0 };
-      } catch (err) {
-        const code = err instanceof WorkerAgentError ? `${err.status} ${err.code}` : "client_error";
-        console.warn(JSON.stringify({ event: "artie_agents_worker_fallback", agent: worker.agent, pool: worker.pool ?? "main", code }));
-        if (worker.noFallback) throw new Error("house_model_unavailable");
-      }
+    try {
+      const facts = [message, ...memory.map((m) => `${String(m.key)}: ${JSON.stringify(m.value)}`)].join("\n").slice(0, 8000);
+      const w = await runWorkerAgent(worker.cfg, { agent: worker.agent, skill: worker.skill, artistId: userId, facts, goal: message, ...(worker.pool ? { pool: worker.pool } : {}) });
+      const text = w.draft.trim().slice(0, 12000);
+      if (!text) throw new WorkerAgentError(200, "empty_draft");
+      // The Worker does not report token usage yet: recorded as 0.
+      result = { text, model: `${worker.pool === "house" ? "cloudflare-house" : "cloudflare"}/${w.model || worker.agent}`, inputTokens: 0, outputTokens: 0 };
+    } catch (err) {
+      const code = err instanceof WorkerAgentError ? `${err.status} ${err.code}` : "client_error";
+      console.warn(JSON.stringify({ event: "artie_agents_worker_fallback", agent: worker.agent, pool: worker.pool ?? "main", code }));
+      if (worker.noFallback) throw new Error("house_model_unavailable");
     }
   }
   if (!result) result = await draftText(system, message, credential, budget);

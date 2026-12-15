@@ -44,7 +44,7 @@ deliberately not connected this way; it is not production-approved yet.
 ## Background jobs (merged in from the former `artispreneur-agent-runtime` Worker)
 
 The same Worker also serves durable background jobs (`/jobs`, source in `src/jobs/`). Deploying this version adds a Durable
-Object class (`JobAgent`, migration `v2`) and a Workflow (`artispreneur-agent-job`) to `artispreneur-agents`. It needs the
+Object class (`JobAgent`, migration `v2`) and a Workflow (`artispreneur-agents-job`; the old Worker keeps `artispreneur-agent-job`, and Workflow names are unique per account) to `artispreneur-agents`. It needs the
 **Workers Paid** plan (Workflows and long jobs). No new secret is required: job requests are signed with `AGENTS_TICKET_SECRET`
 unless you set `AGENTS_SHARED_SECRET`. `ALLOWED_APP_ORIGINS`, `MAX_STEPS` and `MAX_OUTPUT_TOKENS` are plain vars in `wrangler.jsonc`.
 
