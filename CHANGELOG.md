@@ -11,7 +11,7 @@
 
 **Known issues**
 - No streaming, push notifications, task cancel or follow-up messages (runs are single-pass); the cards say so. Outbound team handoffs (our agents calling other A2A agents) and long jobs are the next phases.
-- Free-plan access is whatever the harness already allows (free skills run for any signed-in artist); whether to restrict A2A to paid plans is Patrick's call.
+- Free-plan artists can use A2A (decided 2026-12-15): access is whatever the harness already allows, so free skills run for any signed-in artist and paid skills follow the same plan and preview rules as in the app.
 
 ## 2026-12-11 (evening) - Artie finishes multi-step jobs, free models repaired, campaign pages, installable app
 
