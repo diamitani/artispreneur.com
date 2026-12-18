@@ -15,7 +15,8 @@ for the humans and coding agents working on the repo.
 
 | Squad | Agent | File |
 |---|---|---|
-| Executive | Chief of Staff | `chief-of-staff.soul.md` |
+| Executive | **Master** (orchestrator — memory, skill ingestion, dispatch) | `master-agent.soul.md` |
+| Executive | Chief of Staff (triage, gates, weekly review) | `chief-of-staff.soul.md` |
 | Product | Product Manager | `product-manager.soul.md` |
 | Product | Product Designer (UX) | `product-designer.soul.md` |
 | Product | Brand Designer | `brand-designer.soul.md` |

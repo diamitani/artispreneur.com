@@ -12,6 +12,14 @@ squads:
   - quality
   - growth
 agents:
+  - id: master
+    name: Master (orchestrator)
+    squad: executive
+    path: agents/build-team/master-agent.soul.md
+    is_lead: true
+    role: "Memory (CONTEXT/DECISIONS/SQUAD/SKILLS), skill ingestion, dispatch to squad leads, gating, reporting"
+    dispatches_to: [chief-of-staff, product-manager, frontend-engineer, backend-engineer, ai-agent-engineer, cloud-engineer, platform-sre, qa-engineer, growth-manager, resource-manager]
+
   - id: chief-of-staff
     name: Chief of Staff
     squad: executive
