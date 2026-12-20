@@ -12,6 +12,13 @@ test("homepage loads with hero", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
 
+test("investors presentation loads without login", async ({ page }) => {
+  const res = await page.goto("/investors");
+  expect(res?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next" })).toBeVisible();
+});
+
 test("pricing page loads", async ({ page }) => {
   const res = await page.goto("/pricing");
   expect(res?.status()).toBe(200);
