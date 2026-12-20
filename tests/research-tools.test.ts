@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { unzipSync, strFromU8 } from 'fflate';
 import { relevantSearchResults, readableHtml, sourceZip, validateSourceFiles, validateVector } from '../lib/agent/source-artifacts';
-import { parseBraveResponse, parseDuckDuckGoHtml, parseTavilyResponse, parseWikipediaResponse, searchWeb, unwrapDuckDuckGoLink, type SearchFetcher } from '../lib/agent/web-search';
+import { parseBraveResponse, parseDuckDuckGoHtml, parseExaResponse, parseTavilyResponse, parseWikipediaResponse, searchWeb, unwrapDuckDuckGoLink, type SearchFetcher } from '../lib/agent/web-search';
 import { readFileSync } from 'node:fs';
 
 test('source ZIP contains the exact files and rejects traversal, duplicates and oversized payloads', () => {
@@ -34,10 +34,10 @@ const DDG_HTML = `<div class="result"><h2 class="result__title"><a rel="nofollow
 <div class="result"><a class="result__a" href="https://www.ascap.com/help">ASCAP songwriter registration help</a><a class="result__snippet">Join ASCAP as a songwriter.</a></div>`;
 const reply = (status: number, body: unknown) => ({ status, body: Buffer.from(typeof body === 'string' ? body : JSON.stringify(body)) });
 function fakeFetcher(routes: Record<string, (url: string, headers: Record<string, string>) => { status: number; body: Buffer }>) {
-  const calls: { host: string; headers: Record<string, string> }[] = [];
+  const calls: { host: string; headers: Record<string, string>; method?: string; body?: string }[] = [];
   const fetcher: SearchFetcher = async (url, options) => {
     const host = new URL(url).hostname;
-    calls.push({ host, headers: options.headers ?? {} });
+    calls.push({ host, headers: options.headers ?? {}, method: options.method, body: options.body });
     assert.ok(options.allowedHost?.(host), `${host} must be allow-listed for its own call`);
     const route = routes[host];
     if (!route) throw new Error(`unexpected host ${host}`);
@@ -71,6 +71,50 @@ test('web_search with no keys uses DuckDuckGo and sends an honest user agent', a
   assert.equal(out.ok && out.results.length, 2);
   assert.deepEqual(out.tried, [{ provider: 'duckduckgo', outcome: 'results' }]);
   assert.match(calls[0].headers['User-Agent'], /^ArtispreneurBot\//);
+});
+
+test('Exa parser uses highlights as the excerpt and returns only titled HTTPS results', () => {
+  assert.deepEqual(parseExaResponse({ results: [
+    { title: 'BMI &amp; registration', url: 'https://www.bmi.com/join', highlights: ['Register <b>songs</b>', 'collect royalties'] },
+    { title: 'Plain http', url: 'http://example.com/b', highlights: ['x'] },
+    { title: '', url: 'https://example.com/c', highlights: ['no title'] },
+    { title: 'Summary fallback', url: 'https://example.com/d', summary: 'A summary' },
+  ] }), [
+    { title: 'BMI & registration', url: 'https://www.bmi.com/join', excerpt: 'Register songs collect royalties' },
+    { title: 'Summary fallback', url: 'https://example.com/d', excerpt: 'A summary' },
+  ]);
+  assert.deepEqual(parseExaResponse(null), []);
+  assert.deepEqual(parseExaResponse({}), []);
+  // Malformed rows (non-string fields) are dropped, never thrown on.
+  assert.deepEqual(parseExaResponse({ results: [{ title: 42, url: 'https://example.com/e', highlights: ['x'] }, { title: 'Ok', url: 'https://example.com/f', summary: 7 }] }),
+    [{ title: 'Ok', url: 'https://example.com/f', excerpt: '' }]);
+});
+
+test('web_search tries Exa first when EXA_AI_API_KEY is set, sends x-api-key, and never leaks it', async () => {
+  const { fetcher, calls } = fakeFetcher({
+    'api.exa.ai': () => reply(200, { results: [{ title: 'Exa hit', url: 'https://example.com/exa', highlights: ['relevant excerpt'] }] }),
+    'api.search.brave.com': () => reply(200, { web: { results: [{ title: 'Brave hit', url: 'https://example.com/brave', description: 'excerpt' }] } }),
+  });
+  const out = await searchWeb('BMI songwriter registration', { fetcher, env: { EXA_AI_API_KEY: 'exa-secret-key', BRAVE_SEARCH_API_KEY: 'sk-secret-brave' } });
+  assert.ok(out.ok && out.provider === 'exa' && out.provider_label === 'Exa');
+  assert.deepEqual(out.ok && out.results, [{ title: 'Exa hit', url: 'https://example.com/exa', excerpt: 'relevant excerpt' }]);
+  assert.deepEqual(calls.map(c => c.host), ['api.exa.ai'], 'Exa answered, so Brave is never called');
+  assert.equal(calls[0].method, 'POST');
+  assert.equal(calls[0].headers['x-api-key'], 'exa-secret-key');
+  assert.match(calls[0].headers['User-Agent'], /^ArtispreneurBot\//);
+  assert.deepEqual(JSON.parse(calls[0].body ?? '{}'), { query: 'BMI songwriter registration', numResults: 8, contents: { highlights: true } });
+  assert.ok(!JSON.stringify(out).includes('exa-secret-key'));
+});
+
+test('web_search accepts EXA_API_KEY as an alias and falls through a blocked Exa to the next engine', async () => {
+  const { fetcher, calls } = fakeFetcher({
+    'api.exa.ai': () => reply(401, 'bad key'),
+    'html.duckduckgo.com': () => reply(200, DDG_HTML),
+  });
+  const out = await searchWeb('BMI songwriter registration', { fetcher, env: { EXA_API_KEY: 'alias-key' } });
+  assert.ok(out.ok && out.provider === 'duckduckgo');
+  assert.deepEqual(out.tried.map(t => `${t.provider}:${t.outcome}`), ['exa:blocked', 'duckduckgo:results']);
+  assert.equal(calls[0].headers['x-api-key'], 'alias-key');
 });
 
 test('web_search prefers a configured Brave key, and never leaks it into the result', async () => {

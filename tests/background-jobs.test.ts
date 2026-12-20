@@ -86,6 +86,24 @@ test("background tools are reads and deliverables only: no account writes, conne
   }
   assert.ok((BACKGROUND_TOOL_NAMES as readonly string[]).includes("create_file"));
   assert.ok((BACKGROUND_TOOL_NAMES as readonly string[]).includes("build_complete_epk"));
+  // Every backend agent gets web search: background jobs share the core
+  // read-only research tools with live chat.
+  assert.ok((BACKGROUND_TOOL_NAMES as readonly string[]).includes("web_search"));
+  assert.ok((BACKGROUND_TOOL_NAMES as readonly string[]).includes("fetch_web_page"));
+});
+
+test("background tool set wires web_search/fetch_web_page from the same research factory as live chat", () => {
+  const tools = readFileSync("app/api/chat/background-tools.ts", "utf8");
+  assert.ok(tools.includes('import { createResearchTools } from "./research-tools"'));
+  assert.ok(tools.includes("web_search: research.web_search"));
+  assert.ok(tools.includes("fetch_web_page: research.fetch_web_page"));
+  // The search key stays server-side in the app: no env key name in the
+  // Worker-facing tool set, and the core chain reads EXA_AI_API_KEY.
+  const chain = readFileSync("lib/agent/web-search.ts", "utf8");
+  assert.ok(chain.includes("process.env.EXA_AI_API_KEY"));
+  assert.ok(chain.includes('"https://api.exa.ai/search"'));
+  const health = readFileSync("app/api/health/route.ts", "utf8");
+  assert.ok(health.includes("exaSearch: Boolean(process.env.EXA_AI_API_KEY"));
 });
 
 test("tool specs come from the same AI SDK tools, as JSON Schema, allow-listed", async () => {

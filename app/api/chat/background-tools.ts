@@ -36,6 +36,7 @@ import {
 } from "./tools";
 import { CREATE_FILE_TOOL_NAME, createFileTool, type FileToolContext } from "./file-tools";
 import { GET_PROFILE_TOOL_NAME, GET_ROADMAP_TOOL_NAME, createGetProfileTool, createGetRoadmapTool } from "./roadmap-tools";
+import { createResearchTools } from "./research-tools";
 
 export interface BackgroundToolContext {
   userId: string;
@@ -48,7 +49,14 @@ export interface BackgroundToolContext {
 export function backgroundToolSet(ctx: BackgroundToolContext): ToolSet {
   const desk = ctx.desk ?? undefined;
   const gate = ctx.skillGate ?? undefined;
+  // Same read-only research tools live chat uses, so every backend agent
+  // (chat, desks, background jobs) searches through the one core chain in
+  // lib/agent/web-search.ts. Only these two are picked; the rest of the
+  // research factory (planning, artwork, code ZIPs) stays in live chat.
+  const research = createResearchTools({ desk: ctx.desk, userId: ctx.userId, sb: ctx.files.sb });
   const set: ToolSet = {
+    web_search: research.web_search,
+    fetch_web_page: research.fetch_web_page,
     ...(ctx.toolCtx ? { [DIRECTORY_TOOL_NAME]: createDirectorySearchTool(ctx.toolCtx) } : {}),
     [DOCUMENT_TOOL_NAME]: createDocumentTool(desk, gate),
     [SANDBOX_COMPILER_TOOL_NAME]: createSandboxCompilerTool(ctx.files),
