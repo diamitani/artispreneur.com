@@ -13,10 +13,12 @@ const STAGES = [
     items: [
       ["Press kit (EPK)", "Drop in a link and get a researched EPK you can share."],
       ["Business setup", "A copy-ready sheet for filing your LLC with your state."],
+      ["Free EIN setup", "Use the checklist to apply directly with the IRS.", "/official?from=home-start"],
+      ["Set up P.R.O. registration", "Get help preparing to join a performing rights organization.", "/services/register-with-pro"],
       ["Contracts and splits", "Split sheets and agreements drafted from your terms."],
     ],
-    href: "/first-session",
-    cta: "Pick your first move",
+    href: "/official?from=home-start",
+    cta: "Register your business",
   },
   {
     id: "run",
@@ -91,9 +93,9 @@ export function StartRunGrow() {
         <div role="tabpanel" id={`srg-panel-${s.id}`} aria-labelledby={`srg-tab-${s.id}`} className="ap-card p-6 sm:p-8">
           <p className="font-display text-2xl text-[color:var(--hv-ink)]">{s.lead}</p>
           <ul className="mt-5 divide-y divide-[color:var(--hv-line)]">
-            {s.items.map(([t, d]) => (
+            {s.items.map(([t, d, href]) => (
               <li key={t} className="py-3">
-                <p className="text-sm font-bold text-[color:var(--hv-ink)]">{t}</p>
+                <p className="text-sm font-bold text-[color:var(--hv-ink)]">{href ? <Link href={href} className="text-brand hover:underline">{t}</Link> : t}</p>
                 <p className="mt-0.5 text-sm text-[color:var(--hv-ink-soft)]">{d}</p>
               </li>
             ))}
