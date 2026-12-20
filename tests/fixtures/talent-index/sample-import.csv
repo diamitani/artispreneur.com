@@ -1,0 +1,7 @@
+source_record_id,entity_type,canonical_name,city,region,country_code,primary_roles,genres,organization_name,spotify_id,contact_email
+fixture-1,person,Fixture Artist One,Chicago,IL,US,artist;producer,indie,Fixture Music Group,fixture-spotify-1,fixture1@example.invalid
+fixture-2,person,Fixture Artist One,Chicago,IL,US,artist,indie,Fixture Music Group,fixture-spotify-1,fixture1@example.invalid
+fixture-3,person,Fixture Artist One,Austin,TX,US,artist,folk,,,fixture3@example.invalid
+fixture-4,company,Fixture Music Group,Chicago,IL,US,record_label,indie,,,hello@fixture.example.invalid
+fixture-5,venue,Fixture Hall,Chicago,IL,US,venue,indie,,,booking@fixture.example.invalid
+fixture-6,person,,Chicago,IL,US,artist,indie,,,
