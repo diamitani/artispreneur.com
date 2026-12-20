@@ -83,6 +83,7 @@ const nextConfig = {
       { source: "/tools", destination: "/services", permanent: false },
       { source: "/connect", destination: "/connect/dashboard", permanent: false },
       { source: "/economy", destination: "/marketplace", permanent: false },
+      { source: "/investirs", destination: "/investors", permanent: true },
     ];
     return [...services, ...console, ...epk, ...campaign, ...forwards];
   },

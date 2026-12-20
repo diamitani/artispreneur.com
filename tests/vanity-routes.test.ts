@@ -29,6 +29,7 @@ test("real routes and files are never rewritten", () => {
     "/free-ai-key", "/mission", "/blog", "/news", "/press", "/recover", "/worth",
     "/privacy", "/terms", "/legal/privacy", "/legal/terms",
     "/label-os", "/split-sheets", "/points-and-referrals", "/daily",
+    "/investors", "/investirs",
     "/favicon.ico", "/robots.txt", "/sitemap.xml", "/icon.png",
     "/llms.txt", "/_next/static/chunk.js", "/@pricing", "/@login",
     "/@definitely/not-a-path",

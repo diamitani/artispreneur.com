@@ -1,0 +1,165 @@
+.inv-root {
+  --inv-header: 64px;
+  --inv-footer: 72px;
+  --inv-links: 36px;
+  min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: clip;
+  background: var(--ap-bg);
+  color: var(--ap-ink);
+}
+
+.inv-deck {
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.inv-deck .inv-header,
+.inv-deck .inv-footer,
+.inv-deck .inv-links {
+  flex-shrink: 0;
+}
+
+.inv-links {
+  min-height: var(--inv-links);
+}
+
+.inv-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--inv-header);
+  border-bottom: 1px solid var(--ap-line);
+  background: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(12px);
+}
+
+.inv-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--ap-line);
+}
+
+.inv-progress > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--ap-brand) 0%, var(--ap-gold) 100%);
+  transition: width var(--ap-transition-base);
+}
+
+.inv-stage {
+  min-height: calc(100dvh - var(--inv-header) - var(--inv-footer) - var(--inv-links));
+}
+
+.inv-deck .inv-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.inv-slide {
+  min-height: calc(100dvh - var(--inv-header) - var(--inv-footer) - var(--inv-links));
+}
+
+.inv-deck .inv-slide {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.inv-slide-dark {
+  background:
+    radial-gradient(1200px 400px at 80% -10%, rgb(192 39 45 / 0.35), transparent 60%),
+    radial-gradient(800px 300px at 0% 110%, rgb(245 193 0 / 0.18), transparent 60%),
+    #141414;
+  color: #fff;
+}
+
+.inv-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  min-height: var(--inv-footer);
+  border-top: 1px solid var(--ap-line);
+  background: rgb(255 255 255 / 0.94);
+  backdrop-filter: blur(12px);
+}
+
+.inv-scroll .inv-slide {
+  min-height: auto;
+  border-bottom: 1px solid var(--ap-line);
+  scroll-margin-top: calc(var(--inv-header) + var(--inv-links) + 8px);
+}
+
+.inv-scroll .inv-slide-dark {
+  border-bottom: 0;
+}
+
+.inv-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+
+@media (max-width: 420px) {
+  .inv-header a[aria-label="Artispreneur home"] span {
+    font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .inv-slide-enter {
+    animation: inv-slide-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes inv-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  .inv-header,
+  .inv-footer,
+  .inv-drawer,
+  .inv-no-print {
+    display: none !important;
+  }
+
+  .inv-root,
+  .inv-deck,
+  .inv-stage,
+  .inv-slide {
+    min-height: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .inv-slide {
+    break-after: page;
+    page-break-after: always;
+    border: 0 !important;
+    padding-top: 0.4in !important;
+    padding-bottom: 0.4in !important;
+  }
+
+  .inv-slide-dark {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .inv-deck .inv-slide[hidden] {
+    display: block !important;
+  }
+}
