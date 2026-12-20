@@ -52,10 +52,10 @@ function buildCatalog(): DownloadItem[] {
     sku: "agent:epk-agent-pro",
     kind: "agent",
     name: "EPK Agent Pro (Grok Bot competition winner)",
-    blurb: "The full EPK agent system: 11 sub-agents, 11 skills, design templates and the orchestrator source.",
+    blurb: "The full EPK agent package: its covenant, 11 sub-agents, 15 skills and the design templates.",
     priceCents: FLAGSHIP_AGENT_CENTS,
     lookupKey: "download_agent_epk_agent_pro",
-    sources: ["artispreneur-epk-agent"],
+    sources: ["cloudflare/agents/epk-builder"],
     flagship: true,
   };
   const agents: DownloadItem[] = AGENTS.map((a) => ({
@@ -65,7 +65,7 @@ function buildCatalog(): DownloadItem[] {
     blurb: a.blurb,
     priceCents: AGENT_DOWNLOAD_CENTS,
     lookupKey: `download_agent_${a.slug.replace(/-/g, "_")}`,
-    sources: [`agents/agents/${a.slug}`],
+    sources: [`cloudflare/agents/${a.slug}`],
   }));
   const skills: DownloadItem[] = getMarketplaceSkillProducts().map((p) => ({
     sku: `skill:${p.slug}`,
@@ -83,7 +83,7 @@ function buildCatalog(): DownloadItem[] {
     blurb: `All ${agents.length + 1} agents, including EPK Agent Pro, and all ${skills.length} skills in one download.`,
     priceCents: LIBRARY_CENTS,
     lookupKey: "download_bundle_complete_library",
-    sources: ["artispreneur-epk-agent", ...agents.flatMap((a) => a.sources ?? [])],
+    sources: ["cloudflare/agents/epk-builder", ...agents.flatMap((a) => a.sources ?? [])],
   };
   return [flagship, library, ...agents, ...skills];
 }

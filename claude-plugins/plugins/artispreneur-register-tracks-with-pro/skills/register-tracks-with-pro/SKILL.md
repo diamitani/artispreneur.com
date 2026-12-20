@@ -59,4 +59,4 @@ If the Artispreneur MCP server is connected, these read-only tools help:
 
 ## Starter
 
-> Help me register my songs with my PRO. Ask me for each song's title, writers, and splits first.
+> Help me register my songs with my PRO. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

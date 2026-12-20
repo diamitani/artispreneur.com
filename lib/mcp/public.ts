@@ -206,6 +206,7 @@ export const PUBLIC_SKILL_SLUGS: readonly string[] = [
   "royalty-readiness",
   "budget-planning",
   "contract-intake",
+  "music-contract-agent",
   "legal-business-checklist",
   "knowledge-ingestion",
   "build-an-agent",

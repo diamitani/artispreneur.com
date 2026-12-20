@@ -52,4 +52,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Build my 30-day content calendar. Ask me my platforms, how often I can post, and what's coming up first.
+> Build my 30-day content calendar. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

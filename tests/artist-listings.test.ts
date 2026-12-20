@@ -31,6 +31,12 @@ test("cleanListingInput requires a name and rejects bad links", () => {
   }
 });
 
+test("cleanListingInput preserves an explicit safe directory handle", () => {
+  const listing = cleanListingInput({ name: "A name that does not need to be URL-safe", slug: "artist-verified-handle" });
+  assert.ok(listing.ok);
+  if (listing.ok) assert.equal(listing.value.slug, "artist-verified-handle");
+});
+
 test("parseCsv handles quotes, commas, CRLF and BOM", () => {
   const rows = parseCsv('﻿name,bio\r\n"Rivers, Jay","He said ""hi"""\r\nElena,ok\r\n');
   assert.deepEqual(rows, [["name", "bio"], ["Rivers, Jay", 'He said "hi"'], ["Elena", "ok"]]);

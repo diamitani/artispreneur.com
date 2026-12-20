@@ -576,6 +576,18 @@
     "schemaPresent": true
   },
   {
+    "id": "music-contract-agent",
+    "source": "agents/skills/music-contract-agent/SKILL.md",
+    "owner": "contracts-agent",
+    "desk": "business",
+    "outputSchema": "schemas/agent-output.schema.json",
+    "kind": "shop",
+    "title": "Contract Agent",
+    "version": "1.0.0",
+    "sourcePresent": true,
+    "schemaPresent": true
+  },
+  {
     "id": "legal-business-checklist",
     "source": "agents/skills/legal-business-checklist/SKILL.md",
     "owner": "legal-business-setup-agent",

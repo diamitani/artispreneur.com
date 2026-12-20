@@ -15,17 +15,14 @@ const slugs = listAgentSlugs();
 const loaded = new Map<string, LoadedAgent>(slugs.map((s) => [s, loadAgent(s)]));
 for (const l of loaded.values()) for (const p of l.problems) add(l.slug, p);
 
-// 1. Coverage: every legacy agent must have been migrated.
-const LEGACY = join(REPO_ROOT, "agents");
-const dirs = (p: string) => readdirSync(p).filter((n) => statSync(join(p, n)).isDirectory());
-const expectedLegacy = new Set<string>([
-  ...dirs(join(LEGACY, "agents")).map((d) => `agents/agents/${d}`),
-  ...["artist-bio", "social-content", "video-treatment"].map((d) => `agents/${d}`),
-  ...dirs(join(LEGACY, "label-team")).map((d) => `agents/label-team/${d}`),
-]);
-const migrated = new Set([...loaded.values()].map((l) => String(l.raw.covenant.legacy_path)).filter((p) => p !== "none"));
-for (const path of expectedLegacy) if (!migrated.has(path)) add("coverage", `legacy agent ${path} has no migrated package`);
-for (const path of migrated) if (!existsSync(join(REPO_ROOT, path))) add("coverage", `legacy_path ${path} does not exist`);
+// 1. Coverage: the migration from the legacy agents/ folders is finished and
+// those folders are deleted, so covenant.legacy_path is provenance only. The
+// three Rostr agents still have their v2 folder in agents/<slug>/ (they power
+// the Next app until cutover), so theirs must exist.
+for (const l of loaded.values()) {
+  const path = String(l.raw.covenant.legacy_path);
+  if (l.def.population === "rostr" && !existsSync(join(REPO_ROOT, path))) add("coverage", `legacy_path ${path} does not exist`);
+}
 
 // 2. Cross-references.
 const ids = new Set(slugs);
@@ -40,7 +37,10 @@ for (const l of loaded.values()) {
   for (const sk of readdirSync(join(l.dir, "skills")).filter((d) => statSync(join(l.dir, "skills", d)).isDirectory())) {
     const raw = readFileSync(join(l.dir, "skills", sk, "SKILL.md"), "utf8");
     const src = raw.match(/^source:\s*(.+)$/m)?.[1];
-    if (src && !existsSync(join(REPO_ROOT, src))) add(l.slug, `skill ${sk} source ${src} does not exist`);
+    // agents/agents/ and agents/label-team/ were deleted after the migration;
+    // a source there is provenance only. Every other source must still exist.
+    const legacy = src && /^agents\/(agents|label-team)\//.test(src);
+    if (src && !legacy && !existsSync(join(REPO_ROOT, src))) add(l.slug, `skill ${sk} source ${src} does not exist`);
   }
   // relative links in the covenant between agents must resolve
   const body = readFileSync(join(l.dir, "covenant.md"), "utf8");

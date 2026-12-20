@@ -38,7 +38,7 @@ const TYPES = new Set([
   "audit_started",
   "audit_completed",
   "release_set",
-  // WS7 intent routing (lib/intent-router.ts)
+  // Skill and plan events (kept for historical analytics)
   "intent_detected",
   "pal_plan_created",
   "skill_executed",

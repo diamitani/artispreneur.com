@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { GEMINI_FREE_MODELS } from "@/lib/model-router";
 import { cfAgentsWorkerConfig } from "@/lib/agents/cf-agents-worker";
 import { agentsRuntimeSecret, agentsRuntimeUrl } from "@/lib/agent/runtime-config";
+import { automationStatus } from "@/lib/automation/providers";
 
 /**
  * GET /api/health
@@ -57,5 +58,7 @@ export async function GET() {
       mlcLookup: Boolean(process.env.MLC_API_BASE_URL && (process.env.MLC_API_KEY || process.env.MLC_API_TOKEN)),
       publicRegistryLookup: true,
     },
+    // Page readers and connectors (lib/automation/providers.ts): booleans only.
+    automation: Object.fromEntries(automationStatus(process.env).map((p) => [p.id, p.configured])),
   });
 }

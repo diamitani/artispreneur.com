@@ -12,30 +12,34 @@ Artispreneur skill `extract-metadata-from-track` · Catalogue · Release Manager
 ## What the artist gets
 
 - Metadata read from the file (tags, format, duration, sample rate) with the source of every field
-- Tempo and key from audio analysis (WAV) with confidence
+- Deep scan of any audio or music video: tempo with half/double readings, key + Camelot code with confidence, tuning (A4 in Hz), low-end and dominant frequency in Hz, frequency balance, EBU R128 loudness (LUFS, true peak)
+- Lyrics transcribed from the recording (draft) with language and an explicit-word check, plus a title fix when the stored title is only a working filename
+- AI genre, mood, theme and sync suggestions, labelled as suggestions
 - Completeness score and missing-field report
 - Distributor-ready metadata sheet
 
 ## Ask first
 
-- The audio file (MP3, WAV, FLAC, AAC/M4A, OGG) or a link
+- The audio file (MP3, WAV, FLAC, AIFF, AAC/M4A, OGG/Opus) or a music video (MP4, MOV, WEBM), or a link
 - Credits and splits
 - Release details (ISRC, UPC, date) if not in the tags
 
 ## Steps
 
-1. Upload or ingest the track
+1. Upload or ingest the track or music video
 2. Read embedded tags and the container
-3. Analyse tempo and key (WAV)
-4. Look up the ISRC on MusicBrainz
-5. Score completeness and list fixes
-6. Deliver the sheet
+3. Run the deep scan: tempo, key, tuning Hz, low end, frequency balance, LUFS
+4. Transcribe the lyrics and check the title
+5. Look up the ISRC on MusicBrainz
+6. Score completeness and list fixes
+7. Deliver the sheet
 
 ## Guardrails
 
-- Every value carries its source (tag, file, analysis, MusicBrainz); nothing is defaulted or guessed
+- Every value carries its source (tag, container, filename, analysis, transcript, AI suggestion, MusicBrainz); nothing is defaulted or guessed
 - Keys under 60% confidence are left blank
-- Compressed formats use tags for BPM/key until the analysis service is set up
+- Analysis and AI values never overwrite what the artist typed or the file's tags
+- Transcribed lyrics are a draft the artist must review; genre and mood are suggestions until the artist accepts them
 
 ## Playbook
 

@@ -52,4 +52,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Write my artist bio in every length: tagline, 50-word, 150-word Spotify bio, and 400-word press bio. Ask me for my name, genre, and biggest credits first.
+> Write my artist bio in every length: tagline, 50-word, 150-word Spotify bio, and 400-word press bio. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

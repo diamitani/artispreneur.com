@@ -1,5 +1,68 @@
 # Changelog
 
+## 2026-12-15 (cleanup) - One agent path, one form-filling path, API-key setup guide
+
+**What changed**
+- Removed old, broken and unused files so there is one way to do each job: the 33 MB `archive/`, `.sprint/`, the second "Agent Studio" Worker (`apps/data-api`, `lib/studio`), the LangChain and Grok pilot agents, the intent router, old agent copies (`agents/agents`, `agents/label-team`, `artispreneur-epk-agent/`, `plugins/`), the Python IRS EIN bot that asked for SSNs, ~60 unused components and scripts, and tests that could no longer run.
+- The one agent runtime is the Cloudflare Worker in `cloudflare/`; Ask Artie chat, tool calling, A2A and MCP stay in the Next app. Downloads now ship the Cloudflare agent packages.
+- Reading official pages (IRS, BMI, ASCAP) now falls back to Firecrawl, then Apify, when a site blocks a plain fetch, and says which tool read it. `/api/health` shows which automation tools are switched on (true/false only).
+- The portal runner (Playwright on Cloudflare Browser Run) is the one form-filling path for BMI, ASCAP, IRS EIN and state LLC sign-ups. A new test drives a real headless browser through the BMI plan and proves it fills every field, stops before submit, and submits only after the artist confirms.
+- The EIN checklist now quotes the IRS online-tool hours, the 1-EIN-per-day limit and the 15-minute timeout only when it read them on the IRS page.
+- New beginner guide `docs/automation-setup.md`: how to get the Firecrawl, Apify, Composio and Cloudflare keys and where to put them.
+
+**Known issues**
+- No portal template has a recorded live run yet, so the runner refuses them until one is verified (see the guide).
+- The IRS blocks many cloud servers; if it refuses the cloud browser the artist applies in their own browser with the checklist.
+- The old Agent Studio Worker may still be deployed on Cloudflare; deleting the code does not take it down.
+
+## 2026-12-15 (later) - Streaming-link import: confirm works, whole albums and artist profiles
+
+**What changed**
+- Fixed: confirming a link that matches a track already in the catalogue did nothing. It now adds the platform link and platform id to that track and fills empty cover art, length, ISRC and release date. Title, genre, status and rights are never changed. The confirm step is a single button (no separate tick box), and the catalogue list reloads after an import.
+- New: paste a Spotify album, artist profile or playlist, or an Apple Music album or artist page. Every track is listed with New / In catalog / Check first, pre-ticked where it is safe; the artist unticks what they don't want and imports in one click. Repeat listings (single + album + deluxe) are folded together, compilations by other artists are left out, and re-running the same import adds nothing.
+- Apple Music imports carry genre, release date, track and disc numbers and full-size art. Spotify uses the official Web API when SPOTIFY_CLIENT_ID / SPOTIFY_CLIENT_SECRET are set (full discography, ISRC, UPC, label); without keys it reads Spotify's public page.
+- Single Apple Music song links now resolve through Apple's lookup (they used to fail on a redirect), and song links inside an album are no longer mistaken for the album.
+
+**Known issues**
+- Without Spotify keys an artist profile lists its top 10 tracks only; the preview says so and suggests pasting each album link.
+- YouTube channels/playlists and SoundCloud profiles still import one track at a time.
+- Imports are metadata only: no audio, rights or royalties verified.
+
+## 2026-12-15 - Catalogue deep scan: sound, frequency (Hz), loudness, lyrics and music videos
+
+**What changed**
+- New "Run deep scan" on every catalogue track, automatic after each upload, and "Deep scan N tracks" for the whole catalogue. It reads the full file, audio or music video (MP3, WAV, FLAC, AIFF, M4A, OGG, MP4, MOV, WEBM), through ffmpeg.
+- Measures tempo (with half/double readings), key + Camelot code, tuning (A4 in Hz, flags 432 Hz), the low-end/808 frequency and dominant frequency in Hz with the nearest note, brightness and roll-off, energy per frequency band, peak, crest factor, dynamic range, and EBU R128 loudness (integrated LUFS, loudness range, true peak). Video resolution, fps and codec are recorded.
+- Lyrics are transcribed from the artist's recording (their own OpenAI/Groq key, else the site's Groq or OpenAI key), cleaned of speech-to-text hallucinations, saved on the track as a draft (only when the lyrics field is empty) and as a lyric sheet in Files, with language, an explicit-word check and synced .lrc download.
+- Working-filename titles ("Final_Mix_v3", "IMG_4421") are replaced by the file's own title tag or the sung hook; the old title is kept and the source recorded. Titles, BPM, key, genre and lyrics the artist typed are never overwritten.
+- AI genre / mood / theme / sync-use suggestions from the lyrics and measured features, limited to the DSP genre list and labelled as suggestions until the artist accepts them.
+
+**Known issues**
+- Needs GROQ_API_KEY or OPENAI_API_KEY (or an artist key) for lyrics; without one the scan says speech-to-text is not set up and writes no lyrics.
+- Scans run inside the 60-second function limit; very long files may need a rerun.
+
+## 2026-12-15 - Shared AI hold removed
+
+**What changed**
+- Removed the "shared AI is paused" privacy hold (added 2026-12-14, 46a9021) at the owner's request. Chat, Artie, agent runs, contract AI (analyze, generate, draft), the agent-jobs tool bridge, attachment reading, the public preview and the router API run again as before the hold, including on the shared model for artists without their own key.
+- Deleted `lib/ai/shared-model-hold.ts` and its two test files. The EPK signup handoff from the same commit is kept.
+
+**Known issues**
+- Artist data (including private contracts) goes to the shared model provider again whenever an artist has no key of their own. That was the reason the hold was added; the owner chose to remove it.
+
+## 2026-12-15 - A2A agent cards and inbound tasks (off by default)
+
+**What changed**
+- Other AI agents can now discover and call Artispreneur agents using the open A2A (Agent2Agent) protocol 1.0. `GET /a2a/agents` lists the agents, `GET /a2a/agents/<agent>/agent-card.json` is each agent's public card, and `POST /a2a/agents/<agent>` takes `SendMessage` and `GetTask` calls (JSON-RPC).
+- It is a thin layer over the existing run harness, so plans, free previews, token budgets, verification receipts and the Cloudflare Worker routing behave exactly as in the app. No second agent runtime was added.
+- Today it exposes only what the harness can run: Brand Strategist (artist bio) and Content Producer (social content pack, video treatment). New runnable skills appear automatically.
+- Callers sign in with the artist's own access token. Output is always a draft: a remote agent cannot approve, send, file or publish anything, and the receipt says a person has not reviewed it.
+- Off unless `A2A_ENABLED=true` and `ARTISPRENEUR_HARNESS_ENABLED=true`. Not enabled in production; that waits for Patrick.
+
+**Known issues**
+- No streaming, push notifications, task cancel or follow-up messages (runs are single-pass); the cards say so. Outbound team handoffs (our agents calling other A2A agents) and long jobs are the next phases.
+- Free-plan artists can use A2A (decided 2026-12-15): access is whatever the harness already allows, so free skills run for any signed-in artist and paid skills follow the same plan and preview rules as in the app.
+
 ## 2026-12-11 (evening) - Artie finishes multi-step jobs, free models repaired, campaign pages, installable app
 
 **What changed**

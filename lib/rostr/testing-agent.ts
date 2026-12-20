@@ -3,14 +3,13 @@
  * 
  * An autonomous testing specialist that continuously validates:
  * 1. "Pied Piper" Action Compressor (DAG wave concurrency & latency limits)
- * 2. Diagrid Catalyst Durable Execution & Virtual Actor lifecycle
+ * 2. (durable execution lives in the one Cloudflare runtime: cloudflare/src/jobs)
  * 3. POP Engine 11-Artifact integrity and One Must Act (W = 1.00) wholeness
  * 4. Universal Soul Builder compliance (anti-fabrication & foundation gates)
  * 5. Master ROSTR tools and Vercel AI SDK runtime contracts
  */
 
 import { ActionCompressor, type ActionNode } from "./compressor";
-import { diagrid } from "./workflows/diagrid";
 import { generatePopPackage } from "./pop";
 import { compileUniversalAgent } from "./soul-builder";
 import { getMasterRostrTools } from "./master-agent";
@@ -174,16 +173,6 @@ export class RostrTestingAgent {
 
     const allToolsPresent = requiredToolNames.every((t) => t in tools);
     record("Master ROSTR tool registry has all 6 core tools", allToolsPresent);
-
-    // ---------------------------------------------------------
-    // TEST 5: Diagrid Durable Client Graceful Fallback
-    // ---------------------------------------------------------
-    const diagridStatus = await diagrid.startWorkflow({
-      workflowName: "TestDurableWorkflow",
-      instanceId: `qa-test-${Date.now()}`,
-      input: { test: true },
-    });
-    record("Diagrid Client handles dispatch with fallback resilience", Boolean(diagridStatus.instanceId));
 
     // ---------------------------------------------------------
     // TEST 6: Calibrated Truth Guard (Creative Warmth vs Operational Rigor)

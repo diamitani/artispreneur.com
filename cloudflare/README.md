@@ -78,7 +78,7 @@ npm run agent:new -- my-agent "My Agent"
 
 ## Where the agents came from
 
-`npm run agents:migrate` converted the legacy folders (left untouched) into this layout:
+A one-time migration (December 2026) converted the old agent folders into this layout. The old `agents/agents/` and `agents/label-team/` folders and the migration script have since been deleted; skill `source:` lines that point at them are kept as provenance only.
 
 | Family | Count | From | Notes |
 |---|---|---|---|
@@ -86,4 +86,4 @@ npm run agent:new -- my-agent "My Agent"
 | rostr | 3 | `agents/{artist-bio,social-content,video-treatment}` | completion criteria are identical to the legacy manifests (a test guards this until cutover) |
 | label-team | 42 | `agents/label-team/*` | `SOUL.md` → covenant, each `SKILLS.md` section → one skill, direct reports → sub-agent references. `distribution-manager` exists in two families, so the label one is `label-distribution-manager` |
 
-After this first migration the folders under `agents/` are the source of truth: edit them directly. Until cutover the legacy folders still power the Next app (`lib/rostr/agents.generated.ts`, the downloads catalogue), so changes to the three Rostr agents must be made in both places.
+The folders under `cloudflare/agents/` are the source of truth: edit them directly. The downloads catalogue ships these packages. The three Rostr review agents (`artist-bio`, `social-content`, `video-treatment`) also still exist in the repo's top-level `agents/` folder, which the Next app compiles into `lib/rostr/agents.generated.ts`, so a change to one of those three must be made in both places.

@@ -1,0 +1,14 @@
+{
+  "projectId": "artispreneur",
+  "allowedTools": [],
+  "maxSteps": 12,
+  "needsApproval": [],
+  "skillName": "music-contract-agent",
+  "completionCriteria": [
+    "Draft is non-empty and within the 12,000-character limit",
+    "Draft claims no sent, saved, published or verified action",
+    "Every party, amount, date and percentage re-derives from the artist's text, and unknowns are marked [TO CONFIRM]",
+    "Draft states it is general information and recommends attorney review before signing",
+    "Artist reviews and approves the draft before using it"
+  ]
+}

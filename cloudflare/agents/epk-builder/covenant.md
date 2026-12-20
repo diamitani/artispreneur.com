@@ -33,6 +33,7 @@ hard_rules:
   - Keep statements clear, audience-appropriate, accessible, and free of discriminatory or defamatory language.
 skills:
   - format-inputs
+  - choose-kit-type
   - extract-music-metadata
   - analyze-music-theme
   - extract-social-data
@@ -41,8 +42,11 @@ skills:
   - create-discography
   - compile-data
   - generate-bio
+  - choose-template-frame
   - generate-design-system
   - generate-epk
+  - taste-review
+  - build-press-deck
 sub_agents:
   - bio-writer
   - deployment-manager

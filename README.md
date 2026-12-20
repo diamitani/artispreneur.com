@@ -48,10 +48,10 @@ The app is built for Vercel (see `vercel.json`). CI runs lint, typecheck, and bu
 | `lib/contracts/`, `lib/vault/` | Vault Contracts: the 30-template library, the prefill engine, and server data access |
 | `content/contracts/library.json` | Contract templates imported from `diamitani/contract_agent` (`node scripts/import-contract-library.mjs <path>`) |
 | `supabase/migrations/` | Database schema, in order |
-| `agents/` | AI manager agent definitions and deployment adapters |
-| `docs/` | PRD, architecture, roadmap, runbook, launch checklist |
+| `agents/` | Source files the app compiles (Rostr review agents, desk souls, skill playbooks); see `agents/README.md` |
+| `cloudflare/` | The one agent runtime: 58 agents, draft runs and background jobs (Cloudflare Worker) |
+| `docs/` | PRD, architecture, roadmap, runbook, launch checklist; [`docs/automation-setup.md`](docs/automation-setup.md) for page-reading and form-filling keys |
 | `tests/` | Test harness |
-| `ops/` | Operational scripts and archived non-app files (not part of the build) |
 
 ## Docs index
 

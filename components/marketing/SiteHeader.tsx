@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  * blurbs make no claims beyond what the product does today.
  */
 const PRIMARY_NAV = [
-  { label: "Marketplace", href: "/marketplace" },
+  { label: "Artists", href: "/artists" },
   { label: "Directory", href: "/directory" },
   { label: "Academy", href: "/academy" },
   { label: "Pricing", href: "/pricing" },

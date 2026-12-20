@@ -35,7 +35,13 @@ export const ALLOWED_AUDIO_MIMES = [
   "audio/ogg",
   "audio/mp4",
   "audio/x-m4a",
+  "audio/opus",
   "application/octet-stream", // some browsers send octet-stream for .wav
+  // Music videos: the deep scan analyses their soundtrack.
+  "video/mp4",
+  "video/quicktime",
+  "video/x-m4v",
+  "video/webm",
 ];
 
 export interface StorageQuotaInfo {
@@ -197,6 +203,31 @@ export class AudioStorageUnavailableError extends Error {
   }
 }
 
+let mimesSynced = false;
+
+/**
+ * Buckets created before video support only allow audio types; widen them
+ * once per server process so music videos can be uploaded. Best effort:
+ * a failure only means video uploads keep being refused by storage.
+ */
+async function syncBucketMimes(sb: SupabaseClient): Promise<void> {
+  if (mimesSynced) return;
+  mimesSynced = true;
+  try {
+    const { data } = await sb.storage.getBucket(CATALOG_AUDIO_BUCKET);
+    const allowed = (data as { allowed_mime_types?: string[] | null } | null)?.allowed_mime_types;
+    if (!allowed || ALLOWED_AUDIO_MIMES.every(m => allowed.includes(m))) return;
+    const { error } = await sb.storage.updateBucket(CATALOG_AUDIO_BUCKET, {
+      public: false,
+      fileSizeLimit: 157286400,
+      allowedMimeTypes: Array.from(new Set(allowed.concat(ALLOWED_AUDIO_MIMES))),
+    });
+    if (error) console.warn("[catana/storage] could not widen bucket MIME types:", error.message);
+  } catch (err) {
+    console.warn("[catana/storage] bucket MIME sync failed:", err instanceof Error ? err.message : err);
+  }
+}
+
 /**
  * Ensures the audio bucket exists on Supabase and returns its name.
  *
@@ -214,7 +245,10 @@ export async function ensureAudioBucket(sb: SupabaseClient): Promise<string> {
     }
   };
 
-  if (await exists(CATALOG_AUDIO_BUCKET)) return CATALOG_AUDIO_BUCKET;
+  if (await exists(CATALOG_AUDIO_BUCKET)) {
+    await syncBucketMimes(sb);
+    return CATALOG_AUDIO_BUCKET;
+  }
 
   const attempts = [
     { public: false, fileSizeLimit: 157286400, allowedMimeTypes: ALLOWED_AUDIO_MIMES }, // 150 MB

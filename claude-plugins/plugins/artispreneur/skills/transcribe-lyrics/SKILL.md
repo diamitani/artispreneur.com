@@ -13,31 +13,32 @@ Artispreneur skill `transcribe-lyrics` · Catalogue · Content Director · about
 
 - Formatted lyric sheet with sections
 - DSP lyric-guideline pass
-- Timing cues for lyric videos
+- Timing cues for lyric videos (synced .lrc when transcribed from audio)
 
 ## Ask first
 
-- Your rough lyrics or a transcript
+- Your rough lyrics or a transcript, or a catalogue track whose audio was transcribed by the deep scan
 - Song structure (verses, hooks)
 - Explicit content flags
 
 ## Steps
 
-1. Take your draft
+1. Take your draft or the deep-scan transcription
 2. Correct and format sections
 3. Apply DSP formatting rules
 4. Add timing cues
 
 ## Guardrails
 
-- Works from lyrics you paste — direct audio transcription is coming soon
+- Audio transcription runs in the Catalogue deep scan (speech-to-text on your own recording); here we format and correct the words
+- A machine transcription is a draft: unclear words are flagged, never guessed
 
 ## Playbook
 
 This is the Artispreneur agent playbook for this skill, unchanged from the app.
 
 Goal: DSP-ready lyrics.
-1. Ask them to paste lyrics/transcript. Be clear audio isn't transcribed in this version.
+1. Ask them to paste lyrics or the draft the Catalogue deep scan transcribed from their recording (shown on the track and saved in Files). Audio is transcribed there, not in this chat; a transcription is a draft the artist checks.
 2. Format: section labels, line breaks per sung phrase, consistent capitalization, no extra punctuation, repeated sections written out.
 3. Flag explicit content and unclear words for the artist to confirm — never guess lyrics.
 4. Add approximate timing cues per line if they give timestamps.
@@ -51,4 +52,4 @@ Return a draft in the conversation using supplied facts only. Mark missing facts
 
 ## Starter
 
-> Format my lyrics for streaming and a lyric video. I'll paste them — ask me about the song structure first.
+> Format my lyrics for streaming and a lyric video. I'll paste them. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

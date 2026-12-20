@@ -147,49 +147,17 @@ metadata:
 
 ---
 
-## 6. Execution Command (`/rostr`) & Automated Scaffolding
+## 6. Where ROSTR lives in this repo (one path)
 
-To scaffold the entire ROSTR runtime and backend into any project or directory, trigger:
+There is no scaffolding script; the runtime already exists here. Extend it in place:
 
-```bash
-# Via tsx / Node runner in the workspace
-npx tsx scripts/scaffold-rostr.ts [target-directory]
+- `app/api/chat/route.ts` + `app/api/chat/*-tool(s).ts`: Ask Artie streaming chat and its tool calls.
+- `lib/rostr/`: skill registry, PAL manifest gate (`pal.ts`), verification (`verification.ts`).
+- `cloudflare/`: the one agent runtime (58 covenant-format agents, ticketed draft runs, durable jobs). Long work is handed off via `lib/agent/long-run.ts`.
+- `app/a2a` + `lib/a2a`: agent-to-agent endpoint. `app/mcp` + `lib/mcp`: MCP server.
+- `lib/royalties/runner/`: the one browser-automation path (Playwright over CDP on Cloudflare Browser Run). Setup: `docs/automation-setup.md`.
 
-# Or inside an agent chat session:
-/rostr scaffold --preset=full
-```
-
-### Scaffolded Architecture Layout
-
-```
-target-directory/
-├── app/
-│   └── api/
-│       ├── chat/route.ts            # Vercel AI SDK streaming endpoint with Gateway
-│       ├── agent/run/route.ts       # Non-streaming agent task endpoint
-│       └── workflows/route.ts       # Durable workflow triggers (workflow-sdk.dev)
-├── components/
-│   └── rostr/
-│       ├── AgentChat.tsx            # AI Elements streaming chat interface
-│       ├── ToolInvocationView.tsx   # Generative UI renderer for tool calls
-│       └── ReadinessBadge.tsx       # 0->1->100 One Must Act status indicator
-├── lib/
-│   └── rostr/
-│       ├── router.ts                # Jev & One Must Act core routing engine
-│       ├── pal.ts                   # PAL Manifest compilation pipeline
-│       ├── runtime.ts               # Vercel AI SDK runtime & Gateway adapter
-│       ├── passport.ts              # Agent identity, RBAC & security guardrails
-│       ├── workflows/
-│       │   └── agent-workflow.ts    # Durable step workflow definition
-│       ├── tools/
-│       │   ├── index.ts             # Tool registry export
-│       │   ├── sandbox-tool.ts      # Vercel Sandbox code execution tool
-│       │   └── connect-tool.ts      # Vercel Connect / MCP bridge tool
-│       └── types.ts                 # Strict TypeScript schemas & Zod contracts
-├── scripts/
-│   └── scaffold-rostr.ts            # The automated self-scaffolding engine
-└── .env.example                     # Pre-configured keys (AI_GATEWAY_API_KEY, etc.)
-```
+Do not add a second runtime, dispatcher or local fallback; see `AGENTS.md`.
 
 ---
 

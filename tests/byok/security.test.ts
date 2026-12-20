@@ -66,12 +66,7 @@ test("xAI keys are user/provider bound",()=>{
  assert.throws(()=>decryptKey(c,"other","xai"));
  assert.throws(()=>decryptKey(c,"u","openai"));
 });
-test("pilot is bounded and cannot call paid or external helpers",()=>{
- const s=readFileSync("app/api/agent-grok/route.ts","utf8");
- assert.match(s,/starterConsent !== true/);assert.match(s,/agent_claim_starter/);
- assert.match(s,/sourceKind === "academy"/);assert.match(s,/maxRetries:0/);
- assert.match(s,/abortSignal:req.signal/);
- assert.doesNotMatch(s,/paidModel|createGateway|retrieveHybrid|evaluateArtistIntent/);
+test("chat never streams mock text",()=>{
  const chat=readFileSync("app/api/chat/route.ts","utf8");assert.doesNotMatch(chat,/MOCK_TEXT|mockStream/);
 });
 test("starter claims serialize and stay service-only",()=>{

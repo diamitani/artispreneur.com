@@ -57,4 +57,4 @@ If the Artispreneur MCP server is connected, these read-only tools help:
 
 ## Starter
 
-> Build my release plan working back from my release date. Ask me the title, date, distributor, and budget first.
+> Build my release plan working back from my release date. Use what you already know about me, start working, and ask only what you're missing, one question at a time.

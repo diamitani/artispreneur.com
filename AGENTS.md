@@ -47,6 +47,11 @@ Owner: Patrick Diamitani.
   local fallback that reports "completed"). Agent work runs here or it does not
   run; extend this Worker instead. Live chat streaming stays in `app/api/chat`
   and hands long work to this Worker via `lib/agent/long-run.ts`.
+- `lib/royalties/runner/` **the one browser-automation path** (Playwright
+  over CDP on Cloudflare Browser Run) for PRO, IRS EIN and LLC sign-up forms;
+  `lib/agent/page-reader.ts` the one page-reading chain (direct → Firecrawl →
+  Apify). Setup and keys: `docs/automation-setup.md`. Do not add a second
+  browser tool (Selenium, a local script) next to them.
 - `app/` pages and API routes · `lib/` business logic · `lib/rostr/` the
   agentic harness (skill registry, PAL manifest gate, text worker,
   verification) · `lib/epk/` deterministic EPK engine · `agents/<slug>/`

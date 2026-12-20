@@ -327,6 +327,8 @@ export function composeKitHtml(viewHtml: Record<EpkViewId, string>, inputs: EpkS
   const description = `Electronic press kit for ${inputs.artistName}${genres.length ? `, ${genres.join(", ")}` : ""}${inputs.currentCity ? ` from ${inputs.currentCity}` : ""}: general, booking, media and brand views.`;
   const ogImage = base.match(/<meta property="og:image"[^>]*>/)?.[0] || "";
   const ogDesc = part(base, /<meta property="og:description" content="([^"]*)">/, "og description");
+  // Keep the chosen frame and spacing on the combined kit (QA and print read them).
+  const designAttrs = (base.match(/<body[^>]*>/)?.[0].match(/ data-epk-(?:family|density)="[a-z-]+"/g) || []).join("");
 
   const views = EPK_VIEWS.map(({ id, label }) => {
     const nav = part(viewHtml[id], /<nav class="nav"[\s\S]*?<\/nav>/, "nav");
@@ -345,7 +347,7 @@ ${prefix(main, id)}
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${ogDesc}">
 <meta property="og:type" content="website">${ogImage ? `\n${ogImage}` : ""}
-<style>${css}${KIT_CSS}</style></head><body data-view="general">
+<style>${css}${KIT_CSS}</style></head><body data-view="general"${designAttrs}>
 <a class="skip" href="#kit-main">Skip to content</a>
 <main id="kit-main">
 ${views}
