@@ -116,17 +116,17 @@ export default function MarketingHome() {
             Art means business
           </p>
           <h1 className="mt-6 max-w-[860px] font-sans text-[2.15rem] font-medium leading-[1.04] tracking-[-0.035em] text-[#27272a] sm:text-6xl lg:text-[4.5rem]">
-            We help artists<br />become entrepreneurs
+            Start, run and grow your independent music business.
           </h1>
           <p className="mt-6 max-w-[640px] text-base leading-relaxed text-[color:var(--hv-ink-soft)] sm:text-lg">
-            Your catalogue, contracts, splits, business setup and press kit in one place, with Artie, your AI music business manager, doing the legwork.
+            Artispreneur helps artists become entrepreneurs. We provide a marketplace of AI-powered tools, resources and services to manage your music business.
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
             <Link
-              href="/intake"
+              href="/official?from=home-hero"
               className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-8 text-sm font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
             >
-              Start free <ArrowRight className="h-4 w-4" />
+              Register your business <ArrowRight className="h-4 w-4" />
             </Link>
             <Link href="#pricing" className="inline-flex h-12 items-center justify-center rounded-full border border-[color:var(--hv-line)] bg-white px-6 text-sm font-semibold text-[color:var(--hv-ink)] transition-colors hover:bg-[#f4f2ee]">
               Browse products
