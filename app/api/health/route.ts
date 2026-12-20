@@ -45,6 +45,9 @@ export async function GET() {
       harness: process.env.ARTISPRENEUR_HARNESS_ENABLED === "true",
       supabase: Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_ANON_KEY),
       integrations: Boolean(process.env.COMPOSIO_API_KEY),
+      // Core agent web_search (lib/agent/web-search.ts): Exa is tried first
+      // when its key is set; without it the chain falls back to keyless engines.
+      exaSearch: Boolean(process.env.EXA_AI_API_KEY?.trim() || process.env.EXA_API_KEY?.trim()),
       videoRender: Boolean(
         process.env.HEYGEN_API_KEY ||
         process.env.HYPERFRAMES_API_KEY ||

@@ -1,14 +1,18 @@
 /**
- * Free public web search for the chat agent's `web_search` tool.
+ * Public web search for the core backend agent's `web_search` tool. Every
+ * agent surface that shares the core tool set (Ask Artie, every desk agent,
+ * and background jobs through the signed tool bridge) searches through this
+ * one chain, so one key here gives them all web search.
  *
  * One search engine is never reliable on its own (they rate-limit or challenge
  * server traffic), so this tries a short chain and stops at the first one that
  * returns real, relevant results:
  *
- *   1. Brave Search API   (free-tier key, optional)  BRAVE_SEARCH_API_KEY
- *   2. Tavily Search API  (free-tier key, optional)  TAVILY_API_KEY
- *   3. DuckDuckGo HTML    (no key)
- *   4. Wikipedia search   (no key, encyclopedic topics only)
+ *   1. Exa Search API     (key, optional)            EXA_AI_API_KEY (alias EXA_API_KEY)
+ *   2. Brave Search API   (free-tier key, optional)  BRAVE_SEARCH_API_KEY
+ *   3. Tavily Search API  (free-tier key, optional)  TAVILY_API_KEY
+ *   4. DuckDuckGo HTML    (no key)
+ *   5. Wikipedia search   (no key, encyclopedic topics only)
  *
  * Rules this file keeps:
  *  - No mock data. If every engine fails or finds nothing, say so.
@@ -53,7 +57,12 @@ interface Provider {
   enabled: (env: SearchEnv) => boolean;
   run: (query: string, fetcher: SearchFetcher, env: SearchEnv) => Promise<SearchHit[]>;
 }
-export interface SearchEnv { BRAVE_SEARCH_API_KEY?: string; TAVILY_API_KEY?: string }
+export interface SearchEnv { EXA_AI_API_KEY?: string; EXA_API_KEY?: string; BRAVE_SEARCH_API_KEY?: string; TAVILY_API_KEY?: string }
+
+/** The Exa key under either name; EXA_AI_API_KEY is the one set in production. */
+function exaKey(env: SearchEnv): string {
+  return env.EXA_AI_API_KEY?.trim() || env.EXA_API_KEY?.trim() || "";
+}
 
 function httpsHit(title: string, url: string, excerpt: string): SearchHit | null {
   try { if (new URL(url).protocol !== "https:") return null; } catch { return null; }
@@ -70,6 +79,37 @@ function assertOk(status: number, label: string): void {
 function parseJson(body: Buffer, label: string): unknown {
   try { return JSON.parse(body.toString("utf8")); } catch { throw new Error(`${label} returned unreadable data`); }
 }
+
+// ---------------------------------------------------------------- Exa (API key)
+/**
+ * Exa returns ranked results with query-relevant highlight excerpts in the
+ * same call (POST https://api.exa.ai/search, `x-api-key` header). Highlights
+ * are the excerpt; `text`/`summary` only appear if a future request asks for
+ * them, so they are read as fallbacks, never required.
+ */
+export function parseExaResponse(json: unknown): SearchHit[] {
+  const rows = (json as { results?: { title?: string; url?: string; highlights?: string[]; text?: string; summary?: string }[] })?.results;
+  if (!Array.isArray(rows)) return [];
+  return rows.flatMap(r => {
+    const str = (v: unknown) => (typeof v === "string" ? v : "");
+    const excerpt = (Array.isArray(r?.highlights) ? r.highlights.filter(h => typeof h === "string").join(" ") : "") || str(r?.summary) || str(r?.text);
+    const hit = httpsHit(str(r?.title), str(r?.url), excerpt);
+    return hit ? [hit] : [];
+  });
+}
+const exa: Provider = {
+  id: "exa", label: "Exa", keyed: true,
+  enabled: env => Boolean(exaKey(env)),
+  run: async (query, fetcher, env) => {
+    const res = await fetcher("https://api.exa.ai/search", {
+      method: "POST", maxBytes: 600_000, allowedHost: h => h === "api.exa.ai",
+      headers: { "Content-Type": "application/json", Accept: "application/json", "x-api-key": exaKey(env), "User-Agent": USER_AGENT },
+      body: JSON.stringify({ query, numResults: MAX_RESULTS + 2, contents: { highlights: true } }),
+    });
+    assertOk(res.status, "Exa");
+    return parseExaResponse(parseJson(res.body, "Exa"));
+  },
+};
 
 // ---------------------------------------------------------------- Brave (API key)
 export function parseBraveResponse(json: unknown): SearchHit[] {
@@ -172,7 +212,7 @@ const wikipedia: Provider = {
   },
 };
 
-export const SEARCH_PROVIDERS: readonly Provider[] = [brave, tavily, duckduckgo, wikipedia];
+export const SEARCH_PROVIDERS: readonly Provider[] = [exa, brave, tavily, duckduckgo, wikipedia];
 
 function dedupe(hits: SearchHit[]): SearchHit[] {
   const seen = new Set<string>();
@@ -180,7 +220,7 @@ function dedupe(hits: SearchHit[]): SearchHit[] {
 }
 
 export async function searchWeb(query: string, deps: { fetcher: SearchFetcher; env?: SearchEnv; now?: () => number }): Promise<WebSearchResult> {
-  const env = deps.env ?? { BRAVE_SEARCH_API_KEY: process.env.BRAVE_SEARCH_API_KEY?.trim(), TAVILY_API_KEY: process.env.TAVILY_API_KEY?.trim() };
+  const env = deps.env ?? { EXA_AI_API_KEY: process.env.EXA_AI_API_KEY?.trim(), EXA_API_KEY: process.env.EXA_API_KEY?.trim(), BRAVE_SEARCH_API_KEY: process.env.BRAVE_SEARCH_API_KEY?.trim(), TAVILY_API_KEY: process.env.TAVILY_API_KEY?.trim() };
   const now = deps.now ?? Date.now;
   const started = now();
   const tried: SearchAttempt[] = [];
