@@ -118,7 +118,7 @@ import { recentHistory } from "@/lib/agent/history";
 import { messageLimitFor, nextUtcMidnight } from "@/lib/agent/usage";
 import { refundChatMessage, reserveChatMessage } from "@/lib/agent/usage-server";
 import { scoreRequest } from "@/lib/model-router";
-import { getFreePoolRoute, resolveFreePoolCandidates, invalidateFreePoolRoute } from "@/lib/ai/free-pool";
+import { getFreePoolRoute, resolveFreePoolCandidates, invalidateFreePoolRoute, freePoolConfigured } from "@/lib/ai/free-pool";
 import { createFallbackUIMessageStream } from "@/lib/ai/free-stream-fallback";
 import { buildByokModel, getPreferredByokKey } from "@/lib/byok";
 import { anonIdFor, refundAnonTrial, reserveAnonTrial } from "@/lib/chat-quota";
@@ -453,7 +453,13 @@ export async function POST(req: NextRequest) {
   // Free plan turns run on the free pool (or the artist's own key): no paid
   // budget reservation is taken for them at all. That is the token fix —
   // a free message can no longer reserve or settle against the gateway.
-  const isFreeTier = Boolean(messageLimit) && !creditsEnabled();
+  // Default path must work without BYOK: when the paid gateway key is not
+  // configured, fall back to the shared free pool (Groq starter pilot first)
+  // for every tier instead of returning AI unavailable. BYOK still wins
+  // above, and paid gateway routing is unchanged when its key is present.
+  const isFreeTier =
+    (Boolean(messageLimit) && !creditsEnabled()) ||
+    (!hasOwnKey && !process.env.AI_GATEWAY_API_KEY && freePoolConfigured());
   const budget: Awaited<ReturnType<typeof reservePaidAi>> =
     credential || byokSecret || isFreeTier
       ? { allowed: true, storeError: false, needsKey: false }
@@ -699,7 +705,7 @@ export async function POST(req: NextRequest) {
   if (!apiKey && !credential && !byokSecret && !isFreeTier) {
     await settle(0);
     await refundMessage();
-    return NextResponse.json({ error: "AI unavailable. Add your own key in Settings or explicitly select the configured Groq starter pilot." }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ error: "AI is not configured yet. Add your own key in Settings to keep going." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 
   routeStarted = Date.now();
