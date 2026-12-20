@@ -1,0 +1,106 @@
+# Build Team Registry — machine-readable index of the internal product org
+# Specs live in agents/build-team/<id>.soul.md. Not compiled into the app;
+# consumed by harness sessions (Claude Code, Codex, Instinct) and humans.
+version: 1
+org: artispreneur-build-team
+reports_to: patrick-diamitani
+squads:
+  - executive
+  - product
+  - engineering
+  - platform
+  - quality
+  - growth
+agents:
+  - id: master
+    name: Master (orchestrator)
+    squad: executive
+    path: agents/build-team/master-agent.soul.md
+    is_lead: true
+    role: "Memory (CONTEXT/DECISIONS/SQUAD/SKILLS), skill ingestion, dispatch to squad leads, gating, reporting"
+    dispatches_to: [chief-of-staff, product-manager, frontend-engineer, backend-engineer, ai-agent-engineer, cloud-engineer, platform-sre, qa-engineer, growth-manager, resource-manager]
+
+  - id: chief-of-staff
+    name: Chief of Staff
+    squad: executive
+    path: agents/build-team/chief-of-staff.soul.md
+    is_lead: true
+    routes_to: [product-manager, frontend-engineer, backend-engineer, ai-agent-engineer, cloud-engineer, platform-sre, qa-engineer, growth-manager, resource-manager]
+
+  - id: product-manager
+    name: Product Manager
+    squad: product
+    path: agents/build-team/product-manager.soul.md
+    owns: [roadmap, specs, acceptance-criteria, prioritization, success-metrics]
+
+  - id: product-designer
+    name: Product Designer (UX)
+    squad: product
+    path: agents/build-team/product-designer.soul.md
+    owns: [ux-flows, wireframes, accessibility, console-ux, empty-states]
+
+  - id: brand-designer
+    name: Brand Designer
+    squad: product
+    path: agents/build-team/brand-designer.soul.md
+    owns: [visual-identity, marketing-site-design, cover-art, design-system-tokens]
+
+  - id: frontend-engineer
+    name: Frontend Engineer
+    squad: engineering
+    path: agents/build-team/frontend-engineer.soul.md
+    owns: [nextjs-app-router, react-components, console-shell, chat-ui, seo]
+
+  - id: backend-engineer
+    name: Backend Engineer
+    squad: engineering
+    path: agents/build-team/backend-engineer.soul.md
+    owns: [api-routes, supabase-postgres-rls, auth, entitlements, billing]
+
+  - id: ai-agent-engineer
+    name: AI Agent Engineer
+    squad: engineering
+    path: agents/build-team/ai-agent-engineer.soul.md
+    owns: [agent-runtime, ask-artie-chat, prompts, skills, pal-verification, evals, model-gateway]
+
+  - id: data-engineer
+    name: Data Engineer
+    squad: engineering
+    path: agents/build-team/data-engineer.soul.md
+    owns: [migrations, directory-data, academy-curriculum-data, catalog-ddex, seed-scripts]
+
+  - id: cloud-engineer
+    name: Cloud Engineer
+    squad: platform
+    path: agents/build-team/cloud-engineer.soul.md
+    owns: [cloudflare-worker, durable-objects, workflows, deploy-runbook, worker-secrets]
+
+  - id: platform-sre
+    name: Platform SRE
+    squad: platform
+    path: agents/build-team/platform-sre.soul.md
+    owns: [vercel, observability, sentry, langfuse, posthog, error-budgets, key-rotation]
+
+  - id: qa-engineer
+    name: QA Engineer
+    squad: quality
+    path: agents/build-team/qa-engineer.soul.md
+    owns: [release-gate, playwright-tests, typecheck, evals, exploratory-qa]
+
+  - id: growth-manager
+    name: Growth Manager
+    squad: growth
+    path: agents/build-team/growth-manager.soul.md
+    owns: [seo, launch-calendar, funnels, activation, analytics-review]
+
+  - id: partnerships-outreach
+    name: Partnerships & Outreach
+    squad: growth
+    path: agents/build-team/partnerships-outreach.soul.md
+    owns: [dsp-partnerships, label-relations, venue-relations, press, pro-relationships]
+
+  - id: resource-manager
+    name: Resource Manager
+    squad: growth
+    path: agents/build-team/resource-manager.soul.md
+    owns: [budget-tracking, model-spend, infra-costs, vendor-triage, capacity]

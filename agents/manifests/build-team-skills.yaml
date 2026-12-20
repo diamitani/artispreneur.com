@@ -1,0 +1,9 @@
+# Build Skills Registry — index of skills the Master can load
+# Validated by master on ingest; see agents/build-team/skills/README.md.
+version: 1
+skills:
+  - slug: build-team-orchestration
+    name: Build Team Orchestration
+    path: agents/build-team/skills/build-team-orchestration/SKILL.md
+    description: "Use when the user asks to run the build team end to end: dispatch, memory updates, gate, report."
+    status: source-only
