@@ -7,6 +7,8 @@ import {
   type PermissionGrant, type Permissions, type RegisterIntake, type WorkflowStatus,
 } from "@/lib/register-business/intake";
 import { DESKS, ORDER_TIMELINE } from "@/lib/register-business/order-desk";
+import GuidedSetup from "./GuidedSetup";
+import { GUIDES } from "@/lib/register-business/guided";
 import "./register-wizard.css";
 
 const DRAFT_KEY = "artispreneur-register-business-draft-v1";
@@ -14,6 +16,7 @@ const STEPS = ["Path", "Your details", "Permissions", "Review and go"];
 const STATUS_FLOW: WorkflowStatus[] = ["intake", "permission", "ready", "automation_filling", "needs_artist_review", "submitted_by_artist", "confirmation_capture", "workspace_update"];
 
 export default function RegisterWizard() {
+  const [view, setView] = useState<"ein" | "pro" | "autofill">("ein");
   const [step, setStep] = useState(0);
   const [intake, setIntake] = useState<RegisterIntake>(EMPTY_INTAKE);
   const [scopes, setScopes] = useState<Permissions>(NO_PERMISSIONS);
@@ -109,13 +112,37 @@ export default function RegisterWizard() {
     try { await navigator.clipboard.writeText(text); setCopied(label); } catch { setCopied(""); }
   }
 
+  if (view !== "autofill") {
+    return (
+      <main className="rw">
+        <div className="wrap">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="logo" src="/artispreneur-logo.png" alt="Artispreneur logo, a red A inside a gold laurel wreath" />
+          <h1>Register your <span className="red">business</span> today</h1>
+          <p className="lede">Free E.I.N. and P.R.O. setup. Read the short guide, tap the official link, and enter your information once, on the official site. No forms here, no typing anything twice.</p>
+          <div className="guide-tabs" role="tablist" aria-label="Choose your setup">
+            <button type="button" role="tab" aria-selected={view === "ein"} className={view === "ein" ? "on" : ""} onClick={() => setView("ein")}>Get an E.I.N.</button>
+            <button type="button" role="tab" aria-selected={view === "pro"} className={view === "pro" ? "on" : ""} onClick={() => setView("pro")}>Join a P.R.O.</button>
+          </div>
+          <GuidedSetup key={view} guide={GUIDES[view]} />
+          <section className="card autofill-teaser" aria-label="Autofill alternative">
+            <h2>Want the form filled for you instead?</h2>
+            <p className="small">Optional. Autofill does ask for your details here, with separate permissions, then fills the official form and stops for your review. You always tap submit. Guided setup above needs none of that.</p>
+            <button type="button" className="btn btn-ghost" onClick={() => setView("autofill")}>Use autofill instead</button>
+          </section>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="rw">
       <div className="wrap">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="logo" src="/artispreneur-logo.png" alt="Artispreneur logo, a red A inside a gold laurel wreath" />
         <h1>Register your <span className="red">business</span> today</h1>
-        <p className="lede">Free EIN and P.R.O. setup, wizard first, no chat maze. Answer once, grant only the permissions you choose, then go guided beside the official site or let the browser fill the form and stop for your review. You always tap submit.</p>
+        <p className="lede">Autofill is the optional path. Answer here once, grant only the permissions you choose, and the browser fills the official form and stops for your review. You always tap submit.</p>
+        <p><button type="button" className="btn btn-ghost" onClick={() => setView("ein")}>Back to guided setup, no typing here</button></p>
         <div className="progress" aria-label="Progress">
           {STEPS.map((s, n) => <span key={s} className={n <= step ? "on" : ""}>{n + 1}. {s}</span>)}
         </div>

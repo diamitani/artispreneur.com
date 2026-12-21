@@ -6,7 +6,7 @@ import "@/components/register-business/register-wizard.css";
 export const metadata = pageMetadata({
   title: "Register Your Business Today · Artispreneur",
   absoluteTitle: true,
-  description: "Free EIN guided setup and P.R.O. guide. Answer once, grant permissions, go guided beside the official site or let the browser fill the form and stop for your review.",
+  description: "Free E.I.N. and P.R.O. guided setup with nothing to type here. Read the short guide, tap the official link, and enter your information once on the official site.",
   path: "/register-business",
 });
 
