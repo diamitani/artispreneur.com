@@ -47,6 +47,9 @@ interface PublicRow {
   instruments: string[] | null;
   languages: string[] | null;
   contact_route_exists: boolean;
+  image_url?: string | null;
+  public_links?: { scheme: string; url: string }[] | null;
+  followers?: number | null;
 }
 
 function rowToEntity(row: PublicRow): TalentEntity {
@@ -73,6 +76,9 @@ function rowToEntity(row: PublicRow): TalentEntity {
     completenessScore: Number(row.completeness_score),
     contactabilityScore: Number(row.contactability_score),
     contactRouteExists: Boolean(row.contact_route_exists),
+    imageUrl: row.image_url ?? null,
+    publicLinks: row.public_links ?? [],
+    followers: row.followers == null ? null : Number(row.followers),
     lastVerifiedAt: row.last_verified_at,
     updatedAt: row.updated_at,
     artistListingId: null,
@@ -83,6 +89,8 @@ function rowToEntity(row: PublicRow): TalentEntity {
 
 const PUBLIC_COLUMNS =
   "id,public_id,entity_type,canonical_name,status,city,region,country_code,summary,organization_name,availability,verification_status,confidence,completeness_score,contactability_score,last_verified_at,updated_at,aliases,roles,genres,skills,instruments,languages,contact_route_exists";
+/** Migration 065 columns; reads fall back to PUBLIC_COLUMNS until it applies. */
+const PUBLIC_COLUMNS_EXTENDED = `${PUBLIC_COLUMNS},image_url,public_links,followers`;
 
 const PUBLIC_PAGE_SIZE = 1000;
 const PUBLIC_SEARCH_SCAN_LIMIT = 100_000;
@@ -132,11 +140,14 @@ async function fetchPublicEntities(
   }
   const pages = await Promise.all(
     starts.map(async (start) => {
-      const { data, error } = await applyFilters(
-        sb.from("talent_entities_public").select(PUBLIC_COLUMNS),
-      )
-        .order("public_id", { ascending: true })
-        .range(start, Math.min(start + PUBLIC_PAGE_SIZE, total) - 1);
+      const run = (columns: string) =>
+        applyFilters(sb.from("talent_entities_public").select(columns))
+          .order("public_id", { ascending: true })
+          .range(start, Math.min(start + PUBLIC_PAGE_SIZE, total) - 1);
+      let { data, error } = await run(PUBLIC_COLUMNS_EXTENDED);
+      if (error && /image_url|public_links|followers|column/i.test(error.message)) {
+        ({ data, error } = await run(PUBLIC_COLUMNS));
+      }
       throwIfUnavailable(error);
       return (data as PublicRow[]).map(rowToEntity);
     }),
@@ -159,11 +170,18 @@ export async function getTalentProfile(
   publicId: string,
 ): Promise<PublicTalentEntity | null> {
   const sb = db();
-  const { data, error } = await sb
+  let { data, error } = await sb
     .from("talent_entities_public")
-    .select(PUBLIC_COLUMNS)
+    .select(PUBLIC_COLUMNS_EXTENDED)
     .eq("public_id", publicId)
     .maybeSingle();
+  if (error && /image_url|public_links|followers|column/i.test(error.message)) {
+    ({ data, error } = await sb
+      .from("talent_entities_public")
+      .select(PUBLIC_COLUMNS)
+      .eq("public_id", publicId)
+      .maybeSingle());
+  }
   if (error) {
     if (/talent_entities_public|does not exist|schema cache/i.test(error.message)) {
       throw new TalentIndexUnavailable();
@@ -526,4 +544,26 @@ export async function decideMatchCandidate(input: {
     detail: { candidateId: input.candidateId },
   });
   return data;
+}
+
+/** Artist-role slice for the artist directory, paginated. */
+export async function searchArtistDirectory(query: {
+  q?: string;
+  genre?: string;
+  city?: string;
+  page?: number;
+  pageSize?: number;
+}): Promise<TalentSearchResult & { page: number; pageSize: number }> {
+  const pageSize = Math.min(Math.max(query.pageSize ?? 48, 1), 100);
+  const page = Math.max(query.page ?? 1, 1);
+  const result = await searchTalentIndex({
+    q: query.q,
+    genre: query.genre,
+    city: query.city,
+    role: "artist",
+    sort: query.q ? "relevance" : "name",
+    limit: pageSize,
+    offset: (page - 1) * pageSize,
+  });
+  return { ...result, page, pageSize };
 }

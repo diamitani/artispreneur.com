@@ -45,6 +45,12 @@ export interface TalentEntity {
   organizationName: string | null;
   availability: string | null;
   verificationStatus: VerificationStatus;
+  /** Verified direct image URL from source, or null. Never fabricated. */
+  imageUrl?: string | null;
+  /** Public external links only (website/social/music). */
+  publicLinks?: { scheme: string; url: string }[];
+  /** Latest public follower stat, when the source provides one. */
+  followers?: number | null;
   confidence: number;
   completenessScore: number;
   contactabilityScore: number;

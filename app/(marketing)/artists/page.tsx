@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ArtistsDirectoryClient from "@/components/artists/ArtistsDirectoryClient";
+import TalentArtistDirectory from "@/components/artists/TalentArtistDirectory";
 import { SEED_PROFILES } from "@/components/profile/showcase-seed";
 import { listPublicArtists } from "@/lib/artist-listings";
 import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
 // New artists must show up the moment they save, so never serve a cached copy.
 export const dynamic = "force-dynamic";
 
-export default async function ArtistsPage() {
+export default async function ArtistsPage({ searchParams }: { searchParams?: Record<string, string | undefined> }) {
   const dbArtists = await listPublicArtists();
   // Seed showcase profiles join the directory under the same rule the
   // profile route uses: a real claimed row for the slug always wins, so
@@ -55,5 +56,13 @@ export default async function ArtistsPage() {
   const artists = [...dbArtists, ...seedArtists].sort((a, b) =>
     a.name.localeCompare(b.name),
   );
-  return <ArtistsDirectoryClient artists={artists} />;
+  return (
+    <>
+      <ArtistsDirectoryClient artists={artists} />
+      <TalentArtistDirectory
+        q={searchParams?.index_q || undefined}
+        page={Math.max(1, Number(searchParams?.index_page ?? 1) || 1)}
+      />
+    </>
+  );
 }

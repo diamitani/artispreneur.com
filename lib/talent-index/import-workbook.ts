@@ -94,6 +94,17 @@ export interface EntityPayload {
   confidence: number;
   completeness_score: number;
   contactability_score: number;
+  /** Direct image URL from source fields only; requires migration 065. */
+  image_url: string | null;
+  image_source: string | null;
+}
+
+export interface MetricPayload {
+  entity_public_id: string;
+  platform: string;
+  metric: string;
+  value: number;
+  source_name: string | null;
 }
 
 export interface RolePayload {
@@ -172,6 +183,7 @@ export interface WorkbookImportPlan {
   identifiers: IdentifierPayload[];
   contactPoints: ContactPointPayload[];
   fieldClaims: FieldClaimPayload[];
+  metrics: MetricPayload[];
   sourceRecords: SourceRecordPayload[];
   matchCandidates: MatchCandidatePayload[];
   report: WorkbookImportReport;
@@ -202,6 +214,9 @@ export interface WorkbookImportReport {
     phoneContactPoints: number;
     entitiesWithContactPoint: number;
     fieldClaims: number;
+    metrics: number;
+    entitiesWithImageUrl: number;
+    artistEntitiesWithPublicLink: number;
     sourceRecords: number;
     matchCandidates: number;
   };
@@ -384,6 +399,9 @@ export function buildWorkbookImportPlan(
   const terms: TermPayload[] = [];
   const identifiers: IdentifierPayload[] = [];
   const fieldClaims: FieldClaimPayload[] = [];
+  const metrics: MetricPayload[] = [];
+  let entitiesWithImageUrl = 0;
+  let artistEntitiesWithPublicLink = 0;
   const entityIds = new Set<string>();
   const entitySourceName = new Map<string, string | null>();
   const sourceNames = new Set<string>();
@@ -442,6 +460,29 @@ export function buildWorkbookImportPlan(
       Number(row["email_count"] ?? 0) > 0 || Number(row["phone_count"] ?? 0) > 0,
     ];
 
+    const imageUrl = (() => {
+      for (const { field } of IDENTIFIER_FIELDS) {
+        for (const token of text(row, field).split(/[;\s]+/)) {
+          const v = token.trim().replace(/[),.]+$/, "");
+          if (/^https?:\/\/[^\s]+\.(?:jpg|jpeg|png|webp|gif)(?:\?[^\s]*)?$/i.test(v)) return v;
+        }
+      }
+      return null;
+    })();
+    if (imageUrl) entitiesWithImageUrl += 1;
+    if (categories.includes("Artist") && IDENTIFIER_FIELDS.some(({ field }) => text(row, field))) {
+      artistEntitiesWithPublicLink += 1;
+    }
+    const followersValue = Number(String(row["followers"] ?? "").replace(/[^0-9.]/g, ""));
+    if (Number.isFinite(followersValue) && followersValue > 0) {
+      metrics.push({
+        entity_public_id: publicId,
+        platform: text(row, "platform_source") || "source",
+        metric: "followers",
+        value: followersValue,
+        source_name: sourceName,
+      });
+    }
     entities.push({
       public_id: publicId,
       entity_type: entityTypeFor(categories, artistType),
@@ -464,6 +505,8 @@ export function buildWorkbookImportPlan(
         ) / 10000,
       // Filled in after contact points are planned.
       contactability_score: 0,
+      image_url: imageUrl,
+      image_source: imageUrl ? sourceName : null,
     });
 
     categories.forEach((category, index) => {
@@ -787,6 +830,7 @@ export function buildWorkbookImportPlan(
     identifiers,
     contactPoints,
     fieldClaims,
+    metrics,
     sourceRecords,
     matchCandidates,
     report: {
@@ -816,6 +860,9 @@ export function buildWorkbookImportPlan(
         phoneContactPoints,
         entitiesWithContactPoint: entitiesWithContact.size,
         fieldClaims: fieldClaims.length,
+        metrics: metrics.length,
+        entitiesWithImageUrl,
+        artistEntitiesWithPublicLink,
         sourceRecords: sourceRecords.length,
         matchCandidates: matchCandidates.length,
       },
