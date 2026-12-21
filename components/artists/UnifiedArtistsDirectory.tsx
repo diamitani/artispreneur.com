@@ -111,6 +111,7 @@ export default function UnifiedArtistsDirectory({
         <label className={labelClass}>
           Sort
           <select name="sort" defaultValue={filters.sort} className={selectClass}>
+            <option value="complete">Most complete first</option>
             <option value="name">Name A to Z</option>
             <option value="followers">Followers, high to low</option>
           </select>
@@ -120,7 +121,7 @@ export default function UnifiedArtistsDirectory({
           <button type="submit" className="rounded-md bg-black px-5 py-2.5 text-sm font-bold text-[#FFCF00] hover:bg-[#141210]">
             Apply filters
           </button>
-          <Link href={artistDirectoryHref({ sort: "name", view: filters.view, page: 1 })} className="text-sm font-semibold text-brand hover:underline">
+          <Link href={artistDirectoryHref({ sort: "complete", view: filters.view, page: 1 })} className="text-sm font-semibold text-brand hover:underline">
             Clear all
           </Link>
         </div>
