@@ -103,3 +103,173 @@ export function paginateArtists(
     pageSize: safePageSize,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Unified multi-directory: Talent Index artists plus claimed artist pages in
+// ONE list. No featured section. Filters, sort, and pagination are pure so
+// they are proven in tests at 18k scale and shared by grid and table views.
+// ---------------------------------------------------------------------------
+
+export type ArtistDirectoryView = "grid" | "table";
+export type ArtistDirectorySort = "name" | "followers";
+
+export interface ArtistDirectoryFilters {
+  q?: string;
+  role?: string;
+  genre?: string;
+  location?: string;
+  platform?: string;
+  followers?: string; // bucket: "any" | "1k" | "10k" | "100k" | "1m"
+  claimed?: string; // "claimed" | "unclaimed"
+  sort: ArtistDirectorySort;
+  view: ArtistDirectoryView;
+  page: number;
+}
+
+export const ARTIST_PLATFORMS = [
+  "soundcloud",
+  "instagram",
+  "website",
+  "spotify",
+  "youtube",
+  "facebook",
+] as const;
+
+export const FOLLOWER_BUCKETS: Record<string, number> = {
+  "1k": 1_000,
+  "10k": 10_000,
+  "100k": 100_000,
+  "1m": 1_000_000,
+};
+
+export function parseArtistDirectoryParams(
+  params: Record<string, string | undefined> = {},
+): ArtistDirectoryFilters {
+  const clean = (v?: string) => (v && v.trim() ? v.trim() : undefined);
+  return {
+    q: clean(params.q ?? params.index_q),
+    role: clean(params.role),
+    genre: clean(params.genre),
+    location: clean(params.location),
+    platform: clean(params.platform)?.toLowerCase(),
+    followers: clean(params.followers),
+    claimed: clean(params.claimed),
+    sort: params.sort === "followers" ? "followers" : "name",
+    view: params.view === "table" ? "table" : "grid",
+    page: Math.max(1, Number(params.page ?? params.index_page ?? 1) || 1),
+  };
+}
+
+export function artistDirectoryHref(
+  filters: ArtistDirectoryFilters,
+  overrides: Partial<ArtistDirectoryFilters> = {},
+): string {
+  const merged = { ...filters, ...overrides };
+  const sp = new URLSearchParams();
+  if (merged.q) sp.set("q", merged.q);
+  if (merged.role) sp.set("role", merged.role);
+  if (merged.genre) sp.set("genre", merged.genre);
+  if (merged.location) sp.set("location", merged.location);
+  if (merged.platform) sp.set("platform", merged.platform);
+  if (merged.followers) sp.set("followers", merged.followers);
+  if (merged.claimed) sp.set("claimed", merged.claimed);
+  if (merged.sort !== "name") sp.set("sort", merged.sort);
+  if (merged.view !== "grid") sp.set("view", merged.view);
+  if (merged.page > 1) sp.set("page", String(merged.page));
+  const qs = sp.toString();
+  return qs ? `/artists?${qs}` : "/artists";
+}
+
+function norm(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+export function filterArtistProfiles(
+  profiles: PublicArtistProfile[],
+  filters: ArtistDirectoryFilters,
+): PublicArtistProfile[] {
+  const q = filters.q ? norm(filters.q) : "";
+  const minFollowers = filters.followers ? FOLLOWER_BUCKETS[filters.followers] : undefined;
+  const filtered = profiles.filter((p) => {
+    if (q && !norm(p.name).includes(q)) return false;
+    if (filters.role && !p.roles.some((r) => norm(r) === norm(filters.role!))) return false;
+    if (filters.genre && !p.genres.some((g) => norm(g).includes(norm(filters.genre!)))) return false;
+    if (filters.location && !norm(p.location ?? "").includes(norm(filters.location))) return false;
+    if (filters.platform && !p.links.some((l) => l.scheme.toLowerCase() === filters.platform)) return false;
+    if (minFollowers !== undefined && (p.followers ?? 0) < minFollowers) return false;
+    if (filters.claimed === "claimed" && !p.claimed) return false;
+    if (filters.claimed === "unclaimed" && p.claimed) return false;
+    return true;
+  });
+  filtered.sort((a, b) =>
+    filters.sort === "followers"
+      ? (b.followers ?? 0) - (a.followers ?? 0) || a.name.localeCompare(b.name)
+      : a.name.localeCompare(b.name),
+  );
+  return filtered;
+}
+
+export interface ArtistDirectoryFacets {
+  roles: { value: string; count: number }[];
+  genres: { value: string; count: number }[];
+  locations: { value: string; count: number }[];
+  platforms: { value: string; label: string; count: number }[];
+  claimed: number;
+  unclaimed: number;
+}
+
+export function artistDirectoryFacets(profiles: PublicArtistProfile[]): ArtistDirectoryFacets {
+  const count = (pick: (p: PublicArtistProfile) => string[]) => {
+    const map = new Map<string, number>();
+    for (const p of profiles) for (const v of pick(p)) if (v) map.set(v, (map.get(v) ?? 0) + 1);
+    return Array.from(map.entries())
+      .map(([value, n]) => ({ value, count: n }))
+      .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
+  };
+  return {
+    roles: count((p) => p.roles).slice(0, 20),
+    genres: count((p) => p.genres).slice(0, 20),
+    locations: count((p) => (p.location ? [p.location] : [])).slice(0, 20),
+    platforms: ARTIST_PLATFORMS.map((scheme) => ({
+      value: scheme,
+      label: LINK_LABELS[scheme] ?? scheme,
+      count: profiles.filter((p) => p.links.some((l) => l.scheme.toLowerCase() === scheme)).length,
+    })).filter((p) => p.count > 0),
+    claimed: profiles.filter((p) => p.claimed).length,
+    unclaimed: profiles.filter((p) => !p.claimed).length,
+  };
+}
+
+/** One page of the unified directory. Page size 48 in both views. */
+export function paginateProfiles(
+  profiles: PublicArtistProfile[],
+  page: number,
+  pageSize = 48,
+): ArtistDirectoryPage {
+  const safePageSize = Math.min(Math.max(pageSize, 1), 100);
+  const pageCount = Math.max(1, Math.ceil(profiles.length / safePageSize));
+  const safePage = Math.min(Math.max(page, 1), pageCount);
+  return {
+    profiles: profiles.slice((safePage - 1) * safePageSize, safePage * safePageSize),
+    total: profiles.length,
+    page: safePage,
+    pageCount,
+    pageSize: safePageSize,
+  };
+}
+
+/**
+ * Merge claimed artist pages into the Talent Index list as equals.
+ * A claimed page wins over a same-name index listing; everyone else,
+ * Patrick included, is one listing among all.
+ */
+export function mergeArtistProfiles(
+  indexProfiles: PublicArtistProfile[],
+  claimedProfiles: PublicArtistProfile[],
+): PublicArtistProfile[] {
+  const claimedNames = new Set(claimedProfiles.map((p) => norm(p.name)));
+  return [
+    ...claimedProfiles,
+    ...indexProfiles.filter((p) => !claimedNames.has(norm(p.name))),
+  ];
+}

@@ -45,21 +45,15 @@ export default function DirectoryPage({ searchParams }: PageProps) {
           },
         }}
       />
-      {/* WS13 C6: pitch list entry block above the browse grid (grid is
-          inside DirectoryView, anchored for the entry form's jump). */}
-      <PitchListEntry />
       <div id="directory-browse" className="scroll-mt-24">
         <DirectoryView category={searchParams?.category} />
       </div>
+      <PitchListEntry />
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
         <h2 className="font-display text-3xl font-bold text-ink">
-          Directory guides: how each contact type works
+          Directory guides
         </h2>
-        <p className="mt-3 max-w-3xl leading-relaxed text-ink-soft">
-          Every hub below explains what that contact type does, how to pitch
-          it, and the mistakes that end the conversation, then links into the
-          live directory. Start with the category your next release needs.
-        </p>
+        <p className="mt-2 text-sm text-ink-soft">How each contact type works and how to pitch it.</p>
         <h3 className="mt-8 text-sm font-semibold uppercase tracking-[0.18em] text-ink-faint">
           By category
         </h3>

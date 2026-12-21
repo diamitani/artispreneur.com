@@ -2,8 +2,6 @@ import { unstable_cache } from "next/cache";
 import { cookies } from "next/headers";
 import { ARTIST_DIRECTORY_LISTED } from "@/lib/artist-directory-flag";
 import Link from "next/link";
-import { DirectoryHero } from "@/components/directory/DirectoryHero";
-import { DirectoryTabs } from "@/components/directory/DirectoryTabs";
 import { FreeResourcesStrip } from "@/components/directory/FreeResourcesStrip";
 import { DirectoryClient } from "@/components/directory/DirectoryClient";
 import HumanServicesStub from "@/components/directory/HumanServicesStub";
@@ -17,8 +15,7 @@ import {
   getCachedPublicDirectoryPage,
   searchDirectory,
 } from "@/lib/directory";
-import { DIRECTORY_CATEGORY_CARDS, DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
-import { FREE_RESOURCES } from "@/lib/artist-resources";
+import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 
 export type DirectoryAccessTier = "public" | "paid";
 
@@ -102,41 +99,29 @@ export async function DirectoryView({ category, inApp = false }: { category?: st
   const signedIn = tier === "paid";
 
   return (
-    <div className={inApp ? "mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6" : "mx-auto max-w-7xl space-y-5 px-4 py-10 sm:px-6 sm:py-14"}>
-      <DirectoryHero
-        compact={inApp}
-        eyebrow="Industry directory"
-        title={inApp ? "Directory" : "Every door you could knock on — in one searchable list."}
-        sub={`${DIRECTORY_TOTAL_LABEL}+ venues, studios, curators, press, radio and blogs. Filter like a CRM, save the ones that fit, and ${
-          signedIn ? "export contacts as CSV." : "sign up free for contacts + CSV at no extra cost."
-        }`}
-        stats={[
-          { label: "Industry listings", value: `${DIRECTORY_TOTAL_LABEL}+` },
-          { label: "Featured categories", value: String(DIRECTORY_CATEGORY_CARDS.length) },
-          { label: "Free resources", value: String(FREE_RESOURCES.length), hint: "Free or free to start" },
-          { label: "Your access", value: signedIn ? "Full" : "Browse", hint: signedIn ? "Contacts + CSV included" : "Sign up free for contacts + CSV" },
-        ]}
-        action={
+    <div className={inApp ? "mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6" : "mx-auto max-w-7xl space-y-5 px-4 py-6 sm:px-6"}>
+      <header className="flex flex-wrap items-end justify-between gap-4 rounded-[22px] bg-black px-6 py-6 text-[#F5F1E8] sm:px-8">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFCF00]">Industry directory</p>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+            {DIRECTORY_TOTAL_LABEL}+ industry listings. One directory.
+          </h1>
+          <p className="mt-1 text-sm text-[#DAD2BE]">
+            Venues, radio, playlists, press, blogs and more. {signedIn ? "Contacts and CSV included." : "Sign up free for contacts and CSV."}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {!inApp && ARTIST_DIRECTORY_LISTED ? (
+            <Link href="/artists" className="rounded-full border border-[#37322A] px-4 py-2 text-sm font-semibold text-[#F5F1E8] hover:border-[#EAB300]">Artist directory</Link>
+          ) : null}
           <Link
             href={signedIn ? "/app/desks" : "/signup?next=/directory"}
-            className={inApp ? "inline-flex items-center rounded-ap border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:bg-muted" : "inline-flex items-center rounded-lg bg-gold px-4 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-white"}
+            className="rounded-full bg-[#EAB300] px-4 py-2 text-sm font-bold text-black hover:bg-[#FFCF00]"
           >
-            {signedIn ? (inApp ? "Open workspace teams" : "Open Workspace teams →") : "Sign up free for contacts + CSV →"}
+            {signedIn ? "Open workspace teams" : "Sign up free for contacts + CSV"}
           </Link>
-        }
-      />
-
-      <p className={inApp ? "rounded-ap border border-line bg-muted px-3 py-2 text-xs text-ink-soft" : "rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-ink-soft"} role="note">
-        Imported leads, not verified recommendations. Some names, locations and website links may not match. Check the organization on its own website before outreach or export use.
-      </p>
-
-      {!inApp && (
-        <DirectoryTabs
-          basePath={basePath}
-          active="contacts"
-          rosterHref={ARTIST_DIRECTORY_LISTED ? "/artists" : undefined}
-        />
-      )}
+        </div>
+      </header>
 
       {unavailable ? (
         <p className="rounded-2xl border border-line bg-card px-4 py-6 text-center text-sm text-ink-soft" role="status">
@@ -152,6 +137,10 @@ export async function DirectoryView({ category, inApp = false }: { category?: st
           basePath={basePath}
         />
       )}
+
+      <p className="text-xs text-ink-soft" role="note">
+        Imported leads, not verified recommendations. Check the organization on its own website before outreach.
+      </p>
 
       {!inApp && <FreeResourcesStrip basePath={basePath} />}
 
