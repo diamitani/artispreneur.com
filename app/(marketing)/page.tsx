@@ -6,8 +6,6 @@ import { getCourses } from "@/lib/content";
 import { pageMetadata } from "@/lib/seo/site";
 import EpkExamples from "@/components/marketing/EpkExamples";
 import ProductExplorer, { type ExplorerProduct } from "@/components/marketing/home/ProductExplorer";
-import { NEXT_PRODUCTS } from "@/lib/marketing/next-products";
-import { DIRECTORY_CATEGORY_CARDS } from "@/lib/directory-stats";
 import "@/components/marketing/home/next-landing.css";
 
 const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--nl-sans" });
@@ -27,19 +25,21 @@ export default function MarketingHome() {
   const pro = formatPrice(PRO_PRICE_CENTS);
   const label = formatPrice(LABEL_PRICE_CENTS);
 
-  const products: ExplorerProduct[] = NEXT_PRODUCTS.map((p) => ({
-    ...p,
-    short: p.slug === "academy" ? `${academyCount} courses` : p.short,
-    body: p.slug === "academy" ? `${academyCount} courses in plain language, from branding and copyright to PRO registration, distribution, booking shows and business taxes.` : p.body,
-    points: p.slug === "academy" ? [`${academyCount} courses on the music business`, "Plain language, artist first", "Use it on every release"] : p.points,
-    cta: `Explore ${p.name}`,
-    href: `/products/${p.slug}`,
-  }));
+  const products: ExplorerProduct[] = [
+    { name: "Catalogue", short: "Your music, organized", title: "Your catalogue is the asset.", body: "Upload your music and the metadata is handled for you, including BPM, frequency and duration. One clean catalogue powers your splits, your EPK and your releases.", points: ["Upload your music in one place", "Metadata handled: BPM, frequency, duration", "The center of your whole workspace"], cta: "Add your catalogue", href: "/intake" },
+    { name: "Split sheets", short: "Who owns what", title: "Who owns what, written down.", body: "Split sheets that say exactly who owns what on every song, managed in your workspace instead of lost in messages and memory.", points: ["Ownership written down per song", "Managed as your catalogue grows", "No more guessing when money arrives"], cta: "Set up your splits", href: "/split-sheets" },
+    { name: "Contracts", short: "Agents that read and create", title: "Contracts, read and created for you.", body: "Contract agents read the agreements put in front of you and help create new ones, so you sign with your eyes open.", points: ["Agents that read contracts", "Agents that create new agreements", "Plain language before you sign"], cta: "See contracts", href: "/contracts" },
+    { name: "EPK", short: "Look bookable", title: "A press kit that makes you look bookable.", body: "Your electronic press kit puts your music, story and proof in one link for promoters, venues and press. Paid at artistepks.com.", points: ["One-sheet EPK: $19.99", "Full EPK package: $29", "One link for booking and press"], cta: "Get your EPK", href: "https://artistepks.com" },
+    { name: "Academy", short: `${academyCount} courses`, title: "Learn the music business.", body: `${academyCount} courses in plain language, from branding and copyright to PRO registration, distribution, booking shows and business taxes.`, points: [`${academyCount} courses on the music business`, "Plain language, artist first", "Use it on every release"], cta: "Start learning", href: "/academy" },
+    { name: "Directory", short: "People and services", title: "The people around the music.", body: "A directory and marketplace of people and services around your music, with 18,043 artist contact records. Contact access is free when you are signed in.", points: ["18,043 artist contact records", "Free contact access when signed in", "Marketplace of services for artists"], cta: "Browse the directory", href: "/directory" },
+    { name: "EIN and PRO setup", short: "Free flagship setup", title: "Register your business today.", body: "Free EIN guided setup and P.R.O. guide in one wizard. Answer once, then go guided beside the official site or let the browser fill the form and stop for your review. You always tap submit.", points: ["Free EIN guided setup", "Free P.R.O. guide and packet", "Autofill stops for your review"], cta: "Register your business today", href: "/register-business" },
+    { name: "ChatGPT plugin", short: "Your agent, in chat", title: "Your agent, where you already work.", body: "The Artispreneur ChatGPT plugin brings your label workspace and agent into chat, so help with the business side is one question away.", points: ["ChatGPT plugin available", "Ask about your business in chat", "Connected to your workspace"], cta: "Try the plugin", href: "/developers" },
+  ];
 
   const faqs = [
     ["Is the artist account really free?", "Yes. A free artist account on artispreneur.com gets you started with your profile, Academy access and free signed-in directory contact access. Paid plans add the full workspace and agent."],
     ["What does an EPK cost?", "EPKs are a paid product at artistepks.com. The one-sheet EPK is $19.99 and the full EPK package is $29. Your Artispreneur account itself stays free."],
-    ["How does directory access work?", "Contact access is free when you are signed in. Create a free account, sign in, and you can reach contacts across the updated Music Talent Index of 41,288 canonical entities and the category directory."],
+    ["How does directory access work?", "Contact access is free when you are signed in. Create a free account, sign in, and you can reach contacts from the directory of 18,043 artist contact records."],
     ["Who is Artispreneur for?", "Independent artists who want to run their music like a label: catalogue, split sheets, contracts, EPK, directory, Academy and business setup in one workspace, with an agent helping on the business side."],
     ["What are the paid plans?", `All-Access is ${allAccess} per month and Pro is ${pro} per month. Label is ${label} per seat per month and is waitlist-gated for labels and teams.`],
   ];
@@ -58,35 +58,59 @@ export default function MarketingHome() {
           </h1>
           <p className="lede">Artispreneur handles the <b>business side of music</b>, so you can stay on the music.</p>
           <div className="cta-row">
-            <Link className="btn btn-gold" href="/intake">Create a free account</Link>
-            <a className="btn btn-ghost" href="#epk">Get a paid EPK</a>
+            <Link className="btn btn-gold" href="/register-business">Register your business today</Link>
+            <Link className="btn btn-ghost" href="/intake">Create a free account</Link>
           </div>
-          <p className="micro"><b>Free to start.</b> Catalogue, split sheets, contracts, directory and Academy in one place.</p>
+          <p className="micro"><b>Free EIN guided setup and P.R.O. guide.</b> Catalogue, split sheets, contracts, directory and Academy in one place.</p>
         </div>
       </header>
 
       <div className="strip" aria-hidden="true">
         <div className="wrap">
-          {NEXT_PRODUCTS.slice(0, 6).map((p) => (
-            <span key={p.slug}><Link href={`/products/${p.slug}`} style={{ color: "inherit", textDecoration: "none" }}>{p.name}</Link><i /></span>
+          {["Catalogue", "Split sheets", "Contracts", "EPK", "Academy", "Directory"].map((item) => (
+            <span key={item}>{item}<i /></span>
           ))}
         </div>
       </div>
 
-      <section id="epk-examples" style={{ paddingBottom: 0 }}>
+      <section className="register" id="register-business">
+        <div className="wrap register-grid">
+          <div>
+            <p className="kicker">Free flagship setup</p>
+            <h2>Register your business today.</h2>
+            <p className="sub">EIN first, bank account next, P.R.O. after that. One wizard ingests your answers, asks your permission scope by scope, then guides you screen by screen on the official site or fills the form for you and stops for your review. You always tap submit.</p>
+            <div className="cta-row" style={{ justifyContent: "flex-start" }}>
+              <Link className="btn btn-gold" href="/register-business">Start free EIN setup</Link>
+              <Link className="btn btn-light" href="/register-business">Get the free P.R.O. guide</Link>
+            </div>
+          </div>
+          <ul className="register-points">
+            <li><b>Guided setup.</b> Exact answer for every IRS screen, copy buttons, checkpoints.</li>
+            <li><b>Autofill for me.</b> Browser fills, you review every field, you submit. Failure falls back to guided with no answers lost.</li>
+            <li><b>Your permissions.</b> Store, autofill, browser launch and outcome saving are separate, expiring and revocable.</li>
+            <li><b>No secrets here.</b> SSN, tax ID and bank details are typed by you only on the official site.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="steps" id="how-orders-work">
         <div className="wrap">
-          <p className="kicker">Examples</p>
-          <h2>Real artists. Real press kits.</h2>
-          <p className="sub">Meriwether, Luh Kel and Pat Dia. Tap any card to read the full EPK. <Link href="/products/epk" style={{ fontWeight: 700 }}>See how the EPK agent builds one</Link>.</p>
-          <EpkExamples />
+          <p className="kicker">How orders work</p>
+          <h2>Pick a service. The agent team gets it done.</h2>
+          <p className="sub">You think in outcomes: register, protect, release, collect, promote, book. Each service becomes an order. You give the intake and permissions once, the backend agent team works it, you review and submit where the official site requires you, and every order ends with a deliverable and a receipt. Buy one service with no subscription, or subscribe for capacity across all of them.</p>
+          <div className="step-grid">
+            <article className="step"><div className="n">01</div><h3>Start your business</h3><p>Free EIN guided setup and P.R.O. guide first. Bank, catalogue and splits next.</p></article>
+            <article className="step"><div className="n">02</div><h3>Protect and collect</h3><p>Split sheets, contracts, P.R.O. registration and royalty collection as ordered outcomes.</p></article>
+            <article className="step"><div className="n">03</div><h3>Release, grow, book</h3><p>EPK, catalogue, directory and Academy proof, handled by the agent team, receipted every time.</p></article>
+          </div>
         </div>
       </section>
 
       <section id="products">
         <div className="wrap">
-          <p className="kicker">The workspace</p>
+          <p className="kicker">Pick a service</p>
           <h2>Everything a label does. In your hands.</h2>
-          <p className="sub">Pick a tool. See what it takes off your plate. Your catalogue sits at the center, and every other tool works from it.</p>
+          <p className="sub">Pick an outcome. See what you provide, what the agent team returns, and whether it is free or a paid run. Your catalogue sits at the center, and every service works from it.</p>
           <ProductExplorer products={products} />
         </div>
       </section>
@@ -133,31 +157,37 @@ export default function MarketingHome() {
             </div>
           </div>
 
+          <div className="epk-video">
+            <video controls playsInline preload="none" poster="https://artistepks.com/epks/img/meriwether-epk-hero.jpg">
+              <source src="https://artistepks.com/video/artistepks-demo-mobile.mp4" type="video/mp4" />
+            </video>
+            <p>Watch the EPK agent build a kit</p>
+          </div>
+
+          <div className="examples" id="epk-examples">
+            <p className="kicker">Examples</p>
+            <h2>Real artists. Real press kits.</h2>
+            <p className="sub">Meriwether, Luh Kel and Pat Dia. Tap any card to read the full EPK.</p>
+            <EpkExamples />
+          </div>
         </div>
       </section>
 
       <section id="directory">
         <div className="wrap split">
           <div>
-            <p className="kicker">Directory and talent index</p>
+            <p className="kicker">Directory and marketplace</p>
             <h2>The people around the music.</h2>
-            <p className="sub">The updated Music Talent Index: 41,288 canonical entities deduped from 76,430 source records, with 18,041 artist records and 23,255 industry records. The directory adds category contacts across radio, venues, playlists, blogs, newspapers, podcasts, reviewers and magazines.</p>
+            <p className="sub">Find contacts and services around your music, from the directory and marketplace built for independent artists.</p>
             <p className="sub">Contact access is free when you are signed in. Create your free account, sign in, and reach out.</p>
-            <div className="chips">
-              {DIRECTORY_CATEGORY_CARDS.map((c) => (
-                <Link key={c.label} className="chip" href={c.href} style={{ textDecoration: "none", color: "inherit" }}>
-                  {c.label} · {c.count.toLocaleString("en-US")}
-                </Link>
-              ))}
-            </div>
             <div className="cta-row" style={{ justifyContent: "flex-start" }}>
               <Link className="btn btn-black" href="/intake">Create a free account</Link>
-              <Link className="btn btn-ghost" href="/talent-index">Explore the talent index</Link>
+              <Link className="btn btn-ghost" href="/directory">Browse the directory</Link>
             </div>
           </div>
           <div className="stat">
-            <div className="big">41,288</div>
-            <p>canonical entities in the updated Music Talent Index, deduped from 76,430 source records. 18,041 artists, 23,255 industry, free contact access for signed-in artists.</p>
+            <div className="big">18,043</div>
+            <p>artist contact records in the directory, with free contact access for signed-in artists.</p>
           </div>
         </div>
       </section>
