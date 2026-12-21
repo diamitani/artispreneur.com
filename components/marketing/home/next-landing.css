@@ -103,3 +103,11 @@
 .nl .closing p{color:#DAD2BE;max-width:42ch;margin:18px auto 0}
 @media (max-width:900px){.nl .explorer,.nl .epk-grid,.nl .split{grid-template-columns:1fr}.nl .tabs{flex-direction:row;flex-wrap:wrap}.nl .tab{flex:1 1 42%}.nl .step-grid{grid-template-columns:1fr}.nl .tiers{grid-template-columns:1fr 1fr}.nl section{padding:60px 0}.nl .panel{padding:30px 24px;min-height:0}}
 @media (max-width:560px){.nl .tiers{grid-template-columns:1fr}.nl .hero{padding:100px 0 48px}.nl .hero .logo{width:132px;height:132px}.nl .cta-row .btn{width:100%}.nl .price-card{flex-direction:column;align-items:flex-start}.nl .price{text-align:left}}
+.nl .register{background:#000;color:var(--warm)}
+.nl .register .kicker{color:var(--gold-bright)}
+.nl .register .sub{color:#DAD2BE}
+.nl .register-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.nl .register-points{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.nl .register-points li{background:#141210;border:1px solid #37322A;border-left:6px solid var(--red);border-radius:16px;padding:18px 20px;color:#E9E2D2}
+.nl .register-points b{color:var(--gold-bright)}
+@media(max-width:820px){.nl .register-grid{grid-template-columns:1fr}}

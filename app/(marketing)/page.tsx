@@ -58,10 +58,10 @@ export default function MarketingHome() {
           </h1>
           <p className="lede">Artispreneur handles the <b>business side of music</b>, so you can stay on the music.</p>
           <div className="cta-row">
-            <Link className="btn btn-gold" href="/intake">Create a free account</Link>
-            <a className="btn btn-ghost" href="#epk">Get a paid EPK</a>
+            <Link className="btn btn-gold" href="/register-business">Register your business today</Link>
+            <Link className="btn btn-ghost" href="/intake">Create a free account</Link>
           </div>
-          <p className="micro"><b>Free to start.</b> Catalogue, split sheets, contracts, directory and Academy in one place.</p>
+          <p className="micro"><b>Free EIN guided setup and P.R.O. guide.</b> Catalogue, split sheets, contracts, directory and Academy in one place.</p>
         </div>
       </header>
 
