@@ -53,6 +53,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <Link className="btn btn-ghost" href="/">Back to the homepage</Link>
           </div>
 
+          {product.explainers.map((ex) => (
+            <div key={ex.question} style={{ maxWidth: 720, marginTop: 40 }}>
+              <p className="kicker">Plain language</p>
+              <h2 style={{ fontSize: 40 }}>{ex.question}</h2>
+              <p className="sub">{ex.what}</p>
+              <p className="sub"><b>Who needs it:</b> {ex.who}</p>
+              <p className="sub"><b>What you get:</b> {ex.get}</p>
+              <p className="sub"><b>What it costs:</b> {ex.price}</p>
+            </div>
+          ))}
           {slug === "epk" ? (
             <>
               <div className="epk-video" style={{ maxWidth: 860 }}>

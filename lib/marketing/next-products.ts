@@ -1,25 +1,91 @@
+export interface ProductExplainer { question: string; what: string; who: string; get: string; price: string; }
 export interface NextProduct {
-  slug: string;
-  name: string;
-  short: string;
-  title: string;
-  body: string;
-  points: string[];
-  cta: string;
-  href: string;
+  slug: string; name: string; short: string; title: string; body: string;
+  points: string[]; cta: string; href: string; explainers: ProductExplainer[];
 }
-
+/** Order is deliberate: E.I.N. and P.R.O. registration are the first things an artist does. */
 export const NEXT_PRODUCTS: NextProduct[] = [
-  { slug: "catalogue", name: "Catalogue", short: "Your music, organized", title: "Your catalogue is the asset.", body: "Upload your music and the metadata is handled for you, including BPM, frequency and duration. One clean catalogue powers your splits, your EPK and your releases.", points: ["Upload your music in one place", "Metadata handled: BPM, frequency, duration", "The center of your whole workspace"], cta: "Add your catalogue", href: "/intake" },
-  { slug: "split-sheets", name: "Split sheets", short: "Who owns what", title: "Who owns what, written down.", body: "Split sheets that say exactly who owns what on every song, managed in your workspace instead of lost in messages and memory.", points: ["Ownership written down per song", "Managed as your catalogue grows", "No more guessing when money arrives"], cta: "Set up your splits", href: "/split-sheets" },
-  { slug: "contracts", name: "Contracts", short: "Agents that read and create", title: "Contracts, read and created for you.", body: "Contract agents read the agreements put in front of you and help create new ones, so you sign with your eyes open.", points: ["Agents that read contracts", "Agents that create new agreements", "Plain language before you sign"], cta: "See contracts", href: "/contracts" },
-  { slug: "epk", name: "EPK", short: "Look bookable", title: "A press kit that makes you look bookable.", body: "Your electronic press kit puts your music, story and proof in one link for promoters, venues and press. Paid at artistepks.com.", points: ["One-sheet EPK: $19.99", "Full EPK package: $29", "One link for booking and press"], cta: "Get your EPK", href: "https://artistepks.com" },
-  { slug: "academy", name: "Academy", short: "Courses in plain language", title: "Learn the music business.", body: "Courses in plain language, from branding and copyright to PRO registration, distribution, booking shows and business taxes.", points: ["Courses on the music business", "Plain language, artist first", "Use it on every release"], cta: "Start learning", href: "/academy" },
-  { slug: "directory", name: "Directory", short: "People and services", title: "The people around the music.", body: "The updated Music Talent Index plus the industry directory: 41,288 canonical entities deduped from 76,430 source records, 18,041 artist records and 23,255 industry records, across radio, venues, playlists, blogs, newspapers, podcasts, reviewers and magazines. Contact access is free when you are signed in.", points: ["41,288 entities in the updated talent index", "18,041 artists and 23,255 industry records", "Free contact access when signed in"], cta: "Browse the directory", href: "/directory" },
-  { slug: "ein-pro-setup", name: "EIN and PRO setup", short: "Free flagship setup", title: "Register your business today.", body: "Free EIN guided setup and P.R.O. guide in one wizard. Answer once, then go guided beside the official site or let the browser fill the form and stop for your review. You always tap submit.", points: ["Free EIN guided setup", "Free P.R.O. guide and packet", "Autofill stops for your review"], cta: "Register your business today", href: "/register-business" },
-  { slug: "chatgpt-plugin", name: "ChatGPT plugin", short: "Your agent, in chat", title: "Your agent, where you already work.", body: "The Artispreneur ChatGPT plugin brings your label workspace and agent into chat, so help with the business side is one question away.", points: ["ChatGPT plugin available", "Ask about your business in chat", "Connected to your workspace"], cta: "Try the plugin", href: "/developers" },
+  { slug: "ein-pro-setup", name: "EIN and PRO setup", short: "Start here. Free flagship setup",
+    title: "First things first. Register your business.",
+    body: "Before the catalogue, before the EPK: get your E.I.N. and join a P.R.O. Free guided setup beside the official sites, answer by answer. You always tap submit.",
+    points: ["Free E.I.N. guided setup, about 15 minutes on irs.gov", "Free P.R.O. guide: ASCAP, BMI, SESAC or SOCAN", "Optional autofill stops for your review"],
+    cta: "Get your EIN", href: "/register-business",
+    explainers: [
+      { question: "What is an E.I.N.?",
+        what: "An Employer Identification Number is your music business tax ID from the IRS. It is free, takes about 15 minutes online, and lets you open a business bank account, get paid by labels and distributors, and keep your Social Security number off contracts and tax forms.",
+        who: "Every artist earning or about to earn money from music, even as a sole proprietor with no LLC and no employees.",
+        get: "A guided walkthrough of the official IRS application, what to have ready, what to pick on each screen, and how to save your CP 575 confirmation letter.",
+        price: "Free. The IRS charges nothing and neither do we for the guided setup." },
+      { question: "What is a P.R.O.?",
+        what: "A Performing Rights Organization collects performance royalties when your songs are played on radio, TV, streaming, live stages and in businesses. In the US that is ASCAP, BMI or SESAC. In Canada it is SOCAN. If you are not registered, that money sits unclaimed.",
+        who: "Every songwriter and publisher. Join as a writer first, then add the publisher side when you are ready to collect the publisher share too.",
+        get: "Help picking the right P.R.O., a join checklist for the official site, your IPI number explained, and how to register your songs and set up direct deposit.",
+        price: "Free guide and checklist. ASCAP and BMI charge their own small join fees on their sites." },
+    ] },
+  { slug: "catalogue", name: "Catalogue", short: "Your music, organized", title: "Your catalogue is the asset.",
+    body: "Upload your music and the metadata is handled for you, including BPM, frequency and duration. One clean catalogue powers your splits, your EPK and your releases.",
+    points: ["Upload your music in one place", "Metadata handled: BPM, frequency, duration", "The center of your whole workspace"],
+    cta: "Add your catalogue", href: "/intake",
+    explainers: [{ question: "What is the catalogue?",
+      what: "One organized record of every song you own or wrote: audio, metadata, splits, links and release facts. Every other tool works from it, so you enter facts once.",
+      who: "Any artist with released or unreleased music who is tired of hunting through drives, messages and spreadsheets.",
+      get: "Uploads with metadata extracted, a completeness score, and a clean export your splits, EPK and royalty registrations can reuse.",
+      price: "Free to start with your account. The full catalogue agent team is included with All-Access at $20 per month." }] },
+  { slug: "split-sheets", name: "Split sheets", short: "Who owns what", title: "Who owns what, written down.",
+    body: "Split sheets that say exactly who owns what on every song, managed in your workspace instead of lost in messages and memory.",
+    points: ["Ownership written down per song", "Managed as your catalogue grows", "No more guessing when money arrives"],
+    cta: "Set up your splits", href: "/split-sheets",
+    explainers: [{ question: "What is a split sheet?",
+      what: "A short agreement that says who wrote a song and what percentage each person owns. It is the document your P.R.O., distributor and label use to pay the right people.",
+      who: "Anyone who writes with producers, co-writers or featured artists. Best signed the day the song is made.",
+      get: "A split sheet per song with shares checked to 100 percent, stored in your workspace and ready to send for signature.",
+      price: "Free to start. Included in full with All-Access at $20 per month." }] },
+  { slug: "contracts", name: "Contracts", short: "Agents that read and create", title: "Contracts, read and created for you.",
+    body: "Contract agents read the agreements put in front of you and help create new ones, so you sign with your eyes open.",
+    points: ["Agents that read contracts", "Agents that create new agreements", "Plain language before you sign"],
+    cta: "See contracts", href: "/contracts",
+    explainers: [{ question: "What do the contract agents do?",
+      what: "They read agreements put in front of you and explain them in plain language, and they draft new agreements like split sheets, producer deals and licensing briefs from your facts.",
+      who: "Any artist about to sign something, or who needs a clean agreement before a release, feature or placement.",
+      get: "A plain language read of the terms that matter, flags on the risky clauses, and drafts you approve before anything is sent or signed.",
+      price: "Included with All-Access at $20 per month. Single contracts are $9.99, unlimited is $4.99 per month." }] },
+  { slug: "epk", name: "EPK", short: "Look bookable", title: "A press kit that makes you look bookable.",
+    body: "Your electronic press kit puts your music, story and proof in one link for promoters, venues and press. Paid at artistepks.com.",
+    points: ["One-sheet EPK: $19.99", "Full EPK package: $29", "One link for booking and press"],
+    cta: "Get your EPK", href: "https://artistepks.com",
+    explainers: [{ question: "What is an EPK?",
+      what: "An electronic press kit is the one link bookers, venues, press and brands open to decide on you: music, bio, photos, highlights, proof and contact, designed to be read in a minute.",
+      who: "Any artist pitching shows, press, playlists, sync or brand deals.",
+      get: "A designed EPK page plus a one-sheet, built from your real numbers and credits. Nothing invented, ever.",
+      price: "$19.99 one-sheet or $29 full package, one time, at artistepks.com. Your Artispreneur account stays free." }] },
+  { slug: "academy", name: "Academy", short: "Courses in plain language", title: "Learn the music business.",
+    body: "Courses in plain language, from branding and copyright to PRO registration, distribution, booking shows and business taxes.",
+    points: ["Courses on the music business", "Plain language, artist first", "Use it on every release"],
+    cta: "Start learning", href: "/academy",
+    explainers: [{ question: "What is the Academy?",
+      what: "Short courses on the business side of music in plain language: copyright, P.R.O. registration, distribution, booking, branding, taxes and collecting royalties.",
+      who: "Artists who want to understand the move before they make it, at any stage.",
+      get: "Course access inside your workspace, tied to the same tools you use to do the work.",
+      price: "Free to start with your account." }] },
+  { slug: "directory", name: "Directory", short: "People and services", title: "The people around the music.",
+    body: "The updated Music Talent Index plus the industry directory: 41,288 canonical entities deduped from 76,430 source records, 18,041 artist records and 23,255 industry records, across radio, venues, playlists, blogs, newspapers, podcasts, reviewers and magazines. Contact access is free when you are signed in.",
+    points: ["41,288 entities in the updated talent index", "18,041 artists and 23,255 industry records", "Free contact access when signed in"],
+    cta: "Browse the directory", href: "/directory",
+    explainers: [{ question: "What is the directory?",
+      what: "A searchable index of the people around the music: artists, radio, venues, playlists, blogs, newspapers, podcasts, reviewers and magazines, with grid and table views, filters and claimable listings.",
+      who: "Artists pitching, booking, collaborating or building a team, and anyone who wants their own listing claimed and correct.",
+      get: "Search, filters and pagination across the full index, plus free contact access when you are signed in.",
+      price: "Free contact access when signed in. Create a free account to use it." }] },
+  { slug: "chatgpt-plugin", name: "ChatGPT plugin", short: "Your agent, in chat", title: "Your agent, where you already work.",
+    body: "The Artispreneur ChatGPT plugin brings your label workspace and agent into chat, so help with the business side is one question away.",
+    points: ["ChatGPT plugin available", "Ask about your business in chat", "Connected to your workspace"],
+    cta: "Try the plugin", href: "/developers",
+    explainers: [{ question: "What is the ChatGPT plugin?",
+      what: "Your Artispreneur agent inside ChatGPT, connected to your workspace, so catalogue, splits, directory and business questions are one message away.",
+      who: "Artists who already live in chat and want the business side handled without opening another tab.",
+      get: "Agent answers and drafts grounded in your workspace. The agent drafts, you approve every write, send or filing.",
+      price: "Free to connect with your account. All skills are included with All-Access at $20 per month." }] },
 ];
-
 export function getNextProduct(slug: string): NextProduct | undefined {
   return NEXT_PRODUCTS.find((p) => p.slug === slug);
 }

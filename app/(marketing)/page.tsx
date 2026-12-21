@@ -8,6 +8,7 @@ import EpkExamples from "@/components/marketing/EpkExamples";
 import ProductExplorer, { type ExplorerProduct } from "@/components/marketing/home/ProductExplorer";
 import { NEXT_PRODUCTS } from "@/lib/marketing/next-products";
 import { DIRECTORY_CATEGORY_CARDS } from "@/lib/directory-stats";
+import { getShopItems } from "@/lib/shop/catalog";
 import "@/components/marketing/home/next-landing.css";
 
 const barlow = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--nl-sans" });
@@ -27,6 +28,8 @@ export default function MarketingHome() {
   const pro = formatPrice(PRO_PRICE_CENTS);
   const label = formatPrice(LABEL_PRICE_CENTS);
 
+  const shopItems = getShopItems();
+  const shopPreview = shopItems.slice(0, 6);
   const products: ExplorerProduct[] = NEXT_PRODUCTS.map((p) => ({
     ...p,
     short: p.slug === "academy" ? `${academyCount} courses` : p.short,
@@ -86,8 +89,30 @@ export default function MarketingHome() {
         <div className="wrap">
           <p className="kicker">The workspace</p>
           <h2>Everything a label does. In your hands.</h2>
-          <p className="sub">Pick a tool. See what it takes off your plate. Your catalogue sits at the center, and every other tool works from it.</p>
+          <p className="sub">Start with your E.I.N. and P.R.O. registration, the first things every artist needs. Then pick a tool and see what it takes off your plate.</p>
           <ProductExplorer products={products} />
+        </div>
+      </section>
+
+      <section className="shop" id="shop">
+        <div className="wrap">
+          <p className="kicker">The Artist Shop</p>
+          <h2>Every skill. Every workflow run.</h2>
+          <p className="sub">{shopItems.filter((i) => i.kind === "skill").length} skills and {shopItems.filter((i) => i.kind === "workflow").length} workflow runs from your agent team. Free E.I.N. setup and P.R.O. guide first, all skills with All-Access at $20 per month, workflow runs paid per service. The agent drafts, you approve.</p>
+          <div className="shop-grid">
+            {shopPreview.map((i) => (
+              <article className="shop-card" key={`${i.kind}-${i.slug}`}>
+                <div className="meta"><span>{i.kind === "skill" ? "Skill" : "Workflow run"}</span><span className="price-label">{i.priceLabel}</span></div>
+                <h3>{i.name}</h3>
+                <p>{i.blurb}</p>
+                <Link href={i.href}>{i.cta} →</Link>
+              </article>
+            ))}
+          </div>
+          <div className="cta-row" style={{ justifyContent: "flex-start" }}>
+            <Link className="btn btn-gold" href="/shop">Browse the full shop</Link>
+            <Link className="btn btn-light" href="/register-business">Start free: E.I.N. and P.R.O.</Link>
+          </div>
         </div>
       </section>
 
