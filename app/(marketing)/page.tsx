@@ -56,9 +56,9 @@ export default function MarketingHome() {
             <span className="line gold">workspace</span>
             <span className="line">and <span className="red">agent.</span></span>
           </h1>
-          <p className="lede">Artispreneur handles the <b>business side of music</b>, so you can stay on the music.</p>
+          <p className="lede">Artispreneur handles the <b>business side of music</b>, so you can focus on your craft.</p>
           <div className="cta-row">
-            <Link className="btn btn-gold" href="/register-business">Register your business today</Link>
+            <Link className="btn btn-gold" href="/register-business">Get an E.I.N.</Link>
             <Link className="btn btn-ghost" href="/intake">Create a free account</Link>
           </div>
           <p className="micro"><b>Free EIN guided setup and P.R.O. guide.</b> Catalogue, split sheets, contracts, directory and Academy in one place.</p>
