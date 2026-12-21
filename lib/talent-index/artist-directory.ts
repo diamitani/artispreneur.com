@@ -40,6 +40,24 @@ const LINK_LABELS: Record<string, string> = {
 };
 
 const IMAGE_URL = /^https?:\/\/[^\s]+\.(?:jpg|jpeg|png|webp|gif)(?:\?[^\s]*)?$/i;
+/** Enriched profile pictures from public og:image (Instagram/SoundCloud CDNs). */
+const CDN_IMAGE_URL = /^https:\/\/(?:[a-z0-9-]+\.)*(?:cdninstagram\.com|fbcdn\.net|sndcdn\.com)\/[^\s]+$/i;
+export function isDisplayableImageUrl(url: string | null | undefined): boolean {
+  return Boolean(url && (IMAGE_URL.test(url) || CDN_IMAGE_URL.test(url)));
+}
+
+/**
+ * Card subtitle slot. Never "location not listed" style copy: followers
+ * first, then location, genres, public-link platforms, claimed status.
+ */
+export function artistCardSubtitle(profile: PublicArtistProfile): string {
+  if (profile.followers) return `${profile.followers.toLocaleString("en-US")} followers`;
+  if (profile.location) return profile.location;
+  if (profile.genres.length > 0) return profile.genres.join(" · ");
+  if (profile.links.length > 0) return `On ${profile.links.map((l) => l.label).join(" · ")}`;
+  if (profile.roles.length > 0) return profile.roles.join(" · ");
+  return profile.claimed ? "Claimed artist page" : "Artist listing";
+}
 
 /** Only a direct image URL counts. Profile links are not images. */
 export function extractImageUrl(candidates: (string | null | undefined)[]): string | null {
@@ -67,7 +85,7 @@ export function toPublicArtistProfile(entity: PublicTalentEntity): PublicArtistP
     publicId: entity.publicId,
     name: entity.canonicalName,
     initials: artistInitials(entity.canonicalName),
-    imageUrl: entity.imageUrl && IMAGE_URL.test(entity.imageUrl) ? entity.imageUrl : extractImageUrl(links.map((l) => l.url)),
+    imageUrl: isDisplayableImageUrl(entity.imageUrl) ? entity.imageUrl! : extractImageUrl(links.map((l) => l.url)),
     location: [entity.city, entity.region, entity.countryCode].filter(Boolean).join(", ") || null,
     roles: entity.roles,
     genres: entity.genres,

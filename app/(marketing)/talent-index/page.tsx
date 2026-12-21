@@ -154,7 +154,7 @@ export default async function TalentIndexPage({ searchParams }: PageProps) {
                   {entity.canonicalName}
                 </h2>
                 <p className="mt-1 text-sm text-ink-soft">
-                  {[entity.city, entity.region, entity.countryCode].filter(Boolean).join(", ") || "Location not listed"}
+                  {[entity.city, entity.region, entity.countryCode].filter(Boolean).join(", ") || entity.genres.join(" · ") || entity.roles.map((r) => r.replace(/_/g, " ")).join(" · ") || entity.verificationStatus.replace(/_/g, " ")}
                 </p>
                 {entity.roles.length > 0 && (
                   <p className="mt-3 text-sm text-ink">
