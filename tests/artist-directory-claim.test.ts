@@ -199,3 +199,25 @@ test("completeness pagination at 18,041 scale has no dupes or skips", () => {
   const scores = ordered.map(artistCompletenessScore);
   for (let i = 1; i < scores.length; i++) assert.ok(scores[i] <= scores[i - 1]);
 });
+
+test("card subtitle never says location not listed; followers first", async () => {
+  const { artistCardSubtitle, isDisplayableImageUrl } = await import(
+    "../lib/talent-index/artist-directory"
+  );
+  const base = toPublicArtistProfile(fixtureArtist(1));
+  assert.equal(artistCardSubtitle({ ...base, followers: 12345, location: null }), "12,345 followers");
+  assert.equal(artistCardSubtitle({ ...base, followers: null, location: "Chicago, US" }), "Chicago, US");
+  assert.equal(
+    artistCardSubtitle({ ...base, followers: null, location: null, genres: ["indie"] }),
+    "indie",
+  );
+  const bare = artistCardSubtitle({
+    ...base, followers: null, location: null, genres: [], links: [], roles: [], claimed: false,
+  });
+  assert.equal(bare, "Artist listing");
+  for (const s of [bare]) assert.doesNotMatch(s, /not listed|not found/i);
+  assert.equal(isDisplayableImageUrl("https://scontent.cdninstagram.com/v/t51/pic"), true);
+  assert.equal(isDisplayableImageUrl("https://i1.sndcdn.com/avatars-x-t500x500.jpg"), true);
+  assert.equal(isDisplayableImageUrl("https://www.instagram.com/someone/"), false);
+  assert.equal(isDisplayableImageUrl(null), false);
+});

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { PublicArtistProfile } from "@/lib/talent-index/artist-directory";
+import { artistCardSubtitle, type PublicArtistProfile } from "@/lib/talent-index/artist-directory";
 
 /** Directory card: verified image when present, initials placeholder otherwise. */
 export default function ArtistProfileCard({ profile }: { profile: PublicArtistProfile }) {
@@ -20,14 +20,12 @@ export default function ArtistProfileCard({ profile }: { profile: PublicArtistPr
             {profile.claimed ? "Claimed artist" : "Artist listing"}
           </p>
           <h3 className="mt-1 font-display text-2xl font-bold text-ink">{profile.name}</h3>
-          <p className="mt-1 text-sm text-ink-soft">{profile.location ?? "Location not listed"}</p>
+          <p className="mt-1 text-sm font-semibold text-ink">{artistCardSubtitle(profile)}</p>
           {profile.genres.length > 0 ? (
             <p className="mt-2 text-sm text-ink-soft">{profile.genres.join(" · ")}</p>
           ) : null}
-          {profile.followers ? (
-            <p className="mt-2 text-sm font-semibold text-ink">
-              {profile.followers.toLocaleString("en-US")} followers
-            </p>
+          {profile.followers && profile.location ? (
+            <p className="mt-1 text-sm text-ink-soft">{profile.location}</p>
           ) : null}
           {profile.links.length > 0 ? (
             <p className="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink-faint">

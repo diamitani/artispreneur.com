@@ -58,9 +58,11 @@ export default async function TalentProfilePage({ params }: PageProps) {
           ))}
         </p>
       ) : null}
-      <p className="mt-3 text-lg text-ink-soft">
-        {[profile.city, profile.region, profile.countryCode].filter(Boolean).join(", ") || "Location not listed"}
-      </p>
+      {[profile.city, profile.region, profile.countryCode].filter(Boolean).length > 0 ? (
+        <p className="mt-3 text-lg text-ink-soft">
+          {[profile.city, profile.region, profile.countryCode].filter(Boolean).join(", ")}
+        </p>
+      ) : null}
       {profile.summary && (
         <p className="mt-6 max-w-3xl leading-relaxed text-ink">{profile.summary}</p>
       )}

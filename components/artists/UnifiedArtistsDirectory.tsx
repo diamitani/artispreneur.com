@@ -198,10 +198,10 @@ export default function UnifiedArtistsDirectory({
                       {profile.name}
                     </Link>
                   </td>
-                  <td className="px-4 py-3 text-ink-soft">{profile.location ?? "Not listed"}</td>
-                  <td className="px-4 py-3 text-ink-soft">{profile.genres.join(", ") || "Not listed"}</td>
-                  <td className="px-4 py-3 text-ink-soft">{profile.followers ? profile.followers.toLocaleString("en-US") : "Not listed"}</td>
-                  <td className="px-4 py-3 text-ink-soft">{profile.links.map((l) => l.label).join(", ") || "None listed"}</td>
+                  <td className="px-4 py-3 text-ink-soft">{profile.location ?? (profile.followers ? `${profile.followers.toLocaleString("en-US")} followers` : profile.links.map((l) => l.label).join(", ") || (profile.claimed ? "Claimed" : "Artist listing"))}</td>
+                  <td className="px-4 py-3 text-ink-soft">{profile.genres.join(", ") || "—"}</td>
+                  <td className="px-4 py-3 text-ink-soft">{profile.followers ? profile.followers.toLocaleString("en-US") : "—"}</td>
+                  <td className="px-4 py-3 text-ink-soft">{profile.links.map((l) => l.label).join(", ") || "—"}</td>
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${profile.claimed ? "bg-[#EAB300] text-black" : "border border-line text-ink-soft"}`}>
                       {profile.claimed ? "Claimed" : "Unclaimed"}
