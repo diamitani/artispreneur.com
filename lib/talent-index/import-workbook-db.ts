@@ -130,7 +130,7 @@ async function postgrestUpsert(
   const returned: Record<string, unknown>[] = [];
   for (const chunk of chunks(rows)) {
     if (chunk.length === 0) continue;
-    const query = new URLSearchParams({ on_conflict: onConflict });
+    const query = new URLSearchParams(onConflict ? { on_conflict: onConflict } : {});
     if (select) query.set("select", select);
     const response = await fetchImpl(
       `${target.url}/rest/v1/${table}?${query.toString()}`,
@@ -193,7 +193,7 @@ async function postgrestCount(
 
 /**
  * Apply a workbook plan to a verified preview Supabase project.
- * Migrations 063 and 064 must already be applied to that preview project;
+ * Migrations 063, 064 and 065 must already be applied to that preview project;
  * this writer never runs DDL. Every table write is an upsert on a
  * deterministic conflict target, so rerunning the same workbook is a no-op
  * apart from refreshing import-owned entity fields.
@@ -430,6 +430,23 @@ export async function applyPlanToPreviewSupabase(
     "ignore-duplicates",
   );
   track("talent_field_claims", plan.fieldClaims.length);
+
+  await postgrestUpsert(
+    target,
+    fetchImpl,
+    "talent_metrics",
+    plan.metrics.map((metric) => ({
+      entity_id: entityId(metric.entity_public_id),
+      platform: metric.platform,
+      metric: metric.metric,
+      value: metric.value,
+      observed_at: new Date().toISOString(),
+      source_id: sourceId(metric.source_name),
+    })),
+    "",
+    "ignore-duplicates",
+  );
+  track("talent_metrics", plan.metrics.length);
 
   await postgrestUpsert(
     target,
