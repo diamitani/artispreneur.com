@@ -23,6 +23,8 @@ export interface PublicArtistProfile {
   followers: number | null;
   links: PublicArtistLink[];
   claimed: boolean;
+  /** Boolean only. Private contact values never enter this shape. */
+  contactRouteExists?: boolean;
   claimHref: string;
   profileHref: string;
 }
@@ -72,6 +74,7 @@ export function toPublicArtistProfile(entity: PublicTalentEntity): PublicArtistP
     followers: entity.followers ?? null,
     links,
     claimed: entity.verificationStatus === "claimed" || entity.verificationStatus === "identity_verified",
+    contactRouteExists: Boolean(entity.contactRouteExists),
     claimHref: `/talent-index/${entity.publicId}#claim`,
     profileHref: `/talent-index/${entity.publicId}`,
   };
@@ -111,7 +114,7 @@ export function paginateArtists(
 // ---------------------------------------------------------------------------
 
 export type ArtistDirectoryView = "grid" | "table";
-export type ArtistDirectorySort = "name" | "followers";
+export type ArtistDirectorySort = "complete" | "name" | "followers";
 
 export interface ArtistDirectoryFilters {
   q?: string;
@@ -154,7 +157,7 @@ export function parseArtistDirectoryParams(
     platform: clean(params.platform)?.toLowerCase(),
     followers: clean(params.followers),
     claimed: clean(params.claimed),
-    sort: params.sort === "followers" ? "followers" : "name",
+    sort: params.sort === "followers" ? "followers" : params.sort === "name" ? "name" : "complete",
     view: params.view === "table" ? "table" : "grid",
     page: Math.max(1, Number(params.page ?? params.index_page ?? 1) || 1),
   };
@@ -173,7 +176,7 @@ export function artistDirectoryHref(
   if (merged.platform) sp.set("platform", merged.platform);
   if (merged.followers) sp.set("followers", merged.followers);
   if (merged.claimed) sp.set("claimed", merged.claimed);
-  if (merged.sort !== "name") sp.set("sort", merged.sort);
+  if (merged.sort !== "complete") sp.set("sort", merged.sort);
   if (merged.view !== "grid") sp.set("view", merged.view);
   if (merged.page > 1) sp.set("page", String(merged.page));
   const qs = sp.toString();
@@ -184,9 +187,57 @@ function norm(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
+
+/**
+ * Completeness score (Patrick Dec 21): richest listings first.
+ * Instagram, a contact route (boolean only, never the private value),
+ * and a follower count weigh most. SoundCloud alone scores near zero,
+ * so SoundCloud-only listings sink to the last pages.
+ */
+export function artistCompletenessScore(p: PublicArtistProfile): number {
+  const schemes = new Set(p.links.map((l) => l.scheme.toLowerCase()));
+  let score = 0;
+  if (schemes.has("instagram")) score += 30;
+  if (p.contactRouteExists) score += 30;
+  if (p.followers != null && p.followers > 0) {
+    score += 20 + Math.min(10, Math.floor(Math.log10(p.followers + 1) * 2));
+  }
+  if (schemes.has("website")) score += 8;
+  if (schemes.has("spotify")) score += 8;
+  if (schemes.has("youtube")) score += 6;
+  if (schemes.has("facebook")) score += 6;
+  if (schemes.has("soundcloud")) score += 2;
+  schemes.forEach((scheme) => {
+    if (!["instagram","website","spotify","youtube","facebook","soundcloud"].includes(scheme)) score += 3;
+  });
+  if (p.imageUrl) score += 8;
+  if (p.genres.length) score += 4;
+  if (p.location) score += 4;
+  if (p.roles.length > 1) score += 2;
+  if (p.claimed) score += 5;
+  return score;
+}
+
+/** Deterministic seeded hash so shuffle is stable across pagination. */
+export function artistShuffleKey(publicId: string, seed: string): number {
+  let hash = 0x811c9dc5;
+  const input = `${seed}:${publicId}`;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}
+
+/** Daily seed (UTC): order rotates once a day, stable within the day. */
+export function artistDirectoryDailySeed(now = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
+
 export function filterArtistProfiles(
   profiles: PublicArtistProfile[],
   filters: ArtistDirectoryFilters,
+  seed: string = artistDirectoryDailySeed(),
 ): PublicArtistProfile[] {
   const q = filters.q ? norm(filters.q) : "";
   const minFollowers = filters.followers ? FOLLOWER_BUCKETS[filters.followers] : undefined;
@@ -201,11 +252,21 @@ export function filterArtistProfiles(
     if (filters.claimed === "unclaimed" && p.claimed) return false;
     return true;
   });
-  filtered.sort((a, b) =>
-    filters.sort === "followers"
-      ? (b.followers ?? 0) - (a.followers ?? 0) || a.name.localeCompare(b.name)
-      : a.name.localeCompare(b.name),
-  );
+  if (filters.sort === "followers") {
+    filtered.sort((a, b) => (b.followers ?? 0) - (a.followers ?? 0) || a.name.localeCompare(b.name));
+  } else if (filters.sort === "name") {
+    filtered.sort((a, b) => a.name.localeCompare(b.name));
+  } else {
+    // Default: most complete first, randomized within equal score via
+    // seeded hash of publicId, so pages never duplicate or skip.
+    const scored = filtered.map((p) => ({
+      p,
+      score: artistCompletenessScore(p),
+      key: artistShuffleKey(p.publicId, seed),
+    }));
+    scored.sort((a, b) => b.score - a.score || a.key - b.key || a.p.publicId.localeCompare(b.p.publicId));
+    return scored.map((x) => x.p);
+  }
   return filtered;
 }
 

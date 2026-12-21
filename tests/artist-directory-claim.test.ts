@@ -148,3 +148,54 @@ test("view toggle and filters live in shareable URL params", () => {
   assert.equal(legacy.q, "pat");
   assert.equal(legacy.page, 2);
 });
+
+import { artistCompletenessScore, artistShuffleKey } from "../lib/talent-index/artist-directory";
+
+test("default sort: most complete first, SoundCloud-only last, seeded shuffle stable", () => {
+  const rich = profile(1, {
+    followers: 50000,
+    contactRouteExists: true,
+    genres: ["indie"],
+    location: "Chicago, IL, US",
+    links: [
+      { scheme: "instagram", label: "Instagram", url: "https://instagram.com/x" },
+      { scheme: "website", label: "Website", url: "https://example.com" },
+      { scheme: "spotify", label: "Spotify", url: "https://open.spotify.com/x" },
+    ],
+  });
+  const soundcloudOnly = profile(2, {
+    followers: null,
+    genres: [],
+    location: null,
+    claimed: false,
+    links: [{ scheme: "soundcloud", label: "SoundCloud", url: "https://soundcloud.com/x" }],
+  });
+  assert.ok(artistCompletenessScore(rich) > artistCompletenessScore(soundcloudOnly) + 50);
+  assert.equal(parseArtistDirectoryParams({}).sort, "complete");
+  const ordered = filterArtistProfiles([soundcloudOnly, rich], parseArtistDirectoryParams({}), "2026-12-21");
+  assert.equal(ordered[0].publicId, rich.publicId);
+  assert.equal(ordered[ordered.length - 1].publicId, soundcloudOnly.publicId);
+  // Deterministic: same seed, same order; shuffle key stable.
+  assert.equal(artistShuffleKey("artist-1", "2026-12-21"), artistShuffleKey("artist-1", "2026-12-21"));
+  const again = filterArtistProfiles([soundcloudOnly, rich], parseArtistDirectoryParams({}), "2026-12-21");
+  assert.deepEqual(again.map((p) => p.publicId), ordered.map((p) => p.publicId));
+  // Explicit sorts still work.
+  const byName = filterArtistProfiles([rich, soundcloudOnly], parseArtistDirectoryParams({ sort: "name" }), "2026-12-21");
+  assert.equal(byName[0].name, "Artist 00001");
+});
+
+test("completeness pagination at 18,041 scale has no dupes or skips", () => {
+  const all = Array.from({ length: 18041 }, (_, i) => profile(i + 1));
+  const ordered = filterArtistProfiles(all, parseArtistDirectoryParams({}), "2026-12-21");
+  const seen = new Set<string>();
+  for (let page = 1; page <= 376; page++) {
+    for (const p of paginateProfiles(ordered, page, 48).profiles) {
+      assert.ok(!seen.has(p.publicId), `duplicate ${p.publicId}`);
+      seen.add(p.publicId);
+    }
+  }
+  assert.equal(seen.size, 18041);
+  // Scores never increase as pages advance.
+  const scores = ordered.map(artistCompletenessScore);
+  for (let i = 1; i < scores.length; i++) assert.ok(scores[i] <= scores[i - 1]);
+});
