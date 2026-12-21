@@ -567,3 +567,19 @@ export async function searchArtistDirectory(query: {
   });
   return { ...result, page, pageSize };
 }
+
+/** Every public Talent Index artist entity, for the unified /artists directory. */
+export async function listArtistEntities(): Promise<PublicTalentEntity[]> {
+  const entities = await fetchPublicEntities({});
+  return entities
+    .filter(
+      (e) =>
+        e.status !== "hidden" &&
+        e.status !== "merged" &&
+        e.roles.some((r) => r.toLowerCase() === "artist"),
+    )
+    .map((e) => {
+      const { artistListingId: _a, directoryListingId: _d, venueId: _v, ...pub } = e;
+      return pub;
+    });
+}
