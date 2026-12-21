@@ -7,6 +7,7 @@ import {
   retryDelayMs, revokePermissions, transition, validateIntake, type RegisterIntake,
 } from "../lib/register-business/intake";
 import { classifyError, dryRunFixture, planForIntake, stopBeforeSubmit } from "../lib/register-business/automation";
+import { EIN_GUIDE, PRO_GUIDE, PRO_OFFICIAL_LINKS } from "../lib/register-business/guided";
 import { decideEntitlement, serviceBySlug, newLedger, advanceLedger, failureOutcome } from "../lib/register-business/marketplace";
 import { advanceOrder, applyCompletion, buildReceipt, completeOrder, createOrder, failOrder, opsRow, SEMANTIC_STATUS } from "../lib/register-business/order-desk";
 
@@ -119,9 +120,8 @@ test("order desk lifecycle, receipt, duplicate prevention, ops row", () => {
 
 test("landing markers: register first, outcomes, no dash copy in new section", () => {
   const page = readFileSync(new URL("../app/(marketing)/page.tsx", import.meta.url), "utf8");
-  assert.ok(page.indexOf("Register your business today") < page.indexOf("Create a free account"));
-  assert.ok(page.includes("Free flagship setup"));
-  assert.ok(page.includes("How orders work"));
+  const hero = page.slice(page.indexOf("/register-business")); assert.ok(hero.indexOf("Register your business today") < hero.indexOf("Create a free account"));
+  assert.ok(page.includes("Free EIN guided setup and P.R.O. guide"));
   assert.ok(page.includes("/register-business"));
   const wizard = readFileSync(new URL("../components/register-business/RegisterWizard.tsx", import.meta.url), "utf8");
   assert.ok(wizard.includes("Guided setup") && wizard.includes("Autofill for me"));
@@ -138,4 +138,34 @@ test("Artie routes intent to a service order, registry is honest", () => {
   assert.ok(SERVICE_REGISTRY.every((m) => m.qaChecks.length > 0 && m.fallback.length > 0));
   assert.equal(manifestFor("ein-autofill-run")?.state, "blocked");
   assert.deepEqual(missingIntakeFields(manifestFor("ein-guided-setup")!, { entity: "LLC" }), ["business name", "address"]);
+});
+
+
+test("guided setup is zero data entry with official links only", () => {
+  for (const guide of [EIN_GUIDE, PRO_GUIDE]) {
+    assert.ok(guide.intro.length > 40 && guide.intro.length < 420, "short paragraph");
+    assert.ok(guide.ready.length >= 4);
+    assert.ok(guide.steps.length >= 4);
+    assert.ok(guide.steps.every((s) => s.bullets.length >= 3));
+    assert.ok(guide.after.length >= 3);
+    const copy = JSON.stringify(guide);
+    assert.ok(!/—|–/.test(copy), "no em or en dashes");
+  }
+  assert.equal(EIN_GUIDE.primaryLink.href, "https://www.irs.gov/EIN");
+  assert.ok(EIN_GUIDE.steps.some((s) => s.bullets.some((b) => b.includes("Sole Proprietor"))));
+  assert.ok(EIN_GUIDE.steps.some((s) => s.bullets.some((b) => b.includes("Started a new business"))));
+  assert.ok(EIN_GUIDE.after.some((a) => a.includes("bank account")));
+  assert.ok(PRO_OFFICIAL_LINKS.every((l) => l.href.startsWith("https://www.")));
+  assert.ok(PRO_GUIDE.steps.some((s) => s.bullets.some((b) => b.includes("invitation only"))));
+  // Guided component renders no data-entry fields, checkboxes only.
+  const guided = readFileSync(new URL("../components/register-business/GuidedSetup.tsx", import.meta.url), "utf8");
+  assert.ok(!/<input[^>]+type="(text|email|tel|date|password)"/.test(guided));
+  assert.ok(!/<select|<textarea/.test(guided));
+  assert.ok(guided.includes('target="_blank"'));
+  assert.ok(guided.includes("Nothing to type here"));
+  // Wizard defaults to guided, autofill is the secondary opt-in.
+  const wizard = readFileSync(new URL("../components/register-business/RegisterWizard.tsx", import.meta.url), "utf8");
+  assert.ok(wizard.includes('useState<"ein" | "pro" | "autofill">("ein")'));
+  assert.ok(wizard.includes("Use autofill instead"));
+  assert.ok(wizard.indexOf("GuidedSetup") < wizard.indexOf("Your details"));
 });

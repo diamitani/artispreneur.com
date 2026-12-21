@@ -35,3 +35,14 @@
 .rw .status span.on{background:#000;color:var(--warm);border-color:#000}
 .rw pre{white-space:pre-wrap;background:var(--warm);border-radius:16px;padding:18px;font-size:14px;max-height:420px;overflow:auto}
 @media print{.rw .row,.rw .progress{display:none}}
+.rw .guide-tabs{display:flex;gap:10px;margin:24px 0 4px;flex-wrap:wrap}
+.rw .guide-tabs button{flex:1;min-width:150px;min-height:56px;border-radius:999px;border:2px solid #000;background:#fff;font:inherit;font-weight:700;cursor:pointer;padding:12px 18px}
+.rw .guide-tabs button.on{background:#000;color:var(--warm)}
+.rw .guide h3{font-size:21px;margin:22px 0 8px}
+.rw .guide-list{margin:8px 0;padding-left:22px;display:grid;gap:8px}
+.rw .zero-entry{background:var(--warm);border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:12px;padding:12px 14px}
+.rw .guide-cta{width:100%;text-align:center}
+@media(min-width:641px){.rw .guide-cta{width:auto}}
+.rw .guide-check{display:flex;gap:10px;align-items:center;font-weight:700;margin-top:12px;min-height:44px}
+.rw .guide-check input{width:24px;height:24px;min-height:24px;accent-color:#000;flex:0 0 24px}
+.rw .autofill-teaser{border-style:dashed}
