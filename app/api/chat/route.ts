@@ -13,6 +13,7 @@ import { createResearchTools } from "./research-tools";
 import { finalAnswerStep, stopWhenAnswered, completedSingleDocumentSkill, pendingSingleDocumentSkill, firstContactSingleDocumentSkill } from "@/lib/agent/final-step";
 import { buildUserMcpTools, userMcpToolsEnabled } from "@/lib/mcp-client/tools";
 import { createRoyaltiesPlanTool, ROYALTIES_PLAN_TOOL_NAME } from "./royalties-tool";
+import { createEinWorkflowTool, EIN_WORKFLOW_TOOL_NAME } from "./ein-workflow-tool";
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { propagateAttributes } from "@langfuse/tracing";
@@ -188,6 +189,7 @@ function costFreeTools(ctx: {
           [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: ctx.skillGate.sb, userId: ctx.userId, ...ctx.turn }),
           // PRO setup is a free agent: planning a portal run is a pure database write.
           [ROYALTIES_PLAN_TOOL_NAME]: createRoyaltiesPlanTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
+          [EIN_WORKFLOW_TOOL_NAME]: createEinWorkflowTool(),
         }
       : {}),
   };
@@ -889,6 +891,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
             [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: skillGate.sb, userId: user.id, ...turn }),
             // PRO / MLC / SoundExchange portal plans: no secrets, artist confirms in the app.
             [ROYALTIES_PLAN_TOOL_NAME]: createRoyaltiesPlanTool({ sb: skillGate.sb, userId: user.id }),
+            [EIN_WORKFLOW_TOOL_NAME]: createEinWorkflowTool(),
           }
         : {}),
       // Connected apps (Gmail, Drive, Calendar, socials...). Reads run now;

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-24 - EIN walkthrough workflow
+
+**What changed**
+- New `ein_workflow` chat tool, ported from the `irs-ein-registration` skill: eligibility stops, one question at a time, IRS hours and the planned outage, then an answer sheet and review gate. The SSN/ITIN is never asked for in chat.
+
+**Known issues**
+- Browser auto-fill of the IRS form is still off until a recorded live run verifies it. The artist submits on IRS.gov.
+
 ## 2026-12-23 - One main agent with specialists and skills
 
 **What changed**
