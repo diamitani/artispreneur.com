@@ -388,6 +388,7 @@ export default function AgentHomeClient({ seed, conversationId }: Props) {
             {modelOptions.map((model) => <option key={model.id} value={model.id} disabled={!model.available}>{model.label}{model.available ? "" : " - not enabled"}</option>)}
           </select>
         </label>
+        <Link href="/app/booking-follow-up" className="shrink-0 rounded-lg border border-line px-2 py-1.5 text-xs font-semibold text-ink-soft hover:bg-muted hover:text-ink" aria-label="Follow up on a booking">Booking follow-up</Link>
         {creditLabel && <a className="hidden text-[11px] font-semibold text-brand hover:underline md:inline" href="/app/settings#credits">{creditLabel}</a>}
         <button
           type="button"
