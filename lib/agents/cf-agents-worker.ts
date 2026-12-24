@@ -58,6 +58,14 @@ export const ROSTR_SKILL_TO_WORKER_AGENT: Readonly<Record<string, string>> = {
   "create-an-artist-bio": "artist-bio",
   "generate-social-media-content": "social-content",
   "write-music-video-treatment": "video-treatment",
+  // The three contract skills (agents/music-contract, music-license,
+  // split-sheet) run on the Worker's Contracts Agent, where each is a
+  // "playbook" skill. Still off until CF_AGENTS_WORKER_AGENTS lists
+  // "contracts-agent"; tests/cf-agents-worker.test.ts requires every harness
+  // skill to have a row here so none is stuck on the in-app path.
+  "music-contract-agent": "contracts-agent",
+  "license-music": "contracts-agent",
+  "create-split-sheet-agreement": "contracts-agent",
 };
 
 export interface CfAgentsWorkerConfig {

@@ -6,6 +6,7 @@ import {
   ARTIE_SKILL_TO_WORKER, artieWorkerMode, artieWorkerRoute,
 } from "../lib/agents/cf-agents-worker";
 import { AGENTS } from "../cloudflare/src/registry.generated";
+import { TEXT_WORKER_SKILLS } from "../lib/rostr/agents";
 
 // The Worker's own verifier (cloudflare/ is outside the app tsconfig, so load it untyped).
 type Verify = (secret: string, ticket: string | null, want: { agent: string; scope: string; subject: string; nowSeconds: number }) => Promise<{ ok: true; payload: { artistId: string } } | { ok: false; reason: string }>;
@@ -47,6 +48,18 @@ test("every mapped skill exists as a runnable playbook on the Worker", () => {
     assert.ok(def, `${slug}/${skill}`);
     assert.equal(def!.maturity, "playbook");
   }
+});
+
+test("every harness skill has a route to the one agent runtime", () => {
+  // AGENTS.md: the Cloudflare Worker is the one agent runtime. A harness skill
+  // with no Worker row could only ever run in the app, so new agents/<slug>/
+  // folders must add their row to ROSTR_SKILL_TO_WORKER_AGENT.
+  for (const skill of Array.from(TEXT_WORKER_SKILLS)) {
+    assert.ok(ROSTR_SKILL_TO_WORKER_AGENT[skill], `harness skill "${skill}" has no Worker agent in ROSTR_SKILL_TO_WORKER_AGENT`);
+  }
+  const contracts = cfAgentsWorkerConfig({ ...ON, CF_AGENTS_WORKER_AGENTS: "contracts-agent" });
+  assert.equal(workerAgentForSkill("license-music", contracts), "contracts-agent");
+  assert.equal(workerAgentForSkill("create-an-artist-bio", contracts), null, "only listed agents route");
 });
 
 test("minted tickets verify on the Worker side for exactly one agent, scope and subject", async () => {

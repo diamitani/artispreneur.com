@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-24 - CI green again; contract skills can run on the one agent runtime
+
+**What changed**
+- Fixed the red CI on `main` (every push since the product pages): `/products` was missing from the vanity reserved list, so the route test failed and stopped the rest of `npm test` from running. `products` is now reserved.
+- CI now runs the tests with `npm run test:each` (`scripts/test-each.mjs`): the same test list as `npm test`, but every step runs even after one fails and the summary names each failure. Before, the first failure hid every later test.
+- The three contract skills in the harness (music contract, music license, split sheet) can now run on the Cloudflare agents Worker's Contracts Agent, where they are playbook skills. Like the other Worker routes, nothing changes until `CF_AGENTS_WORKER_AGENTS` lists `contracts-agent` (see `cloudflare/DEPLOY.md`); a Worker failure still falls back to the in-app draft.
+- New test: every harness skill must have a Worker route, so a new harness agent can't be stuck on the in-app path.
+- The browser runner test no longer fails during cleanup (it deleted Chromium's profile folder while Chromium was still writing to it).
+
+**Not changed**
+- No database changes, no deploys, no flags switched.
+
 ## 2026-12-15 (cleanup) - One agent path, one form-filling path, API-key setup guide
 
 **What changed**

@@ -58,7 +58,11 @@ function practiceForm(plan: FormFillPlan): string {
 
 async function startChromium(bin: string): Promise<{ proc: ChildProcess; ws: string; dir: string }> {
   const dir = mkdtempSync(join(tmpdir(), "runner-cdp-"));
-  const proc = spawn(bin, ["--headless=new", "--no-sandbox", "--disable-gpu", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "about:blank"], { stdio: ["ignore", "ignore", "pipe"] });
+  const proc = spawn(bin, ["--headless=new", "--no-sandbox", "--disable-gpu", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "about:blank"], {
+    stdio: ["ignore", "ignore", "pipe"],
+    // Own process group, so cleanup can stop Chromium's helper processes too.
+    detached: process.platform !== "win32",
+  });
   const ws = await new Promise<string>((resolve, reject) => {
     let buf = "";
     const timer = setTimeout(() => reject(new Error("chromium did not start")), 20_000);
@@ -73,6 +77,28 @@ async function startChromium(bin: string): Promise<{ proc: ChildProcess; ws: str
     proc.on("exit", () => reject(new Error("chromium exited early")));
   });
   return { proc, ws, dir };
+}
+
+/**
+ * Stop Chromium and its helper processes, then delete the temp profile.
+ * Killing only the parent left helpers writing into the profile, and the
+ * delete failed with ENOTEMPTY after every assertion had passed. Cleanup is
+ * best effort: a leftover temp folder is not a test failure.
+ */
+async function stopChromium(chrome: { proc: ChildProcess; dir: string }): Promise<void> {
+  const exited = chrome.proc.exitCode !== null ? Promise.resolve() : new Promise<void>((r) => chrome.proc.once("exit", () => r()));
+  try {
+    if (chrome.proc.pid && process.platform !== "win32") process.kill(-chrome.proc.pid, "SIGKILL");
+    else chrome.proc.kill("SIGKILL");
+  } catch {
+    chrome.proc.kill("SIGKILL");
+  }
+  await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
+  try {
+    rmSync(chrome.dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  } catch (err) {
+    console.warn(`left temp profile ${chrome.dir}: ${(err as Error).message}`);
+  }
 }
 
 test("portal runner drives a real browser over CDP and waits for the artist's confirmation", async (t) => {
@@ -149,8 +175,7 @@ test("portal runner drives a real browser over CDP and waits for the artist's co
     await driver2.close();
   } finally {
     process.env = saved;
-    chrome.proc.kill("SIGKILL");
     server.close();
-    rmSync(chrome.dir, { recursive: true, force: true });
+    await stopChromium(chrome);
   }
 });
