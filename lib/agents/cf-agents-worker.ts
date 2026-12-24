@@ -174,13 +174,30 @@ export async function runWorkerAgent(cfg: CfAgentsWorkerConfig, input: { agent: 
 }
 
 /**
- * Artie skill slug (agent_skills) → the Worker agent and skill that run it.
- * Artie only offers these two today; both are "playbook" on the Worker.
+ * Artie skill slug (agent_skills) → the Worker agent and skill that run it,
+ * for the two original Artie skills (migration 056), whose slugs differ from
+ * the Worker's. Every later skill carries its target in spec.worker
+ * (migration 067); see specWorkerTarget.
  */
 export const ARTIE_SKILL_TO_WORKER: Readonly<Record<string, { agent: string; skill: string }>> = {
   "artist-bio": { agent: "artist-bio", skill: "create-an-artist-bio" },
   "release-plan": { agent: "distribution-manager", skill: "release-plan" },
 };
+
+/**
+ * The Worker target stored on an agent_skills row (spec.worker, seeded by
+ * migration 067 from cloudflare/agents). It is data from the database, so it
+ * is checked here: two slug-shaped strings or nothing. The Worker itself
+ * still refuses an agent or skill it does not have.
+ */
+export function specWorkerTarget(value: unknown): { agent: string; skill: string } | null {
+  if (!value || typeof value !== "object") return null;
+  const { agent, skill } = value as { agent?: unknown; skill?: unknown };
+  const slug = /^[a-z0-9][a-z0-9-]{0,63}$/;
+  return typeof agent === "string" && typeof skill === "string" && slug.test(agent) && slug.test(skill)
+    ? { agent, skill }
+    : null;
+}
 
 /**
  * ARTIE_VIA_AGENTS_WORKER decides who Artie sends to the Worker:
@@ -198,9 +215,9 @@ export function artieWorkerMode(env: Record<string, string | undefined> = proces
  * Where one Artie run goes. null means "draft in the app". The artist's own
  * key (BYOK) never leaves the app; an unknown tier is treated as free.
  */
-export function artieWorkerRoute(input: { mode: ArtieWorkerMode; tier: string | null | undefined; ownKey: boolean; skillSlug: string; cfg: CfAgentsWorkerConfig | null }): { agent: string; skill: string; pool?: "house" } | null {
+export function artieWorkerRoute(input: { mode: ArtieWorkerMode; tier: string | null | undefined; ownKey: boolean; skillSlug: string; cfg: CfAgentsWorkerConfig | null; specWorker?: unknown }): { agent: string; skill: string; pool?: "house" } | null {
   if (input.ownKey || input.mode === "off" || !input.cfg) return null;
-  const target = ARTIE_SKILL_TO_WORKER[input.skillSlug];
+  const target = ARTIE_SKILL_TO_WORKER[input.skillSlug] ?? specWorkerTarget(input.specWorker);
   if (!target) return null;
   const paid = input.tier === "all_access" || input.tier === "pro" || input.tier === "label";
   if (paid) return { ...target };

@@ -44,6 +44,8 @@ export interface ArtieSkillRow {
     instructions?: string;
     keywords?: string[];
     format?: "docx" | "pdf";
+    /** The agents Worker agent + skill that run this skill (migration 067). */
+    worker?: { agent: string; skill: string };
   } | null;
   enabled: boolean;
 }
