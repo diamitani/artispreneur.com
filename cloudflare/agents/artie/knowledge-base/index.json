@@ -1,0 +1,80 @@
+{
+  "schema": "artispreneur.knowledge-base/v1",
+  "agent": "artie",
+  "retrieval": "none",
+  "note": "No retrieval index is deployed in v1, so these documents are catalogued but not injected into prompts. Adding retrieval (Vectorize) is a later, separate step.",
+  "documents": [
+    {
+      "id": "ar-administrator--label-operating-structure",
+      "path": "agents/references/label-operations/master-music-label-operating-structure.md",
+      "scope": "shared",
+      "title": "Master doc: how a music label operates"
+    },
+    {
+      "id": "artist-success-orchestrator--artispreneur-source-index",
+      "path": "agents/references/artispreneur-source-index.md",
+      "scope": "shared",
+      "title": "Source index: where Artispreneur's guidance comes from"
+    },
+    {
+      "id": "artist-success-orchestrator--directory-schema",
+      "path": "agents/references/directory-schema.md",
+      "scope": "shared",
+      "title": "Industry directory schema"
+    },
+    {
+      "id": "epk-builder--template-booking-json",
+      "path": "templates/booking.json",
+      "scope": "local",
+      "title": "EPK template: booking.json"
+    },
+    {
+      "id": "epk-builder--template-brand-json",
+      "path": "templates/brand.json",
+      "scope": "local",
+      "title": "EPK template: brand.json"
+    },
+    {
+      "id": "epk-builder--template-epk-html-hbs",
+      "path": "templates/epk.html.hbs",
+      "scope": "local",
+      "title": "EPK template: epk.html.hbs"
+    },
+    {
+      "id": "epk-builder--template-general-json",
+      "path": "templates/general.json",
+      "scope": "local",
+      "title": "EPK template: general.json"
+    },
+    {
+      "id": "epk-builder--template-media-json",
+      "path": "templates/media.json",
+      "scope": "local",
+      "title": "EPK template: media.json"
+    },
+    {
+      "id": "epk-builder--template-one-sheet-json",
+      "path": "templates/one-sheet.json",
+      "scope": "local",
+      "title": "EPK template: one-sheet.json"
+    },
+    {
+      "id": "hubspot-marketing-manager--repo-product-bar",
+      "path": "AGENTS.md",
+      "scope": "shared",
+      "title": "Repo working agreement: no mock data, everything must work, drafts until approved"
+    },
+    {
+      "id": "hubspot-marketing-manager--master-plan",
+      "path": "docs/00-game-plan-one-must-act.md",
+      "scope": "shared",
+      "title": "Artispreneur master plan"
+    },
+    {
+      "id": "hubspot-marketing-manager--hubspot-connection-doc",
+      "path": "docs/hubspot-connection.md",
+      "scope": "shared",
+      "title": "HubSpot connection setup and state"
+    }
+  ]
+}

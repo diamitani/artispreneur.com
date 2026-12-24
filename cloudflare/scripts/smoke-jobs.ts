@@ -107,7 +107,7 @@ async function main() {
     await waitFor(async () => ((await fetch(`${WORKER}/healthz`)).ok ? true : null), 60_000, "wrangler dev");
     const health = await json(await fetch(`${WORKER}/healthz`));
     assert.equal(health.jobs_configured, true);
-    assert.equal(health.agents > 0, true, "the 58 draft agents are served by the same Worker");
+    assert.equal(health.agents > 0, true, "the draft agent is served by the same Worker");
 
     // Unsigned and wrongly signed requests are refused.
     assert.equal((await fetch(`${WORKER}/jobs`, { method: "POST", body: "{}" })).status, 401);

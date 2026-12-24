@@ -139,7 +139,7 @@ export function loadAgent(slug: string, dir = join(AGENTS_DIR, slug)): LoadedAge
     const f = join(dir, "sub-agents", `${id}.md`);
     if (!existsSync(f)) { fail(`sub-agent ${id} has no sub-agents/${id}.md`); continue; }
     try {
-      const { data } = splitFrontmatter(readFileSync(f, "utf8"), `sub-agents/${id}.md`);
+      const { data, body } = splitFrontmatter(readFileSync(f, "utf8"), `sub-agents/${id}.md`);
       if (data.schema !== "artispreneur.sub-agent/v1") fail(`sub-agent ${id}: schema must be artispreneur.sub-agent/v1`);
       if (data.id !== id) fail(`sub-agent ${id}: frontmatter id mismatch`);
       if (data.kind !== "local" && data.kind !== "reference") fail(`sub-agent ${id}: kind must be local or reference`);
@@ -153,6 +153,7 @@ export function loadAgent(slug: string, dir = join(AGENTS_DIR, slug)): LoadedAge
         id, kind: data.kind === "reference" ? "reference" : "local", mission: String(data.mission ?? ""),
         inputs: String(data.inputs ?? ""), outputs: String(data.outputs ?? ""), constraints: String(data.constraints ?? ""),
         usedBySkills: used, ref: typeof data.ref === "string" ? data.ref : undefined,
+        ...(data.specialist === true ? { specialist: { name: String(data.name ?? id), body } } : {}),
       });
     } catch (err) { fail(err instanceof Error ? err.message : String(err)); }
   }

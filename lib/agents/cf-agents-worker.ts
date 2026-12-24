@@ -1,6 +1,6 @@
 /**
- * Client for the artispreneur-agents Cloudflare Worker (cloudflare/, the 58
- * migrated agents). Server-only: it holds AGENTS_TICKET_SECRET.
+ * Client for the artispreneur-agents Cloudflare Worker (cloudflare/, the one
+ * main agent, Artie). Server-only: it holds AGENTS_TICKET_SECRET.
  *
  * The app owns entitlement. After its own checks pass, it mints a short-lived,
  * one-time ticket (cloudflare/src/core/ticket.ts) for exactly one agent, artist,
@@ -12,7 +12,7 @@
  *   CF_AGENTS_WORKER_URL      https://artispreneur-agents.<subdomain>.workers.dev
  *   AGENTS_TICKET_SECRET      32+ chars, the same value as the Worker secret
  * Optional:
- *   CF_AGENTS_WORKER_AGENTS   comma-separated agent slugs routed to the Worker
+ *   CF_AGENTS_WORKER_AGENTS   comma-separated specialists routed to the Worker ("artie" = all)
  *                             (default "artist-bio": start with one, then widen)
  *   CF_AGENTS_WORKER_TIMEOUT_MS  default 45000 (the execute route caps at 60 s)
  */
@@ -50,9 +50,12 @@ const DEFAULT_AGENTS = ["artist-bio"];
 const DEFAULT_TIMEOUT_MS = 45_000;
 const TICKET_TTL_SECONDS = 120;
 
+/** The one agent on the Worker. Specialists are roles inside it, picked by skill. */
+export const WORKER_AGENT = "artie";
+
 /**
- * Rostr skill id (the app's catalog) → agent slug on the Worker. The skill id
- * is the same on both sides (cloudflare/agents/<slug>/skills/<skill id>).
+ * Rostr skill id (the app's catalog) → owning specialist. The skill id is the
+ * same on both sides (cloudflare/agents/artie/skills/<skill id>).
  */
 export const ROSTR_SKILL_TO_WORKER_AGENT: Readonly<Record<string, string>> = {
   "create-an-artist-bio": "artist-bio",
@@ -89,8 +92,8 @@ export function cfAgentsWorkerConfig(env: Record<string, string | undefined> = p
 /** The Worker agent for this Rostr skill when the Worker is enabled for it, else null. */
 export function workerAgentForSkill(skillId: string, cfg: CfAgentsWorkerConfig | null): string | null {
   if (!cfg) return null;
-  const slug = ROSTR_SKILL_TO_WORKER_AGENT[skillId];
-  return slug && cfg.agents.has(slug) ? slug : null;
+  const specialist = ROSTR_SKILL_TO_WORKER_AGENT[skillId];
+  return specialist && (cfg.agents.has(specialist) || cfg.agents.has(WORKER_AGENT)) ? WORKER_AGENT : null;
 }
 
 export async function mintTicket(secret: string, t: { agent: string; artistId: string; scope: TicketScope; subject: string; ttlSeconds?: number; nowSeconds?: number }): Promise<string> {
@@ -170,8 +173,8 @@ export async function runWorkerAgent(cfg: CfAgentsWorkerConfig, input: { agent: 
  * Artie only offers these two today; both are "playbook" on the Worker.
  */
 export const ARTIE_SKILL_TO_WORKER: Readonly<Record<string, { agent: string; skill: string }>> = {
-  "artist-bio": { agent: "artist-bio", skill: "create-an-artist-bio" },
-  "release-plan": { agent: "distribution-manager", skill: "release-plan" },
+  "artist-bio": { agent: WORKER_AGENT, skill: "create-an-artist-bio" },
+  "release-plan": { agent: WORKER_AGENT, skill: "release-plan" },
 };
 
 /**

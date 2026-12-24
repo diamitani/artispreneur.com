@@ -1,7 +1,7 @@
 # agents/: source files the Next.js app compiles
 
 This folder is **not** an agent runtime. The one agent runtime is the
-Cloudflare Worker in `cloudflare/` (58 agents in `cloudflare/agents/<slug>/`);
+Cloudflare Worker in `cloudflare/` (one agent in `cloudflare/agents/artie/`);
 see `cloudflare/README.md`. Live chat (Ask Artie) runs in `app/api/chat`.
 
 What is here, and what reads it:

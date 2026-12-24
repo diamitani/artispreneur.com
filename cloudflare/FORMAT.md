@@ -1,6 +1,6 @@
 # Agent package format (v1)
 
-Every agent lives in `cloudflare/agents/<slug>/` and has exactly this shape.
+There is one agent, `cloudflare/agents/artie/`, and it has exactly this shape. Each specialist is a file in `sub-agents/` with `specialist: true`; its body and checklists are added to the prompt for the skills in `used_by_skills`. Specialists are not separate running models.
 `npm run agents:validate` enforces all of it; a package that does not validate
 is not compiled into the Worker.
 
@@ -18,7 +18,7 @@ agents/<slug>/
 └── observability/contract.json  extends the platform observability contract
 ```
 
-Start a new agent with `npm run agent:new -- <slug> "<Name>"` (copies `agent-template/`).
+Add a skill under `skills/<id>/SKILL.md` and list it in the covenant and in one specialist (see `agents/artie/docs/README.md`).
 
 ## covenant.md
 

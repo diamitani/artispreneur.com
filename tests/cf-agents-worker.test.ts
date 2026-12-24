@@ -4,6 +4,7 @@ import {
   ROSTR_SKILL_TO_WORKER_AGENT, TICKET_HEADER, WorkerAgentError, approveWorkerRun, cfAgentsWorkerConfig,
   mintTicket, readWorkerRun, runWorkerAgent, workerAgentForSkill,
   ARTIE_SKILL_TO_WORKER, artieWorkerMode, artieWorkerRoute,
+  WORKER_AGENT,
 } from "../lib/agents/cf-agents-worker";
 import { AGENTS } from "../cloudflare/src/registry.generated";
 
@@ -30,20 +31,21 @@ test("off unless the flag, an https URL and a 32+ char secret are all set", () =
 
 test("only skills whose agent is enabled route to the Worker", () => {
   const one = cfAgentsWorkerConfig(ON);
-  assert.equal(workerAgentForSkill("create-an-artist-bio", one), "artist-bio");
+  assert.equal(workerAgentForSkill("create-an-artist-bio", one), "artie");
   assert.equal(workerAgentForSkill("generate-social-media-content", one), null);
   assert.equal(workerAgentForSkill("create-an-artist-bio", null), null);
   const all = cfAgentsWorkerConfig({ ...ON, CF_AGENTS_WORKER_AGENTS: "artist-bio, social-content,video-treatment,BAD SLUG" })!;
   assert.deepEqual(Array.from(all.agents), ["artist-bio", "social-content", "video-treatment"]);
-  assert.equal(workerAgentForSkill("write-music-video-treatment", all), "video-treatment");
+  assert.equal(workerAgentForSkill("write-music-video-treatment", all), "artie");
   assert.equal(workerAgentForSkill("unknown-skill", all), null);
 });
 
 test("every mapped skill exists as a runnable playbook on the Worker", () => {
+  const agent = AGENTS.find((a) => a.id === WORKER_AGENT);
+  assert.ok(agent, WORKER_AGENT);
   for (const [skill, slug] of Object.entries(ROSTR_SKILL_TO_WORKER_AGENT)) {
-    const agent = AGENTS.find((a) => a.id === slug);
-    assert.ok(agent, slug);
-    const def = agent!.skills.find((s) => s.id === skill);
+    assert.ok(agent!.subAgents.some((s) => s.id === slug && s.usedBySkills.includes(skill)), `${slug} owns ${skill}`);
+    const def: (typeof AGENTS)[number]["skills"][number] | undefined = agent!.skills.find((s) => s.id === skill);
     assert.ok(def, `${slug}/${skill}`);
     assert.equal(def!.maturity, "playbook");
   }
@@ -120,10 +122,10 @@ test("Artie routing: paid to the main model, free to the house pool only on \"al
   assert.equal(artieWorkerMode({ ARTIE_VIA_AGENTS_WORKER: "yes" }), "off");
   const base = { cfg, skillSlug: "artist-bio", ownKey: false };
   assert.equal(artieWorkerRoute({ ...base, mode: "off", tier: "pro" }), null);
-  assert.deepEqual(artieWorkerRoute({ ...base, mode: "paid", tier: "pro" }), { agent: "artist-bio", skill: "create-an-artist-bio" });
+  assert.deepEqual(artieWorkerRoute({ ...base, mode: "paid", tier: "pro" }), { agent: "artie", skill: "create-an-artist-bio" });
   assert.equal(artieWorkerRoute({ ...base, mode: "paid", tier: "free" }), null);
-  assert.deepEqual(artieWorkerRoute({ ...base, mode: "all", tier: "free" }), { agent: "artist-bio", skill: "create-an-artist-bio", pool: "house" });
-  assert.deepEqual(artieWorkerRoute({ ...base, mode: "all", tier: undefined }), { agent: "artist-bio", skill: "create-an-artist-bio", pool: "house" }, "unknown tier is free");
+  assert.deepEqual(artieWorkerRoute({ ...base, mode: "all", tier: "free" }), { agent: "artie", skill: "create-an-artist-bio", pool: "house" });
+  assert.deepEqual(artieWorkerRoute({ ...base, mode: "all", tier: undefined }), { agent: "artie", skill: "create-an-artist-bio", pool: "house" }, "unknown tier is free");
   assert.equal(artieWorkerRoute({ ...base, mode: "all", tier: "label", ownKey: true }), null, "BYOK stays in the app");
   assert.equal(artieWorkerRoute({ ...base, mode: "all", tier: "pro", cfg: null }), null);
   assert.equal(artieWorkerRoute({ ...base, mode: "all", tier: "pro", skillSlug: "unknown-skill" }), null);

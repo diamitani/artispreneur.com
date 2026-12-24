@@ -82,7 +82,7 @@ const EnvSchema = z.object({
   LONG_RUN_BACKEND: z.string().optional(),
   CF_AGENTS_URL: z.string().url().optional(),
   CF_AGENTS_SECRET: z.string().min(32).optional(),
-  // The agents Worker (cloudflare/, "artispreneur-agents"): the 58 agents and background jobs.
+  // The agents Worker (cloudflare/, "artispreneur-agents"): the one draft agent and background jobs.
   CF_AGENTS_WORKER_ENABLED: z.string().optional(),
   CF_AGENTS_WORKER_URL: z.string().url().optional(),
   CF_AGENTS_WORKER_AGENTS: z.string().optional(),

@@ -1,6 +1,6 @@
 # HubSpot connection — setup and state
 
-Owner-facing marketing ops for Artispreneur. Agent package: `cloudflare/agents/hubspot-marketing-manager/`.
+Owner-facing marketing ops for Artispreneur. Agent package: the `hubspot-marketing-manager` specialist in `cloudflare/agents/artie/`.
 Requested by Patrick 2026-11-23 (iMessage): track daily visits, social media and content outreach in HubSpot; manage the configuration through Enably.
 
 ## Current state

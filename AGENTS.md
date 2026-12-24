@@ -38,8 +38,8 @@ Owner: Patrick Diamitani.
   Stripe + RevenueCat billing; Vercel AI Gateway for models; Langfuse,
   Sentry, PostHog for observability.
 - `cloudflare/` **the one agent runtime**, a single Cloudflare Worker
-  (`artispreneur-agents`): all 58 agents in the covenant format
-  (`cloudflare/agents/<slug>/`), ticketed fact-checked draft runs, and durable
+  (`artispreneur-agents`): one main agent, Artie, with 58 specialists
+  (`cloudflare/agents/artie/`), ticketed fact-checked draft runs, and durable
   background jobs (`cloudflare/src/jobs/`). Read `cloudflare/README.md` and
   `cloudflare/FORMAT.md` first. Deploys and the app flags that switch traffic to
   it wait for Patrick (see `cloudflare/DEPLOY.md`).

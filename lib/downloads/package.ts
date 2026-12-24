@@ -37,6 +37,25 @@ function addFolder(files: Record<string, Uint8Array>, root: string, source: stri
   walk(base);
 }
 
+const ARTIE = "cloudflare/agents/artie";
+
+/** One specialist as a standalone package: its role as covenant.md, its checklists and its skills. */
+function addSpecialist(files: Record<string, Uint8Array>, root: string, slug: string, into: string) {
+  const base = join(root, ARTIE);
+  const role = readFileSync(join(base, "sub-agents", `${slug}.md`), "utf8");
+  files[`${into}/covenant.md`] = strToU8(role);
+  for (const f of readdirSync(join(base, "sub-agents"))) {
+    if (f.startsWith(`${slug}--`)) files[`${into}/sub-agents/${f.slice(slug.length + 2)}`] = readFileSync(join(base, "sub-agents", f));
+  }
+  const owner = new RegExp(`^specialist: ${slug}$`, "m");
+  for (const id of readdirSync(join(base, "skills"))) {
+    if (owner.test(readFileSync(join(base, "skills", id, "SKILL.md"), "utf8"))) {
+      addFolder(files, root, `${ARTIE}/skills/${id}`, `${into}/skills/${id}`);
+    }
+  }
+  if (slug === "epk-builder") addFolder(files, root, `${ARTIE}/knowledge-base/templates`, `${into}/templates`);
+}
+
 export function installGuide(item: DownloadItem): string {
   return `# Install ${item.name}
 
@@ -104,9 +123,8 @@ export function buildDownloadZip(item: DownloadItem, buyerEmail: string, purchas
   if (item.kind === "bundle") {
     for (const d of DOWNLOADS) if (d.kind === "skill" && d.skill) addSkill(files, root, d.skill, top);
   }
-  for (const source of item.sources ?? []) {
-    const name = source.split("/").pop()!;
-    addFolder(files, root, source, item.kind === "bundle" ? `${top}/agents/${name}` : top);
+  for (const slug of item.specialists ?? []) {
+    addSpecialist(files, root, slug, item.kind === "bundle" ? `${top}/agents/${slug}` : top);
   }
   return zipSync(files, { level: 6 });
 }

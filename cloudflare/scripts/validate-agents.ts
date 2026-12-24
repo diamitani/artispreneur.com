@@ -15,13 +15,14 @@ const slugs = listAgentSlugs();
 const loaded = new Map<string, LoadedAgent>(slugs.map((s) => [s, loadAgent(s)]));
 for (const l of loaded.values()) for (const p of l.problems) add(l.slug, p);
 
-// 1. Coverage: the migration from the legacy agents/ folders is finished and
-// those folders are deleted, so covenant.legacy_path is provenance only. The
-// three Rostr agents still have their v2 folder in agents/<slug>/ (they power
-// the Next app until cutover), so theirs must exist.
+// 1. One main agent; every skill belongs to exactly one specialist.
+if (slugs.join() !== "artie") add("coverage", `expected the single agent "artie", found ${slugs.join(", ")}`);
 for (const l of loaded.values()) {
-  const path = String(l.raw.covenant.legacy_path);
-  if (l.def.population === "rostr" && !existsSync(join(REPO_ROOT, path))) add("coverage", `legacy_path ${path} does not exist`);
+  for (const sk of l.def.skills) {
+    const owners = l.def.subAgents.filter((a) => a.specialist && a.usedBySkills.includes(sk.id));
+    if (owners.length !== 1) add(l.slug, `skill ${sk.id} has ${owners.length} specialists (needs 1)`);
+  }
+  for (const a of l.def.subAgents) if (!a.usedBySkills.length) add(l.slug, `sub-agent ${a.id} must list its skills`);
 }
 
 // 2. Cross-references.
@@ -57,14 +58,14 @@ function walk(dir: string, fn: (file: string) => void) {
     statSync(p).isDirectory() ? walk(p, fn) : fn(p);
   }
 }
-for (const root of [AGENTS_DIR, join(CF_ROOT, "contracts"), join(CF_ROOT, "evals"), join(CF_ROOT, "agent-template")]) {
+for (const root of [AGENTS_DIR, join(CF_ROOT, "contracts"), join(CF_ROOT, "evals")]) {
   if (!existsSync(root)) continue;
   walk(root, (f) => { if (SECRET.test(readFileSync(f, "utf8"))) add("secrets", `possible secret in ${f.replace(`${REPO_ROOT}/`, "")}`); });
 }
 
 // 4. Population accounting.
-const count = (pop: string) => [...loaded.values()].filter((l) => l.def.population === pop).length;
-const summary = `${slugs.length} agents (${count("vertical")} vertical, ${count("rostr")} rostr, ${count("label-team")} label-team)`;
+const specialists = [...loaded.values()].flatMap((l) => l.def.subAgents).filter((a) => a.specialist).length;
+const summary = `${slugs.length} agent, ${specialists} specialists`;
 
 if (problems.length) {
   console.error(problems.map((p) => `✗ ${p}`).join("\n"));

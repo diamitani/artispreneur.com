@@ -19,11 +19,14 @@ export function neutralizeFacts(facts: string): string {
 }
 
 export function buildSystemPrompt(agent: AgentDef, skill: SkillDef): string {
-  const briefs = agent.subAgents.filter(
+  const applicable = agent.subAgents.filter(
     (s) => s.kind === "local" && (s.usedBySkills.length === 0 || s.usedBySkills.includes(skill.id)),
   );
+  const roles = applicable.flatMap((s) => (s.specialist ? [s.specialist] : []));
+  const briefs = applicable.filter((s) => !s.specialist);
   const parts = [
     agent.covenantBody.trim(),
+    ...roles.map((r) => `## Your role for this job: ${r.name}\n\n${r.body.trim()}`),
     "## Platform rules (always apply)",
     PLATFORM_RULES.map((r) => `- ${r}`).join("\n"),
     `## Skill playbook: ${skill.name}`,

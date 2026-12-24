@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-23 - One main agent with specialists and skills
+
+**What changed**
+- The Worker's 58 agents are now one agent, Artie (`cloudflare/agents/artie/`): 342 skills and 58 specialists. A skill's specialist adds its instructions to the one model call.
+- Removed the agent template and `npm run agent:new`. Paid downloads keep the same SKUs and are built from each specialist.
+
+**Known issues**
+- Draft runs started under an old agent name cannot be read or approved after this deploys (the Worker route is off by default).
+- The in-app `agents/` folder used by the Next app is unchanged.
+
 ## 2026-12-15 (cleanup) - One agent path, one form-filling path, API-key setup guide
 
 **What changed**

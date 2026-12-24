@@ -19,6 +19,8 @@ export interface SubAgentBrief {
   constraints: string;
   /** Skill ids this brief applies to. Empty = every skill. */
   usedBySkills: string[];
+  /** A specialist role: its prose is sent with every skill it owns. */
+  specialist?: { name: string; body: string };
   /** For kind=reference, the slug of the referenced agent. */
   ref?: string;
 }

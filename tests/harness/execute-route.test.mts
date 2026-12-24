@@ -306,7 +306,7 @@ test("worker flag on: entitled artist-bio runs on the Cloudflare agents Worker, 
     assert.equal(body.worker_run_id, "0b6f3a52-3c1e-4f6f-9d55-7a2a8e8f1c11");
     assert.equal(body.output, GOOD_BIO);
     assert.deepEqual(body.receipt.rejected, []);
-    assert.deepEqual(calls, ["https://artispreneur-agents.test.workers.dev/v1/agents/artist-bio/runs"]);
+    assert.deepEqual(calls, ["https://artispreneur-agents.test.workers.dev/v1/agents/artie/runs"]);
     assert.equal(db.modelCalls.length, 0, "no in-app model call");
     assert.equal(db.ledger.at(-1)!.model, "cloudflare/openai/gpt-4.1-mini");
   });

@@ -49,7 +49,7 @@ The app is built for Vercel (see `vercel.json`). CI runs lint, typecheck, and bu
 | `content/contracts/library.json` | Contract templates imported from `diamitani/contract_agent` (`node scripts/import-contract-library.mjs <path>`) |
 | `supabase/migrations/` | Database schema, in order |
 | `agents/` | Source files the app compiles (Rostr review agents, desk souls, skill playbooks); see `agents/README.md` |
-| `cloudflare/` | The one agent runtime: 58 agents, draft runs and background jobs (Cloudflare Worker) |
+| `cloudflare/` | The one agent runtime: one agent (Artie) with skills and specialists, draft runs and background jobs (Cloudflare Worker) |
 | `docs/` | PRD, architecture, roadmap, runbook, launch checklist; [`docs/automation-setup.md`](docs/automation-setup.md) for page-reading and form-filling keys |
 | `tests/` | Test harness |
 

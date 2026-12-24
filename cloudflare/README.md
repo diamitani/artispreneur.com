@@ -1,6 +1,6 @@
 # Artispreneur agents on Cloudflare
 
-**The one agent runtime.** All 58 Artispreneur agents, restructured into one format, and the durable
+**The one agent runtime.** One Artispreneur agent, Artie, with 58 specialists and their skills, and the durable
 background-job engine (long, tool-using runs such as EPK builds and file generation) are served by this one
 Cloudflare Worker, `artispreneur-agents`. There is no other agent Worker: the former `apps/agent-runtime`
 Worker was merged in as `src/jobs/`, and the unused `agent-worker` stub was deleted.
@@ -10,7 +10,7 @@ The app-side switch-over for draft runs is behind a flag that is off by default 
 |---|---|
 | The 58 agents | `agents/<slug>/` (index: [AGENT_INDEX.md](AGENT_INDEX.md)) |
 | Package format, every field | [FORMAT.md](FORMAT.md) |
-| Copyable skeleton | `agent-template/` (`npm run agent:new`) |
+| Add a skill | `agents/artie/docs/README.md` |
 | Worker runtime | `src/` (`src/core` is pure TypeScript, tested in Node; `src/agent.ts` is the thin Durable Object shell) |
 | Background jobs | `src/jobs/` (durable Workflow loop, tool bridge back to the app, job Durable Object). Routes `/jobs`, HMAC-signed |
 | Platform observability contract | `contracts/platform-observability.v1.json` |
@@ -37,7 +37,7 @@ artist reviews  ───── approve ticket ─▶ approve  ─────�
 
 | Door | Route | Auth | Used for |
 |---|---|---|---|
-| Ticketed draft runs | `POST /v1/agents/<slug>/runs` (+ read, approve) | one-time entitlement ticket (`AGENTS_TICKET_SECRET`) | the 58 agents' skills: one fact-checked draft the artist approves |
+| Ticketed draft runs | `POST /v1/agents/<slug>/runs` (+ read, approve) | one-time entitlement ticket (`AGENTS_TICKET_SECRET`) | Artie's skills: one fact-checked draft the artist approves |
 | Background jobs | `POST /jobs`, `GET/DELETE /jobs/:id` | HMAC-signed request (`AGENTS_SHARED_SECRET`, defaults to `AGENTS_TICKET_SECRET`) | long, multi-step, tool-using work started from Ask Artie (`lib/agent/long-run.ts`) |
 
 Both use the same Worker, the same model gateway settings (`MODEL_PROVIDER`, `AI_GATEWAY_API_KEY` / Cloudflare AI Gateway), the same
@@ -67,13 +67,12 @@ Known limits to expect in real use: the fact checker is strict, so a draft that 
 
 ```bash
 npm install
-npm run verify          # registry fresh + all 58 agents valid + typecheck + tests + offline evals
+npm run verify          # registry fresh + the agent valid + typecheck + tests + offline evals
 npm run smoke           # end-to-end on the real Workers runtime (workerd): draft runs, then background jobs, with fake gateway and app
 npm run smoke:jobs      # only the background-jobs half of the smoke
 npm run deploy:dry-run  # bundle check; deploys nothing
 npm run evals:live      # real model; needs MODEL_PROVIDER=vercel + AI_GATEWAY_API_KEY (or the Cloudflare gateway vars)
 npm run agents:build    # after editing any agents/<slug>/ folder: regenerates src/registry.generated.ts and AGENT_INDEX.md
-npm run agent:new -- my-agent "My Agent"
 ```
 
 ## Where the agents came from
@@ -86,4 +85,4 @@ A one-time migration (December 2026) converted the old agent folders into this l
 | rostr | 3 | `agents/{artist-bio,social-content,video-treatment}` | completion criteria are identical to the legacy manifests (a test guards this until cutover) |
 | label-team | 42 | `agents/label-team/*` | `SOUL.md` → covenant, each `SKILLS.md` section → one skill, direct reports → sub-agent references. `distribution-manager` exists in two families, so the label one is `label-distribution-manager` |
 
-The folders under `cloudflare/agents/` are the source of truth: edit them directly. The downloads catalogue ships these packages. The three Rostr review agents (`artist-bio`, `social-content`, `video-treatment`) also still exist in the repo's top-level `agents/` folder, which the Next app compiles into `lib/rostr/agents.generated.ts`, so a change to one of those three must be made in both places.
+`cloudflare/agents/artie/` is the source of truth: edit them directly. The downloads catalogue ships these packages. The three Rostr review agents (`artist-bio`, `social-content`, `video-treatment`) also still exist in the repo's top-level `agents/` folder, which the Next app compiles into `lib/rostr/agents.generated.ts`, so a change to one of those three must be made in both places.

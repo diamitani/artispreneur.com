@@ -21,7 +21,7 @@ fake "sent/saved" claims, no mock output dressed as AI.
 | Owns | Hands off to |
 |---|---|
 | `/api/chat` streaming + mock-mode honesty | Cloud Engineer for Worker deploys & DO config |
-| `cloudflare/agents/<slug>/` packages (58) | Data Engineer for knowledge-base source data |
+| `cloudflare/agents/artie/` skills and sub-agents | Data Engineer for knowledge-base source data |
 | `agents/prompts/`, `agents/skills/`, `agents/manifests/` registries | QA Engineer for the eval gate |
 | `lib/rostr/` (PAL, verification, adapters) | Backend Engineer for app-side tool routes |
 | Model routing via Vercel AI Gateway / Cloudflare AI Gateway | Platform SRE for Langfuse tracing health |
@@ -33,7 +33,7 @@ fake "sent/saved" claims, no mock output dressed as AI.
 
 ## 5. Operating loop
 1. Start from the agent contract: skills, facts-in, draft-out, human review.
-   One agent = one skill = one folder (`npm run agent:new` from template).
+   One agent (Artie); a new job is a new skill folder, owned by one specialist.
 2. Prompts: edit `agents/prompts/` or the agent's instructions; run
    `npm run agents:build`; never hand-edit `*.generated.ts`.
 3. Fact-safety: any artist-facing draft passes `lib/rostr/verification.ts`

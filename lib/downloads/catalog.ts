@@ -19,8 +19,8 @@ export interface DownloadItem {
   priceCents: number;
   /** Stripe price lookup key; scripts/stripe/sync-products.ts creates it. */
   lookupKey: string;
-  /** Repo folders packed into the zip (agents and bundles). */
-  sources?: string[];
+  /** Specialists of the one agent packed into the zip (agents and bundles). */
+  specialists?: string[];
   /** Skill slug (skills). */
   skill?: string;
   flagship?: boolean;
@@ -55,7 +55,7 @@ function buildCatalog(): DownloadItem[] {
     blurb: "The full EPK agent package: its covenant, 11 sub-agents, 15 skills and the design templates.",
     priceCents: FLAGSHIP_AGENT_CENTS,
     lookupKey: "download_agent_epk_agent_pro",
-    sources: ["cloudflare/agents/epk-builder"],
+    specialists: ["epk-builder"],
     flagship: true,
   };
   const agents: DownloadItem[] = AGENTS.map((a) => ({
@@ -65,7 +65,7 @@ function buildCatalog(): DownloadItem[] {
     blurb: a.blurb,
     priceCents: AGENT_DOWNLOAD_CENTS,
     lookupKey: `download_agent_${a.slug.replace(/-/g, "_")}`,
-    sources: [`cloudflare/agents/${a.slug}`],
+    specialists: [a.slug],
   }));
   const skills: DownloadItem[] = getMarketplaceSkillProducts().map((p) => ({
     sku: `skill:${p.slug}`,
@@ -83,7 +83,7 @@ function buildCatalog(): DownloadItem[] {
     blurb: `All ${agents.length + 1} agents, including EPK Agent Pro, and all ${skills.length} skills in one download.`,
     priceCents: LIBRARY_CENTS,
     lookupKey: "download_bundle_complete_library",
-    sources: ["cloudflare/agents/epk-builder", ...agents.flatMap((a) => a.sources ?? [])],
+    specialists: ["epk-builder", ...agents.flatMap((a) => a.specialists ?? [])],
   };
   return [flagship, library, ...agents, ...skills];
 }

@@ -13,13 +13,13 @@ import { getSkill, getSkills } from "../lib/skills/catalog";
 import { DESK_KINDS } from "../lib/desks/config";
 import { PUBLIC_SKILL_SLUGS } from "../lib/mcp/public";
 
-const AGENT_FOLDERS = new Set(readdirSync("cloudflare/agents"));
+const AGENT_FOLDERS = new Set(readdirSync("cloudflare/agents/artie/sub-agents").map((f) => f.replace(/\.md$/, "")));
 const DESKS = new Set<string>(DESK_KINDS);
 
 test("registry desks are the app's seven teams and owners are real agents", () => {
   for (const e of registry) {
     assert.ok(e.desk && DESKS.has(e.desk), `${e.id}: desk "${e.desk}" is not one of ${DESK_KINDS.join(", ")}`);
-    assert.ok(e.owner && AGENT_FOLDERS.has(e.owner), `${e.id}: owner "${e.owner}" has no cloudflare/agents package`);
+    assert.ok(e.owner && AGENT_FOLDERS.has(e.owner), `${e.id}: owner "${e.owner}" is not a specialist of the main agent`);
   }
 });
 
