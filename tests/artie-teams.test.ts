@@ -66,3 +66,16 @@ test("teamSystemPrompt uses the desk's real compiled soul", () => {
   assert.ok(soul.length > 0, "press desk soul exists in the build");
   assert.ok(prompt.includes(soul.slice(0, 200)), "compiled soul text appears in the prompt");
 });
+
+test("a skill seeded by migration 067 drafts from its bundled Worker playbook", () => {
+  const seeded: ArtieSkillRow = {
+    id: "id-get-ein", slug: "get-ein", name: "EIN Registration", description: "x",
+    spec: { worker: { agent: "legal-business-setup-agent", skill: "get-ein" } }, enabled: true,
+  };
+  const prompt = teamSystemPrompt(seeded, teamForSkill("get-ein"), []);
+  assert.match(prompt, /running the "EIN Registration" skill/);
+  assert.match(prompt, /\[CONFIRM\]/);
+  // A row's own instructions still win over the bundled playbook.
+  const own = teamSystemPrompt({ ...seeded, spec: { ...seeded.spec, instructions: "OWN WINS." } }, teamForSkill("get-ein"), []);
+  assert.match(own, /^OWN WINS\./);
+});
