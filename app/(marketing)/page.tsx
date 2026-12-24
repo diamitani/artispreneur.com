@@ -49,17 +49,22 @@ export default function MarketingHome() {
 
   return (
     <div className={`nl ${barlow.variable} ${condensed.variable}`}>
-      <header className="hero hero-booking">
+      <header className="hero">
         <div className="wrap">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="logo" src="/artispreneur-logo.png" alt="" />
-          <p className="tagline">Artispreneur</p>
-          <h1>Follow up on a booking.</h1>
-          <p className="lede">Paste a booking thread. Artie writes a follow-up and adds your press kit link. You review it and decide what to send.</p>
+          <img className="logo" src="/artispreneur-logo.png" alt="Artispreneur logo, a red A inside a gold laurel wreath" />
+          <p className="tagline">Art means business</p>
+          <h1>
+            <span className="line">Your label</span>
+            <span className="line gold">workspace</span>
+            <span className="line">and <span className="red">agent.</span></span>
+          </h1>
+          <p className="lede">Artispreneur handles the <b>business side of music</b>, so you can focus on your craft.</p>
           <div className="cta-row">
-            <Link className="btn btn-gold" href="/app/booking-follow-up">Prepare a follow-up</Link>
+            <Link className="btn btn-gold" href="/register-business">Get your EIN</Link>
+            <Link className="btn btn-ghost" href="/intake">Create a free account</Link>
           </div>
-          <p className="micro">Sign in and choose a press kit you&apos;ve published. <a className="hero-example" href="/epk-showcase/pdf/meriwether-epk.pdf">See Meriwether&apos;s press kit</a>.</p>
+          <p className="micro"><b>Free EIN guided setup and P.R.O. guide.</b> Catalogue, split sheets, contracts, directory and Academy in one place.</p>
         </div>
       </header>
 
@@ -77,6 +82,17 @@ export default function MarketingHome() {
           <h2>Real artists. Real press kits.</h2>
           <p className="sub">Meriwether, Luh Kel and Pat Dia. Tap any card to read the full EPK. <Link href="/products/epk" style={{ fontWeight: 700 }}>See how the EPK agent builds one</Link>.</p>
           <EpkExamples />
+        </div>
+      </section>
+
+      <section id="booking-follow-up" aria-labelledby="booking-follow-up-heading">
+        <div className="wrap">
+          <p className="kicker">A job for Artie</p>
+          <h2 id="booking-follow-up-heading">Follow up on a booking.</h2>
+          <p className="sub">Paste a booking thread. Artie prepares an editable follow-up with a link to your published press kit. You review and copy the draft. Artie doesn&apos;t send it.</p>
+          <div className="cta-row" style={{ justifyContent: "flex-start" }}>
+            <Link className="btn btn-gold" href="/app/booking-follow-up">Prepare a follow-up</Link>
+          </div>
         </div>
       </section>
 
