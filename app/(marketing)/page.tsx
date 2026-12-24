@@ -49,22 +49,17 @@ export default function MarketingHome() {
 
   return (
     <div className={`nl ${barlow.variable} ${condensed.variable}`}>
-      <header className="hero">
+      <header className="hero hero-booking">
         <div className="wrap">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="logo" src="/artispreneur-logo.png" alt="Artispreneur logo, a red A inside a gold laurel wreath" />
-          <p className="tagline">Art means business</p>
-          <h1>
-            <span className="line">Your label</span>
-            <span className="line gold">workspace</span>
-            <span className="line">and <span className="red">agent.</span></span>
-          </h1>
-          <p className="lede">Artispreneur handles the <b>business side of music</b>, so you can focus on your craft.</p>
+          <img className="logo" src="/artispreneur-logo.png" alt="" />
+          <p className="tagline">Artispreneur</p>
+          <h1>Follow up on a booking.</h1>
+          <p className="lede">Paste a booking thread. Artie writes a follow-up and adds your press kit link. You review it and decide what to send.</p>
           <div className="cta-row">
-            <Link className="btn btn-gold" href="/register-business">Get your EIN</Link>
-            <Link className="btn btn-ghost" href="/intake">Create a free account</Link>
+            <Link className="btn btn-gold" href="/app/booking-follow-up">Prepare a follow-up</Link>
           </div>
-          <p className="micro"><b>Free EIN guided setup and P.R.O. guide.</b> Catalogue, split sheets, contracts, directory and Academy in one place.</p>
+          <p className="micro">Sign in and choose a press kit you&apos;ve published. <a className="hero-example" href="/epk-showcase/pdf/meriwether-epk.pdf">See Meriwether&apos;s press kit</a>.</p>
         </div>
       </header>
 
