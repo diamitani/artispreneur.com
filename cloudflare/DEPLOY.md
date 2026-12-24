@@ -98,7 +98,7 @@ Turn it on (Vercel → artispreneur-com → Production env vars, then redeploy):
 | `AGENTS_TICKET_SECRET` | same value as the Worker secret (32+ chars, sensitive) |
 | `CF_AGENTS_WORKER_URL` | `https://artispreneur-agents.patrick-diamitani.workers.dev` |
 | `CF_AGENTS_WORKER_ENABLED` | `true` |
-| `CF_AGENTS_WORKER_AGENTS` | optional, default `artist-bio`; later `artist-bio,social-content,video-treatment` |
+| `CF_AGENTS_WORKER_AGENTS` | optional, default `artist-bio`; every harness skill: `artist-bio,social-content,video-treatment,contracts-agent` (contracts-agent runs the contract, license and split-sheet skills) |
 
 Start with `artist-bio`, compare against the in-app drafts, then widen. To turn it off: remove `CF_AGENTS_WORKER_ENABLED` (or set it to anything but `true`) and redeploy.
 

@@ -30,6 +30,8 @@ import { storeAgentFile } from "@/lib/files/store";
 import { ARTIST_SPECIALISTS, CANONICAL_PRO_SKILLS } from "@/lib/agents/specialists";
 import { deskSoul } from "@/lib/desks/soul";
 import { workflowBrief } from "@/lib/agents/workflows";
+import { ARTIE_WORKER_PLAYBOOKS } from "@/lib/artie/worker-playbooks.generated";
+import { runSkillTools } from "@/lib/artie/tools";
 
 export const ARTIE_AGENT_ID = "artie";
 const MODEL = "openai/gpt-4o-mini";
@@ -44,6 +46,10 @@ export interface ArtieSkillRow {
     instructions?: string;
     keywords?: string[];
     format?: "docx" | "pdf";
+    /** The agents Worker agent + skill that run this skill (migration 067). */
+    worker?: { agent: string; skill: string };
+    /** Read-only tools run before the draft (lib/artie/tools.ts), e.g. ["search_directory"]. */
+    tools?: string[];
   } | null;
   enabled: boolean;
 }
@@ -141,7 +147,7 @@ export async function classifySkillFreeChain(
 }
 
 export interface PathStep {
-  step: "listen" | "plan" | "check" | "work" | "approve" | "deliver" | "remember";
+  step: "listen" | "plan" | "check" | "tools" | "work" | "approve" | "deliver" | "remember";
   detail: string;
 }
 
@@ -166,6 +172,20 @@ export function teamForSkill(skillSlug: string): ArtieTeamMember {
 }
 
 /**
+ * The skill's drafting instructions: its own spec.instructions when the row
+ * has them (the original Artie skills), else the Worker playbook bundled in
+ * lib/artie/worker-playbooks.generated.ts (skills seeded by migration 067).
+ */
+export function skillInstructions(skill: ArtieSkillRow): string {
+  return (
+    skill.spec?.instructions ||
+    ARTIE_WORKER_PLAYBOOKS[skill.spec?.worker?.skill ?? ""] ||
+    ARTIE_WORKER_PLAYBOOKS[skill.slug] ||
+    `You are Artie, the Artispreneur agent. Skill: ${skill.name}.`
+  );
+}
+
+/**
  * System prompt for the work step: the skill's own instructions first (they
  * win on conflict), then the executing team member's desk soul and workflow
  * brief, then the artist's memory and the output contract.
@@ -179,7 +199,7 @@ export function teamSystemPrompt(skill: ArtieSkillRow, team: ArtieTeamMember, me
     `\n\nAGENT SOUL (you are "${team.name}" on the artist's AI agent team; the rules above still win on any conflict):\n` +
     `${deskSoul(team.desk)}\n${workflowBrief(team.desk)}`;
   return [
-    skill.spec?.instructions ?? `You are Artie, the Artispreneur agent. Skill: ${skill.name}.`,
+    skillInstructions(skill),
     teamBlock,
     memoryBlock,
     "Output clean Markdown for a document the artist keeps. No preamble, no sign-off.",
@@ -410,16 +430,25 @@ export async function workDeliverRemember(
   budget?: { deadline?: number; skipModels?: readonly string[]; skipProviders?: readonly ArtieProvider[] },
   worker?: ArtieWorkerTarget | null,
 ): Promise<ArtieResult> {
-  // 4. WORK — tool-free by contract: one model call, no side effects. The
-  // team member's soul and workflow brief shape the draft; nothing else runs.
+  // 4. WORK — one model call, no side effects. Read-only tools named in
+  // spec.tools may run first (below); nothing here writes, sends or posts.
+  // The team member's soul and workflow brief shape the draft.
   // When the route picked the agents Worker (the one agent runtime), it drafts
   // first; any Worker failure falls back to the in-app draft unless the
   // caller said no fallback (a free artist past the shared-pool trial).
-  const system = teamSystemPrompt(skill, team, memory);
-let result: Awaited<ReturnType<typeof draftText>> | null = null;
+  // Read-only tools the skill names (spec.tools) run first, in the app, with
+  // the artist's own entitlements; their results are source data for the
+  // draft, so a target list comes from real listings, not the model.
+  const toolResults = await runSkillTools(sb, userId, skill.spec?.tools, message);
+  for (const t of toolResults) steps.push({ step: "tools", detail: t.detail });
+  const toolFacts = toolResults.map((t) => t.facts).join("\n\n");
+  const system = toolFacts
+    ? `${teamSystemPrompt(skill, team, memory)}\n\nSOURCE DATA (from Artispreneur tools; the only listings you may name):\n${toolFacts}`
+    : teamSystemPrompt(skill, team, memory);
+  let result: Awaited<ReturnType<typeof draftText>> | null = null;
   if (worker) {
     try {
-      const facts = [message, ...memory.map((m) => `${String(m.key)}: ${JSON.stringify(m.value)}`)].join("\n").slice(0, 8000);
+      const facts = [message, ...memory.map((m) => `${String(m.key)}: ${JSON.stringify(m.value)}`), toolFacts].filter(Boolean).join("\n").slice(0, 8000);
       const w = await runWorkerAgent(worker.cfg, { agent: worker.agent, skill: worker.skill, artistId: userId, facts, goal: message, ...(worker.pool ? { pool: worker.pool } : {}) });
       const text = w.draft.trim().slice(0, 12000);
       if (!text) throw new WorkerAgentError(200, "empty_draft");
@@ -435,7 +464,7 @@ let result: Awaited<ReturnType<typeof draftText>> | null = null;
   const text = result.text;
   const tokensIn = result.inputTokens;
   const tokensOut = result.outputTokens;
-  steps.push({ step: "work", detail: `${team.name} drafted it (${result.model}, ${tokensIn + tokensOut} tokens, team soul applied, no tools used).` });
+  steps.push({ step: "work", detail: `${team.name} drafted it (${result.model}, ${tokensIn + tokensOut} tokens, team soul applied, ${toolResults.length ? `drafted from ${toolResults.map((t) => t.tool).join(", ")} results` : "no tools used"}).` });
 
   // 5. APPROVE — v1 skills only produce internal documents, so nothing here
   // leaves the building and no approval pause is needed. Recorded honestly.

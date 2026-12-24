@@ -68,7 +68,9 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Tests (skills load, EPK engine, One Must Act)
-        run: npm test
+        # Same tests as `npm test`, but every step runs even after one fails,
+        # so one red test can't hide the rest (scripts/test-each.mjs).
+        run: npm run test:each
 
       - name: Directory machine-check regressions
         run: python3 tests/test_directory_verification.py

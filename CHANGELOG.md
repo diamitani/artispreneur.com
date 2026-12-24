@@ -1,5 +1,40 @@
 # Changelog
 
+## 2026-12-24 (later) - Artie goes from 2 skills to 40; first Artie tool; five tables restored
+
+**What changed**
+- Artie planned from 2 skills (artist bio, release plan). Migration `067_artie_worker_skills.sql` adds the 37 artist-facing playbook skills the agents Worker runs (EIN, LLC, PRO registration, split sheets, contracts, budgets, outreach, PR, brand, merch, release, royalties and more). Each row's `spec.worker` names the Worker agent and skill that run it.
+- The playbook text is not copied into the database. `lib/artie/worker-playbooks.generated.ts` holds it, and Artie uses it when it drafts in the app. `cloudflare/agents/` stays the one source. Both files come from `npm run artie:skills:build`, and a test fails if either goes stale.
+- **First Artie tool.** `lib/artie/tools.ts` adds read-only tools a skill runs before Artie drafts. The first is `search_directory`, over the industry directory, with contacts only for artists with the directory unlock. Migration `068_artie_tool_skills.sql` turns on the Industry Contact Finder (`directory-search`) with it, so target lists come from real listings instead of the model. On the Worker, that skill is still `needs-tools`, so it always drafts in the app.
+- Left out on purpose: the other `needs-tools` skills (they need write, upload or audio tools that aren't built), the 42 label-team staff agents, the EPK builder's internal stages and the owner-facing HubSpot agent.
+- Artie sends a skill to the Worker from its `spec.worker`, which is checked to be two slug-shaped strings or nothing. This is still controlled by `ARTIE_VIA_AGENTS_WORKER`.
+- Migration `066_restore_archived_tables.sql`: a database cleanup had moved 22 tables into an `archive` schema. Five of them are used by live functions that look in `public`, so these were broken: promo codes (`redeem_code`, e.g. FIRSTEPK), the credit wallet, daily token budgets and portal-runner secret access. The migration moves those five back, rows included.
+
+**Applied to production (2026-12-24, at Patrick's request)**
+- `066` and `067`. Verified: Artie has 39 enabled skills, the five tables are back in `public` with their rows, and `redeem_code` runs again without using up a code.
+- `068` is applied after this merges (the code that runs its tool ships with it).
+
+## 2026-12-24 - CI green again; contract skills can run on the one agent runtime
+
+**What changed**
+- Fixed the red CI on `main` (every push since the product pages): `/products` was missing from the vanity reserved list, so the route test failed and stopped the rest of `npm test` from running. `products` is now reserved.
+- CI now runs the tests with `npm run test:each` (`scripts/test-each.mjs`): the same test list as `npm test`, but every step runs even after one fails and the summary names each failure. Before, the first failure hid every later test.
+- The three contract skills in the harness (music contract, music license, split sheet) can now run on the Cloudflare agents Worker's Contracts Agent, where they are playbook skills. Like the other Worker routes, nothing changes until `CF_AGENTS_WORKER_AGENTS` lists `contracts-agent` (see `cloudflare/DEPLOY.md`); a Worker failure still falls back to the in-app draft.
+- New test: every harness skill must have a Worker route, so a new harness agent can't be stuck on the in-app path.
+- The browser runner test no longer fails during cleanup (it deleted Chromium's profile folder while Chromium was still writing to it).
+
+**Not changed**
+- No database changes, no deploys, no flags switched.
+
+## 2026-12-16 to 2026-12-23 - Catch-up (from the merged commits; these shipped without changelog entries)
+
+- **Artie:** booking follow-up as a draft-only job, led on the homepage (Dec 23); Exa web search for the core agent and Groq as the default free-pool fallback (Dec 20).
+- **Business registration:** flagship EIN and P.R.O. wizard with a marketplace order desk, guided setup with zero data entry, "Get your EIN" homepage CTAs (Dec 20).
+- **Directory and talent index:** music talent index with workbook importer and agent endpoint; talent-index artist profiles with "claim this listing"; a unified artist portal with a compact industry directory; completeness-first artist order; follower-first card subtitles and image enrichment (Dec 20-21).
+- **Homepage and pages:** next-version landing page with the EPK video and examples, product pages, tab explorer with the Artist Shop marketplace, interactive `/investors` pre-seed presentation, crawler discovery files (Dec 20-23).
+- **Internal:** build-team org (14 role specs, 6 squads) with a Master agent, skill upload zone and memory (Dec 18); `shop` reserved as a route segment (Dec 21).
+- **Known issue:** the `products` route segment was not reserved, which turned CI red on every main push from PR #501 (product pages) onward (fixed in the entry above).
+
 ## 2026-12-15 (cleanup) - One agent path, one form-filling path, API-key setup guide
 
 **What changed**

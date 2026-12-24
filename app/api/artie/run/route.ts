@@ -121,7 +121,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const route = artieWorkerRoute({ mode: workerMode, tier, ownKey: !!credential, skillSlug: planned.skill.slug, cfg: workerCfg });
+    const route = artieWorkerRoute({ mode: workerMode, tier, ownKey: !!credential, skillSlug: planned.skill.slug, cfg: workerCfg, specWorker: planned.skill.spec?.worker });
     if (freeOnHouse && pastFreeTrial && !route) {
       // This skill has no Worker agent and the shared-pool trial is used.
       return NextResponse.json({ error: "free_trial_exhausted", add_key: "/app/settings/keys#add-key", steps: [...planned.steps, ...steps] }, { status: 402 });
