@@ -88,10 +88,11 @@ export const IA_SECTIONS: IaSection[] = [
     shortLabel: "Agent",
     href: "/app/agents",
     purpose: "Artie and your AI agent team: the specialists that do the work.",
-    owns: ["/app/agents", "/app/desks", "/app/rostr", "/app/threads"],
+    owns: ["/app/agents", "/app/desks", "/app/rostr", "/app/threads", "/app/booking-follow-up"],
     links: [
       { href: "/app/agents", label: "All agents", description: "Artie and your seven-agent team" },
       { href: "/app", label: "Ask Artie", description: "Chat with your main agent" },
+      { href: "/app/booking-follow-up", label: "Booking follow-up", description: "Prepare a follow-up with your press kit for review" },
       { href: "/app/desks", label: "Your AI team", description: "Manager, Publicist, Booking Agent and more" },
       { href: "/app/rostr", label: "Artist tools", description: "Run playbooks with your agent team" },
       { href: "/app/threads", label: "Threads", description: "Every saved agent chat, one tap back in" },
