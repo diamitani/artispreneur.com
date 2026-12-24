@@ -34,3 +34,10 @@ test("legacy playbook addresses redirect permanently", () => {
   const page = readFileSync("app/(marketing)/services/[slug]/page.tsx", "utf8");
   assert.match(page, /permanentRedirect\(`\/services\/\$\{canonical\}`\)/);
 });
+test("public product sitemap URLs use the same slugs as product pages", () => {
+  const page = readFileSync("app/(marketing)/products/[slug]/page.tsx", "utf8");
+  assert.match(page, /NEXT_PRODUCTS\.map\(/);
+  assert.match(src, /const productPages = NEXT_PRODUCTS\.map\(/);
+  assert.match(src, /\/products\/\$\{slug\}/);
+  assert.match(src, /\.\.\.productPages/);
+});

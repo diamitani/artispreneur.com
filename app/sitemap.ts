@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getCourses, getServiceSlugs } from "@/lib/content";
 import { getArticleSlugs, getAllTagSlugs } from "@/lib/articles";
+import { NEXT_PRODUCTS } from "@/lib/marketing/next-products";
 import { MARKETING_SLUG_MAP } from "@/lib/products";
 import { getSkill, getSkills } from "@/lib/skills/catalog";
 import { listPublicArtists } from "@/lib/artist-listings";
@@ -25,10 +26,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/solutions",
     "/enterprise",
     "/epks",
-    "/products/epk",
-    "/products/catalogue",
-    "/products/contracts",
-    "/products/split-sheets",
     "/register-business",
     "/resources",
     "/about",
@@ -55,6 +52,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/all-access",
     "/epk-builder",
     "/directory-download",
+    "/intake",
     "/official",
     "/royalty-check",
     "/label",
@@ -70,6 +68,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: now,
     changeFrequency: "weekly" as const,
     priority: path === "" ? 1 : 0.7,
+  }));
+
+  // Use exactly the same slugs as the public product pages.
+  const productPages = NEXT_PRODUCTS.map(({ slug }) => ({
+    url: `${base}/products/${slug}`,
+    changeFrequency: "weekly" as const,
+    priority: 0.7,
   }));
 
   // Start / Run / Grow step pages (app/(marketing)/journey/[stage]).
@@ -147,5 +152,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: e.priority,
     }));
 
-  return [...staticRoutes, ...journey, ...directoryHome, ...courses, ...articles, ...services, ...artists, ...ws8];
+  return [...staticRoutes, ...productPages, ...journey, ...directoryHome, ...courses, ...articles, ...services, ...artists, ...ws8];
 }
