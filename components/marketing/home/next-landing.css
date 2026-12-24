@@ -132,11 +132,3 @@
 .nl .shop-card .price-label{color:var(--gold-bright)}
 .nl .shop-card a{color:var(--gold-bright);font-weight:700;text-decoration:none}
 @media(max-width:900px){.nl .shop-grid{grid-template-columns:1fr}}
-
-.nl .hero.hero-booking{padding:86px 0 60px}
-.nl .hero.hero-booking .logo{width:64px;height:64px;margin-bottom:14px}
-.nl .hero.hero-booking .tagline{text-transform:none;letter-spacing:.08em;padding:0;margin-bottom:14px}
-.nl .hero.hero-booking h1{font-family:var(--nl-sans),sans-serif;text-transform:none;letter-spacing:-.06em;line-height:.98;font-size:clamp(44px,7vw,80px);max-width:16ch;margin:auto;text-wrap:balance}
-.nl .hero.hero-booking .lede{max-width:48ch;line-height:1.45}
-.nl .hero-booking .hero-example{color:inherit;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:560px){.nl .hero.hero-booking{padding:64px 0 40px}.nl .hero.hero-booking .logo{width:48px;height:48px}.nl .hero.hero-booking h1{font-size:clamp(40px,10vw,54px)}}
