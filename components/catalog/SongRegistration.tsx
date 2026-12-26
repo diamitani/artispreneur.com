@@ -82,7 +82,9 @@ export function SongRegistration({ identity, initialSongs }: { identity: Busines
 }
 
 function Song({ song, sheet, onChange, onNote }: { song: SheetSong; sheet: KeySheet; onChange: (s: SheetSong) => void; onNote: (n: string) => void }) {
-  const [registry, setRegistry] = useState<SongProId>(/bmi/i.test(sheet.pro) ? "bmi_songview" : "ascap");
+  const [picked, setRegistry] = useState<SongProId | null>(null);
+  // Follows the PRO on the key sheet until the artist picks one for this song.
+  const registry: SongProId = picked ?? (/bmi/i.test(sheet.pro) ? "bmi_songview" : "ascap");
   const [workId, setWorkId] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

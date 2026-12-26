@@ -19,5 +19,14 @@ export async function GET() {
   if (packages.error || epks.error || profiles.error || songs.error) {
     return NextResponse.json({ error: "Source data could not be read." }, { status: 503 });
   }
-  return NextResponse.json({ adoption: adoption([...packages.data, ...epks.data], profiles.data, songs.data) });
+  // Profiles outlive deleted accounts; count only rows that belong to a live account.
+  const live = new Set<string>();
+  for (let page = 1; page <= 100; page++) {
+    const { data, error } = await sb.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) return NextResponse.json({ error: "Source data could not be read." }, { status: 503 });
+    data.users.forEach((u) => live.add(u.id));
+    if (data.users.length < 1000) break;
+  }
+  const mine = <T extends { user_id: string | null }>(rows: T[]) => rows.filter((r) => r.user_id && live.has(r.user_id));
+  return NextResponse.json({ adoption: adoption(mine([...packages.data, ...epks.data]), mine(profiles.data), mine(songs.data)) });
 }
