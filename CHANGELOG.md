@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 - Keep the IRS EIN letter in the artist's account
+
+**What changed**
+- `/app/ein` now takes the IRS confirmation letter (PDF). It is saved to the artist's private Files, linked to the EIN record, marks step 1 done, and can be downloaded and printed. Migration 072.
+
 ## 2026-12-26 - Submit your song to playlists, radio and blogs
 
 **What changed**

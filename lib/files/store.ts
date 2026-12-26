@@ -18,7 +18,7 @@ export interface StoredFile {
   download_url: string;
 }
 
-export type FileSource = "create_file" | "epk_pdf" | "compile_deliverable";
+export type FileSource = "create_file" | "epk_pdf" | "compile_deliverable" | "ein_letter";
 
 export async function storeAgentFile(
   sb: SupabaseClient,

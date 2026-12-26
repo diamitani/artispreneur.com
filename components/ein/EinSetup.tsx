@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import type { EinAction, EinRecord } from "@/lib/ein/status";
 
@@ -14,6 +14,26 @@ export function EinSetup({ initial }: { initial: EinRecord }) {
   const [number, setNumber] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+
+  const [letter, setLetter] = useState<{ url: string } | null>(null);
+
+  useEffect(() => {
+    fetch("/api/ein/letter").then((r) => r.json()).then((d) => setLetter(d?.letter ?? null)).catch(() => {});
+  }, []);
+
+  async function uploadLetter(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setBusy(true); setNote("");
+    const form = new FormData();
+    form.set("file", file);
+    const res = await fetch("/api/ein/letter", { method: "POST", body: form }).catch(() => null);
+    const data = await res?.json().catch(() => null);
+    if (res?.ok && data?.letter) { setLetter(data.letter); setEin(data.ein); setNote("Letter saved to your Files."); }
+    else setNote(data?.error ?? "Couldn't save the letter. Try again.");
+    setBusy(false);
+  }
 
   async function record(action: EinAction, token?: string) {
     const res = await fetch("/api/ein", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, token, source: "app-ein" }) }).catch(() => null);
@@ -59,6 +79,18 @@ export function EinSetup({ initial }: { initial: EinRecord }) {
         ) : (
           <button type="button" className="mt-4 min-h-11 text-sm font-semibold text-brand" onClick={() => void record("reset")}>I marked this by mistake</button>
         )}
+      </section>
+
+      <section className="rounded-ap border border-line bg-card p-5" aria-label="IRS confirmation letter">
+        <h2 className="font-display text-xl font-bold text-ink">Save your IRS confirmation letter</h2>
+        <p className="mt-1 text-sm text-ink-soft">When the IRS approves you, download the confirmation letter (CP 575) before you close that page, then add it here. It goes to your private Files, where you can download and print it.</p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <label className={`${GHOST} cursor-pointer`}>
+            {letter ? "Replace the PDF" : "Upload the PDF"}
+            <input type="file" accept="application/pdf" className="sr-only" disabled={busy} onChange={uploadLetter} />
+          </label>
+          {letter ? <a className={BUTTON} href={letter.url}>Download and print</a> : null}
+        </div>
       </section>
 
       <form onSubmit={saveNumber} className="rounded-ap border border-line bg-card p-5">
