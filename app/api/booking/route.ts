@@ -12,6 +12,8 @@ export const maxDuration = 60;
 const noStore = { "Cache-Control": "private, no-store" };
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: noStore });
 
+type VenueRow = { id: string; name: string; city: string | null; state: string | null; url: string | null; contact_email: string };
+
 /** GET ?city=&state= — venues near the artist, their target list, kit link and mailboxes. */
 export async function GET(req: NextRequest) {
   const auth = await requireVaultUser();
@@ -21,14 +23,16 @@ export async function GET(req: NextRequest) {
   const state = (req.nextUrl.searchParams.get("state") ?? "").trim().toUpperCase().slice(0, 2);
 
   const venueQuery = (inCity: boolean) => {
-    let q = sb.from("directory_listings").select("id,name,city,state,url,contact_email,genre")
+    // Untyped on purpose: the chained builder types recurse past TypeScript's limit.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let q: any = (sb.from("directory_listings") as any).select("id,name,city,state,url,contact_email,genre")
       .eq("category", "Venues").eq("state", state).not("contact_email", "is", null)
       .not("verification_status", "in", "(invalid,bounced)").order("name").limit(inCity ? 30 : 20);
     if (inCity) q = q.ilike("city", city);
     else if (city) q = q.not("city", "ilike", city);
-    return q;
+    return q as PromiseLike<{ data: VenueRow[] | null; error: unknown }>;
   };
-  const none = Promise.resolve({ data: [], error: null });
+  const none = Promise.resolve({ data: [] as VenueRow[], error: null });
   const [local, wider, contacts, sends, kits, boxes, profile] = await Promise.all([
     state && city ? venueQuery(true) : none,
     state ? venueQuery(false) : none,
