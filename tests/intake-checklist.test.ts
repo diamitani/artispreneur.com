@@ -42,7 +42,7 @@ test("EIN setup comes first, then the #1 goal task, and every task links to a re
     ["Open a studio", "/app/rostr"],
   ]) {
     const { tasks } = buildChecklist({ ...basics, primaryGoal: goal });
-    assert.equal(tasks[0].href, "/register-business");
+    assert.equal(tasks[0].href, "/app/ein");
     assert.equal(tasks[1].href, href);
     for (const t of tasks) assert.match(t.href, /^\//);
     assert.equal(new Set(tasks.map((t) => t.id)).size, tasks.length, "task ids are unique");

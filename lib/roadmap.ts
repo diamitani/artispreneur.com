@@ -2,16 +2,18 @@
  * The artist's roadmap: one source of truth for Home (OnboardingChecklist)
  * and Ask Artie (system context + get_roadmap tool). Pure and client-safe.
  *
- *   - Five built-in steps. Each is done when the real record exists (a track
+ *   - Six built-in steps, EIN first. Each is done when the real record exists (a track
  *     in the catalog, a saved contract, a ready EPK…), so they can't be
  *     ticked by hand; the step says how to complete it.
  *   - Steps the artist adds (via Artie or /app/projects) live in
  *     project_workspaces.tasks with an id starting "step-".
  */
 
-export type RoadmapStepId = "profile" | "catalog" | "splits" | "epk" | "storefront";
+export type RoadmapStepId = "ein" | "profile" | "catalog" | "splits" | "epk" | "storefront";
 
 export interface RoadmapFacts {
+  /** The artist told us they have their EIN. */
+  einDone?: boolean;
   hasProfile: boolean;
   trackCount: number;
   /** Persisted uploaded audio, not metadata-only CSV or streaming records. Missing fails closed. */
@@ -51,7 +53,7 @@ export interface Roadmap {
   custom: CustomStep[];
   doneCount: number;
   total: number;
-  /** First built-in step not done; null when all five are done. */
+  /** First built-in step not done; null when all are done. */
   next: RoadmapStep | null;
 }
 
@@ -60,7 +62,16 @@ export const CUSTOM_STEP_PREFIX = "step-";
 export function buildRoadmap(f: RoadmapFacts, custom: CustomStep[] = []): Roadmap {
   const steps: RoadmapStep[] = [
     {
-      id: "profile", n: 1,
+      id: "ein", n: 1,
+      title: "Get your free EIN",
+      description: "Your business tax number, free from the IRS. You apply on the IRS site and type your Social Security number there.",
+      href: "/app/ein",
+      ctaText: f.einDone ? "View EIN" : "Start EIN setup",
+      timeEstimate: "10 min", done: Boolean(f.einDone),
+      completesWhen: "the artist marks on /app/ein that the IRS gave them an EIN",
+    },
+    {
+      id: "profile", n: 2,
       title: "Set up your Artist Identity & Business Profile",
       description: "Answer a few quick questions so every contract, EPK, and agent knows your legal name, PRO, and career goals.",
       href: f.hasProfile ? "/app/vault/identity" : "/intake",
@@ -69,7 +80,7 @@ export function buildRoadmap(f: RoadmapFacts, custom: CustomStep[] = []): Roadma
       completesWhen: "the intake questionnaire is finished (artist name, genre, career stage and #1 goal)",
     },
     {
-      id: "catalog", n: 2,
+      id: "catalog", n: 3,
       title: "Upload your first Master Track to the Vault",
       description: "Upload an audio file to your private vault, then review its metadata. CSV and streaming-link records alone do not complete this step.",
       href: "/app/catalog/upload",
@@ -78,7 +89,7 @@ export function buildRoadmap(f: RoadmapFacts, custom: CustomStep[] = []): Roadma
       completesWhen: "a catalog track has a saved audio file path and a positive uploaded file size; metadata-only records do not count",
     },
     {
-      id: "splits", n: 3,
+      id: "splits", n: 4,
       title: "Create a 100.00% Dual-Pool Split Sheet Agreement",
       description: "Prepare proposed master and publishing splits for all contributors to review. A saved draft is not a signed agreement.",
       href: "/app/vault/contracts/new?template=split-sheet",
@@ -87,7 +98,7 @@ export function buildRoadmap(f: RoadmapFacts, custom: CustomStep[] = []): Roadma
       completesWhen: "a split sheet or other agreement is saved in the Vault",
     },
     {
-      id: "epk", n: 4,
+      id: "epk", n: 5,
       title: "Build your Multi-Audience Electronic Press Kit (EPK)",
       description: "Build a private EPK draft for your audience. Download HTML or use your browser to Save as PDF; review missing facts before sharing.",
       href: "/app/epk",
@@ -96,7 +107,7 @@ export function buildRoadmap(f: RoadmapFacts, custom: CustomStep[] = []): Roadma
       completesWhen: "an EPK scores 50+ on readiness",
     },
     {
-      id: "storefront", n: 5,
+      id: "storefront", n: 6,
       title: "Connect Stripe V2 Storefront & Monetization",
       description: "Sell master stems, merch, and booking services with direct creator payouts and review the provider requirements and fees before activating.",
       href: "/connect/dashboard",
@@ -132,7 +143,7 @@ export function formatRoadmapForSystem(r: Roadmap): string {
     : "- none yet";
   return `ARTIST ROADMAP (live account data from Home, /app/home; this is the ONLY roadmap):
 ${lines.join("\n")}
-Progress: ${r.doneCount} of ${r.total} done. Next step: ${r.next ? `${r.next.n}. ${r.next.title} (${r.next.href})` : "all five built-in steps are done"}.
+Progress: ${r.doneCount} of ${r.total} done. Next step: ${r.next ? `${r.next.n}. ${r.next.title} (${r.next.href})` : "all built-in steps are done"}.
 Steps the artist added:
 ${custom}`;
 }

@@ -19,3 +19,16 @@ export function adoption(
     songs: new Set(songs.map((s) => `${s.user_id}|${s.work_key}`)).size,
   };
 }
+
+export interface EinEntry { email: string; status: string; startedAt: string | null; completedAt: string | null }
+
+/** Who started and who says they have their EIN, newest activity first. Never includes the number. */
+export function einEntries(
+  rows: { user_id: string; status: string; started_at: string | null; completed_at: string | null }[],
+  emails: Map<string, string>,
+): EinEntry[] {
+  return rows
+    .filter((r) => emails.has(r.user_id))
+    .map((r) => ({ email: emails.get(r.user_id)!, status: r.status, startedAt: r.started_at, completedAt: r.completed_at }))
+    .sort((a, b) => (b.completedAt ?? b.startedAt ?? "").localeCompare(a.completedAt ?? a.startedAt ?? ""));
+}

@@ -76,7 +76,7 @@ test("add_roadmap_step: asks first, writes only after a later 'yes', then shows 
   assert.equal(ok.roadmap_now.added_steps.length, 1, "re-read from the database");
   assert.equal(ok.roadmap_now.added_steps[0].due, "2026-11-02");
   assert.equal(ok.roadmap_now.done, 1);
-  assert.equal(ok.roadmap_now.next, "2. Upload your first Master Track to the Vault");
+  assert.equal(ok.roadmap_now.next, "1. Get your free EIN");
   assert.equal((db.tables.artist_submissions ?? []).length, 0, "a roadmap step is not a submission");
 
   const replay = await run(createAddRoadmapStepTool(turn("turn-0003", "yes")), { ...input, confirm: true });

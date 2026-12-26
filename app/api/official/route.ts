@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
+import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import {
   STEPS,
@@ -12,6 +12,7 @@ import {
   type StepId,
 } from "@/lib/official/journey";
 import { getMilestones, getPublicEinCount, setMilestone, upsertJourney } from "@/lib/official/server";
+import { writeEin } from "@/lib/ein/status";
 import { sendOfficialProgressEmail } from "@/lib/email/service";
 
 /**
@@ -87,6 +88,10 @@ export async function POST(req: NextRequest) {
       if (!isStepId(body.step)) return NextResponse.json({ error: "Unknown step." }, { status: 400 });
       await upsertJourney(journeyId, base);
       const stored = await setMilestone(journeyId, body.step, action === "complete", str(body.partner, 40) || undefined);
+      // A signed-in artist's EIN tick also goes on their own record.
+      if (body.step === "ein" && user && isSupabaseConfigured()) {
+        await writeEin(createServiceClient(), user.id, action === "complete" ? "done" : "reset", "official");
+      }
       return NextResponse.json({ ok: true, stored }, { status: 202 });
     }
     case "email": {

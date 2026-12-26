@@ -1,6 +1,7 @@
 /** Load the artist's roadmap + profile from the database (server-only). Shared by Home and Ask Artie. */
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { readEin } from "@/lib/ein/status";
 import { asIntakeProfile, type IntakeProfile } from "@/lib/intake";
 import { listLibrary } from "@/lib/library/server";
 import { factsFromLibrary } from "@/lib/home";
@@ -21,7 +22,7 @@ export interface ArtistState {
 
 export async function loadArtistState(sb: SupabaseClient, userId: string): Promise<ArtistState> {
   const unavailable: string[] = [];
-  const [profileRow, library, tracks, audioTracks, contracts, connect, workspace] = await Promise.all([
+  const [profileRow, library, tracks, audioTracks, contracts, connect, workspace, ein] = await Promise.all([
     sb.from("profiles").select("intake").eq("user_id", userId).maybeSingle(),
     listLibrary(sb, userId).catch(() => { unavailable.push("library"); return [] as LibraryItem[]; }),
     sb.from("catalog_tracks").select("id", { count: "exact", head: true }).eq("user_id", userId),
@@ -29,7 +30,9 @@ export async function loadArtistState(sb: SupabaseClient, userId: string): Promi
     countArtistContracts(sb, userId),
     sb.from("connect_accounts").select("id", { count: "exact", head: true }).eq("user_id", userId),
     sb.from("project_workspaces").select("tasks").eq("user_id", userId).maybeSingle(),
+    readEin(sb, userId),
   ]);
+  if (!ein) unavailable.push("EIN");
   if (profileRow.error) unavailable.push("profile");
   if (tracks.error) unavailable.push("catalog");
   if (audioTracks.error) unavailable.push("catalog audio");
@@ -41,6 +44,7 @@ export async function loadArtistState(sb: SupabaseClient, userId: string): Promi
   const profileComplete = Boolean(profile?.artistName);
   const lib = factsFromLibrary(library, profileComplete);
   const facts: RoadmapFacts = {
+    einDone: ein?.status === "done",
     hasProfile: profileComplete,
     trackCount: tracks.error ? 0 : tracks.count ?? 0,
     audioTrackCount: audioTracks.error ? 0 : audioTracks.count ?? 0,

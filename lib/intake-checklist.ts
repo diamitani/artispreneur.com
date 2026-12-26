@@ -172,7 +172,7 @@ export function buildChecklist(a: Answers): Checklist {
       kind: "task",
       title: "Get your free EIN",
       why: "Your business tax number, free from the IRS. Then join a PRO and register your songs.",
-      href: "/register-business",
+      href: "/app/ein",
       cta: "Start EIN setup",
     },
     goal,
