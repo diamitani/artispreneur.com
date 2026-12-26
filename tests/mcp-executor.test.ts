@@ -21,6 +21,7 @@ function fakeDeps(over: Partial<ExecutorDeps> = {}, state: { tracks?: CatalogRow
   const log = (k: string, v: unknown) => { (calls[k] ??= []).push(v); };
   const tracks = state.tracks ?? [];
   const deps: ExecutorDeps = {
+    songs: { list: async () => ({ key_sheet: {}, songs: [] }), record: async () => ({ ok: true as const, title: "One" }) },
     allowWrite: async () => true,
     getSkillAccess: async () => (state.access ?? { "create-an-epk": "subscription", "write-artist-bio": "subscription" }) as never,
     chargeSkill: async (slug) => { log("charge", slug); return { ok: true }; },
