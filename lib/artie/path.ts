@@ -87,6 +87,16 @@ export function looksMultiStep(message: string): boolean {
   return false;
 }
 
+/** True for a question that asks for nothing to be made ("what should I do?
+ * Find me three venues."). Those are answered in chat: the single-shot path
+ * cannot answer them, it can only save a file. */
+export function isPlainQuestion(message: string): boolean {
+  const t = message.trim().toLowerCase();
+  if (/\b(write|create|draft|make|generate|build|prepare|put together|design|compose)\b(?! (?:money|a living|it|sense|sure))/.test(t) &&
+      !/^(what|how|why|should|where|when|who|which)\b/.test(t)) return false;
+  return t.includes("?") || /^(what|how|why|should|where|when|who|which)\b/.test(t);
+}
+
 export const CLASSIFIER_PROMPT = `You route one artist message to at most one skill.
 The single-skill runner can only draft ONE internal document from memory: no web search, no tools, no multi-step work.
 Reply with ONLY compact JSON: {"skill": "<slug or null>", "multi": <true|false>}.
@@ -243,6 +253,8 @@ export async function listenAndPlan(
   let multi = false;
   if (explicitSkill) {
     skill = skills.find((s) => s.slug === explicitSkill) ?? null;
+  } else if (isPlainQuestion(message)) {
+    return { memory, skill: null, team: null, plan: "", steps, multi };
   } else {
     // Model-first routing: the classifier sees every skill's name and
     // description, so near-misses no longer hijack the run ("playlist

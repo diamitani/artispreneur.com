@@ -98,6 +98,13 @@ export function directoryQueryFromMessage(message: string): DirectoryQuery {
   return query;
 }
 
+/** True when a chat message asks for real outreach targets (venues, radio,
+ * playlists...), not just mentions one. */
+export function wantsTargets(message: string): boolean {
+  return !!directoryQueryFromMessage(message).category &&
+    /\b(find|list|give me|recommend|suggest|which|where|pitch|reach out|contact|book)\b/i.test(message);
+}
+
 interface DirectoryRow {
   name?: unknown; category?: unknown; city?: unknown; state?: unknown; url?: unknown;
   verified?: unknown; verification_status?: unknown; contact_email?: unknown; contact_phone?: unknown;

@@ -39,6 +39,9 @@ export const CHAT_STREAM_BUDGET_MS = 280_000;
  */
 export const FREE_CHAT_TIMEOUT = { totalMs: 18_000, stepMs: 15_000, chunkMs: 8_000 } as const;
 export const FREE_CHAT_STREAM_BUDGET_MS = 45_000;
+/** The large-context free model reasons before it writes, so it needs longer. */
+export const FREE_LARGE_CHAT_TIMEOUT = { totalMs: 45_000, stepMs: 40_000, chunkMs: 20_000 } as const;
+export const FREE_LARGE_CHAT_STREAM_BUDGET_MS = 52_000;
 export const FREE_CHAT_MAX_RETRIES = 0;
 
 function intEnv(name: string, fallback: number, min: number, max: number): number {
