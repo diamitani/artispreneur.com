@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26 - Home: Get your EPK under EIN setup
+
+**What changed**
+- "Get your EPK" (three steps, then the three real examples) replaces the examples section and sits directly under EIN setup. Its main button builds an EPK free in the account, which is how the live builder already works.
+- Removed the duplicate lower EPK price block and the three-step list. FAQ and price notes now say the in-account builder is free and artistepks.com sells packages.
+- New home section and a "For labels, managers and businesses" block on /developers about using Artispreneur from your own AI chat.
+
 ## 2026-12-26 - Song registration and artist key sheet
 
 **What changed**
