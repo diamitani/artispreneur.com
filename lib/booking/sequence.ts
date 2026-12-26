@@ -17,6 +17,7 @@ export interface DraftInput {
   epkUrl?: string | null;
 }
 
+const article = (genre: string) => (!genre || /^[aeiou]/i.test(genre) ? "an" : "a");
 const clean = (s: string) => s.replace(/[\r\n\t]+/g, " ").trim().slice(0, 120);
 
 export function buildStep(step: number, input: DraftInput): { subject: string; body: string } {
@@ -30,7 +31,7 @@ export function buildStep(step: number, input: DraftInput): { subject: string; b
   if (step === 1) {
     return {
       subject,
-      body: `Hi ${venue} booking team,\n\nI'm ${artist}, a ${genre}artist${from}. I'd like to play ${venue}. [Add one line on why this room fits and roughly when you're free.]${kit}\n\nWho handles booking, and what dates are open?${sign}`,
+      body: `Hi ${venue} booking team,\n\nI'm ${artist}, ${article(genre)} ${genre}artist${from}. I'd like to play ${venue}. [Add one line on why this room fits and roughly when you're free.]${kit}\n\nWho handles booking, and what dates are open?${sign}`,
     };
   }
   if (step === 2) {

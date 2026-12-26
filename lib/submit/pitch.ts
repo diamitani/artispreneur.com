@@ -2,6 +2,7 @@
 export const OUTLET_CATEGORIES = { playlist: "Playlists", radio: "Radio", blog: "Music Blogs" } as const;
 export type OutletKind = keyof typeof OUTLET_CATEGORIES;
 
+const article = (genre: string) => (!genre || /^[aeiou]/i.test(genre) ? "an" : "a");
 const clean = (s: string) => s.replace(/[\r\n\t]+/g, " ").trim().slice(0, 160);
 
 export function buildPitch(input: { artistName: string; songTitle: string; songLink: string; outlet: string; genre?: string | null; epkUrl?: string | null }) {
@@ -11,7 +12,7 @@ export function buildPitch(input: { artistName: string; songTitle: string; songL
   const kit = input.epkUrl ? `\nPress kit: ${input.epkUrl}` : "";
   return {
     subject: `Submission: ${artist} - ${song}`,
-    body: `Hi ${clean(input.outlet)},\n\nI'm ${artist}, a ${genre}artist. I'd like to submit "${song}" for your consideration. [Add one line on why it fits what you play or cover.]\n\nListen: ${clean(input.songLink)}${kit}\n\nThank you,\n${artist}`,
+    body: `Hi ${clean(input.outlet)},\n\nI'm ${artist}, ${article(genre)} ${genre}artist. I'd like to submit "${song}" for your consideration. [Add one line on why it fits what you play or cover.]\n\nListen: ${clean(input.songLink)}${kit}\n\nThank you,\n${artist}`,
   };
 }
 
