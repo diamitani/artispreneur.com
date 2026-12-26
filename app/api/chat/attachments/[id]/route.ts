@@ -1,3 +1,4 @@
+import { sharedPrivateHoldOn } from "@/lib/ai/private-hold";
 import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
@@ -79,7 +80,7 @@ export async function POST(_req: NextRequest, { params }: { params: { id: string
 
   // OCR images and scanned PDFs once, so the text is saved with the file.
   let ocr = false;
-  if (ocrEnabled() && wantsOcr(row.kind, extraction.ocrStatus, bytes.length) && !(await usesOwnKey(sb, user.id))) {
+  if (!sharedPrivateHoldOn() && ocrEnabled() && wantsOcr(row.kind, extraction.ocrStatus, bytes.length) && !(await usesOwnKey(sb, user.id))) {
     const text = await ocrAttachment({ kind: row.kind, mediaType: row.media_type, bytes, fileName: row.file_name });
     if (text) {
       // Scanned PDF keeps needs_vision so the current turn still gets the file itself.

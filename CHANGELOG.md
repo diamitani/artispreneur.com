@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 - Private contracts and uploads stay off shared models
+
+**What changed**
+- Without the artist's own AI key: chat refuses messages with uploads or a pasted contract, and doesn't offer document or connected-app tools; contract AI review and drafting, upload OCR, and site-key audio transcription and tagging are off.
+- Ordinary Artie chat is unchanged. Own-key users are unchanged. `SHARED_PRIVATE_HOLD=off` lifts it.
+
 ## 2026-12-26 - Roster workspace for managers and labels (built, switched off)
 
 **What changed**

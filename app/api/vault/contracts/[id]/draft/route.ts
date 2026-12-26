@@ -1,3 +1,4 @@
+import { CONTRACT_AI_HOLD_MESSAGE, PRIVATE_HOLD_CODE, sharedPrivateHoldOn } from "@/lib/ai/private-hold";
 import { NextRequest, NextResponse } from "next/server";
 import { createGateway } from "@ai-sdk/gateway";
 import { generateText } from "ai";
@@ -40,6 +41,8 @@ export async function POST(_req: NextRequest, { params }: { params: { id: string
     return NextResponse.json({ error: "This contract is too long for an AI pass. Edit it by hand." }, { status: 413 });
   }
   const template = getLibraryContract(contract.templateId);
+
+  if (sharedPrivateHoldOn()) return NextResponse.json({ error: CONTRACT_AI_HOLD_MESSAGE, code: PRIVATE_HOLD_CODE }, { status: 503 });
 
   try {
     const gateway = createGateway({ apiKey: process.env.AI_GATEWAY_API_KEY });

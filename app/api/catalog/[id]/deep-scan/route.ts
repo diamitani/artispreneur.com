@@ -1,3 +1,4 @@
+import { sharedPrivateHoldOn } from "@/lib/ai/private-hold";
 import { catalogScopeError } from "@/lib/catana/workspace-safety";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
@@ -104,9 +105,13 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   } catch {
     keyReadFailed = true;
   }
-  const transcriber: Transcriber | null = keyReadFailed ? null : resolveTranscriber(credential);
+  // Uploaded audio and lyrics are private: with the hold on, only the artist's own key may read them.
+  const hold = sharedPrivateHoldOn();
+  const picked = keyReadFailed ? null : resolveTranscriber(credential);
+  const transcriber: Transcriber | null = hold && picked?.billing === "site" ? null : picked;
   const semanticModel = (() => {
     if (keyReadFailed || !opts.tags) return null;
+    if (hold && !credential) return null;
     try {
       return credential ? { model: userModel(credential), label: `${credential.provider}/byok` } : { model: paidModel(SEMANTIC_MODEL), label: SEMANTIC_MODEL };
     } catch {
