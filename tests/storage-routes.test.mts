@@ -1,3 +1,4 @@
+process.env.SHARED_PRIVATE_HOLD = "off"; // this suite covers the OCR path itself
 import test, { mock, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";

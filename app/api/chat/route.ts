@@ -5,6 +5,7 @@ import {catalogReadFile,sourceBoundCatalogRead} from "@/lib/catana/source-bound-
 import {buildEinChecklist,isEinChecklistRequest} from "@/lib/agent/ein-checklist";
 import {isBioCompletionRequest} from "@/lib/agent/bio-completion";
 import { loadReviewedWebsiteContext } from "@/lib/onboarding/website-context";
+import { PRIVATE_HOLD_CODE, UPLOAD_HOLD_MESSAGE, holdsPrivateInput, sharedPrivateHoldOn } from "@/lib/ai/private-hold";
 import { restrictedGemini, RESTRICTED_GEMINI_SYSTEM } from "@/lib/ai/byok-consent";
 import { createArtistMemoryTools } from "./memory-tools";
 import { loadArtistMemory, formatArtistMemory } from "@/lib/agent/artist-memory";
@@ -297,6 +298,9 @@ export async function POST(req: NextRequest) {
     if (trialMessages.length === 0) {
       return NextResponse.json({ error: "At least one message is required." }, { status: 400 });
     }
+    if (sharedPrivateHoldOn() && holdsPrivateInput(trialMessages)) {
+      return NextResponse.json({ error: UPLOAD_HOLD_MESSAGE, code: PRIVATE_HOLD_CODE }, { status: 422 });
+    }
     const anonId = anonIdFor(ip, req.headers.get("user-agent") ?? "");
     const trial = await reserveAnonTrial(anonId);
     if (!trial.storeOk) {
@@ -421,6 +425,11 @@ export async function POST(req: NextRequest) {
   try { byokSecret = await getPreferredByokKey(user.id); } catch { return NextResponse.json({ error: "Your key settings are unavailable. No fallback model was called. Try again later." }, { status: 503 }); }
   const restrictedByok = restrictedGemini(byokSecret ?? credential);
   const hasOwnKey = Boolean(credential || byokSecret);
+  // Private contracts and uploads never go to a shared model (lib/ai/private-hold.ts).
+  const sharedHold = !hasOwnKey && sharedPrivateHoldOn();
+  if (sharedHold && holdsPrivateInput(cleanMessages)) {
+    return NextResponse.json({ error: UPLOAD_HOLD_MESSAGE, code: PRIVATE_HOLD_CODE }, { status: 422 });
+  }
   let selectedModel: string | null;
   try { selectedModel = selectedChatModel(body.modelId); }
   catch { return NextResponse.json({ error: "Unknown model. Choose a model from the picker." }, { status: 400 }); }
@@ -867,7 +876,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
       deskId: desk?.deskId ?? null,
     };
     // The artist's own MCP servers ("Add your tools"), including write tools with per-artist authorization.
-    const userMcpTools = !restrictedByok && userMcpToolsEnabled() && isSupabaseConfigured()
+    const userMcpTools = !restrictedByok && !sharedHold && userMcpToolsEnabled() && isSupabaseConfigured()
       ? await buildUserMcpTools(createServiceClient(), user.id, turn).catch(() => ({}))
       : {};
     const tools = {
@@ -927,6 +936,12 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // quality checks, AI audio analysis) stay on the credits path only.
     const publicTools = createResearchTools({ desk: null, userId: user.id, sb: null });
     const byokTools: import("ai").ToolSet = restrictedByok ? { web_search: publicTools.web_search, fetch_web_page: publicTools.fetch_web_page } : onOwnKey || isFreeTier ? { ...userMcpTools, ...costFreeTools({ desk, skillGate, toolCtx, userId: user.id, turn, files: fileCtx }), ...(appsConfigured() ? { [FIND_APP_ACTIONS_TOOL_NAME]: createFindAppActionsTool(appCtx), [RUN_APP_ACTION_TOOL_NAME]: createRunAppActionTool(appCtx) } : {}) } : {};
+    // On shared models, tools that read the artist's private documents are not offered.
+    if (sharedHold) {
+      for (const set of [tools, byokTools] as Record<string, unknown>[]) {
+        for (const name of ["read_uploaded_document", FIND_APP_ACTIONS_TOOL_NAME, RUN_APP_ACTION_TOOL_NAME]) delete set[name];
+      }
+    }
     if (restrictedByok) convHeaders["X-Artispreneur-Context"] = "restricted-byok";
     // Step / token caps per route (env-configurable, see lib/agent/limits.ts).
     const runLimits = chatRunLimits(onOwnKey ? "byok" : isFreeTier ? "free" : "paid");

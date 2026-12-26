@@ -4,6 +4,7 @@
  * through the same vision OCR the chat uploads use. The file is read in memory
  * and not stored here.
  */
+import { sharedPrivateHoldOn } from "@/lib/ai/private-hold";
 import { classifyUpload, sniffMatches, MAX_EXTRACTED_CHARS } from "@/lib/chat/attachments";
 import { extractAttachmentText } from "@/lib/chat/extract";
 import { ocrAttachment, ocrEnabled, isOcrText, OCR_HEADER } from "@/lib/chat/ocr";
@@ -38,7 +39,7 @@ export async function readDocumentText(file: { name: string; type: string; size:
     return { text: ex.text.slice(0, MAX_EXTRACTED_CHARS), source, pages: ex.pages, name: file.name };
   }
   // Photo or scanned PDF: read it with the vision model.
-  if ((cls.kind === "image" || cls.kind === "pdf") && ocrEnabled()) {
+  if ((cls.kind === "image" || cls.kind === "pdf") && !sharedPrivateHoldOn() && ocrEnabled()) {
     const ocr = await ocrAttachment({ kind: cls.kind, mediaType: cls.mediaType, bytes, fileName: file.name });
     if (ocr && isOcrText(ocr)) return { text: ocr.slice(OCR_HEADER.length).trim(), source: "ocr", pages: ex.pages, name: file.name };
   }

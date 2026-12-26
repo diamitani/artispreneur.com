@@ -1,3 +1,4 @@
+process.env.SHARED_PRIVATE_HOLD = "off"; // this suite covers the AI path; the hold has its own tests
 import test, { after, mock } from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";

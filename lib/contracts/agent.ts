@@ -15,6 +15,7 @@
  *
  * The model call is injected (`ContractRunner`) so tests run without a model.
  */
+import { CONTRACT_AI_HOLD_MESSAGE, sharedPrivateHoldOn } from "@/lib/ai/private-hold";
 import { z } from "zod";
 import { compilePalManifest, validateManifest, HUMAN_REVIEW_CRITERION } from "@/lib/rostr/pal";
 import { DRAFT_CRITERIA, checkDraft } from "@/lib/rostr/verification";
@@ -111,6 +112,8 @@ export function contractAiConfigured(): boolean {
  * through to the next candidate, so one provider outage doesn't kill the run.
  */
 export async function gatewayRunner(opts: { freeFirst?: boolean } = {}): Promise<ContractRunner> {
+  // Contract text is private: no shared model sees it.
+  if (sharedPrivateHoldOn()) throw new ContractAiUnavailable(CONTRACT_AI_HOLD_MESSAGE);
   const gatewayKey = process.env.AI_GATEWAY_API_KEY;
   if (!gatewayKey && !process.env.OPENROUTER_API_KEY) throw new ContractAiUnavailable("AI isn't configured here.");
   const [{ generateText, generateObject }, { createGateway }, { agentModelId }, { resolveFreePoolCandidates }] = await Promise.all([
