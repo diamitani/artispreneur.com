@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26 - EIN setup is the first step
+
+**What changed**
+- Home: a "Get your EIN first" section sits right under the hero, before the press kit examples, with the EIN, P.R.O. and song-registration order.
+- New accounts: the finish-setup checklist lists free EIN setup first, and its main button is "Get my EIN first" (EPK signups still go to the EPK builder).
+- App home: accounts with at most one roadmap step done see the Get Official card at the top.
+
 ## 2026-12-26 - Artie answers questions on free accounts again
 
 **What changed**

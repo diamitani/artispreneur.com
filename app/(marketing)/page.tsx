@@ -76,6 +76,23 @@ export default function MarketingHome() {
         </div>
       </div>
 
+      <section className="steps" id="ein-first" aria-labelledby="ein-first-heading">
+        <div className="wrap">
+          <p className="kicker">Start here</p>
+          <h2 id="ein-first-heading">Get your EIN first.</h2>
+          <p className="sub">Your EIN is the business tax number you use to set up a business bank account. It is free from the IRS. We walk you through it, then your P.R.O. registration.</p>
+          <div className="step-grid">
+            <article className="step"><div className="n">01</div><h3>Get your E.I.N.</h3><p>Follow the short guide beside the official IRS site. You enter your details there, not here.</p></article>
+            <article className="step"><div className="n">02</div><h3>Join a P.R.O.</h3><p>Pick ASCAP or BMI and join on their site, so performance royalties have somewhere to land.</p></article>
+            <article className="step"><div className="n">03</div><h3>Register your songs</h3><p>List each song with your P.R.O. and keep the writers and splits with your catalogue.</p></article>
+          </div>
+          <div className="cta-row" style={{ justifyContent: "flex-start" }}>
+            <Link className="btn btn-gold" href="/register-business">Start your EIN setup</Link>
+            <Link className="btn btn-ghost" href="/official">See the full setup checklist</Link>
+          </div>
+        </div>
+      </section>
+
       <section id="epk-examples" style={{ paddingBottom: 0 }}>
         <div className="wrap">
           <p className="kicker">Examples</p>

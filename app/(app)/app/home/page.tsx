@@ -130,6 +130,8 @@ export default async function HomePage() {
         }
       />
 
+      {homeLoaded && doneCount <= 1 && <GetOfficialCta from="app-home" variant="card" />}
+
       <section aria-labelledby="next-move-title" className="overflow-hidden rounded-2xl bg-ink text-white shadow-ap">
         <div className="grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-end">
           <div>
@@ -171,7 +173,7 @@ export default async function HomePage() {
 
       <QuickConnect />
 
-      <GetOfficialCta from="app-home" variant="card" />
+      {!(homeLoaded && doneCount <= 1) && <GetOfficialCta from="app-home" variant="card" />}
       <Panel
         title="Your music catalogue"
         action={
