@@ -75,13 +75,16 @@ async function profiles(sb: SupabaseClient): Promise<Array<{ user_id: string; em
   return (data ?? []) as Array<{ user_id: string; email: string | null; created_at: string }>;
 }
 
+/** Reserved test domains. Resend rejects them, which failed the daily run. */
+const TEST_ADDRESS = /@(?:example\.(?:com|net|org)|(?:[^@]+\.)?(?:test|example|invalid|localhost))$/i;
+
 /** Build the candidate list from behaviour. Pure selection, no sending. */
 export async function selectCampaignCandidates(sb: SupabaseClient): Promise<Candidate[]> {
   const out: Candidate[] = [];
   const seen = new Set<string>();
   const push = (c: Candidate) => {
     const k = `${c.userId}:${c.campaign}`;
-    if (seen.has(k) || !c.email) return;
+    if (seen.has(k) || !c.email || TEST_ADDRESS.test(c.email.trim())) return;
     seen.add(k);
     out.push(c);
   };

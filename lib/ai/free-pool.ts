@@ -160,6 +160,18 @@ export async function resolveFreePoolCandidates(
   return routes;
 }
 
+/** About 3,000 tokens of prompt. Past this, tool definitions and the reply push a
+ * request over the 8,000 tokens a minute that Groq's free tier allows. */
+const GROQ_MAX_PROMPT_CHARS = 12_000;
+
+/** Drop routes that are certain to reject a request this size. Never adds a
+ * provider, and keeps Groq when it is the only route there is. */
+export function fitFreeCandidates(routes: FreePoolRoute[], promptChars: number): FreePoolRoute[] {
+  if (promptChars <= GROQ_MAX_PROMPT_CHARS) return routes;
+  const fits = routes.filter((r) => r.provider !== "groq-free");
+  return fits.length > 0 ? fits : routes;
+}
+
 /** Bounded availability probes, never a paid fallback. */
 async function probeFreePoolRoute(complexity: Complexity): Promise<FreePoolRoute | null> {
   const groqKey = groqPoolKey();

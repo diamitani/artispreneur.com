@@ -1,3 +1,4 @@
+import { rosterEnabled } from "@/lib/roster/flags";
 import type { MetadataRoute } from "next";
 import { getCourses, getServiceSlugs } from "@/lib/content";
 import { getArticleSlugs, getAllTagSlugs } from "@/lib/articles";
@@ -36,7 +37,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/royalty-calculator",
     "/academy",
     "/catalog",
-    "/label-os",
+    // /label-os redirects to /for-managers once the roster workspace is on.
+    ...(rosterEnabled() ? [] : ["/label-os"]),
     "/marketplace",
     "/directory",
     "/directory/resources",

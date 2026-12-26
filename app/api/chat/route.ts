@@ -118,7 +118,7 @@ import { recentHistory } from "@/lib/agent/history";
 import { messageLimitFor, nextUtcMidnight } from "@/lib/agent/usage";
 import { refundChatMessage, reserveChatMessage } from "@/lib/agent/usage-server";
 import { scoreRequest } from "@/lib/model-router";
-import { getFreePoolRoute, resolveFreePoolCandidates, invalidateFreePoolRoute, freePoolConfigured, gatewayFreeRoute } from "@/lib/ai/free-pool";
+import { getFreePoolRoute, resolveFreePoolCandidates, invalidateFreePoolRoute, freePoolConfigured, gatewayFreeRoute, fitFreeCandidates } from "@/lib/ai/free-pool";
 import { runSkillTools, wantsTargets } from "@/lib/artie/tools";
 import { createFallbackUIMessageStream } from "@/lib/ai/free-stream-fallback";
 import { buildByokModel, getPreferredByokKey } from "@/lib/byok";
@@ -732,13 +732,19 @@ export async function POST(req: NextRequest) {
     modelId = `${credential.provider}/${userModelId(credential)}`;
     routedModel = userModel(credential);
   } else if (isFreeTier) {
-    freeCandidates = await resolveFreePoolCandidates(routeScore.complexity, 2);
+    // Four, not two: a private turn skips the large model below, and one busy
+    // backup used to leave the artist with no answer.
+    freeCandidates = await resolveFreePoolCandidates(routeScore.complexity, 4);
     // Private material (uploads, contracts, splits) stays on the providers that
     // already served it; it is not sent to the extra large-context provider.
     const privateTurn = attachmentRows.size > 0 ||
       messages.some((m) => /\b(contract|agreement|clause|licens\w*|split sheet|nda)\b/i.test(m.content));
     const large = privateTurn ? null : gatewayFreeRoute();
     if (large) freeCandidates = [large, ...freeCandidates];
+    freeCandidates = fitFreeCandidates(
+      freeCandidates,
+      system.length + messages.reduce((n, m) => n + m.content.length, 0),
+    );
     freeRoute = freeCandidates[0] ?? null;
     if (!freeRoute) {
       await refundMessage();

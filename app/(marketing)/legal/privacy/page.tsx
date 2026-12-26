@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo/site";
+import { rosterEnabled } from "@/lib/roster/flags";
 
 export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy",
@@ -49,7 +50,15 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
       "Stripe processes payments. Vercel hosts the site and the MCP server. Supabase stores your account, workspace, and subscription records. PostHog provides product analytics.",
       "If you connect an AI app such as Meta Muse to our MCP server, that app sends your requests to our server and receives the skill or agent output you asked for. Your Artispreneur data is not sent to Meta or any other AI provider except as needed to answer the request you made.",
       "We don't sell your personal data. Not to advertisers, not to data brokers, not to anyone.",
-      "We don't use your songs, lyrics, or business plans to train public models, and we don't show your private workspace content to other users.",
+      "We don't train AI models on your songs, lyrics, or business plans ourselves (see Free plan AI providers below for what those providers may do). We don't show your private workspace content to other users unless you choose to share it.",
+    ],
+  },
+  {
+    heading: "Free plan AI providers",
+    body: [
+      "Ask Artie runs on AI models from other companies. To answer you, we send the model's provider your messages and the account details Artie needs for the task.",
+      "On the free plan, and in the no-signup trial, without your own AI key, those are free models offered through Groq, OpenRouter and NVIDIA (the last through Vercel's AI Gateway). Free providers may keep prompts and replies and use them to improve their models. Don't put anything in a free chat that you need to keep private.",
+      "A chat with an attachment, or one that mentions contracts, agreements, licenses, split sheets or NDAs, is not sent to the NVIDIA model on Vercel's AI Gateway. It still goes to the other free providers.",
     ],
   },
   {
@@ -103,7 +112,16 @@ const SECTIONS: Array<{ heading: string; body: string[] }> = [
   },
 ];
 
+const ROSTER_SECTION = {
+  heading: "Sharing with a manager or label",
+  body: [
+    "A manager or label can invite you to their roster. Nothing is shared unless you accept, and you choose what they can see: songs and splits, royalty gaps and deadlines, or contract status. They can't edit your records, and they don't get your audio files, contract wording, earnings, bank or tax details, or your collaborators' names and emails.",
+    "You can change what you share or leave the roster at any time in Settings. Access ends when you do.",
+  ],
+};
+
 export default function PrivacyPage() {
+  const sections = rosterEnabled() ? [...SECTIONS, ROSTER_SECTION] : SECTIONS;
   return (
     <>
       <p className="text-xs font-semibold uppercase tracking-[0.24em] text-brand">
@@ -112,12 +130,12 @@ export default function PrivacyPage() {
       <h1 className="mt-3 font-display text-3xl font-bold text-ink sm:text-4xl">
         Privacy Policy
       </h1>
-      <p className="mt-3 text-sm text-ink-faint">Last updated: November 2026</p>
+      <p className="mt-3 text-sm text-ink-faint">Last updated: December 2026</p>
       <p className="mt-4 leading-relaxed text-ink-soft">
         Short version: we collect what we need to run your workspace, payments
         go through Stripe (we never see your card), and we never sell your data.
       </p>
-      {SECTIONS.map((s) => (
+      {sections.map((s) => (
         <section key={s.heading} className="mt-8">
           <h2 className="font-display text-xl font-bold text-ink">{s.heading}</h2>
           {s.body.map((p, i) => (
