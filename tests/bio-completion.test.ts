@@ -44,7 +44,7 @@ test('single-document free skills conclude only after an actual persisted receip
  assert.equal(completedSingleDocumentSkill([{toolResults:[{toolName:'use_skill',output:{skill:'create-an-epk'}},{toolName:'create_document',output:{item_id:'x'}}]}]),false);
  assert.equal(completedSingleDocumentSkill([{toolResults:[{...skill,output:{skill:'create-content-calendar',locked:true}},{toolName:'create_document',output:{item_id:'x'}}]}]),false);
  const route=readFileSync('app/api/chat/route.ts','utf8');
- assert.match(route,/timeout: FREE_CHAT_TIMEOUT, maxRetries: FREE_CHAT_MAX_RETRIES/);
+ assert.match(route,/FREE_CHAT_TIMEOUT, maxRetries: FREE_CHAT_MAX_RETRIES/);
  assert.match(route,/isFreeTier && completedSingleDocumentSkill\(steps\)/);
 });
 

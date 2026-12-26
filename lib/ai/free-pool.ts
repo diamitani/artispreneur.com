@@ -1,11 +1,13 @@
-/** Shared free pool: the configured Groq starter pilot
+/** Shared free pool. Signed-in turns that carry the full agent prompt start on
+ * the $0 NVIDIA model on the AI Gateway (GATEWAY_FREE_MODEL): Groq's free tier
+ * allows 8,000 tokens a minute and rejects them. Then the configured Groq starter pilot
  * (FREE_POOL_GROQ_API_KEY) first, then OpenRouter allowlisted :free models.
  * Google AI Studio keys belong to personal testing/BYOK, never the user pool.
  * No paid gateway fallback. Missing/free-provider quota fails closed.
  */
 import "server-only";
 import { createOpenAI } from "@ai-sdk/openai";
-import { generateText, type LanguageModel } from "ai";
+import { createGateway, generateText, type LanguageModel } from "ai";
 import {
   isFreeModel,
   openRouterFreeCandidatesFor,
@@ -14,7 +16,7 @@ import {
 } from "@/lib/model-router";
 
 export interface FreePoolRoute {
-  provider: "gemini-free" | "openrouter-free" | "groq-free";
+  provider: "gemini-free" | "openrouter-free" | "groq-free" | "gateway-free";
   modelId: string;
   model: LanguageModel;
   /** Gemini and the allowlisted OpenRouter models accept tool calls via the SDK. */
@@ -48,6 +50,21 @@ function groqRoute(key: string): FreePoolRoute {
     provider: "groq-free",
     modelId: `groq/${modelId}`,
     model: groq.chat(modelId),
+    supportsTools: true,
+  };
+}
+
+/** The one gateway model the free path may call. Listed at $0 input and output;
+ * never make this configurable, so a free turn cannot reach a paid model. */
+export const GATEWAY_FREE_MODEL = "nvidia/nemotron-3.5-lightning-free";
+
+export function gatewayFreeRoute(): FreePoolRoute | null {
+  const key = process.env.AI_GATEWAY_API_KEY;
+  if (!key || process.env.FREE_POOL_GATEWAY_FREE === "off") return null;
+  return {
+    provider: "gateway-free",
+    modelId: GATEWAY_FREE_MODEL,
+    model: createGateway({ apiKey: key })(GATEWAY_FREE_MODEL),
     supportsTools: true,
   };
 }

@@ -74,7 +74,7 @@ import { logRun, safeTokens } from "@/lib/cost";
 import { createServiceClient, getRequestUser, isSupabaseConfigured } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { CHAT_RESERVE_TOKENS } from "@/lib/budgets";
-import { chatRunLimits, jobRunLimits, CHAT_STREAM_BUDGET_MS, FREE_CHAT_MAX_RETRIES, FREE_CHAT_STREAM_BUDGET_MS, FREE_CHAT_TIMEOUT } from "@/lib/agent/limits";
+import { chatRunLimits, jobRunLimits, CHAT_STREAM_BUDGET_MS, FREE_CHAT_MAX_RETRIES, FREE_CHAT_STREAM_BUDGET_MS, FREE_CHAT_TIMEOUT, FREE_LARGE_CHAT_STREAM_BUDGET_MS, FREE_LARGE_CHAT_TIMEOUT } from "@/lib/agent/limits";
 import { startStreamBudget } from "@/lib/agent/stream-budget";
 import { selectLongRunBackend } from "@/lib/agent/long-run";
 import {
@@ -118,7 +118,8 @@ import { recentHistory } from "@/lib/agent/history";
 import { messageLimitFor, nextUtcMidnight } from "@/lib/agent/usage";
 import { refundChatMessage, reserveChatMessage } from "@/lib/agent/usage-server";
 import { scoreRequest } from "@/lib/model-router";
-import { getFreePoolRoute, resolveFreePoolCandidates, invalidateFreePoolRoute, freePoolConfigured } from "@/lib/ai/free-pool";
+import { getFreePoolRoute, resolveFreePoolCandidates, invalidateFreePoolRoute, freePoolConfigured, gatewayFreeRoute } from "@/lib/ai/free-pool";
+import { runSkillTools, wantsTargets } from "@/lib/artie/tools";
 import { createFallbackUIMessageStream } from "@/lib/ai/free-stream-fallback";
 import { buildByokModel, getPreferredByokKey } from "@/lib/byok";
 import { anonIdFor, refundAnonTrial, reserveAnonTrial } from "@/lib/chat-quota";
@@ -729,6 +730,12 @@ export async function POST(req: NextRequest) {
     routedModel = userModel(credential);
   } else if (isFreeTier) {
     freeCandidates = await resolveFreePoolCandidates(routeScore.complexity, 2);
+    // Private material (uploads, contracts, splits) stays on the providers that
+    // already served it; it is not sent to the extra large-context provider.
+    const privateTurn = attachmentRows.size > 0 ||
+      messages.some((m) => /\b(contract|agreement|clause|licens\w*|split sheet|nda)\b/i.test(m.content));
+    const large = privateTurn ? null : gatewayFreeRoute();
+    if (large) freeCandidates = [large, ...freeCandidates];
     freeRoute = freeCandidates[0] ?? null;
     if (!freeRoute) {
       await refundMessage();
@@ -752,6 +759,16 @@ export async function POST(req: NextRequest) {
     }
   }
   if (restrictedByok) system = RESTRICTED_GEMINI_SYSTEM;
+  // A target list must come from real listings, so search the directory before
+  // the model answers instead of hoping a free model calls the tool.
+  if (isFreeTier && !restrictedByok && skillGate?.sb && wantsTargets(lastUserText)) {
+    try {
+      const [found] = await runSkillTools(skillGate.sb, user.id, ["search_directory"], lastUserText);
+      if (found) system += `\n\n[${found.facts}\nState only what a listing says. Do not describe a venue's size, booking policy, audience or history unless the listing says it.]`;
+    } catch (err) {
+      console.error("[api/chat] directory prefetch:", err instanceof Error ? err.message : err);
+    }
+  }
   {
     const pasted = findArtistLink(lastUserText ?? "");
     if (pasted && !restrictedByok) {
@@ -980,7 +997,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
     // free-pool retries stretch past the kill, this aborts the stream in time to
     // persist a partial reply or refund the held message.
     let replyPersisted = false;
-    const streamBudget = startStreamBudget(isFreeTier ? FREE_CHAT_STREAM_BUDGET_MS : CHAT_STREAM_BUDGET_MS, {
+    const streamBudget = startStreamBudget(isFreeTier ? (freeRoute?.provider === "gateway-free" ? FREE_LARGE_CHAT_STREAM_BUDGET_MS : FREE_CHAT_STREAM_BUDGET_MS) : CHAT_STREAM_BUDGET_MS, {
       log: (e) => console.log(JSON.stringify({ ...e, route: freeRoute?.provider ?? (onOwnKey ? "byok" : "paid"), model: modelId, elapsedMs: Date.now() - requestStarted })),
       persistPartial: async (text) => {
         if (!desk?.conversationId || replyPersisted) return;
@@ -1041,7 +1058,7 @@ The requested single-document skill has a real saved item receipt. Reply in at m
           const id = (providerMetadata?.gateway as { generationId?: unknown } | undefined)?.generationId;
           if (typeof id === "string") generationIds.push(id);
         },
-        ...(bioCompletion ? {timeout:{totalMs:90_000,stepMs:45_000,chunkMs:20_000}} : isFreeTier ? { timeout: FREE_CHAT_TIMEOUT, maxRetries: FREE_CHAT_MAX_RETRIES } : {}),
+        ...(bioCompletion ? {timeout:{totalMs:90_000,stepMs:45_000,chunkMs:20_000}} : isFreeTier ? { timeout: targetFreeRoute?.provider === "gateway-free" ? FREE_LARGE_CHAT_TIMEOUT : FREE_CHAT_TIMEOUT, maxRetries: FREE_CHAT_MAX_RETRIES } : {}),
         maxOutputTokens: runLimits.maxOutputTokens,
         // Do not export BYOK prompts, headers or credentials via telemetry.
         telemetry: { functionId: deskKind, isEnabled: !onOwnKey && !isFreeTier },

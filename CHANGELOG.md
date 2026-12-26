@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26 - Artie answers questions on free accounts again
+
+**What changed**
+- Free signed-in chat now starts on the $0 NVIDIA model on the AI Gateway (`nvidia/nemotron-3.5-lightning-free`). The full agent prompt is about 19,000 tokens and Groq's free tier allows 8,000 a minute, so every substantive question failed. Groq and OpenRouter stay as fallbacks. Turns with uploads or contract/split material are not sent to the new provider.
+- A question ("what should I do... find me three venues?") is answered in chat. It no longer gets turned into a saved release-plan file.
+- When an artist asks for venues, radio, playlists and similar, the directory is searched first and the answer uses those listings only.
+
 ## 2026-12-24 (later) - Artie goes from 2 skills to 40; first Artie tool; five tables restored
 
 **What changed**
