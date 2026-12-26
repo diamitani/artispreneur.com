@@ -1,0 +1,28 @@
+name: Daily outreach preparation
+on:
+  schedule:
+    - cron: '17 7 * * *'
+      timezone: 'America/Chicago'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: outreach-preparation
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check out the repository without saving credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify hold gates
+        run: python3 -m unittest discover -s scripts/outreach -p 'test_*.py'
+      - name: Prepare review-only run summary
+        run: |
+          python3 scripts/outreach/prepare.py > "$RUNNER_TEMP/outreach-preparation.json"
+          printf '## Daily preparation (no delivery)\n\n```json\n' >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/outreach-preparation.json" >> "$GITHUB_STEP_SUMMARY"
+          printf '```\n' >> "$GITHUB_STEP_SUMMARY"
