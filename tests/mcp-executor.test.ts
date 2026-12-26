@@ -259,14 +259,14 @@ test("record_song_registration saves only a valid work ID and says nothing was f
   const { deps } = fakeDeps();
   const saved: unknown[] = [];
   deps.songs = { list: async () => ({ key_sheet: {}, songs: [] }), record: async (f) => { saved.push(f); return { ok: true, title: "One" }; } };
-  const track_id = "11111111-2222-3333-4444-555555555555";
+  const track_id = "a6bb9d50-f2fb-4f66-bb4c-7d7f20068f48";
   const bad = await callExecutorTool(USER, "record_song_registration", { track_id, pro: "bmi", work_id: "no id!" }, deps);
   assert.equal(bad.isError, true);
   assert.equal(saved.length, 0);
   const ok = await callExecutorTool(USER, "record_song_registration", { track_id, pro: "bmi", work_id: "884213907" }, deps);
   const ssn = await callExecutorTool(USER, "record_song_registration", { track_id, pro: "bmi", work_id: "123-45-6789" }, deps);
   assert.equal(ssn.isError, true);
-  assert.equal(ok.isError, false);
+  assert.equal(ok.isError, false, JSON.stringify(sc(ok)));
   assert.match(String(sc(ok).note), /Nothing was filed/);
   assert.equal((saved[0] as { registry: string }).registry, "bmi_songview");
 });
