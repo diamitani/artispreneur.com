@@ -17,7 +17,7 @@ export function AdoptionPanel() {
 
   const rows: [string, number][] = data
     ? [
-        ["Accounts with a profile", data.accounts],
+        ["Live accounts with a profile", data.accounts],
         ["Artists with an EPK", data.epkArtists],
         ["Artists who say they are in a PRO", data.proArtists],
         ["Artists with a recorded song registration", data.songArtists],
