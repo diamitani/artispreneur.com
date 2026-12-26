@@ -45,7 +45,7 @@ function fakeDeps(over: Partial<ExecutorDeps> = {}, state: { tracks?: CatalogRow
 const sc = (r: { structuredContent: Record<string, any> }) => r.structuredContent;
 
 test("executor tool definitions: oauth on every tool, strict inputs, output schemas, honest write hints", () => {
-  assert.deepEqual(EXECUTOR_TOOL_NAMES, ["save_deliverable", "upsert_catalog_track", "build_epk", "queue_action_draft", "list_royalty_destinations", "plan_royalty_registration", "sweep_catalog", "list_royalty_runs"]);
+  assert.deepEqual(EXECUTOR_TOOL_NAMES, ["save_deliverable", "upsert_catalog_track", "build_epk", "queue_action_draft", "list_song_registrations", "record_song_registration", "list_royalty_destinations", "plan_royalty_registration", "sweep_catalog", "list_royalty_runs"]);
   for (const t of EXECUTOR_TOOLS as any[]) {
     assert.deepEqual(t.securitySchemes, [{ type: "oauth2", scopes: ["openid", "email", "profile"] }], t.name);
     assert.deepEqual(t._meta.securitySchemes, t.securitySchemes, t.name);
@@ -253,4 +253,20 @@ test("executor source never sends, executes or spends", () => {
   const scoped = server.match(/\.eq\("user_id", userId\)|\{ \.\.\.row, user_id: userId \}/g) ?? [];
   assert.ok(queries.length > 0 && scoped.length >= queries.length, `${scoped.length} scoped of ${queries.length} queries`);
   assert.match(server, /costFree: true/);
+});
+
+test("record_song_registration saves only a valid work ID and says nothing was filed", async () => {
+  const { deps } = fakeDeps();
+  const saved: unknown[] = [];
+  deps.songs = { list: async () => ({ key_sheet: {}, songs: [] }), record: async (f) => { saved.push(f); return { ok: true, title: "One" }; } };
+  const track_id = "11111111-2222-3333-4444-555555555555";
+  const bad = await callExecutorTool(USER, "record_song_registration", { track_id, pro: "bmi", work_id: "no id!" }, deps);
+  assert.equal(bad.isError, true);
+  assert.equal(saved.length, 0);
+  const ok = await callExecutorTool(USER, "record_song_registration", { track_id, pro: "bmi", work_id: "884213907" }, deps);
+  const ssn = await callExecutorTool(USER, "record_song_registration", { track_id, pro: "bmi", work_id: "123-45-6789" }, deps);
+  assert.equal(ssn.isError, true);
+  assert.equal(ok.isError, false);
+  assert.match(String(sc(ok).note), /Nothing was filed/);
+  assert.equal((saved[0] as { registry: string }).registry, "bmi_songview");
 });

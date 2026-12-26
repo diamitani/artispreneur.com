@@ -7,6 +7,11 @@
 - EIN is step 1 of the artist roadmap (Home checklist and Artie), the new-account checklist, and the top card on App Home until done.
 - New table `artist_ein` (migration 069): who started, who says they have it, when. Signed-in /official ticks are copied into it. The admin console lists it.
 
+## 2026-12-26 - MCP: key sheet and song registrations
+
+**What changed**
+- Two signed-in tools on /mcp and /mcp/account: `list_song_registrations` (key sheet and recorded PRO work IDs) and `record_song_registration` (save the ID ASCAP or BMI gave the artist). Neither files anything. Server version 1.4.0; Claude plugin files regenerated.
+
 ## 2026-12-26 - Home: Get your EPK under EIN setup
 
 **What changed**
