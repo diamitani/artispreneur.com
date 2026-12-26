@@ -24,7 +24,11 @@ export default function GuidedSetup({ guide }: { guide: SetupGuide }) {
       </ul>
 
       <p>
-        <a className="btn btn-gold guide-cta" href={guide.primaryLink.href} target="_blank" rel="noreferrer">
+        <a className="btn btn-gold guide-cta" href={guide.primaryLink.href} target="_blank" rel="noreferrer"
+          onClick={() => {
+            // Signed-in artists get "EIN started" on their record; signed out, the server ignores it.
+            if (guide.id === "ein") void fetch("/api/ein", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "start", source: "guide" }), keepalive: true }).catch(() => undefined);
+          }}>
           {guide.primaryLink.label}
         </a>
         <span className="small" style={{ display: "block", marginTop: 8 }}>{guide.primaryLink.note}. Keep this page open beside it.</span>

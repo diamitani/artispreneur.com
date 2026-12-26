@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26 - EIN is step one, and it is tracked
+
+**What changed**
+- New `/app/ein`: start on the IRS site, mark "I got my EIN", optionally keep the number encrypted. The SSN is only ever typed on the IRS site.
+- EIN is step 1 of the artist roadmap (Home checklist and Artie), the new-account checklist, and the top card on App Home until done.
+- New table `artist_ein` (migration 069): who started, who says they have it, when. Signed-in /official ticks are copied into it. The admin console lists it.
+
 ## 2026-12-26 - Home: Get your EPK under EIN setup
 
 **What changed**

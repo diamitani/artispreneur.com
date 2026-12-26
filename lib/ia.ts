@@ -76,8 +76,9 @@ export const IA_SECTIONS: IaSection[] = [
     shortLabel: "Home",
     href: "/app/home",
     purpose: "Your next moves, career progress and projects in flight.",
-    owns: ["/app/home", "/app/overview", "/app/projects"],
+    owns: ["/app/ein", "/app/home", "/app/overview", "/app/projects"],
     links: [
+      { href: "/app/ein", label: "EIN setup", description: "Step 1: your business tax number" },
       { href: "/app/home", label: "Today", description: "Next actions and progress" },
       { href: "/app/projects", label: "Projects", description: "Plans, tasks and roadmaps" },
     ],

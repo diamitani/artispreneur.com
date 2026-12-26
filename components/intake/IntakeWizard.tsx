@@ -979,7 +979,7 @@ function ChecklistView({
       <div className="mt-12 flex flex-col items-start gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-4">
           <Link
-            href={returns.epk ? returns.workspace : "/register-business"}
+            href={returns.epk ? returns.workspace : "/app/ein"}
             className="inline-flex items-center gap-2 rounded-ap bg-brand px-7 py-3.5 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
           >
             {returns.epk ? "Open EPK Builder" : "Get my EIN first"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
