@@ -99,7 +99,7 @@ const MEGA_MENU: Array<{
       {
         label: "Managers & rosters",
         href: "/for-managers",
-        blurb: "Run several artists from one place.",
+        blurb: "See what each artist needs to fix first.",
       },
       {
         label: "Enterprise",

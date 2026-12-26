@@ -147,3 +147,14 @@ test("card setup, connect charges, and creator subscriptions are not product che
   assert.equal(state.profileUpdates.length, 0);
   assert.equal(state.purchases.length, 0);
 });
+
+test("a Label checkout records the seats that were bought", async () => {
+  const event = allAccessCheckout("evt_label");
+  Object.assign(event.data.object, { amount_total: 20000, metadata: { ...event.data.object.metadata, product_slug: "label", seats: "8" } });
+  nextEvent = event;
+  assert.equal((await POST(req())).status, 200);
+  assert.deepEqual([state.profileUpdates[0].tier, state.profileUpdates[0].subscription_seats], ["label", 8]);
+  nextEvent = allAccessCheckout("evt_not_label");
+  assert.equal((await POST(req())).status, 200);
+  assert.equal(state.profileUpdates[1].subscription_seats, 1);
+});

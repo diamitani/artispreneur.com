@@ -54,13 +54,16 @@ export async function priceMatchesAmount(stripe: Stripe, priceId: string, amount
 /**
  * Synced Stripe lookup key per purchasable ladder subscription tier.
  * These MUST match scripts/stripe/sync-products.ts exactly.
- * Label has no entry on purpose: it is planned/waitlist-only and must
- * never reach checkout, synced price or not.
+ * Label has no entry on purpose: it is sold per seat by its own branch of the
+ * checkout route, only when LABEL_CHECKOUT_ENABLED is on.
  */
 export const SUBSCRIPTION_TIER_LOOKUP_KEYS: Record<string, string> = {
   "all-access": "all_access_monthly",
   pro: "pro_monthly",
 };
+
+/** Label seat price (scripts/stripe/sync-products.ts). Charged times the number of seats. */
+export const LABEL_SEAT_LOOKUP_KEY = "label_seat_monthly";
 
 /** Lookup key for a ladder tier slug, or null when the slug is not a ladder tier. */
 export function lookupKeyForSubscriptionSlug(slug: string): string | null {

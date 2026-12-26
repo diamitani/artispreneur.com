@@ -1,0 +1,31 @@
+flowchart LR
+  subgraph People
+    M[Manager or label]
+    A[Artist]
+  end
+  subgraph App["Next.js app on Vercel"]
+    LP["/for-managers"]
+    RD["Roster dashboard"]
+    JN["Invite page: artist chooses what to share"]
+    ST["Settings: change or leave"]
+    CH["Ask Artie"]
+    MCP["MCP server"]
+    CSV["CSV export"]
+    CORE["lib/roster: consent, seats, ranking"]
+  end
+  subgraph DB["Supabase"]
+    RT[("Rosters, invites, consent")]
+    REC[("Songs, splits, contracts, royalty checks")]
+  end
+  STR["Stripe seats, switched off"]
+  M --> LP --> RD
+  M -- sends link --> A
+  A --> JN --> CORE
+  A --> ST --> CORE
+  RD --> CORE
+  CSV --> CORE
+  CH --> CORE
+  MCP --> CORE
+  CORE -- who agreed to what --> RT
+  CORE -- only agreed records --> REC
+  RD -. buy seats .-> STR -. webhook sets seat count .-> RT

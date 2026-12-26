@@ -1,17 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getStripe, STRIPE_CONFIGURED } from "@/lib/stripe";
-import { getRequestUser } from "@/lib/supabase/server";
+import { getProfile } from "@/lib/entitlements";
+import { createServiceClient, getRequestUser } from "@/lib/supabase/server";
 import { checkEndpointRateLimit } from "@/lib/rate-limit";
 import { trackAndFlush } from "@/lib/analytics/posthog-server";
-import { isSyncedPriceOnlyTier, lookupKeyForSubscriptionSlug, priceIdForLookupKey, priceMatchesAmount } from "@/lib/stripe-prices";
+import { LABEL_SEAT_LOOKUP_KEY, isSyncedPriceOnlyTier, lookupKeyForSubscriptionSlug, priceIdForLookupKey, priceMatchesAmount } from "@/lib/stripe-prices";
 // Product allowlist (Worker C owns lib/products.ts):
 //   resolveProductSlug(slug) -> canonical slug (marketing slugs map to products)
 //   getProduct(slug) -> Product | undefined
 //   Product: { slug, name, billingModel: "one-time" | "subscription",
 //              stripePriceId: string | null, amountCents, currency }
 import { isAiPlan } from "@/lib/ai/plans";
-import { ALL_ACCESS_SLUG, DIRECTORY_DOWNLOAD_SLUG, LABEL_SLUG, PRO_SLUG, getProduct, isFreeSkillProduct, isPurchasableProduct, resolveCheckoutPrice, resolveProductSlug } from "@/lib/products";
+import { labelCheckoutEnabled } from "@/lib/roster/flags";
+import { LABEL_MAX_SEATS, LABEL_MIN_SEATS } from "@/lib/roster/model";
+import { ALL_ACCESS_SLUG, DIRECTORY_DOWNLOAD_SLUG, LABEL_PRICE_CENTS, LABEL_SLUG, PRO_SLUG, getProduct, isFreeSkillProduct, isPurchasableProduct, resolveCheckoutPrice, resolveProductSlug } from "@/lib/products";
 
 /**
  * POST /api/billing/checkout — create a Stripe Checkout Session for a product.
@@ -37,6 +40,8 @@ import { ALL_ACCESS_SLUG, DIRECTORY_DOWNLOAD_SLUG, LABEL_SLUG, PRO_SLUG, getProd
 const CheckoutSchema = z.object({
   slug: z.string().min(1, "slug is required").max(80),
   billingCadence: z.enum(["monthly", "annual"]).optional(),
+  /** Label only: how many artist seats to buy. */
+  seats: z.number().int().optional(),
 });
 
 export async function POST(req: NextRequest) {
@@ -85,7 +90,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Directory contacts and CSV are free for signed-in artists. Open the directory from your workspace." }, { status: 400 });
   }
   if (slug === LABEL_SLUG) {
-    return NextResponse.json({ error: "Label roster features are not available for purchase yet." }, { status: 503 });
+    if (!labelCheckoutEnabled()) return NextResponse.json({ error: "Label roster features are not available for purchase yet." }, { status: 503 });
+    return labelSeatCheckout(req, user, parsed.data.seats);
   }
 
   // Planned products (Label above, per-release campaign, any future
@@ -294,5 +300,49 @@ export async function POST(req: NextRequest) {
       { error: "Could not start checkout. Please try again." },
       { status: 502 },
     );
+  }
+}
+
+/**
+ * Label seats: a monthly subscription with one unit per artist seat. Off until
+ * LABEL_CHECKOUT_ENABLED is set. Same safety policy as the other tiers: the
+ * synced Stripe price must exist and equal the advertised amount, or nothing
+ * is sold. The webhook records the seats; later changes come from Stripe.
+ */
+async function labelSeatCheckout(req: NextRequest, user: { id: string; email?: string }, seats: number | undefined) {
+  if (seats === undefined || seats < LABEL_MIN_SEATS || seats > LABEL_MAX_SEATS) {
+    return NextResponse.json({ error: `Choose between ${LABEL_MIN_SEATS} and ${LABEL_MAX_SEATS} artist seats.` }, { status: 422 });
+  }
+  const stripe = getStripe();
+  if (!stripe) return NextResponse.json({ error: "Payments not configured yet." }, { status: 503 });
+
+  // A second subscription would leave the first one billing. Fail closed: if the
+  // current plan can't be read, don't sell.
+  const profile = await getProfile(createServiceClient(), user.id);
+  if (!profile) return NextResponse.json({ error: "Your plan couldn't be checked. Please try again." }, { status: 503 });
+  if (profile.tier !== "free") {
+    return NextResponse.json({ error: "You already have a paid plan. Email us and we'll move you to Label without charging you twice." }, { status: 409 });
+  }
+
+  const price = await priceIdForLookupKey(stripe, LABEL_SEAT_LOOKUP_KEY);
+  if (!price || !(await priceMatchesAmount(stripe, price, LABEL_PRICE_CENTS))) {
+    return NextResponse.json({ error: "Label checkout is not available yet. Please try again later." }, { status: 503 });
+  }
+  const metadata = { user_id: user.id, product_slug: LABEL_SLUG, billing_cadence: "monthly", seats: String(seats) };
+  try {
+    const session = await stripe.checkout.sessions.create({
+      mode: "subscription",
+      line_items: [{ price, quantity: seats }],
+      metadata,
+      subscription_data: { metadata },
+      ...(user.email ? { customer_email: user.email } : {}),
+      success_url: `${req.nextUrl.origin}/billing/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${req.nextUrl.origin}/billing/cancel`,
+    });
+    await trackAndFlush(user.id, "checkout_started", { product_slug: LABEL_SLUG, mode: "subscription", amount_cents: seats * LABEL_PRICE_CENTS, billing_cadence: "monthly", currency: "usd" });
+    return NextResponse.json({ url: session.url });
+  } catch (err) {
+    console.error("[billing/checkout] label session creation failed:", err instanceof Error ? err.message : "Unknown error");
+    return NextResponse.json({ error: "Could not start checkout. Please try again." }, { status: 502 });
   }
 }

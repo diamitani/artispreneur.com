@@ -273,9 +273,9 @@ export async function POST(req: NextRequest) {
               stripe_subscription_id: subscriptionId,
               subscription_status: "active",
               tier,
-              // Label starts at 1 seat; the roster dashboard syncs the
-              // Stripe quantity (and this column) on every add/remove.
-              subscription_seats: 1,
+              // Label: the seats bought at checkout (metadata set by our own
+              // checkout route). Later changes arrive as subscription.updated.
+              subscription_seats: tier === "label" ? Math.max(1, Math.floor(Number(session.metadata?.seats)) || 1) : 1,
             })
             .eq("user_id", userId);
           if (error) failWrite(`profiles tier update for checkout ${session.id}`, error.message);

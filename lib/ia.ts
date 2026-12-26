@@ -220,11 +220,11 @@ export const IA_SECTIONS: IaSection[] = [
     shortLabel: "More",
     href: "/app/worth",
     purpose: "Extra tools: what your catalog may be worth, and royalty checks.",
-    owns: ["/app/worth", "/app/royalties", "/app/label-os"],
+    owns: ["/app/worth", "/app/royalties", "/app/label-os", "/app/roster"],
     links: [
       { href: "/app/worth", label: "Catalog worth", description: "See what your catalog may be worth" },
       { href: "/app/royalties", label: "Royalty check", description: "Run a royalty check on your recordings" },
-      { href: "/app/label-os", label: "Label roster", description: "Manage a label's artist roster" },
+      { href: "/app/label-os", label: "Roster", description: "Every artist you manage, and what to fix first" },
     ],
   },
   {

@@ -9,10 +9,10 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServiceClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/entitlements";
-import { buildSpineWorks, buildWorthView, rosterRollup, spineCompleteness } from "./model";
+import { buildSpineWorks, buildWorthView, spineCompleteness } from "./model";
 import { typeProfileFromRow, type MusicSubtype, type TypeProfile } from "./type-registry";
 import type { Registration, SpineFinding, SpineWork } from "./types";
-import type { RosterRollup, WorthView } from "./model";
+import type { WorthView } from "./model";
 
 export function spineDb(): SupabaseClient | null {
   return isSupabaseConfigured() ? createServiceClient() : null;
@@ -271,51 +271,4 @@ export async function saveRegistration(sb: SupabaseClient, userId: string, reg: 
   } catch {
     return false;
   }
-}
-
-/* ------------------------------------------------------------------ */
-/* Roster (C): workspace from 036, seats from profiles                 */
-/* ------------------------------------------------------------------ */
-
-export interface RosterWorkspace {
-  id: string;
-  name: string;
-  seats: number;
-  rollup: RosterRollup;
-  available: boolean;
-}
-
-export async function loadRoster(sb: SupabaseClient, ownerUserId: string): Promise<RosterWorkspace> {
-  const empty: RosterRollup = rosterRollup([]);
-  const profile = await getProfile(sb, ownerUserId).catch(() => null);
-  const seats = profile?.subscription_seats ?? 1;
-  const workspaces = await safeRows<Record<string, unknown>>(
-    sb.from("label_workspaces").select("id,name").eq("owner_user_id", ownerUserId).limit(1),
-  );
-  if (workspaces.length === 0) {
-    // Fail graceful empty state: the owner alone, no roster table yet.
-    const works = await loadSpineWorks(sb, ownerUserId);
-    const findings = await loadFindings(sb, ownerUserId);
-    return {
-      id: "",
-      name: "Your roster",
-      seats,
-      available: false,
-      rollup: rosterRollup([{ artistUserId: ownerUserId, artistName: "You", works, findings }]),
-    };
-  }
-  const ws = workspaces[0];
-  const members = await safeRows<Record<string, unknown>>(
-    sb.from("roster_members").select("artist_user_id").eq("workspace_id", String(ws.id)).eq("status", "active").limit(500),
-  );
-  const artistIds = [ownerUserId, ...members.map((m) => String(m.artist_user_id))];
-  const inputs = await Promise.all(
-    Array.from(new Set(artistIds)).map(async (id) => ({
-      artistUserId: id,
-      artistName: id === ownerUserId ? "You (owner)" : id,
-      works: await loadSpineWorks(sb, id),
-      findings: await loadFindings(sb, id),
-    })),
-  );
-  return { id: String(ws.id), name: String(ws.name ?? "Roster"), seats, available: true, rollup: rosterRollup(inputs) };
 }

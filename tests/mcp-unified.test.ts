@@ -385,3 +385,17 @@ test("anonymous validate_release_pack runs through the unified handler; executor
   const bad = await call("tools/call", { name: "verify_isrc_release", arguments: { isrc: "x", unexpected: true } });
   assert.equal(bad.body.result.isError, true, "strict arguments, no network call");
 });
+
+test("list_roster is listed only while the roster workspace is on, and needs sign-in", async () => {
+  const names = async () => ((await call("tools/list")).body.result.tools as ToolDef[]).map((t) => t.name);
+  assert.equal((await names()).includes("list_roster"), false);
+  process.env.ROSTER_WORKSPACE_ENABLED = "true";
+  try {
+    assert.deepEqual(await names(), [...ALL_TOOLS, "list_roster"]);
+    const { body } = await call("tools/call", { name: "list_roster", arguments: {} });
+    assert.equal(body.result.isError, true);
+    assert.equal(typeof body.result._meta?.["mcp/www_authenticate"], "string");
+  } finally {
+    delete process.env.ROSTER_WORKSPACE_ENABLED;
+  }
+});

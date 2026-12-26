@@ -5,7 +5,7 @@ export const MARKETING_GROUPS: MarketingGroup[] = [
   { label: "Platform", links: [
     { label: "Your music business OS", href: "/", note: "One place for the business around your music" },
     { label: "Your AI artist manager", href: "/agents", note: "Meet Artie and explore your specialist team" },
-    { label: "Your AI label team", href: "/label-os", note: "Role playbooks and the planned roster workspace" },
+    { label: "Your AI label team", href: "/label-os", note: "Role playbooks and the roster workspace" },
     { label: "Music catalog", href: "/catalog", note: "Songs, metadata and ownership, kept together" },
     { label: "Music contracts", href: "/contracts", note: "Understand terms and prepare your paperwork" },
   ]},
