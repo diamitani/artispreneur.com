@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26 - Submit your song to playlists, radio and blogs
+
+**What changed**
+- New `/app/submit`: name a song and listening link, pick outlets from the directory, find the outlet's submission page, or review and send a pitch email. Nothing goes out without the artist's tap. Status is tracked per outlet.
+- Web forms are not filled automatically yet; the artist submits on the outlet's page and marks it.
+- Migration 071 adds outlet and song columns to `artist_submissions`.
+
 ## 2026-12-26 - Get booked: email venues near you
 
 **What changed**

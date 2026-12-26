@@ -162,10 +162,11 @@ export const IA_SECTIONS: IaSection[] = [
     href: "/app/shop/directory",
     purpose: "Industry contacts to pitch, plus free resources every artist can use.",
     // Longest prefix wins, so this beats "/app/shop" for directory pages.
-    owns: ["/app/shop/directory", "/app/stagecraft", "/app/crm", "/app/outreach", "/app/booking"],
+    owns: ["/app/shop/directory", "/app/stagecraft", "/app/crm", "/app/outreach", "/app/booking", "/app/submit"],
     links: [
       { href: "/app/shop/directory", label: "Industry contacts", description: "Venues, press, radio, curators and more" },
       { href: "/app/booking", label: "Get booked", description: "Venues near you, emails and follow-ups" },
+      { href: "/app/submit", label: "Submit music", description: "Send your song to playlists, radio and blogs" },
       { href: "/app/stagecraft", label: "Stagecraft", description: "Book venues, or list your own and take bookings" },
       { href: "/app/shop/directory/resources", label: "Free resources", description: "Verified free tools and services for artists" },
       { href: "/app/workspace?tab=contacts", label: "My contacts (CRM)", description: "Everyone you're pitching, with stages and follow-ups" },
