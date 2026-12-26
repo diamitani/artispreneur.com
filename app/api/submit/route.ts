@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
   const kind = kindParam in OUTLET_CATEGORIES ? (kindParam as keyof typeof OUTLET_CATEGORIES) : "playlist";
   const term = (req.nextUrl.searchParams.get("q") ?? "").replace(/[%_,()*]/g, " ").trim().slice(0, 60);
   let outlets = sb.from("directory_listings").select("id,name,url,contact_email")
-    .eq("category", OUTLET_CATEGORIES[kind]).not("verification_status", "in", "(invalid,bounced)").order("name").limit(30);
+    .eq("category", OUTLET_CATEGORIES[kind]).not("verification_status", "in", "(invalid,bounced)").order("contact_email", { nullsFirst: false }).order("name").limit(30);
   if (term) outlets = outlets.or(`name.ilike.%${term}%,description.ilike.%${term}%,city.ilike.%${term}%`);
   const [found, mine, tracks, kits, boxes, profile] = await Promise.all([
     outlets,
