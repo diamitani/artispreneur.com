@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 - Get booked: email venues near you
+
+**What changed**
+- New `/app/booking`: venues with an email in your city and state, a target list, and a three-email sequence you read and send one at a time (your connected mailbox, or your own email app). Replies, bookings and follow-up dates are tracked.
+- Migration 070 `booking_sends` stops any step going out twice.
+
 ## 2026-12-26 - EIN is step one, and it is tracked
 
 **What changed**
