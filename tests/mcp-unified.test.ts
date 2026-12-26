@@ -43,10 +43,12 @@ const PUBLIC_NAMES = ["get_pricing", "check_release_readiness", "list_desks", "l
 const ACCOUNT_NAMES = ["whoami", "search_directory", "list_contacts", "add_contact", "list_catalog", "list_deliverables"];
 const VERIFY_NAMES = ["verify_isrc_release", "validate_release_pack"];
 const EXECUTOR_NAMES = ["save_deliverable", "upsert_catalog_track", "build_epk", "queue_action_draft", "list_royalty_destinations", "plan_royalty_registration", "sweep_catalog", "list_royalty_runs"];
+EXECUTOR_NAMES.splice(4, 0, "list_song_registrations", "record_song_registration");
 const RENDER_NAMES = ["render_release_checklist", "render_epk_outline"];
 const ALL_TOOLS = [...PUBLIC_NAMES, ...VERIFY_NAMES, ...ACCOUNT_NAMES, ...EXECUTOR_NAMES, ...RENDER_NAMES];
-const WRITE_NAMES = new Set(["add_contact", "save_deliverable", "upsert_catalog_track", "build_epk", "queue_action_draft", "plan_royalty_registration", "sweep_catalog"]);
+const WRITE_NAMES = new Set(["add_contact", "save_deliverable", "upsert_catalog_track", "build_epk", "queue_action_draft", "plan_royalty_registration", "sweep_catalog", "record_song_registration"]);
 const ROYALTY_NAMES = new Set(["list_royalty_destinations", "plan_royalty_registration", "sweep_catalog", "list_royalty_runs"]);
+for (const n of ["list_song_registrations", "record_song_registration"]) ROYALTY_NAMES.add(n);
 
 let nextId = 1;
 let callCount = 0;
@@ -62,11 +64,11 @@ async function call(method: string, params?: unknown, headers: Record<string, st
   return { status: res.status, headers: res.headers, body: (await res.json()) as any };
 }
 
-test("unified tools/list returns exactly 28 tools with per-tool auth, explicit annotations and output schemas", async () => {
+test("unified tools/list returns exactly 30 tools with per-tool auth, explicit annotations and output schemas", async () => {
   const { status, body } = await call("tools/list");
   assert.equal(status, 200);
   const listed = body.result.tools as ToolDef[];
-  assert.equal(ALL_TOOLS.length, 28);
+  assert.equal(ALL_TOOLS.length, 30);
   assert.deepEqual(listed.map((t) => t.name), ALL_TOOLS);
   assert.deepEqual((UNIFIED_TOOLS as unknown as ToolDef[]).map((t) => t.name), ALL_TOOLS);
   assert.deepEqual(listed, UNIFIED_TOOLS as unknown as ToolDef[]);

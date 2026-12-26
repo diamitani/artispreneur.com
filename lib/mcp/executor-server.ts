@@ -7,6 +7,7 @@ import "server-only";
 import { createServiceClient } from "@/lib/supabase/server";
 import { getSkill } from "@/lib/skills/catalog";
 import { CreateRunSchema, createRun, listRuns } from "@/lib/royalties/service";
+import { filingRow, proName } from "@/lib/royalties/song-registry";
 import type { ExecutorDeps, CatalogRow } from "./executor-tools";
 
 const TRACK_COLUMNS = "id,title,isrc,status,bpm,musical_key,primary_genre,lyrics,audio_file_url,metadata";
@@ -14,6 +15,31 @@ const TRACK_COLUMNS = "id,title,isrc,status,bpm,musical_key,primary_genre,lyrics
 export async function executorDeps(userId: string): Promise<ExecutorDeps> {
   const sb = createServiceClient();
   return {
+    songs: {
+      list: async () => {
+        const { loadBusinessIdentity } = await import("@/lib/vault/contracts");
+        const [{ identity }, tracks, regs] = await Promise.all([
+          loadBusinessIdentity(sb, userId),
+          sb.from("catalog_tracks").select("id,title,isrc").eq("user_id", userId).order("created_at", { ascending: false }).limit(200),
+          sb.from("spine_registrations").select("track_id,registry,external_ref,lookup_date").eq("user_id", userId).eq("source", "self_report").limit(2000),
+        ]);
+        if (tracks.error || regs.error) return null;
+        return {
+          key_sheet: { legal_name: identity.legalName, artist_name: identity.stageName, pro: identity.proAffiliation, ipi: identity.ipi, publisher: identity.publisherName },
+          songs: (tracks.data ?? []).map((t) => ({
+            track_id: t.id, title: t.title, isrc: t.isrc,
+            registrations: (regs.data ?? []).filter((r) => r.track_id === t.id).map((r) => ({ pro: proName(String(r.registry)), work_id: r.external_ref, recorded_on: r.lookup_date })),
+          })),
+        };
+      },
+      record: async (filing) => {
+        const { data: track } = await sb.from("catalog_tracks").select("title").eq("id", filing.trackId).eq("user_id", userId).maybeSingle();
+        if (!track) return { ok: false, error: "That song isn't in your catalogue." };
+        const row = filingRow(userId, String(track.title), filing, new Date().toISOString().slice(0, 10));
+        const { error } = await sb.from("spine_registrations").upsert({ ...row, user_id: userId }, { onConflict: "user_id,work_key,registry" });
+        return error ? { ok: false, error: "Couldn't save. Try again." } : { ok: true, title: String(track.title) };
+      },
+    },
     allowWrite: async () => {
       const { checkEndpointRateLimit } = await import("@/lib/rate-limit");
       return (await checkEndpointRateLimit(userId, "mcp-writes")).allowed;
