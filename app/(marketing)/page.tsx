@@ -41,7 +41,7 @@ export default function MarketingHome() {
 
   const faqs = [
     ["Is the artist account really free?", "Yes. A free artist account on artispreneur.com gets you started with your profile, Academy access and free signed-in directory contact access. Paid plans add the full workspace and agent."],
-    ["What does an EPK cost?", "EPKs are a paid product at artistepks.com. The one-sheet EPK is $19.99 and the full EPK package is $29. Your Artispreneur account itself stays free."],
+    ["What does an EPK cost?", "Building an EPK in your Artispreneur account is free. artistepks.com also sells a $19.99 one-sheet and a $29 full EPK package."],
     ["How does directory access work?", "Contact access is free when you are signed in. Create a free account, sign in, and you can reach contacts across the updated Music Talent Index of 41,288 canonical entities and the category directory."],
     ["Who is Artispreneur for?", "Independent artists who want to run their music like a label: catalogue, split sheets, contracts, EPK, directory, Academy and business setup in one workspace, with an agent helping on the business side."],
     ["What are the paid plans?", `All-Access is ${allAccess} per month and Pro is ${pro} per month. Label is ${label} per seat per month and is waitlist-gated for labels and teams.`],
@@ -93,11 +93,21 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      <section id="epk-examples" style={{ paddingBottom: 0 }}>
+      <section id="epk-examples" aria-labelledby="get-epk-heading">
         <div className="wrap">
-          <p className="kicker">Examples</p>
-          <h2>Real artists. Real press kits.</h2>
-          <p className="sub">Meriwether, Luh Kel and Pat Dia. Tap any card to read the full EPK. <Link href="/products/epk" style={{ fontWeight: 700 }}>See how the EPK agent builds one</Link>.</p>
+          <p className="kicker">Next: your press kit</p>
+          <h2 id="get-epk-heading">Get your EPK.</h2>
+          <p className="sub">Your electronic press kit is what bookers, press and sponsors ask for first. Build it free in your Artispreneur account.</p>
+          <div className="step-grid">
+            <article className="step"><div className="n">01</div><h3>Tell us about you</h3><p>Your artist name, bio facts, links and photos. Only what you give us goes in.</p></article>
+            <article className="step"><div className="n">02</div><h3>Pick a design</h3><p>Generate the kit, then choose the layout. Same facts, different look. Review every page.</p></article>
+            <article className="step"><div className="n">03</div><h3>Share it</h3><p>Download a PDF for booking or media, or publish it as a page you can link.</p></article>
+          </div>
+          <div className="cta-row" style={{ justifyContent: "flex-start" }}>
+            <Link className="btn btn-gold" href="/intake?continue=epk">Build your EPK free</Link>
+            <a className="btn btn-ghost" href="https://artistepks.com" target="_blank" rel="noreferrer">EPK packages from $19.99</a>
+          </div>
+          <p className="sub" style={{ marginTop: 40 }}>Real press kits from Meriwether, Luh Kel and Pat Dia. Tap a card to read it.</p>
           <EpkExamples />
         </div>
       </section>
@@ -144,48 +154,15 @@ export default function MarketingHome() {
         </div>
       </section>
 
-      <section className="steps">
+      <section id="your-ai" aria-labelledby="your-ai-heading">
         <div className="wrap">
-          <p className="kicker">Start today</p>
-          <h2>Three steps to run like a label.</h2>
-          <div className="step-grid">
-            <article className="step"><div className="n">01</div><h3>Create your free account</h3><p>Sign up free on artispreneur.com. Set up your artist profile and your business basics.</p></article>
-            <article className="step"><div className="n">02</div><h3>Add your catalogue</h3><p>Upload your music. Metadata like BPM, frequency and duration is handled for you.</p></article>
-            <article className="step"><div className="n">03</div><h3>Run the business</h3><p>Splits written down. Contracts read and created. An EPK that makes you look bookable.</p></article>
+          <p className="kicker">Bring your own chat</p>
+          <h2 id="your-ai-heading">Use Artispreneur inside Claude, ChatGPT and more.</h2>
+          <p className="sub">Add one address to an AI app that supports connectors and ask for a release plan, an EPK outline or a playbook. Sign in to reach your own catalogue, contacts and saved work.</p>
+          <div className="cta-row" style={{ justifyContent: "flex-start" }}>
+            <Link className="btn btn-gold" href="/developers">Connect your AI app</Link>
+            <Link className="btn btn-ghost" href="/developers#business">For labels and businesses</Link>
           </div>
-        </div>
-      </section>
-
-      <section className="epk" id="epk">
-        <div className="wrap">
-          <div className="epk-grid">
-            <div>
-              <p className="kicker">Electronic press kit</p>
-              <h2>Look bookable before you walk in.</h2>
-              <p className="sub">Promoters, venues and partners decide fast. A clean EPK puts your music, your story and your proof in one link they can say yes to.</p>
-              <ul className="epk-points">
-                <li>One link for booking, press and partners.</li>
-                <li>Built from your catalogue and your profile.</li>
-                <li>Paid at artistepks.com. Simple, one time pricing.</li>
-              </ul>
-              <div className="cta-row" style={{ justifyContent: "flex-start" }}>
-                <a className="btn btn-gold" href="https://artistepks.com" target="_blank" rel="noreferrer">Get your EPK</a>
-                <Link className="btn btn-light" href="/intake">Start free first</Link>
-              </div>
-            </div>
-            <div className="price-cards">
-              <article className="price-card">
-                <div><h3>One-sheet EPK</h3><p>The essentials on one sharp page. Music, bio, highlights, contact.</p></div>
-                <div className="price">$19.99<small>One time</small></div>
-              </article>
-              <article className="price-card featured">
-                <div><span className="badge">Full package</span><h3>Full EPK package</h3><p>The complete press kit for booking and press outreach.</p></div>
-                <div className="price">$29<small>One time</small></div>
-              </article>
-              <p className="note">EPKs are a paid product at artistepks.com. Your Artispreneur artist account itself is free.</p>
-            </div>
-          </div>
-
         </div>
       </section>
 
@@ -264,7 +241,7 @@ export default function MarketingHome() {
               <Link className="btn btn-ghost" href="/solutions#enterprise">Join the waitlist</Link>
             </article>
           </div>
-          <p className="micro" style={{ textAlign: "center" }}>EPKs are priced separately at artistepks.com: $19.99 one-sheet, $29 full package.</p>
+          <p className="micro" style={{ textAlign: "center" }}>Building an EPK in your account is free. artistepks.com packages: $19.99 one-sheet, $29 full package.</p>
         </div>
       </section>
 
@@ -292,7 +269,7 @@ export default function MarketingHome() {
           <p>Create your free artist account today, then add an EPK when you are ready to get booked.</p>
           <div className="cta-row">
             <Link className="btn btn-gold" href="/intake">Create a free account</Link>
-            <a className="btn btn-light" href="https://artistepks.com" target="_blank" rel="noreferrer">Get your EPK</a>
+            <Link className="btn btn-light" href="/intake?continue=epk">Get your EPK</Link>
           </div>
         </div>
       </section>
