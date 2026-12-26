@@ -205,6 +205,7 @@ export default function CatalogClient({
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
+          <a href="/app/catalog/registration" className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:bg-muted">Register songs with your PRO</a>
           <a href="/app/catalog/import" className="inline-flex items-center gap-1.5 rounded-ap border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:bg-muted">Import CSV</a>
           <a
             href="/api/catalog/export"
