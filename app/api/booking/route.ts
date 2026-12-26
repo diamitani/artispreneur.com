@@ -24,7 +24,6 @@ export async function GET(req: NextRequest) {
 
   const venueQuery = (inCity: boolean) => {
     // Untyped on purpose: the chained builder types recurse past TypeScript's limit.
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let q: any = (sb.from("directory_listings") as any).select("id,name,city,state,url,contact_email,genre")
       .eq("category", "Venues").eq("state", state).not("contact_email", "is", null)
       .not("verification_status", "in", "(invalid,bounced)").order("name").limit(inCity ? 30 : 20);
