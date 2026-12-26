@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-26 - Song registration and artist key sheet
+
+**What changed**
+- New page Catalog > Song registration (`/app/catalog/registration`): per-song details to copy, a link to ASCAP or BMI, and a place to save the work ID. The artist files on the PRO's site; nothing is filed or verified by Artispreneur and no PRO password is asked for.
+- The artist's key sheet (name, PRO, IPI, publisher, registered songs) is on the same page and downloads as CSV.
+- Admin console shows artists with an EPK, artists who say they are in a PRO, and recorded song registrations.
+
 ## 2026-12-26 - EIN setup is the first step
 
 **What changed**

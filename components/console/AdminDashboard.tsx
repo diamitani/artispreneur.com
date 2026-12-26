@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from "react";
 import { OfficialFunnelPanel } from "@/components/console/OfficialFunnelPanel";
+import { AdoptionPanel } from "@/components/console/AdoptionPanel";
 
 /**
  * AdminDashboard — operator console for platform management.
@@ -158,6 +159,8 @@ export function AdminDashboard({ operatorEmail }: { operatorEmail: string }) {
 
       {/* Get Official funnel: artists we helped become a business */}
       <OfficialFunnelPanel />
+
+      <AdoptionPanel />
 
       {/* Tier Distribution + Product */}
       <section style={styles.twoCol}>

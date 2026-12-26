@@ -119,6 +119,7 @@ export const IA_SECTIONS: IaSection[] = [
     owns: ["/app/catalog", "/app/onboarding"],
     links: [
       { href: "/app/catalog", label: "Catalog", description: "Your saved recording records" },
+      { href: "/app/catalog/registration", label: "Song registration", description: "PRO work IDs and your artist key sheet" },
       { href: "/app/catalog/upload", label: "Audio upload", description: "Add a master audio file" },
       { href: "/app/catalog/links", label: "Streaming link", description: "Preview and review public track metadata" },
       { href: "/app/catalog/import", label: "CSV import", description: "Match a distributor export before saving" },
