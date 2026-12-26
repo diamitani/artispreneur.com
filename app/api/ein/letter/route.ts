@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
   const file = (await req.formData().catch(() => null))?.get("file");
   if (!(file instanceof Blob) || file.size === 0 || file.size > MAX_BYTES) return json({ error: "Choose a PDF under 4 MB." }, 422);
   const bytes = new Uint8Array(await file.arrayBuffer());
-  if (String.fromCharCode(...bytes.slice(0, 5)) !== "%PDF-") return json({ error: "That isn't a PDF. Upload the letter the IRS gave you." }, 422);
+  if (new TextDecoder().decode(bytes.subarray(0, 5)) !== "%PDF-") return json({ error: "That isn't a PDF. Upload the letter the IRS gave you." }, 422);
 
   let stored;
   try {
