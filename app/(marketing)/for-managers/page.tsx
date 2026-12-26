@@ -23,6 +23,7 @@ const CHECKS = [
   ["Royalty deadlines", "Anything a royalty check found with a date on it, passed dates first."],
   ["Splits that don't add up", "Songs where publishing or master shares don't total 100%."],
   ["Missing ISRC codes", "Released songs with no recording code saved."],
+  ["Other royalty gaps", "Anything else a royalty check found, with its source."],
   ["Unsigned splits", "Songs where someone hasn't signed their share."],
   ["Songs with no splits at all", "Where nobody has written down who owns what."],
   ["Contracts left hanging", "Agreements sent but not signed, or still in draft."],

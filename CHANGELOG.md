@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-26 - Roster workspace for managers and labels (built, switched off)
+
+**What changed**
+- Managers can create a roster, invite artists by link and see one ranked list of what each artist needs to fix: royalty deadlines, splits that don't total 100%, missing ISRC codes, unsigned splits and contracts. Each item has a message to copy, and the list downloads as a spreadsheet. It replaces the read-only `/app/label-os` page, which nobody could reach.
+- Artists choose what to share when they accept (songs and splits, royalty gaps, contract status). Nothing is pre-ticked. They can change it or leave in Settings. Records they didn't share are never read, and the platform sends no email.
+- Ask Artie (`get_roster`) and MCP (`list_roster`) can read the roster. Both appear only while the feature is on, so the published 27-tool MCP list is unchanged.
+- `/for-managers` is rebuilt, with a check visitors can run on one of their own songs. It and `/pricing` follow the switches, so neither offers something that isn't live.
+- Label seat checkout ($25 per artist seat, 5 to 50 seats) is built behind its own switch. The Stripe webhook now records the number of seats bought; before, it always saved 1.
+- Plan package: `docs/pop-2026-12-26/`.
+
+**Waiting for Patrick**
+- Migration `069_roster_invites.sql` is **not applied**.
+- `ROSTER_WORKSPACE_ENABLED` and `LABEL_CHECKOUT_ENABLED` are off. Steps: `docs/pop-2026-12-26/J-build-guide.md`, phase 3.
+
 ## 2026-12-24 (later) - Artie goes from 2 skills to 40; first Artie tool; five tables restored
 
 **What changed**
