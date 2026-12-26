@@ -15,9 +15,11 @@ import {
   IdentificationCard,
   CaretDown,
   CaretUp,
+  Bank,
 } from "@phosphor-icons/react";
 
 const STEP_ICONS: Record<RoadmapStepId, React.ElementType> = {
+  ein: Bank,
   profile: IdentificationCard,
   catalog: MusicNotes,
   splits: Signature,

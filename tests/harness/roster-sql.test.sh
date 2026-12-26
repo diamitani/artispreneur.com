@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Applies migrations 036 + 069 to a fresh database and runs the roster
+# Applies migrations 036 + 073 to a fresh database and runs the roster
 # assertions. Needs a reachable Postgres; set PGHOST/PGPORT/PGUSER.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -9,13 +9,13 @@ trap 'psql -q -d postgres -c "drop database if exists $DB" >/dev/null' EXIT
 run() { psql -v ON_ERROR_STOP=1 -q -d "$DB" "$@" 2>&1; }
 if ! out=$(run -f tests/harness/sql/stubs.sql \
   -f supabase/migrations/036_label_roster.sql \
-  -f supabase/migrations/069_roster_invites.sql \
+  -f supabase/migrations/073_roster_invites.sql \
   -f tests/harness/sql/roster.test.sql); then
   echo "$out"; echo "✗ roster SQL tests failed"; exit 1
 fi
 echo "$out" | grep -oE "PASS .*"
-if ! out=$(run -f supabase/migrations/069_roster_invites.sql); then echo "$out"; echo "✗ 069 is not idempotent"; exit 1; fi
-echo "✓ 069 re-applied cleanly (idempotent)"
+if ! out=$(run -f supabase/migrations/073_roster_invites.sql); then echo "$out"; echo "✗ 073 is not idempotent"; exit 1; fi
+echo "✓ 073 re-applied cleanly (idempotent)"
 # Two artists race for the last seat: exactly one gets in.
 psql -q -d "$DB" -c "delete from public.roster_members; delete from public.roster_invites;
   insert into public.roster_invites (workspace_id,email,artist_label,token_hash,expires_at)

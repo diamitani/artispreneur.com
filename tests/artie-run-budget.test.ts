@@ -9,7 +9,7 @@ import {
   artieCheckpointFrom,
   modelAttemptMs,
 } from "../lib/artie/budget";
-import { FREE_CHAT_MAX_RETRIES, FREE_CHAT_STREAM_BUDGET_MS, FREE_CHAT_TIMEOUT } from "../lib/agent/limits";
+import { FREE_CHAT_MAX_RETRIES, FREE_CHAT_STREAM_BUDGET_MS, FREE_LARGE_CHAT_STREAM_BUDGET_MS, FREE_LARGE_CHAT_TIMEOUT, FREE_CHAT_TIMEOUT } from "../lib/agent/limits";
 
 test("Artie answers inside the Hobby 60s kill, with room for a checkpoint", () => {
   assert.equal(ARTIE_MAX_DURATION_SECONDS, 60);
@@ -55,6 +55,9 @@ test("free chat fails over inside the Hobby kill instead of retrying one model f
   assert.ok(FREE_CHAT_STREAM_BUDGET_MS < 60_000);
   assert.ok(FREE_CHAT_TIMEOUT.totalMs * 2 < FREE_CHAT_STREAM_BUDGET_MS);
   const route = readFileSync("app/api/chat/route.ts", "utf8");
-  assert.match(route, /isFreeTier \? FREE_CHAT_STREAM_BUDGET_MS : CHAT_STREAM_BUDGET_MS/);
-  assert.match(route, /timeout: FREE_CHAT_TIMEOUT, maxRetries: FREE_CHAT_MAX_RETRIES/);
+  assert.match(route, /isFreeTier \? \(freeRoute\?\.provider === "gateway-free" \? FREE_LARGE_CHAT_STREAM_BUDGET_MS : FREE_CHAT_STREAM_BUDGET_MS\) : CHAT_STREAM_BUDGET_MS/);
+  assert.match(route, /FREE_LARGE_CHAT_TIMEOUT : FREE_CHAT_TIMEOUT, maxRetries: FREE_CHAT_MAX_RETRIES/);
+  // The slower large-context lane must still finish inside the same 60s window.
+  assert.ok(FREE_LARGE_CHAT_STREAM_BUDGET_MS < 60_000);
+  assert.ok(FREE_LARGE_CHAT_TIMEOUT.totalMs < FREE_LARGE_CHAT_STREAM_BUDGET_MS);
 });

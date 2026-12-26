@@ -26,6 +26,7 @@ import { DESK_KINDS, ITEM_TYPE_IDS, type DeskKind, type ItemType } from "@/lib/d
 import { normalizeIsrc } from "@/lib/royalty-check/check";
 import { catalogMetadataChecklist } from "@/lib/catana/metadata-checklist";
 import type { SkillAccess } from "@/lib/skills/access-rules";
+import { parseFiling, type SongFiling } from "@/lib/royalties/song-registry";
 import { ROYALTIES_TOOLS, callRoyaltiesTool, containsSensitive, type RoyaltiesToolDeps } from "./royalties-tools";
 
 export const SITE = "https://www.artispreneur.com";
@@ -136,6 +137,33 @@ const EXECUTOR_DEFS = [
     outputSchema: loose([], { needs_approval: { type: "boolean" }, action_id: str, review_url: str }),
     annotations: write,
   },
+  {
+    name: "list_song_registrations",
+    title: "Show my key sheet and song registrations",
+    description:
+      "The signed-in artist's key sheet (legal name, artist name, PRO, IPI, publisher) and each catalogue song with the PRO work IDs the artist has recorded. " +
+      "Work IDs are the artist's own confirmation; Artispreneur does not file or verify them. No passwords are stored or returned.",
+    inputSchema: { type: "object", additionalProperties: false, properties: {} },
+    outputSchema: loose(["key_sheet", "songs"], { key_sheet: { type: "object" }, songs: { type: "array", items: { type: "object" } }, app_url: str }),
+    annotations: read,
+  },
+  {
+    name: "record_song_registration",
+    title: "Record a PRO work ID",
+    description:
+      "Save the work ID ASCAP or BMI gave the artist for one of their catalogue songs, after the artist registered it on the PRO's own site. Ask the user before calling and never invent an ID. " +
+      "This only records the ID on the artist's key sheet. Nothing is filed and no society is contacted.",
+    inputSchema: {
+      type: "object", additionalProperties: false, required: ["track_id", "pro", "work_id"],
+      properties: {
+        track_id: { type: "string", description: "Song id from list_song_registrations or list_catalog." },
+        pro: { type: "string", enum: ["ascap", "bmi"] },
+        work_id: { type: "string", minLength: 4, maxLength: 24, description: "Exactly as the PRO shows it." },
+      },
+    },
+    outputSchema: loose([], { saved: { type: "boolean" }, song: str, note: str }),
+    annotations: write,
+  },
 ];
 
 const ROYALTY_OUTPUTS: Record<string, unknown> = {
@@ -145,14 +173,14 @@ const ROYALTY_OUTPUTS: Record<string, unknown> = {
   sweep_catalog: loose(["sweep"], { sweep: { type: "object" }, next_step: str }),
 };
 
-/** Signed-in tools: 4 executor writes + 3 royalties tools. */
+/** Signed-in tools: executor writes, key sheet and royalties tools. */
 export const EXECUTOR_TOOLS = [
   ...EXECUTOR_DEFS.map((t) => ({ ...t, annotations: { title: t.title, ...t.annotations } })),
   ...ROYALTIES_TOOLS.map((t) => ({ name: t.name, title: t.title, description: t.description, inputSchema: t.inputSchema, outputSchema: ROYALTY_OUTPUTS[t.name], annotations: { ...t.annotations, title: t.title } })),
 ].map((t) => ({ ...t, securitySchemes: oauth, _meta: { securitySchemes: oauth } }));
 
 export const EXECUTOR_TOOL_NAMES = EXECUTOR_TOOLS.map((t) => t.name);
-export const EXECUTOR_WRITE_NAMES = ["save_deliverable", "upsert_catalog_track", "build_epk", "queue_action_draft", "plan_royalty_registration", "sweep_catalog"];
+export const EXECUTOR_WRITE_NAMES = ["save_deliverable", "upsert_catalog_track", "build_epk", "queue_action_draft", "plan_royalty_registration", "sweep_catalog", "record_song_registration"];
 
 /* --------------------------------- deps ---------------------------------- */
 
@@ -186,6 +214,10 @@ export interface ExecutorDeps {
   listGmailAccounts: () => Promise<{ configured: boolean; accounts: { id: string; alias: string | null }[]; error?: string }>;
   contactOwned: (contactId: string) => Promise<boolean>;
   createPendingAction: (input: { toolSlug: string; toolkitSlug: string; summary: string; args: Record<string, unknown>; connectedAccountId: string; contactId: string | null }) => Promise<{ ok: true; id: string } | { ok: false; error: string }>;
+  songs: {
+    list: () => Promise<{ key_sheet: Record<string, string>; songs: Record<string, unknown>[] } | null>;
+    record: (filing: SongFiling) => Promise<{ ok: true; title: string } | { ok: false; error: string }>;
+  };
   royalties: { sb: SupabaseClient | null; createRun: RoyaltiesToolDeps["createRun"]; listRuns: RoyaltiesToolDeps["listRuns"]; sweep: RoyaltiesToolDeps["sweep"] };
 }
 
@@ -197,6 +229,8 @@ const httpsUrl = z.string().trim().max(500).refine((u) => {
 const emailRe = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
 
 const argSchemas = {
+  list_song_registrations: z.object({}).strict(),
+  record_song_registration: z.object({ track_id: z.string().uuid(), pro: z.enum(["ascap", "bmi"]), work_id: z.string().trim().max(40) }).strict(),
   save_deliverable: z.object({
     type: z.enum(ITEM_TYPE_IDS as [ItemType, ...ItemType[]]),
     title: z.string().trim().min(1).max(200),
@@ -268,8 +302,32 @@ export async function callExecutorTool(userId: string, name: string, args: unkno
     return callRoyaltiesTool(userId, name, args ?? {}, deps.royalties);
   }
   if (!Object.prototype.hasOwnProperty.call(argSchemas, name)) throw new Error("unknown_tool");
+  if (name === "record_song_registration") {
+    const parsed = argSchemas.record_song_registration.safeParse(args ?? {});
+    if (!parsed.success) return invalid(parsed.error);
+    const a = parsed.data;
+    // Work IDs are often nine digits, so the generic tax-ID screen below would refuse real ones. A dashed SSN is still refused.
+    if (/^\d{3}-\d{2}-\d{4}$/.test(a.work_id)) return result({ saved: false, error: "That looks like a tax ID, not a work ID. Nothing was saved." }, true);
+    const filing = parseFiling({ trackId: a.track_id, registry: a.pro === "bmi" ? "bmi_songview" : "ascap", workId: a.work_id });
+    if ("error" in filing) return result({ saved: false, error: filing.error }, true);
+    if (!(await deps.allowWrite())) return result(RATE_LIMITED, true);
+    const scope = await deps.catalogScopeError();
+    if (scope) return result({ saved: false, error: scope.error }, true);
+    const out = await deps.songs.record(filing);
+    if (!out.ok) return result({ saved: false, error: out.error }, true);
+    return result({ saved: true, song: out.title, note: "Recorded on the artist's key sheet as their own confirmation. Nothing was filed with the PRO." });
+  }
+
   if (containsSensitive(args)) {
     return result({ error: "Refused: that input looks like a tax ID or card number. Those go only in Artispreneur's secure forms, never through chat or MCP." }, true);
+  }
+
+  if (name === "list_song_registrations") {
+    const parsed = argSchemas.list_song_registrations.safeParse(args ?? {});
+    if (!parsed.success) return invalid(parsed.error);
+    const found = await deps.songs.list();
+    if (!found) return result({ error: "Your songs could not be loaded. Try again." }, true);
+    return result({ ...found, app_url: `${SITE}/app/catalog/registration` });
   }
 
   if (name === "save_deliverable") {

@@ -44,7 +44,7 @@ Managers with 2 to 10 artists, labels with 5 to 50, and the artists they invite.
 ## 8. Deployment plan
 
 1. Merge (nothing changes for visitors except an honest new `/for-managers` page).
-2. Apply migration 069.
+2. Apply migration 073.
 3. Set `ROSTER_WORKSPACE_ENABLED=true` and redeploy.
 4. **Rollback:** clear the value and redeploy. No data is lost.
 
@@ -74,7 +74,7 @@ Managers with 2 to 10 artists, labels with 5 to 50, and the artists they invite.
 
 ## 12. Next steps
 
-First necessity: apply migration 069 (build guide, task 3.1).
+First necessity: apply migration 073 (build guide, task 3.1).
 
 ## 13. Collaborators
 

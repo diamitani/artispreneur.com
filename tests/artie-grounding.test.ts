@@ -7,27 +7,27 @@ import { SYSTEM_PROMPT } from "../lib/agent/system-prompt";
 import type { IntakeProfile } from "../lib/intake";
 
 // The audit's test user: Pop, Chicago, profile done, nothing else yet.
-const facts = { hasProfile: true, trackCount: 0, contractCount: 0, epkCount: 0, hasReadyEpk: false, hasStripeConnect: false };
+const facts = { einDone: true, hasProfile: true, trackCount: 0, contractCount: 0, epkCount: 0, hasReadyEpk: false, hasStripeConnect: false };
 const profile: IntakeProfile = {
   artistName: "Test Artist", genre: "Pop", city: "Chicago", careerStage: "Emerging", proStatus: "Not registered",
   epkStatus: "No EPK", primaryGoal: "Release a debut single", bottleneck: "Marketing", dayToDayManager: "",
   priorityAreas: "", currentTools: "", artistType: "", completedAt: "2026-10-01T00:00:00Z", version: 1,
 };
 
-test("roadmap: 5 steps, step 1 done, next is the first master track", () => {
+test("roadmap: 6 steps, EIN and profile done, next is the first master track", () => {
   const r = buildRoadmap(facts);
-  assert.equal(r.total, 5);
-  assert.equal(r.doneCount, 1);
-  assert.equal(r.next?.n, 2);
+  assert.equal(r.total, 6);
+  assert.equal(r.doneCount, 2);
+  assert.equal(r.next?.n, 3);
   assert.equal(r.next?.title, "Upload your first Master Track to the Vault");
   assert.equal(r.next?.href, "/app/catalog/upload");
 });
 
 test("roadmap steps complete only from real records, including Stripe payouts", () => {
   const r = buildRoadmap({ ...facts, trackCount: 1, audioTrackCount: 1, contractCount: 2, epkCount: 1, hasReadyEpk: true, hasStripeConnect: true });
-  assert.equal(r.doneCount, 5);
+  assert.equal(r.doneCount, 6);
   assert.equal(r.next, null);
-  assert.equal(buildRoadmap({ ...facts, epkCount: 1, hasReadyEpk: false }).steps[3].done, false, "a draft EPK isn't done");
+  assert.equal(buildRoadmap({ ...facts, epkCount: 1, hasReadyEpk: false }).steps[4].done, false, "a draft EPK isn't done");
 });
 
 test("added steps come only from project tasks with the step- prefix, sanitized", () => {
@@ -47,7 +47,7 @@ test("the model sees the real roadmap, the profile, today's date and the groundi
   const ctx = buildAccountContext({ today: new Date("2026-10-19T12:00:00Z"), planName: "Free", profile, roadmap: buildRoadmap(facts) });
   assert.match(ctx, /Never invent the user's roadmap, profile/);
   assert.match(ctx, /Monday, 2026-10-19/);
-  assert.match(ctx, /Progress: 1 of 5 done\. Next step: 2\. Upload your first Master Track to the Vault \(\/app\/catalog\/upload\)/);
+  assert.match(ctx, /Progress: 2 of 6 done\. Next step: 3\. Upload your first Master Track to the Vault \(\/app\/catalog\/upload\)/);
   assert.match(ctx, /Genre \/ sound: Pop/);
   assert.match(ctx, /City: Chicago/);
   assert.match(ctx, /Plan: Free/);
@@ -83,7 +83,7 @@ test("catalog exact count is surfaced from live state, never from roadmap comple
 
 test("exact document body policy forbids embellishment in file content",()=>{assert.match(SYSTEM_PROMPT,/pass that body unchanged/);assert.match(readFileSync("app/api/chat/tools.ts","utf8"),/preserve that document body byte-for-byte/);});
 
-test("master audio roadmap step excludes metadata-only catalog records and missing audio evidence",()=>{for(const audioTrackCount of [undefined,0]){const r=buildRoadmap({...facts,trackCount:3,audioTrackCount});assert.equal(r.steps[1].done,false);assert.equal(r.steps[1].ctaText,"Upload Audio");}assert.equal(buildRoadmap({...facts,trackCount:3,audioTrackCount:1}).steps[1].done,true);const source=readFileSync("lib/roadmap-server.ts","utf8");assert.ok(source.includes('.gt("audio_file_url", "").gt("audio_file_size", 0)'));});
+test("master audio roadmap step excludes metadata-only catalog records and missing audio evidence",()=>{for(const audioTrackCount of [undefined,0]){const r=buildRoadmap({...facts,trackCount:3,audioTrackCount});assert.equal(r.steps[2].done,false);assert.equal(r.steps[2].ctaText,"Upload Audio");}assert.equal(buildRoadmap({...facts,trackCount:3,audioTrackCount:1}).steps[2].done,true);const source=readFileSync("lib/roadmap-server.ts","utf8");assert.ok(source.includes('.gt("audio_file_url", "").gt("audio_file_size", 0)'));});
 
 test("catalog guidance separates observed tags, analysis and executed signatures", () => {
   assert.match(SYSTEM_PROMPT, /not a Spotify\/Apple Music page or metadata link/);

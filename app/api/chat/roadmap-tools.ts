@@ -20,7 +20,7 @@ export interface RoadmapToolCtx {
 export function createGetRoadmapTool(ctx: RoadmapToolCtx) {
   return tool({
     description:
-      "Read the artist's real roadmap from /app/home: the five built-in steps (done or not, and how each completes) plus steps they added. Call this whenever they ask about their roadmap, progress or next step. Never describe a roadmap without it.",
+      "Read the artist's real roadmap from /app/home: the six built-in steps (EIN first) (done or not, and how each completes) plus steps they added. Call this whenever they ask about their roadmap, progress or next step. Never describe a roadmap without it.",
     inputSchema: z.object({}),
     execute: async () => {
       try {
@@ -111,7 +111,7 @@ export function createAddRoadmapStepTool(ctx: RoadmapWriteCtx) {
   });
 }
 
-const BUILT_IN = new Set<string>(["profile", "catalog", "splits", "epk", "storefront"]);
+const BUILT_IN = new Set<string>(["ein", "profile", "catalog", "splits", "epk", "storefront"]);
 
 export function createUpdateRoadmapStepTool(ctx: RoadmapWriteCtx) {
   return tool({

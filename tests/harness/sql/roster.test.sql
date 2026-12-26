@@ -1,4 +1,4 @@
--- Assertions for 069_roster_invites.sql, run by tests/harness/roster-sql.test.sh.
+-- Assertions for 073_roster_invites.sql, run by tests/harness/roster-sql.test.sh.
 create or replace function pg_temp.ok(cond boolean, msg text) returns void language plpgsql as $$
 begin if cond is not true then raise exception 'FAIL %', msg; end if; raise notice 'PASS %', msg; end $$;
 create or replace function pg_temp.h(n int) returns text language sql as $$ select lpad(n::text, 64, '0') $$;

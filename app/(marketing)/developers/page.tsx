@@ -75,6 +75,17 @@ export default function DevelopersPage() {
         </Link>
       </section>
 
+      <section id="business" aria-labelledby="business-heading" className="mt-12 rounded-ap border border-line bg-card p-6">
+        <h2 id="business-heading" className="font-display text-2xl font-bold text-ink">For labels, managers and businesses</h2>
+        <p className="mt-2 text-ink-soft">
+          Your team or your artists can use the same endpoint from their own chat agent. Public tools work right away. Account tools work per person:
+          each artist signs in and approves access to their own catalogue and contacts. There is no shared company login or bulk API key today.
+        </p>
+        <a href="mailto:hello@artispreneur.com?subject=Artispreneur%20for%20my%20business" className="mt-4 inline-block rounded-ap bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-deep">
+          Talk to us about your team
+        </a>
+      </section>
+
       <section aria-labelledby="security" className="mt-12">
         <h2 id="security" className="font-display text-2xl font-bold text-ink">What connected apps can and can&apos;t do</h2>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-ink-soft">

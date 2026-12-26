@@ -113,6 +113,8 @@ export default async function HomePage() {
   const hq = buildHq({ contacts, actions, submissions });
   const doneCount = roadmap.doneCount;
   const nextMove = homeLoaded ? view.nextActions[0] : null;
+  // EIN comes first for every artist until they tell us they have it.
+  const needsEin = homeLoaded && roadmap.next?.id === "ein";
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
@@ -129,6 +131,17 @@ export default async function HomePage() {
           </Link>
         }
       />
+
+      {needsEin && (
+        <section aria-labelledby="ein-step-title" className="rounded-2xl border border-brand/30 bg-brand/5 p-6 sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Step 1</p>
+          <h2 id="ein-step-title" className="mt-2 font-display text-2xl font-bold text-ink">Get your free EIN</h2>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-ink-soft">Your business tax number, free from the IRS. Then your PRO and songs.</p>
+          <Link href="/app/ein" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white">
+            Start EIN setup <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </section>
+      )}
 
       <section aria-labelledby="next-move-title" className="overflow-hidden rounded-2xl bg-ink text-white shadow-ap">
         <div className="grid gap-6 p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-end">
@@ -171,7 +184,7 @@ export default async function HomePage() {
 
       <QuickConnect />
 
-      <GetOfficialCta from="app-home" variant="card" />
+      {!needsEin && <GetOfficialCta from="app-home" variant="card" />}
       <Panel
         title="Your music catalogue"
         action={

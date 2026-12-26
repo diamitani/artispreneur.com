@@ -1,4 +1,4 @@
--- 069_roster_invites.sql
+-- 073_roster_invites.sql
 -- Roster workspace: invites, artist consent and seat limits.
 -- UNAPPLIED (Patrick applies by hand). Additive and idempotent.
 -- Needs 036_label_roster.sql (label_workspaces, roster_members).

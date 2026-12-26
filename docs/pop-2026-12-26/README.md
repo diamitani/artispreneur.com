@@ -22,7 +22,7 @@
 | Agent | Ask Artie can read the roster (`get_roster`), read-only |
 | Plugins (MCP) | `list_roster`, listed only while the feature is on |
 | Billing | Label seat checkout, 5 to 50 seats, behind a second switch |
-| Database | Migration `069_roster_invites.sql` |
+| Database | Migration `073_roster_invites.sql` |
 
 ## Assumptions I made instead of asking
 
@@ -33,7 +33,7 @@
 
 ## Decisions only Patrick can make
 
-- [ ] Apply migration 069.
+- [ ] Apply migration 073.
 - [ ] Turn on `ROSTER_WORKSPACE_ENABLED`.
 - [ ] Settle who owns the "Label OS" name and ideas (`docs/29-label-os-review.md`, section 2) before charging for it. The new pages say "roster workspace" and "Label plan", not "Label OS".
 - [ ] Check the Label price against Pro. Five Label seats cost $125 a month and unlock everything Pro does at $200, with half the daily AI budget.

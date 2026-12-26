@@ -33,7 +33,7 @@ test("ordered and keyed answers round-trip in wizard slot order", () => {
   assert.deepEqual(answersFromOrdered(ordered), all);
 });
 
-test("the #1 goal task comes first and every task links to a real page", () => {
+test("EIN setup comes first, then the #1 goal task, and every task links to a real page", () => {
   for (const [goal, href] of [
     ["Get booked", "/services/booking-outreach"],
     ["Press & playlist coverage", "/services/playlist-outreach"],
@@ -42,7 +42,8 @@ test("the #1 goal task comes first and every task links to a real page", () => {
     ["Open a studio", "/app/rostr"],
   ]) {
     const { tasks } = buildChecklist({ ...basics, primaryGoal: goal });
-    assert.equal(tasks[0].href, href);
+    assert.equal(tasks[0].href, "/app/ein");
+    assert.equal(tasks[1].href, href);
     for (const t of tasks) assert.match(t.href, /^\//);
     assert.equal(new Set(tasks.map((t) => t.id)).size, tasks.length, "task ids are unique");
   }

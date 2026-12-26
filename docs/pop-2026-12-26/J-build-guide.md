@@ -16,7 +16,7 @@ Work top to bottom. Tags: **[N]** necessity, **[A]** allocate, **[P]** priority,
 
 ## Phase 2: D2, develop
 
-- [x] **2.1 Migration 069 [N].** *Test:* `npm run test:roster-sql`.
+- [x] **2.1 migration 073 [N].** *Test:* `npm run test:roster-sql`.
 - [x] **2.2 Roster rules and API [N].** `lib/roster/`, `app/api/roster/`.
 - [x] **2.3 Dashboard, invite page, Settings card [N].**
 - [x] **2.4 Landing page [A].**
@@ -25,10 +25,10 @@ Work top to bottom. Tags: **[N]** necessity, **[A]** allocate, **[P]** priority,
 
 ## Phase 3: D3, deploy
 
-### 3.1 🔑 Apply migration 069 [N]
+### 3.1 🔑 Apply migration 073 [N]
 
 - [ ] Open Supabase, choose the website project, then **SQL Editor**, then **New query**.
-- [ ] Open `supabase/migrations/069_roster_invites.sql` on GitHub, copy all of it, paste it and press **Run**.
+- [ ] Open `supabase/migrations/073_roster_invites.sql` on GitHub, copy all of it, paste it and press **Run**.
 - [ ] *Done when:* it says "Success. No rows returned".
 
 ### 3.2 🔑 Open the pilot [N]

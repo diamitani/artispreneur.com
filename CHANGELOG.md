@@ -11,8 +11,66 @@
 - Plan package: `docs/pop-2026-12-26/`.
 
 **Waiting for Patrick**
-- Migration `069_roster_invites.sql` is **not applied**.
+- Migration `073_roster_invites.sql` is **not applied**.
 - `ROSTER_WORKSPACE_ENABLED` and `LABEL_CHECKOUT_ENABLED` are off. Steps: `docs/pop-2026-12-26/J-build-guide.md`, phase 3.
+
+## 2026-12-26 - Keep the IRS EIN letter in the artist's account
+
+**What changed**
+- `/app/ein` now takes the IRS confirmation letter (PDF). It is saved to the artist's private Files, linked to the EIN record, marks step 1 done, and can be downloaded and printed. Migration 072.
+
+## 2026-12-26 - Submit your song to playlists, radio and blogs
+
+**What changed**
+- New `/app/submit`: name a song and listening link, pick outlets from the directory, find the outlet's submission page, or review and send a pitch email. Nothing goes out without the artist's tap. Status is tracked per outlet.
+- Web forms are not filled automatically yet; the artist submits on the outlet's page and marks it.
+- Migration 071 adds outlet and song columns to `artist_submissions`.
+
+## 2026-12-26 - Get booked: email venues near you
+
+**What changed**
+- New `/app/booking`: venues with an email in your city and state, a target list, and a three-email sequence you read and send one at a time (your connected mailbox, or your own email app). Replies, bookings and follow-up dates are tracked.
+- Migration 070 `booking_sends` stops any step going out twice.
+
+## 2026-12-26 - EIN is step one, and it is tracked
+
+**What changed**
+- New `/app/ein`: start on the IRS site, mark "I got my EIN", optionally keep the number encrypted. The SSN is only ever typed on the IRS site.
+- EIN is step 1 of the artist roadmap (Home checklist and Artie), the new-account checklist, and the top card on App Home until done.
+- New table `artist_ein` (migration 073): who started, who says they have it, when. Signed-in /official ticks are copied into it. The admin console lists it.
+
+## 2026-12-26 - MCP: key sheet and song registrations
+
+**What changed**
+- Two signed-in tools on /mcp and /mcp/account: `list_song_registrations` (key sheet and recorded PRO work IDs) and `record_song_registration` (save the ID ASCAP or BMI gave the artist). Neither files anything. Server version 1.4.0; Claude plugin files regenerated.
+
+## 2026-12-26 - Home: Get your EPK under EIN setup
+
+**What changed**
+- "Get your EPK" (three steps, then the three real examples) replaces the examples section and sits directly under EIN setup. Its main button builds an EPK free in the account, which is how the live builder already works.
+- Removed the duplicate lower EPK price block and the three-step list. FAQ and price notes now say the in-account builder is free and artistepks.com sells packages.
+- New home section and a "For labels, managers and businesses" block on /developers about using Artispreneur from your own AI chat.
+
+## 2026-12-26 - Song registration and artist key sheet
+
+**What changed**
+- New page Catalog > Song registration (`/app/catalog/registration`): per-song details to copy, a link to ASCAP or BMI, and a place to save the work ID. The artist files on the PRO's site; nothing is filed or verified by Artispreneur and no PRO password is asked for.
+- The artist's key sheet (name, PRO, IPI, publisher, registered songs) is on the same page and downloads as CSV.
+- Admin console shows artists with an EPK, artists who say they are in a PRO, and recorded song registrations.
+
+## 2026-12-26 - EIN setup is the first step
+
+**What changed**
+- Home: a "Get your EIN first" section sits right under the hero, before the press kit examples, with the EIN, P.R.O. and song-registration order.
+- New accounts: the finish-setup checklist lists free EIN setup first, and its main button is "Get my EIN first" (EPK signups still go to the EPK builder).
+- App home: accounts with at most one roadmap step done see the Get Official card at the top.
+
+## 2026-12-26 - Artie answers questions on free accounts again
+
+**What changed**
+- Free signed-in chat now starts on the $0 NVIDIA model on the AI Gateway (`nvidia/nemotron-3.5-lightning-free`). The full agent prompt is about 19,000 tokens and Groq's free tier allows 8,000 a minute, so every substantive question failed. Groq and OpenRouter stay as fallbacks. Turns with uploads or contract/split material are not sent to the new provider.
+- A question ("what should I do... find me three venues?") is answered in chat. It no longer gets turned into a saved release-plan file.
+- When an artist asks for venues, radio, playlists and similar, the directory is searched first and the answer uses those listings only.
 
 ## 2026-12-24 (later) - Artie goes from 2 skills to 40; first Artie tool; five tables restored
 
