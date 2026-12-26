@@ -977,12 +977,19 @@ function ChecklistView({
       </ol>
 
       <div className="mt-12 flex flex-col items-start gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
-        <Link
-          href={returns.workspace}
-          className="inline-flex items-center gap-2 rounded-ap bg-brand px-7 py-3.5 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
-        >
-          {returns.epk ? "Open EPK Builder" : "Go to my workspace"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link
+            href={returns.epk ? returns.workspace : "/register-business"}
+            className="inline-flex items-center gap-2 rounded-ap bg-brand px-7 py-3.5 font-semibold text-white shadow-ap transition-colors hover:bg-brand-deep"
+          >
+            {returns.epk ? "Open EPK Builder" : "Get my EIN first"} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          {!returns.epk && (
+            <Link href={returns.workspace} className="text-sm font-semibold text-ink-soft hover:text-ink">
+              Go to my workspace
+            </Link>
+          )}
+        </div>
         <p className="text-sm text-ink-faint">You can come back to this checklist anytime at /intake.</p>
       </div>
     </section>

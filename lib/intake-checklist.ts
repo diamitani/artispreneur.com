@@ -58,7 +58,7 @@ type Answers = Partial<Pick<IntakeAnswers, WizardField>>;
 
 const clean = (v: string | undefined) => (v ?? "").trim();
 
-/** The task that serves the artist's #1 goal. Always listed first. */
+/** The task that serves the artist's #1 goal. Listed right after EIN setup. */
 export function goalTask(a: Answers): ChecklistTask {
   const goal = clean(a.primaryGoal);
   const city = clean(a.city);
@@ -165,7 +165,18 @@ export function buildChecklist(a: Answers): Checklist {
   ];
 
   const goal = goalTask(a);
-  const tasks: ChecklistTask[] = [goal];
+  // EIN setup is the first step for every new artist; the #1 goal comes right after.
+  const tasks: ChecklistTask[] = [
+    {
+      id: "get-official",
+      kind: "task",
+      title: "Get your free EIN",
+      why: "Your business tax number, free from the IRS. Then join a PRO and register your songs.",
+      href: "/register-business",
+      cta: "Start EIN setup",
+    },
+    goal,
+  ];
   const pro = clean(a.proStatus);
   const epk = clean(a.epkStatus);
 
@@ -195,14 +206,6 @@ export function buildChecklist(a: Answers): Checklist {
     });
   }
   tasks.push(
-    {
-      id: "get-official",
-      kind: "task",
-      title: "Make your music a business",
-      why: "EIN, LLC, business bank account and PRO, step by step, linked to the official sites.",
-      href: "/official",
-      cta: "Get official",
-    },
     {
       id: "catalog-import",
       kind: "task",
