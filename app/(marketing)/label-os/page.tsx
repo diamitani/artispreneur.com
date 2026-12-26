@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { rosterEnabled } from "@/lib/roster/flags";
 import { Eyebrow } from "@/components/ui/primitives";
 import { RosterReviewForm } from "./RosterReviewForm";
 
@@ -91,6 +93,8 @@ const FAQ = [
 ];
 
 export default function LabelOsPage() {
+  // This is the waitlist page. Once the roster is open, send people to the real thing.
+  if (rosterEnabled()) redirect("/for-managers");
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       {/* Section 1: Hero with form */}

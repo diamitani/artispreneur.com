@@ -76,6 +76,25 @@ export const ACCOUNT_TOOLS = [
 
 export const ACCOUNT_TOOL_NAMES = ACCOUNT_TOOLS.map((t) => t.name);
 
+/**
+ * Listed only while the roster workspace is on (ROSTER_WORKSPACE_ENABLED), so
+ * the published 27-tool contract does not change until Patrick opens it.
+ */
+export const ROSTER_TOOL = {
+  name: "list_roster", title: "List my roster",
+  description: "For managers and labels: the artists on the signed-in user's roster, what is incomplete and what to fix first. Only includes what each artist agreed to share. Read-only.",
+  inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  outputSchema: { type: "object", additionalProperties: true, required: ["ok"], properties: { ok: { type: "boolean" }, has_roster: { type: "boolean" } } },
+  annotations: { title: "List my roster", ...read }, securitySchemes: oauth, _meta: { securitySchemes: oauth },
+};
+export async function callRosterTool(userId: string, args: unknown) {
+  if (!z.object({}).strict().safeParse(args ?? {}).success) throw new Error("Invalid tool arguments");
+  const { createServiceClient } = await import("@/lib/supabase/server");
+  const { readRosterForAgent } = await import("@/lib/roster/agent");
+  const roster = await readRosterForAgent(createServiceClient(), userId);
+  return result(roster, !roster.ok);
+}
+
 const argSchemas = {
   whoami: z.object({}).strict(),
   search_directory: z.object({ query: z.string().max(120).optional(), category: z.string().max(40).optional(), state: z.string().max(40).optional(), limit: z.number().int().min(1).max(25).optional() }).strict(),

@@ -43,4 +43,5 @@ test("the formerly orphaned routes resolve to their sections", () => {
   assert.equal(sectionForPath("/app/outreach"), "directory");
   assert.equal(sectionForPath("/app/connect-ai"), "settings");
   assert.equal(sectionForPath("/app/label-os"), "more");
+  assert.equal(sectionForPath("/app/roster/join/x"), "more");
 });

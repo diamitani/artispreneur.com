@@ -136,6 +136,7 @@ import {
   createUpdateRoadmapStepTool,
   type RoadmapWriteCtx,
 } from "./roadmap-tools";
+import { createRosterTools } from "./roster-tool";
 import { retrieve, formatRagContext, ragCitationSummary } from "@/lib/rag";
 import { cleanAttachmentIds, visionModelId } from "@/lib/chat/attachments";
 import { downloadAttachment, loadReadyAttachments } from "@/lib/chat/attachments-server";
@@ -188,6 +189,8 @@ function costFreeTools(ctx: {
           [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: ctx.skillGate.sb, userId: ctx.userId, ...ctx.turn }),
           // PRO setup is a free agent: planning a portal run is a pure database write.
           [ROYALTIES_PLAN_TOOL_NAME]: createRoyaltiesPlanTool({ sb: ctx.skillGate.sb, userId: ctx.userId }),
+          // Managers: their roster, read-only. Nothing while the feature is off.
+          ...createRosterTools({ sb: ctx.skillGate.sb, userId: ctx.userId }),
         }
       : {}),
   };
@@ -889,6 +892,7 @@ INSTRUCTION: Based on the System One Assessment above, you MUST adopt the person
             [SUBMISSIONS_TOOL_NAME]: createSubmissionsTool({ sb: skillGate.sb, userId: user.id, ...turn }),
             // PRO / MLC / SoundExchange portal plans: no secrets, artist confirms in the app.
             [ROYALTIES_PLAN_TOOL_NAME]: createRoyaltiesPlanTool({ sb: skillGate.sb, userId: user.id }),
+            ...createRosterTools({ sb: skillGate.sb, userId: user.id }),
           }
         : {}),
       // Connected apps (Gmail, Drive, Calendar, socials...). Reads run now;

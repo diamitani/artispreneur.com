@@ -18,6 +18,8 @@ import { getCourses } from "@/lib/content";
 import { LIBRARY_CENTS } from "@/lib/downloads/catalog";
 import { DIRECTORY_TOTAL_LABEL } from "@/lib/directory-stats";
 import { VsChatGptMatrix } from "@/components/marketing/VsChatGptMatrix";
+import { labelCheckoutEnabled, rosterEnabled } from "@/lib/roster/flags";
+import { LABEL_MIN_SEATS, PILOT_SEATS } from "@/lib/roster/model";
 import { pageMetadata } from "@/lib/seo/site";
 
 export const metadata = pageMetadata({
@@ -39,12 +41,13 @@ function allAccessIncludes(courseCount: number) {
   ];
 }
 
+// What a Label seat gives today, and nothing it doesn't. Artists keep their own
+// accounts and plans: a seat does not upgrade them.
 const LABEL_INCLUDES = [
-  "Everything in All-Access for every artist on your roster",
-  "Planned separate artist access for teams",
-  "Custom music business playbooks written for your roster",
-  "Team seats, manager roles, and consolidated royalty governance",
-  "$25/mo per artist seat (planned), add or remove artists anytime",
+  "One list of what every artist needs to fix, most urgent first",
+  "Each artist keeps their own account and chooses what you see",
+  "Copy-ready messages, a spreadsheet export and answers from Ask Artie",
+  "Every playbook and the full directory on your own account",
 ];
 
 const COMPARE_ROWS: Array<{
@@ -64,7 +67,9 @@ const COMPARE_ROWS: Array<{
   { feature: "Daily token budget", free: "100,000", pro: "500,000 (5x)", proTier: "2,000,000 (20x)", enterprise: "1,000,000 (10x)" },
   { feature: "Industry directory CSV export", free: false, pro: true, proTier: true, enterprise: true },
   { feature: "Connected-app actions", free: "Connect apps", pro: "Read + Approvals", proTier: "Read + Approvals", enterprise: "Planned" },
-  { feature: "Multi-artist roster seats & RBAC", free: false, pro: false, proTier: false, enterprise: true },
+  rosterEnabled()
+    ? { feature: "Artists on your roster", free: `${PILOT_SEATS} (pilot)`, pro: `${PILOT_SEATS} (pilot)`, proTier: `${PILOT_SEATS} (pilot)`, enterprise: "1 per seat" }
+    : { feature: "Artists on your roster", free: false, pro: false, proTier: false, enterprise: "Planned" },
 ];
 
 const FAQS = [
@@ -82,7 +87,9 @@ const FAQS = [
   },
   {
     q: "How does Label & Enterprise per-artist billing work?",
-    a: "Label is planned at $25/month per artist seat and is waitlist-only. Seat billing is not active yet.",
+    a: labelCheckoutEnabled()
+      ? `Label is $25/month for each artist on your roster, from ${LABEL_MIN_SEATS} seats. You buy seats from your roster page and change the number in the Stripe billing portal.`
+      : "Label is planned at $25/month per artist seat and is waitlist-only. Seat billing is not active yet.",
   },
   {
     q: "Can I cancel All-Access anytime?",
@@ -248,7 +255,7 @@ export default function PricingPage() {
               Enterprise &amp; Agency
             </p>
             <h2 className="mt-3 font-display text-2xl font-bold text-ink">
-              Label Roster (planned)
+              {labelCheckoutEnabled() ? "Label Roster" : "Label Roster (planned)"}
             </h2>
             <p className="mt-3 font-display text-5xl font-bold text-ink">
               {labelPrice}
@@ -266,13 +273,13 @@ export default function PricingPage() {
               ))}
             </ul>
             <a
-              href={`mailto:${CONTACT_EMAIL}?subject=Label%20plan%20interest`}
+              href={rosterEnabled() ? "/for-managers" : `mailto:${CONTACT_EMAIL}?subject=Label%20plan%20interest`}
               className="mt-8 block w-full rounded-full bg-ink px-6 py-3.5 text-center text-sm font-semibold text-white transition-colors hover:bg-black"
             >
-              Ask about the Label launch
+              {rosterEnabled() ? "See the roster workspace" : "Ask about the Label launch"}
             </a>
             <p className="mt-3 text-center text-xs text-ink-faint">
-              Planned pricing. Label billing is not active.
+              {labelCheckoutEnabled() ? `From ${LABEL_MIN_SEATS} seats. Cancel anytime.` : "Planned pricing. Label billing is not active."}
             </p>
           </article>
         </section>

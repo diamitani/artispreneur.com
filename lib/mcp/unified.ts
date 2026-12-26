@@ -35,7 +35,8 @@ import {
   listPublicPrompts,
   UnknownToolError,
 } from "./public";
-import { ACCOUNT_TOOLS, ACCOUNT_TOOL_NAMES, callAccountTool, userFromBearer } from "./account";
+import { ACCOUNT_TOOLS, ACCOUNT_TOOL_NAMES, ROSTER_TOOL, callAccountTool, callRosterTool, userFromBearer } from "./account";
+import { rosterEnabled } from "@/lib/roster/flags";
 import { UNIFIED_MCP_PATH } from "./account-path";
 import { EXECUTOR_TOOLS, EXECUTOR_TOOL_NAMES, callExecutorTool } from "./executor-tools";
 import { VERIFY_TOOLS, VERIFY_TOOL_NAMES, callVerifyTool } from "./verify-tools";
@@ -124,7 +125,7 @@ export const RENDER_TOOLS = [
   ),
 ];
 
-/** All 27 tools, in group order: 10 public, 2 verification, 6 account, 7 executor, 2 render. */
+/** All 27 tools, in group order: 10 public, 2 verification, 6 account, 7 executor, 2 render. list_roster joins them only while the roster workspace is on. */
 export const UNIFIED_TOOLS = [...PUBLIC_TOOLS, ...VERIFY_TOOLS, ...ACCOUNT_TOOLS, ...EXECUTOR_TOOLS, ...RENDER_TOOLS];
 export const UNIFIED_TOOL_NAMES = UNIFIED_TOOLS.map((t) => t.name);
 
@@ -166,6 +167,10 @@ export async function callUnifiedTool(user: UnifiedUser, name: string, args: unk
   }
   if (PUBLIC_TOOL_NAMES.has(name)) return callPublicTool(name, args);
   if (VERIFY_TOOL_NAMES.includes(name)) return callVerifyTool(name, args);
+  if (name === ROSTER_TOOL.name && rosterEnabled()) {
+    if (!user) return authChallengeResult(origin);
+    return callRosterTool(user.id, args);
+  }
   if (ACCOUNT_TOOL_NAMES.includes(name)) {
     if (!user) return authChallengeResult(origin);
     return callAccountTool(user.id, user.email, name, args);
@@ -303,7 +308,7 @@ export async function dispatchUnifiedMessage(
   if (m.method === "ping") return json({ jsonrpc: "2.0", id: m.id, result: {} });
   if (m.method === "tools/list") {
     if (m.params?.cursor !== undefined) return rpcError(m.id, -32602, "No pagination cursor supported");
-    return json({ jsonrpc: "2.0", id: m.id, result: { tools: UNIFIED_TOOLS } });
+    return json({ jsonrpc: "2.0", id: m.id, result: { tools: rosterEnabled() ? [...UNIFIED_TOOLS, ROSTER_TOOL] : UNIFIED_TOOLS } });
   }
   if (m.method === "tools/call") {
     const p = z.object({ name: z.string(), arguments: z.unknown().optional(), _meta: z.record(z.string(), z.unknown()).optional() }).strict().safeParse(m.params);
